@@ -406,7 +406,7 @@
   },
   "Calendar/calendar.search.hint": {
     "ko": "제목이나 상세를 입력해 검색하세요.",
-    "en": "Enter a title or description to search.",
+    "en": "Enter a title or details to search.",
     "ios": ["Calendar/calendar.search.hint"]
   },
   "Calendar/calendar.search.more": {

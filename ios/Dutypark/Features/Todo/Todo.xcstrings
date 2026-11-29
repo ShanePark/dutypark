@@ -678,13 +678,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Offline to-do creation supports plain to-dos without tags or attachments."
+            "value" : "To-dos with tags, attachments or assignees can't be created offline."
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "오프라인에서는 태그와 첨부파일이 없는 일반 할 일만 만들 수 있습니다."
+            "value" : "태그·첨부파일·담당자가 있는 할 일은 오프라인에서 만들 수 없습니다."
           }
         }
       }

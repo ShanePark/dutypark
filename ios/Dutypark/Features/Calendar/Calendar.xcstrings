@@ -1942,7 +1942,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enter a title or description to search."
+            "value" : "Enter a title or details to search."
           }
         },
         "ko" : {
