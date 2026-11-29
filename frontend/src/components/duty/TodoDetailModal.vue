@@ -296,6 +296,7 @@ function selfCandidate(id: number, name: string): AssigneeCandidate {
 }
 
 // Read-only: only the owner changes assignees, through the edit form. The viewer's chip reads "Me".
+// The row title already says they are assignees, so the chips go without the check badge.
 const assigneeMembers = computed(() => {
   if (!props.todo) return []
   const todoId = props.todo.id
@@ -304,7 +305,6 @@ const assigneeMembers = computed(() => {
     .map((assignee, index) => ({
       ...toDisplayTagMember(assignee, `todo-assignee-${assignee.id ?? `${todoId}-${index}`}`),
       ...(assignee.id != null && assignee.id === props.currentMemberId ? { name: t('duty.todo.labels.me') } : {}),
-      isAssignee: true,
     }))
 })
 

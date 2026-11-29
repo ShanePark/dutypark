@@ -29,7 +29,7 @@ Written 2026-11-29 against `dev` at `9a76f6b5`.
 | D7 | Board | The detail view shows assignees separately from tags, as a read-only row (D11). Cards have no assignee row or label: their tag chips include assigned members (decided 2026-11-29, after a separate card row cut names to one character on narrow English cards). An assigned chip is the normal tag chip plus a small accent check badge at its top-right corner (decided 2026-11-30; this replaces a solid accent fill whose white text reached only 3.7:1 contrast). There is **no** "내 담당" filter. |
 | D9 | Tag-first form | Decided 2026-11-30; this replaces the earlier form, which offered every friend as an assignee and kept tags and assignees as disjoint lists. In the create and edit forms the tag section comes **before** the assignee section, so the flow reads top to bottom: tag, then assign. The assignee candidates are exactly the to-do's owner (the "나 / Me" pill when the viewer is the owner) followed by the currently tagged members, in tag order. A friend who is not tagged is not offered. Assigning someone keeps them tagged, so the form's tag list includes every assignee other than the owner. **Untagging a member also unassigns them; unassigning keeps the tag.** With nothing tagged, the owner is still offered, so self-assignment stays possible, and while friends exist but none is tagged a hint reads `친구를 태그하면 담당자로 지정할 수 있습니다.` / `Tag friends to assign them.` (`duty.todo.labels.assigneeTagHint`, iOS `Todo/todo.field.assigneeTagHint`). (The detail view's participant toggles, which this row once called unchanged, were removed by D11.) The backend is unchanged: a member tagged and assigned in the same save still gets only `TODO_ASSIGNED` (§4.2). |
 | D10 | Tagged people stay listed | Decided 2026-11-30. An assignee is still a tag, so every chip list that shows tags keeps them, badged with the check (D7). They are never removed or deduped out of the tags, whoever is viewing. **Card on a to-do tagged to you:** the author chip leads, with the author styling (web `isOwner`, iOS `isAuthor`) and the badge when the author is assigned. The other tagged people follow, the same as the owner's card: the assignees first, then the remaining tags, each person once, with the same 2 visible and "+N". You are left out of the card (your own assignment shows only in the detail view). **Detail:** the "태그된 친구" row lists every tag, the viewer included, and badges the assignees. The backend already sends every tag to a tagged viewer (`TodoResponse.from` maps `todo.tags` without a viewer filter), and nothing in this document hides them (D5), so it is unchanged. |
-| D11 | Read-only detail | Decided 2026-11-30, because the detail view's candidate list read like an assignee list: every participant appeared as a pill, assigned or not. The detail view now only **shows** assignees. The 담당자 / Assignees row lists only the actual assignees, as member chips with the check badge (web `MemberTagChips`, iOS `DPMemberTagChip`), in `assignees` order (P4); the viewer's own chip reads **나 / Me**. The row is hidden when there are no assignees. The 태그된 친구 row is unchanged (D10). Only the owner changes assignees, through the create or edit form (D5, D9). The inline toggle path is removed end to end: the web detail picker and `todoApi.assign` / `unassign`, the iOS detail toggles, `setAssignment` and repository `assign` / `unassign`, and the backend `PUT` / `DELETE /api/todos/{id}/assignees/{memberId}` with `TodoService.assign` / `unassign`. `applyAssignees`, `TODO_ASSIGNED` from create and edit, and the repeat suppression stay. No migration. |
+| D11 | Read-only detail | Decided 2026-11-30, because the detail view's candidate list read like an assignee list: every participant appeared as a pill, assigned or not. The detail view now only **shows** assignees. The 담당자 / Assignees row lists only the actual assignees, as member chips (web `MemberTagChips`, iOS `DPMemberTagChip`), in `assignees` order (P4); the viewer's own chip reads **나 / Me**. Its chips carry **no** check badge (decided 2026-11-30, after the row first shipped badged): the row title already says they are assignees. The badge stays on the 작성자 and 태그된 친구 rows and on cards. The row is hidden when there are no assignees. The 태그된 친구 row is unchanged (D10). Only the owner changes assignees, through the create or edit form (D5, D9). The inline toggle path is removed end to end: the web detail picker and `todoApi.assign` / `unassign`, the iOS detail toggles, `setAssignment` and repository `assign` / `unassign`, and the backend `PUT` / `DELETE /api/todos/{id}/assignees/{memberId}` with `TodoService.assign` / `unassign`. `applyAssignees`, `TODO_ASSIGNED` from create and edit, and the repeat suppression stay. No migration. |
 | D8 | Notifications | New type `TODO_ASSIGNED`. Whenever an actor makes **another** member an assignee who was not assigned before, that member gets `TODO_ASSIGNED` with the actor as sender. Since D11 the only path is the owner's create or edit form; the 10-minute repeat suppression is unchanged. (Before 2026-11-30 it also covered detail-view toggles by the owner and by tagged members.) A member who gets `TODO_ASSIGNED` gets **no** `TODO_TAGGED` from the same request. Assigning yourself and unassigning anyone send nothing. |
 
 ### Decisions made while writing this plan (implementation-level, binding)
@@ -407,7 +407,7 @@ Then, against the dev DB (`(cd dutypark_dev_db && docker compose up -d)`), confi
   - `pressed pills expose aria-pressed true`
 - `components/duty/TodoDetailModal.behavior.test.ts`:
   - The fixture gains `assignees: [], isAssignedToMe: false`. Add `TodoAssigneePicker` to the null-component mocks.
-  - New cases: `edit mode splits tags and assignees`. Since D11 the view-mode cases check that the 담당자 row shows only the assignees as badged chips (the viewer as 나), is hidden without assignees, and renders no picker.
+  - New cases: `edit mode splits tags and assignees`. Since D11 the view-mode cases check that the 담당자 row shows only the assignees as unbadged chips (the viewer as 나), is hidden without assignees, and renders no picker.
 - `components/duty/TodoAddModal.test.ts` (raw source): asserts `<TodoAssigneePicker` appears before `<FriendTagSelector`, and that `assigneeIds` is in the save emit.
 - `components/todo/KanbanCard.test.ts` (raw): asserts the assignee branch uses `todo.assignees`.
 - `utils/notificationFormatter.test.ts`: add `todoAssigned` and `todoAssignedFallback` to `templates`, `TODO_ASSIGNED` to `supportedTypes`, and a case row mirroring `TODO_TAGGED`.
@@ -507,7 +507,7 @@ Superseded on 2026-11-30 by D9 (tag-first). The current rule:
 1. When `isTaggedTodo`: the existing "작성자" row (`taggedOwnerMembers`) stays as is.
 2. A "담당자" row, superseded on 2026-11-30 by D11. The current rule:
    - Label `t('duty.todo.labels.assignees')`, then `<MemberTagChips :members="assigneeMembers" density="compact" />`.
-   - `assigneeMembers` maps `todo.assignees` in response order (P4) with `toDisplayTagMember`, sets `isAssignee: true` (the check badge) and names the viewer's own chip `t('duty.todo.labels.me')` when its id is `currentMemberId`.
+   - `assigneeMembers` maps `todo.assignees` in response order (P4) with `toDisplayTagMember`, without `isAssignee` (no check badge, D11), and names the viewer's own chip `t('duty.todo.labels.me')` when its id is `currentMemberId`.
    - Hide the row when there are no assignees. It has no picker and no toggle; only the owner changes assignees, in edit mode.
    - Before D11 this row was a `TodoAssigneePicker` over every participant (owner, then tags), which read like a list of assignees.
 3. A "태그된 친구" row (`t('duty.todo.labels.taggedFriends')`): `MemberTagChips` of **every** `todo.tags` entry, with `isAssignee` set for the ids in `assignedIds` (D10; before 2026-11-30 this row left the assignees out, so an assigned member vanished from it). Hide it when the list is empty. Tagged viewers also see the other tags; this is intended (D5).
@@ -581,7 +581,7 @@ cd frontend && npm test
 
 **Browser check** (headless Playwright, `http://localhost:5173`, signed in as `test@duty.park` / `12345678`; never use demo or seed accounts; do not restart servers). Do every step in **ko and en**, in **light and dark**:
 1. Create a todo with 나 + one friend as assignees and another friend as a tag. Confirm that the card's tag chips show the assigned friend with the check badge and the tagged friend without it.
-2. Open the detail view. The 담당자 row shows only the assignees as badged chips (나 and the first friend) with no pill or toggle. The 태그된 친구 row lists every tag with the assignees badged (D10). A to-do without assignees has no 담당자 row (D11).
+2. Open the detail view. The 담당자 row shows only the assignees as unbadged chips (나 and the first friend) with no pill or toggle. The 태그된 친구 row lists every tag with the assignees badged (D10). A to-do without assignees has no 담당자 row (D11).
 3. Open a to-do tagged to you: the 작성자 and 태그된 친구 rows show, the 담당자 row shows only the assignees, and nothing in the detail changes assignees (D11).
 4. Edit mode: the assignee and tag lists are split correctly. Picking a tagged friend as an assignee removes them from the tag selector. Save and reopen to confirm.
 5. Check a mobile width (375px) for the add and detail modals, and the keyboard focus ring on the pills.
@@ -626,7 +626,7 @@ If no friend exists for the dev account, report that steps 1–4 were limited to
   - add the `todoAssigned` keys to the push loc-key cases (the both-catalogs equality check)
 - `TodoMemberTagTests`:
   - `cardShowsAssigneesWhenPresent`
-  - `detailAssigneeRowShowsOnlyTheAssigneesBadged` (2026-11-30, D11; it replaced `detailParticipantsListOwnerThenTags`)
+  - `detailAssigneeRowShowsOnlyTheAssigneesUnbadged` (2026-11-30, D11; it replaced `detailParticipantsListOwnerThenTags`, and was renamed from `detailAssigneeRowShowsOnlyTheAssigneesBadged` when the row dropped the badge)
 
 The other repository doubles (`TodoCacheIntegrityRepository`, `TodoOfflineRepository`, `TodoFlowRepository`) no longer carry `assign` / `unassign` (removed on 2026-11-30, D11).
 
@@ -719,7 +719,7 @@ Superseded on 2026-11-29 (see D7 and §6.8). The rule is the same as on web:
 - **Fix first:** the people block in `detailBody` must read `currentTodo`, not the `todo` snapshot, so that a saved edit shows up immediately.
 - Replace the owner/tags block with:
   1. When `currentTodo.isTagged`: the existing "작성자" row (`todo.field.owner` + `TodoMemberTagAdapter.detailAuthorItems(of: currentTodo)`, which badges the author when assigned, as on web).
-  2. The "담당자" row (`todo.field.assignees`), superseded on 2026-11-30 by D11. The current rule: `DPMemberTagChip(size: .regular)` for each of `TodoMemberTagAdapter.detailAssigneeItems(of: currentTodo, accountID: accountID)`, which lists only `currentTodo.assignees` in order, badged, with the account's chip named `todo.field.me`. Hide the row when it is empty. It has no picker, no toggle and no haptic. Before D11 it was a `TodoAssigneePicker` over every participant that called `model.setAssignment`.
+  2. The "담당자" row (`todo.field.assignees`), superseded on 2026-11-30 by D11. The current rule: `DPMemberTagChip(size: .regular)` for each of `TodoMemberTagAdapter.detailAssigneeItems(of: currentTodo, accountID: accountID)`, which lists only `currentTodo.assignees` in order, without the badge (no `highlightRole`, D11), with the account's chip named `todo.field.me`. Hide the row when it is empty. It has no picker, no toggle and no haptic. Before D11 it was a `TodoAssigneePicker` over every participant that called `model.setAssignment`.
   3. The "태그된 친구" row (`todo.field.tags`): `TodoMemberTagAdapter.detailTagItems(of: currentTodo)`, every tag with the assignees badged (D10; before 2026-11-30 it left the assignees out). Hide it when the list is empty.
 - **Do not** put `model.emitHaptic(` anywhere between `private var secondaryActions` and `private var reportMenu`. The `TodoMemberTagTests` source check forbids it, and this plan adds nothing there.
 - The edit form (`TodoFormSheet` call) passes `preservedTags: currentTodo.tags` (unchanged) and `preservedAssignees: currentTodo.assignees`.
@@ -770,7 +770,7 @@ Install the verified build on the `iPhone 13 mini` simulator (ios/README.md sign
 
 **Manual check on the simulator** (ko and en, light and dark), signed in to the local dev backend if the build points at it:
 - the create form 담당자 section;
-- the detail 담당자 row: only the assignees, badged, the account as 나 / Me, hidden without assignees, and no toggles (D11);
+- the detail 담당자 row: only the assignees, unbadged, the account as 나 / Me, hidden without assignees, and no toggles (D11);
 - the check-badged assignee chips on the card;
 - the TODO_ASSIGNED notification text.
 
@@ -817,7 +817,7 @@ Install the verified build on the `iPhone 13 mini` simulator (ios/README.md sign
 - [x] Types, notification types and payloads. (API `assign` / `unassign` removed on 2026-11-30, D11.)
 - [x] `TodoAssigneePicker.vue` (v-model only since D11, me label, aria-pressed, disabled).
 - [x] Add modal: the assignee section before tags, disjoint lists, `assigneeIds` in the save emit, dirty check. (Superseded by D9: tags first, candidates are the owner and the tagged friends, untag removes the assignment.)
-- [x] Detail modal: edit split and save `assigneeIds`; the view-mode 담당자 row shows only the assignees as badged chips, read-only (D11); the 태그된 친구 row lists every tag (D10).
+- [x] Detail modal: edit split and save `assigneeIds`; the view-mode 담당자 row shows only the assignees as unbadged chips, read-only (D11); the 태그된 친구 row lists every tag (D10).
 - [x] Board and DutyView: `currentMemberId` passed down, `mapToLocalTodo` copies the new fields. (The toggle handlers were removed on 2026-11-30, D11.)
 - [x] KanbanCard assignee branch.
 - [x] i18n keys from §6.9 in ko and en. Renderer and registry entries.

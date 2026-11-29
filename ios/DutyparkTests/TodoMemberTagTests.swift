@@ -282,12 +282,12 @@ struct TodoMemberTagTests {
         #expect(!source.contains("todo.field.assigneeShort"))
     }
 
-    /// The detail's assignee row is read-only: only the members actually assigned, badged,
-    /// the account named "me". Nobody assigned, no row. Only the owner changes assignees,
-    /// through the edit form, so the detail mounts no picker and makes no assignment call.
+    /// The detail's assignee row is read-only: only the members actually assigned, the
+    /// account named "me". The row title already says they are assignees, so no chip is
+    /// badged. Nobody assigned, no row. Only the owner changes assignees, through the edit
+    /// form, so the detail mounts no picker and makes no assignment call.
     @Test
-    func detailAssigneeRowShowsOnlyTheAssigneesBadged() throws {
-        let role = todoLocalized("todo.field.assignee")
+    func detailAssigneeRowShowsOnlyTheAssigneesUnbadged() throws {
         let me = todoLocalized("todo.field.me")
         let owned = makeTodo(
             isTagged: false,
@@ -296,8 +296,8 @@ struct TodoMemberTagTests {
             assignees: [member(42, "박재현", hasProfilePhoto: true), member(2, "이두리")]
         )
         #expect(TodoMemberTagAdapter.detailAssigneeItems(of: owned, accountID: 42) == [
-            DPMemberTagItem(memberID: 42, name: me, hasProfilePhoto: true, profilePhotoVersion: 4, highlightRole: role),
-            DPMemberTagItem(memberID: 2, name: "이두리", highlightRole: role),
+            DPMemberTagItem(memberID: 42, name: me, hasProfilePhoto: true, profilePhotoVersion: 4),
+            DPMemberTagItem(memberID: 2, name: "이두리"),
         ])
 
         let shared = makeTodo(
@@ -309,6 +309,7 @@ struct TodoMemberTagTests {
         )
         #expect(TodoMemberTagAdapter.detailAssigneeItems(of: shared, accountID: 42).map(\.memberID) == [7, 42])
         #expect(TodoMemberTagAdapter.detailAssigneeItems(of: shared, accountID: 42).map(\.name) == ["박태호", me])
+        #expect(TodoMemberTagAdapter.detailAssigneeItems(of: shared, accountID: 42).allSatisfy { $0.highlightRole == nil })
 
         let unassigned = makeTodo(isTagged: false, owner: "나", tags: [member(1, "김하나")])
         #expect(TodoMemberTagAdapter.detailAssigneeItems(of: unassigned, accountID: 42).isEmpty)
