@@ -19,6 +19,7 @@ The audits are in the session scratchpad at `admin-report-audit.md` and `admin-m
   - It requires a reason.
   - It is recorded in the history; the previous decision is never overwritten silently.
   - Reverting does not undo content deletion.
+  - It sends no new reporter notification. The earlier notice stays as it was, and only the my-reports status changes (decided 2026-11-29).
 - **Server-side guards.** These come with tests:
   - A `CANCELED` report cannot be acted on.
   - A closed report changes only through 결정 변경.
@@ -45,6 +46,7 @@ All selected actions run in one transaction together with the close.
   - **Resolved:** "신고하신 내용을 검토해 조치했습니다."
   - **Dismissed:** "검토했지만 조치할 사항을 찾지 못했습니다."
 - The specific actions are not disclosed.
+- On phones, the web notification list shows up to three lines. Long user-entered titles or names may still be cut off (decided 2026-11-29).
 - Follow the `INQUIRY_ANSWERED` precedent for the notification type, the payload and both clients' renderers.
 
 ### R5. Duplicate reports
