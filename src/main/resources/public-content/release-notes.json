@@ -41,12 +41,17 @@
       },
       "entries": {
         "pr-449": {
-          "title": "눈에 잘 띄는 오늘 표시",
-          "summary": "근무 색과 상관없이 달력에서 오늘이 바로 보입니다.",
+          "title": "할 일 담당자 지정과 웹·iOS 화면 통일",
+          "summary": "할 일에 담당자를 정할 수 있고, 모바일 웹이 iOS 앱과 같은 모습과 문구로 바뀌었습니다.",
           "changes": [
-            "오늘 칸이 그림자와 테두리를 두른 카드처럼 살짝 떠올라, 빨간 계열 근무 색에서도 오늘을 놓치지 않습니다.",
-            "날짜 숫자에 빨간 동그라미가 다시 표시되고, 요일 머리글에는 오늘 요일 아래에 밑줄이 그어집니다.",
-            "오늘이 달력 끝 칸이어도 카드가 잘리지 않고 끝선에 맞춰 붙습니다."
+            "할 일에 친구를 태그한 뒤, 나와 태그한 친구 중에서 담당자를 고를 수 있습니다. 담당자로 지정된 사람에게는 알림이 갑니다.",
+            "할 일 카드와 상세 화면에서 담당자 칩 오른쪽 위에 체크 표시가 붙고, 내가 태그된 할 일에서도 태그된 사람을 모두 볼 수 있습니다.",
+            "오늘 칸이 그림자와 테두리를 두른 카드처럼 살짝 떠오르고 날짜에 빨간 동그라미가 표시되어, 어떤 근무 색에서도 오늘이 바로 보입니다.",
+            "모바일 웹의 달력, D-Day, 검색, 할 일, 팀, 친구, 알림, 설정 화면을 iOS 앱과 같은 배치로 다듬었습니다.",
+            "웹과 iOS의 문구를 하나로 맞췄고, 한국어 알림은 'TODO' 대신 '할 일'로 표시합니다.",
+            "태그나 친구 요청을 짧은 시간에 넣었다 뺐다 해도 같은 알림이 10분 안에 반복해서 오지 않으며, iOS에서 일정 변경 푸시 알림 문구가 제대로 보입니다.",
+            "보낸 사람이 없는 시스템 알림에는 알림 종류에 맞는 아이콘이 표시됩니다.",
+            "관리자용 신고 처리와 회원 관리 화면을 새로 만들었습니다."
           ]
         },
         "pr-448": {
@@ -2529,12 +2534,17 @@
       },
       "entries": {
         "pr-449": {
-          "title": "A clearer today marker",
-          "summary": "Today now stands out on the calendar whatever your duty color.",
+          "title": "To-do assignees and matching web and iPhone screens",
+          "summary": "To-dos can now have assignees, and the mobile web matches the iPhone app in layout and wording.",
           "changes": [
-            "Today's cell lifts slightly as a card with a shadow and outline, so it stays visible even on red duty colors.",
-            "The red circle is back on today's date, and today's weekday is underlined in the header.",
-            "When today is in an edge cell, the card sits flush with the calendar edge instead of being cut off."
+            "Tag friends on a to-do, then pick assignees from yourself and the tagged friends. Assigned people get a notification.",
+            "Assignee chips on to-do cards and details carry a check badge, and to-dos you are tagged on show everyone tagged.",
+            "Today's cell lifts slightly as a card with a shadow, outline and red date circle, so it stands out on any duty color.",
+            "The calendar, D-Day, search, to-do, team, friends, notifications and settings screens on the mobile web now follow the iPhone app's layout.",
+            "Web and iPhone now share the same wording, including sign in and sentence-case section titles.",
+            "Toggling a tag or friend request no longer repeats the same notification within 10 minutes, and schedule update push notifications on iPhone show the right text.",
+            "System notifications without a sender show an icon for their type.",
+            "Admins get rebuilt report moderation and member management screens."
           ]
         },
         "pr-448": {
@@ -4985,9 +4995,14 @@
       "date": "2026-11-28",
       "pr": 449,
       "url": "https://github.com/ShanePark/dutypark/pull/449",
-      "category": "improvement",
+      "category": "feature",
       "areas": [
-        "calendar"
+        "todo",
+        "calendar",
+        "notifications",
+        "localization",
+        "ui",
+        "admin"
       ]
     },
     {
