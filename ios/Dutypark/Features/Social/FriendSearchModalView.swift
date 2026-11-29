@@ -208,7 +208,9 @@ struct FriendSearchModalView: View {
         .opacity(disabled ? 0.5 : 1)
     }
 
+    /// The keyboard goes away with the search so it does not cover the results.
     private func search() {
+        focusedField = nil
         Task { await viewModel.search(keyword: keyword) }
     }
 

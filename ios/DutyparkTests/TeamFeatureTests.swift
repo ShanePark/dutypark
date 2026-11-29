@@ -2660,11 +2660,11 @@ struct TeamFeatureTests {
             if let unit = localization["stringUnit"] as? [String: Any], let value = unit["value"] as? String {
                 return [value]
             }
-            let plural = (localization["variations"] as? [String: Any])?["plural"] as? [String: Any] ?? [:]
-            return plural.values.flatMap { values($0) }
+            let variations = localization["variations"] as? [String: Any] ?? [:]
+            return variations.values.flatMap { ($0 as? [String: Any] ?? [:]).values.flatMap { values($0) } }
         }
         let shared = ["...", "“", "”", "[%"]
-        let koreanOnly = ["하시겠습니까", "해주세요", "할일", "진행중", "이번달", "전체공개", "변경사항"]
+        let koreanOnly = ["시겠습니까", "해주세요", "할일", "진행중", "이번달", "전체공개", "변경사항"]
         for (key, entry) in strings {
             let localizations = entry["localizations"] as? [String: Any] ?? [:]
             for value in values(localizations["ko"]) {
@@ -2712,9 +2712,68 @@ struct TeamFeatureTests {
         #expect(editor.contains("DatePicker(") == false)
         #expect(editor.components(separatedBy: "DPDateField(").count - 1 == 1)
         #expect(editor.contains("mode: .range(anchor: startDay)"))
-        #expect(editor.contains("CalendarVisualLogic.formLabelWidth(locale: AppLocalization.locale)"))
+        #expect(editor.contains("TeamScheduleEditorLayout.labelWidth(locale: AppLocalization.locale)"))
+        #expect(editor.contains("CalendarVisualLogic.formRowContentInset(labelWidth: rowLabelWidth)"))
         #expect(editor.contains(".font(DPFont.light(size: 13, relativeTo: .subheadline))"))
         #expect(editor.contains("DPTypography.label") == false)
+    }
+
+    /// 82: the team editor has only short labels, so the personal editor's English column (sized
+    /// for "Attachments") left a wide gap and squeezed the title placeholder into "Enter a schedule…".
+    /// The team column hugs its own longest label with the same few points of slack the personal
+    /// column leaves after its longest one, and the title placeholder then fits on iPhone 13 mini.
+    @Test @MainActor
+    func teamScheduleEditorLabelColumnHugsItsLabelsAndTheTitlePlaceholderFits() throws {
+        let labelFont = try #require(UIFont(name: DPFont.lightPostScriptName, size: 13))
+        let fieldFont = try #require(UIFont(name: DPFont.lightPostScriptName, size: 15))
+        func width(_ text: String, _ font: UIFont) -> CGFloat {
+            (text as NSString).size(withAttributes: [.font: font]).width
+        }
+        let labelKeys = [
+            "team.view.schedule.form.contentLabel",
+            "team.view.schedule.form.descriptionLabel",
+            "team.view.schedule.form.startDate",
+            "team.view.schedule.form.endDate",
+        ]
+        for locale in [Locale.korean, Locale.english] {
+            let column = TeamScheduleEditorLayout.labelWidth(locale: locale)
+            let widest = labelKeys
+                .map { width(AppLocalization.string($0, table: "Team", locale: locale), labelFont) }
+                .max() ?? 0
+            #expect(widest <= column, "\(locale.identifier)")
+            #expect(column - widest <= 6, "\(locale.identifier): \(column) for \(widest)")
+            #expect(column <= CalendarVisualLogic.formLabelWidth(locale: locale))
+
+            // iPhone 13 mini: the modal panel, the form padding, the label column and its gap,
+            // the input chrome and the trailing room the "0/50" counter keeps.
+            let panel: CGFloat = 375 - 32
+            let field = panel - DPSpacing.compact * 2
+                - CalendarVisualLogic.formRowContentInset(labelWidth: column)
+            let textRoom = field - DPChrome.inputHorizontalPadding * 2 - 54
+            let placeholder = AppLocalization.string(
+                "team.view.schedule.form.contentPlaceholder", table: "Team", locale: locale
+            )
+            #expect(width(placeholder, fieldFont) <= textRoom, "\(locale.identifier): \(placeholder)")
+        }
+    }
+
+    /// 51: submitting a search puts the keyboard away so the results are not hidden behind it.
+    @Test
+    func memberSearchSubmitDismissesTheKeyboard() throws {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+        let manageView = try String(
+            contentsOf: root.appending(path: "Dutypark/Features/Team/TeamManageView.swift"),
+            encoding: .utf8
+        )
+        let start = try #require(manageView.range(of: "private var searchPanel: some View {"))
+        let panel = String(manageView[start.lowerBound...].prefix(2_000))
+        #expect(panel.contains(".onSubmit { submitSearch() }"))
+        #expect(panel.components(separatedBy: "submitSearch()").count - 1 == 2)
+        let submit = try #require(manageView.range(of: "private func submitSearch() {"))
+        let body = String(manageView[submit.lowerBound...].prefix(200))
+        #expect(body.contains("focusedField = nil"))
+        #expect(body.contains("await viewModel.search(resetPage: true)"))
     }
 
     @Test

@@ -433,12 +433,8 @@ struct TodoDetailModal: View {
                 TodoModalBorderedAction(
                     title: todoLocalized("common.edit"),
                     systemImage: "pencil",
-                    color: DPColor.accent,
                     isLoading: isLoadingEditAttachments,
-                    action: {
-                        model.emitHaptic(.routine)
-                        showingEdit = true
-                    }
+                    action: { showingEdit = true }
                 )
                 .disabled(
                     statusChangeIsBlocked
@@ -476,10 +472,19 @@ struct TodoDetailModal: View {
             }
             .accessibilityIdentifier("todo.detail.report")
         } label: {
+            // Outlined like the "Remove my tag" action beside it, so the pair reads as one row.
             Image(systemName: "ellipsis")
                 .font(.system(size: 17, weight: .semibold))
                 .foregroundStyle(DPColor.textSecondary)
                 .frame(width: DPSize.minimumTouchTarget, height: DPSize.minimumTouchTarget)
+                .background(
+                    RoundedRectangle(cornerRadius: DPRadius.standard)
+                        .fill(DPColor.backgroundPrimary)
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: DPRadius.standard)
+                        .stroke(DPColor.borderPrimary, lineWidth: DPChrome.borderWidth)
+                )
                 .contentShape(Rectangle())
         }
         .accessibilityLabel(todoLocalized("todo.action.more"))
@@ -509,7 +514,7 @@ private struct TodoModalFooterActionLabel: View {
                 Label(title, systemImage: systemImage)
             }
         }
-        .font(DPTypography.label)
+        .font(DPTypography.bodyMedium)
         .lineLimit(2)
         .multilineTextAlignment(.center)
         .fixedSize(horizontal: false, vertical: true)
@@ -526,23 +531,32 @@ private struct TodoModalFooterActionLabel: View {
     }
 }
 
+/// Edit is the neutral half of the Edit/Delete pair, outlined exactly like the D-Day detail's
+/// Edit. The style emits the routine press feedback, so the action adds none.
 private struct TodoModalBorderedAction: View {
     let title: String
     let systemImage: String
-    let color: Color
     var isLoading = false
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            TodoModalFooterActionLabel(
-                title: title,
-                systemImage: systemImage,
-                color: color,
-                isLoading: isLoading
-            )
+            Group {
+                if isLoading {
+                    HStack(spacing: DPSpacing.extraSmall) {
+                        ProgressView()
+                            .controlSize(.small)
+                        Text(title)
+                    }
+                } else {
+                    Label(title, systemImage: systemImage)
+                }
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+            .frame(maxWidth: .infinity)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(DPOutlineButtonStyle())
     }
 }
 

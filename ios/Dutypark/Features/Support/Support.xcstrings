@@ -636,7 +636,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "신고 취소"
+            "value" : "신고 철회"
           }
         }
       }
@@ -668,7 +668,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "철회하면 검토가 중단되고 목록에는 취소됨으로 남습니다. 차단은 그대로 유지되며 친구관리의 차단한 사용자 목록에서 관리할 수 있습니다."
+            "value" : "철회하면 검토가 중단되고 목록에는 철회됨으로 남습니다. 차단은 그대로 유지되며 친구 관리의 차단한 사용자 목록에서 관리할 수 있습니다."
           }
         }
       }
@@ -716,7 +716,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이미 처리되었거나 취소된 신고입니다."
+            "value" : "이미 처리되었거나 철회된 신고입니다."
           }
         }
       }
@@ -732,7 +732,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "신고를 취소하지 못했습니다"
+            "value" : "신고를 철회하지 못했습니다"
           }
         }
       }
@@ -956,7 +956,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "취소됨"
+            "value" : "철회됨"
           }
         }
       }
@@ -1020,7 +1020,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "내가 취소한 신고입니다. 더 이상 검토하지 않습니다."
+            "value" : "내가 철회한 신고입니다. 더 이상 검토하지 않습니다."
           }
         }
       }
@@ -1030,13 +1030,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "We reviewed your report but found no breach of the terms, so no action was taken."
+            "value" : "We reviewed your report but found nothing to act on."
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "검토했지만 이용약관 위반이 확인되지 않아 별도 조치를 하지 않았습니다."
+            "value" : "검토했지만 조치할 사항을 찾지 못했습니다."
           }
         }
       }

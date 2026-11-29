@@ -108,6 +108,33 @@ struct TodoMemberTagTests {
         #expect(source.contains(#"Image(systemName: "ellipsis")"#))
     }
 
+    /// Edit and Delete are one pair: the same outline, size and weight as the D-Day detail's,
+    /// with only Delete in red. Both styles emit their own press feedback, so the actions add
+    /// none. The overflow control beside "Remove my tag" wears the same outline.
+    @Test
+    func detailFooterActionsShareTheOutlineTreatment() throws {
+        let source = try source(of: "Dutypark/Features/Todo/TodoModalViews.swift")
+        let actionsStart = try #require(source.range(of: "private var secondaryActions: some View"))
+        let menuStart = try #require(source.range(of: "private var reportMenu: some View"))
+        let labelStart = try #require(source.range(of: "private struct TodoModalFooterActionLabel: View"))
+        let editStart = try #require(source.range(of: "private struct TodoModalBorderedAction: View"))
+        let destructiveStart = try #require(source.range(of: "private struct TodoModalDestructiveAction: View"))
+        let actions = String(source[actionsStart.lowerBound..<menuStart.lowerBound])
+        let menu = String(source[menuStart.lowerBound..<labelStart.lowerBound])
+        let label = String(source[labelStart.lowerBound..<editStart.lowerBound])
+        let edit = String(source[editStart.lowerBound..<destructiveStart.lowerBound])
+
+        #expect(edit.contains(".buttonStyle(DPOutlineButtonStyle())"))
+        #expect(!edit.contains(".buttonStyle(.plain)"))
+        #expect(edit.contains(".lineLimit(1)"))
+        #expect(edit.contains(".minimumScaleFactor(0.8)"))
+        #expect(!actions.contains("color: DPColor.accent"), "Edit is neutral, not blue")
+        #expect(!actions.contains("model.emitHaptic("), "The outline styles own the press feedback")
+        #expect(label.contains(".font(DPTypography.bodyMedium)"), "The status action matches its neighbours' size")
+        #expect(menu.contains(".stroke(DPColor.borderPrimary, lineWidth: DPChrome.borderWidth)"))
+        #expect(menu.contains("RoundedRectangle(cornerRadius: DPRadius.standard)"))
+    }
+
     private func source(of relativePath: String) throws -> String {
         let projectRoot = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent()

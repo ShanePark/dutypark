@@ -29,7 +29,7 @@ struct SystemLanguageLocalizationTests {
     @Test
     func moreMenuTitlesAreTranslatedInEverySupportedLanguage() {
         #expect(moreMenuTitles(locale: .korean) == [
-            "친구관리",
+            "친구 관리",
             "알림",
             "이용 안내",
             "문의·지원",

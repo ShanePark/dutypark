@@ -426,6 +426,17 @@ final class SocialFeatureTests: XCTestCase {
         XCTAssertFalse(bar.contains(".opacity("), "the style owns the disabled look")
     }
 
+    /// 51: a submitted search puts the keyboard away, from the return key and the button alike,
+    /// so the results are not hidden behind it.
+    func testFriendSearchSubmitDismissesTheKeyboard() throws {
+        let modal = try Self.projectSource(at: "Dutypark/Features/Social/FriendSearchModalView.swift")
+        XCTAssertTrue(modal.contains(".onSubmit { search() }"))
+        XCTAssertTrue(modal.contains("Button { search() } label:"))
+        let start = try XCTUnwrap(modal.range(of: "private func search() {"))
+        let body = String(modal[start.lowerBound...].prefix(160))
+        XCTAssertTrue(body.contains("focusedField = nil"), body)
+    }
+
     func testInlineReorderSavesDropOnlyOnce() async {
         let repository = SocialRepositorySpy()
         let viewModel = SocialViewModel(repository: repository)

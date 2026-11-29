@@ -100,7 +100,7 @@ struct NotificationFeatureTests {
         // The answering administrator stays anonymous, so the row has no actor to show.
         #expect(notification.actorId == nil)
         #expect(notification.payload.subject == "Reporting a user")
-        #expect(NotificationRoute(notification: notification) == .support)
+        #expect(NotificationRoute(notification: notification) == .support(.history))
     }
 
     @Test
@@ -159,6 +159,84 @@ struct NotificationFeatureTests {
                         "Missing \(key) in \(table) for \(locale)"
                     )
                 }
+            }
+        }
+    }
+
+    @Test
+    func reportReviewsDecodeAndRouteToTheReporterReportList() throws {
+        let notification = try decodeAdminNotification(
+            type: "REPORT_REVIEWED", referenceType: "REPORT",
+            referenceID: "0190f3c2-4b1e-7c3a-9d2f-1a2b3c4d5e6f", payload: #"{"version": 1, "outcome": "RESOLVED"}"#
+        )
+
+        #expect(notification.type == .reportReviewed)
+        #expect(notification.type.rawValue == "REPORT_REVIEWED")
+        #expect(notification.referenceType == .report)
+        #expect(notification.referenceType?.rawValue == "REPORT")
+        #expect(notification.actorId == nil)
+        #expect(notification.payload.outcome == "RESOLVED")
+        #expect(NotificationRoute(notification: notification) == .support(.reports))
+    }
+
+    /// The reporter learns only whether anything was done, never which action was taken.
+    @Test
+    func reportReviewedMessagesFollowTheOutcomeWithoutNamingTheAction() throws {
+        let expectations: [(String, String, String)] = [
+            (#""outcome": "RESOLVED""#, "신고하신 내용을 검토해 조치했습니다.", "We reviewed your report and took action."),
+            (#""outcome": "DISMISSED""#, "검토했지만 조치할 사항을 찾지 못했습니다.", "We reviewed your report but found nothing to act on."),
+            (#""outcome": "SOMETHING_NEW""#, "신고하신 내용을 검토했습니다.", "We reviewed your report."),
+            (#""outcome": null"#, "신고하신 내용을 검토했습니다.", "We reviewed your report.")
+        ]
+        for (outcome, korean, english) in expectations {
+            let notification = try decodeAdminNotification(
+                type: "REPORT_REVIEWED", referenceType: "REPORT",
+                referenceID: "0190f3c2-4b1e-7c3a-9d2f-1a2b3c4d5e6f", payload: "{\"version\": 1, \(outcome)}"
+            )
+            #expect(NotificationPresentation.message(for: notification, locale: Locale(identifier: "ko")) == korean)
+            #expect(NotificationPresentation.message(for: notification, locale: Locale(identifier: "en")) == english)
+        }
+    }
+
+    @Test
+    func profileNameResetDecodesAndRoutesToMyInfo() throws {
+        let notification = try decodeAdminNotification(
+            type: "PROFILE_NAME_RESET", referenceType: "PROFILE", referenceID: "42", payload: #"{"version": 1}"#
+        )
+
+        #expect(notification.type == .profileNameReset)
+        #expect(notification.type.rawValue == "PROFILE_NAME_RESET")
+        #expect(notification.referenceType == .profile)
+        #expect(notification.referenceType?.rawValue == "PROFILE")
+        #expect(NotificationRoute(notification: notification) == .myInfo)
+        #expect(
+            NotificationPresentation.message(for: notification, locale: Locale(identifier: "ko"))
+                == "운영 정책에 따라 이름이 초기화되었습니다. 새 이름을 설정해 주세요."
+        )
+        #expect(
+            NotificationPresentation.message(for: notification, locale: Locale(identifier: "en"))
+                == "Your name was reset under our community policy. Please set a new name."
+        )
+    }
+
+    /// APNs resolves these `loc-key`s against `Localizable.strings`; the list renders from
+    /// `Notifications`, so both tables carry the same copy.
+    @Test
+    func moderationPushAlertKeysResolveInEveryLocale() throws {
+        for locale in ["en", "ko"] {
+            let url = try #require(Bundle.main.url(forResource: locale, withExtension: "lproj"))
+            let bundle = try #require(Bundle(url: url))
+            for key in [
+                "notifications.items.reportReviewedResolved",
+                "notifications.items.reportReviewedDismissed",
+                "notifications.items.reportReviewedFallback",
+                "notifications.items.profileNameReset"
+            ] {
+                let values = ["Localizable", "Notifications"].map {
+                    bundle.localizedString(forKey: key, value: key, table: $0)
+                }
+                #expect(values[0] != key, "Missing \(key) in Localizable for \(locale)")
+                #expect(values[0] == values[1], "\(key) differs between tables for \(locale)")
             }
         }
     }
@@ -1173,6 +1251,26 @@ struct NotificationFeatureTests {
                   "payload": {"version": 1, \(subjectJSON)},
                   "isRead": false,
                   "createdAt": "2026-08-12T09:51:51.163702"
+                }
+                """.utf8)
+        )
+    }
+
+    private func decodeAdminNotification(
+        type: String, referenceType: String, referenceID: String, payload: String
+    ) throws -> NotificationDTO {
+        try JSONDecoder().decode(
+            NotificationDTO.self,
+            from: Data("""
+                {
+                  "id": "ae71ee7d-3af9-4936-a6e8-75b9c0d37822",
+                  "type": "\(type)",
+                  "referenceType": "\(referenceType)",
+                  "referenceId": "\(referenceID)",
+                  "actorId": null,
+                  "payload": \(payload),
+                  "isRead": false,
+                  "createdAt": "2026-11-29T09:51:51.163702"
                 }
                 """.utf8)
         )

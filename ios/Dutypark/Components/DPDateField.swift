@@ -28,6 +28,52 @@ nonisolated enum DPDateFieldTodayAction: Equatable, Sendable {
     case commit(DateOnly)
 }
 
+/// Where a field puts its accessory when the caller decides rather than the field.
+///
+/// Rows that must look alike, such as a schedule's start and end, cannot each decide for
+/// themselves: a row a few points wider than its neighbour stacks while the neighbour does not.
+/// They report what they need through `DPDateFieldAccessoryFitKey` and are handed one answer.
+nonisolated enum DPDateFieldAccessoryLayout: Equatable, Sendable {
+    /// On the date's line, in a column this wide. A row with nothing to show reserves the
+    /// column all the same, so every date box ends at the same edge.
+    case beside(columnWidth: CGFloat)
+    /// Under the date, at the accessory's own size; an empty accessory leaves no band.
+    case below
+}
+
+/// What the fields sharing a layout need, merged: the widest date box and the widest accessory,
+/// each at its own size, and the narrowest row they have to fit in.
+nonisolated struct DPDateFieldAccessoryFit: Equatable, Sendable {
+    var fieldWidth: CGFloat = 0
+    var accessoryWidth: CGFloat = 0
+    /// Unmeasured until a row reports it.
+    var availableWidth: CGFloat = .infinity
+
+    func merged(with other: DPDateFieldAccessoryFit) -> DPDateFieldAccessoryFit {
+        DPDateFieldAccessoryFit(
+            fieldWidth: max(fieldWidth, other.fieldWidth),
+            accessoryWidth: max(accessoryWidth, other.accessoryWidth),
+            availableWidth: min(availableWidth, other.availableWidth)
+        )
+    }
+
+    /// Beside only when the widest date and the widest accessory fit the narrowest row
+    /// together; otherwise every row stacks. Until the rows are measured they stack.
+    func layout(spacing: CGFloat) -> DPDateFieldAccessoryLayout {
+        guard availableWidth.isFinite, fieldWidth > 0 else { return .below }
+        let needed = fieldWidth + (accessoryWidth > 0 ? spacing + accessoryWidth : 0)
+        return needed <= availableWidth ? .beside(columnWidth: accessoryWidth) : .below
+    }
+}
+
+struct DPDateFieldAccessoryFitKey: PreferenceKey {
+    static let defaultValue = DPDateFieldAccessoryFit()
+
+    static func reduce(value: inout DPDateFieldAccessoryFit, nextValue: () -> DPDateFieldAccessoryFit) {
+        value = value.merged(with: nextValue())
+    }
+}
+
 nonisolated enum DPDateFieldHapticPolicy {
     static func selection(for tap: DPDateFieldTap) -> DPHapticKind? {
         switch tap {
@@ -443,6 +489,7 @@ struct DPDateField<Accessory: View>: View {
     private let calendarLeadingBleed: CGFloat
     private let expansion: Binding<Bool>?
     private let accessibilityIdentifier: String?
+    private let accessoryLayout: DPDateFieldAccessoryLayout?
     private let accessory: Accessory
 
     /// Only used while no caller takes part in the state — see `expansion`.
@@ -476,6 +523,9 @@ struct DPDateField<Accessory: View>: View {
     ///     which is the caller's to seed.
     ///   - accessibilityIdentifier: names the collapsed field; its Today control gets the same
     ///     identifier with a `.today` suffix.
+    ///   - accessoryLayout: where the accessory goes, when rows that must look alike decide it
+    ///     together from what each reports through `DPDateFieldAccessoryFitKey`. `nil` — the
+    ///     default — lets the field fit it on its own.
     ///   - accessory: a control that shares the collapsed row, such as the schedule form's
     ///     optional time. It sits beside the field rather than under it so a row that has
     ///     nothing to show there leaves invisible space inside the row instead of an empty band
@@ -494,6 +544,7 @@ struct DPDateField<Accessory: View>: View {
         expansion: Binding<Bool>? = nil,
         initiallyExpanded: Bool = false,
         accessibilityIdentifier: String? = nil,
+        accessoryLayout: DPDateFieldAccessoryLayout? = nil,
         @ViewBuilder accessory: () -> Accessory
     ) {
         _value = value
@@ -508,6 +559,7 @@ struct DPDateField<Accessory: View>: View {
         self.calendarLeadingBleed = calendarLeadingBleed
         self.expansion = expansion
         self.accessibilityIdentifier = accessibilityIdentifier
+        self.accessoryLayout = accessoryLayout
         self.accessory = accessory()
 
         let now = Date()
@@ -534,19 +586,7 @@ struct DPDateField<Accessory: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: DPSpacing.small) {
-            // The accessory sits beside the date when both fit at their own widths, and drops
-            // under it when they do not (an iPhone 13 mini in English): squeezing either one
-            // cut the date off or collapsed the accessory into a pillar over the next field.
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: DPSpacing.small) {
-                    fieldRow
-                    accessory
-                }
-                VStack(alignment: .leading, spacing: DPSpacing.small) {
-                    fieldRow
-                    accessory
-                }
-            }
+            collapsedRow
             if isExpanded, !isReadOnly {
                 calendar
                     // The row owes its label column the space; the grid inside the calendar does
@@ -573,6 +613,72 @@ struct DPDateField<Accessory: View>: View {
     }
 
     // MARK: - The collapsed row
+
+    /// The accessory sits beside the date when both fit at their own widths, and drops under it
+    /// when they do not (an iPhone 13 mini in English): squeezing either one cut the date off or
+    /// collapsed the accessory into a pillar over the next field. A caller whose rows must
+    /// match makes that call for all of them instead.
+    @ViewBuilder
+    private var collapsedRow: some View {
+        switch accessoryLayout {
+        case nil:
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: DPSpacing.small) {
+                    fieldRow
+                    accessory
+                }
+                VStack(alignment: .leading, spacing: DPSpacing.small) {
+                    fieldRow
+                    accessory
+                }
+            }
+        case .beside(let columnWidth):
+            HStack(spacing: DPSpacing.small) {
+                fieldRow
+                if columnWidth > 0 {
+                    ZStack(alignment: .leading) {
+                        Color.clear.frame(width: columnWidth, height: 0)
+                        measuredAccessory
+                    }
+                }
+            }
+            .modifier(DPDateFieldFitReporter(measuringBox: measuringBox))
+        case .below:
+            VStack(alignment: .leading, spacing: DPSpacing.small) {
+                fieldRow
+                measuredAccessory
+            }
+            .modifier(DPDateFieldFitReporter(measuringBox: measuringBox))
+        }
+    }
+
+    /// The accessory at its own width, reporting that width. A conditional accessory with
+    /// nothing to show is no view at all, so it reports nothing rather than a stale width.
+    private var measuredAccessory: some View {
+        accessory
+            .fixedSize(horizontal: true, vertical: false)
+            .background {
+                GeometryReader { proxy in
+                    Color.clear.preference(
+                        key: DPDateFieldAccessoryFitKey.self,
+                        value: DPDateFieldAccessoryFit(accessoryWidth: proxy.size.width)
+                    )
+                }
+            }
+    }
+
+    /// The box at the width its own content asks for, which the drawn box — stretched to the
+    /// row — cannot report.
+    private var measuringBox: some View {
+        fieldBox(
+            foreground: DPColor.textPrimary,
+            background: .clear,
+            border: .clear,
+            borderStyle: StrokeStyle(lineWidth: DPChrome.borderWidth),
+            trailingSymbol: isReadOnly ? "lock.fill" : "calendar"
+        )
+        .fixedSize()
+    }
 
     @ViewBuilder
     private var fieldRow: some View {
@@ -1059,6 +1165,39 @@ struct DPDateField<Accessory: View>: View {
 
 /// The field on its own, for the callers with nothing to put beside it. Swift cannot default a
 /// generic parameter, so the plain form is an initializer rather than a default argument.
+/// Reports a collapsed row's room and its date box's own width to `DPDateFieldAccessoryFitKey`.
+/// Neither depends on where the accessory went, so the layout chosen from them cannot feed
+/// back into the next measurement.
+private struct DPDateFieldFitReporter<Box: View>: ViewModifier {
+    let measuringBox: Box
+
+    func body(content: Content) -> some View {
+        content
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background {
+                GeometryReader { proxy in
+                    Color.clear.preference(
+                        key: DPDateFieldAccessoryFitKey.self,
+                        value: DPDateFieldAccessoryFit(availableWidth: proxy.size.width)
+                    )
+                }
+            }
+            .background(alignment: .leading) {
+                measuringBox
+                    .hidden()
+                    .accessibilityHidden(true)
+                    .background {
+                        GeometryReader { proxy in
+                            Color.clear.preference(
+                                key: DPDateFieldAccessoryFitKey.self,
+                                value: DPDateFieldAccessoryFit(fieldWidth: proxy.size.width)
+                            )
+                        }
+                    }
+            }
+    }
+}
+
 extension DPDateField where Accessory == EmptyView {
     init(
         value: Binding<DateOnly>,

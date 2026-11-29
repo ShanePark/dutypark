@@ -206,12 +206,17 @@ nonisolated enum CalendarVisualLogic {
     /// names and starts reading as texture; the rest are counted, as on the mobile web.
     static let maximumTagsPerCellSchedule = 3
 
-    /// Korean form labels are all two-character words ("공개 범위", "첨부파일"), so a
-    /// two-character column wraps the four-character ones into an even block and leaves the date
-    /// and time controls beside them the room a phone cannot spare. Latin labels have no such
-    /// break point inside a word, so they keep a column wide enough for the longest of them.
+    /// The floor of a form's label column before its labels are measured: Korean labels are
+    /// short, Latin ones need room for the longest of them.
     static func formLabelWidth(locale: Locale) -> CGFloat {
         locale.language.languageCode?.identifier == "ko" ? 28 : 88
+    }
+
+    /// The label column holds its widest label on one line — a label wrapped inside it read as
+    /// two labels and made its row taller than the control beside it — and never shrinks below
+    /// the floor. Whole points, so sub-point text metrics do not move every row.
+    static func formLabelColumnWidth(minimum: CGFloat, labelWidths: some Sequence<CGFloat>) -> CGFloat {
+        max(minimum, (labelWidths.max() ?? 0).rounded(.up))
     }
 
     /// How far a form row's content sits from the form's own leading edge: the label column and

@@ -18,9 +18,9 @@ final class ConfirmationDialogCopyTests: XCTestCase {
         Expected(table: "Social", key: "social.confirm.reject.title", ko: "요청을 거절할까요?", en: "Reject this request?"),
         Expected(table: "Social", key: "social.confirm.reject.action", ko: "거절", en: "Reject"),
         Expected(table: "Social", key: "social.confirm.cancel.title", ko: "요청을 철회할까요?", en: "Withdraw this request?"),
-        Expected(table: "Social", key: "social.confirm.cancel.action", ko: "요청 철회", en: "Withdraw request"),
+        Expected(table: "Social", key: "social.confirm.cancel.action", ko: "철회", en: "Withdraw"),
         Expected(table: "Social", key: "social.confirm.removeFamily.title", ko: "가족에서 제외할까요?", en: "Remove from family?"),
-        Expected(table: "Social", key: "social.confirm.removeFamily.action", ko: "가족에서 제외", en: "Remove from family"),
+        Expected(table: "Social", key: "social.confirm.removeFamily.action", ko: "제외", en: "Remove"),
         Expected(table: "Social", key: "social.confirm.removeFriend.title", ko: "친구를 삭제할까요?", en: "Remove this friend?"),
         Expected(table: "Social", key: "social.confirm.removeFriend.action", ko: "삭제", en: "Remove"),
         Expected(table: "Social", key: "social.confirm.block.title", ko: "이 사용자를 차단할까요?", en: "Block this user?"),
@@ -33,7 +33,7 @@ final class ConfirmationDialogCopyTests: XCTestCase {
         Expected(table: "Social", key: "social.confirm.sendFriend.action", ko: "보내기", en: "Send"),
         Expected(table: "Social", key: "social.action.cancelDialog", ko: "취소", en: "Cancel"),
         // Todo
-        Expected(table: "Todo", key: "todo.confirm.deleteTitle", ko: "Todo를 삭제할까요?", en: "Delete Todo?"),
+        Expected(table: "Todo", key: "todo.confirm.deleteTitle", ko: "할 일을 삭제할까요?", en: "Delete Todo?"),
         Expected(table: "Todo", key: "todo.action.delete", ko: "삭제", en: "Delete"),
         Expected(table: "Todo", key: "todo.confirm.leaveTitle", ko: "내 태그를 해제할까요?", en: "Remove your tag?"),
         Expected(table: "Todo", key: "todo.confirm.leaveAction", ko: "해제", en: "Remove"),
@@ -156,9 +156,10 @@ final class ConfirmationDialogCopyTests: XCTestCase {
         }
     }
 
-    /// The confirm button repeats the label of the action that opened it (n03, n05), and
-    /// "취소 / Cancel" stays the dismiss label only. Removing a family tag keeps the
-    /// friendship, so it is not styled as destructive (web parity).
+    /// The confirm button is the verb of the action that opened it (n03, n05): short enough
+    /// to show in full, and still recognisably the same action. "취소 / Cancel" stays the
+    /// dismiss label only. Removing a family tag keeps the friendship, so it is not styled as
+    /// destructive (web parity).
     func testSocialConfirmLabelsMatchTheirTriggeringActions() throws {
         for locale in ["ko", "en"] {
             let url = try XCTUnwrap(Bundle.main.url(forResource: locale, withExtension: "lproj"))
@@ -166,8 +167,14 @@ final class ConfirmationDialogCopyTests: XCTestCase {
             func text(_ key: String) -> String {
                 bundle.localizedString(forKey: key, value: key, table: "Social")
             }
-            XCTAssertEqual(text("social.confirm.cancel.action"), text("social.action.cancel"), locale)
-            XCTAssertEqual(text("social.confirm.removeFamily.action"), text("social.action.removeFamily"), locale)
+            for (confirm, trigger) in [
+                ("social.confirm.cancel.action", "social.action.cancel"),
+                ("social.confirm.removeFamily.action", "social.action.removeFamily"),
+            ] {
+                XCTAssertTrue(text(trigger).contains(text(confirm)), "\(confirm) in \(locale)")
+                XCTAssertFalse(text(confirm).contains(" "), "\(confirm) is one word in \(locale)")
+                XCTAssertNotEqual(text(confirm), text("social.action.cancelDialog"), locale)
+            }
             XCTAssertNotEqual(text("social.action.cancel"), text("social.action.cancelDialog"), locale)
             XCTAssertFalse(text("social.action.cancel").contains(text("social.action.cancelDialog")), locale)
         }

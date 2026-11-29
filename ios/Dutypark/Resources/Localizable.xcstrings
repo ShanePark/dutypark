@@ -67,6 +67,18 @@
     "notifications.items.inquiryAnsweredFallback" : { "localizations" : {
       "en" : { "stringUnit" : { "state" : "translated", "value" : "Your inquiry has been answered." } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "문의에 답변이 등록되었습니다." } }
     } },
+    "notifications.items.reportReviewedResolved" : { "localizations" : {
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "We reviewed your report and took action." } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "신고하신 내용을 검토해 조치했습니다." } }
+    } },
+    "notifications.items.reportReviewedDismissed" : { "localizations" : {
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "We reviewed your report but found nothing to act on." } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "검토했지만 조치할 사항을 찾지 못했습니다." } }
+    } },
+    "notifications.items.reportReviewedFallback" : { "localizations" : {
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "We reviewed your report." } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "신고하신 내용을 검토했습니다." } }
+    } },
+    "notifications.items.profileNameReset" : { "localizations" : {
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "Your name was reset under our community policy. Please set a new name." } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "운영 정책에 따라 이름이 초기화되었습니다. 새 이름을 설정해 주세요." } }
+    } },
     "auth.login.backHome" : { "localizations" : {
       "en" : { "stringUnit" : { "state" : "translated", "value" : "Back to home" } },
       "ko" : { "stringUnit" : { "state" : "translated", "value" : "홈으로 돌아가기" } }

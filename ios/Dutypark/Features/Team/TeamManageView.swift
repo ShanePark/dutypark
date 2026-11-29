@@ -1137,10 +1137,10 @@ private struct TeamMemberSearchView: View {
                     .submitLabel(.search)
                     .focused($focusedField, equals: .keyword)
                     .dpInputChrome()
-                    .onSubmit { Task { await viewModel.search(resetPage: true) } }
+                    .onSubmit { submitSearch() }
 
                     Button {
-                        Task { await viewModel.search(resetPage: true) }
+                        submitSearch()
                     } label: {
                         Image(systemName: "magnifyingglass")
                             .frame(width: DPSize.minimumTouchTarget, height: DPSize.minimumTouchTarget)
@@ -1219,6 +1219,12 @@ private struct TeamMemberSearchView: View {
             }
             .padding(DPSpacing.medium)
         }
+    }
+
+    /// The keyboard goes away with the search so it does not cover the results.
+    private func submitSearch() {
+        focusedField = nil
+        Task { await viewModel.search(resetPage: true) }
     }
 
     private func memberRow(_ member: MemberInviteCandidateDTO, index: Int) -> some View {

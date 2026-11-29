@@ -95,7 +95,7 @@ final class SocialViewEntryUITests: XCTestCase {
             "Friend management opened from the More menu must stay on the More tab"
         )
         XCTAssertTrue(
-            app.navigationBars.staticTexts["친구관리"].waitForExistence(timeout: 10),
+            app.navigationBars.staticTexts["친구 관리"].waitForExistence(timeout: 10),
             "The pushed friend management screen must keep its own title"
         )
 

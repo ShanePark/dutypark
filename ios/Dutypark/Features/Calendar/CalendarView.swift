@@ -2709,9 +2709,9 @@ private struct DayDetailView: View {
     @ViewBuilder
     private var modalModeBadge: some View {
         if createsSchedule {
-            modeBadge("calendar.schedule.add", color: DPColor.success)
+            modeBadge("calendar.schedule.add")
         } else if editorSchedule != nil {
-            modeBadge("calendar.schedule.edit", color: DPColor.accent)
+            modeBadge("calendar.schedule.edit")
         }
     }
 
@@ -2988,13 +2988,13 @@ private struct DayDetailView: View {
         .buttonStyle(.plain)
     }
 
-    private func modeBadge(_ key: String, color: Color) -> some View {
+    private func modeBadge(_ key: String) -> some View {
         Text(CalendarLocalization.text(key))
             .font(DPTypography.caption)
-            .foregroundStyle(color)
+            .foregroundStyle(DPColor.accent)
             .padding(.horizontal, DPSpacing.small)
             .padding(.vertical, 3)
-            .background(color.opacity(0.12))
+            .background(DPColor.accent.opacity(0.12))
             .clipShape(RoundedRectangle(cornerRadius: DPRadius.small))
     }
 
@@ -3200,6 +3200,10 @@ private struct ScheduleEditorView<Header: View>: View {
     @State private var isTagSelectorExpanded = false
     @ScaledMetric(relativeTo: .subheadline) private var rowLabelWidth: CGFloat =
         CalendarVisualLogic.formLabelWidth(locale: CalendarLocalization.selectedLocale)
+    /// Each label's own one-line width, keyed by its string key.
+    @State private var labelWidths: [String: CGFloat] = [:]
+    /// What the start and end rows need, so both put their time in the same place.
+    @State private var dateAccessoryFit = DPDateFieldAccessoryFit()
     /// Reserved on every date and time cell so a row keeps its height in each of the time's
     /// states. It follows the body text style because the pickers it has to fit do.
     @ScaledMetric(relativeTo: .body) private var dateRowHeight: CGFloat =
@@ -3514,11 +3518,11 @@ private struct ScheduleEditorView<Header: View>: View {
     }
 
     /// Start and end are two rows of one shape: a label, the day, and the optional time beside
-    /// it — the arrangement the web keeps as well. The two controls have to share a line: the
-    /// end's time button is deliberately absent until a start time exists, and a row that
-    /// stacked them had to reserve that absent button's height anyway (a time may never move
-    /// the fields below it), which left a visible hole under the end date. Beside the date the
-    /// same reserve is invisible.
+    /// it — the arrangement the web keeps as well. The rows decide that shape together: both
+    /// put their time beside the date when the widest date and the widest time fit the row,
+    /// and both put it below when they do not (an iPhone 13 mini in English). Beside the date,
+    /// every row reserves the same time column, so the two date boxes end at one edge whether
+    /// or not a row has a time yet.
     ///
     /// The calendar the day is picked in does not share the row's width: it bleeds back across
     /// the label column, because seven columns squeezed into what the label leaves are 29
@@ -3535,6 +3539,9 @@ private struct ScheduleEditorView<Header: View>: View {
             .id(ScheduleDateField.end)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        // The two rows decide together where their times go, so a few points' difference
+        // between them can no longer put one time beside its date and the other below.
+        .onPreferenceChange(DPDateFieldAccessoryFitKey.self) { dateAccessoryFit = $0 }
         // The calendar needs the height the keyboard is holding, and it has just taken the
         // screen from whatever field was being typed into.
         .onChange(of: expandedDateField) { _, field in
@@ -3656,8 +3663,9 @@ private struct ScheduleEditorView<Header: View>: View {
             minimum: minimum,
             isReadOnly: isReadOnly,
             locale: CalendarLocalization.selectedLocale,
-            calendarLeadingBleed: CalendarVisualLogic.formRowContentInset(labelWidth: rowLabelWidth),
+            calendarLeadingBleed: CalendarVisualLogic.formRowContentInset(labelWidth: labelColumnWidth),
             expansion: expansion(of: field),
+            accessoryLayout: dateAccessoryFit.layout(spacing: DPSpacing.small),
             accessory: accessory
         )
     }
@@ -3697,9 +3705,12 @@ private struct ScheduleEditorView<Header: View>: View {
 
     /// The time is optional: until it is added the field stays empty instead of showing a
     /// midnight the user would feel obliged to correct.
-    @ViewBuilder
+    ///
     /// The end time depends on the start, so until a start time exists the end offers no button
-    /// at all: an always-visible control the user cannot use reads as something broken.
+    /// at all: an always-visible control the user cannot use reads as something broken. With
+    /// nothing to offer the cell is no view at all, so a stacked row leaves no band under its
+    /// date and a row beside it is held to the shared column by the date field instead.
+    @ViewBuilder
     private func timeControl(
         time: Binding<Date?>,
         fieldKey: String,
@@ -3708,8 +3719,12 @@ private struct ScheduleEditorView<Header: View>: View {
         add: @escaping () -> Void,
         remove: @escaping () -> Void
     ) -> some View {
-        HStack(spacing: DPSpacing.extraSmall) {
-            if time.wrappedValue != nil {
+        // The button that adds a time is shorter than the picker that replaces it, so a cell
+        // sized to whichever it holds moved every field below it the moment a time was added.
+        // The height is fixed rather than a floor because a picker handed a taller proposal
+        // grows into it, and `fixedSize` keeps each control at its own size within that height.
+        if time.wrappedValue != nil {
+            HStack(spacing: DPSpacing.extraSmall) {
                 // The bound is a whole instant, not a clock reading, so it only narrows the
                 // wheel while the end sits on the start's own day; a later end day is free.
                 // That holds because the end's clock is kept anchored to the end's own date.
@@ -3738,40 +3753,44 @@ private struct ScheduleEditorView<Header: View>: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(CalendarLocalization.text("calendar.schedule.time.remove"))
-            } else if canAdd {
-                Button {
-                    add()
-                    DPHapticCenter.shared.emit(.selection)
-                } label: {
-                    Label(
-                        CalendarLocalization.text("calendar.schedule.time.add"),
-                        systemImage: "clock"
-                    )
-                    .font(DPFont.light(size: 13, relativeTo: .subheadline))
-                    .foregroundStyle(DPColor.accent)
-                    .lineLimit(1)
-                    .fixedSize()
-                    .padding(.horizontal, DPSpacing.small)
-                    .padding(.vertical, 7)
-                    .background(DPColor.accentSoft)
-                    .clipShape(RoundedRectangle(cornerRadius: DPRadius.compact))
-                }
-                .buttonStyle(.plain)
             }
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(height: dateRowHeight, alignment: .leading)
+        } else if canAdd {
+            Button {
+                add()
+                DPHapticCenter.shared.emit(.selection)
+            } label: {
+                Label(
+                    CalendarLocalization.text("calendar.schedule.time.add"),
+                    systemImage: "clock"
+                )
+                .font(DPFont.light(size: 13, relativeTo: .subheadline))
+                .foregroundStyle(DPColor.accent)
+                .lineLimit(1)
+                .fixedSize()
+                .padding(.horizontal, DPSpacing.small)
+                .padding(.vertical, 7)
+                .background(DPColor.accentSoft)
+                .clipShape(RoundedRectangle(cornerRadius: DPRadius.compact))
+            }
+            .buttonStyle(.plain)
+            .frame(height: dateRowHeight, alignment: .leading)
         }
-        // The button that adds a time is shorter than the picker that replaces it, so a row
-        // sized to whichever it holds moved every field below it the moment a time was added.
-        // The height is fixed rather than a floor because a picker handed a taller proposal
-        // grows into it, and `fixedSize` keeps each control at its own size within that height.
-        .fixedSize(horizontal: false, vertical: true)
-        .frame(height: dateRowHeight, alignment: .leading)
+    }
+
+    private var labelColumnWidth: CGFloat {
+        CalendarVisualLogic.formLabelColumnWidth(minimum: rowLabelWidth, labelWidths: labelWidths.values)
     }
 
     private func rowLabel(_ key: String, topPadding: CGFloat = 0) -> some View {
         Text(CalendarLocalization.text(key))
             .font(DPFont.light(size: 13, relativeTo: .subheadline))
             .foregroundStyle(DPColor.textSecondary)
-            .frame(width: rowLabelWidth, alignment: .leading)
+            .lineLimit(1)
+            .fixedSize()
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { labelWidths[key] = $0 }
+            .frame(width: labelColumnWidth, alignment: .leading)
             .padding(.top, topPadding)
     }
 
@@ -4239,6 +4258,7 @@ private struct ScheduleSearchView: View {
     let onDismissabilityChange: (Bool) -> Void
     let dismiss: () -> Void
     @State private var isSelectingResult = false
+    @FocusState private var isQueryFocused: Bool
 
     private var trimmedQuery: String {
         model.searchQuery.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -4273,6 +4293,7 @@ private struct ScheduleSearchView: View {
                     .font(DPTypography.body)
                     .foregroundStyle(DPColor.textPrimary)
                     .submitLabel(.search)
+                    .focused($isQueryFocused)
                     .onSubmit(performSearch)
                     .padding(.horizontal, DPSpacing.compact)
                     .frame(minHeight: DPSize.minimumTouchTarget)
@@ -4369,7 +4390,10 @@ private struct ScheduleSearchView: View {
         .padding(DPSpacing.medium)
     }
 
+    /// The return key and the button both submit here, so either one hands the screen from the
+    /// keyboard to the results.
     private func performSearch() {
+        isQueryFocused = false
         guard !trimmedQuery.isEmpty, !model.isSearching else { return }
         Task { await model.search() }
     }

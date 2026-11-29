@@ -391,7 +391,7 @@ struct AttachmentPicker: View {
                 .clipShape(RoundedRectangle(cornerRadius: DPRadius.compact))
                 .overlay {
                     RoundedRectangle(cornerRadius: DPRadius.compact)
-                        .stroke(DPColor.borderPrimary, lineWidth: DPChrome.borderWidth)
+                        .strokeBorder(DPColor.borderPrimary, lineWidth: DPChrome.borderWidth)
                 }
                 .accessibilityIdentifier("attachment.uploading")
             }
@@ -544,7 +544,7 @@ struct AttachmentPicker: View {
         .clipShape(RoundedRectangle(cornerRadius: DPRadius.compact))
         .overlay {
             RoundedRectangle(cornerRadius: DPRadius.compact)
-                .stroke(DPColor.borderPrimary, lineWidth: DPChrome.borderWidth)
+                .strokeBorder(DPColor.borderPrimary, lineWidth: DPChrome.borderWidth)
         }
         .contextMenu {
             Button {

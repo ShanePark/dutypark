@@ -950,7 +950,7 @@ struct TodoView: View {
                     selectStatus(status)
                 } label: {
                     statusChipContent(status)
-                        .padding(.horizontal, 9)
+                        .padding(.horizontal, 7)
                         .frame(maxWidth: .infinity, minHeight: DPSize.minimumTouchTarget)
                         .foregroundStyle(status.color)
                         .background(
@@ -994,24 +994,30 @@ struct TodoView: View {
     private func statusChipContent(_ status: TodoStatus) -> some View {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: 5) {
-                Image(systemName: status.systemImage)
-                    .font(.system(size: 15, weight: .semibold))
+                statusChipIcon(status, size: 15)
                 statusChipLabel(status)
                 Spacer(minLength: 0)
                 statusChipCount(status)
             }
-            HStack(spacing: 4) {
+            HStack(spacing: 3) {
+                statusChipIcon(status, size: 12)
                 statusChipLabel(status)
                 Spacer(minLength: 0)
                 statusChipCount(status)
             }
-            HStack(spacing: 4) {
+            HStack(spacing: 3) {
+                statusChipIcon(status, size: 12)
                 statusChipLabel(status)
                     .minimumScaleFactor(0.8)
                 Spacer(minLength: 0)
                 statusChipCount(status)
             }
         }
+    }
+
+    private func statusChipIcon(_ status: TodoStatus, size: CGFloat) -> some View {
+        Image(systemName: status.systemImage)
+            .font(.system(size: size, weight: .semibold))
     }
 
     private func statusChipLabel(_ status: TodoStatus) -> some View {
@@ -1335,7 +1341,7 @@ private struct TodoKanbanColumn: View {
             ScrollView(.vertical) {
                 LazyVStack(spacing: DPSpacing.small) {
                     if todos.isEmpty {
-                        TodoColumnAddCard(isCompact: false, action: add)
+                        TodoColumnAddCard(isCompact: false, tint: status.color, action: add)
                     } else {
                         ForEach(Array(todos.enumerated()), id: \.element.id) { index, todo in
                             TodoCard(
@@ -1371,7 +1377,7 @@ private struct TodoKanbanColumn: View {
                         // Hidden mid-drag so the end-of-column drop indicator stays
                         // right below the last card.
                         if draggedTodoID == nil {
-                            TodoColumnAddCard(isCompact: true, action: add)
+                            TodoColumnAddCard(isCompact: true, tint: status.color, action: add)
                                 .accessibilityIdentifier("todo.addRow.\(status.rawValue)")
                         }
                     }
@@ -1679,20 +1685,22 @@ private enum TodoDropEdge: Equatable {
 
 /// The dashed add card: full height in an empty column, and a compact inline
 /// row after the last card of a non-empty one.
+/// Drawn in its column's tint, like the column header above it.
 private struct TodoColumnAddCard: View {
     let isCompact: Bool
+    let tint: Color
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             label
-                .foregroundStyle(DPColor.accent)
+                .foregroundStyle(tint)
                 .frame(maxWidth: .infinity, minHeight: isCompact ? DPSize.minimumTouchTarget : 112)
                 .background(DPColor.backgroundCard.opacity(0.6))
                 .clipShape(RoundedRectangle(cornerRadius: DPRadius.large))
                 .overlay(
                     RoundedRectangle(cornerRadius: DPRadius.large)
-                        .stroke(DPColor.accent.opacity(0.25), style: StrokeStyle(lineWidth: DPChrome.borderWidth, dash: [5]))
+                        .stroke(tint.opacity(0.25), style: StrokeStyle(lineWidth: DPChrome.borderWidth, dash: [5]))
                 )
         }
         .buttonStyle(.plain)
@@ -2277,15 +2285,8 @@ struct TodoFormSheet: View {
 
     private var formContent: some View {
         VStack(alignment: .leading, spacing: DPSpacing.compact) {
-            HStack(alignment: .bottom, spacing: DPSpacing.small) {
-                titleField
-
-                if showsStatusSelection {
-                    statusPicker
-                        .frame(width: 132)
-                }
-            }
-            .id(TodoFormField.title)
+            titleField
+                .id(TodoFormField.title)
 
             TodoFormSection(title: todoLocalized("todo.field.content")) {
                 TextEditor(text: $draft.content)
@@ -2363,8 +2364,6 @@ struct TodoFormSheet: View {
 
             TodoFormSection(title: todoLocalized("todo.label.attachments")) {
                 AttachmentPicker(model: attachmentModel)
-                    .background(DPColor.backgroundTertiary)
-                    .clipShape(RoundedRectangle(cornerRadius: DPRadius.standard))
             }
         }
         .padding(.horizontal, DPSpacing.medium)
@@ -2387,21 +2386,30 @@ struct TodoFormSheet: View {
                     .foregroundStyle(draft.title.count > 50 ? DPColor.danger : DPColor.textMuted)
             }
 
-            TextField("", text: $draft.title, prompt: Text(todoLocalized("todo.field.title")))
-                .textInputAutocapitalization(.sentences)
-                .focused($focusedField, equals: .title)
-                .accessibilityIdentifier("todo.form.title")
-                .dpInputChrome(
-                    isFocused: focusedField == .title,
-                    isInvalid: isTitleTouched && draft.title.count > 50
-                )
-                .onChange(of: draft.title) { _, title in
-                    isTitleEdited = true
-                    if title.isEmpty { isTitleTouched = true }
+            // The header above spans the whole row, so its counter ends where the row does;
+            // the status picker shares the field's line under it.
+            HStack(spacing: DPSpacing.small) {
+                TextField("", text: $draft.title, prompt: Text(todoLocalized("todo.field.title")))
+                    .textInputAutocapitalization(.sentences)
+                    .focused($focusedField, equals: .title)
+                    .accessibilityIdentifier("todo.form.title")
+                    .dpInputChrome(
+                        isFocused: focusedField == .title,
+                        isInvalid: isTitleTouched && draft.title.count > 50
+                    )
+                    .onChange(of: draft.title) { _, title in
+                        isTitleEdited = true
+                        if title.isEmpty { isTitleTouched = true }
+                    }
+                    .onChange(of: focusedField) { previous, _ in
+                        if previous == .title, isTitleEdited { isTitleTouched = true }
+                    }
+
+                if showsStatusSelection {
+                    statusPicker
+                        .frame(width: 132)
                 }
-                .onChange(of: focusedField) { previous, _ in
-                    if previous == .title, isTitleEdited { isTitleTouched = true }
-                }
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

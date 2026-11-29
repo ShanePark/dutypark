@@ -1053,7 +1053,7 @@ private struct TeamScheduleEditor: View {
     @FocusState private var focusedField: TeamScheduleField?
     @State private var expandedDateField: TeamScheduleDateField?
     @ScaledMetric(relativeTo: .subheadline) private var rowLabelWidth =
-        CalendarVisualLogic.formLabelWidth(locale: AppLocalization.locale)
+        TeamScheduleEditorLayout.labelWidth(locale: AppLocalization.locale)
     @ScaledMetric(relativeTo: .body) private var dateRowHeight = CalendarVisualLogic.scheduleDateRowHeight
     private let initialDraft: TeamScheduleDraft
 
@@ -1118,7 +1118,7 @@ private struct TeamScheduleEditor: View {
         )
     }
 
-    // The same label column and date field as the personal schedule editor, so a team
+    // The same label style, gap and date field as the personal schedule editor, so a team
     // schedule reads and edits like any other schedule.
     private var editorForm: some View {
         VStack(alignment: .leading, spacing: DPSpacing.small) {
@@ -1312,6 +1312,17 @@ private struct TeamScheduleEditor: View {
         case .dismiss:
             dismiss()
         }
+    }
+}
+
+nonisolated enum TeamScheduleEditorLayout {
+    /// The personal editor's English column is sized for "Attachments", a row this editor does
+    /// not have. Its own longest label is "Details", so the column hugs that with the same few
+    /// points of slack, which also leaves the title placeholder room to show in full.
+    static func labelWidth(locale: Locale) -> CGFloat {
+        locale.language.languageCode?.identifier == "ko"
+            ? CalendarVisualLogic.formLabelWidth(locale: locale)
+            : 48
     }
 }
 

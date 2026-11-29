@@ -57,8 +57,8 @@ final class TodoConfirmationVisualUITests: XCTestCase {
         deleteButton.tap()
 
         assertCenteredConfirmation(
-            title: "Todo를 삭제할까요?",
-            message: "Todo와 첨부파일이 함께 삭제됩니다.",
+            title: "할 일을 삭제할까요?",
+            message: "할 일과 첨부파일이 함께 삭제됩니다.",
             confirmTitle: "삭제",
             in: app
         )

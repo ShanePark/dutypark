@@ -175,6 +175,33 @@ final class DPFriendTagSelectorLayoutTests: XCTestCase {
         )
     }
 
+    /// The section label already says "Tag friends", so the collapsed button repeating it
+    /// truncates in a narrow schedule column; it reads as a muted prompt instead.
+    func testTheCollapsedButtonShowsAMutedChoosePromptInsteadOfTheSectionTitle() throws {
+        let collapsed = try Self.collapsedButtonBody()
+
+        XCTAssertFalse(
+            collapsed.contains("Text(localized(\"friendTag.title\"))"),
+            "Repeating the section title in the collapsed button truncates it"
+        )
+        let prompt = try XCTUnwrap(
+            collapsed.range(of: "Text(localized(\"friendTag.expand\"))"),
+            "The collapsed button must invite the user to choose friends"
+        )
+        let style = collapsed[prompt.upperBound...].prefix(160)
+        XCTAssertTrue(
+            style.contains(".foregroundStyle(DPColor.textMuted)"),
+            "The prompt is placeholder copy, so it uses the muted text colour"
+        )
+    }
+
+    private static func collapsedButtonBody() throws -> Substring {
+        let source = try selectorSource()
+        let start = try XCTUnwrap(source.range(of: "private var collapsedButton: some View {"))
+        let end = try XCTUnwrap(source.range(of: "private var expandedSelector: some View {"))
+        return source[start.upperBound..<end.lowerBound]
+    }
+
     private static func cardBody() throws -> Substring {
         let source = try selectorSource()
         let start = try XCTUnwrap(source.range(of: "private func card(_ item: DPFriendTagItem)"))

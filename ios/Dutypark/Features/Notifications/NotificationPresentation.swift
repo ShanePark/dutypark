@@ -6,7 +6,8 @@ nonisolated enum NotificationRoute: Equatable, Hashable, Sendable {
     case taggedSchedule(ScheduleID)
     case todo(TodoID?)
     case member(MemberID)
-    case support
+    case support(SupportTab)
+    case myInfo
 
     init?(notification: NotificationDTO) {
         switch notification.referenceType {
@@ -29,7 +30,14 @@ nonisolated enum NotificationRoute: Equatable, Hashable, Sendable {
         // The inquiry itself has no screen of its own: the answer is read in the
         // support screen's history tab, which loads the member's whole list.
         case .inquiry:
-            self = .support
+            self = .support(.history)
+        // A reviewed report reads its outcome in the reporter's own report list, the
+        // same `/support?tab=reports` the push carries.
+        case .report:
+            self = .support(.reports)
+        // A name reset sends the member to My info, where the name is edited.
+        case .profile:
+            self = .myInfo
         case .unknown, nil:
             return nil
         }
@@ -147,6 +155,16 @@ nonisolated enum NotificationPresentation {
                 fallbackKey: "notifications.items.inquiryAnsweredFallback",
                 locale: locale
             )
+        case .reportReviewed:
+            // Only the outcome is shared; the action taken on the other member stays private.
+            let key = switch notification.payload.outcome {
+            case "RESOLVED": "notifications.items.reportReviewedResolved"
+            case "DISMISSED": "notifications.items.reportReviewedDismissed"
+            default: "notifications.items.reportReviewedFallback"
+            }
+            return localized(key, locale: locale)
+        case .profileNameReset:
+            return localized("notifications.items.profileNameReset", locale: locale)
         case .unknown:
             return localized("notifications.items.generic", locale: locale)
         }

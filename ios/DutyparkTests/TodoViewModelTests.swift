@@ -352,9 +352,10 @@ struct TodoViewModelTests {
         #expect(modalSource.contains("model.move(currentTodo, to: destination)"))
     }
 
-    /// At 375pt each of the three chips is about 109pt wide, too narrow for the icon plus
-    /// "In progress": the chip drops the icon first and only then shrinks the label, so the
-    /// whole label stays visible in Korean and English.
+    /// At 375pt each of the three chips is about 109pt wide, too narrow for the full-size icon
+    /// plus "In progress". Dropping the icon left that one chip without the mark its neighbours
+    /// carry, so every layout keeps the icon: the chip tightens the icon and spacing first and
+    /// only then shrinks the label, so the whole label stays visible in Korean and English.
     @Test
     func statusChipsKeepTheWholeLabelAtCompactWidth() throws {
         let root = URL(fileURLWithPath: #filePath)
@@ -371,10 +372,62 @@ struct TodoViewModelTests {
         let chip = String(boardSource[start.lowerBound..<end.lowerBound])
 
         #expect(chip.contains("ViewThatFits(in: .horizontal)"))
-        #expect(chip.components(separatedBy: "Image(systemName: status.systemImage)").count == 2,
-                "only the widest layout shows the icon")
+        #expect(chip.components(separatedBy: "HStack(spacing:").count - 1 == 3)
+        #expect(chip.components(separatedBy: "statusChipIcon(status, size:").count - 1 == 3,
+                "every layout shows the icon")
+        #expect(chip.contains("Image(systemName: status.systemImage)"))
         #expect(chip.contains(".minimumScaleFactor(0.8)"))
         #expect(boardSource.contains("statusChipContent(status)"))
+    }
+
+    /// The title's counter belongs to the whole row, like every other counter in the app: it
+    /// ends where the status picker does, not where the title field does.
+    @Test
+    func editorTitleCounterEndsAtTheRowsTrailingEdge() throws {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+        let source = try String(
+            contentsOf: root.appending(path: "Dutypark/Features/Todo/TodoView.swift"),
+            encoding: .utf8
+        )
+        let formStart = try #require(source.range(of: "private var formContent: some View"))
+        let titleStart = try #require(source.range(of: "private var titleField: some View"))
+        let pickerStart = try #require(source.range(of: "private var statusPicker: some View"))
+        let form = String(source[formStart.lowerBound..<titleStart.lowerBound])
+        let title = String(source[titleStart.lowerBound..<pickerStart.lowerBound])
+
+        #expect(!form.contains("HStack(alignment: .bottom"))
+        #expect(!form.contains("statusPicker"))
+        let counter = try #require(title.range(of: #""\(draft.title.count)/50""#))
+        let field = try #require(title.range(of: "TextField(\"\", text: $draft.title"))
+        let picker = try #require(title.range(of: "statusPicker"))
+        #expect(counter.lowerBound < field.lowerBound, "The counter heads the row")
+        #expect(field.lowerBound < picker.lowerBound, "The picker shares the field's line, under the counter")
+    }
+
+    /// The attachment controls sit on the form itself: a tinted, clipped well around them drew a
+    /// grey band under the add button and cut off the last file row's bottom border.
+    @Test
+    func editorAttachmentsSitOnTheFormWithoutAClippedWell() throws {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+        let source = try String(
+            contentsOf: root.appending(path: "Dutypark/Features/Todo/TodoView.swift"),
+            encoding: .utf8
+        )
+        let picker = try String(
+            contentsOf: root.appending(path: "Dutypark/Features/Attachments/AttachmentPicker.swift"),
+            encoding: .utf8
+        )
+        let use = try #require(source.range(of: "AttachmentPicker(model: attachmentModel)"))
+        let after = String(source[use.upperBound...].prefix(160))
+
+        #expect(!after.contains(".background(DPColor.backgroundTertiary)"))
+        #expect(!after.contains(".clipShape("))
+        #expect(!picker.contains(".stroke(DPColor.borderPrimary"), "Row borders are drawn inside their rows")
+        #expect(picker.contains(".strokeBorder(DPColor.borderPrimary, lineWidth: DPChrome.borderWidth)"))
     }
 
     @Test
@@ -534,9 +587,9 @@ struct TodoViewModelTests {
         let columnStart = try #require(source.range(of: "private struct TodoKanbanColumn: View"))
         let cardStart = try #require(source.range(of: "private struct TodoCard: View", range: columnStart.upperBound..<source.endIndex))
         let column = String(source[columnStart.lowerBound..<cardStart.lowerBound])
-        let emptyCard = try #require(column.range(of: "TodoColumnAddCard(isCompact: false, action: add)"))
+        let emptyCard = try #require(column.range(of: "TodoColumnAddCard(isCompact: false, tint: status.color, action: add)"))
         let cards = try #require(column.range(of: "ForEach(Array(todos.enumerated())"))
-        let row = try #require(column.range(of: "TodoColumnAddCard(isCompact: true, action: add)"))
+        let row = try #require(column.range(of: "TodoColumnAddCard(isCompact: true, tint: status.color, action: add)"))
         let rowID = try #require(column.range(of: #".accessibilityIdentifier("todo.addRow.\(status.rawValue)")"#))
         let dropZone = try #require(column.range(of: "TodoColumnDropZone("))
 
@@ -553,7 +606,10 @@ struct TodoViewModelTests {
         let addCard = String(source[viewStart.lowerBound..<viewEnd.lowerBound])
         #expect(addCard.contains(".frame(maxWidth: .infinity, minHeight: isCompact ? DPSize.minimumTouchTarget : 112)"))
         #expect(addCard.contains("DPColor.backgroundCard.opacity(0.6)"))
-        #expect(addCard.contains("DPColor.accent.opacity(0.25), style: StrokeStyle(lineWidth: DPChrome.borderWidth, dash: [5])"))
+        // The card takes its column's tint, so an empty Done column is not drawn in To do's blue.
+        #expect(addCard.contains(".foregroundStyle(tint)"))
+        #expect(addCard.contains("tint.opacity(0.25), style: StrokeStyle(lineWidth: DPChrome.borderWidth, dash: [5])"))
+        #expect(!addCard.contains("DPColor.accent"))
         #expect(addCard.contains("RoundedRectangle(cornerRadius: DPRadius.large)"))
         #expect(addCard.contains("HStack(spacing: 6)"))
         #expect(addCard.components(separatedBy: #"todoLocalized("todo.action.add")"#).count == 3)

@@ -475,6 +475,31 @@ struct SettingsFeatureTests {
         #expect(DutyPatternDisplay.effectiveFrom(DateOnly(rawValue: "invalid"), locale: .english) == "invalid")
     }
 
+    /// 102: beside the holiday pill and the edit link, "Effective from 2026.07.14 (Tue)" wrapped
+    /// to three lines with the weekday on its own. The label and the date are two lines at most,
+    /// and the date stays whole on its own line.
+    @Test
+    func dutyPatternSummaryKeepsTheEffectiveDateOnOneLine() throws {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+        let source = try String(
+            contentsOf: root.appending(path: "Dutypark/Features/Settings/MyInfoView.swift"),
+            encoding: .utf8
+        )
+        let start = try #require(source.range(of: "private struct DutyPatternSummary: View {"))
+        let end = try #require(source.range(of: "if hasHiddenDutyType(details)", range: start.upperBound..<source.endIndex))
+        let row = String(source[start.lowerBound..<end.lowerBound])
+        #expect(row.contains("calendar.pattern.effectiveFrom\")) \\(") == false)
+        let label = try #require(row.range(of: "Text(CalendarLocalization.text(\"calendar.pattern.effectiveFrom\"))"))
+        let date = try #require(row.range(of: "Text(DutyPatternDisplay.effectiveFrom(details.effectiveFrom))"))
+        #expect(label.upperBound < date.lowerBound)
+        let labelModifiers = String(row[label.upperBound..<date.lowerBound])
+        #expect(labelModifiers.contains(".lineLimit(1)"))
+        let dateModifiers = String(row[date.upperBound...].prefix(200))
+        #expect(dateModifiers.contains(".lineLimit(1)"))
+        #expect(dateModifiers.contains(".minimumScaleFactor("))
+    }
+
     @Test
     func sessionPreviewKeepsTheCurrentDevicePlusTheFiveMostRecentOthers() {
         let current = sessionToken(id: 1, isCurrent: true)

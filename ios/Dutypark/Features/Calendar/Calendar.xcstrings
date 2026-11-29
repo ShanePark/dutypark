@@ -81,7 +81,7 @@
     "calendar.visibility.friends" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Friends" } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "친구" } } } },
     "calendar.visibility.family" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Family" } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "가족" } } } },
     "calendar.visibility.private" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Private" } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "비공개" } } } },
-    "calendar.todo.title" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Due todos" } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "마감 Todo" } } } },
+    "calendar.todo.title" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Due todos" } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "마감 할 일" } } } },
     "calendar.todo.manage" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Todos" } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "할 일" } } } },
     "calendar.todo.status" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Status" } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "상태" } } } },
     "calendar.todo.hasDueDate" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Due date" } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "마감일" } } } },

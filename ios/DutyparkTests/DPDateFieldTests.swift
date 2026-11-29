@@ -727,6 +727,110 @@ struct DPDateFieldTests {
         #expect(source.contains(#"anchor: DateOnly(rawValue: "2026-12-30")"#))
     }
 
+    // MARK: - Accessory layout shared by several rows
+
+    /// The schedule editor's start and end rows each measured on their own, so in Korean the
+    /// start kept its time beside the date while the end, a calendar glyph wider, dropped its
+    /// time under it. The rows now report what they need and one answer is chosen for both.
+    @Test
+    func rowsThatShareALayoutMergeTheirWidestNeedsAndNarrowestRoom() {
+        let start = DPDateFieldAccessoryFit(fieldWidth: 140, accessoryWidth: 118, availableWidth: 270)
+        let end = DPDateFieldAccessoryFit(fieldWidth: 146, accessoryWidth: 0, availableWidth: 268)
+
+        #expect(start.merged(with: end) == DPDateFieldAccessoryFit(
+            fieldWidth: 146,
+            accessoryWidth: 118,
+            availableWidth: 268
+        ))
+        #expect(DPDateFieldAccessoryFit().merged(with: start) == start)
+    }
+
+    @Test
+    func theSharedLayoutPutsEveryAccessoryBesideItsDateOnlyWhenTheWidestOfEachFits() {
+        let spacing = DPDateFieldLayout.contentSpacing
+
+        // Korean without a time: the date and "시간 추가" fit, so both rows keep one line and
+        // the end reserves the start's column even though it has nothing in it.
+        #expect(
+            DPDateFieldAccessoryFit(fieldWidth: 146, accessoryWidth: 90, availableWidth: 270)
+                .layout(spacing: spacing) == .beside(columnWidth: 90)
+        )
+        // Korean with both times: one row is two points short, so both rows stack.
+        #expect(
+            DPDateFieldAccessoryFit(fieldWidth: 146, accessoryWidth: 118, availableWidth: 270)
+                .layout(spacing: spacing) == .below
+        )
+        // Exactly enough room still fits.
+        #expect(
+            DPDateFieldAccessoryFit(fieldWidth: 146, accessoryWidth: 116, availableWidth: 270)
+                .layout(spacing: spacing) == .beside(columnWidth: 116)
+        )
+        // No accessory anywhere: nothing to reserve, and no spacing charged for it.
+        #expect(
+            DPDateFieldAccessoryFit(fieldWidth: 146, accessoryWidth: 0, availableWidth: 146)
+                .layout(spacing: spacing) == .beside(columnWidth: 0)
+        )
+        // Not measured yet.
+        #expect(DPDateFieldAccessoryFit().layout(spacing: spacing) == .below)
+    }
+
+    /// A layout the caller chose is obeyed even where the field alone would have chosen the
+    /// other, because the point is that both rows look the same.
+    @Test
+    func aChosenLayoutIsObeyedAndAnEmptyAccessoryLeavesNoBandUnderTheDate() {
+        let height = CalendarVisualLogic.scheduleDateRowHeight
+        let narrowRow: CGFloat = 219
+        let showsNothing = false
+
+        let besideWide = fittingSize(
+            of: field(rowHeight: height, accessoryLayout: .beside(columnWidth: 60)) {
+                Color.clear.frame(width: 60, height: height)
+            },
+            proposedWidth: narrowRow
+        ).height
+        let belowSmall = fittingSize(
+            of: field(rowHeight: height, accessoryLayout: .below) {
+                Color.clear.frame(width: 40, height: height)
+            },
+            proposedWidth: narrowRow
+        ).height
+        let belowEmpty = fittingSize(
+            of: field(rowHeight: height, accessoryLayout: .below) {
+                if showsNothing {
+                    Color.clear.frame(width: 40, height: height)
+                }
+            },
+            proposedWidth: narrowRow
+        ).height
+        let besideEmpty = fittingSize(
+            of: field(rowHeight: height, accessoryLayout: .beside(columnWidth: 90)) {
+                if showsNothing {
+                    Color.clear.frame(width: 40, height: height)
+                }
+            },
+            proposedWidth: narrowRow
+        ).height
+
+        #expect(besideWide == height)
+        #expect(belowSmall == height * 2 + DPDateFieldLayout.contentSpacing)
+        #expect(belowEmpty == height, "Nothing to show leaves no band")
+        #expect(besideEmpty == height)
+    }
+
+    /// Beside its date, an accessory sits in a column of the shared width, and a row with
+    /// nothing to show reserves that column too, so the two date boxes end at the same edge.
+    @Test
+    func besideTheDateEveryRowReservesTheSharedColumn() throws {
+        let source = try Self.componentSource()
+        let row = try Self.declaration(named: "private var collapsedRow: some View", in: source)
+
+        #expect(row.contains("case .beside(let columnWidth)"))
+        #expect(row.contains("case .below"))
+        #expect(row.contains("case nil"), "Callers that choose nothing keep the field's own fit")
+        #expect(row.contains("ViewThatFits(in: .horizontal)"))
+        #expect(source.contains("DPDateFieldAccessoryFitKey"))
+    }
+
     // MARK: - Helpers
 
     private func field(
@@ -745,6 +849,7 @@ struct DPDateFieldTests {
         mode: DPDateFieldMode = .single,
         isReadOnly: Bool = false,
         expanded: Bool = false,
+        accessoryLayout: DPDateFieldAccessoryLayout? = nil,
         @ViewBuilder accessory: () -> Accessory
     ) -> some View {
         DPDateField(
@@ -755,6 +860,7 @@ struct DPDateFieldTests {
             isReadOnly: isReadOnly,
             locale: Locale(identifier: "en"),
             initiallyExpanded: expanded,
+            accessoryLayout: accessoryLayout,
             accessory: accessory
         )
     }

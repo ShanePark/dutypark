@@ -1406,16 +1406,28 @@ final class CalendarFeatureTests: XCTestCase {
 
     /// An end time only makes sense once a start time exists, and a control the user cannot
     /// use reads as broken — so the end offers no button at all until then.
-    /// Korean form labels are all two-character words ("공개 범위", "첨부파일"), so a two-character
-    /// column wraps the four-character ones into an even block and leaves the date and time
-    /// controls beside them the room a phone cannot spare. Latin labels have no such break point
-    /// inside a word, so they keep a column wide enough for the longest of them.
+    /// The per-locale width is only the column's floor: Korean labels are short, Latin ones need
+    /// room for the longest of them before anything is measured.
     func testFormLabelColumnIsTwoCharactersWideInKorean() {
         let korean = CalendarVisualLogic.formLabelWidth(locale: Locale(identifier: "ko_KR"))
         let english = CalendarVisualLogic.formLabelWidth(locale: Locale(identifier: "en_US"))
 
         XCTAssertEqual(korean, 28)
         XCTAssertLessThan(korean, english)
+    }
+
+    /// A label wrapped inside the column ("공개\n범위") read as two labels and made its row taller
+    /// than the control beside it, so the column grows to the widest label kept on one line —
+    /// never narrower than the locale's floor, and whole points so it does not shimmer.
+    func testFormLabelColumnFitsTheWidestLabelOnOneLine() throws {
+        XCTAssertEqual(CalendarVisualLogic.formLabelColumnWidth(minimum: 28, labelWidths: [26, 55.2, 41]), 56)
+        XCTAssertEqual(CalendarVisualLogic.formLabelColumnWidth(minimum: 88, labelWidths: [61, 74]), 88)
+        XCTAssertEqual(CalendarVisualLogic.formLabelColumnWidth(minimum: 28, labelWidths: []), 28)
+
+        let label = try Self.declaration(named: "private func rowLabel", in: try Self.scheduleEditorSource())
+        XCTAssertTrue(label.contains(".lineLimit(1)"), "A label never wraps")
+        XCTAssertTrue(label.contains(".fixedSize()"), "A label is measured at its own width")
+        XCTAssertTrue(label.contains("labelWidths[key] ="), "Each label reports the width it needs")
     }
 
     /// Every row of the editor hangs its label off the one shared width token, and the date
@@ -1428,7 +1440,7 @@ final class CalendarFeatureTests: XCTestCase {
             in: try Self.scheduleEditorSource()
         )
 
-        XCTAssertTrue(source.contains(".frame(width: rowLabelWidth, alignment: .leading)"))
+        XCTAssertTrue(source.contains(".frame(width: labelColumnWidth, alignment: .leading)"))
         XCTAssertFalse(
             source.contains(".frame(width: 64, alignment: .leading)"),
             "Every row label takes its width from the shared token"
@@ -1500,16 +1512,14 @@ final class CalendarFeatureTests: XCTestCase {
             editor.contains(".disabled(!canAdd)"),
             "The end time button is hidden, not shown disabled"
         )
-        // The empty cell keeps its height all the same: otherwise adding a start time would
-        // reveal the end's button and push every field below the end date down by a row.
+        // Each state the cell does draw holds the reserved height.
         XCTAssertTrue(editor.contains(".frame(height: dateRowHeight, alignment: .leading)"))
     }
 
-    /// The time sits *beside* its date, not under it. Stacked, the end's hidden button left a
-    /// reserved-but-empty band under the end date — a 36-point hole between the row and the
-    /// next field — and the reserve itself cannot be dropped: it is what keeps adding a time
-    /// from pushing every field below it down. Beside the date the same reserve is invisible,
-    /// exactly as the web keeps the two controls on one line.
+    /// The time is the date field's accessory, and the start and end rows choose together where
+    /// it goes. Left to each row, the start ("2026. 11. 29. (일)" beside its time) fit on one
+    /// line while the end, a few points wider, stacked — two rows of one shape drawn two ways,
+    /// their date boxes ending at different edges.
     func testTheDateAndItsTimeShareOneRow() throws {
         let editor = try Self.scheduleEditorSource()
         let builder = try Self.declaration(named: "private func dateControl", in: editor)
@@ -1520,6 +1530,15 @@ final class CalendarFeatureTests: XCTestCase {
             builder.contains("accessory: accessory"),
             "The time is handed to the date field as the accessory of its own row"
         )
+        XCTAssertTrue(
+            builder.contains("accessoryLayout: dateAccessoryFit.layout(spacing: DPSpacing.small)"),
+            "Both rows are handed the one layout chosen from what they need together"
+        )
+        let section = try Self.declaration(
+            named: "private var scheduleDateSection: some View",
+            in: editor
+        )
+        XCTAssertTrue(section.contains(".onPreferenceChange(DPDateFieldAccessoryFitKey.self)"))
         for (name, row) in [("start", start), ("end", end)] {
             XCTAssertTrue(row.contains("timeControl("), "The \(name) row still owns its time control")
             XCTAssertFalse(
@@ -1538,7 +1557,7 @@ final class CalendarFeatureTests: XCTestCase {
 
         XCTAssertTrue(
             builder.contains(
-                "calendarLeadingBleed: CalendarVisualLogic.formRowContentInset(labelWidth: rowLabelWidth)"
+                "calendarLeadingBleed: CalendarVisualLogic.formRowContentInset(labelWidth: labelColumnWidth)"
             ),
             "The calendar bleeds back across exactly the label column the row hangs off"
         )
@@ -3304,6 +3323,34 @@ final class CalendarFeatureTests: XCTestCase {
             searchView.contains("\"calendar.search.summary\", trimmedQuery"),
             "The summary does not follow the live field"
         )
+    }
+
+    /// Adding and editing are one editor, so their header badges differ in wording only: both
+    /// take the accent, rather than a green "Add" that read as a success state.
+    func testScheduleModeBadgesShareTheAccentColour() throws {
+        let source = try Self.calendarViewSource()
+        let badges = try Self.declaration(named: "private var modalModeBadge: some View", in: source)
+        let badge = try Self.declaration(named: "private func modeBadge(", in: source)
+
+        XCTAssertTrue(badges.contains(#"modeBadge("calendar.schedule.add")"#))
+        XCTAssertTrue(badges.contains(#"modeBadge("calendar.schedule.edit")"#))
+        XCTAssertFalse(badges.contains("DPColor.success"))
+        XCTAssertTrue(badge.contains(".foregroundStyle(DPColor.accent)"))
+        XCTAssertTrue(badge.contains(".background(DPColor.accent.opacity(0.12))"))
+    }
+
+    /// Submitting a search hands the screen to its results, so the keyboard goes away whether
+    /// the search was sent from the return key or the button: both go through one submit that
+    /// clears the field's focus.
+    func testSubmittingASearchDismissesTheKeyboard() throws {
+        let searchView = try Self.declaration(named: "private struct ScheduleSearchView: View", in: Self.calendarViewSource())
+        let submit = try Self.declaration(named: "private func performSearch()", in: searchView)
+
+        XCTAssertTrue(searchView.contains("@FocusState private var isQueryFocused: Bool"))
+        XCTAssertTrue(searchView.contains(".focused($isQueryFocused)"), "The query field's focus is held by the view")
+        XCTAssertTrue(searchView.contains(".onSubmit(performSearch)"), "The return key submits")
+        XCTAssertTrue(searchView.contains("Button(action: performSearch)"), "The button submits")
+        XCTAssertTrue(submit.contains("isQueryFocused = false"), "Submitting clears the focus")
     }
 
     /// Every way out of the search, including picking a result, starts the next one empty.

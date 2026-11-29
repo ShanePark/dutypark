@@ -918,8 +918,11 @@ struct RootTabView: View {
             todoTarget = todoID
             selectedTab = .todo
             return true
-        case .support:
-            openMore(.support, supportTab: .history)
+        case .support(let tab):
+            openMore(.support, supportTab: tab)
+            return true
+        case .myInfo:
+            openMore(.myInfo)
             return true
         }
     }

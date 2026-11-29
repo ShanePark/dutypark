@@ -1515,11 +1515,20 @@ private struct DutyPatternSummary: View {
                                 .padding(.vertical, DPSpacing.extraSmall)
                                 .background(DPColor.backgroundTertiary, in: Capsule())
                         }
-                        Text("\(CalendarLocalization.text("calendar.pattern.effectiveFrom")) \(DutyPatternDisplay.effectiveFrom(details.effectiveFrom))")
-                            .font(DPTypography.caption)
-                            .foregroundStyle(DPColor.textMuted)
-                            .layoutPriority(1)
-                        Spacer()
+                        // Two lines at most beside the pill and the edit link: the label, then
+                        // the date kept whole on its own line.
+                        VStack(alignment: .leading, spacing: 0) {
+                            Text(CalendarLocalization.text("calendar.pattern.effectiveFrom"))
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.8)
+                            Text(DutyPatternDisplay.effectiveFrom(details.effectiveFrom))
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.8)
+                        }
+                        .font(DPTypography.caption)
+                        .foregroundStyle(DPColor.textMuted)
+                        .layoutPriority(1)
+                        Spacer(minLength: 0)
                         SettingsLocalization.text("settings.pattern.edit")
                             .font(DPTypography.supporting)
                             .foregroundStyle(DPColor.accent)
