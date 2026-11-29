@@ -37,7 +37,7 @@ struct TeamManageView: View {
     var body: some View {
         Group {
             if viewModel.isLoading && viewModel.team == nil {
-                DPLoadingState(label: LocalizedStringKey(teamLocalized("team.common.loading")))
+                DPLoadingState(label: teamLocalized("team.common.loading"))
             } else if let team = viewModel.team {
                 ScrollView {
                     VStack(spacing: DPSpacing.medium) {
@@ -51,9 +51,9 @@ struct TeamManageView: View {
                 .background(DPColor.backgroundPrimary)
             } else {
                 DPErrorState(
-                    title: LocalizedStringKey(teamLocalized("team.common.error")),
+                    title: teamLocalized("team.common.error"),
                     message: nil,
-                    retryTitle: LocalizedStringKey(teamLocalized("team.common.retry"))
+                    retryTitle: teamLocalized("team.common.retry")
                 ) {
                     Task { await viewModel.load() }
                 }
@@ -1164,8 +1164,8 @@ private struct TeamMemberSearchView: View {
                         ProgressView()
                     } else if viewModel.searchFailed {
                         DPErrorState(
-                            title: LocalizedStringKey(teamLocalized("team.common.error")),
-                            retryTitle: LocalizedStringKey(teamLocalized("team.common.retry"))
+                            title: teamLocalized("team.common.error"),
+                            retryTitle: teamLocalized("team.common.retry")
                         ) {
                             Task { await viewModel.search() }
                         }

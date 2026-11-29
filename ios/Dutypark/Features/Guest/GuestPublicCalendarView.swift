@@ -55,9 +55,9 @@ struct GuestPublicCalendarView: View {
             } else if model.hasError && model.days.isEmpty {
                 // A5: the shared load-failure state, as on the signed-in calendar.
                 DPErrorState(
-                    title: LocalizedStringKey(GuestLocalization.text("guest.calendar.error.title")),
-                    message: LocalizedStringKey(GuestLocalization.text("guest.calendar.error.message")),
-                    retryTitle: LocalizedStringKey(GuestLocalization.text("guest.retry")),
+                    title: GuestLocalization.text("guest.calendar.error.title"),
+                    message: GuestLocalization.text("guest.calendar.error.message"),
+                    retryTitle: GuestLocalization.text("guest.retry"),
                     retryAction: { Task { await retryLoad() } }
                 )
             } else {

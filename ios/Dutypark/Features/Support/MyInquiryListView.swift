@@ -27,8 +27,8 @@ struct MyInquiryListView: View {
                 .accessibilityIdentifier("support.history.loading")
         } else if model.inquiryLoadFailed && model.inquiries.isEmpty {
             DPErrorState(
-                title: LocalizedStringKey(SupportLocalization.text("support.history.loadFailed")),
-                retryTitle: LocalizedStringKey(SupportLocalization.text("support.history.retry")),
+                title: SupportLocalization.text("support.history.loadFailed"),
+                retryTitle: SupportLocalization.text("support.history.retry"),
                 retryAction: { Task { await model.loadInquiries() } }
             )
             .padding(.vertical, DPSpacing.medium)

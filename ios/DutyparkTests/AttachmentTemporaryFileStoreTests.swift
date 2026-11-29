@@ -38,13 +38,40 @@ struct AttachmentTemporaryFileStoreTests {
         let url = try store.write(Data("a".utf8), for: attachmentID, filename: "교대표 확인.pdf")
 
         #expect(url.lastPathComponent == "교대표 확인.pdf")
-        #expect(url.deletingLastPathComponent().lastPathComponent == attachmentID.uuidString)
+        #expect(url.deletingLastPathComponent().lastPathComponent.hasPrefix(attachmentID.uuidString))
 
         store.remove(url)
 
         #expect(!FileManager.default.fileExists(atPath: url.path))
         #expect(!FileManager.default.fileExists(atPath: url.deletingLastPathComponent().path))
         #expect(FileManager.default.fileExists(atPath: directory.path))
+    }
+
+    /// The gallery and the picker can both preview one attachment; closing one preview must
+    /// not delete the file the other is still showing.
+    @Test
+    func twoPreviewsOfOneAttachmentDoNotRemoveEachOthersFile() throws {
+        let directory = try temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let store = AttachmentTemporaryFileStore(directoryURL: directory)
+        let attachmentID = UUID()
+
+        let first = try store.write(Data("a".utf8), for: attachmentID, filename: "shift.pdf")
+        let second = try store.write(Data("b".utf8), for: attachmentID, filename: "shift.pdf")
+
+        #expect(first != second)
+        #expect(first.lastPathComponent == "shift.pdf")
+        #expect(second.lastPathComponent == "shift.pdf")
+
+        store.remove(first)
+
+        #expect(!FileManager.default.fileExists(atPath: first.path))
+        #expect(!FileManager.default.fileExists(atPath: first.deletingLastPathComponent().path))
+        #expect(try Data(contentsOf: second) == Data("b".utf8))
+
+        store.remove(second)
+
+        #expect(try FileManager.default.contentsOfDirectory(atPath: directory.path).isEmpty)
     }
 
     @Test

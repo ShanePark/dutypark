@@ -323,12 +323,12 @@ struct CalendarView: View {
     var body: some View {
         Group {
             if model.isLoading && model.days.isEmpty {
-                DPLoadingState(label: LocalizedStringKey(CalendarLocalization.text("calendar.loading")))
+                DPLoadingState(label: CalendarLocalization.text("calendar.loading"))
             } else if let error = model.errorMessage, model.days.isEmpty {
                 DPErrorState(
-                    title: LocalizedStringKey(CalendarLocalization.text("calendar.error.title")),
-                    message: LocalizedStringKey(error),
-                    retryTitle: LocalizedStringKey(CalendarLocalization.text("calendar.retry")),
+                    title: CalendarLocalization.text("calendar.error.title"),
+                    message: error,
+                    retryTitle: CalendarLocalization.text("calendar.retry"),
                     retryAction: { Task { await model.load(emitErrorFeedback: true) } }
                 )
             } else {
@@ -4891,7 +4891,18 @@ struct DDayRow: View {
     })
 }
 
+/// The D-Day editor's "Today" step. Blue text on the dark accent surface is about 2.2:1, so
+/// dark mode writes it in the primary text colour; the accent surface still marks the chip.
+nonisolated enum DDayQuickDateChipStyle {
+    static let todayBackground = DPColor.accentSoft
+
+    static func todayForeground(for colorScheme: ColorScheme) -> Color {
+        colorScheme == .dark ? DPColor.textPrimary : DPColor.accentHover
+    }
+}
+
 private struct DDayEditorView: View {
+    @Environment(\.colorScheme) private var colorScheme
     @ObservedObject var model: CalendarViewModel
     let existing: DDayDTO?
     let maximumHeight: CGFloat
@@ -5095,9 +5106,11 @@ private struct DDayEditorView: View {
                     DPHapticCenter.shared.emit(.selection)
                 }
                 .font(DPTypography.caption)
-                .foregroundStyle(offset == 0 ? DPColor.accentHover : DPColor.textPrimary)
+                .foregroundStyle(
+                    offset == 0 ? DDayQuickDateChipStyle.todayForeground(for: colorScheme) : DPColor.textPrimary
+                )
                 .frame(maxWidth: .infinity, minHeight: DPSize.minimumTouchTarget)
-                .background(offset == 0 ? DPColor.accentSoft : DPColor.backgroundTertiary)
+                .background(offset == 0 ? DDayQuickDateChipStyle.todayBackground : DPColor.backgroundTertiary)
                 .clipShape(RoundedRectangle(cornerRadius: DPRadius.small))
                 .disabled(isSaving)
             }

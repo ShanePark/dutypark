@@ -59,8 +59,8 @@ struct MyReportListView: View {
                 .accessibilityIdentifier("support.reports.loading")
         } else if model.reportLoadFailed && model.reports.isEmpty {
             DPErrorState(
-                title: LocalizedStringKey(SupportLocalization.text("support.reports.loadFailed")),
-                retryTitle: LocalizedStringKey(SupportLocalization.text("support.reports.retry")),
+                title: SupportLocalization.text("support.reports.loadFailed"),
+                retryTitle: SupportLocalization.text("support.reports.retry"),
                 retryAction: { Task { await model.loadReports() } }
             )
             .padding(.vertical, DPSpacing.medium)

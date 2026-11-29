@@ -233,8 +233,8 @@ struct NotificationCenterView: View {
                     .padding(.vertical, DPSpacing.extraLarge)
             } else if store.loadFailed && store.notifications.isEmpty {
                 DPErrorState(
-                    title: LocalizedStringKey(notificationLocalized("notifications.messages.loadFailed")),
-                    retryTitle: LocalizedStringKey(notificationLocalized("notifications.common.retry")),
+                    title: notificationLocalized("notifications.messages.loadFailed"),
+                    retryTitle: notificationLocalized("notifications.common.retry"),
                     retryAction: { Task { await store.refresh() } }
                 )
                 .padding(.vertical, DPSpacing.medium)

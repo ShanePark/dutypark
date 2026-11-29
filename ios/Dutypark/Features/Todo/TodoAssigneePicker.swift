@@ -157,12 +157,20 @@ struct TodoAssigneePicker: View {
     let disabled: Bool
     let onToggle: (MemberID, Bool) -> Void
 
+    /// Half the gap between two pills. Each pill pads its 44pt touch target by this much,
+    /// so the flow itself adds no spacing: pills sit `2 × pillInset` apart side by side,
+    /// and wrapped rows only the target's slack above the 32pt capsule.
+    private static let pillInset: CGFloat = DPSpacing.extraSmall
+
     var body: some View {
-        DPMemberTagFlow(spacing: DPSpacing.small) {
+        DPMemberTagFlow(spacing: 0) {
             ForEach(candidates) { candidate in
                 pill(for: candidate)
+                    .padding(.horizontal, Self.pillInset)
             }
         }
+        // The outer insets line the first and last pills up with the section title.
+        .padding(.horizontal, -Self.pillInset)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
@@ -191,12 +199,12 @@ struct TodoAssigneePicker: View {
                     .truncationMode(.tail)
                     .frame(maxWidth: 140, alignment: .leading)
                     .fixedSize(horizontal: true, vertical: false)
-                if isSelected {
-                    Image(systemName: "checkmark")
-                        .font(.system(size: 10, weight: .bold))
-                        .foregroundStyle(DPColor.accent)
-                        .accessibilityHidden(true)
-                }
+                // Always laid out so selecting a pill does not widen it and re-flow the rows.
+                Image(systemName: "checkmark")
+                    .font(.system(size: 10, weight: .bold))
+                    .foregroundStyle(DPColor.accent)
+                    .opacity(isSelected ? 1 : 0)
+                    .accessibilityHidden(true)
             }
             .padding(.leading, 4)
             .padding(.trailing, 10)

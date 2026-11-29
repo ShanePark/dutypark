@@ -30,6 +30,20 @@ struct DPContentStatesTests {
         }
     }
 
+    /// Callers pass copy their localization helpers already resolved. Taking it as a
+    /// `String` keeps SwiftUI from looking it up again as a key or reading it as Markdown.
+    @Test
+    func statesKeepAlreadyLocalizedCopyVerbatim() {
+        let copy = "**Couldn't** load [the list]"
+        let error = DPErrorState(title: copy, message: copy, retryTitle: copy, retryAction: {})
+        let loading = DPLoadingState(label: copy)
+
+        #expect(error.title == copy)
+        #expect(error.message == copy)
+        #expect(error.retryTitle == copy)
+        #expect(loading.label == copy)
+    }
+
     private func fittingSize<V: View>(of view: V) -> CGSize {
         UIHostingController(rootView: view).sizeThatFits(
             in: CGSize(width: 320, height: 1_000)

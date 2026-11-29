@@ -128,7 +128,7 @@ struct SettingsView: View {
                     Spacer(minLength: DPSpacing.small)
                     SettingsSwitch(isOn: push.isToggleOn)
                 }
-                .padding(.horizontal, DPSpacing.compact)
+                // Same insets as the language row.
                 .frame(minHeight: 64)
                 .contentShape(Rectangle())
             }
@@ -1005,10 +1005,10 @@ struct AIScheduleConsentPolicyView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 DPErrorState(
-                    title: LocalizedStringKey(SettingsLocalization.string("settings.aiConsent.loadFailed")),
+                    title: SettingsLocalization.string("settings.aiConsent.loadFailed"),
                     retryTitle: memberID == nil
                         ? nil
-                        : LocalizedStringKey(SettingsLocalization.string("settings.action.retry")),
+                        : SettingsLocalization.string("settings.action.retry"),
                     retryAction: memberID.map { memberID in
                         { Task { await store.load(for: memberID, force: true) } }
                     }
@@ -1038,8 +1038,8 @@ struct DeepLinkedPolicyView: View {
             PolicyView(titleKey: titleKey, policy: policy)
         } else if model.policyLoadFailed {
             DPErrorState(
-                title: LocalizedStringKey(SettingsLocalization.string("settings.policy.loadError")),
-                retryTitle: LocalizedStringKey(SettingsLocalization.string("settings.action.retry")),
+                title: SettingsLocalization.string("settings.policy.loadError"),
+                retryTitle: SettingsLocalization.string("settings.action.retry"),
                 retryAction: { Task { await model.reloadPolicies() } }
             )
             .navigationTitle(SettingsLocalization.string(titleKey))

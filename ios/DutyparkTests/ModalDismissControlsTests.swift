@@ -149,7 +149,8 @@ struct ModalDismissControlsTests {
             from: "private var formHeader: some View",
             to: "private var formContent: some View"
         )
-        #expect(header.contains("onBack: backAction == nil ? nil : { requestDismissal(.back) }"))
+        #expect(header.contains("onBack: headerBackAction"))
+        #expect(header.contains("guard backAction != nil else { return nil }"))
         #expect(header.contains("isBackDisabled: isOperationallyBusy"))
         #expect(form.contains(".onChange(of: dismissRequest) { _, _ in requestDismissal(.back) }"))
 
@@ -210,5 +211,44 @@ struct ModalDismissControlsTests {
         #expect(header.contains("DPModalHeader("))
         #expect(!header.contains("xmark"))
         #expect(!footer.contains("common.close"))
+    }
+
+    /// One tap, one routine impact: the footer cancel ticks through `DPOutlineButtonStyle`
+    /// and the plain header chevron ticks itself, so the detail's `backAction` that both
+    /// reach stays silent. The X stays silent like every other `DPModalHeader` close.
+    @Test
+    func todoEditBackAndCancelEachGiveOneRoutineImpact() throws {
+        let form = try Self.source("Dutypark/Features/Todo/TodoView.swift")
+        let footer = try Self.section(
+            of: form,
+            from: "private var formFooterButtons: some View",
+            to: "private func requestDismissal(_ exit: TodoFormExit)"
+        )
+        #expect(footer.contains(".buttonStyle(DPOutlineButtonStyle())"))
+        #expect(!footer.contains("emitHaptic"))
+
+        let headerBack = try Self.section(
+            of: form,
+            from: "private func backFromHeader()",
+            to: "private var formContent: some View"
+        )
+        #expect(headerBack.components(separatedBy: "model.emitHaptic(.routine)").count == 2)
+        #expect(headerBack.contains("requestDismissal(.back)"))
+
+        let header = try Self.section(
+            of: form,
+            from: "private var formHeader: some View",
+            to: "private func backFromHeader()"
+        )
+        #expect(header.contains("onClose: { requestDismissal(.close) }"))
+        #expect(!header.contains("emitHaptic"))
+
+        let detail = try Self.source("Dutypark/Features/Todo/TodoModalViews.swift")
+        let edit = try Self.section(
+            of: detail,
+            from: "titleKey: \"todo.form.editTitle\"",
+            to: "savedDismissAction: dismiss"
+        )
+        #expect(!edit.contains("emitHaptic"))
     }
 }

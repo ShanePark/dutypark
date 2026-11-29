@@ -128,10 +128,8 @@ struct TodoDetailModal: View {
                     isSaving: model.isSaving,
                     maximumHeight: maximumHeight,
                     dismissAction: dismiss,
-                    backAction: {
-                        model.emitHaptic(.routine)
-                        showingEdit = false
-                    },
+                    // The form gives the one routine impact for back and cancel.
+                    backAction: { showingEdit = false },
                     savedDismissAction: dismiss,
                     dismissRequest: dismissRequest,
                     onBusyChange: { onDismissabilityChange(!$0) }

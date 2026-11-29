@@ -69,12 +69,12 @@ struct TeamView: View {
     var body: some View {
         Group {
             if viewModel.isLoading && viewModel.team == nil {
-                DPLoadingState(label: LocalizedStringKey(teamLocalized("team.common.loading")))
+                DPLoadingState(label: teamLocalized("team.common.loading"))
             } else if viewModel.loadFailed && viewModel.team == nil {
                 DPErrorState(
-                    title: LocalizedStringKey(teamLocalized("team.common.error")),
+                    title: teamLocalized("team.common.error"),
                     message: nil,
-                    retryTitle: LocalizedStringKey(teamLocalized("team.common.retry"))
+                    retryTitle: teamLocalized("team.common.retry")
                 ) {
                     Task { await viewModel.load(memberID: memberID, emitErrorFeedback: true) }
                 }
@@ -849,7 +849,7 @@ struct TeamView: View {
 
     private var shiftList: some View {
         VStack(alignment: .leading, spacing: DPSpacing.small) {
-            ForEach(Array(viewModel.shifts.enumerated()), id: \.offset) { _, shift in
+            ForEach(Array(TeamShiftListPolicy.visibleShifts(viewModel.shifts).enumerated()), id: \.offset) { _, shift in
                 VStack(alignment: .leading, spacing: 0) {
                     TeamDutyTypeBadge(
                         name: shift.dutyType.name,
@@ -1607,6 +1607,14 @@ nonisolated enum TeamVisualStyle {
         let green = Double((number >> 8) & 0xff) / 255
         let blue = Double(number & 0xff) / 255
         return (red * 0.299 + green * 0.587 + blue * 0.114) > 0.64
+    }
+}
+
+/// Like the web, a duty nobody works that day gets no card: its header would sit over an
+/// empty band.
+nonisolated enum TeamShiftListPolicy {
+    static func visibleShifts(_ shifts: [DutyByShiftDTO]) -> [DutyByShiftDTO] {
+        shifts.filter { !$0.members.isEmpty }
     }
 }
 

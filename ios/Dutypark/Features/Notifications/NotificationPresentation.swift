@@ -247,6 +247,12 @@ nonisolated enum NotificationPresentation {
         return normalized.count > 100 ? String(normalized.prefix(100)) + "…" : normalized
     }
 
+    /// A time range wraps as one piece: only the " → " between two ranges may break a line,
+    /// so "11/28 09:00–" never ends a line above "09:30". A no-break space joins the date
+    /// and the clock, and word joiners hold the dash to both ends.
+    private static let rangeSpace = "\u{00A0}"
+    private static let rangeDash = "\u{2060}–\u{2060}"
+
     private static func timeRange(
         _ range: ScheduleNotificationChangesDTO.TimeRange, includeDate: Bool, includeYear: Bool
     ) -> String {
@@ -257,13 +263,13 @@ nonisolated enum NotificationPresentation {
             guard withDate else { return clock }
             let pieces = date(value).split(separator: "-")
             guard pieces.count == 3, let month = Int(pieces[1]), let day = Int(pieces[2]) else {
-                return "\(date(value)) \(clock)"
+                return "\(date(value))\(Self.rangeSpace)\(clock)"
             }
             let prefix = includeYear ? "\(pieces[0])/" : ""
-            return "\(prefix)\(month)/\(day) \(clock)"
+            return "\(prefix)\(month)/\(day)\(Self.rangeSpace)\(clock)"
         }
         // LocalDateTime is a wall-clock value; formatting must never apply a time-zone conversion.
-        return "\(stamp(range.startDateTime, withDate: includeDate))–\(stamp(range.endDateTime, withDate: includeDate && date(range.startDateTime) != date(range.endDateTime)))"
+        return "\(stamp(range.startDateTime, withDate: includeDate))\(Self.rangeDash)\(stamp(range.endDateTime, withDate: includeDate && date(range.startDateTime) != date(range.endDateTime)))"
     }
 
     static func date(from value: LocalDateTimeValue) -> Date? {

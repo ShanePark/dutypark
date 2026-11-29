@@ -30,8 +30,12 @@ nonisolated struct AttachmentTemporaryFileStore: AttachmentTemporaryFilePurging,
         )
 
         // Quick Look titles the preview with the file name, so the file keeps the original
-        // name and the attachment id becomes its folder.
-        let folderURL = directoryURL.appending(path: attachmentID.uuidString, directoryHint: .isDirectory)
+        // name and the attachment id names its folder. Each write gets a folder of its own:
+        // two previews of one attachment must not remove each other's file.
+        let folderURL = directoryURL.appending(
+            path: "\(attachmentID.uuidString)-\(UUID().uuidString)",
+            directoryHint: .isDirectory
+        )
         try FileManager.default.createDirectory(
             at: folderURL,
             withIntermediateDirectories: true,
@@ -48,7 +52,7 @@ nonisolated struct AttachmentTemporaryFileStore: AttachmentTemporaryFilePurging,
     func remove(_ url: URL) {
         try? FileManager.default.removeItem(at: url)
         let folderURL = url.deletingLastPathComponent()
-        // Only the per-attachment folder created by `write` goes, never the store itself.
+        // Only the per-write folder created by `write` goes, never the store itself.
         guard folderURL.standardizedFileURL.deletingLastPathComponent().path
             == directoryURL.standardizedFileURL.path else { return }
         try? FileManager.default.removeItem(at: folderURL)

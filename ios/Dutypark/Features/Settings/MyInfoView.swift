@@ -19,6 +19,10 @@ nonisolated struct MyInfoAccountActionVisibility {
 /// sessions, linked social logins and the account actions. Preferences that are not tied
 /// to the account identity stay in `SettingsView`.
 struct MyInfoView: View {
+    /// How far the name's edit button reaches above and below its row: a 44pt target over a
+    /// row about 20pt tall.
+    private static let nameEditTargetOverhang: CGFloat = 12
+
     @EnvironmentObject private var session: SessionStore
     @StateObject private var model = SettingsViewModel()
     // Account deletion unregisters the device, so the account screen keeps the push
@@ -70,8 +74,8 @@ struct MyInfoView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if model.member == nil {
                 DPErrorState(
-                    title: LocalizedStringKey(SettingsLocalization.string("settings.error.load")),
-                    retryTitle: LocalizedStringKey(SettingsLocalization.string("settings.action.retry")),
+                    title: SettingsLocalization.string("settings.error.load"),
+                    retryTitle: SettingsLocalization.string("settings.action.retry"),
                     retryAction: { Task { await model.load(.myInfo, snapshotScope: snapshotScope) } }
                 )
             } else {
@@ -427,6 +431,9 @@ struct MyInfoView: View {
                                     .contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
+                            // The 44pt target overhangs the row instead of making the name row
+                            // taller than the affiliation and email rows.
+                            .padding(.vertical, -Self.nameEditTargetOverhang)
                             .accessibilityLabel(SettingsLocalization.text("settings.name.change"))
                             .accessibilityIdentifier("settings.name.change")
                         }

@@ -81,7 +81,7 @@ struct ScheduleUpdateNotificationTests {
         """.utf8)
         let notification = try JSONDecoder().decode(NotificationDTO.self, from: data)
         let message = NotificationPresentation.message(for: notification, locale: Locale(identifier: "en"))
-        #expect(message == "Park renamed the \"Old\" schedule to \"New\".\n\"OLD\" → \"NEW\"\n14:00–15:00 → 16:00–17:00")
+        #expect(message == "Park renamed the \"Old\" schedule to \"New\".\n\"OLD\" → \"NEW\"\n" + Self.keptTogether("14:00–15:00 → 16:00–17:00"))
         #expect(!message.contains("a OLD b"))
     }
 
@@ -139,8 +139,40 @@ struct ScheduleUpdateNotificationTests {
             ]
             let notification = try JSONDecoder().decode(NotificationDTO.self, from: JSONSerialization.data(withJSONObject: object))
             #expect(NotificationPresentation.message(for: notification, locale: Locale(identifier: "ko")) ==
-                    "박세현님이 일정을 수정했습니다.\n" + expected)
+                    "박세현님이 일정을 수정했습니다.\n" + Self.keptTogether(expected))
         }
+    }
+
+    /// A range wraps only at the arrow between the two ranges, never inside one, so
+    /// "11/28 09:00–" and "09:30" cannot land on different lines.
+    @Test
+    func eachTimeRangeOffersNoLineBreakInsideIt() throws {
+        let base = try inlineNotification(before: "a", after: "b")
+        var object = try #require(JSONSerialization.jsonObject(with: JSONEncoder().encode(base)) as? [String: Any])
+        object["scheduleChanges"] = [
+            "scheduleId": UUID().uuidString, "scheduleVersion": 3,
+            "time": ["before": ["startDateTime": "2026-11-27T17:00:00", "endDateTime": "2026-11-27T17:45:00"],
+                     "after": ["startDateTime": "2026-11-28T09:00:00", "endDateTime": "2026-11-28T09:30:00"]],
+        ]
+        let notification = try JSONDecoder().decode(NotificationDTO.self, from: JSONSerialization.data(withJSONObject: object))
+        let message = NotificationPresentation.message(for: notification, locale: Locale(identifier: "ko"))
+        let timeLine = try #require(message.split(separator: "\n").last.map(String.init))
+        let ranges = timeLine.components(separatedBy: " → ")
+
+        #expect(ranges == ["11/27\u{00A0}17:00\u{2060}–\u{2060}17:45", "11/28\u{00A0}09:00\u{2060}–\u{2060}09:30"])
+        for range in ranges {
+            #expect(!range.contains(" "), "\(range) can break at a space")
+        }
+    }
+
+    /// The expected ranges written plainly, glued the way the presentation glues them.
+    private static func keptTogether(_ plain: String) -> String {
+        plain.components(separatedBy: " → ")
+            .map {
+                $0.replacingOccurrences(of: " ", with: "\u{00A0}")
+                    .replacingOccurrences(of: "–", with: "\u{2060}–\u{2060}")
+            }
+            .joined(separator: " → ")
     }
 
     @Test

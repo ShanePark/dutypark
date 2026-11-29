@@ -1049,11 +1049,11 @@ struct TodoView: View {
     @ViewBuilder
     private var content: some View {
         if model.isLoading && model.board == nil {
-            DPLoadingState(label: LocalizedStringKey(todoLocalized("todo.loading")))
+            DPLoadingState(label: todoLocalized("todo.loading"))
         } else if model.board == nil {
             DPErrorState(
-                title: LocalizedStringKey(todoLocalized("todo.error.load")),
-                retryTitle: LocalizedStringKey(todoLocalized("common.retry")),
+                title: todoLocalized("todo.error.load"),
+                retryTitle: todoLocalized("common.retry"),
                 retryAction: {
                     Task {
                         await model.load(
@@ -1291,7 +1291,7 @@ private struct TodoKanbanColumn: View {
                     HStack(spacing: 6) {
                         Image(systemName: status.systemImage)
                             .font(.system(size: 16, weight: .semibold))
-                        Text(todoLocalized(status.shortTitleKey))
+                        Text(todoLocalized(status.titleKey))
                             .font(DPFont.bold(size: 14, relativeTo: .subheadline))
                         Spacer(minLength: 4)
                         Text(verbatim: "\(count)")
@@ -1442,6 +1442,7 @@ private struct TodoKanbanColumn: View {
 }
 
 private struct TodoCard: View {
+    @Environment(\.colorScheme) private var colorScheme
     @State private var suppressTapAfterLongPress = false
 
     let todo: TodoDTO
@@ -1501,17 +1502,21 @@ private struct TodoCard: View {
                     }
 
                     if let dueDate = todo.dueDate {
-                        Label(TodoDisplayDate.dueDate(dueDate), systemImage: "calendar.badge.checkmark")
-                            .lineLimit(1)
-                            .font(DPFont.light(size: 12, relativeTo: .caption))
-                            .foregroundStyle(todo.isOverdue ? DPColor.danger : DPColor.textSecondary)
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 4)
-                            .background(
-                                todo.isOverdue ? DPColor.dangerSoft : DPColor.backgroundTertiary,
-                                in: Capsule()
-                            )
-                            .padding(.top, DPSpacing.small)
+                        Label {
+                            Text(verbatim: TodoDisplayDate.dueDate(dueDate))
+                                .foregroundStyle(
+                                    TodoDueDatePillStyle.foreground(isOverdue: todo.isOverdue, colorScheme: colorScheme)
+                                )
+                        } icon: {
+                            Image(systemName: "calendar.badge.checkmark")
+                                .foregroundStyle(todo.isOverdue ? DPColor.danger : DPColor.textSecondary)
+                        }
+                        .lineLimit(1)
+                        .font(DPFont.light(size: 12, relativeTo: .caption))
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 4)
+                        .background(TodoDueDatePillStyle.background(isOverdue: todo.isOverdue), in: Capsule())
+                        .padding(.top, DPSpacing.small)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -1593,6 +1598,20 @@ private struct TodoCard: View {
             return
         }
         open()
+    }
+}
+
+/// The card's due-date pill. Dark mode's danger red on the dark red surface is about 4.3:1,
+/// so the overdue date reads in the primary text colour there while the red icon and surface
+/// keep the overdue signal.
+nonisolated enum TodoDueDatePillStyle {
+    static func foreground(isOverdue: Bool, colorScheme: ColorScheme) -> Color {
+        guard isOverdue else { return DPColor.textSecondary }
+        return colorScheme == .dark ? DPColor.textPrimary : DPColor.danger
+    }
+
+    static func background(isOverdue: Bool) -> Color {
+        isOverdue ? DPColor.dangerSoft : DPColor.backgroundTertiary
     }
 }
 
@@ -2099,7 +2118,7 @@ nonisolated enum TodoMemberTagAdapter {
     /// out. Assigned members lead the list, then the tags not already shown. The account's
     /// own assignment is left to the detail.
     static func cardItems(of todo: TodoDTO, accountID: MemberID?) -> [DPMemberTagItem] {
-        let role = todoLocalized("todo.field.assignees")
+        let role = todoLocalized("todo.field.assignee")
         let assigneeIDs = Set(todo.assignees.compactMap(\.id))
         func highlighted(_ item: DPMemberTagItem) -> DPMemberTagItem {
             guard let id = item.memberID, assigneeIDs.contains(id) else { return item }
@@ -2326,11 +2345,24 @@ struct TodoFormSheet: View {
     private var formHeader: some View {
         DPModalHeader(
             Text(todoLocalized(titleKey)),
-            onBack: backAction == nil ? nil : { requestDismissal(.back) },
+            onBack: headerBackAction,
             isBackDisabled: isOperationallyBusy,
             isCloseDisabled: isOperationallyBusy,
             onClose: { requestDismissal(.close) }
         )
+    }
+
+    /// The footer cancel already ticks through `DPOutlineButtonStyle`; the header's plain
+    /// chevron gives the same single routine impact here, so `backAction` stays silent.
+    /// The X stays silent like every other `DPModalHeader` close.
+    private var headerBackAction: (() -> Void)? {
+        guard backAction != nil else { return nil }
+        return backFromHeader
+    }
+
+    private func backFromHeader() {
+        model.emitHaptic(.routine)
+        requestDismissal(.back)
     }
 
     private var formContent: some View {
@@ -2530,7 +2562,7 @@ struct TodoFormSheet: View {
             HStack(spacing: DPSpacing.extraSmall) {
                 Image(systemName: selectedStatus.systemImage)
                     .font(.system(size: DPSize.iconSmall, weight: .semibold))
-                Text(todoLocalized(selectedStatus.shortTitleKey))
+                Text(todoLocalized(selectedStatus.titleKey))
                     .font(DPFont.bold(size: 13, relativeTo: .subheadline))
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
