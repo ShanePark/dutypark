@@ -117,24 +117,6 @@ class TodoController(
         todoService.untagSelf(loginMember, id)
     }
 
-    @PutMapping("/{id}/assignees/{memberId}")
-    fun assign(
-        @Login loginMember: LoginMember,
-        @PathVariable id: UUID,
-        @PathVariable memberId: Long
-    ): TodoResponse {
-        return todoService.assign(loginMember, id, memberId)
-    }
-
-    @DeleteMapping("/{id}/assignees/{memberId}")
-    fun unassign(
-        @Login loginMember: LoginMember,
-        @PathVariable id: UUID,
-        @PathVariable memberId: Long
-    ): TodoResponse {
-        return todoService.unassign(loginMember, id, memberId)
-    }
-
     @PatchMapping("/position")
     fun updatePosition(
         @Login loginMember: LoginMember,

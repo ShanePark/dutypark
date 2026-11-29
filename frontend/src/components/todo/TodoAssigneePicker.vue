@@ -12,27 +12,22 @@ export interface AssigneeCandidate {
 
 const props = withDefaults(defineProps<{
   candidates: AssigneeCandidate[]
-  /** Selected ids in form mode. When set, a click also emits `update:modelValue`. */
-  modelValue?: number[]
-  /** Selected ids in detail mode, used when `modelValue` is undefined. */
-  selectedIds?: number[]
+  /** The selected ids. The form owns them; the picker emits the next selection. */
+  modelValue: number[]
   currentMemberId?: number | null
   disabled?: boolean
 }>(), {
-  modelValue: undefined,
-  selectedIds: () => [],
   currentMemberId: null,
   disabled: false,
 })
 
 const emit = defineEmits<{
   'update:modelValue': [ids: number[]]
-  toggle: [payload: { memberId: number; assigned: boolean }]
 }>()
 
 const { t } = useI18n()
 
-const selected = computed(() => new Set(props.modelValue ?? props.selectedIds))
+const selected = computed(() => new Set(props.modelValue))
 
 function labelOf(candidate: AssigneeCandidate) {
   return candidate.id === props.currentMemberId ? t('duty.todo.labels.me') : candidate.name
@@ -40,16 +35,12 @@ function labelOf(candidate: AssigneeCandidate) {
 
 function handleClick(candidate: AssigneeCandidate) {
   if (props.disabled) return
-  const assigned = !selected.value.has(candidate.id)
-  emit('toggle', { memberId: candidate.id, assigned })
-  if (props.modelValue !== undefined) {
-    emit(
-      'update:modelValue',
-      assigned
-        ? [...props.modelValue, candidate.id]
-        : props.modelValue.filter((id) => id !== candidate.id),
-    )
-  }
+  emit(
+    'update:modelValue',
+    selected.value.has(candidate.id)
+      ? props.modelValue.filter((id) => id !== candidate.id)
+      : [...props.modelValue, candidate.id],
+  )
 }
 </script>
 

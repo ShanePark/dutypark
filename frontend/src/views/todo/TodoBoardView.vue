@@ -651,37 +651,6 @@ async function handleUpdateTodo(data: {
   }
 }
 
-async function handleAssignmentToggle({ todoId, memberId, assigned }: {
-  todoId: string
-  memberId: number
-  assigned: boolean
-}) {
-  if (pendingStatusTodoIds.value.has(todoId)) return
-
-  pendingStatusTodoIds.value.add(todoId)
-  try {
-    const updatedTodo = assigned
-      ? await todoApi.assign(todoId, memberId)
-      : await todoApi.unassign(todoId, memberId)
-    if (selectedTodo.value?.id === todoId) {
-      selectedTodo.value = updatedTodo
-    }
-    await loadBoard()
-    if (selectedTodo.value?.id === todoId && board.value) {
-      const allTodos = [...board.value.todo, ...board.value.inProgress, ...board.value.done]
-      const refreshedTodo = allTodos.find(t => t.id === todoId)
-      if (refreshedTodo) {
-        selectedTodo.value = refreshedTodo
-      }
-    }
-  } catch (error) {
-    console.error('Failed to change todo assignees:', error)
-    showError(resolveApiErrorMessage(error, { fallbackKey: 'duty.todo.messages.assignFailed' }, t))
-  } finally {
-    pendingStatusTodoIds.value.delete(todoId)
-  }
-}
-
 async function handleDeleteTodo(todo: Pick<Todo, 'id' | 'title'>) {
   if (pendingStatusTodoIds.value.has(todo.id)) return
   const confirmed = await confirmAction({
@@ -1040,7 +1009,6 @@ onBeforeUnmount(() => {
       :current-member-profile-photo-version="currentMemberProfilePhotoVersion"
       @close="closeDetailModal"
       @update="handleUpdateTodo"
-      @assignment-toggle="handleAssignmentToggle"
       @status-change="handleSelectedTodoStatusChange"
       @delete="handleDeleteTodo"
       @untag-self="handleUntagSelf"

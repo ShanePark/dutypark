@@ -614,12 +614,6 @@
     "en": "Tagged to-do",
     "web": ["duty.todo.labels.taggedTodo"]
   },
-  "duty.todo.messages.assignFailed": {
-    "ko": "담당자를 변경하지 못했습니다.",
-    "en": "Couldn't update assignees.",
-    "web": ["duty.todo.messages.assignFailed"],
-    "ios": ["Todo/todo.error.assign"]
-  },
   "duty.todo.messages.completeFailed": {
     "ko": "할 일 완료 처리에 실패했습니다.",
     "en": "Couldn't complete the to-do.",

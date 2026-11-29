@@ -513,22 +513,6 @@
         }
       }
     },
-    "todo.error.assign" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Couldn't update assignees."
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "담당자를 변경하지 못했습니다."
-          }
-        }
-      }
-    },
     "todo.error.attachments" : {
       "localizations" : {
         "en" : {

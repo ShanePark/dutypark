@@ -24,26 +24,27 @@ Written 2026-11-29 against `dev` at `9a76f6b5`.
 | D2 | Permissions | Assignees and tags have **identical permissions**: view, change status, complete, reopen and leave, exactly as tags today. They differ only in display and notifications. |
 | D3 | Count | **Multiple** assignees, and the owner can be one of them. |
 | D4 | Existing data | Existing tags stay as plain tags. The migration only adds columns with `FALSE` defaults. There is no backfill. |
-| D5 | Who assigns | The **owner**, through the create or edit form, can assign or unassign themself and any **tagged** friend (D9). The **owner and tagged members**, through the detail view, can assign or unassign **any current participant**: the owner, themself, or any tagged member. The detail view never adds new people, because adding people is tagging and stays owner-only. A tagged member who is unassigned stays tagged. |
+| D5 | Who assigns | Only the **owner**, through the create or edit form, can assign or unassign themself and any **tagged** friend (D9). A tagged member who is unassigned stays tagged. Before 2026-11-30 the owner and tagged members could also toggle any participant from the detail view; D11 removed that. |
 | D6 | Leaving | There is no new leave action. The existing "leave" (untag self) deletes the tag row and with it the assignment. |
-| D7 | Board | The detail view shows assignees separately from tags. Cards have no assignee row or label: their tag chips include assigned members (decided 2026-11-29, after a separate card row cut names to one character on narrow English cards). An assigned chip is the normal tag chip plus a small accent check badge at its top-right corner (decided 2026-11-30; this replaces a solid accent fill whose white text reached only 3.7:1 contrast). There is **no** "내 담당" filter. |
-| D9 | Tag-first form | Decided 2026-11-30; this replaces the earlier form, which offered every friend as an assignee and kept tags and assignees as disjoint lists. In the create and edit forms the tag section comes **before** the assignee section, so the flow reads top to bottom: tag, then assign. The assignee candidates are exactly the to-do's owner (the "나 / Me" pill when the viewer is the owner) followed by the currently tagged members, in tag order. A friend who is not tagged is not offered. Assigning someone keeps them tagged, so the form's tag list includes every assignee other than the owner. **Untagging a member also unassigns them; unassigning keeps the tag.** With nothing tagged, the owner is still offered, so self-assignment stays possible, and while friends exist but none is tagged a hint reads `친구를 태그하면 담당자로 지정할 수 있습니다.` / `Tag friends to assign them.` (`duty.todo.labels.assigneeTagHint`, iOS `Todo/todo.field.assigneeTagHint`). The detail view's toggles already offered only participants (D5) and are unchanged. The backend is unchanged: a member tagged and assigned in the same save still gets only `TODO_ASSIGNED` (§4.2). |
+| D7 | Board | The detail view shows assignees separately from tags, as a read-only row (D11). Cards have no assignee row or label: their tag chips include assigned members (decided 2026-11-29, after a separate card row cut names to one character on narrow English cards). An assigned chip is the normal tag chip plus a small accent check badge at its top-right corner (decided 2026-11-30; this replaces a solid accent fill whose white text reached only 3.7:1 contrast). There is **no** "내 담당" filter. |
+| D9 | Tag-first form | Decided 2026-11-30; this replaces the earlier form, which offered every friend as an assignee and kept tags and assignees as disjoint lists. In the create and edit forms the tag section comes **before** the assignee section, so the flow reads top to bottom: tag, then assign. The assignee candidates are exactly the to-do's owner (the "나 / Me" pill when the viewer is the owner) followed by the currently tagged members, in tag order. A friend who is not tagged is not offered. Assigning someone keeps them tagged, so the form's tag list includes every assignee other than the owner. **Untagging a member also unassigns them; unassigning keeps the tag.** With nothing tagged, the owner is still offered, so self-assignment stays possible, and while friends exist but none is tagged a hint reads `친구를 태그하면 담당자로 지정할 수 있습니다.` / `Tag friends to assign them.` (`duty.todo.labels.assigneeTagHint`, iOS `Todo/todo.field.assigneeTagHint`). (The detail view's participant toggles, which this row once called unchanged, were removed by D11.) The backend is unchanged: a member tagged and assigned in the same save still gets only `TODO_ASSIGNED` (§4.2). |
 | D10 | Tagged people stay listed | Decided 2026-11-30. An assignee is still a tag, so every chip list that shows tags keeps them, badged with the check (D7). They are never removed or deduped out of the tags, whoever is viewing. **Card on a to-do tagged to you:** the author chip leads, with the author styling (web `isOwner`, iOS `isAuthor`) and the badge when the author is assigned. The other tagged people follow, the same as the owner's card: the assignees first, then the remaining tags, each person once, with the same 2 visible and "+N". You are left out of the card (your own assignment shows only in the detail view). **Detail:** the "태그된 친구" row lists every tag, the viewer included, and badges the assignees. The backend already sends every tag to a tagged viewer (`TodoResponse.from` maps `todo.tags` without a viewer filter), and nothing in this document hides them (D5), so it is unchanged. |
-| D8 | Notifications | New type `TODO_ASSIGNED`. Whenever an actor makes **another** member an assignee who was not assigned before, that member gets `TODO_ASSIGNED` with the actor as sender. This covers the owner through the form, the owner through the detail view, and a tagged member through the detail view (including assigning the owner). A member who gets `TODO_ASSIGNED` gets **no** `TODO_TAGGED` from the same request. Assigning yourself and unassigning anyone send nothing. |
+| D11 | Read-only detail | Decided 2026-11-30, because the detail view's candidate list read like an assignee list: every participant appeared as a pill, assigned or not. The detail view now only **shows** assignees. The 담당자 / Assignees row lists only the actual assignees, as member chips with the check badge (web `MemberTagChips`, iOS `DPMemberTagChip`), in `assignees` order (P4); the viewer's own chip reads **나 / Me**. The row is hidden when there are no assignees. The 태그된 친구 row is unchanged (D10). Only the owner changes assignees, through the create or edit form (D5, D9). The inline toggle path is removed end to end: the web detail picker and `todoApi.assign` / `unassign`, the iOS detail toggles, `setAssignment` and repository `assign` / `unassign`, and the backend `PUT` / `DELETE /api/todos/{id}/assignees/{memberId}` with `TodoService.assign` / `unassign`. `applyAssignees`, `TODO_ASSIGNED` from create and edit, and the repeat suppression stay. No migration. |
+| D8 | Notifications | New type `TODO_ASSIGNED`. Whenever an actor makes **another** member an assignee who was not assigned before, that member gets `TODO_ASSIGNED` with the actor as sender. Since D11 the only path is the owner's create or edit form; the 10-minute repeat suppression is unchanged. (Before 2026-11-30 it also covered detail-view toggles by the owner and by tagged members.) A member who gets `TODO_ASSIGNED` gets **no** `TODO_TAGGED` from the same request. Assigning yourself and unassigning anyone send nothing. |
 
 ### Decisions made while writing this plan (implementation-level, binding)
 
 | # | Topic | Decision | Reason |
 |---|---|---|---|
-| P1 | Assignment endpoint response | `PUT`/`DELETE /api/todos/{id}/assignees/{memberId}` return **200 with the updated `TodoResponse`** for the caller. | The status endpoints already return the todo. iOS `performMutation` and web `DutyView.applyTodoUpdate` can patch it in without refetching. |
-| P2 | Error statuses | Follow the existing todo conventions. A caller who is not the owner or a tagged member gets `IllegalArgumentException`, which is 400 `common.badRequest` (the same as `verifyStatusChangePermission`). An unknown target member gets `IllegalArgumentException("Member not found")`, which is 400. A target who is not a participant gets `BadRequestException("todo.assignee.notParticipant")`, which is 400 with that code. A non-friend in `assigneeIds` gets the existing 403 `todo.tag.notFriend`. | Consistency with the existing tag and status endpoints. |
+| P1 | Assignment endpoint response | Removed on 2026-11-30 (D11). `PUT`/`DELETE /api/todos/{id}/assignees/{memberId}` used to return **200 with the updated `TodoResponse`** for the caller. | The status endpoints already return the todo. iOS `performMutation` and web `DutyView.applyTodoUpdate` can patch it in without refetching. |
+| P2 | Error statuses | Follow the existing todo conventions. A non-friend in `assigneeIds` gets the existing 403 `todo.tag.notFriend`. The endpoint errors (400 for a caller or target outside the to-do) went with the endpoints on 2026-11-30 (D11). `Todo.setAssigned` still throws `todo.assignee.notParticipant` for a non-participant as an entity guard, and the error copy stays, but no request reaches it, because `applyAssignees` only walks current tags. | Consistency with the existing tag and status endpoints. |
 | P3 | Duplicate-create shortcut | `addTodo` already returns an existing todo with the same status, title and content without syncing tags. It does the same for assignees, so they are ignored on that path. | This keeps today's behavior. |
 | P4 | Assignee order | Owner first (when `ownerAssigned`), then tagged assignees ordered by `TodoTag.id` ascending, with a null id last. | Deterministic across platforms. |
-| P5 | Assignee pickers | A **new** shared picker component per platform: web `TodoAssigneePicker.vue`, iOS `TodoAssigneePicker`. It is a wrap of toggle pills with no search, used both by the form (local selection) and by the detail view (immediate API call). `FriendTagSelector` and `DPFriendTagSelector` are **not** modified. | Those selectors are shared with schedules, and their copy and ids are hardwired to tags. |
-| P6 | "Me" label | The current member's own pill reads **나 / Me** (no name), in both the form and the detail view. | |
+| P5 | Assignee pickers | A **new** shared picker component per platform: web `TodoAssigneePicker.vue`, iOS `TodoAssigneePicker`. It is a wrap of toggle pills with no search, used only by the create and edit form (local selection). Until 2026-11-30 the detail view also used it for immediate API calls; D11 made the detail read-only. `FriendTagSelector` and `DPFriendTagSelector` are **not** modified. | Those selectors are shared with schedules, and their copy and ids are hardwired to tags. |
+| P6 | "Me" label | The current member's own pill reads **나 / Me** (no name) in the form, and their own assignee chip reads the same in the detail view (D11). | |
 | P7 | Notification copy | Mirror the sibling `todoTagged` templates per platform, including the word `TODO` and the platform's quote style (web `[...]`, iOS `"..."`). See §4.3. | Existing notification templates keep `TODO` (`SharedCopyStyleTests`). |
-| P8 | Offline (iOS) | An offline create is allowed only when `assigneeIds` is empty, the same rule as tags. Assignment toggles are online-only, like `leaveTag`. | No offline update path exists today. |
-| P9 | Feedback on toggle | Web: no success toast for a detail toggle (the pill state is the feedback). Failure shows `showError(resolveApiErrorMessage(...))`. iOS: `.success` haptic only after the call returns, `.error` on failure, `.warning` when offline. No press haptic. | AGENTS.md haptic rules. |
+| P8 | Offline (iOS) | An offline create is allowed only when `assigneeIds` is empty, the same rule as tags. Assignment changes happen only in the edit form, which has no offline update path (D11 removed the online-only detail toggles). | No offline update path exists today. |
+| P9 | Feedback on toggle | Removed on 2026-11-30 with the detail toggles (D11). The detail assignee row is display-only and emits no feedback. Form selection keeps the form's own feedback (§7.6), and a saved edit keeps the save feedback. | AGENTS.md haptic rules. |
 
 ---
 
@@ -92,19 +93,9 @@ Add `assigneeIds: List<Long>? = null` after `tagFriendIds`.
 | null | list | Missing non-owner assignees are added as tags. No tag is removed. Assignees are then set **exactly** to `A`: `ownerAssigned = ownerId ∈ A`, and each tag gets `assigned = member ∈ A`. |
 | list | list | Tags are synced to `T ∪ (A − owner)`, then assignees are set exactly to `A`. |
 
-### 3.2 Participant assignment endpoints
+### 3.2 Participant assignment endpoints (removed)
 
-```
-PUT    /api/todos/{id}/assignees/{memberId}   → 200 TodoResponse
-DELETE /api/todos/{id}/assignees/{memberId}   → 200 TodoResponse
-```
-
-- **Caller:** the owner or a currently tagged member. Anyone else gets 400 `common.badRequest` (P2). A todo that doesn't exist behaves exactly like the existing tag endpoints.
-- **Target:** `memberId` must exist (otherwise 400 `common.badRequest`) and be the owner or a currently tagged member (otherwise 400 `todo.assignee.notParticipant`).
-- `PUT` sets the owner's `ownerAssigned` or the tag row's `assigned`. `DELETE` clears it. Both are idempotent.
-- `PUT` publishes `TODO_ASSIGNED` to the target only when the target is not the caller **and** was not already assigned. `DELETE` never notifies.
-- Neither call changes `position` or `tagOrder`. Never call `bumpTodoToTopOfStatus` or `topPositionForViewer` here.
-- Response: `TodoResponse` built for the caller (viewer = caller).
+Removed on 2026-11-30 (D11). `PUT` and `DELETE /api/todos/{id}/assignees/{memberId}` no longer exist, and assignees change only through `TodoRequest.assigneeIds` (§3.1). The `todos/assign` and `todos/unassign` REST Docs snippets and their `index.adoc` sections are gone.
 
 ### 3.3 `TodoResponse` (every endpoint that returns todos)
 
@@ -119,7 +110,7 @@ val isAssignedToMe: Boolean = false,
 - `isAssignedToMe` is `true` when the viewer is the owner and `ownerAssigned` is set, or when the viewer's tag row has `assigned`.
 - **`tags` still lists every tagged member, assignees included.** Released clients keep showing everyone. New clients display `tags − assignees` as tags.
 
-Endpoints affected (all in `TodoController`): `GET /api/todos`, `/completed`, `/board`, `/status/{status}`, `/calendar`, `/due`, `/overdue`, `POST /api/todos`, `PUT /{id}`, `PATCH /{id}/status`, `/{id}/complete`, `/{id}/reopen`, and the two new endpoints.
+Endpoints affected (all in `TodoController`): `GET /api/todos`, `/completed`, `/board`, `/status/{status}`, `/calendar`, `/due`, `/overdue`, `POST /api/todos`, `PUT /{id}`, `PATCH /{id}/status`, `/{id}/complete` and `/{id}/reopen`.
 
 ### 3.4 New error code
 
@@ -127,7 +118,7 @@ Endpoints affected (all in `TodoController`): `GET /api/todos`, `/completed`, `/
 - ko `이 할 일에 참여 중인 사람만 담당자로 지정할 수 있습니다.`
 - en `Only people on this to-do can be assigned.`
 
-It is added to web `apiErrors.todo` and iOS `Errors.xcstrings`. The backend has no message files.
+It is added to web `apiErrors.todo` and iOS `Errors.xcstrings`. The backend has no message files. Since D11 only the `Todo.setAssigned` entity guard throws it (P2).
 
 ---
 
@@ -154,8 +145,9 @@ It is added to web `apiErrors.todo` and iOS `Errors.xcstrings`. The backend has 
 |---|---|
 | Create with `assigneeIds` | Each non-owner assignee. These get no `TODO_TAGGED`. |
 | Update with `A ≠ null` | Each non-owner member whose `assigned` went false → true, including a new tag created by this request (no `TODO_TAGGED` for them). A new tag that is not an assignee still gets `TODO_TAGGED` as today. |
-| `PUT /assignees/{memberId}` | The target, if target ≠ caller and it was not already assigned. The target can be the owner. |
-| `DELETE /assignees/{memberId}`, self-assign, owner self-assign | Nobody. |
+| Self-assign, owner self-assign, unassigning anyone | Nobody. |
+
+The `PUT` / `DELETE /assignees/{memberId}` rows were removed on 2026-11-30 with the endpoints (D11).
 
 ### 4.3 Copy (exact strings)
 
@@ -211,21 +203,11 @@ Use the same placeholder form (`%@` or positional) that the sibling `todoTagged`
 - `editTodo with both syncs union and sets assignees exactly` (row 4)
 - `editTodo promoting existing tag to assignee publishes TodoAssignedEvent`
 - `editTodo with null assigneeIds leaves ownerAssigned unchanged`
-- `assign by owner to tagged member sets flag and notifies`
-- `assign by tagged member to owner sets ownerAssigned and notifies owner`
-- `assign by tagged member to another tagged member notifies target`
-- `assign self does not notify`
-- `assign already assigned is idempotent and does not notify`
-- `unassign clears flag keeps tag and does not notify`
-- `assign by non participant throws IllegalArgumentException`
-- `assign to non participant throws todo.assignee.notParticipant`
-- `assign does not change position or tag order`
+- (Removed on 2026-11-30 with `assign` / `unassign`, D11: the nine `assign …` / `unassign …` service tests.)
 - `untagSelf removes assignment with tag`
 
 `todo/controller/TodoControllerTest.kt` (RestDocs, `makeThemFriend`, `.withAuth`):
-- `assign and unassign endpoints` (documents `todos/assign` and `todos/unassign`; asserts 200 and the body's `assignees` and `isAssignedToMe`)
-- `assign by stranger returns 400`
-- `assign non participant returns 400 todo.assignee.notParticipant`
+- `inline assignee endpoints are gone and leave the assignment unchanged` (added 2026-11-30, D11; it replaced the three `assign …` endpoint tests)
 - `create with assigneeIds returns assignees and tags include them`
 - `board response includes assignees for tagged viewer`
 
@@ -351,46 +333,14 @@ applyAssignees(todo, assigneeSet, member, auditActor)
 
 **7. `publishTodoAssignedEvent(todo, actor, target)`:** mirrors `publishTodoTaggedEvent` and publishes `TodoAssignedEvent(todo.id, actor.id!!, target.id!!, todo.title)`.
 
-**8. `verifyParticipant(todo, member, operation)`:**
-- If `isOwner || isTaggedMember`, return.
-- Otherwise log a warning in the same shape as `verifyStatusChangePermission` and throw `IllegalArgumentException("Todo assignment is not allowed")`.
-
-**9. Public endpoints:**
-```kotlin
-@Transactional
-fun assign(loginMember: LoginMember, id: UUID, memberId: Long): TodoResponse = setAssignment(loginMember, id, memberId, true)
-@Transactional
-fun unassign(loginMember: LoginMember, id: UUID, memberId: Long): TodoResponse = setAssignment(loginMember, id, memberId, false)
-
-private fun setAssignment(loginMember: LoginMember, id: UUID, memberId: Long, assigned: Boolean): TodoResponse {
-    val todo = findTodoForTagUpdate(id)
-    val member = findMember(loginMember)
-    verifyParticipant(todo, member, if (assigned) "assign" else "unassign")
-    val target = memberRepository.findById(memberId).orElseThrow { IllegalArgumentException("Member not found") }
-    if (todo.setAssigned(target, assigned)) {
-        auditAssignment(todo, target, assigned, loginMember.toAuditActor())
-        if (assigned && target.id != member.id) publishTodoAssignedEvent(todo, member, target)
-    }
-    return toResponse(todo, member)
-}
-```
-Copy the transaction annotation style from `tagFriend`.
+**8–9. `verifyParticipant`, `assign`, `unassign` and `setAssignment`:** removed on 2026-11-30 (D11). Only `applyAssignees` changes assignees.
 
 ### 5.5 `TodoController`
 
 - Thread `assigneeIds` through:
   - `addTodo`: `assigneeIds = todoRequest.assigneeIds.orEmpty()`
   - `editTodo`: `assigneeIds = todoRequest.assigneeIds`
-- Add, after `untagSelf`:
-  ```kotlin
-  @PutMapping("/{id}/assignees/{memberId}")
-  fun assign(@Login loginMember: LoginMember, @PathVariable id: UUID, @PathVariable memberId: Long): TodoResponse =
-      todoService.assign(loginMember, id, memberId)
-
-  @DeleteMapping("/{id}/assignees/{memberId}")
-  fun unassign(@Login loginMember: LoginMember, @PathVariable id: UUID, @PathVariable memberId: Long): TodoResponse =
-      todoService.unassign(loginMember, id, memberId)
-  ```
+- The `assign` / `unassign` handlers that followed `untagSelf` were removed on 2026-11-30 (D11).
 
 ### 5.6 Notifications
 
@@ -410,17 +360,9 @@ Then run `grep -rn "TODO_TAGGED\|TodoTaggedPayload\|TodoTaggedEvent" src/main` a
 In `TodoControllerTest`:
 - `todoRequestFields()`: add `fieldWithPath("assigneeIds").type(JsonFieldType.ARRAY).optional().description("담당자 회원 ID 목록 (본인 포함 가능, null이면 변경 없음)")`.
 - `todoResponseFields(prefix)`: add `subsectionWithPath("${prefix}assignees").description("담당자 목록 (작성자 우선)")` and `fieldWithPath("${prefix}isAssignedToMe").description("조회자가 담당자인지 여부")`.
-- New snippets `todos/assign` and `todos/unassign` with `pathParameters(id, memberId)` and `todoResponseFields("")`.
+- (The `todos/assign` and `todos/unassign` snippets were removed on 2026-11-30, D11.)
 
-In `src/docs/asciidoc/index.adoc`, after `=== UNTAG SELF`:
-```
-=== ASSIGN
-operation::todos/assign[]
-
-=== UNASSIGN
-operation::todos/unassign[]
-```
-Match the blank-line spacing of the neighboring sections.
+`src/docs/asciidoc/index.adoc` has no `=== ASSIGN` / `=== UNASSIGN` sections since 2026-11-30 (D11).
 
 ### 5.8 Not changed (verify, do not edit)
 
@@ -459,18 +401,18 @@ Then, against the dev DB (`(cd dutypark_dev_db && docker compose up -d)`), confi
 - `utils/formDismissal.test.ts`: the fixture gains `assigneeIds: [2]`. New case: `assignee changes make the todo draft dirty`.
 - `components/todo/TodoAssigneePicker.test.ts` (host renderer `src/test/hostRenderer.ts`):
   - `renders candidates in given order with me label`
-  - `click emits toggle with next state`
   - `v-model mode emits update:modelValue`
+  - `is form-only: it reports the next selection and declares no toggle to apply at once` (2026-11-30, D11; it replaced `click emits toggle with next state`)
   - `disabled pills do not emit`
   - `pressed pills expose aria-pressed true`
 - `components/duty/TodoDetailModal.behavior.test.ts`:
   - The fixture gains `assignees: [], isAssignedToMe: false`. Add `TodoAssigneePicker` to the null-component mocks.
-  - New cases: `owner viewer sees assignee picker with participants`, `tagged viewer sees owner and other tags as participants`, `edit mode splits tags and assignees`.
+  - New cases: `edit mode splits tags and assignees`. Since D11 the view-mode cases check that the 담당자 row shows only the assignees as badged chips (the viewer as 나), is hidden without assignees, and renders no picker.
 - `components/duty/TodoAddModal.test.ts` (raw source): asserts `<TodoAssigneePicker` appears before `<FriendTagSelector`, and that `assigneeIds` is in the save emit.
 - `components/todo/KanbanCard.test.ts` (raw): asserts the assignee branch uses `todo.assignees`.
 - `utils/notificationFormatter.test.ts`: add `todoAssigned` and `todoAssignedFallback` to `templates`, `TODO_ASSIGNED` to `supportedTypes`, and a case row mirroring `TODO_TAGGED`.
 - `notifications/systemIcon.test.ts`: add `TODO_ASSIGNED` to the member-avatar types.
-- `api/todo.test.ts`: `assign uses PUT assignees path and returns todo` and `unassign uses DELETE`.
+- `api/todo.test.ts`: (the `assign` / `unassign` cases were removed on 2026-11-30, D11.)
 
 ### 6.2 Types: `types/index.ts`
 
@@ -487,18 +429,7 @@ Then, against the dev DB (`(cd dutypark_dev_db && docker compose up -d)`), confi
 
 ### 6.3 API: `api/todo.ts`
 
-Add to `todoApi`, next to `untagSelf`:
-```ts
-async assign(id: string, memberId: number): Promise<Todo> {
-  const response = await apiClient.put<Todo>(`/todos/${id}/assignees/${memberId}`)
-  return response.data
-},
-async unassign(id: string, memberId: number): Promise<Todo> {
-  const response = await apiClient.delete<Todo>(`/todos/${id}/assignees/${memberId}`)
-  return response.data
-},
-```
-Match the existing return style in the file. Add `assigneeIds?: number[]` to `LegacyTodoRequest` only if type-check requires it.
+`todoApi.assign` and `todoApi.unassign` were removed on 2026-11-30 with the endpoints (D11). Add `assigneeIds?: number[]` to `LegacyTodoRequest` only if type-check requires it.
 
 ### 6.4 `components/todo/TodoAssigneePicker.vue` (new)
 
@@ -506,14 +437,12 @@ Match the existing return style in the file. Add `assigneeIds?: number[]` to `Le
 export interface AssigneeCandidate { id: number; name: string; hasProfilePhoto?: boolean; profilePhotoVersion?: number }
 props: {
   candidates: AssigneeCandidate[]      // already ordered by caller
-  modelValue?: number[]                // selected ids (form mode)
-  selectedIds?: number[]               // selected ids (detail mode; used when modelValue undefined)
+  modelValue: number[]                 // selected ids (form only)
   currentMemberId?: number | null      // pill for this id reads t('duty.todo.labels.me')
   disabled?: boolean
 }
 emits: {
   'update:modelValue': [ids: number[]]
-  toggle: [payload: { memberId: number; assigned: boolean }]
 }
 ```
 
@@ -521,7 +450,7 @@ emits: {
   - `aria-pressed` is the selected state, and `:disabled="disabled"`.
   - The label is `candidate.id === currentMemberId ? t('duty.todo.labels.me') : candidate.name`.
 - **Selected style:** reuse the accent tokens that `MemberTagChips` uses for `tone="accent"`. Unselected uses the neutral tone. Use theme tokens only, so light and dark both work.
-- **Click:** compute `next = !selected`, emit `toggle({ memberId, assigned: next })`, and when `modelValue !== undefined` also emit `update:modelValue` with the id added or removed. Keep the given order and do not sort.
+- **Click:** emit `update:modelValue` with the id added or removed. Keep the given order and do not sort. (Before 2026-11-30 the picker also had `selectedIds` and a `toggle` emit for the detail view; D11 removed both.)
 - No search, no confirm, no clear-all.
 
 ### 6.5 `TodoAddModal.vue`
@@ -549,7 +478,7 @@ Superseded on 2026-11-30 by D9 (tag-first). The current rule:
 
 **New props and emits:**
 - Prop `currentMemberId?: number | null` (default `null`).
-- Emit `'assignment-toggle': [payload: { todoId: string; memberId: number; assigned: boolean }]`.
+- (The `'assignment-toggle'` emit was removed on 2026-11-30, D11.)
 
 **Edit-mode state:**
 - Add `editAssigneeIds = ref<number[]>([])`.
@@ -576,14 +505,11 @@ Superseded on 2026-11-30 by D9 (tag-first). The current rule:
 
 **View-mode people block** (replace the current owner/tags block):
 1. When `isTaggedTodo`: the existing "작성자" row (`taggedOwnerMembers`) stays as is.
-2. A "담당자" row, always shown:
-   - Label `t('duty.todo.labels.assignees')`.
-   - `<TodoAssigneePicker :candidates="participantCandidates" :selected-ids="assignedIds" :current-member-id="props.currentMemberId" :disabled="!props.canChangeStatus || props.statusChangePending" @toggle="p => emit('assignment-toggle', { todoId: todo.id, ...p })" />`
-   - `participantCandidates`:
-     - the owner first: when the viewer is the owner (`!isTagged`), `{ id: currentMemberId, ... }`; otherwise `taggedByMember`, skipped if its id is null;
-     - then `todo.tags` in response order, skipping null ids.
-   - `assignedIds` = `todo.assignees` ids.
-   - When `currentMemberId` is null and the viewer is the owner, omit the owner pill.
+2. A "담당자" row, superseded on 2026-11-30 by D11. The current rule:
+   - Label `t('duty.todo.labels.assignees')`, then `<MemberTagChips :members="assigneeMembers" density="compact" />`.
+   - `assigneeMembers` maps `todo.assignees` in response order (P4) with `toDisplayTagMember`, sets `isAssignee: true` (the check badge) and names the viewer's own chip `t('duty.todo.labels.me')` when its id is `currentMemberId`.
+   - Hide the row when there are no assignees. It has no picker and no toggle; only the owner changes assignees, in edit mode.
+   - Before D11 this row was a `TodoAssigneePicker` over every participant (owner, then tags), which read like a list of assignees.
 3. A "태그된 친구" row (`t('duty.todo.labels.taggedFriends')`): `MemberTagChips` of **every** `todo.tags` entry, with `isAssignee` set for the ids in `assignedIds` (D10; before 2026-11-30 this row left the assignees out, so an assigned member vanished from it). Hide it when the list is empty. Tagged viewers also see the other tags; this is intended (D5).
 
 The footer is unchanged: untag-self, edit, delete and report keep their current gating.
@@ -594,16 +520,13 @@ The footer is unchanged: untag-self, edit, delete and report keep their current 
 - `const authStore = useAuthStore()` and `const currentMemberId = computed(() => authStore.user?.id ?? null)`.
 - Pass `:current-member-id="currentMemberId"` to `TodoAddModal` and `TodoDetailModal`.
 - `handleAddTodo` passes `assigneeIds: data.assigneeIds`. `handleUpdateTodo` passes `assigneeIds: data.assigneeIds`.
-- New `handleAssignmentToggle({ todoId, memberId, assigned })`:
-  - same structure as `handleUpdateTodo`: return early if `pendingStatusTodoIds` has it, add, then `try { assigned ? await todoApi.assign(todoId, memberId) : await todoApi.unassign(todoId, memberId); await loadBoard(); re-find selectedTodo by id } catch (e) { console.error(e); showError(resolveApiErrorMessage(e, { fallbackKey: 'duty.todo.messages.assignFailed' }, t)) } finally { delete }`;
-  - no success toast;
-  - bind it with `@assignment-toggle="handleAssignmentToggle"`.
+- (`handleAssignmentToggle` and its `@assignment-toggle` binding were removed on 2026-11-30, D11.)
 
 **`views/duty/DutyView.vue`:**
 - `mapToLocalTodo` copies `assignees: apiTodo.assignees ?? []` and `isAssignedToMe: apiTodo.isAssignedToMe ?? false`.
 - Pass `:current-member-id="loggedInUserId"` (the existing auth-store id) to `TodoDetailModal`.
 - `handleTodoUpdate` passes `assigneeIds: data.assigneeIds`.
-- New `handleTodoAssignmentToggle`: same pending pattern as `handleTodoUpdate`; `const updated = assigned ? await todoApi.assign(...) : await todoApi.unassign(...)`, then `applyTodoUpdate(updated)`. Failure uses the same `showError(resolveApiErrorMessage(...assignFailed...))`.
+- (`handleTodoAssignmentToggle` was removed on 2026-11-30, D11.)
 
 **`utils/formDismissal.ts`:**
 - `TodoDismissalDraft.assigneeIds: readonly number[]`.
@@ -618,7 +541,7 @@ Superseded on 2026-11-29 (see D7). The card has no assignee row or label.
   - a white lucide check (`M20 6 9 17l-5-5`, stroke 3.5, round caps and joins) at 9×9.
   It must not be clipped and must not touch the avatar or the next chip.
 - Its accessible name is `{name}, {duty.todo.fields.assignee}` (singular, "담당자" / "Assignee"), with the same ", " joining as the owner label. The author chip gets the badge when the author is an assignee.
-- In the detail view, the "태그된 친구" chips use `tone="neutral"` so that they do not read like the selected assignee pills. In the tagged branch, the owner chip keeps the accent tone and gets the badge when the owner is an assignee.
+- In the detail view, the "태그된 친구" chips use `tone="neutral"` (kept after D11 removed the assignee pills). In the tagged branch, the owner chip keeps the accent tone and gets the badge when the owner is an assignee.
 - The signed-in member's own assignment shows only in the detail view.
 
 ### 6.9 i18n (exact keys and values)
@@ -628,10 +551,10 @@ Superseded on 2026-11-29 (see D7). The card has no assignee row or label.
 | `duty.todo.fields.assignees` | `담당자` | `Assignees` |
 | `duty.todo.labels.assignees` | `담당자` | `Assignees` |
 | `duty.todo.labels.me` | `나` | `Me` |
-| `duty.todo.messages.assignFailed` | `담당자를 변경하지 못했습니다.` | `Failed to update assignees.` |
 | `apiErrors.todo.assignee.notParticipant` | §3.4 | §3.4 |
 | `notifications.items.todoAssigned.v1` / `todoAssignedFallback.v1` | §4.3 | §4.3 |
 
+- `duty.todo.messages.assignFailed` (iOS `Todo/todo.error.assign`) was deleted on 2026-11-30 with its last use (D11).
 - Place each key next to its sibling (`friendTag`, `owner`, `untagFailed`, `tag.notFriend`, `todoTagged`).
 - `inquiryHistoryMessages.test.ts` enforces ko/en key parity, and `messageCompilation.test.ts` enforces compilation.
 
@@ -658,8 +581,8 @@ cd frontend && npm test
 
 **Browser check** (headless Playwright, `http://localhost:5173`, signed in as `test@duty.park` / `12345678`; never use demo or seed accounts; do not restart servers). Do every step in **ko and en**, in **light and dark**:
 1. Create a todo with 나 + one friend as assignees and another friend as a tag. Confirm that the card's tag chips show the assigned friend with the check badge and the tagged friend without it.
-2. Open the detail view. The 담당자 pills show the owner (나) and both friends, with 나 and the first friend pressed. The 태그된 친구 row shows only the second friend.
-3. Toggle the second friend on, then off. The pill state follows each toggle without a toast, and the board order does not change.
+2. Open the detail view. The 담당자 row shows only the assignees as badged chips (나 and the first friend) with no pill or toggle. The 태그된 친구 row lists every tag with the assignees badged (D10). A to-do without assignees has no 담당자 row (D11).
+3. Open a to-do tagged to you: the 작성자 and 태그된 친구 rows show, the 담당자 row shows only the assignees, and nothing in the detail changes assignees (D11).
 4. Edit mode: the assignee and tag lists are split correctly. Picking a tagged friend as an assignee removes them from the tag selector. Save and reopen to confirm.
 5. Check a mobile width (375px) for the add and detail modals, and the keyboard focus ring on the pills.
 
@@ -690,10 +613,7 @@ If no friend exists for the dev account, report that steps 1–4 were limited to
   - `draftFromTodoSplitsTagsAndAssignees`
   - `requestSendsDisjointTagAndAssigneeIDs`
 - `TodoViewModelTests`:
-  - `setAssignmentPatchesReturnedTodoAndEmitsSuccessAfterRepository`
-  - `setAssignmentFailureSetsErrorKeyAndEmitsError`
-  - `setAssignmentOfflineIsRejectedWithWarning`
-  - Extend `FakeTodoRepository` with `assign` and `unassign`, which record calls and return a configured `TodoDTO`.
+  - (The three `setAssignment…` tests and the `FakeTodoRepository` `assign` / `unassign` were removed on 2026-11-30, D11.)
 - `TodoOfflineTests`:
   - `offlineCreateWithAssigneesIsUnsupported`
   - `offlineCreateWithoutAssigneesStillQueues`
@@ -706,9 +626,9 @@ If no friend exists for the dev account, report that steps 1–4 were limited to
   - add the `todoAssigned` keys to the push loc-key cases (the both-catalogs equality check)
 - `TodoMemberTagTests`:
   - `cardShowsAssigneesWhenPresent`
-  - `detailParticipantsListOwnerThenTags`
+  - `detailAssigneeRowShowsOnlyTheAssigneesBadged` (2026-11-30, D11; it replaced `detailParticipantsListOwnerThenTags`)
 
-Every other repository double (`TodoCacheIntegrityRepository`, `TodoOfflineRepository`, `TodoFlowRepository`) gains no-op or throwing `assign` and `unassign`, matching each double's `leaveTag` style.
+The other repository doubles (`TodoCacheIntegrityRepository`, `TodoOfflineRepository`, `TodoFlowRepository`) no longer carry `assign` / `unassign` (removed on 2026-11-30, D11).
 
 ### 7.2 Models: `TodoModels.swift`
 
@@ -729,21 +649,7 @@ Every other repository double (`TodoCacheIntegrityRepository`, `TodoOfflineRepos
 
 ### 7.3 Repository: `TodoRepository.swift`
 
-Protocol:
-```swift
-func assign(id: TodoID, memberID: MemberID) async throws -> TodoDTO
-func unassign(id: TodoID, memberID: MemberID) async throws -> TodoDTO
-```
-
-`TodoAPIRepository` uses the `client.request` overload without a body (APIClient.swift, the overload before the body variant):
-```swift
-func assign(id: TodoID, memberID: MemberID) async throws -> TodoDTO {
-    try await client.request("todos/\(id.uuidString)/assignees/\(memberID)", method: .put)
-}
-func unassign(id: TodoID, memberID: MemberID) async throws -> TodoDTO {
-    try await client.request("todos/\(id.uuidString)/assignees/\(memberID)", method: .delete)
-}
-```
+The protocol and `TodoAPIRepository` `assign` / `unassign` were removed on 2026-11-30 with the endpoints (D11). Assignees go through `TodoRequest.assigneeIds` on create and update.
 
 ### 7.4 View model: `TodoViewModel.swift`
 
@@ -760,19 +666,7 @@ func unassign(id: TodoID, memberID: MemberID) async throws -> TodoDTO {
 
 `supportsOfflineCreate` adds `&& assigneeIds?.isEmpty != false`.
 
-New method, next to `leaveTag`:
-```swift
-func setAssignment(_ todo: TodoDTO, memberID: MemberID, assigned: Bool) async -> Bool {
-    guard ensureOnlineMutationAllowed() else { return false }
-    return await performMutation(errorKey: "todo.error.assign", expectedTodoID: todo.uuid) {
-        assigned
-            ? try await repository.assign(id: todo.uuid, memberID: memberID)
-            : try await repository.unassign(id: todo.uuid, memberID: memberID)
-    }
-}
-```
-- `performMutation(errorKey:expectedTodoID:operation:)` takes a non-escaping `() async throws -> TodoDTO`, so no capture list is needed.
-- `performMutation` already emits `.success` after the repository returns and `.error` on failure. Add no other haptic.
+`setAssignment` (next to `leaveTag`) was removed on 2026-11-30 (D11).
 
 ### 7.5 `TodoAssigneePicker.swift` (new, `Features/Todo/`)
 
@@ -789,7 +683,7 @@ struct TodoAssigneePicker: View {
 - Layout: `TodoModalFlowLayout(spacing: DPSpacing.small)` of toggle buttons. Each one is a profile avatar (as in `DPMemberTagChip` `.regular`) plus the name.
 - Selected state uses the `DPMemberTagChip` `isAuthor` accent border tokens. Accessibility: `.accessibilityAddTraits(isSelected ? .isSelected : [])` and the label is the name.
 - `disabled` applies `.disabled(true)`.
-- **Haptics:** none inside the picker. Form selection changes get feedback in the form (§7.6). Detail toggles get `.success` or `.error` from the view model.
+- **Haptics:** none inside the picker. Form selection changes get feedback in the form (§7.6). The picker is form-only since 2026-11-30 (D11), and `TodoAssigneeCandidates.participants` (the detail list) was removed.
 
 ### 7.6 Form: `TodoView.swift` (`TodoFormSheet`)
 
@@ -822,14 +716,10 @@ Superseded on 2026-11-29 (see D7 and §6.8). The rule is the same as on web:
 
 ### 7.8 Detail: `TodoModalViews.swift` (`TodoDetailModal`)
 
-- **Fix first:** the people block in `detailBody` must read `currentTodo`, not the `todo` snapshot, so that toggles show up immediately.
+- **Fix first:** the people block in `detailBody` must read `currentTodo`, not the `todo` snapshot, so that a saved edit shows up immediately.
 - Replace the owner/tags block with:
   1. When `currentTodo.isTagged`: the existing "작성자" row (`todo.field.owner` + `TodoMemberTagAdapter.detailAuthorItems(of: currentTodo)`, which badges the author when assigned, as on web).
-  2. The "담당자" row (`todo.field.assignees`), always shown: a `TodoAssigneePicker` with `participantCandidates`, `selectedIDs = Set(currentTodo.assignees.compactMap(\.id))`, `accountID`, `disabled: statusChangeIsBlocked`.
-     - `onToggle` starts `Task { _ = await model.setAssignment(currentTodo, memberID: id, assigned: assigned) }`. On success, also call `await onTodoChanged()`. That matches the calendar refresh, which is a no-op on the board.
-     - `participantCandidates`:
-       - the owner first: for the owner viewer, `accountID` (skipped if nil); otherwise `currentTodo.taggedByMember`, skipped if its id is nil;
-       - then `currentTodo.tags` in order, skipping nil ids.
+  2. The "담당자" row (`todo.field.assignees`), superseded on 2026-11-30 by D11. The current rule: `DPMemberTagChip(size: .regular)` for each of `TodoMemberTagAdapter.detailAssigneeItems(of: currentTodo, accountID: accountID)`, which lists only `currentTodo.assignees` in order, badged, with the account's chip named `todo.field.me`. Hide the row when it is empty. It has no picker, no toggle and no haptic. Before D11 it was a `TodoAssigneePicker` over every participant that called `model.setAssignment`.
   3. The "태그된 친구" row (`todo.field.tags`): `TodoMemberTagAdapter.detailTagItems(of: currentTodo)`, every tag with the assignees badged (D10; before 2026-11-30 it left the assignees out). Hide it when the list is empty.
 - **Do not** put `model.emitHaptic(` anywhere between `private var secondaryActions` and `private var reportMenu`. The `TodoMemberTagTests` source check forbids it, and this plan adds nothing there.
 - The edit form (`TodoFormSheet` call) passes `preservedTags: currentTodo.tags` (unchanged) and `preservedAssignees: currentTodo.assignees`.
@@ -854,8 +744,9 @@ Superseded on 2026-11-29 (see D7 and §6.8). The rule is the same as on web:
 |---|---|---|
 | `todo.field.assignees` (Todo) | `담당자` | `Assignees` |
 | `todo.field.me` (Todo) | `나` | `Me` |
-| `todo.error.assign` (Todo) | `담당자를 변경하지 못했습니다.` | `Failed to update assignees.` |
 | `todo.assignee.notParticipant` (Errors) | §3.4 | §3.4 |
+
+`todo.error.assign` (Todo) was deleted on 2026-11-30 with its last use (D11).
 
 Mark them `extractionState` the same way their siblings are. `LocalizationCatalogTests`, `TodoLocalizationParityTests`, `APIErrorLocalizationTests` and `SharedCopyStyleTests` must pass.
 
@@ -879,7 +770,7 @@ Install the verified build on the `iPhone 13 mini` simulator (ios/README.md sign
 
 **Manual check on the simulator** (ko and en, light and dark), signed in to the local dev backend if the build points at it:
 - the create form 담당자 section;
-- the detail toggles;
+- the detail 담당자 row: only the assignees, badged, the account as 나 / Me, hidden without assignees, and no toggles (D11);
 - the check-badged assignee chips on the card;
 - the TODO_ASSIGNED notification text.
 
@@ -915,19 +806,19 @@ Install the verified build on the `iPhone 13 mini` simulator (ios/README.md sign
 - [x] `Todo.ownerAssigned`, `TodoTag.assigned`, `isAssigned`, `assignedMembers`, `setAssigned`.
 - [x] `TodoRequest.assigneeIds`, `TodoResponse.assignees` / `isAssignedToMe`. `tags` still includes assignees.
 - [x] `addTodo` and `editTodo` follow the §3.1 matrix exactly. The duplicate-create shortcut is unchanged.
-- [x] `addTagToTodo(notifyTagged)`, `syncTodoTags(suppressTaggedFor)`, `applyAssignees`, `ensureTagged`, `verifyParticipant`, `assign` / `unassign`.
+- [x] `addTagToTodo(notifyTagged)`, `syncTodoTags(suppressTaggedFor)`, `applyAssignees`, `ensureTagged`. (`verifyParticipant` and `assign` / `unassign` were removed on 2026-11-30, D11.)
 - [x] Assignment never changes position or tag order.
 - [x] `TODO_ASSIGNED`: enum, event, payload, codec, listener, APNs. Every hit of the grep in §5.6 is covered.
 - [x] Audit events `todo.assigned` and `todo.unassigned`.
-- [x] REST Docs fields, `todos/assign` and `todos/unassign` snippets, and the `index.adoc` sections.
+- [x] REST Docs fields. (The `todos/assign` / `todos/unassign` snippets and `index.adoc` sections were removed on 2026-11-30, D11.)
 - [x] All §5.1 tests exist, failed first, and now pass. `TodoReadQueryIntegrationTest` is green. Full `./gradlew test` is green.
 
 ### 9.2 Web (WP-W)
-- [x] Types, API `assign` / `unassign`, notification types and payloads.
-- [x] `TodoAssigneePicker.vue` (v-model and toggle modes, me label, aria-pressed, disabled).
+- [x] Types, notification types and payloads. (API `assign` / `unassign` removed on 2026-11-30, D11.)
+- [x] `TodoAssigneePicker.vue` (v-model only since D11, me label, aria-pressed, disabled).
 - [x] Add modal: the assignee section before tags, disjoint lists, `assigneeIds` in the save emit, dirty check. (Superseded by D9: tags first, candidates are the owner and the tagged friends, untag removes the assignment.)
-- [x] Detail modal: edit split and save `assigneeIds`; the view-mode 담당자 toggles over participants; the 태그된 친구 row excludes assignees.
-- [x] Board and DutyView: `currentMemberId` passed down, toggle handlers, error via `resolveApiErrorMessage`, `mapToLocalTodo` copies the new fields.
+- [x] Detail modal: edit split and save `assigneeIds`; the view-mode 담당자 row shows only the assignees as badged chips, read-only (D11); the 태그된 친구 row lists every tag (D10).
+- [x] Board and DutyView: `currentMemberId` passed down, `mapToLocalTodo` copies the new fields. (The toggle handlers were removed on 2026-11-30, D11.)
 - [x] KanbanCard assignee branch.
 - [x] i18n keys from §6.9 in ko and en. Renderer and registry entries.
 - [x] `npx vitest` focused, `npm run type-check`, `npm run build`, and `npm test` are all green.
@@ -936,9 +827,9 @@ Install the verified build on the `iPhone 13 mini` simulator (ios/README.md sign
 ### 9.3 iOS (WP-I)
 - [x] `TodoDTO` tolerant decoding and the memberwise init with defaults. The old fixture still decodes.
 - [x] `TodoRequest.assigneeIds`. The offline guards and request rebuilders updated in all four places.
-- [x] Repository `assign` / `unassign` and every test double.
-- [x] `TodoDraft.assigneeIDs` split and request. `setAssignment` via `performMutation`.
-- [x] `TodoAssigneePicker`. The form section with feedback. Card assignees. The detail block reads `currentTodo`.
+- [x] (Repository `assign` / `unassign` and their test doubles removed on 2026-11-30, D11.)
+- [x] `TodoDraft.assigneeIDs` split and request. (`setAssignment` removed on 2026-11-30, D11.)
+- [x] `TodoAssigneePicker`. The form section with feedback. Card assignees. The detail block reads `currentTodo`, and its 담당자 row is read-only chips (D11).
 - [x] `TODO_ASSIGNED` model and presentation. The catalog keys from §4.3 and §7.11, with both notification catalogs equal.
 - [x] The build is green and the focused tests are green.
 - [ ] (Main agent) The full `DutyparkTests` run once and is green. Installed on `iPhone 13 mini` and on the physical iPhone, or the exact blocker is reported.
@@ -956,8 +847,8 @@ Install the verified build on the `iPhone 13 mini` simulator (ios/README.md sign
 
 - A "내 담당" filter (D7).
 - Different permissions for assignees (D2).
-- Assigning by tagged members to non-participants (D5).
-- Offline assignment toggles and offline updates (P8).
+- Assigning by tagged members, and any assignment from the detail view (D5, D11).
+- Offline updates (P8).
 - Showing assignees on calendar bubbles.
 - Changes to the seed script.
 - Fixing the existing gaps: unfriending does not remove tags, and `todo_tags` has no unique constraint.

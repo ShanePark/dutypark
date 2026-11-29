@@ -80,7 +80,6 @@ struct TodoDetailModal: View {
     @State private var dismissesAfterReportedBlock = false
     @State private var isChangingStatus = false
     @StateObject private var gallery: AttachmentGalleryModel
-    @Environment(\.dpAccountProfilePhoto) private var accountPhoto
 
     init(
         model: TodoViewModel,
@@ -363,7 +362,7 @@ struct TodoDetailModal: View {
                 .foregroundStyle(todo.isOverdue ? DPColor.danger : DPColor.textSecondary)
             }
 
-            // Read the board's copy so an assignment toggle shows at once.
+            // Read the board's copy so a saved edit shows at once.
             if currentTodo.isTagged {
                 peopleRow(title: todoLocalized("todo.field.owner")) {
                     ForEach(TodoMemberTagAdapter.detailAuthorItems(of: currentTodo)) { item in
@@ -372,19 +371,13 @@ struct TodoDetailModal: View {
                 }
             }
 
-            VStack(alignment: .leading, spacing: DPSpacing.small) {
-                peopleTitle(todoLocalized("todo.field.assignees"))
-                TodoAssigneePicker(
-                    candidates: TodoAssigneeCandidates.participants(
-                        of: currentTodo,
-                        accountID: accountID,
-                        accountPhoto: accountPhoto
-                    ),
-                    selectedIDs: Set(currentTodo.assignees.compactMap(\.id)),
-                    accountID: accountID,
-                    disabled: statusChangeIsBlocked
-                ) { memberID, assigned in
-                    setAssignment(memberID: memberID, assigned: assigned)
+            // Read-only: only the owner changes assignees, through the edit form.
+            let assigneeItems = TodoMemberTagAdapter.detailAssigneeItems(of: currentTodo, accountID: accountID)
+            if !assigneeItems.isEmpty {
+                peopleRow(title: todoLocalized("todo.field.assignees")) {
+                    ForEach(assigneeItems) { item in
+                        DPMemberTagChip(item: item, size: .regular)
+                    }
                 }
             }
 
@@ -431,16 +424,6 @@ struct TodoDetailModal: View {
             peopleTitle(title)
             TodoModalFlowLayout(spacing: DPSpacing.small) {
                 content()
-            }
-        }
-    }
-
-    /// The view model reports the outcome haptic once the server has answered.
-    private func setAssignment(memberID: MemberID, assigned: Bool) {
-        let target = currentTodo
-        Task {
-            if await model.setAssignment(target, memberID: memberID, assigned: assigned) {
-                await onTodoChanged()
             }
         }
     }

@@ -39,7 +39,7 @@ const mocks = vi.hoisted(() => ({
     getMemberById: vi.fn(),
   },
   friendApi: { getFriends: vi.fn() },
-  todoApi: { getBoard: vi.fn(), assign: vi.fn(), unassign: vi.fn() },
+  todoApi: { getBoard: vi.fn(), updateTodo: vi.fn() },
   dutyApi: {
     getCalendar: vi.fn(),
     getDuties: vi.fn(),
@@ -229,11 +229,13 @@ vi.mock('@/components/duty/DayDetailModal.vue', () => ({
 }))
 vi.mock('@/components/duty/TodoDetailModal.vue', () => ({
   default: defineComponent({
-    emits: ['assignment-toggle'],
+    emits: ['update'],
     setup(_props, { emit }) {
       return () => h('button', {
         'data-test': 'assign-todo-b',
-        onClick: () => emit('assignment-toggle', { todoId: 'todo-b', memberId: 2, assigned: true }),
+        onClick: () => emit('update', {
+          id: 'todo-b', title: 'B', content: '', status: 'TODO', tagFriendIds: [2], assigneeIds: [2],
+        }),
       })
     },
   }),
@@ -1300,7 +1302,7 @@ describe('DutyView schedule save guards', () => {
 })
 
 describe('DutyView todo assignment', () => {
-  it('keeps the todo in place when its assignees change', async () => {
+  it('keeps the todo in place when an edit changes its assignees', async () => {
     const today = new Date()
     const dueDate = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-15`
     const todo = (id: string, title: string) => ({
@@ -1310,7 +1312,7 @@ describe('DutyView todo assignment', () => {
     })
     mocks.dutyApi.getCalendar.mockImplementation((y: number, m: number) => Promise.resolve(makeCalendarDays(y, m)))
     mocks.todoApi.getBoard.mockResolvedValue({ todo: [todo('todo-a', 'A'), todo('todo-b', 'B')], inProgress: [] })
-    mocks.todoApi.assign.mockResolvedValue({ ...todo('todo-b', 'B'), assignees: [{ id: 2, name: 'Friend' }] })
+    mocks.todoApi.updateTodo.mockResolvedValue({ ...todo('todo-b', 'B'), assignees: [{ id: 2, name: 'Friend' }] })
     const mounted = await mountDutyView()
     const titles = () => (JSON.parse(String(nodeByDataTest(mounted.root, 'duty-calendar-content').props['data-todos'])) as Array<Array<{ title: string }>>)
       .flat().map(item => item.title)
@@ -1318,7 +1320,7 @@ describe('DutyView todo assignment', () => {
 
     triggerHost(nodeByDataTest(mounted.root, 'assign-todo-b'), 'onClick')
     await flush()
-    expect(mocks.todoApi.assign).toHaveBeenCalledWith('todo-b', 2)
+    expect(mocks.todoApi.updateTodo).toHaveBeenCalledWith('todo-b', expect.objectContaining({ assigneeIds: [2] }))
     expect(titles()).toEqual(['A', 'B'])
     closeMounted(mounted)
   })

@@ -1164,26 +1164,6 @@ async function handleTodoUpdate(data: {
   }
 }
 
-async function handleTodoAssignmentToggle({ todoId, memberId, assigned }: {
-  todoId: string
-  memberId: number
-  assigned: boolean
-}) {
-  if (pendingTodoStatusIds.value.has(todoId)) return
-  pendingTodoStatusIds.value.add(todoId)
-  try {
-    const updatedTodo = assigned
-      ? await todoApi.assign(todoId, memberId)
-      : await todoApi.unassign(todoId, memberId)
-    applyTodoUpdate(updatedTodo)
-  } catch (error) {
-    console.error('Failed to change todo assignees:', error)
-    showError(resolveApiErrorMessage(error, { fallbackKey: 'duty.todo.messages.assignFailed' }, t))
-  } finally {
-    pendingTodoStatusIds.value.delete(todoId)
-  }
-}
-
 async function handleTodoStatusChange(status: TodoStatus) {
   const todo = selectedTodo.value
   if (!todo || todo.status === status || pendingTodoStatusIds.value.has(todo.id)) return
@@ -1906,7 +1886,6 @@ async function showExcelUploadModal() {
       :current-member-profile-photo-version="isMyCalendar ? memberProfilePhotoVersion : 0"
       @close="isTodoDetailModalOpen = false"
       @update="handleTodoUpdate"
-      @assignment-toggle="handleTodoAssignmentToggle"
       @status-change="handleTodoStatusChange"
       @delete="handleTodoDelete"
       @untag-self="handleTodoUntagSelf"
