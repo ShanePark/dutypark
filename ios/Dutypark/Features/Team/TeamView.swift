@@ -33,12 +33,14 @@ struct TeamView: View {
     @StateObject private var viewModel: TeamViewModel
     @StateObject private var teamCreationViewModel = TeamCreationViewModel()
     @State private var monthPickerPresented = false
+    @State private var monthPickerCanDismiss = true
     @State private var teamCreationPresented = false
     @State private var teamCreationFinishing = false
     @State private var teamManagementDestination: TeamID?
     @State private var pendingTeamManagementDestination: TeamID?
     @State private var scheduleDeletionCandidate: TeamScheduleDTO?
     @State private var scheduleDeletionIsWorking = false
+    @State private var scheduleEditorInteraction = TeamModalInteractionState()
     @State private var previewPages: [OfflineMonthKey: TeamCalendarMonthPage] = [:]
     @State private var monthTransition: TeamCalendarMonthTransition?
     @State private var monthTrackOffset: CGFloat = 0
@@ -79,38 +81,7 @@ struct TeamView: View {
             } else if let team = viewModel.team {
                 teamContent(team)
             } else {
-                VStack(spacing: 0) {
-                    Text("team.view.calendar.title", tableName: "Team")
-                        .font(DPTypography.sectionTitle)
-                        .foregroundStyle(DPColor.textOnDark)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, DPSpacing.compact)
-                        .background(DPColor.surfaceStrong)
-                    VStack(spacing: DPSpacing.small) {
-                        Image(systemName: "building.2").font(.system(size: 64)).foregroundStyle(DPColor.textMuted)
-                        Text("team.view.emptyTitle", tableName: "Team").font(DPTypography.sectionTitle)
-                        Text("team.view.emptyDescription", tableName: "Team").font(DPTypography.heading).multilineTextAlignment(.center)
-                        Button {
-                            teamCreationViewModel.reset()
-                            teamCreationFinishing = false
-                            teamCreationPresented = true
-                        } label: {
-                            Label(
-                                teamLocalized("team.view.actions.create"),
-                                systemImage: "plus"
-                            )
-                            .frame(maxWidth: .infinity)
-                        }
-                        .buttonStyle(DPPrimaryButtonStyle())
-                        .accessibilityIdentifier("team.create.open")
-                    }
-                    .foregroundStyle(DPColor.textSecondary)
-                    .padding(48)
-                }
-                .background(DPColor.backgroundCard)
-                .clipShape(RoundedRectangle(cornerRadius: DPRadius.standard))
-                .padding(.horizontal, DPSpacing.small)
-                .frame(maxHeight: .infinity, alignment: .top)
+                noTeamState
             }
         }
         .task { await viewModel.loadIfNeeded(memberID: memberID) }
@@ -151,15 +122,19 @@ struct TeamView: View {
         ) {
             if let draft = viewModel.scheduleDraft {
                 DPModalOverlay(
-                    onDismiss: { viewModel.scheduleDraft = nil }
+                    onDismiss: { viewModel.scheduleDraft = nil },
+                    canDismiss: !scheduleEditorInteraction.isWorking,
+                    onDismissRequest: { _ in scheduleEditorInteraction.dismissRequestSerial += 1 }
                 ) { availableSize, dismiss in
                     TeamScheduleEditor(
                         viewModel: viewModel,
                         draft: draft,
                         maximumHeight: availableSize.height,
+                        interaction: $scheduleEditorInteraction,
                         dismiss: dismiss
                     )
                 }
+                .interactiveDismissDisabled(scheduleEditorInteraction.isWorking)
             }
         }
         .fullScreenCover(isPresented: $teamCreationPresented) {
@@ -184,25 +159,28 @@ struct TeamView: View {
             }
             .interactiveDismissDisabled(teamCreationViewModel.isCreating || teamCreationFinishing)
         }
-        .sheet(isPresented: $monthPickerPresented) {
-            DPYearMonthPicker(
-                selectedYear: viewModel.year,
-                selectedMonth: viewModel.month,
-                title: Text("team.view.calendar.chooseMonth", tableName: "Team"),
-                previousYearLabel: Text("team.view.calendar.previousYear", tableName: "Team"),
-                nextYearLabel: Text("team.view.calendar.nextYear", tableName: "Team"),
-                currentMonthTitle: Text("team.view.calendar.thisMonth", tableName: "Team"),
-                cancelTitle: teamLocalized("team.common.cancel"),
-                identifierPrefix: "team.calendar.monthPicker",
-                onSelect: { year, month in
+        .fullScreenCover(isPresented: $monthPickerPresented) {
+            DPModalOverlay(
+                onDismiss: {
                     monthPickerPresented = false
-                    Task { await viewModel.goTo(year: year, month: month) }
+                    monthPickerCanDismiss = true
                 },
-                onCurrentMonth: {
-                    monthPickerPresented = false
-                    Task { await viewModel.goToToday() }
-                }
-            )
+                canDismiss: monthPickerCanDismiss
+            ) { availableSize, dismiss in
+                DPMonthPickerModal(
+                    selectedYear: viewModel.year,
+                    selectedMonth: viewModel.month,
+                    availableHeight: availableSize.height,
+                    labels: TeamMonthPickerCopy.labels(),
+                    identifierPrefix: "team.calendar.monthPicker",
+                    onDismissabilityChange: { monthPickerCanDismiss = $0 },
+                    onSelect: { year, month in
+                        await viewModel.goTo(year: year, month: month)
+                    },
+                    onCurrentMonth: { await viewModel.goToToday(emitFeedback: false) },
+                    dismiss: dismiss
+                )
+            }
         }
         .fullScreenCover(
             isPresented: Binding(
@@ -231,12 +209,12 @@ struct TeamView: View {
                     dismissHaptic: nil
                 ) { availableSize, dismiss in
                     DPConfirmationPanel(
-                        title: teamLocalized("team.view.actions.deleteSchedule"),
+                        title: TeamConfirmationCopyKind.deleteSchedule.title(),
                         message: TeamLocalization.scheduleDeletionMessage(
                             title: scheduleDeletionCandidate.content
                         ),
-                        confirmTitle: teamLocalized("team.common.delete"),
-                        cancelTitle: teamLocalized("team.common.cancel"),
+                        confirmTitle: TeamConfirmationCopyKind.deleteSchedule.confirmTitle(),
+                        cancelTitle: TeamConfirmationCopyKind.deleteSchedule.cancelTitle(),
                         isDestructive: true,
                         isWorking: scheduleDeletionIsWorking,
                         maximumHeight: availableSize.height,
@@ -279,10 +257,10 @@ struct TeamView: View {
                     dismissHaptic: nil
                 ) { availableSize, dismiss in
                     DPConfirmationPanel(
-                        title: teamLocalized("team.view.leave.title"),
+                        title: TeamConfirmationCopyKind.leaveTeam.title(),
                         message: TeamLocalization.leaveTeamMessage(name: teamName),
-                        confirmTitle: teamLocalized("team.view.leave.confirmAction"),
-                        cancelTitle: teamLocalized("team.common.cancel"),
+                        confirmTitle: TeamConfirmationCopyKind.leaveTeam.confirmTitle(),
+                        cancelTitle: TeamConfirmationCopyKind.leaveTeam.cancelTitle(),
                         isDestructive: true,
                         isWorking: viewModel.isWorking,
                         maximumHeight: availableSize.height,
@@ -395,22 +373,46 @@ struct TeamView: View {
         }
     }
 
-    private func teamNameChip(_ team: TeamDTO) -> some View {
-        HStack(spacing: 6) {
-            Image(systemName: "building.2")
-                .font(.system(size: 14))
-            Text(verbatim: team.name)
-                .font(DPTypography.caption)
-                .lineLimit(1)
-                .minimumScaleFactor(0.75)
+    private var noTeamState: some View {
+        ContentUnavailableView {
+            Label {
+                Text("team.view.emptyTitle", tableName: "Team")
+                    .font(DPTypography.heading)
+                    .foregroundStyle(DPColor.textPrimary)
+            } icon: {
+                Image(systemName: "building.2")
+                    .foregroundStyle(DPColor.textMuted)
+                    .accessibilityHidden(true)
+            }
+        } description: {
+            Text("team.view.emptyDescription", tableName: "Team")
+                .font(DPTypography.supporting)
+                .foregroundStyle(DPColor.textSecondary)
+        } actions: {
+            Button {
+                teamCreationViewModel.reset()
+                teamCreationFinishing = false
+                teamCreationPresented = true
+            } label: {
+                Label(teamLocalized("team.view.actions.create"), systemImage: "plus")
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+            .buttonStyle(DPPrimaryButtonStyle())
+            .accessibilityIdentifier("team.create.open")
         }
-        .foregroundStyle(DPColor.textPrimary)
-        .padding(.horizontal, DPSpacing.small)
-        .frame(minHeight: 32)
-        .background(DPColor.backgroundTertiary)
-        .clipShape(Capsule())
-        .overlay { Capsule().stroke(DPColor.borderSecondary) }
-        .accessibilityElement(children: .combine)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    // Not interactive, so it reads as the bar's title, like Calendar's member name, not a chip.
+    private func teamNameChip(_ team: TeamDTO) -> some View {
+        Text(verbatim: team.name)
+            .font(DPFont.bold(size: 12, relativeTo: .caption))
+            .foregroundStyle(DPColor.textPrimary)
+            .lineLimit(1)
+            .minimumScaleFactor(0.75)
+            .frame(minHeight: DPSize.minimumTouchTarget)
+            .accessibilityAddTraits(.isHeader)
     }
 
     private func manageControl(_ team: TeamDTO) -> some View {
@@ -460,7 +462,7 @@ struct TeamView: View {
                 Task { await viewModel.nextMonth() }
             }
         ) {
-            monthPickerPresented = true
+            withoutPresentationAnimation { monthPickerPresented = true }
         }
         .disabled(viewModel.isLoading || isSlidingMonth)
     }
@@ -750,7 +752,7 @@ struct TeamView: View {
                             Image(systemName: "plus")
                         }
                     }
-                    .buttonStyle(DPSuccessButtonStyle())
+                    .buttonStyle(DPPrimaryButtonStyle())
                     .frame(maxWidth: .infinity)
                     .disabled(viewModel.isWorking)
                 }
@@ -874,12 +876,7 @@ struct TeamView: View {
                 .clipShape(RoundedRectangle(cornerRadius: DPRadius.standard))
                 .overlay {
                     RoundedRectangle(cornerRadius: DPRadius.standard)
-                        .stroke(
-                            TeamFeatureLogic.isMyShiftGroup(shift, memberID: memberID)
-                                ? DPColor.textPrimary
-                                : DPColor.borderSecondary,
-                            lineWidth: TeamFeatureLogic.isMyShiftGroup(shift, memberID: memberID) ? 2 : 1
-                        )
+                        .stroke(DPColor.borderPrimary, lineWidth: DPChrome.borderWidth)
                 }
             }
         }
@@ -899,7 +896,10 @@ struct TeamView: View {
         .clipShape(RoundedRectangle(cornerRadius: DPRadius.standard))
         .overlay {
             RoundedRectangle(cornerRadius: DPRadius.standard)
-                .stroke(member.id == memberID ? DPColor.textPrimary : DPColor.borderSecondary, lineWidth: member.id == memberID ? 2 : 1)
+                .stroke(
+                    member.id == memberID ? DPColor.accentBorder : DPColor.borderSecondary,
+                    lineWidth: DPChrome.borderWidth
+                )
         }
     }
 }
@@ -1031,34 +1031,51 @@ private struct TeamCalendarDayCell: View {
     }
 }
 
-private enum TeamScheduleField: Hashable {
+nonisolated private enum TeamScheduleField: Hashable, Sendable {
     case content
     case description
+}
+
+nonisolated private enum TeamScheduleDateField: Hashable, Sendable {
+    case start
+    case end
 }
 
 private struct TeamScheduleEditor: View {
     @ObservedObject var viewModel: TeamViewModel
     let maximumHeight: CGFloat
+    @Binding var interaction: TeamModalInteractionState
     let dismiss: () -> Void
     @State private var draft: TeamScheduleDraft
+    @State private var touchedFields = TeamTouchedFields<TeamScheduleField>()
+    @State private var saveError: String?
+    @State private var showsDiscardConfirmation = false
     @FocusState private var focusedField: TeamScheduleField?
+    @State private var expandedDateField: TeamScheduleDateField?
+    @ScaledMetric(relativeTo: .subheadline) private var rowLabelWidth =
+        CalendarVisualLogic.formLabelWidth(locale: AppLocalization.locale)
+    @ScaledMetric(relativeTo: .body) private var dateRowHeight = CalendarVisualLogic.scheduleDateRowHeight
+    private let initialDraft: TeamScheduleDraft
 
     init(
         viewModel: TeamViewModel,
         draft: TeamScheduleDraft,
         maximumHeight: CGFloat,
+        interaction: Binding<TeamModalInteractionState>,
         dismiss: @escaping () -> Void
     ) {
         self.viewModel = viewModel
         self.maximumHeight = maximumHeight
+        _interaction = interaction
         self.dismiss = dismiss
         _draft = State(initialValue: draft)
+        initialDraft = draft
     }
 
     var body: some View {
         DPModalPanel(
             maximumPanelHeight: maximumHeight,
-            scrollTarget: focusedField
+            scrollTarget: expandedDateField.map(AnyHashable.init) ?? focusedField.map(AnyHashable.init)
         ) {
             editorHeader
         } content: {
@@ -1066,109 +1083,246 @@ private struct TeamScheduleEditor: View {
         } footer: {
             editorFooter
         }
+        .onAppear { updateInteractionState() }
+        .onChange(of: draft) { _, _ in
+            saveError = nil
+            updateInteractionState()
+        }
+        .onChange(of: viewModel.isWorking) { _, _ in updateInteractionState() }
+        .onChange(of: focusedField) { oldField, newField in
+            touchedFields.focusChanged(from: oldField, to: newField)
+        }
+        // An outside tap closes an open date calendar before it asks to close the editor.
+        .onChange(of: interaction.dismissRequestSerial) { _, _ in
+            if expandedDateField != nil {
+                expandedDateField = nil
+            } else {
+                requestDismiss()
+            }
+        }
+        .teamDiscardConfirmation(isPresented: $showsDiscardConfirmation) {
+            showsDiscardConfirmation = false
+            dismiss()
+        }
     }
 
     private var editorHeader: some View {
-        HStack {
-            Text("team.view.schedule.modal.title", tableName: "Team")
-                .font(DPTypography.bodyMedium)
-            Spacer()
-            Button {
-                dismiss()
-            } label: {
-                Image(systemName: "xmark")
-                    .frame(width: DPSize.minimumTouchTarget, height: DPSize.minimumTouchTarget)
-            }
-            .buttonStyle(.plain)
-        }
-        .padding(.horizontal, DPSpacing.medium)
-        .padding(.vertical, DPSpacing.small)
-        .background(DPColor.backgroundTertiary)
+        DPModalHeader(
+            Text(
+                verbatim: teamLocalized(
+                    TeamScheduleEditorCopy.titleKey(isEditing: initialDraft.id != nil)
+                )
+            ),
+            isWorking: viewModel.isWorking,
+            onClose: requestDismiss
+        )
     }
 
+    // The same label column and date field as the personal schedule editor, so a team
+    // schedule reads and edits like any other schedule.
     private var editorForm: some View {
-        VStack(alignment: .leading, spacing: DPSpacing.medium) {
-            VStack(alignment: .leading, spacing: DPSpacing.extraSmall) {
-                HStack {
-                    Text("team.view.schedule.form.contentLabel", tableName: "Team").font(DPTypography.label)
-                    Spacer()
-                    Text(verbatim: "\(draft.content.count)/50").font(DPTypography.caption).foregroundStyle(DPColor.textMuted)
-                }
-                TextField(
-                    teamLocalized("team.view.schedule.form.contentPlaceholder"),
-                    text: $draft.content
-                )
-                .focused($focusedField, equals: .content)
-                .dpInputChrome(isInvalid: draft.content.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                .onChange(of: draft.content) { _, value in
-                    if value.count > 50 { draft.content = String(value.prefix(50)) }
+        VStack(alignment: .leading, spacing: DPSpacing.small) {
+            formRow("team.view.schedule.form.contentLabel") {
+                ZStack(alignment: .trailing) {
+                    TextField(
+                        teamLocalized("team.view.schedule.form.contentPlaceholder"),
+                        text: $draft.content
+                    )
+                    .font(DPFont.light(size: 15, relativeTo: .body))
+                    .focused($focusedField, equals: .content)
+                    .padding(.trailing, 54)
+                    .dpInputChrome(
+                        isInvalid: touchedFields.showsInvalid(
+                            .content,
+                            isInvalid: draft.content.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                        )
+                    )
+                    .onChange(of: draft.content) { _, value in
+                        if value.count > 50 { draft.content = String(value.prefix(50)) }
+                        touchedFields.edited(.content, value: value)
+                    }
+                    Text(verbatim: "\(draft.content.count)/50")
+                        .font(DPTypography.caption)
+                        .foregroundStyle(DPColor.textMuted)
+                        .padding(.trailing, DPSpacing.compact)
+                        .allowsHitTesting(false)
                 }
             }
             .id(TeamScheduleField.content)
-            VStack(alignment: .leading, spacing: DPSpacing.extraSmall) {
-                Text("team.view.schedule.form.descriptionLabel", tableName: "Team").font(DPTypography.label)
+            formRow("team.view.schedule.form.descriptionLabel", alignment: .top) {
                 TextField(
                     teamLocalized("team.view.schedule.form.descriptionPlaceholder"),
                     text: $draft.description,
                     axis: .vertical
                 )
-                .lineLimit(4...8)
+                .font(DPFont.light(size: 15, relativeTo: .body))
+                .lineLimit(2...4)
                 .focused($focusedField, equals: .description)
                 .dpInputChrome()
             }
             .id(TeamScheduleField.description)
-            VStack(alignment: .leading, spacing: DPSpacing.extraSmall) {
-                DatePicker(selection: $draft.startDate, displayedComponents: .date) {
-                    Text("team.view.schedule.form.startDate", tableName: "Team")
-                }
-                .frame(minHeight: DPSize.minimumTouchTarget)
-                .onChange(of: draft.startDate) { oldValue, newValue in
-                    if oldValue != newValue {
-                        DPHapticCenter.shared.emit(.selection)
-                    }
-                }
-                DatePicker(
-                    selection: $draft.endDate,
-                    in: draft.startDate...,
-                    displayedComponents: .date
-                ) {
-                    Text("team.view.schedule.form.endDate", tableName: "Team")
-                }
-                .frame(minHeight: DPSize.minimumTouchTarget)
-                .onChange(of: draft.endDate) { oldValue, newValue in
-                    if oldValue != newValue {
-                        DPHapticCenter.shared.emit(.selection)
-                    }
+            formRow("team.view.schedule.form.startDate", alignment: .top) {
+                dateField($draft.startDate, fieldKey: "team.view.schedule.form.startDate", field: .start)
+            }
+            .id(TeamScheduleDateField.start)
+            formRow("team.view.schedule.form.endDate", alignment: .top) {
+                dateField(
+                    $draft.endDate,
+                    fieldKey: "team.view.schedule.form.endDate",
+                    field: .end,
+                    mode: .range(anchor: startDay),
+                    minimum: startDay
+                )
+            }
+            .id(TeamScheduleDateField.end)
+        }
+        .padding(DPSpacing.compact)
+        // An opening calendar needs the height the keyboard is holding.
+        .onChange(of: expandedDateField) { _, field in
+            if field != nil { focusedField = nil }
+        }
+        // Edits that move the start past the end carry the end along, as the personal editor does.
+        .onChange(of: draft.startDate) { _, start in
+            if draft.endDate < start { draft.endDate = start }
+        }
+    }
+
+    private var startDay: DateOnly {
+        ScheduleEditorTimePolicy.day(of: draft.startDate)
+    }
+
+    private func rowLabel(_ key: String, topPadding: CGFloat = 0) -> some View {
+        Text(verbatim: teamLocalized(key))
+            .font(DPFont.light(size: 13, relativeTo: .subheadline))
+            .foregroundStyle(DPColor.textSecondary)
+            .frame(width: rowLabelWidth, alignment: .leading)
+            .padding(.top, topPadding)
+    }
+
+    private func formRow<Content: View>(
+        _ key: String,
+        alignment: VerticalAlignment = .center,
+        @ViewBuilder content: () -> Content
+    ) -> some View {
+        HStack(alignment: alignment, spacing: DPSpacing.small) {
+            rowLabel(key, topPadding: alignment == .top ? 10 : 0)
+            content().frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    private func dateField(
+        _ selection: Binding<Date>,
+        fieldKey: String,
+        field: TeamScheduleDateField,
+        mode: DPDateFieldMode = .single,
+        minimum: DateOnly? = nil
+    ) -> some View {
+        DPDateField(
+            value: dayBinding(selection),
+            fieldName: teamLocalized(fieldKey),
+            rowHeight: dateRowHeight,
+            mode: mode,
+            minimum: minimum,
+            isReadOnly: viewModel.isWorking,
+            locale: AppLocalization.locale,
+            calendarLeadingBleed: CalendarVisualLogic.formRowContentInset(labelWidth: rowLabelWidth),
+            expansion: expansion(of: field)
+        )
+    }
+
+    /// Writing `false` only closes the field's own calendar, never one that has since taken over.
+    private func expansion(of field: TeamScheduleDateField) -> Binding<Bool> {
+        Binding(
+            get: { expandedDateField == field },
+            set: { isExpanded in
+                if isExpanded {
+                    expandedDateField = field
+                } else if expandedDateField == field {
+                    expandedDateField = nil
                 }
             }
-        }
-        .padding(DPSpacing.medium)
+        )
+    }
+
+    private func dayBinding(_ selection: Binding<Date>) -> Binding<DateOnly> {
+        Binding(
+            get: { ScheduleEditorTimePolicy.day(of: selection.wrappedValue) },
+            set: {
+                selection.wrappedValue = ScheduleEditorTimePolicy.date(
+                    selection.wrappedValue,
+                    movedTo: $0,
+                    calendar: CalendarDateSupport.calendar
+                )
+            }
+        )
     }
 
     private var editorFooter: some View {
-        HStack(spacing: DPSpacing.small) {
-            Button {
-                dismiss()
-            } label: {
-                Text(verbatim: teamLocalized("team.common.close"))
-                    .frame(maxWidth: .infinity)
+        VStack(spacing: DPSpacing.small) {
+            if let saveError {
+                DPInlineErrorMessage(saveError)
             }
-            .buttonStyle(DPSecondaryButtonStyle())
-            Button {
-                Task { await viewModel.saveSchedule(draft) }
-            } label: {
-                Text(verbatim: teamLocalized("team.common.save"))
+            HStack(spacing: DPSpacing.small) {
+                Button {
+                    requestDismiss()
+                } label: {
+                    Text(verbatim: teamLocalized("team.common.cancel"))
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(DPOutlineButtonStyle())
+                .disabled(viewModel.isWorking)
+                Button {
+                    guard draft.isValid, !viewModel.isWorking else { return }
+                    saveError = nil
+                    Task {
+                        await viewModel.saveSchedule(draft)
+                        if viewModel.showsError {
+                            saveError = viewModel.takeInlineError()
+                        }
+                    }
+                } label: {
+                    Group {
+                        if viewModel.isWorking {
+                            ProgressView()
+                                .tint(DPColor.textOnDark)
+                        } else {
+                            Text(verbatim: teamLocalized("team.common.save"))
+                        }
+                    }
                     .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(DPPrimaryButtonStyle())
+                .disabled(!draft.isValid || viewModel.isWorking)
             }
-            .buttonStyle(DPPrimaryButtonStyle())
-            .disabled(!draft.isValid || viewModel.isWorking)
         }
         .padding(DPSpacing.compact)
+    }
+
+    private func updateInteractionState() {
+        interaction.isDirty = draft != initialDraft
+        interaction.isWorking = viewModel.isWorking
+    }
+
+    private func requestDismiss() {
+        switch interaction.dismissDecision {
+        case .blocked:
+            return
+        case .confirmDiscard:
+            showsDiscardConfirmation = true
+        case .dismiss:
+            dismiss()
+        }
+    }
+}
+
+nonisolated enum TeamScheduleEditorCopy {
+    static func titleKey(isEditing: Bool) -> String {
+        isEditing ? "team.view.schedule.modal.titleEdit" : "team.view.schedule.modal.titleAdd"
     }
 }
 
 private struct TeamCreationView: View {
-    private enum Field: Hashable {
+    nonisolated private enum Field: Hashable, Sendable {
         case name
         case description
     }
@@ -1177,6 +1331,7 @@ private struct TeamCreationView: View {
     @State private var name = ""
     @State private var description = ""
     @Binding private var isFinishing: Bool
+    @State private var touchedFields = TeamTouchedFields<Field>()
     @FocusState private var focusedField: Field?
 
     let maximumHeight: CGFloat
@@ -1238,24 +1393,17 @@ private struct TeamCreationView: View {
             footer
         }
         .accessibilityIdentifier("team.create.form")
+        .onChange(of: focusedField) { oldField, newField in
+            touchedFields.focusChanged(from: oldField, to: newField)
+        }
     }
 
     private var header: some View {
-        HStack {
-            Text("team.create.title", tableName: "Team")
-                .font(DPTypography.bodyMedium)
-            Spacer()
-            Button(action: dismiss) {
-                Image(systemName: "xmark")
-                    .frame(width: DPSize.minimumTouchTarget, height: DPSize.minimumTouchTarget)
-            }
-            .buttonStyle(.plain)
-            .disabled(viewModel.isCreating || isFinishing)
-            .accessibilityLabel(Text("team.create.cancel", tableName: "Team"))
-        }
-        .padding(.horizontal, DPSpacing.medium)
-        .padding(.vertical, DPSpacing.small)
-        .background(DPColor.backgroundTertiary)
+        DPModalHeader(
+            Text("team.create.title", tableName: "Team"),
+            isCloseDisabled: viewModel.isCreating || isFinishing,
+            onClose: dismiss
+        )
     }
 
     private var form: some View {
@@ -1279,7 +1427,10 @@ private struct TeamCreationView: View {
                     .autocorrectionDisabled()
                     .dpInputChrome(
                         isFocused: focusedField == .name,
-                        isInvalid: !name.isEmpty && !TeamCreationLogic.isValidName(normalizedName),
+                        isInvalid: touchedFields.showsInvalid(
+                            .name,
+                            isInvalid: !TeamCreationLogic.isValidName(normalizedName)
+                        ),
                         isDisabled: viewModel.isCreating || isFinishing
                     )
                     .disabled(viewModel.isCreating || isFinishing)
@@ -1287,6 +1438,7 @@ private struct TeamCreationView: View {
                         if value.count > TeamCreationLogic.maximumNameLength {
                             name = String(value.prefix(TeamCreationLogic.maximumNameLength))
                         }
+                        touchedFields.edited(.name, value: value)
                         viewModel.invalidateNameCheck()
                     }
 
@@ -1325,7 +1477,10 @@ private struct TeamCreationView: View {
                     .focused($focusedField, equals: .description)
                     .dpInputChrome(
                         isFocused: focusedField == .description,
-                        isInvalid: description.count > TeamCreationLogic.maximumDescriptionLength,
+                        isInvalid: touchedFields.showsInvalid(
+                            .description,
+                            isInvalid: !TeamCreationLogic.isValidDescription(normalizedDescription)
+                        ),
                         isDisabled: viewModel.isCreating || isFinishing
                     )
                     .disabled(viewModel.isCreating || isFinishing)
@@ -1343,15 +1498,10 @@ private struct TeamCreationView: View {
                         if value.count > TeamCreationLogic.maximumDescriptionLength {
                             description = String(value.prefix(TeamCreationLogic.maximumDescriptionLength))
                         }
+                        touchedFields.edited(.description, value: value)
+                        viewModel.clearError()
                     }
                 .id(Field.description)
-            }
-
-            if let errorMessage = viewModel.errorMessage {
-                Text(verbatim: errorMessage)
-                    .font(DPTypography.caption)
-                    .foregroundStyle(DPColor.danger)
-                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .padding(DPSpacing.medium)
@@ -1382,44 +1532,49 @@ private struct TeamCreationView: View {
     }
 
     private var footer: some View {
-        HStack(spacing: DPSpacing.small) {
-            Button {
-                dismiss()
-            } label: {
-                Text("team.create.cancel", tableName: "Team")
-                    .frame(maxWidth: .infinity)
+        VStack(spacing: DPSpacing.small) {
+            if let errorMessage = viewModel.errorMessage {
+                DPInlineErrorMessage(errorMessage)
             }
-            .buttonStyle(DPSecondaryButtonStyle())
-            .disabled(viewModel.isCreating || isFinishing)
-
-            Button {
-                guard !isFinishing else { return }
-                isFinishing = true
-                Task {
-                    guard let createdTeam = await viewModel.createTeam(
-                        name: name,
-                        description: description
-                    ) else {
-                        isFinishing = false
-                        return
-                    }
-                    await didCreate(createdTeam)
+            HStack(spacing: DPSpacing.small) {
+                Button {
                     dismiss()
+                } label: {
+                    Text("team.create.cancel", tableName: "Team")
+                        .frame(maxWidth: .infinity)
                 }
-            } label: {
-                Group {
-                    if viewModel.isCreating {
-                        ProgressView()
-                            .tint(DPColor.textOnDark)
-                    } else {
-                        Text("team.create.submit", tableName: "Team")
+                .buttonStyle(DPOutlineButtonStyle())
+                .disabled(viewModel.isCreating || isFinishing)
+
+                Button {
+                    guard !isFinishing else { return }
+                    isFinishing = true
+                    Task {
+                        guard let createdTeam = await viewModel.createTeam(
+                            name: name,
+                            description: description
+                        ) else {
+                            isFinishing = false
+                            return
+                        }
+                        await didCreate(createdTeam)
+                        dismiss()
                     }
+                } label: {
+                    Group {
+                        if viewModel.isCreating {
+                            ProgressView()
+                                .tint(DPColor.textOnDark)
+                        } else {
+                            Text("team.create.submit", tableName: "Team")
+                        }
+                    }
+                    .frame(maxWidth: .infinity)
                 }
-                .frame(maxWidth: .infinity)
+                .buttonStyle(DPPrimaryButtonStyle())
+                .disabled(!canCreate)
+                .accessibilityIdentifier("team.create.submit")
             }
-            .buttonStyle(DPPrimaryButtonStyle())
-            .disabled(!canCreate)
-            .accessibilityIdentifier("team.create.submit")
         }
         .padding(DPSpacing.compact)
     }
@@ -1469,20 +1624,75 @@ nonisolated struct TeamDutyTypeBadge: View {
 }
 
 private func teamSelectedDate(_ day: TeamDayDTO) -> String {
-    let components = DateComponents(year: day.year, month: day.month, day: day.day)
-    guard let date = Calendar.current.date(from: components) else {
-        return "\(day.year)-\(day.month)-\(day.day)"
-    }
-    let formatter = DateFormatter()
-    formatter.locale = AppLocalization.locale
-    formatter.setLocalizedDateFormatFromTemplate("yMMMd")
-    return formatter.string(from: date)
+    TeamDisplayDate.day(year: day.year, month: day.month, day: day.day)
 }
 
 private func teamScheduleDateRange(_ schedule: TeamScheduleDTO) -> String {
-    let start = String(schedule.startDateTime.rawValue.prefix(10))
-    let end = String(schedule.endDateTime.rawValue.prefix(10))
-    return "\(start) – \(end)"
+    TeamDisplayDate.scheduleRange(
+        start: schedule.startDateTime.rawValue,
+        end: schedule.endDateTime.rawValue
+    )
+}
+
+enum TeamMonthPickerCopy {
+    static func labels(locale: Locale? = nil) -> DPMonthPickerModal.Labels {
+        DPMonthPickerModal.Labels(
+            title: teamLocalized("team.view.calendar.chooseMonth", locale: locale),
+            cancel: teamLocalized("team.common.cancel", locale: locale),
+            currentMonth: teamLocalized("team.view.calendar.thisMonth", locale: locale),
+            month: { month in
+                AppLocalization.format(
+                    "team.view.calendar.monthShort",
+                    table: "Team",
+                    arguments: [month],
+                    locale: locale
+                )
+            },
+            previousYear: { _ in teamLocalized("team.view.calendar.previousYear", locale: locale) },
+            nextYear: { _ in teamLocalized("team.view.calendar.nextYear", locale: locale) }
+        )
+    }
+}
+
+nonisolated enum TeamDisplayDate {
+    static func day(
+        year: Int,
+        month: Int,
+        day: Int,
+        locale: Locale = AppLocalization.locale,
+        timeZone: TimeZone = .current
+    ) -> String {
+        guard let date = date(year: year, month: month, day: day, timeZone: timeZone) else {
+            return "\(year)-\(month)-\(day)"
+        }
+        return DPDisplayDateFormat.date(date, locale: locale, timeZone: timeZone)
+    }
+
+    /// Team schedules are whole days, so only the `yyyy-MM-dd` part of each timestamp is shown.
+    static func scheduleRange(
+        start: String,
+        end: String,
+        locale: Locale = AppLocalization.locale,
+        timeZone: TimeZone = .current
+    ) -> String {
+        "\(displayDay(start, locale: locale, timeZone: timeZone)) – \(displayDay(end, locale: locale, timeZone: timeZone))"
+    }
+
+    private static func displayDay(_ timestamp: String, locale: Locale, timeZone: TimeZone) -> String {
+        let prefix = String(timestamp.prefix(10))
+        let parts = prefix.split(separator: "-").compactMap { Int($0) }
+        guard parts.count == 3,
+              let date = date(year: parts[0], month: parts[1], day: parts[2], timeZone: timeZone) else {
+            return prefix
+        }
+        return DPDisplayDateFormat.date(date, locale: locale, timeZone: timeZone)
+    }
+
+    private static func date(year: Int, month: Int, day: Int, timeZone: TimeZone) -> Date? {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone
+        return calendar.date(from: DateComponents(year: year, month: month, day: day))
+    }
 }
 
 func teamLocalized(_ key: String, locale: Locale? = nil) -> String {

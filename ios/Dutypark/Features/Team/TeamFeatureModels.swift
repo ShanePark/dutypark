@@ -110,11 +110,6 @@ nonisolated enum TeamFeatureLogic {
     /// Conservative default for callers that do not have the final filename and form fields.
     static let maximumDutyBatchFileSize = maximumDutyBatchRequestBodySize - 2_048
 
-    static func isMyShiftGroup(_ group: DutyByShiftDTO, memberID: MemberID?) -> Bool {
-        guard let memberID else { return false }
-        return group.members.contains { $0.id == memberID }
-    }
-
     static func visibleDutyTypeNeighbor(
         in dutyTypes: [DutyTypeDTO],
         from index: Int,
@@ -238,4 +233,31 @@ nonisolated struct TeamMultipartForm: Sendable {
 
 nonisolated private extension String {
     var utf8Data: Data { Data(utf8) }
+}
+
+/// Tracks which form fields the user has touched, so validation appears only after
+/// interaction: a field counts as touched once it was edited and then lost focus,
+/// or as soon as it was cleared.
+nonisolated struct TeamTouchedFields<Field: Hashable & Sendable>: Equatable, Sendable {
+    private var editedFields: Set<Field> = []
+    private var touchedFields: Set<Field> = []
+
+    mutating func edited(_ field: Field, value: String) {
+        editedFields.insert(field)
+        if value.isEmpty { touchedFields.insert(field) }
+    }
+
+    mutating func focusChanged(from oldField: Field?, to newField: Field?) {
+        guard let oldField, oldField != newField, editedFields.contains(oldField) else { return }
+        touchedFields.insert(oldField)
+    }
+
+    mutating func reset() {
+        editedFields = []
+        touchedFields = []
+    }
+
+    func showsInvalid(_ field: Field, isInvalid: Bool) -> Bool {
+        isInvalid && touchedFields.contains(field)
+    }
 }
