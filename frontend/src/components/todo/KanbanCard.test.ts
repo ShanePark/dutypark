@@ -7,7 +7,7 @@ import kanbanCard from './KanbanCard.vue?raw'
 
 vi.mock('vue-i18n', async (importOriginal) => ({
   ...(await importOriginal<typeof import('vue-i18n')>()),
-  useI18n: () => ({ t: (key: string) => (key === 'duty.todo.fields.assignees' ? '담당자' : key) }),
+  useI18n: () => ({ t: (key: string) => (key === 'duty.todo.fields.assignee' ? '담당자' : key) }),
 }))
 vi.mock('@/components/common/ProfileAvatar.vue', () => ({ default: defineComponent({ setup: () => () => h('span') }) }))
 
@@ -89,7 +89,7 @@ describe('KanbanCard assignees in the tag chips', () => {
       isAssignedToMe: true,
     }))
     expect(chips).toEqual([
-      { text: '이동현', assignee: true, label: '이동현 · 담당자', title: '이동현 · 담당자' },
+      { text: '이동현', assignee: true, label: '이동현, 담당자', title: '이동현, 담당자' },
       { text: '박재현', assignee: false, label: undefined, title: undefined },
     ])
   })
@@ -114,7 +114,7 @@ describe('KanbanCard assignees in the tag chips', () => {
     const owner = member(7, 'Owner')
     const tagged = { isTagged: true, taggedByMember: owner, tags: [member(ME, 'Me'), member(3, 'B')] }
     expect(renderChips(todo({ ...tagged, assignees: [member(ME, 'Me'), owner] }))).toEqual([
-      { text: 'Owner', assignee: true, label: 'Owner · 담당자', title: 'Owner · 담당자' },
+      { text: 'Owner', assignee: true, label: 'Owner, 담당자', title: 'Owner, 담당자' },
     ])
     expect(renderChips(todo({ ...tagged, assignees: [member(3, 'B')] }))).toEqual([
       { text: 'Owner', assignee: false, label: undefined, title: undefined },

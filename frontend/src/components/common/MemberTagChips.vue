@@ -47,7 +47,7 @@ const hiddenCount = computed(() => {
 })
 
 function assigneeLabel(member: DisplayTagMember) {
-  return `${member.name} · ${t('duty.todo.fields.assignees')}`
+  return `${member.name}, ${t('duty.todo.fields.assignee')}`
 }
 
 function chipTitle(member: DisplayTagMember) {
@@ -184,11 +184,30 @@ function handleChipClick(member: DisplayTagMember) {
   border-color: color-mix(in srgb, var(--dp-accent-border) 70%, var(--dp-text-secondary));
 }
 
-/* Filled like the primary button, so an assignee stands out from the accent tag chips. */
-.member-tag-chip.member-tag-chip--assignee {
-  border-color: var(--dp-accent);
+/*
+ * An assignee keeps the plain tag look and wears a check badge on its top-right corner.
+ * The ring matches --dp-bg-card (and the identical --dp-bg-modal) so the badge reads as cut
+ * out of the surface. Only to-do chips set isAssignee.
+ */
+.member-tag-chip--assignee {
+  position: relative;
+}
+
+.member-tag-chip--assignee::after {
+  content: '';
+  position: absolute;
+  top: -5px;
+  right: -1px;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
   background-color: var(--dp-accent);
-  color: var(--dp-text-on-dark);
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'white'%20stroke-width%3D'3.5'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M20%206%209%2017l-5-5'%2F%3E%3C%2Fsvg%3E");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 9px 9px;
+  box-shadow: 0 0 0 2px var(--dp-bg-card);
+  pointer-events: none;
 }
 
 .member-tag-chip--interactive:focus-visible {

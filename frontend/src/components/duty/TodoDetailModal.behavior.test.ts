@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick, reactive } from 'vue'
 import { createHostWrapper, findHostNode, findHostNodes, hostText, mountHost, triggerHost, type HostNode } from '@/test/hostRenderer'
+import type { TodoStatus } from '@/types'
 
 const mocks = vi.hoisted(() => ({
   confirmAction: vi.fn(),
@@ -55,9 +56,10 @@ for (const [path, tag] of [
 
 vi.doMock('@/components/common/FileUploader.vue', () => ({
   default: defineComponent({
-    setup: (_props, { expose }) => {
+    inheritAttrs: false,
+    setup: (_props, { expose, attrs }) => {
       expose({ discardSession: async () => {}, cleanup: () => {} })
-      return () => null
+      return () => h('file-uploader', attrs)
     },
   }),
 }))
@@ -71,7 +73,8 @@ const todo = {
   assignees: [], isAssignedToMe: false,
 }
 
-type DetailTodo = Omit<typeof todo, 'tags' | 'assignees'> & {
+type DetailTodo = Omit<typeof todo, 'tags' | 'assignees' | 'status'> & {
+  status: TodoStatus
   tags: Array<{ id: number | null; name: string }>
   assignees: Array<{ id: number | null; name: string }>
   taggedByMember?: { id: number | null; name: string } | null
@@ -233,6 +236,38 @@ describe('TodoDetailModal assignees', () => {
     expect(hostText(root)).toContain('duty.todo.labels.taggedFriends')
   })
 
+  it('labels the assignee pills with their heading as one group', async () => {
+    const ownedTodo: DetailTodo = { ...todo, tags: [{ id: 7, name: 'Kim' }], assignees: [] }
+    const { root } = await mountDetail(false, { todo: ownedTodo, currentMemberId: 1, canChangeStatus: true })
+    const picker = findHostNode(root, node => node.type === 'todo-assignee-picker')!
+    const headingId = picker.props.ariaLabelledby as string
+    expect(headingId).toBeTruthy()
+    const heading = findHostNode(root, node => node.props.id === headingId)!
+    expect(hostText(heading).trim()).toBe('duty.todo.labels.assignees')
+  })
+
+  // Tagged friends are read-only chips, so they wear the neutral tone instead of the
+  // accent fill that a selected assignee pill right above them uses.
+  it('shows tagged friends as neutral chips and badges the owner chip when the owner is assigned', async () => {
+    const taggedTodo: DetailTodo = {
+      ...todo,
+      isTagged: true,
+      owner: 'Owner',
+      taggedByMember: { id: 9, name: 'Owner' },
+      tags: [{ id: 1, name: 'Me' }, { id: 4, name: 'Park' }],
+      assignees: [{ id: 9, name: 'Owner' }],
+    }
+    const { root } = await mountDetail(false, { todo: taggedTodo, currentMemberId: 1 })
+    const [ownerChips, tagChips] = findHostNodes(root, node => node.type === 'member-tag-chips')
+    expect(ownerChips!.props.tone).toBeUndefined()
+    expect((ownerChips!.props.members as Array<{ isAssignee?: boolean }>).map(member => member.isAssignee)).toEqual([true])
+    expect(tagChips!.props.tone).toBe('neutral')
+
+    const unassigned = await mountDetail(false, { todo: { ...taggedTodo, assignees: [] }, currentMemberId: 1 })
+    const [owner] = findHostNodes(unassigned.root, node => node.type === 'member-tag-chips')
+    expect((owner!.props.members as Array<{ isAssignee?: boolean }>).map(member => member.isAssignee)).toEqual([false])
+  })
+
   it('tagged viewer sees owner and other tags as participants', async () => {
     const taggedTodo: DetailTodo = {
       ...todo,
@@ -309,3 +344,64 @@ describe('TodoDetailModal assignees', () => {
   })
 })
 
+
+describe('TodoDetailModal attachments', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mocks.listAttachments.mockResolvedValue([])
+    mocks.confirmAction.mockResolvedValue(true)
+  })
+
+  async function mountOpen(initial: DetailTodo) {
+    const state = reactive({ isOpen: false, todo: initial })
+    const mounted = mountHost(createHostWrapper(() => h(TodoDetailModal, {
+      isOpen: state.isOpen,
+      todo: state.todo,
+      currentMemberId: 1,
+      canChangeStatus: true,
+    })))
+    apps.push(mounted.app)
+    state.isOpen = true
+    await settle()
+    return { root: mounted.root, state }
+  }
+
+  const owned: DetailTodo = { ...todo, hasAttachments: true, tags: [{ id: 7, name: 'Kim' }], assignees: [] }
+
+  it('keeps the loaded attachments when only the assignees change', async () => {
+    const { state } = await mountOpen(owned)
+    expect(mocks.listAttachments).toHaveBeenCalledTimes(1)
+
+    state.todo = { ...owned, assignees: [{ id: 7, name: 'Kim' }] }
+    await settle()
+    state.todo = { ...state.todo, status: 'IN_PROGRESS' }
+    await settle()
+    expect(mocks.listAttachments).toHaveBeenCalledTimes(1)
+  })
+
+  it('reloads when the attachment state or the to-do changes', async () => {
+    const { state } = await mountOpen(owned)
+    state.todo = { ...owned, hasAttachments: false }
+    await settle()
+    expect(mocks.listAttachments).toHaveBeenCalledTimes(2)
+
+    state.todo = { ...owned, id: 't2' }
+    await settle()
+    expect(mocks.listAttachments).toHaveBeenCalledTimes(3)
+    expect(mocks.listAttachments).toHaveBeenLastCalledWith('TODO', 't2')
+  })
+
+  it('reloads after a save that uploaded attachments, once the saved to-do arrives', async () => {
+    const { root, state } = await mountOpen(owned)
+    triggerHost(editButton(root), 'onClick')
+    await settle()
+    triggerHost(findHostNode(root, node => node.type === 'file-uploader')!, 'onSessionCreated', 'session-1')
+    triggerHost(buttonWithText(root, 'duty.todo.actions.save')!, 'onClick')
+    await settle()
+    expect(mocks.listAttachments).toHaveBeenCalledTimes(1)
+
+    state.todo = { ...owned, title: 'Saved' }
+    await settle()
+    expect(mocks.listAttachments).toHaveBeenCalledTimes(2)
+  })
+})

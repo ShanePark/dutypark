@@ -14,7 +14,7 @@ nonisolated struct DPMemberTagItem: Identifiable, Equatable, Sendable {
     let profilePhotoVersion: Int64
     let isAuthor: Bool
     /// A role that sets this member apart among the others, such as a to-do's assignee:
-    /// the chip stands out and the role is spoken after the name. `nil` for a plain tag.
+    /// the chip wears a check badge and the role is spoken after the name. `nil` for a plain tag.
     let highlightRole: String?
 
     /// Tags can arrive without a member id — a schedule remembers who tagged it by
@@ -139,7 +139,7 @@ nonisolated enum DPMemberTagPresentation {
             ? AppLocalization.format("memberTag.author", table: "Localizable", arguments: [item.name], locale: locale)
             : item.name
         guard let role = item.highlightRole else { return name }
-        return "\(name), \(role)"
+        return AppLocalization.format("todo.chip.accessibilityLabel", table: "Todo", arguments: [name, role], locale: locale)
     }
 
     /// The photo the tag draws, versioned so a changed photo defeats the year-long
@@ -244,6 +244,28 @@ nonisolated enum DPMemberTagPalette {
     }
 }
 
+/// The check badge an assignee's chip wears on its top-right corner, matching the web's
+/// `.member-tag-chip--assignee::after`: an accent circle overhanging the corner, ringed in
+/// the card colour so it reads as cut out of the card.
+nonisolated enum DPMemberTagBadge {
+    static let diameter: CGFloat = 14
+    static let ringWidth: CGFloat = 2
+    static let topOverhang: CGFloat = 5
+    static let trailingOverhang: CGFloat = 1
+    static let glyphSize: CGFloat = 8
+    /// How far the badge, ring included, reaches in from the chip's trailing edge.
+    static var nameClearance: CGFloat { diameter - trailingOverhang + ringWidth }
+}
+
+nonisolated extension DPMemberTagSize {
+    /// A card chip is only 20pt tall, so the badge sits beside the name rather than above
+    /// it; a badged chip pads its name clear of the badge instead of letting it cover the
+    /// last letters.
+    func trailingPadding(badged: Bool) -> CGFloat {
+        badged ? max(horizontalPadding, DPMemberTagBadge.nameClearance) : horizontalPadding
+    }
+}
+
 /// A member's photo, circular, falling back to the shared profile asset.
 struct DPMemberAvatar: View {
     let item: DPMemberTagItem
@@ -301,41 +323,53 @@ struct DPMemberTagChip: View {
             DPMemberAvatar(item: item, diameter: size.avatarDiameter)
 
             Text(DPMemberTagPresentation.displayName(item.name, limit: size.nameCharacterLimit))
-                .font(isHighlighted
-                    ? DPFont.bold(size: size.fontSize, relativeTo: size.relativeTextStyle)
-                    : DPFont.light(size: size.fontSize, relativeTo: size.relativeTextStyle))
-                .foregroundStyle(isHighlighted
-                    ? DPColor.textPrimary
-                    : DPMemberTagPalette.foreground(onCalendarFill: onCalendarFill))
+                .font(DPFont.light(size: size.fontSize, relativeTo: size.relativeTextStyle))
+                .foregroundStyle(DPMemberTagPalette.foreground(onCalendarFill: onCalendarFill))
                 .lineLimit(1)
         }
         .padding(.leading, size.verticalPadding)
-        .padding(.trailing, size.horizontalPadding)
+        .padding(.trailing, size.trailingPadding(badged: item.highlightRole != nil))
         .padding(.vertical, size.verticalPadding)
         .background {
-            // A highlighted member wears the assignee picker's selected pill.
-            if isHighlighted {
-                Capsule().fill(DPColor.accentSoft)
-            } else {
-                DPMemberTagSurface(
-                    onCalendarFill: onCalendarFill,
-                    castsShadow: DPMemberTagPalette.castsShadow(size: size, onCalendarFill: onCalendarFill)
-                )
-            }
+            DPMemberTagSurface(
+                onCalendarFill: onCalendarFill,
+                castsShadow: DPMemberTagPalette.castsShadow(size: size, onCalendarFill: onCalendarFill)
+            )
         }
         .overlay {
             Capsule().stroke(
-                isHighlighted
-                    ? DPColor.accentBorder
-                    : DPMemberTagPalette.border(onCalendarFill: onCalendarFill, isAuthor: item.isAuthor && size == .regular),
+                DPMemberTagPalette.border(onCalendarFill: onCalendarFill, isAuthor: item.isAuthor && size == .regular),
                 lineWidth: DPChrome.borderWidth
             )
+        }
+        // An overlay leaves the chip's size alone, so the badge overhangs the corner the
+        // way the web's ::after does instead of pushing its neighbours aside.
+        .overlay(alignment: .topTrailing) {
+            if item.highlightRole != nil {
+                DPMemberTagCheckBadge()
+                    .offset(
+                        x: DPMemberTagBadge.trailingOverhang + DPMemberTagBadge.ringWidth,
+                        y: -(DPMemberTagBadge.topOverhang + DPMemberTagBadge.ringWidth)
+                    )
+            }
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(DPMemberTagPresentation.accessibilityLabel(for: item))
     }
+}
 
-    private var isHighlighted: Bool { item.highlightRole != nil }
+/// The assignee check: white on an accent circle, ringed in the card colour.
+private struct DPMemberTagCheckBadge: View {
+    var body: some View {
+        Image(systemName: "checkmark")
+            .font(.system(size: DPMemberTagBadge.glyphSize, weight: .bold))
+            .foregroundStyle(DPColor.textOnDark)
+            .frame(width: DPMemberTagBadge.diameter, height: DPMemberTagBadge.diameter)
+            .background(DPColor.accent, in: Circle())
+            .padding(DPMemberTagBadge.ringWidth)
+            .background(DPColor.backgroundCard, in: Circle())
+            .accessibilityHidden(true)
+    }
 }
 
 /// Lays tags out in rows, wrapping onto the next one when a tag will not fit.

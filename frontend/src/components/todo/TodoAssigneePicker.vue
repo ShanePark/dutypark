@@ -54,7 +54,7 @@ function handleClick(candidate: AssigneeCandidate) {
 </script>
 
 <template>
-  <div class="todo-assignee-picker flex flex-wrap gap-2">
+  <div class="todo-assignee-picker flex flex-wrap gap-2" role="group">
     <button
       v-for="candidate in candidates"
       :key="candidate.id"
@@ -72,6 +72,7 @@ function handleClick(candidate: AssigneeCandidate) {
         :profile-photo-version="candidate.profilePhotoVersion ?? 0"
         size="sm"
         class="todo-assignee-pill__avatar"
+        aria-hidden="true"
       />
       <span class="todo-assignee-pill__label">{{ labelOf(candidate) }}</span>
     </button>

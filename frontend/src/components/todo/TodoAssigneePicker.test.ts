@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick, reactive } from 'vue'
-import { createHostWrapper, findHostNodes, hostText, mountHost, triggerHost, type HostNode } from '@/test/hostRenderer'
+import { createHostWrapper, findHostNode, findHostNodes, hostText, mountHost, triggerHost, type HostNode } from '@/test/hostRenderer'
 
 vi.mock('vue-i18n', () => ({ useI18n: () => ({ t: (key: string) => key }) }))
 vi.doMock('@/components/common/ProfileAvatar.vue', () => ({
-  default: defineComponent({ setup: () => () => null }),
+  default: defineComponent({ inheritAttrs: false, setup: (_props, { attrs }) => () => h('profile-avatar', attrs) }),
 }))
 
 const { default: TodoAssigneePicker } = await import('./TodoAssigneePicker.vue')
@@ -83,5 +83,19 @@ describe('TodoAssigneePicker', () => {
   it('pressed pills expose aria-pressed true', () => {
     const { root } = mountPicker({ modelValue: [1, 3], selectedIds: [7] })
     expect(pills(root).map(button => button.props['aria-pressed'])).toEqual([true, false, true])
+  })
+
+  it('names each pill once by hiding its avatar from assistive technology', () => {
+    const { root } = mountPicker({ selectedIds: [] })
+    const avatars = findHostNodes(root, node => node.type === 'profile-avatar')
+    expect(avatars).toHaveLength(3)
+    expect(avatars.every(avatar => avatar.props['aria-hidden'] === 'true')).toBe(true)
+  })
+
+  it('groups the pills so a heading can label them', () => {
+    const { root } = mountPicker({ selectedIds: [], 'aria-labelledby': 'heading-id' })
+    const group = findHostNode(root, node => String(node.props.class ?? '').includes('todo-assignee-picker'))!
+    expect(group.props.role).toBe('group')
+    expect(group.props['aria-labelledby']).toBe('heading-id')
   })
 })

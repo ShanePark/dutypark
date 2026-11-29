@@ -1,5 +1,7 @@
 import Foundation
+import SwiftUI
 import Testing
+import UIKit
 @testable import Dutypark
 
 struct TodoMemberTagTests {
@@ -79,7 +81,7 @@ struct TodoMemberTagTests {
     /// left to the detail.
     @Test
     func cardChipsLeadWithHighlightedAssigneesThenTags() {
-        let role = todoLocalized("todo.field.assignees")
+        let role = todoLocalized("todo.field.assignee")
         let todo = makeTodo(
             isTagged: false,
             owner: "나",
@@ -92,7 +94,8 @@ struct TodoMemberTagTests {
             DPMemberTagItem(memberID: 5, name: "이동현", hasProfilePhoto: true, profilePhotoVersion: 4, highlightRole: role),
             DPMemberTagItem(memberID: 6, name: "박재현"),
         ])
-        #expect(DPMemberTagPresentation.accessibilityLabel(for: items[0]) == "이동현, \(role)")
+        #expect(DPMemberTagPresentation.accessibilityLabel(for: items[0])
+            == AppLocalization.format("todo.chip.accessibilityLabel", table: "Todo", arguments: ["이동현", role]))
         #expect(DPMemberTagPresentation.accessibilityLabel(for: items[1]) == "박재현")
 
         let unassigned = makeTodo(isTagged: false, owner: "나", tags: [member(6, "박재현")])
@@ -104,7 +107,7 @@ struct TodoMemberTagTests {
     /// A to-do shared with you keeps its owner's chip, which stands out once the owner is assigned.
     @Test
     func cardOwnerChipStandsOutWhenTheOwnerIsAssigned() {
-        let role = todoLocalized("todo.field.assignees")
+        let role = todoLocalized("todo.field.assignee")
         let owner = member(7, "박태호")
         let assigned = makeTodo(
             isTagged: true, owner: "박태호", taggedByMember: owner,
@@ -119,6 +122,98 @@ struct TodoMemberTagTests {
             tags: [member(42, "나")], assignees: [member(42, "나")]
         )
         #expect(TodoMemberTagAdapter.cardItems(of: notAssigned, accountID: 42) == [DPMemberTagItem(memberID: 7, name: "박태호")])
+    }
+
+    /// An assignee is one person, so the chip speaks the singular role after the name, in the
+    /// catalog's "{name}, {role}" format rather than a hard-coded separator.
+    @Test
+    func assigneeChipSpeaksTheSingularRoleAfterTheName() {
+        let ko = Locale(identifier: "ko")
+        let en = Locale(identifier: "en")
+        #expect(todoLocalized("todo.field.assignee", locale: ko) == "담당자")
+        #expect(todoLocalized("todo.field.assignee", locale: en) == "Assignee")
+        let item = DPMemberTagItem(memberID: 5, name: "이동현", highlightRole: "Assignee")
+        #expect(DPMemberTagPresentation.accessibilityLabel(for: item, locale: en) == "이동현, Assignee")
+        let author = DPMemberTagItem(memberID: 5, name: "이동현", isAuthor: true, highlightRole: "담당자")
+        #expect(DPMemberTagPresentation.accessibilityLabel(for: author, locale: ko) == "이동현, 작성자, 담당자")
+    }
+
+    /// The badge matches the web's: a 14pt accent circle 5pt above and 1pt past the chip's
+    /// top-right corner, ringed 2pt in the card colour, with an 8pt bold check.
+    @Test
+    func assigneeBadgeMatchesTheWebGeometry() {
+        #expect(DPMemberTagBadge.diameter == 14)
+        #expect(DPMemberTagBadge.ringWidth == 2)
+        #expect(DPMemberTagBadge.topOverhang == 5)
+        #expect(DPMemberTagBadge.trailingOverhang == 1)
+        #expect(DPMemberTagBadge.glyphSize == 8)
+    }
+
+    /// A card chip is 20pt tall, so the badge would cover the end of the name; a badged
+    /// chip pads its name clear of the badge, ring included. Unbadged chips keep their padding.
+    @Test
+    func badgedChipKeepsItsNameClearOfTheBadge() {
+        for size in [DPMemberTagSize.compact, .regular] {
+            #expect(size.trailingPadding(badged: false) == size.horizontalPadding)
+            #expect(size.trailingPadding(badged: true) >= DPMemberTagBadge.nameClearance, "\(size)")
+        }
+        #expect(DPMemberTagBadge.nameClearance == 15)
+    }
+
+    /// An assignee's chip is the plain tag chip, widened only by the room its badge needs,
+    /// plus an accent check badge on its top-right corner. Nothing else about it changes.
+    @MainActor
+    @Test
+    func assigneeChipIsThePlainChipWithACornerCheckBadge() throws {
+        let plain = DPMemberTagItem(memberID: 5, name: "이동현")
+        let assigned = DPMemberTagItem(memberID: 5, name: "이동현", highlightRole: "Assignee")
+        let size = DPMemberTagSize.compact
+        let inset: CGFloat = 10
+        let scale: CGFloat = 2
+        for theme in [ColorScheme.light, .dark] {
+            func render(_ item: DPMemberTagItem) throws -> RGBAImage {
+                let renderer = ImageRenderer(content: DPMemberTagChip(item: item, size: size)
+                    .fixedSize()
+                    .padding(inset)
+                    .background(DPColor.backgroundCard)
+                    .environment(\.colorScheme, theme))
+                renderer.scale = scale
+                return try RGBAImage(try #require(renderer.cgImage))
+            }
+            let plainImage = try render(plain)
+            let badgedImage = try render(assigned)
+            let extra = Int((size.trailingPadding(badged: true) - size.horizontalPadding) * scale)
+            #expect(badgedImage.width == plainImage.width + extra && plainImage.height == badgedImage.height, "\(theme)")
+
+            // The badge's outer box, ring included, in image pixels.
+            let outer = DPMemberTagBadge.diameter + DPMemberTagBadge.ringWidth * 2
+            let right = (CGFloat(badgedImage.width) / scale - inset + DPMemberTagBadge.trailingOverhang + DPMemberTagBadge.ringWidth) * scale
+            let top = (inset - DPMemberTagBadge.topOverhang - DPMemberTagBadge.ringWidth) * scale
+            let badgeBox = CGRect(x: right - outer * scale, y: top, width: outer * scale, height: outer * scale).insetBy(dx: -1, dy: -1)
+
+            // Avatar and name draw exactly as on the plain chip, up to a little before its end
+            // cap, whose antialiased edge starts curving there.
+            let chipHeight = CGFloat(plainImage.height) / scale - inset * 2
+            let plainCapStart = Int((CGFloat(plainImage.width) / scale - inset - chipHeight / 2 - 2) * scale)
+            var differing: [String] = []
+            for y in 0..<plainImage.height {
+                for x in 0..<plainCapStart where !badgeBox.contains(CGPoint(x: x, y: y)) {
+                    if plainImage.pixel(x, y) != badgedImage.pixel(x, y) { differing.append("\(x),\(y)") }
+                }
+            }
+            #expect(differing.isEmpty, "Only the badge and its room differ from the plain chip (\(theme)): \(differing.prefix(20)) of width \(plainImage.width)")
+
+            // Left of the check, inside the accent circle.
+            let centerX = Int(right - (DPMemberTagBadge.ringWidth + DPMemberTagBadge.diameter / 2) * scale)
+            let centerY = Int(top + (DPMemberTagBadge.ringWidth + DPMemberTagBadge.diameter / 2) * scale)
+            let fill = badgedImage.pixel(centerX - Int(5 * scale), centerY)
+            #expect(abs(Int(fill.0) - 0x3B) <= 6 && abs(Int(fill.1) - 0x82) <= 6 && abs(Int(fill.2) - 0xF6) <= 6, "accent fill \(fill) (\(theme))")
+            // The check itself is white.
+            let glyph = (Int(centerY - Int(scale))..<Int(centerY + Int(2 * scale))).flatMap { y in
+                (centerX - Int(3 * scale)..<centerX + Int(3 * scale)).map { badgedImage.pixel($0, y) }
+            }
+            #expect(glyph.contains { $0.0 > 235 && $0.1 > 235 && $0.2 > 235 }, "white check (\(theme))")
+        }
     }
 
     /// The card has no assignee row or label of its own: its chips carry the assignees.
@@ -329,5 +424,38 @@ struct TodoMemberTagTests {
             hasProfilePhoto: hasProfilePhoto,
             profilePhotoVersion: hasProfilePhoto ? 4 : 0
         )
+    }
+}
+
+/// A rendered image's pixels, top row first, as straight 8-bit RGBA.
+private struct RGBAImage {
+    let width: Int
+    let height: Int
+    private let bytes: [UInt8]
+
+    init(_ image: CGImage) throws {
+        width = image.width
+        height = image.height
+        var buffer = [UInt8](repeating: 0, count: width * height * 4)
+        let drawn = buffer.withUnsafeMutableBytes { raw -> Bool in
+            guard let context = CGContext(
+                data: raw.baseAddress,
+                width: image.width,
+                height: image.height,
+                bitsPerComponent: 8,
+                bytesPerRow: image.width * 4,
+                space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+            ) else { return false }
+            context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+            return true
+        }
+        try #require(drawn)
+        bytes = buffer
+    }
+
+    func pixel(_ x: Int, _ y: Int) -> (UInt8, UInt8, UInt8, UInt8) {
+        let offset = (y * width + x) * 4
+        return (bytes[offset], bytes[offset + 1], bytes[offset + 2], bytes[offset + 3])
     }
 }

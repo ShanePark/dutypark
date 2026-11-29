@@ -213,16 +213,31 @@ watch(
   }
 )
 
-// Watch for todo content changes (e.g., after update) to reload attachments
+// The to-do and attachment state the loaded list belongs to. A board update replaces the
+// whole to-do on every assignee toggle or status change; reloading then would make the
+// attachments flicker, so only a different to-do or attachment state triggers a reload.
+let loadedAttachmentKey: string | null = null
+// The to-do a save emits does not carry its attachments, so an edit that changed them
+// reloads once the saved to-do arrives.
+let reloadAttachmentsAfterSave = false
+
+function attachmentKeyOf(todo: TodoDetailItem) {
+  return `${todo.id}:${todo.hasAttachments}`
+}
+
 watch(
   () => props.todo,
   async (newTodo, oldTodo) => {
-    if (props.isOpen && newTodo && oldTodo && newTodo.id === oldTodo.id) {
-      // Same todo was updated, reload attachments and reset edit mode
+    if (!props.isOpen || !newTodo || !oldTodo) return
+    if (newTodo.id === oldTodo.id) {
+      // Same todo was updated: reset the edit fields to it
       editTitle.value = newTodo.title
       editContent.value = newTodo.content
       editDueDate.value = newTodo.dueDate || ''
       resetEditPeople(newTodo)
+    }
+    if (reloadAttachmentsAfterSave || attachmentKeyOf(newTodo) !== loadedAttachmentKey) {
+      reloadAttachmentsAfterSave = false
       await loadAttachments()
     }
   },
@@ -231,6 +246,7 @@ watch(
 
 async function loadAttachments() {
   if (!props.todo) return
+  loadedAttachmentKey = attachmentKeyOf(props.todo)
   isLoadingAttachments.value = true
   viewAttachments.value = []
   try {
@@ -247,16 +263,17 @@ async function loadAttachments() {
 
 const isTaggedTodo = computed(() => props.todo?.isTagged ?? false)
 
+const assignedIds = computed(() => memberIdsOf(props.todo?.assignees))
+
 const taggedOwnerMembers = computed(() => {
   if (!props.todo?.isTagged) return []
 
   if (props.todo.taggedByMember?.name) {
-    return [
-      toDisplayTagMember(
-        props.todo.taggedByMember,
-        `todo-owner-${props.todo.taggedByMember.id ?? props.todo.id}`
-      ),
-    ]
+    const ownerId = props.todo.taggedByMember.id
+    return [{
+      ...toDisplayTagMember(props.todo.taggedByMember, `todo-owner-${ownerId ?? props.todo.id}`),
+      isAssignee: ownerId != null && assignedIds.value.includes(ownerId),
+    }]
   }
 
   if (!props.todo.owner) {
@@ -271,8 +288,6 @@ const taggedOwnerMembers = computed(() => {
     profilePhotoVersion: 0,
   }]
 })
-
-const assignedIds = computed(() => memberIdsOf(props.todo?.assignees))
 
 function selfCandidate(id: number, name: string): AssigneeCandidate {
   return {
@@ -378,6 +393,9 @@ function saveEdit() {
   }
 
   const orderedAttachmentIds = editAttachments.value.map((a) => a.id)
+  const viewAttachmentIds = viewAttachments.value.map((a) => a.id)
+  reloadAttachmentsAfterSave = sessionId.value !== null
+    || orderedAttachmentIds.join() !== viewAttachmentIds.join()
 
   emit('update', {
     id: props.todo.id,
@@ -508,8 +526,9 @@ function onUploadError(message: string) {
           </div>
 
           <div v-if="participantCandidates.length > 0" class="space-y-2">
-            <div class="text-xs font-semibold text-dp-text-muted">{{ t('duty.todo.labels.assignees') }}</div>
+            <div id="todo-detail-assignees-label" class="text-xs font-semibold text-dp-text-muted">{{ t('duty.todo.labels.assignees') }}</div>
             <TodoAssigneePicker
+              aria-labelledby="todo-detail-assignees-label"
               :candidates="participantCandidates"
               :selected-ids="assignedIds"
               :current-member-id="props.currentMemberId"
@@ -520,7 +539,8 @@ function onUploadError(message: string) {
 
           <div v-if="todoTagMembers.length > 0" class="space-y-2">
             <div class="text-xs font-semibold text-dp-text-muted">{{ t('duty.todo.labels.taggedFriends') }}</div>
-            <MemberTagChips :members="todoTagMembers" density="compact" />
+            <!-- Neutral, so these read-only chips don't look like the selected assignee pills above. -->
+            <MemberTagChips :members="todoTagMembers" density="compact" tone="neutral" />
           </div>
 
           <div v-if="todo.content" class="flex items-start gap-2">
@@ -633,7 +653,7 @@ function onUploadError(message: string) {
             <div class="todo-detail-footer-actions flex min-w-0 w-full items-stretch justify-end gap-2 sm:w-auto sm:flex-none">
               <div
                 class="todo-detail-primary-actions grid min-w-0 flex-1 gap-2"
-                :class="isTaggedTodo ? 'grid-cols-2' : 'grid-cols-3'"
+                :class="isTaggedTodo ? 'grid-cols-2' : 'grid-cols-[repeat(3,minmax(0,auto))] sm:grid-cols-3'"
               >
                 <TodoStatusPicker
                   v-if="canChangeStatus && !isEditMode"

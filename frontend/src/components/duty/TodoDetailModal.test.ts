@@ -56,10 +56,12 @@ describe('TodoDetailModal status changes', () => {
     expect(todoDetailModal).not.toMatch(/<OverflowMenu[\s\S]*?emit\('untagSelf'/)
   })
 
-  it('keeps primary footer actions equal-width while reserving report for its own trigger', () => {
+  // Below sm the three owner actions share a 375px row, so each column first takes its
+  // content width and "Change status" stays on one line; from sm up they are equal again.
+  it('keeps primary footer actions equal-width from sm up while reserving report for its own trigger', () => {
     expect(todoDetailModal).toContain('todo-detail-footer-actions')
     expect(todoDetailModal).toContain('todo-detail-primary-actions')
-    expect(todoDetailModal).toContain("isTaggedTodo ? 'grid-cols-2' : 'grid-cols-3'")
+    expect(todoDetailModal).toContain("isTaggedTodo ? 'grid-cols-2' : 'grid-cols-[repeat(3,minmax(0,auto))] sm:grid-cols-3'")
     expect(todoDetailModal).toContain('todo-detail-report-trigger')
   })
 
