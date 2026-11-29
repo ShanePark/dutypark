@@ -29,10 +29,19 @@ nonisolated struct AttachmentTemporaryFileStore: AttachmentTemporaryFilePurging,
             ofItemAtPath: directoryURL.path
         )
 
-        let url = directoryURL.appending(
-            path: "\(attachmentID.uuidString)-\(safeFilename(filename))",
-            directoryHint: .notDirectory
+        // Quick Look titles the preview with the file name, so the file keeps the original
+        // name and the attachment id names its folder. Each write gets a folder of its own:
+        // two previews of one attachment must not remove each other's file.
+        let folderURL = directoryURL.appending(
+            path: "\(attachmentID.uuidString)-\(UUID().uuidString)",
+            directoryHint: .isDirectory
         )
+        try FileManager.default.createDirectory(
+            at: folderURL,
+            withIntermediateDirectories: true,
+            attributes: [.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication]
+        )
+        let url = folderURL.appending(path: safeFilename(filename), directoryHint: .notDirectory)
         try data.write(
             to: url,
             options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication]
@@ -42,6 +51,11 @@ nonisolated struct AttachmentTemporaryFileStore: AttachmentTemporaryFilePurging,
 
     func remove(_ url: URL) {
         try? FileManager.default.removeItem(at: url)
+        let folderURL = url.deletingLastPathComponent()
+        // Only the per-write folder created by `write` goes, never the store itself.
+        guard folderURL.standardizedFileURL.deletingLastPathComponent().path
+            == directoryURL.standardizedFileURL.path else { return }
+        try? FileManager.default.removeItem(at: folderURL)
     }
 
     func purge() async {
@@ -55,6 +69,7 @@ nonisolated struct AttachmentTemporaryFileStore: AttachmentTemporaryFilePurging,
             .replacingOccurrences(of: "/", with: "_")
             .replacingOccurrences(of: "\\", with: "_")
             .replacingOccurrences(of: ":", with: "_")
-        return value.isEmpty ? "attachment" : value
+        // The name is now a whole path component, so "." and ".." must not reach it.
+        return value.isEmpty || value == "." || value == ".." ? "attachment" : value
     }
 }

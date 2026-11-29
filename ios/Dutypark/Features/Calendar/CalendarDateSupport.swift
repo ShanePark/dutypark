@@ -206,12 +206,17 @@ nonisolated enum CalendarVisualLogic {
     /// names and starts reading as texture; the rest are counted, as on the mobile web.
     static let maximumTagsPerCellSchedule = 3
 
-    /// Korean form labels are all two-character words ("공개 범위", "첨부파일"), so a
-    /// two-character column wraps the four-character ones into an even block and leaves the date
-    /// and time controls beside them the room a phone cannot spare. Latin labels have no such
-    /// break point inside a word, so they keep a column wide enough for the longest of them.
+    /// The floor of a form's label column before its labels are measured: Korean labels are
+    /// short, Latin ones need room for the longest of them.
     static func formLabelWidth(locale: Locale) -> CGFloat {
         locale.language.languageCode?.identifier == "ko" ? 28 : 88
+    }
+
+    /// The label column holds its widest label on one line — a label wrapped inside it read as
+    /// two labels and made its row taller than the control beside it — and never shrinks below
+    /// the floor. Whole points, so sub-point text metrics do not move every row.
+    static func formLabelColumnWidth(minimum: CGFloat, labelWidths: some Sequence<CGFloat>) -> CGFloat {
+        max(minimum, (labelWidths.max() ?? 0).rounded(.up))
     }
 
     /// How far a form row's content sits from the form's own leading edge: the label column and
@@ -352,23 +357,19 @@ nonisolated enum CalendarVisualLogic {
         return current.year != year || current.month != month
     }
 
-    /// Midnight is the server's sentinel for a schedule without an explicitly selected time.
-    /// Keep the existing raw date-time text for real times, but omit that placeholder time.
-    static func searchResultDateText(_ value: LocalDateTimeValue) -> String {
-        let display = value.rawValue.replacingOccurrences(of: "T", with: " ")
-        guard let separator = display.firstIndex(of: " ") else { return display }
-
-        let date = String(display[..<separator])
-        let time = display[display.index(after: separator)...]
-        let components = time.split(separator: ":", maxSplits: 2, omittingEmptySubsequences: false)
-        guard components.count >= 2, components[0] == "00", components[1] == "00" else {
-            return display
+    /// Midnight is the server's sentinel for a schedule without an explicitly selected time,
+    /// so it shows the date alone; a real time shows as `2026.08.22 (토) 09:30` (A7, no
+    /// seconds). An unparseable value keeps its raw text.
+    static func searchResultDateText(
+        _ value: LocalDateTimeValue,
+        locale: Locale = AppLocalization.locale
+    ) -> String {
+        guard let date = CalendarDateSupport.date(from: value) else { return value.rawValue }
+        let time = CalendarDateSupport.calendar.dateComponents([.hour, .minute, .second], from: date)
+        if time.hour == 0, time.minute == 0, time.second == 0 {
+            return DPDisplayDateFormat.date(date, locale: locale)
         }
-        if components.count == 3 {
-            let seconds = components[2].split(separator: ".", maxSplits: 1, omittingEmptySubsequences: false)[0]
-            guard seconds == "00" else { return display }
-        }
-        return date
+        return DPDisplayDateFormat.dateTime(date, locale: locale)
     }
 
     /// The pinned D-day is drawn next to the day number, where only a few characters fit,

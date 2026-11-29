@@ -3,7 +3,6 @@ import UniformTypeIdentifiers
 
 struct TeamManageView: View {
     @EnvironmentObject private var session: SessionStore
-    @Environment(\.dismiss) private var dismissView
     @StateObject private var viewModel: TeamManageViewModel
     @State private var pendingAction: PendingAction?
     @State private var pendingActionIsWorking = false
@@ -36,12 +35,10 @@ struct TeamManageView: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            manageHeader(viewModel.team)
-            Group {
-                if viewModel.isLoading && viewModel.team == nil {
-                    DPLoadingState(label: LocalizedStringKey(teamLocalized("team.common.loading")))
-                } else if let team = viewModel.team {
+        Group {
+            if viewModel.isLoading && viewModel.team == nil {
+                DPLoadingState(label: teamLocalized("team.common.loading"))
+            } else if let team = viewModel.team {
                 ScrollView {
                     VStack(spacing: DPSpacing.medium) {
                         informationSection(team)
@@ -52,19 +49,18 @@ struct TeamManageView: View {
                     .padding(.vertical, DPSpacing.medium)
                 }
                 .background(DPColor.backgroundPrimary)
-                } else {
-                    DPErrorState(
-                        title: LocalizedStringKey(teamLocalized("team.common.error")),
-                        message: nil,
-                        retryTitle: LocalizedStringKey(teamLocalized("team.common.retry"))
-                    ) {
-                        Task { await viewModel.load() }
-                    }
+            } else {
+                DPErrorState(
+                    title: teamLocalized("team.common.error"),
+                    message: nil,
+                    retryTitle: teamLocalized("team.common.retry")
+                ) {
+                    Task { await viewModel.load() }
                 }
             }
         }
-        .navigationBarBackButtonHidden(true)
-        .dpInteractivePopGestureEnabled()
+        .navigationTitle(TeamManageCopy.title(teamName: viewModel.team?.name))
+        .navigationBarTitleDisplayMode(.inline)
         .task { await viewModel.load() }
         .onChange(of: viewModel.team) { _, team in
             if let team { onTeamChanged(team) }
@@ -159,9 +155,9 @@ struct TeamManageView: View {
                     dismissHaptic: nil
                 ) { availableSize, dismiss in
                     TeamAsyncConfirmationPanel(
-                        title: confirmationTitle(for: action),
+                        title: action.copyKind.title(),
                         message: confirmationMessage(for: action),
-                        confirmTitle: confirmationButtonTitle(for: action),
+                        confirmTitle: action.copyKind.confirmTitle(),
                         isDestructive: action.isDestructive,
                         isWorking: viewModel.isWorking,
                         maximumHeight: availableSize.height,
@@ -187,43 +183,6 @@ struct TeamManageView: View {
         }
     }
 
-    private func manageHeader(_ team: TeamDTO?) -> some View {
-        HStack(spacing: DPSpacing.small) {
-            Button {
-                dismissView()
-                DPHapticCenter.shared.emit(.routine)
-            } label: {
-                Image(systemName: "chevron.left")
-                    .frame(width: DPSize.minimumTouchTarget, height: DPSize.minimumTouchTarget)
-                    .background(DPColor.surfaceStrongAlt)
-                    .clipShape(RoundedRectangle(cornerRadius: DPRadius.standard))
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(Text("team.manage.actions.back", tableName: "Team"))
-            Text(
-                String(
-                    format: teamLocalized("team.manage.title"),
-                    locale: AppLocalization.locale,
-                    team?.name ?? ""
-                )
-            )
-            .font(DPTypography.sectionTitle)
-            .lineLimit(2)
-            .multilineTextAlignment(.center)
-            .frame(maxWidth: .infinity)
-            Color.clear
-                .frame(width: DPSize.minimumTouchTarget, height: DPSize.minimumTouchTarget)
-                .accessibilityHidden(true)
-        }
-        .foregroundStyle(DPColor.textOnDark)
-        .padding(.horizontal, DPSpacing.medium)
-        .padding(.vertical, DPSpacing.small)
-        .background(DPColor.surfaceStrong)
-        .clipShape(UnevenRoundedRectangle(topLeadingRadius: DPRadius.standard, topTrailingRadius: DPRadius.standard))
-        .padding(.horizontal, DPSpacing.small)
-        .padding(.top, DPSpacing.medium)
-    }
-
     private func informationSection(_ team: TeamDTO) -> some View {
         VStack(spacing: 0) {
             manageInfoRow(
@@ -242,7 +201,7 @@ struct TeamManageView: View {
                         Button(role: .destructive) {
                             present(.changeAdmin(nil))
                         } label: {
-                            Label(teamLocalized("team.manage.actions.resetAdmin"), systemImage: "trash")
+                            Label(teamLocalized("team.manage.actions.resetAdmin"), systemImage: "arrow.counterclockwise")
                                 .font(DPTypography.caption)
                                 .frame(minHeight: DPSize.minimumTouchTarget)
                         }
@@ -257,29 +216,33 @@ struct TeamManageView: View {
                 Text("team.manage.fields.batchTemplate", tableName: "Team")
                     .font(DPTypography.caption)
                     .foregroundStyle(DPColor.textMuted)
-                Picker(
-                    teamLocalized("team.manage.fields.batchTemplate"),
-                    selection: Binding(
-                        get: { team.dutyBatchTemplate?.name ?? "" },
-                        set: { name in
-                            let currentName = team.dutyBatchTemplate?.name ?? ""
-                            guard name != currentName else { return }
-                            DPHapticCenter.shared.emit(.selection)
-                            Task { await viewModel.updateTemplate(name.isEmpty ? nil : name) }
+                Menu {
+                    Picker(
+                        selection: Binding(
+                            get: { team.dutyBatchTemplate?.name ?? "" },
+                            set: { name in
+                                let currentName = team.dutyBatchTemplate?.name ?? ""
+                                guard name != currentName else { return }
+                                DPHapticCenter.shared.emit(.selection)
+                                Task { await viewModel.updateTemplate(name.isEmpty ? nil : name) }
+                            }
+                        )
+                    ) {
+                        Text("team.manage.labels.none", tableName: "Team").tag("")
+                        ForEach(viewModel.templates, id: \.name) { template in
+                            Text(verbatim: template.label).tag(template.name)
                         }
-                    )
-                ) {
-                    Text("team.manage.labels.none", tableName: "Team").tag("")
-                    ForEach(viewModel.templates, id: \.name) { template in
-                        Text(verbatim: template.label).tag(template.name)
+                    } label: {
+                        Text("team.manage.fields.batchTemplate", tableName: "Team")
                     }
+                } label: {
+                    teamMenuLabel(team.dutyBatchTemplate?.label ?? teamLocalized("team.manage.labels.none"))
                 }
-                .pickerStyle(.menu)
-                .frame(maxWidth: .infinity, minHeight: DPSize.minimumTouchTarget, alignment: .leading)
-                .padding(.horizontal, DPSpacing.compact)
-                .background(DPColor.backgroundInput)
-                .clipShape(RoundedRectangle(cornerRadius: DPRadius.standard))
-                .overlay { RoundedRectangle(cornerRadius: DPRadius.standard).stroke(DPColor.borderInput) }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text("team.manage.fields.batchTemplate", tableName: "Team"))
+                .accessibilityValue(
+                    Text(verbatim: team.dutyBatchTemplate?.label ?? teamLocalized("team.manage.labels.none"))
+                )
             }
             .padding(.horizontal, DPSpacing.medium)
             .padding(.vertical, DPSpacing.compact)
@@ -302,9 +265,8 @@ struct TeamManageView: View {
             }
         }
         .background(DPColor.backgroundCard)
-        .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: DPRadius.standard, bottomTrailingRadius: DPRadius.standard))
-        .overlay { UnevenRoundedRectangle(bottomLeadingRadius: DPRadius.standard, bottomTrailingRadius: DPRadius.standard).stroke(DPColor.borderPrimary) }
-        .padding(.top, -DPSpacing.medium)
+        .clipShape(RoundedRectangle(cornerRadius: DPRadius.standard))
+        .overlay { RoundedRectangle(cornerRadius: DPRadius.standard).stroke(DPColor.borderPrimary) }
     }
 
     private func membersSection(_ team: TeamDTO) -> some View {
@@ -329,14 +291,23 @@ struct TeamManageView: View {
                     HStack {
                         Text(verbatim: String(index + 1)).font(DPTypography.label).foregroundStyle(DPColor.textMuted)
                         Text(verbatim: member.name).font(DPTypography.bodyMedium)
-                        if member.isManager { Image(systemName: "checkmark").foregroundStyle(DPColor.success) }
+                        if member.isManager { managerBadge }
                         Spacer()
                         if let id = member.id, !member.isAdmin {
-                            Button { present(.removeMember(id)) } label: {
-                                Label(teamLocalized("team.manage.actions.removeMember"), systemImage: "trash")
+                            Button {
+                                DPHapticCenter.shared.emit(.warning)
+                                present(.removeMember(id))
+                            } label: {
+                                Label(teamLocalized("team.manage.actions.removeMember"), systemImage: "person.badge.minus")
                                     .font(DPTypography.caption)
+                                    .foregroundStyle(DPColor.danger)
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.8)
+                                    .padding(.horizontal, DPSpacing.small)
+                                    .frame(minHeight: DPSize.minimumTouchTarget)
+                                    .contentShape(Rectangle())
                             }
-                            .buttonStyle(DPDestructiveButtonStyle())
+                            .buttonStyle(.plain)
                         }
                     }
                     if let id = member.id, viewModel.canUseAdminTools(loginID: loginID, isAppAdmin: isAppAdmin), !member.isAdmin {
@@ -369,8 +340,7 @@ struct TeamManageView: View {
             teamSectionHeader(
                 title: teamLocalized("team.manage.fields.dutyTypes"),
                 buttonTitle: teamLocalized("team.manage.actions.addDutyType"),
-                systemImage: "plus",
-                secondary: true
+                systemImage: "plus"
             ) {
                 viewModel.editingDutyType = nil
                 dutyEditorInteraction = TeamModalInteractionState()
@@ -511,27 +481,37 @@ struct TeamManageView: View {
         title: String,
         buttonTitle: String,
         systemImage: String,
-        secondary: Bool = false,
         action: @escaping () -> Void
     ) -> some View {
         HStack {
-            Text(verbatim: title).font(DPTypography.bodyMedium)
+            Text(verbatim: title)
+                .font(DPTypography.heading)
+                .foregroundStyle(DPColor.textPrimary)
+                .accessibilityAddTraits(.isHeader)
             Spacer()
             Button(action: action) {
                 Label(buttonTitle, systemImage: systemImage)
                     .font(DPTypography.label)
-                    .padding(.horizontal, DPSpacing.compact)
-                    .frame(minHeight: DPSize.minimumTouchTarget)
-                    .background(secondary ? DPColor.backgroundCard : DPColor.accent)
-                    .foregroundStyle(secondary ? DPColor.textPrimary : DPColor.textOnDark)
-                    .clipShape(RoundedRectangle(cornerRadius: DPRadius.standard))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(DPPrimaryButtonStyle())
         }
-        .foregroundStyle(DPColor.textOnDark)
         .padding(.horizontal, DPSpacing.medium)
         .padding(.vertical, DPSpacing.small)
-        .background(DPColor.surfaceStrong)
+        .overlay(alignment: .bottom) { Rectangle().fill(DPColor.borderPrimary).frame(height: 1) }
+    }
+
+    private var managerBadge: some View {
+        Text(verbatim: teamLocalized("team.manage.fields.manager"))
+            .font(DPTypography.caption)
+            .foregroundStyle(DPColor.accent)
+            .lineLimit(1)
+            .padding(.horizontal, DPSpacing.small)
+            .padding(.vertical, 2)
+            .background(DPColor.accentSoft)
+            .clipShape(Capsule())
+            .overlay { Capsule().stroke(DPColor.accentBorder) }
     }
 
     private func teamSmallAction(
@@ -558,26 +538,6 @@ struct TeamManageView: View {
             DPHapticCenter.shared.emit(.routine)
         }
         withoutPresentationAnimation { pendingAction = action }
-    }
-
-    private func confirmationTitle(for action: PendingAction) -> String {
-        switch action {
-        case .removeMember: teamLocalized("team.manage.actions.removeMember")
-        case .addManager: teamLocalized("team.manage.actions.assignManager")
-        case .removeManager: teamLocalized("team.manage.actions.revokeManager")
-        case .changeAdmin(let id):
-            id == nil
-                ? teamLocalized("team.manage.actions.resetAdmin")
-                : teamLocalized("team.manage.actions.transferAdmin")
-        case .setDutyTypeVisibility(let dutyType):
-            dutyType.hidden
-                ? teamLocalized("team.manage.actions.restoreDutyType")
-                : teamLocalized("team.manage.actions.hideDutyType")
-        }
-    }
-
-    private func confirmationButtonTitle(for action: PendingAction) -> String {
-        confirmationTitle(for: action)
     }
 
     private func confirmationMessage(for action: PendingAction) -> String {
@@ -646,6 +606,86 @@ struct TeamManageView: View {
             case .addManager, .changeAdmin: false
             }
         }
+
+        var copyKind: TeamConfirmationCopyKind {
+            switch self {
+            case .removeMember: .removeMember
+            case .addManager: .assignManager
+            case .removeManager: .revokeManager
+            case .changeAdmin(let id): id == nil ? .resetAdmin : .transferAdmin
+            case .setDutyTypeVisibility(let dutyType): dutyType.hidden ? .restoreDutyType : .hideDutyType
+            }
+        }
+    }
+}
+
+/// Title and button copy for every Team confirmation panel: the title asks about
+/// the target, the confirm button is a short verb, and cancel is always 취소.
+nonisolated enum TeamManageCopy {
+    static func title(teamName: String?, locale: Locale? = nil) -> String {
+        String(
+            format: AppLocalization.string("team.manage.title", table: "Team", locale: locale),
+            locale: locale ?? AppLocalization.locale,
+            teamName ?? ""
+        )
+    }
+}
+
+nonisolated enum TeamConfirmationCopyKind: CaseIterable, Hashable, Sendable {
+    case removeMember
+    case assignManager
+    case revokeManager
+    case resetAdmin
+    case transferAdmin
+    case hideDutyType
+    case restoreDutyType
+    case addMember
+    case deleteSchedule
+    case leaveTeam
+    case discardChanges
+
+    private var titleKey: String {
+        switch self {
+        case .removeMember: "team.manage.confirm.removeMember.title"
+        case .assignManager: "team.manage.confirm.assignManager.title"
+        case .revokeManager: "team.manage.confirm.revokeManager.title"
+        case .resetAdmin: "team.manage.confirm.resetAdmin.title"
+        case .transferAdmin: "team.manage.confirm.transferAdmin.title"
+        case .hideDutyType: "team.manage.confirm.hideDutyType.title"
+        case .restoreDutyType: "team.manage.confirm.restoreDutyType.title"
+        case .addMember: "team.memberSearch.confirmAddTitle"
+        case .deleteSchedule: "team.view.schedule.deleteConfirmTitle"
+        case .leaveTeam: "team.view.leave.title"
+        case .discardChanges: "team.modal.discard.title"
+        }
+    }
+
+    private var confirmKey: String {
+        switch self {
+        case .removeMember: "team.manage.actions.removeMember"
+        case .assignManager: "team.manage.confirm.assignManager.action"
+        case .revokeManager: "team.manage.confirm.revokeManager.action"
+        case .resetAdmin: "team.manage.confirm.resetAdmin.action"
+        case .transferAdmin: "team.manage.confirm.transferAdmin.action"
+        case .hideDutyType: "team.manage.actions.hideDutyType"
+        case .restoreDutyType: "team.manage.actions.restoreDutyType"
+        case .addMember: "team.memberSearch.add"
+        case .deleteSchedule: "team.common.delete"
+        case .leaveTeam: "team.view.leave.confirmAction"
+        case .discardChanges: "team.modal.discard.action"
+        }
+    }
+
+    func title(locale: Locale? = nil) -> String {
+        AppLocalization.string(titleKey, table: "Team", locale: locale)
+    }
+
+    func confirmTitle(locale: Locale? = nil) -> String {
+        AppLocalization.string(confirmKey, table: "Team", locale: locale)
+    }
+
+    func cancelTitle(locale: Locale? = nil) -> String {
+        AppLocalization.string("team.common.cancel", table: "Team", locale: locale)
     }
 }
 
@@ -683,8 +723,8 @@ nonisolated enum TeamManageConfirmationCopy {
     }
 }
 
-private extension View {
-    /// Every team management modal asks the same question before throwing away
+extension View {
+    /// Every team modal with a form asks the same question before throwing away
     /// unsaved edits, so the copy and the wiring live in one place.
     func teamDiscardConfirmation(
         isPresented: Binding<Bool>,
@@ -693,10 +733,10 @@ private extension View {
         dpConfirmation(
             isPresented: isPresented,
             copy: DPConfirmationCopy(
-                title: teamLocalized("team.modal.discard.title"),
+                title: TeamConfirmationCopyKind.discardChanges.title(),
                 message: teamLocalized("team.modal.discard.message"),
-                confirmTitle: teamLocalized("team.modal.discard.action"),
-                cancelTitle: teamLocalized("team.modal.discard.continue"),
+                confirmTitle: TeamConfirmationCopyKind.discardChanges.confirmTitle(),
+                cancelTitle: TeamConfirmationCopyKind.discardChanges.cancelTitle(),
                 isDestructive: true
             ),
             confirm: { _ in discard() }
@@ -718,9 +758,11 @@ struct TeamDutyTypeEditor: View {
     @State private var initialName = ""
     @State private var initialColorHex = TeamManageModalLogic.defaultDutyTypeColor
     @State private var showsDiscardConfirmation = false
+    @State private var touchedFields = TeamTouchedFields<Field>()
+    @State private var saveError: String?
     @FocusState private var focusedField: Field?
 
-    private enum Field { case name, abbreviation }
+    nonisolated private enum Field: Hashable, Sendable { case name, abbreviation }
 
     private var trimmedName: String {
         TeamManageModalLogic.normalizedDutyName(name)
@@ -745,14 +787,16 @@ struct TeamDutyTypeEditor: View {
             maximumPanelHeight: min(maximumHeight * 0.88, 640),
             scrollTarget: focusedField
         ) {
-            teamModalHeader(
-                title: teamLocalized(
-                    viewModel.editingDutyType == nil
-                        ? "team.dutyType.titleAdd"
-                        : "team.dutyType.titleEdit"
+            DPModalHeader(
+                Text(
+                    verbatim: teamLocalized(
+                        viewModel.editingDutyType == nil
+                            ? "team.dutyType.titleAdd"
+                            : "team.dutyType.titleEdit"
+                    )
                 ),
                 isWorking: isSubmitting || viewModel.isWorking,
-                dismiss: requestDismiss
+                onClose: requestDismiss
             )
         } content: {
             VStack(alignment: .leading, spacing: DPSpacing.small) {
@@ -770,13 +814,20 @@ struct TeamDutyTypeEditor: View {
                         }
                         TextField(teamLocalized("team.dutyType.placeholders.name"), text: $name)
                             .focused($focusedField, equals: .name)
-                            .dpInputChrome(isInvalid: name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                            .dpInputChrome(
+                                isInvalid: touchedFields.showsInvalid(
+                                    .name,
+                                    isInvalid: name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                                        || hasDuplicateName
+                                )
+                            )
                             .accessibilityLabel(Text("team.dutyType.fields.name", tableName: "Team"))
                             .accessibilityHint(Text("team.dutyType.fields.name.requiredHint", tableName: "Team"))
                             .onChange(of: name) { _, newValue in
                                 name = String(newValue.prefix(TeamManageModalLogic.maximumDutyNameLength))
+                                if newValue != initialName { touchedFields.edited(.name, value: newValue) }
                             }
-                        if hasDuplicateName {
+                        if touchedFields.showsInvalid(.name, isInvalid: hasDuplicateName) {
                             Text(
                                 String(
                                     format: teamLocalized("team.dutyType.warnings.duplicate"),
@@ -800,10 +851,20 @@ struct TeamDutyTypeEditor: View {
                             .focused($focusedField, equals: .abbreviation)
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
-                            .dpInputChrome(isInvalid: !DutyAbbreviation.isValid(abbreviation))
+                            .dpInputChrome(
+                                isInvalid: touchedFields.showsInvalid(
+                                    .abbreviation,
+                                    isInvalid: !DutyAbbreviation.isValid(abbreviation)
+                                )
+                            )
                             .accessibilityLabel(Text("team.dutyType.abbreviation.label", tableName: "Team"))
                             .accessibilityIdentifier("team.dutyType.abbreviation")
-                        if !DutyAbbreviation.isValid(abbreviation) {
+                            .onChange(of: abbreviation) { _, newValue in
+                                if newValue != initialAbbreviation {
+                                    touchedFields.edited(.abbreviation, value: newValue)
+                                }
+                            }
+                        if touchedFields.showsInvalid(.abbreviation, isInvalid: !DutyAbbreviation.isValid(abbreviation)) {
                             Text("team.dutyType.abbreviation.invalid", tableName: "Team")
                                 .font(DPTypography.caption)
                                 .foregroundStyle(DPColor.danger)
@@ -825,33 +886,42 @@ struct TeamDutyTypeEditor: View {
             }
             .padding(DPSpacing.medium)
         } footer: {
-            HStack(spacing: DPSpacing.small) {
-                Button {
-                    requestDismiss()
-                } label: {
-                    Text(verbatim: teamLocalized("team.common.close"))
-                        .frame(maxWidth: .infinity)
+            VStack(spacing: DPSpacing.small) {
+                if let saveError {
+                    DPInlineErrorMessage(saveError)
                 }
-                .buttonStyle(DPSecondaryButtonStyle())
-                .disabled(isSubmitting || viewModel.isWorking)
-                Button {
-                    guard canSave else { return }
-                    isSubmitting = true
-                    Task {
-                        await viewModel.saveDutyType(name: trimmedName, color: color, abbreviation: abbreviation)
-                        isSubmitting = false
-                        updateInteractionState()
-                        if !viewModel.showsError { dismissAfterSuccess() }
+                HStack(spacing: DPSpacing.small) {
+                    Button {
+                        requestDismiss()
+                    } label: {
+                        Text(verbatim: teamLocalized("team.common.cancel"))
+                            .frame(maxWidth: .infinity)
                     }
-                } label: {
-                    Text(verbatim: teamLocalized("team.common.save"))
-                        .frame(maxWidth: .infinity)
+                    .buttonStyle(DPOutlineButtonStyle())
+                    .disabled(isSubmitting || viewModel.isWorking)
+                    Button {
+                        guard canSave else { return }
+                        saveError = nil
+                        isSubmitting = true
+                        Task {
+                            await viewModel.saveDutyType(name: trimmedName, color: color, abbreviation: abbreviation)
+                            isSubmitting = false
+                            updateInteractionState()
+                            if viewModel.showsError {
+                                saveError = viewModel.takeInlineError()
+                            } else {
+                                dismissAfterSuccess()
+                            }
+                        }
+                    } label: {
+                        Text(verbatim: teamLocalized("team.common.save"))
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(DPPrimaryButtonStyle())
+                    .disabled(!canSave)
                 }
-                .buttonStyle(DPSuccessButtonStyle())
-                .disabled(!canSave)
             }
             .padding(DPSpacing.compact)
-            .background(DPColor.backgroundFooter)
         }
         .onAppear {
             if let dutyType = viewModel.editingDutyType {
@@ -868,9 +938,12 @@ struct TeamDutyTypeEditor: View {
             initialColorHex = color
             updateInteractionState()
         }
-        .onChange(of: name) { _, _ in updateInteractionState() }
-        .onChange(of: abbreviation) { _, _ in updateInteractionState() }
-        .onChange(of: color) { _, _ in updateInteractionState() }
+        .onChange(of: name) { _, _ in fieldChanged() }
+        .onChange(of: abbreviation) { _, _ in fieldChanged() }
+        .onChange(of: color) { _, _ in fieldChanged() }
+        .onChange(of: focusedField) { oldField, newField in
+            touchedFields.focusChanged(from: oldField, to: newField)
+        }
         .onChange(of: isSubmitting) { _, _ in updateInteractionState() }
         .onChange(of: viewModel.isWorking) { _, _ in updateInteractionState() }
         .onChange(of: interaction.dismissRequestSerial) { _, _ in requestDismiss() }
@@ -878,6 +951,11 @@ struct TeamDutyTypeEditor: View {
             showsDiscardConfirmation = false
             dismiss()
         }
+    }
+
+    private func fieldChanged() {
+        saveError = nil
+        updateInteractionState()
     }
 
     private func updateInteractionState() {
@@ -995,13 +1073,13 @@ private struct TeamMemberSearchView: View {
                     dismissHaptic: nil
                 ) { availableSize, confirmationDismiss in
                     TeamAsyncConfirmationPanel(
-                        title: teamLocalized("team.memberSearch.add"),
+                        title: TeamConfirmationCopyKind.addMember.title(),
                         message: String(
                             format: teamLocalized("team.memberSearch.confirmAdd"),
                             locale: AppLocalization.locale,
                             candidate.name
                         ),
-                        confirmTitle: teamLocalized("team.memberSearch.add"),
+                        confirmTitle: TeamConfirmationCopyKind.addMember.confirmTitle(),
                         isDestructive: false,
                         isWorking: viewModel.isWorking,
                         maximumHeight: availableSize.height,
@@ -1043,10 +1121,10 @@ private struct TeamMemberSearchView: View {
 
     private var searchPanel: some View {
         DPModalPanel(maximumPanelHeight: maximumHeight, scrollTarget: focusedField) {
-            teamModalHeader(
-                title: teamLocalized("team.memberSearch.title"),
+            DPModalHeader(
+                Text(verbatim: teamLocalized("team.memberSearch.title")),
                 isWorking: viewModel.isWorking,
-                dismiss: dismiss
+                onClose: dismiss
             )
         } content: {
             VStack(spacing: DPSpacing.compact) {
@@ -1059,26 +1137,24 @@ private struct TeamMemberSearchView: View {
                     .submitLabel(.search)
                     .focused($focusedField, equals: .keyword)
                     .dpInputChrome()
-                    .onSubmit { Task { await viewModel.search(resetPage: true) } }
+                    .onSubmit { submitSearch() }
 
                     Button {
-                        Task { await viewModel.search(resetPage: true) }
+                        submitSearch()
                     } label: {
                         Image(systemName: "magnifyingglass")
-                            .font(.system(size: 18, weight: .semibold))
                             .frame(width: DPSize.minimumTouchTarget, height: DPSize.minimumTouchTarget)
                     }
-                    .buttonStyle(.plain)
-                    .foregroundStyle(DPColor.textOnDark)
-                    .background(DPColor.surfaceStrong)
-                    .clipShape(RoundedRectangle(cornerRadius: DPRadius.standard))
+                    .buttonStyle(DPPrimaryButtonStyle())
                     .accessibilityLabel(Text("team.memberSearch.searchPlaceholder", tableName: "Team"))
                 }
                 .id(Field.keyword)
 
                 VStack(spacing: DPSpacing.small) {
-                    ForEach(Array(viewModel.results.enumerated()), id: \.offset) { index, member in
-                        memberRow(member, index: index)
+                    if !viewModel.searchFailed {
+                        ForEach(Array(viewModel.results.enumerated()), id: \.offset) { index, member in
+                            memberRow(member, index: index)
+                        }
                     }
                 }
                 .padding(.vertical, DPSpacing.extraSmall)
@@ -1086,6 +1162,13 @@ private struct TeamMemberSearchView: View {
                 .overlay {
                     if viewModel.isWorking {
                         ProgressView()
+                    } else if viewModel.searchFailed {
+                        DPErrorState(
+                            title: teamLocalized("team.common.error"),
+                            retryTitle: teamLocalized("team.common.retry")
+                        ) {
+                            Task { await viewModel.search() }
+                        }
                     } else if viewModel.results.isEmpty {
                         ContentUnavailableView {
                             Label {
@@ -1098,7 +1181,7 @@ private struct TeamMemberSearchView: View {
                     }
                 }
 
-                if !viewModel.results.isEmpty {
+                if !viewModel.results.isEmpty, !viewModel.searchFailed {
                     Text(
                         String(
                             format: teamLocalized("team.memberSearch.pagination"),
@@ -1135,20 +1218,13 @@ private struct TeamMemberSearchView: View {
                 }
             }
             .padding(DPSpacing.medium)
-        } footer: {
-            HStack(spacing: DPSpacing.small) {
-                Button {
-                    dismiss()
-                } label: {
-                    Text(verbatim: teamLocalized("team.common.close"))
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(DPSecondaryButtonStyle())
-                .disabled(viewModel.isWorking)
-            }
-            .padding(DPSpacing.compact)
-            .background(DPColor.backgroundFooter)
         }
+    }
+
+    /// The keyboard goes away with the search so it does not cover the results.
+    private func submitSearch() {
+        focusedField = nil
+        Task { await viewModel.search(resetPage: true) }
     }
 
     private func memberRow(_ member: MemberInviteCandidateDTO, index: Int) -> some View {
@@ -1164,24 +1240,25 @@ private struct TeamMemberSearchView: View {
                     .lineLimit(1)
             }
             Spacer(minLength: DPSpacing.extraSmall)
-            Button(member.teamId == nil
-                ? teamLocalized("team.memberSearch.add")
-                : teamLocalized("team.memberSearch.alreadyAssigned")) {
+            // Sized like the friend search row action: the touch target is the visible button.
+            Button {
                 DPHapticCenter.shared.emit(.routine)
                 withoutPresentationAnimation { candidateToAdd = member }
+            } label: {
+                Text(verbatim: member.teamId == nil
+                    ? teamLocalized("team.memberSearch.add")
+                    : teamLocalized("team.memberSearch.alreadyAssigned"))
+                    .font(DPFont.light(size: 14, relativeTo: .subheadline))
+                    .foregroundStyle(member.teamId == nil ? DPColor.textOnDark : DPColor.textMuted)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    .padding(.horizontal, DPSpacing.compact)
+                    .frame(minHeight: DPSize.minimumTouchTarget)
+                    .background(member.teamId == nil ? DPColor.accent : DPColor.backgroundTertiary)
+                    .clipShape(RoundedRectangle(cornerRadius: DPRadius.standard))
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .font(DPTypography.caption)
-            .foregroundStyle(member.teamId == nil ? DPColor.textOnDark : DPColor.textMuted)
-            .padding(.horizontal, DPSpacing.small)
-            .background(member.teamId == nil ? DPColor.accent : DPColor.backgroundTertiary)
-            .clipShape(RoundedRectangle(cornerRadius: DPRadius.standard))
-            .overlay {
-                RoundedRectangle(cornerRadius: DPRadius.standard)
-                    .stroke(member.teamId == nil ? DPColor.accentBorder : DPColor.borderSecondary)
-            }
-            .controlSize(.small)
-            .frame(minHeight: DPSize.minimumTouchTarget)
             .disabled(member.teamId != nil || viewModel.isWorking)
         }
         .padding(DPSpacing.compact)
@@ -1210,15 +1287,16 @@ private struct TeamBatchUploadView: View {
     @State private var initialMonth = Calendar.current.component(.month, from: Date())
     @State private var initialFileURL: URL?
     @State private var showsDiscardConfirmation = false
+    @State private var saveError: String?
 
     private let currentYear = Calendar.current.component(.year, from: Date())
 
     var body: some View {
         DPModalPanel(maximumPanelHeight: min(maximumHeight * 0.66, 560)) {
-            teamModalHeader(
-                title: teamLocalized("team.batchUpload.title"),
+            DPModalHeader(
+                Text(verbatim: teamLocalized("team.batchUpload.title")),
                 isWorking: viewModel.isWorking,
-                dismiss: requestDismiss
+                onClose: requestDismiss
             )
         } content: {
             VStack(alignment: .leading, spacing: DPSpacing.medium) {
@@ -1258,37 +1336,43 @@ private struct TeamBatchUploadView: View {
                     VStack(alignment: .leading, spacing: DPSpacing.extraSmall) {
                         Text("team.batchUpload.year", tableName: "Team")
                             .font(DPTypography.label)
-                        Picker(teamLocalized("team.batchUpload.year"), selection: $year) {
-                            ForEach(currentYear...(currentYear + 1), id: \.self) { value in
-                                Text(verbatim: String(value)).tag(value)
+                        Menu {
+                            Picker(teamLocalized("team.batchUpload.year"), selection: $year) {
+                                ForEach(currentYear...(currentYear + 1), id: \.self) { value in
+                                    Text(verbatim: String(value)).tag(value)
+                                }
                             }
+                        } label: {
+                            teamMenuLabel(String(year))
                         }
-                        .pickerStyle(.menu)
-                        .frame(maxWidth: .infinity, minHeight: DPSize.minimumTouchTarget)
-                        .background(DPColor.backgroundInput)
-                        .clipShape(RoundedRectangle(cornerRadius: DPRadius.standard))
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(Text("team.batchUpload.year", tableName: "Team"))
+                        .accessibilityValue(Text(verbatim: String(year)))
                         .onChange(of: year) { oldValue, newValue in
                             if oldValue != newValue {
                                 DPHapticCenter.shared.emit(.selection)
                             }
-                            updateInteractionState()
+                            fieldChanged()
                         }
                     }
                     VStack(alignment: .leading, spacing: DPSpacing.extraSmall) {
                         Text("team.batchUpload.month", tableName: "Team")
                             .font(DPTypography.label)
-                        Picker(teamLocalized("team.batchUpload.month"), selection: $month) {
-                            ForEach(1...12, id: \.self) { Text(verbatim: String($0)).tag($0) }
+                        Menu {
+                            Picker(teamLocalized("team.batchUpload.month"), selection: $month) {
+                                ForEach(1...12, id: \.self) { Text(verbatim: String($0)).tag($0) }
+                            }
+                        } label: {
+                            teamMenuLabel(String(month))
                         }
-                        .pickerStyle(.menu)
-                        .frame(maxWidth: .infinity, minHeight: DPSize.minimumTouchTarget)
-                        .background(DPColor.backgroundInput)
-                        .clipShape(RoundedRectangle(cornerRadius: DPRadius.standard))
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(Text("team.batchUpload.month", tableName: "Team"))
+                        .accessibilityValue(Text(verbatim: String(month)))
                         .onChange(of: month) { oldValue, newValue in
                             if oldValue != newValue {
                                 DPHapticCenter.shared.emit(.selection)
                             }
-                            updateInteractionState()
+                            fieldChanged()
                         }
                     }
                 }
@@ -1332,42 +1416,50 @@ private struct TeamBatchUploadView: View {
             }
             .padding(DPSpacing.medium)
         } footer: {
-            HStack(spacing: DPSpacing.small) {
-                Button {
-                    requestDismiss()
-                } label: {
-                    Text(verbatim: teamLocalized("team.common.close"))
-                        .frame(maxWidth: .infinity)
+            VStack(spacing: DPSpacing.small) {
+                if let saveError {
+                    DPInlineErrorMessage(saveError)
                 }
-                .buttonStyle(DPSecondaryButtonStyle())
-                .disabled(viewModel.isWorking)
-                Button {
-                    guard let fileURL,
-                          TeamFeatureLogic.isValidDutyBatchYear(year, currentYear: currentYear)
-                    else { return }
-                    Task {
-                        result = await viewModel.upload(fileURL: fileURL, year: year, month: month)
-                        if result?.result == true {
-                            didUpload(year, month)
-                        }
-                        initialYear = year
-                        initialMonth = month
-                        initialFileURL = fileURL
-                        updateInteractionState()
+                HStack(spacing: DPSpacing.small) {
+                    Button {
+                        requestDismiss()
+                    } label: {
+                        Text(verbatim: teamLocalized("team.common.cancel"))
+                            .frame(maxWidth: .infinity)
                     }
-                } label: {
-                    Text(verbatim: teamLocalized("team.manage.actions.upload"))
-                        .frame(maxWidth: .infinity)
+                    .buttonStyle(DPOutlineButtonStyle())
+                    .disabled(viewModel.isWorking)
+                    Button {
+                        guard let fileURL,
+                              TeamFeatureLogic.isValidDutyBatchYear(year, currentYear: currentYear)
+                        else { return }
+                        saveError = nil
+                        Task {
+                            result = await viewModel.upload(fileURL: fileURL, year: year, month: month)
+                            if viewModel.showsError {
+                                saveError = viewModel.takeInlineError()
+                            }
+                            if result?.result == true {
+                                didUpload(year, month)
+                            }
+                            initialYear = year
+                            initialMonth = month
+                            initialFileURL = fileURL
+                            updateInteractionState()
+                        }
+                    } label: {
+                        Text(verbatim: teamLocalized("team.manage.actions.upload"))
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(DPPrimaryButtonStyle())
+                    .disabled(
+                        fileURL == nil
+                            || !TeamFeatureLogic.isValidDutyBatchYear(year, currentYear: currentYear)
+                            || viewModel.isWorking
+                    )
                 }
-                .buttonStyle(DPPrimaryButtonStyle())
-                .disabled(
-                    fileURL == nil
-                        || !TeamFeatureLogic.isValidDutyBatchYear(year, currentYear: currentYear)
-                        || viewModel.isWorking
-                )
             }
             .padding(DPSpacing.compact)
-            .background(DPColor.backgroundFooter)
         }
         .fileImporter(
             isPresented: $fileImporterPresented,
@@ -1383,13 +1475,18 @@ private struct TeamBatchUploadView: View {
             fileURL = selectedURL
         }
         .onAppear { updateInteractionState() }
-        .onChange(of: fileURL) { _, _ in updateInteractionState() }
+        .onChange(of: fileURL) { _, _ in fieldChanged() }
         .onChange(of: viewModel.isWorking) { _, _ in updateInteractionState() }
         .onChange(of: interaction.dismissRequestSerial) { _, _ in requestDismiss() }
         .teamDiscardConfirmation(isPresented: $showsDiscardConfirmation) {
             showsDiscardConfirmation = false
             dismiss()
         }
+    }
+
+    private func fieldChanged() {
+        saveError = nil
+        updateInteractionState()
     }
 
     private func updateInteractionState() {
@@ -1473,37 +1570,6 @@ private struct TeamAsyncConfirmationPanel: View {
     }
 }
 
-@ViewBuilder
-private func teamModalHeader(
-    title: String,
-    isWorking: Bool,
-    dismiss: @escaping () -> Void
-) -> some View {
-    HStack(spacing: DPSpacing.small) {
-        Text(verbatim: title)
-            .font(DPTypography.heading)
-            .foregroundStyle(DPColor.textPrimary)
-            .lineLimit(2)
-        Spacer(minLength: DPSpacing.small)
-        if isWorking {
-            ProgressView()
-                .frame(width: DPSize.minimumTouchTarget, height: DPSize.minimumTouchTarget)
-        } else {
-            Button(action: dismiss) {
-                Image(systemName: "xmark")
-                    .font(.system(size: 18, weight: .semibold))
-                    .frame(width: DPSize.minimumTouchTarget, height: DPSize.minimumTouchTarget)
-            }
-            .buttonStyle(.plain)
-            .foregroundStyle(DPColor.textSecondary)
-            .accessibilityLabel(Text("team.common.cancel", tableName: "Team"))
-        }
-    }
-    .padding(.horizontal, DPSpacing.medium)
-    .padding(.vertical, DPSpacing.small)
-    .background(DPColor.backgroundTertiary)
-}
-
 nonisolated enum TeamModalDismissDecision: Equatable, Sendable {
     case dismiss
     case confirmDiscard
@@ -1556,4 +1622,24 @@ nonisolated enum TeamManageModalLogic {
             return dutyType.name.trimmingCharacters(in: .whitespacesAndNewlines) == name
         }
     }
+}
+
+/// The form picker label used across the app: the value in the text colour with an up-down
+/// chevron, rather than the system's tinted menu label.
+private func teamMenuLabel(_ value: String) -> some View {
+    HStack(spacing: DPSpacing.small) {
+        Text(verbatim: value)
+            .font(DPTypography.body)
+            .foregroundStyle(DPColor.textPrimary)
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+        Spacer(minLength: 0)
+        Image(systemName: "chevron.up.chevron.down")
+            .font(.system(size: DPSize.iconSmall, weight: .semibold))
+            .foregroundStyle(DPColor.textMuted)
+            .accessibilityHidden(true)
+    }
+    .frame(maxWidth: .infinity, minHeight: DPSize.minimumTouchTarget, alignment: .leading)
+    .dpInputChrome()
+    .contentShape(Rectangle())
 }

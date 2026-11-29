@@ -27,9 +27,9 @@ final class TodoConfirmationVisualUITests: XCTestCase {
         app.buttons["todo.form.cancel"].tap()
 
         assertCenteredConfirmation(
-            title: "변경사항을 버릴까요?",
-            message: "저장하지 않은 변경사항이 사라집니다.",
-            confirmTitle: "변경사항 버리기",
+            title: "변경 사항을 버릴까요?",
+            message: "저장하지 않은 변경 사항이 사라집니다.",
+            confirmTitle: "버리기",
             in: app
         )
         capture("parity-ios-todo-discard-confirmation-after")
@@ -57,8 +57,8 @@ final class TodoConfirmationVisualUITests: XCTestCase {
         deleteButton.tap()
 
         assertCenteredConfirmation(
-            title: "Todo를 삭제할까요?",
-            message: "Todo와 첨부파일이 함께 삭제됩니다.",
+            title: "할 일을 삭제할까요?",
+            message: "할 일과 첨부파일이 함께 삭제됩니다.",
             confirmTitle: "삭제",
             in: app
         )
@@ -174,11 +174,11 @@ final class TodoConfirmationVisualUITests: XCTestCase {
 
         openTodoScreen(in: app)
 
-        let webCopy = app.staticTexts.matching(NSPredicate(format: "label == %@", "진행중"))
+        let webCopy = app.staticTexts.matching(NSPredicate(format: "label == %@", "진행 중"))
         XCTAssertGreaterThanOrEqual(
             webCopy.count,
             2,
-            "The status tab and visible board column must both use the responsive-web copy."
+            "The status tab and visible board column must both use the spaced 진행 중 copy."
         )
         XCTAssertEqual(
             app.staticTexts.matching(NSPredicate(format: "label == %@", "진행")).count,
@@ -203,7 +203,7 @@ final class TodoConfirmationVisualUITests: XCTestCase {
         ]
         let column = app.scrollViews["todo.column.IN_PROGRESS"]
         let inProgressLabels = app.staticTexts.matching(
-            NSPredicate(format: "label == %@", "진행중")
+            NSPredicate(format: "label == %@", "진행 중")
         )
         XCTAssertTrue(firstCard.waitForExistence(timeout: 10))
         XCTAssertTrue(secondCard.waitForExistence(timeout: 10))

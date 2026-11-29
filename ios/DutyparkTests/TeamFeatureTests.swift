@@ -35,11 +35,11 @@ struct TeamFeatureTests {
     @Test @MainActor
     func scheduleDeleteConfirmationNamesTheScheduleAndExplainsTheIrreversibleImpact() {
         let korean = TeamLocalization.scheduleDeletionMessage(title: "회의", locale: .korean)
-        #expect(korean.contains("“회의”"))
+        #expect(korean.contains("\"회의\""))
         #expect(korean.contains("삭제된 일정은 복구할 수 없습니다"))
 
         let english = TeamLocalization.scheduleDeletionMessage(title: "Meeting", locale: .english)
-        #expect(english.contains("“Meeting”"))
+        #expect(english.contains("\"Meeting\""))
         #expect(english.contains("Deleted schedules cannot be restored"))
     }
 
@@ -97,7 +97,10 @@ struct TeamFeatureTests {
         )
 
         #expect(teamView.contains("DPHapticCenter.shared.emit(.routine)"))
-        #expect(teamView.contains("DPHapticCenter.shared.emit(.selection)"))
+        // Schedule dates go through DPDateField, which emits its own selection haptic.
+        #expect(teamView.contains("DPDateField("))
+        #expect(teamView.contains("DPHapticCenter.shared.emit(.selection)") == false)
+        #expect(manageView.contains("DPHapticCenter.shared.emit(.selection)"))
         #expect(manageView.contains("if !action.isDestructive"))
         #expect(manageView.contains("present(.removeMember(id))"))
         #expect(manageView.contains("dismissHaptic: nil"))
@@ -428,7 +431,7 @@ struct TeamFeatureTests {
     func resetLeadConfirmationNamesTheCurrentLeadInEachAppLanguage() {
         #expect(
             TeamManageConfirmationCopy.resetAdminMessage(name: "테스트 관리자", locale: .korean)
-                == "테스트 관리자 님의 팀 대표 권한을 초기화하시겠습니까?"
+                == "테스트 관리자님의 팀 대표 권한을 초기화할까요?"
         )
         #expect(
             TeamManageConfirmationCopy.resetAdminMessage(name: "Test Admin", locale: .english)
@@ -1916,6 +1919,74 @@ struct TeamFeatureTests {
     }
 
     @Test
+    func teamModalsUseTheSharedHeaderAndCancelOnlyInFormFooters() throws {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+        let teamView = try String(
+            contentsOf: root.appending(path: "Dutypark/Features/Team/TeamView.swift"),
+            encoding: .utf8
+        )
+        let manageView = try String(
+            contentsOf: root.appending(path: "Dutypark/Features/Team/TeamManageView.swift"),
+            encoding: .utf8
+        )
+
+        func declaration(_ signature: String, in source: String) throws -> Substring {
+            let start = try #require(source.range(of: signature))
+            let rest = source[start.upperBound...]
+            let end = ["\nstruct ", "\nprivate struct "]
+                .compactMap { rest.range(of: $0)?.lowerBound }
+                .min() ?? rest.endIndex
+            return source[start.lowerBound..<end]
+        }
+
+        #expect(manageView.contains("teamModalHeader") == false)
+        #expect(manageView.contains("team.common.close") == false)
+        #expect(teamView.contains("team.common.close") == false)
+
+        func squashed(_ text: some StringProtocol) -> String {
+            String(text.filter { !$0.isWhitespace })
+        }
+
+        let dutyEditor = try declaration("struct TeamDutyTypeEditor: View", in: manageView)
+        #expect(dutyEditor.contains("DPModalHeader("))
+        #expect(dutyEditor.contains("isWorking: isSubmitting || viewModel.isWorking"))
+        #expect(dutyEditor.contains("onClose: requestDismiss"))
+        #expect(squashed(dutyEditor).contains(
+            squashed("requestDismiss() } label: { Text(verbatim: teamLocalized(\"team.common.cancel\"))")
+        ))
+
+        let memberSearch = try declaration("private struct TeamMemberSearchView: View", in: manageView)
+        #expect(memberSearch.contains("DPModalHeader("))
+        #expect(memberSearch.contains("isWorking: viewModel.isWorking"))
+        #expect(memberSearch.contains("onClose: dismiss"))
+        #expect(memberSearch.contains("} footer: {") == false)
+
+        let batchUpload = try declaration("private struct TeamBatchUploadView: View", in: manageView)
+        #expect(batchUpload.contains("DPModalHeader("))
+        #expect(batchUpload.contains("isWorking: viewModel.isWorking"))
+        #expect(batchUpload.contains("onClose: requestDismiss"))
+        #expect(squashed(batchUpload).contains(
+            squashed("requestDismiss() } label: { Text(verbatim: teamLocalized(\"team.common.cancel\"))")
+        ))
+
+        let scheduleEditor = try declaration("private struct TeamScheduleEditor: View", in: teamView)
+        #expect(scheduleEditor.contains("DPModalHeader("))
+        #expect(scheduleEditor.contains("onClose: requestDismiss"))
+        #expect(squashed(scheduleEditor).contains(
+            squashed("requestDismiss() } label: { Text(verbatim: teamLocalized(\"team.common.cancel\"))")
+        ))
+
+        let creation = try declaration("private struct TeamCreationView: View", in: teamView)
+        #expect(creation.contains("DPModalHeader("))
+        #expect(creation.contains("isCloseDisabled: viewModel.isCreating || isFinishing"))
+        #expect(creation.contains("onClose: dismiss"))
+        #expect(squashed(creation).contains(
+            squashed("dismiss() } label: { Text(\"team.create.cancel\", tableName: \"Team\")")
+        ))
+    }
+
+    @Test
     func choosesTeamModalDismissBehaviorForPristineDirtyAndBusyStates() {
         #expect(TeamModalInteractionState().dismissDecision == .dismiss)
         #expect(TeamModalInteractionState(isDirty: true).dismissDecision == .confirmDiscard)
@@ -1999,11 +2070,341 @@ struct TeamFeatureTests {
             .appending(path: "Dutypark/Features/Team/TeamManageView.swift")
         let source = try String(contentsOf: sourceURL, encoding: .utf8)
 
-        #expect(source.components(separatedBy: "team.modal.discard.title").count - 1 == 1)
-        #expect(source.components(separatedBy: "team.modal.discard.continue").count - 1 == 1)
+        #expect(source.components(separatedBy: "TeamConfirmationCopyKind.discardChanges.title()").count - 1 == 1)
+        #expect(source.contains("team.modal.discard.continue") == false)
         #expect(
             source.components(separatedBy: ".teamDiscardConfirmation(isPresented:").count - 1 == 2
         )
+    }
+
+    @Test
+    func teamConfirmationsAskAboutTheTargetWithShortVerbsAndCancel() throws {
+        let expected: [TeamConfirmationCopyKind: (koTitle: String, koConfirm: String, enTitle: String, enConfirm: String)] = [
+            .removeMember: ("팀원을 제외할까요?", "제외", "Remove this member?", "Remove"),
+            .assignManager: ("매니저로 지정할까요?", "지정", "Make this member a manager?", "Assign"),
+            .revokeManager: ("매니저 권한을 해제할까요?", "해제", "Remove the manager role?", "Remove"),
+            .resetAdmin: ("팀 대표 권한을 초기화할까요?", "초기화", "Reset the team lead?", "Reset"),
+            .transferAdmin: ("팀 대표를 위임할까요?", "위임", "Transfer the team lead?", "Transfer"),
+            .hideDutyType: ("근무 유형을 숨길까요?", "숨기기", "Hide this duty type?", "Hide"),
+            .restoreDutyType: ("근무 유형을 복원할까요?", "복원", "Restore this duty type?", "Restore"),
+            .addMember: ("팀원을 추가할까요?", "추가", "Add this member?", "Add"),
+            .deleteSchedule: ("팀 일정을 삭제할까요?", "삭제", "Delete this team schedule?", "Delete"),
+            .leaveTeam: ("팀에서 나갈까요?", "나가기", "Leave the team?", "Leave"),
+            .discardChanges: ("변경 사항을 버릴까요?", "버리기", "Discard changes?", "Discard"),
+        ]
+
+        #expect(Set(expected.keys) == Set(TeamConfirmationCopyKind.allCases))
+        for kind in TeamConfirmationCopyKind.allCases {
+            let copy = try #require(expected[kind])
+            #expect(kind.title(locale: .korean) == copy.koTitle, "\(kind)")
+            #expect(kind.confirmTitle(locale: .korean) == copy.koConfirm, "\(kind)")
+            #expect(kind.cancelTitle(locale: .korean) == "취소", "\(kind)")
+            #expect(kind.title(locale: .english) == copy.enTitle, "\(kind)")
+            #expect(kind.confirmTitle(locale: .english) == copy.enConfirm, "\(kind)")
+            #expect(kind.cancelTitle(locale: .english) == "Cancel", "\(kind)")
+        }
+    }
+
+    @Test
+    func teamFieldsShowValidationOnlyAfterEditAndBlurOrClear() {
+        var fields = TeamTouchedFields<String>()
+        #expect(fields.showsInvalid("name", isInvalid: true) == false)
+
+        // Leaving a field the user never edited does not mark it.
+        fields.focusChanged(from: "name", to: "description")
+        #expect(fields.showsInvalid("name", isInvalid: true) == false)
+
+        // Typing alone is not enough; the field must lose focus.
+        fields.edited("name", value: "A")
+        #expect(fields.showsInvalid("name", isInvalid: true) == false)
+        fields.focusChanged(from: "name", to: nil)
+        #expect(fields.showsInvalid("name", isInvalid: true))
+        #expect(fields.showsInvalid("name", isInvalid: false) == false)
+
+        // Clearing a field marks it immediately.
+        fields.edited("description", value: "")
+        #expect(fields.showsInvalid("description", isInvalid: true))
+
+        fields.reset()
+        #expect(fields.showsInvalid("name", isInvalid: true) == false)
+        #expect(fields.showsInvalid("description", isInvalid: true) == false)
+    }
+
+    @Test @MainActor
+    func failedMemberSearchReplacesTheResultsWithARetryableErrorState() async {
+        TeamURLProtocolStub.handler = { request in Self.response(request, status: 503) }
+        defer { TeamURLProtocolStub.handler = nil }
+        let viewModel = TeamMemberSearchViewModel(
+            teamID: 7,
+            repository: TeamRepository(client: makeClient())
+        )
+
+        await viewModel.search(resetPage: true)
+
+        #expect(viewModel.searchFailed)
+        #expect(viewModel.showsError == false)
+
+        TeamURLProtocolStub.handler = { request in
+            Self.response(
+                request,
+                status: 200,
+                body: #"{"content":[],"totalPages":1,"totalElements":0,"last":true,"first":true,"size":5,"number":0,"numberOfElements":0,"empty":true}"#
+            )
+        }
+        await viewModel.search(resetPage: true)
+
+        #expect(viewModel.searchFailed == false)
+    }
+
+    @Test @MainActor
+    func failedDutyTypeSaveMovesItsErrorInlineAndClearsTheScreenAlert() async {
+        TeamURLProtocolStub.handler = { request in Self.successfulTeamLoadResponse(request) }
+        defer { TeamURLProtocolStub.handler = nil }
+        let viewModel = TeamManageViewModel(
+            teamID: 7,
+            repository: TeamRepository(client: makeClient())
+        )
+        await viewModel.load()
+        TeamURLProtocolStub.handler = { request in Self.response(request, status: 503) }
+
+        await viewModel.saveDutyType(name: "새 근무", color: "#123456")
+
+        #expect(viewModel.showsError)
+        let message = viewModel.takeInlineError()
+        #expect(message == teamLocalized("team.common.error"))
+        #expect(viewModel.showsError == false)
+        #expect(viewModel.errorMessage == nil)
+    }
+
+    @Test
+    func teamModalSaveFailuresAreShownInlineAboveTheFooterButtons() throws {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+        let teamView = try String(
+            contentsOf: root.appending(path: "Dutypark/Features/Team/TeamView.swift"),
+            encoding: .utf8
+        )
+        let manageView = try String(
+            contentsOf: root.appending(path: "Dutypark/Features/Team/TeamManageView.swift"),
+            encoding: .utf8
+        )
+        func squashed(_ text: some StringProtocol) -> String {
+            String(text.filter { !$0.isWhitespace })
+        }
+        let inlineFooter = squashed(
+            "VStack(spacing: DPSpacing.small) { if let saveError { DPInlineErrorMessage(saveError) } HStack(spacing: DPSpacing.small) {"
+        )
+
+        #expect(squashed(manageView).components(separatedBy: inlineFooter).count - 1 == 2)
+        #expect(squashed(teamView).components(separatedBy: inlineFooter).count - 1 == 1)
+        #expect(squashed(teamView).contains(squashed(
+            "VStack(spacing: DPSpacing.small) { if let errorMessage = viewModel.errorMessage { DPInlineErrorMessage(errorMessage) } HStack(spacing: DPSpacing.small) {"
+        )))
+        #expect(teamView.contains("Text(verbatim: errorMessage)\n                    .font(DPTypography.caption)") == false)
+        #expect(manageView.contains("} else if viewModel.searchFailed {\n                        DPErrorState("))
+    }
+
+    @Test
+    func teamModalFootersUseAccentPrimaryOutlineCancelAndNoDarkBand() throws {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+        let sources = try ["TeamView.swift", "TeamManageView.swift"].map {
+            try String(
+                contentsOf: root.appending(path: "Dutypark/Features/Team/\($0)"),
+                encoding: .utf8
+            )
+        }
+        func squashed(_ text: some StringProtocol) -> String {
+            String(text.filter { !$0.isWhitespace })
+        }
+        let outlineCancel = squashed(
+            "Text(verbatim: teamLocalized(\"team.common.cancel\")) .frame(maxWidth: .infinity) } .buttonStyle(DPOutlineButtonStyle())"
+        )
+        let outlineCreationCancel = squashed(
+            "Text(\"team.create.cancel\", tableName: \"Team\") .frame(maxWidth: .infinity) } .buttonStyle(DPOutlineButtonStyle())"
+        )
+
+        for source in sources {
+            #expect(source.contains("DPSuccessButtonStyle") == false)
+            #expect(source.contains("DPColor.backgroundFooter") == false)
+        }
+        let combined = squashed(sources.joined())
+        // Duty type editor, batch upload and schedule editor; then team creation.
+        #expect(combined.components(separatedBy: outlineCancel).count - 1 == 3)
+        #expect(combined.components(separatedBy: outlineCreationCancel).count - 1 == 1)
+        #expect(combined.contains(squashed("DPSecondaryButtonStyle()) .disabled(!canCheckName)")))
+    }
+
+    @Test
+    func teamScheduleEditorTitlesNameTheActionAndSavingBlocksDismissal() throws {
+        let ko = Locale.korean
+        let en = Locale.english
+        let add = TeamScheduleEditorCopy.titleKey(isEditing: false)
+        let edit = TeamScheduleEditorCopy.titleKey(isEditing: true)
+        #expect(AppLocalization.string(add, table: "Team", locale: ko) == "팀 일정 추가")
+        #expect(AppLocalization.string(edit, table: "Team", locale: ko) == "팀 일정 수정")
+        #expect(AppLocalization.string(add, table: "Team", locale: en) == "Add team schedule")
+        #expect(AppLocalization.string(edit, table: "Team", locale: en) == "Edit team schedule")
+
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+        let teamView = try String(
+            contentsOf: root.appending(path: "Dutypark/Features/Team/TeamView.swift"),
+            encoding: .utf8
+        )
+        let start = try #require(teamView.range(of: "struct TeamScheduleEditor: View"))
+        let rest = teamView[start.upperBound...]
+        let end = ["\nstruct ", "\nprivate struct "]
+            .compactMap { rest.range(of: $0)?.lowerBound }
+            .min() ?? rest.endIndex
+        let editor = teamView[start.lowerBound..<end]
+        #expect(editor.contains(".teamDiscardConfirmation("))
+        #expect(editor.contains("if viewModel.isWorking {"))
+        #expect(editor.contains("ProgressView()"))
+        #expect(teamView.contains("canDismiss: !scheduleEditorInteraction.isWorking"))
+        #expect(teamView.contains(".interactiveDismissDisabled(scheduleEditorInteraction.isWorking)"))
+    }
+
+    @Test
+    func teamDisplayDatesUseTheSharedDisplayFormat() {
+        let utc = TimeZone(identifier: "UTC")!
+        #expect(TeamDisplayDate.day(year: 2026, month: 4, day: 8, locale: .korean, timeZone: utc) == "2026.04.08 (수)")
+        #expect(TeamDisplayDate.day(year: 2026, month: 4, day: 8, locale: .english, timeZone: utc) == "2026.04.08 (Wed)")
+        #expect(
+            TeamDisplayDate.scheduleRange(
+                start: "2026-04-08T00:00:00",
+                end: "2026-04-10T23:59:59",
+                locale: .korean,
+                timeZone: utc
+            ) == "2026.04.08 (수) – 2026.04.10 (금)"
+        )
+    }
+
+    @Test @MainActor
+    func teamMonthPickerUsesTheSharedModalWithCompactMonthLabels() throws {
+        let korean = TeamMonthPickerCopy.labels(locale: .korean)
+        let english = TeamMonthPickerCopy.labels(locale: .english)
+        #expect(korean.title == "연월 선택")
+        #expect(korean.cancel == "취소")
+        #expect(korean.currentMonth == "이번 달")
+        #expect(korean.month(9) == "9월")
+        // A8: a short grid label, never the full "September".
+        #expect(english.month(9) == "9")
+        #expect(english.currentMonth == "This month")
+
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+        let teamView = try String(
+            contentsOf: root.appending(path: "Dutypark/Features/Team/TeamView.swift"),
+            encoding: .utf8
+        )
+        #expect(teamView.contains("DPMonthPickerModal("))
+        #expect(teamView.contains("DPYearMonthPicker(") == false)
+        #expect(teamView.contains(".sheet(isPresented: $monthPickerPresented)") == false)
+        #expect(teamView.contains("identifierPrefix: \"team.calendar.monthPicker\""))
+        #expect(teamView.contains("onCurrentMonth: { await viewModel.goToToday(emitFeedback: false) }"))
+        #expect(teamView.contains("withoutPresentationAnimation { monthPickerPresented = true }"))
+    }
+
+    @Test
+    func teamManageUsesTheStandardNavigationBarSectionTitlesAndRoleBadges() throws {
+        #expect(TeamManageCopy.title(teamName: "관리팀", locale: .korean) == "관리팀 관리")
+        #expect(TeamManageCopy.title(teamName: "Ops", locale: .english) == "Manage Ops")
+
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+        let manageView = try String(
+            contentsOf: root.appending(path: "Dutypark/Features/Team/TeamManageView.swift"),
+            encoding: .utf8
+        )
+        let teamView = try String(
+            contentsOf: root.appending(path: "Dutypark/Features/Team/TeamView.swift"),
+            encoding: .utf8
+        )
+        #expect(manageView.contains(".navigationTitle(TeamManageCopy.title(teamName: viewModel.team?.name))"))
+        #expect(manageView.contains(".navigationBarBackButtonHidden(true)") == false)
+        #expect(manageView.contains("func manageHeader") == false)
+        // No dark header or section band; the member search button is accent like the others.
+        #expect(manageView.contains("DPColor.surfaceStrong") == false)
+        #expect(manageView.contains("systemImage: \"trash\"") == false)
+        #expect(manageView.contains("DPDestructiveButtonStyle()") == false)
+        #expect(manageView.contains("if member.isManager { managerBadge }"))
+        #expect(manageView.contains("DPHapticCenter.shared.emit(.warning)\n                                present(.removeMember(id))"))
+
+        // No team: the standard empty state, without the dark title band.
+        #expect(teamView.contains("private var noTeamState: some View {\n        ContentUnavailableView {"))
+        #expect(teamView.contains("team.view.calendar.title") == false)
+        // B7: the team name is a plain title, not a chip.
+        let chipStart = try #require(teamView.range(of: "private func teamNameChip(_ team: TeamDTO) -> some View {"))
+        let chip = teamView[chipStart.lowerBound...].prefix(400)
+        #expect(chip.contains("Capsule()") == false)
+        #expect(chip.contains(".background(") == false)
+        #expect(chip.contains(".accessibilityAddTraits(.isHeader)"))
+    }
+
+    @Test
+    func memberSearchAddPillStaysOnOneLine() throws {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+        let manageView = try String(
+            contentsOf: root.appending(path: "Dutypark/Features/Team/TeamManageView.swift"),
+            encoding: .utf8
+        )
+        #expect(manageView.contains(
+            ".font(DPFont.light(size: 14, relativeTo: .subheadline))\n                    .foregroundStyle(member.teamId == nil ? DPColor.textOnDark : DPColor.textMuted)\n                    .lineLimit(1)\n                    .minimumScaleFactor(0.8)"
+        ))
+    }
+
+    @Test
+    func managerReleaseMessageMatchesItsReleaseTitleAndButton() {
+        let korean = AppLocalization.format(
+            "team.manage.messages.unassignManagerConfirm",
+            table: "Team",
+            arguments: ["김듀티"],
+            locale: .korean
+        )
+        let english = AppLocalization.format(
+            "team.manage.messages.unassignManagerConfirm",
+            table: "Team",
+            arguments: ["Kim"],
+            locale: .english
+        )
+        #expect(korean == "김듀티님의 매니저 권한을 해제합니다.")
+        #expect(english == "Kim will no longer be a team manager.")
+        #expect(korean.contains("취소") == false)
+
+        let manager: [String: (ko: String, en: String)] = [
+            "team.manage.actions.revokeManager": ("매니저 해제", "Remove manager"),
+            "team.manage.messages.unassignManagerSuccess": ("매니저 권한이 해제되었습니다.", "Manager permissions removed."),
+            "team.manage.messages.unassignManagerFailed": ("매니저 권한 해제에 실패했습니다.", "Couldn't remove manager permissions."),
+        ]
+        for (key, copy) in manager {
+            #expect(AppLocalization.string(key, table: "Team", locale: .korean) == copy.ko, "\(key)")
+            #expect(AppLocalization.string(key, table: "Team", locale: .english) == copy.en, "\(key)")
+        }
+    }
+
+    @Test
+    func teamConfirmationPresentationsTakeTheirCopyFromTheSharedKinds() throws {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+        let teamView = try String(
+            contentsOf: root.appending(path: "Dutypark/Features/Team/TeamView.swift"),
+            encoding: .utf8
+        )
+        let manageView = try String(
+            contentsOf: root.appending(path: "Dutypark/Features/Team/TeamManageView.swift"),
+            encoding: .utf8
+        )
+
+        #expect(teamView.contains("TeamConfirmationCopyKind.deleteSchedule.title()"))
+        #expect(teamView.contains("TeamConfirmationCopyKind.leaveTeam.title()"))
+        #expect(manageView.contains("action.copyKind.title()"))
+        #expect(manageView.contains("action.copyKind.confirmTitle()"))
+        #expect(manageView.contains("TeamConfirmationCopyKind.addMember.title()"))
+        // Titles must no longer reuse the row action labels, which are not questions.
+        #expect(teamView.contains("title: teamLocalized(\"team.view.actions.deleteSchedule\")") == false)
+        #expect(manageView.contains("title: teamLocalized(\"team.memberSearch.add\")") == false)
     }
 
     @Test @MainActor
@@ -2087,23 +2488,6 @@ struct TeamFeatureTests {
                 dutyTypes: dutyTypes
             ) == false
         )
-    }
-
-    @Test
-    func identifiesMyShiftGroupByMemberID() {
-        let mine = MemberPreviewDTO(
-            id: 7,
-            name: "Mine",
-            teamId: 1,
-            team: "Team",
-            hasProfilePhoto: false,
-            profilePhotoVersion: 0
-        )
-        let group = DutyByShiftDTO(dutyType: dutyType(id: 1, hidden: false), members: [mine])
-
-        #expect(TeamFeatureLogic.isMyShiftGroup(group, memberID: 7))
-        #expect(TeamFeatureLogic.isMyShiftGroup(group, memberID: 8) == false)
-        #expect(TeamFeatureLogic.isMyShiftGroup(group, memberID: nil) == false)
     }
 
     private func dutyType(id: DutyTypeID?, hidden: Bool) -> DutyTypeDTO {
@@ -2224,6 +2608,218 @@ struct TeamFeatureTests {
             from: DateComponents(year: year, month: month, day: day)
         )
     }
+
+    // MARK: Round 2 polish
+
+    @Test @MainActor
+    func shiftMemberCountUsesEnglishPluralVariations() {
+        #expect(TeamLocalization.shiftMemberCount(1, locale: .english) == "1 person")
+        #expect(TeamLocalization.shiftMemberCount(0, locale: .english) == "0 people")
+        #expect(TeamLocalization.shiftMemberCount(1, locale: .korean) == "1명")
+    }
+
+    @Test
+    func dutyTypeVisibilityMessagesQuoteTheNameLikeTheCalendarConfirmations() {
+        let hideKo = AppLocalization.format(
+            "team.dutyType.messages.hideConfirm", table: "Team", arguments: ["주간"], locale: .korean
+        )
+        let restoreKo = AppLocalization.format(
+            "team.dutyType.messages.restoreConfirm", table: "Team", arguments: ["야간"], locale: .korean
+        )
+        let hideEn = AppLocalization.format(
+            "team.dutyType.messages.hideConfirm", table: "Team", arguments: ["Day"], locale: .english
+        )
+        let restoreEn = AppLocalization.format(
+            "team.dutyType.messages.restoreConfirm", table: "Team", arguments: ["Night"], locale: .english
+        )
+        #expect(hideKo == "\"주간\" 근무 유형을 숨길까요? 과거 근무 기록은 유지됩니다.")
+        #expect(restoreKo == "\"야간\" 근무 유형을 다시 사용할까요?")
+        #expect(hideEn.contains("\"Day\""))
+        #expect(restoreEn.contains("\"Night\""))
+        for message in [hideKo, restoreKo, hideEn, restoreEn] {
+            #expect(!message.contains("[") && !message.contains("]"))
+        }
+        // The calendar's delete confirmations are the reference for the quote characters.
+        let calendar = AppLocalization.format(
+            "calendar.dday.delete.confirm.message", table: "Calendar", arguments: ["주간"], locale: .korean
+        )
+        #expect(calendar.hasPrefix("\"주간\" "))
+    }
+
+    @Test
+    func teamCopyFollowsTheSharedCopyStyle() throws {
+        let url = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .appending(path: "Dutypark/Resources/Team.xcstrings")
+        let catalog = try #require(
+            try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any]
+        )
+        let strings = try #require(catalog["strings"] as? [String: [String: Any]])
+        func values(_ localization: Any?) -> [String] {
+            guard let localization = localization as? [String: Any] else { return [] }
+            if let unit = localization["stringUnit"] as? [String: Any], let value = unit["value"] as? String {
+                return [value]
+            }
+            let variations = localization["variations"] as? [String: Any] ?? [:]
+            return variations.values.flatMap { ($0 as? [String: Any] ?? [:]).values.flatMap { values($0) } }
+        }
+        let shared = ["...", "“", "”", "[%"]
+        let koreanOnly = ["시겠습니까", "해주세요", "해보세요", "할일", "진행중", "이번달", "전체공개", "변경사항"]
+        for (key, entry) in strings {
+            let localizations = entry["localizations"] as? [String: Any] ?? [:]
+            for value in values(localizations["ko"]) {
+                for banned in shared + koreanOnly {
+                    #expect(!value.contains(banned), "\(key) ko: \(value)")
+                }
+            }
+            for value in values(localizations["en"]) {
+                for banned in shared {
+                    #expect(!value.contains(banned), "\(key) en: \(value)")
+                }
+            }
+        }
+    }
+
+    @Test
+    func teamScheduleFormLabelsMatchThePersonalScheduleEditor() {
+        let pairs = [
+            ("team.view.schedule.form.contentLabel", "calendar.schedule.content"),
+            ("team.view.schedule.form.descriptionLabel", "calendar.schedule.description"),
+            ("team.view.schedule.form.startDate", "calendar.schedule.start"),
+            ("team.view.schedule.form.endDate", "calendar.schedule.end"),
+        ]
+        for locale in [Locale.korean, Locale.english] {
+            for (teamKey, calendarKey) in pairs {
+                #expect(
+                    AppLocalization.string(teamKey, table: "Team", locale: locale)
+                        == AppLocalization.string(calendarKey, table: "Calendar", locale: locale)
+                )
+            }
+        }
+    }
+
+    @Test
+    func teamScheduleEditorUsesTheSharedDateFieldAndLabelColumn() throws {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+        let teamView = try String(
+            contentsOf: root.appending(path: "Dutypark/Features/Team/TeamView.swift"),
+            encoding: .utf8
+        )
+        let start = try #require(teamView.range(of: "private struct TeamScheduleEditor: View {"))
+        let end = try #require(teamView.range(of: "nonisolated enum TeamScheduleEditorCopy"))
+        let editor = String(teamView[start.lowerBound..<end.lowerBound])
+        #expect(editor.contains("DatePicker(") == false)
+        #expect(editor.components(separatedBy: "DPDateField(").count - 1 == 1)
+        #expect(editor.contains("mode: .range(anchor: startDay)"))
+        #expect(editor.contains("TeamScheduleEditorLayout.labelWidth(locale: AppLocalization.locale)"))
+        #expect(editor.contains("CalendarVisualLogic.formRowContentInset(labelWidth: rowLabelWidth)"))
+        #expect(editor.contains(".font(DPFont.light(size: 13, relativeTo: .subheadline))"))
+        #expect(editor.contains("DPTypography.label") == false)
+    }
+
+    /// 82: the team editor has only short labels, so the personal editor's English column (sized
+    /// for "Attachments") left a wide gap and squeezed the title placeholder into "Enter a schedule…".
+    /// The team column hugs its own longest label with the same few points of slack the personal
+    /// column leaves after its longest one, and the title placeholder then fits on iPhone 13 mini.
+    @Test @MainActor
+    func teamScheduleEditorLabelColumnHugsItsLabelsAndTheTitlePlaceholderFits() throws {
+        let labelFont = try #require(UIFont(name: DPFont.lightPostScriptName, size: 13))
+        let fieldFont = try #require(UIFont(name: DPFont.lightPostScriptName, size: 15))
+        func width(_ text: String, _ font: UIFont) -> CGFloat {
+            (text as NSString).size(withAttributes: [.font: font]).width
+        }
+        let labelKeys = [
+            "team.view.schedule.form.contentLabel",
+            "team.view.schedule.form.descriptionLabel",
+            "team.view.schedule.form.startDate",
+            "team.view.schedule.form.endDate",
+        ]
+        for locale in [Locale.korean, Locale.english] {
+            let column = TeamScheduleEditorLayout.labelWidth(locale: locale)
+            let widest = labelKeys
+                .map { width(AppLocalization.string($0, table: "Team", locale: locale), labelFont) }
+                .max() ?? 0
+            #expect(widest <= column, "\(locale.identifier)")
+            #expect(column - widest <= 6, "\(locale.identifier): \(column) for \(widest)")
+            #expect(column <= CalendarVisualLogic.formLabelWidth(locale: locale))
+
+            // iPhone 13 mini: the modal panel, the form padding, the label column and its gap,
+            // the input chrome and the trailing room the "0/50" counter keeps.
+            let panel: CGFloat = 375 - 32
+            let field = panel - DPSpacing.compact * 2
+                - CalendarVisualLogic.formRowContentInset(labelWidth: column)
+            let textRoom = field - DPChrome.inputHorizontalPadding * 2 - 54
+            let placeholder = AppLocalization.string(
+                "team.view.schedule.form.contentPlaceholder", table: "Team", locale: locale
+            )
+            #expect(width(placeholder, fieldFont) <= textRoom, "\(locale.identifier): \(placeholder)")
+        }
+    }
+
+    /// 51: submitting a search puts the keyboard away so the results are not hidden behind it.
+    @Test
+    func memberSearchSubmitDismissesTheKeyboard() throws {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+        let manageView = try String(
+            contentsOf: root.appending(path: "Dutypark/Features/Team/TeamManageView.swift"),
+            encoding: .utf8
+        )
+        let start = try #require(manageView.range(of: "private var searchPanel: some View {"))
+        let panel = String(manageView[start.lowerBound...].prefix(2_000))
+        #expect(panel.contains(".onSubmit { submitSearch() }"))
+        #expect(panel.components(separatedBy: "submitSearch()").count - 1 == 2)
+        let submit = try #require(manageView.range(of: "private func submitSearch() {"))
+        let body = String(manageView[submit.lowerBound...].prefix(200))
+        #expect(body.contains("focusedField = nil"))
+        #expect(body.contains("await viewModel.search(resetPage: true)"))
+    }
+
+    @Test
+    func dutyGroupCardsUseTheStandardHairlineCardBorder() throws {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+        let teamView = try String(
+            contentsOf: root.appending(path: "Dutypark/Features/Team/TeamView.swift"),
+            encoding: .utf8
+        )
+        let start = try #require(teamView.range(of: "private var shiftList: some View {"))
+        let end = try #require(teamView.range(of: "private struct TeamMemberAvatar: View {"))
+        let shiftList = String(teamView[start.lowerBound..<end.lowerBound])
+        #expect(shiftList.contains("lineWidth: 2") == false)
+        #expect(shiftList.contains("? 2 : 1") == false)
+        #expect(shiftList.contains("DPColor.textPrimary") == false)
+        #expect(shiftList.contains(".stroke(DPColor.borderPrimary, lineWidth: DPChrome.borderWidth)"))
+    }
+
+    @Test
+    func teamManageControlsFollowTheSharedFormAndButtonStyles() throws {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+        let manageView = try String(
+            contentsOf: root.appending(path: "Dutypark/Features/Team/TeamManageView.swift"),
+            encoding: .utf8
+        )
+        // Menus show the value in the text colour with a chevron, never the tinted system label.
+        #expect(manageView.contains(".pickerStyle(.menu)") == false)
+        #expect(manageView.components(separatedBy: "teamMenuLabel(").count - 1 >= 3)
+        #expect(manageView.contains("Image(systemName: \"chevron.up.chevron.down\")"))
+        // Both section add actions share one style.
+        #expect(manageView.contains("secondary: true") == false)
+        #expect(manageView.contains("secondary ? DPColor.backgroundTertiary") == false)
+        // The member search button is the accent primary, like the other search buttons.
+        #expect(manageView.contains("DPColor.surfaceStrong") == false)
+        let searchStart = try #require(manageView.range(of: "Image(systemName: \"magnifyingglass\")"))
+        let searchTail = manageView[searchStart.lowerBound...].prefix(400)
+        #expect(searchTail.contains(".buttonStyle(DPPrimaryButtonStyle())"))
+        // Result row actions get a real touch target inside their own background.
+        let rowStart = try #require(manageView.range(of: "private func memberRow("))
+        let row = manageView[rowStart.lowerBound...].prefix(2200)
+        #expect(row.contains(".controlSize(.small)") == false)
+        #expect(row.contains(".frame(minHeight: DPSize.minimumTouchTarget)\n                    .background("))
+    }
+
 }
 
 private final class TeamRequestGate: @unchecked Sendable {

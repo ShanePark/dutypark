@@ -1,0 +1,375 @@
+{
+  "friends.actions.addFamily": {
+    "ko": "가족 등록",
+    "en": "Add as family",
+    "web": ["friends.actions.addFamily"]
+  },
+  "friends.actions.addFriend": {
+    "ko": "친구 추가",
+    "en": "Add friend",
+    "web": ["friends.actions.addFriend"]
+  },
+  "friends.actions.approve": {
+    "ko": "승인",
+    "en": "Accept",
+    "web": ["friends.actions.approve"],
+    "ios": ["Social/social.action.accept"]
+  },
+  "friends.actions.cancelRequest": {
+    "ko": "요청 철회",
+    "en": "Withdraw request",
+    "web": ["friends.actions.cancelRequest"]
+  },
+  "friends.actions.manageFriend": {
+    "ko": "{name}님 친구 관리",
+    "en": "Manage {name}",
+    "web": ["friends.actions.manageFriend"]
+  },
+  "friends.actions.openCalendar": {
+    "ko": "{name}님의 시간표 보기",
+    "en": "View {name}'s calendar",
+    "web": ["friends.actions.openCalendar"]
+  },
+  "friends.actions.reject": {
+    "ko": "거절",
+    "en": "Reject",
+    "web": ["friends.actions.reject"]
+  },
+  "friends.actions.removeFamily": {
+    "ko": "가족에서 제외",
+    "en": "Remove from family",
+    "web": ["friends.actions.removeFamily"]
+  },
+  "friends.actions.removeFriend": {
+    "ko": "친구 삭제",
+    "en": "Remove friend",
+    "web": ["friends.actions.removeFriend"]
+  },
+  "friends.block.action": {
+    "ko": "차단",
+    "en": "Block",
+    "web": ["friends.block.action"],
+    "ios": ["Social/social.confirm.block.action"]
+  },
+  "friends.block.blockFailed": {
+    "ko": "사용자 차단에 실패했습니다.",
+    "en": "Couldn't block the user.",
+    "web": ["friends.block.blockFailed"],
+    "ios": ["Social/social.error.block"]
+  },
+  "friends.block.blockSuccess": {
+    "ko": "{name}님을 차단했습니다.",
+    "en": "Blocked {name}.",
+    "web": ["friends.block.blockSuccess"]
+  },
+  "friends.block.blockedAt": {
+    "ko": "{date} 차단",
+    "en": "Blocked on {date}",
+    "web": ["friends.block.blockedAt"],
+    "ios": ["Social/social.blocked.since"],
+    "iosArgs": ["date"]
+  },
+  "friends.block.confirmAction": {
+    "ko": "차단",
+    "en": "Block",
+    "web": ["friends.block.confirmAction"]
+  },
+  "friends.block.confirmMessage": {
+    "ko": "차단하면 {name}님과의 친구 관계가 해제되고 서로의 달력·검색·친구 요청·알림이 차단됩니다. 같은 팀 근무표는 계속 표시됩니다.",
+    "en": "Blocking {name} removes your friend connection, and you stop seeing each other in calendars, search, friend requests and notifications. Team duty rosters stay visible.",
+    "web": ["friends.block.confirmMessage"]
+  },
+  "friends.block.confirmTitle": {
+    "ko": "이 사용자를 차단할까요?",
+    "en": "Block this user?",
+    "web": ["friends.block.confirmTitle"]
+  },
+  "friends.block.empty": {
+    "ko": "차단한 사용자가 없습니다.",
+    "en": "No blocked users.",
+    "web": ["friends.block.empty"],
+    "ios": ["Social/social.empty.blocked"]
+  },
+  "friends.block.sectionTitle": {
+    "ko": "차단한 사용자",
+    "en": "Blocked users",
+    "web": ["friends.block.sectionTitle"]
+  },
+  "friends.block.unblockAction": {
+    "ko": "차단 해제",
+    "en": "Unblock",
+    "web": ["friends.block.unblockAction"]
+  },
+  "friends.block.unblockConfirmMessage": {
+    "ko": "{name}님과 서로 다시 검색하고 친구 요청을 보낼 수 있게 됩니다. 친구 관계는 복구되지 않습니다.",
+    "en": "You and {name} will be able to find each other in search and send friend requests again. Your friend connection is not restored.",
+    "web": ["friends.block.unblockConfirmMessage"],
+    "ios": ["Social/social.confirm.unblock.message"],
+    "iosArgs": ["name"]
+  },
+  "friends.block.unblockConfirmTitle": {
+    "ko": "차단을 해제할까요?",
+    "en": "Unblock this user?",
+    "web": ["friends.block.unblockConfirmTitle"],
+    "ios": ["Social/social.confirm.unblock.title"]
+  },
+  "friends.block.unblockFailed": {
+    "ko": "차단 해제에 실패했습니다.",
+    "en": "Couldn't unblock the user.",
+    "web": ["friends.block.unblockFailed"],
+    "ios": ["Social/social.error.unblock"]
+  },
+  "friends.block.unblockSuccess": {
+    "ko": "{name}님의 차단을 해제했습니다.",
+    "en": "Unblocked {name}.",
+    "web": ["friends.block.unblockSuccess"]
+  },
+  "friends.help.note": {
+    "ko": "친구 카드를 꾹 눌러 원하는 위치로 옮길 수 있어요.",
+    "en": "Press and hold a friend card to move it to the position you want.",
+    "web": ["friends.help.note"]
+  },
+  "friends.help.openAriaLabel": {
+    "ko": "친구 순서 변경 도움말",
+    "en": "How to reorder friends",
+    "web": ["friends.help.openAriaLabel"]
+  },
+  "friends.help.reorderText": {
+    "ko": "친구 카드를 꾹 누른 채 원하는 위치로 끌어 옮기세요.",
+    "en": "Press and hold a friend card, then drag it to the position you want.",
+    "web": ["friends.help.reorderText"]
+  },
+  "friends.help.reorderTitle": {
+    "ko": "친구 카드를 꾹 눌러 옮기세요",
+    "en": "Press and hold a friend to move it",
+    "web": ["friends.help.reorderTitle"]
+  },
+  "friends.help.saveText": {
+    "ko": "카드를 놓는 순간 바뀐 순서가 저장되어 다른 기기에서도 똑같이 보입니다.",
+    "en": "Dropping a card saves the new order right away, so it looks the same on your other devices.",
+    "web": ["friends.help.saveText"]
+  },
+  "friends.help.saveTitle": {
+    "ko": "순서는 자동으로 저장됩니다",
+    "en": "The order saves itself",
+    "web": ["friends.help.saveTitle"],
+    "ios": ["Social/social.help.save.title"]
+  },
+  "friends.help.title": {
+    "ko": "친구 순서 바꾸기",
+    "en": "Reorder friends",
+    "web": ["friends.help.title"],
+    "ios": ["Social/social.help.title"]
+  },
+  "friends.labels.familyMember": {
+    "ko": "가족 구성원",
+    "en": "Family member",
+    "web": ["friends.labels.familyMember"]
+  },
+  "friends.labels.familyRequest": {
+    "ko": "가족 요청",
+    "en": "Family request",
+    "web": ["friends.labels.familyRequest"]
+  },
+  "friends.labels.friendRequest": {
+    "ko": "친구 요청",
+    "en": "Friend request",
+    "web": ["friends.labels.friendRequest"]
+  },
+  "friends.labels.noFriends": {
+    "ko": "아직 친구가 없습니다.",
+    "en": "No friends yet.",
+    "web": ["friends.labels.noFriends"]
+  },
+  "friends.labels.sentRequestStatus": {
+    "ko": "{type} · 대기 중",
+    "en": "{type} · Pending",
+    "web": ["friends.labels.sentRequestStatus"],
+    "ios": ["Social/social.request.sent"],
+    "iosArgs": ["type"]
+  },
+  "friends.messages.acceptFailed": {
+    "ko": "요청 수락에 실패했습니다.",
+    "en": "Couldn't accept the request.",
+    "web": ["friends.messages.acceptFailed"],
+    "ios": ["Social/social.error.accept"]
+  },
+  "friends.messages.acceptSuccess": {
+    "ko": "{name}님의 친구 요청을 수락했습니다.",
+    "en": "Accepted the friend request from {name}.",
+    "web": ["friends.messages.acceptSuccess"]
+  },
+  "friends.messages.cancelConfirm": {
+    "ko": "{name}님에게 보낸 요청이 사라집니다. 나중에 다시 보낼 수 있습니다.",
+    "en": "Your request to {name} will be removed. You can send it again later.",
+    "web": ["friends.messages.cancelConfirm"],
+    "ios": ["Social/social.confirm.cancel.message"],
+    "iosArgs": ["name"]
+  },
+  "friends.messages.cancelFailed": {
+    "ko": "요청을 철회하지 못했습니다.",
+    "en": "Couldn't withdraw the request.",
+    "web": ["friends.messages.cancelFailed"],
+    "ios": ["Social/social.error.cancel"]
+  },
+  "friends.messages.cancelSuccess": {
+    "ko": "요청을 철회했습니다.",
+    "en": "The request has been withdrawn.",
+    "web": ["friends.messages.cancelSuccess"]
+  },
+  "friends.messages.cancelTitle": {
+    "ko": "요청을 철회할까요?",
+    "en": "Withdraw this request?",
+    "web": ["friends.messages.cancelTitle"],
+    "ios": ["Social/social.confirm.cancel.title"]
+  },
+  "friends.messages.familyAlreadyRequested": {
+    "ko": "이미 가족 요청을 보낸 상태입니다.",
+    "en": "A family request has already been sent.",
+    "web": ["friends.messages.familyAlreadyRequested"],
+    "ios": ["Social/social.error.familyAlreadyRequested"]
+  },
+  "friends.messages.familyRequestConfirm": {
+    "ko": "{name}님에게 가족 요청을 보낼까요?",
+    "en": "Send a family request to {name}?",
+    "web": ["friends.messages.familyRequestConfirm"],
+    "ios": ["Social/social.confirm.sendFamily.message"],
+    "iosArgs": ["name"]
+  },
+  "friends.messages.familyRequestFailed": {
+    "ko": "가족 요청 전송에 실패했습니다.",
+    "en": "Couldn't send the family request.",
+    "web": ["friends.messages.familyRequestFailed"],
+    "ios": ["Social/social.error.sendFamily"]
+  },
+  "friends.messages.familyRequestSuccess": {
+    "ko": "{name}님에게 가족 요청을 보냈습니다.",
+    "en": "Sent a family request to {name}.",
+    "web": ["friends.messages.familyRequestSuccess"]
+  },
+  "friends.messages.familyRequestTitle": {
+    "ko": "가족 요청을 보낼까요?",
+    "en": "Send a family request?",
+    "web": ["friends.messages.familyRequestTitle"],
+    "ios": ["Social/social.confirm.sendFamily.title"]
+  },
+  "friends.messages.friendRequestConfirm": {
+    "ko": "{name}님에게 친구 요청을 보낼까요?",
+    "en": "Send a friend request to {name}?",
+    "web": ["friends.messages.friendRequestConfirm"]
+  },
+  "friends.messages.friendRequestSuccess": {
+    "ko": "{name}님에게 친구 요청을 보냈습니다.",
+    "en": "Sent a friend request to {name}.",
+    "web": ["friends.messages.friendRequestSuccess"]
+  },
+  "friends.messages.friendRequestTitle": {
+    "ko": "친구 요청을 보낼까요?",
+    "en": "Send a friend request?",
+    "web": ["friends.messages.friendRequestTitle"]
+  },
+  "friends.messages.rejectAction": {
+    "ko": "거절",
+    "en": "Reject",
+    "web": ["friends.messages.rejectAction"]
+  },
+  "friends.messages.rejectConfirm": {
+    "ko": "{name}님의 요청을 거절할까요?",
+    "en": "Reject the request from {name}?",
+    "web": ["friends.messages.rejectConfirm"],
+    "ios": ["Social/social.confirm.reject.message"],
+    "iosArgs": ["name"]
+  },
+  "friends.messages.rejectFailed": {
+    "ko": "요청 거절에 실패했습니다.",
+    "en": "Couldn't reject the request.",
+    "web": ["friends.messages.rejectFailed"],
+    "ios": ["Social/social.error.reject"]
+  },
+  "friends.messages.rejectSuccess": {
+    "ko": "{name}님의 친구 요청을 거절했습니다.",
+    "en": "Rejected the friend request from {name}.",
+    "web": ["friends.messages.rejectSuccess"]
+  },
+  "friends.messages.rejectTitle": {
+    "ko": "요청을 거절할까요?",
+    "en": "Reject this request?",
+    "web": ["friends.messages.rejectTitle"],
+    "ios": ["Social/social.confirm.reject.title"]
+  },
+  "friends.messages.removeFamilyConfirm": {
+    "ko": "{name}님과의 친구 관계는 유지됩니다.",
+    "en": "{name} stays on your friends list.",
+    "web": ["friends.messages.removeFamilyConfirm"],
+    "ios": ["Social/social.confirm.removeFamily.message"],
+    "iosArgs": ["name"]
+  },
+  "friends.messages.removeFamilyFailed": {
+    "ko": "가족에서 제외하지 못했습니다.",
+    "en": "Couldn't remove the family connection.",
+    "web": ["friends.messages.removeFamilyFailed"],
+    "ios": ["Social/social.error.removeFamily"]
+  },
+  "friends.messages.removeFamilySuccess": {
+    "ko": "{name}님을 가족에서 제외했습니다.",
+    "en": "Removed {name} from family.",
+    "web": ["friends.messages.removeFamilySuccess"]
+  },
+  "friends.messages.removeFamilyTitle": {
+    "ko": "가족에서 제외할까요?",
+    "en": "Remove from family?",
+    "web": ["friends.messages.removeFamilyTitle"],
+    "ios": ["Social/social.confirm.removeFamily.title"]
+  },
+  "friends.messages.reorderFailed": {
+    "ko": "친구 순서 변경에 실패했습니다.",
+    "en": "Couldn't update the friend order.",
+    "web": ["friends.messages.reorderFailed"],
+    "ios": ["Home/home.error.reorder", "Social/social.error.reorder"]
+  },
+  "friends.messages.sendAction": {
+    "ko": "보내기",
+    "en": "Send",
+    "web": ["friends.messages.sendAction"]
+  },
+  "friends.messages.unfriendAction": {
+    "ko": "삭제",
+    "en": "Remove",
+    "web": ["friends.messages.unfriendAction"]
+  },
+  "friends.messages.unfriendConfirm": {
+    "ko": "{name}님을 친구 목록에서 삭제할까요?",
+    "en": "Remove {name} from your friends list?",
+    "web": ["friends.messages.unfriendConfirm"],
+    "ios": ["Social/social.confirm.removeFriend.message"],
+    "iosArgs": ["name"]
+  },
+  "friends.messages.unfriendFailed": {
+    "ko": "친구 삭제에 실패했습니다.",
+    "en": "Couldn't remove the friend.",
+    "web": ["friends.messages.unfriendFailed"],
+    "ios": ["Social/social.error.removeFriend"]
+  },
+  "friends.messages.unfriendSuccess": {
+    "ko": "{name}님을 친구 목록에서 삭제했습니다.",
+    "en": "Removed {name} from your friends list.",
+    "web": ["friends.messages.unfriendSuccess"]
+  },
+  "friends.messages.unfriendTitle": {
+    "ko": "친구를 삭제할까요?",
+    "en": "Remove this friend?",
+    "web": ["friends.messages.unfriendTitle"],
+    "ios": ["Social/social.confirm.removeFriend.title"]
+  },
+  "friends.sections.list": {
+    "ko": "친구 목록",
+    "en": "Friends list",
+    "web": ["friends.sections.list"],
+    "ios": ["Social/social.section.friends"]
+  },
+  "friends.sections.requests": {
+    "ko": "친구 요청",
+    "en": "Friend requests",
+    "web": ["friends.sections.requests"]
+  }
+}

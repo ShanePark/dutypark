@@ -292,7 +292,7 @@ struct SsoSignupView: View {
                     title: oauthString("auth.oauth.signup.discard.title"),
                     message: oauthString("auth.oauth.signup.discard.message"),
                     confirmTitle: oauthString("auth.oauth.signup.discard.action"),
-                    cancelTitle: oauthString("auth.oauth.signup.discard.continue"),
+                    cancelTitle: oauthString("auth.oauth.cancel"),
                     isDestructive: true,
                     isWorking: isWorking,
                     maximumHeight: availableSize.height,

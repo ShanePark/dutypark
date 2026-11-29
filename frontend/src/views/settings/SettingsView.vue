@@ -5,7 +5,9 @@ import { useThemeStore, type ThemeMode } from '@/stores/theme'
 import { useSwal } from '@/composables/useSwal'
 import { usePushNotification } from '@/composables/usePushNotification'
 import PageHeader from '@/components/common/PageHeader.vue'
-import { Info, Loader2, Sun, Moon, Bell, Settings } from '@lucide/vue'
+import ToggleSwitch from '@/components/common/ToggleSwitch.vue'
+import LoadingState from '@/components/common/LoadingState.vue'
+import { Info, Sun, Moon, Bell, Settings } from '@lucide/vue'
 
 const themeStore = useThemeStore()
 const { t } = useI18n()
@@ -99,13 +101,11 @@ onMounted(async () => {
     <PageHeader :title="t('header.menu.settings')" :icon="Settings" show-back back-fallback="/more" />
 
     <!-- Loading State -->
-    <div v-if="loading" class="flex items-center justify-center py-20">
-      <Loader2 class="w-8 h-8 animate-spin text-dp-accent" />
-    </div>
+    <LoadingState v-if="loading" />
 
     <template v-else>
       <!-- Theme Settings Section -->
-      <section class="rounded-xl shadow-sm p-6 mb-4 bg-dp-bg-card border border-dp-border-primary">
+      <section class="rounded-xl shadow-sm p-6 mb-4 max-sm:rounded-lg max-sm:p-4 bg-dp-bg-card border border-dp-border-primary">
         <h2 class="text-lg font-semibold mb-4 flex items-center gap-2 text-dp-text-primary">
           <Sun class="w-5 h-5 text-dp-text-secondary" />
           {{ t('member.theme.sectionTitle') }}
@@ -133,33 +133,24 @@ onMounted(async () => {
       </section>
 
       <!-- Push Notification Settings Section -->
-      <section v-if="showPushSettings" class="rounded-xl shadow-sm p-6 mb-4 bg-dp-bg-card border border-dp-border-primary">
+      <section v-if="showPushSettings" class="rounded-xl shadow-sm p-6 mb-4 max-sm:rounded-lg max-sm:p-4 bg-dp-bg-card border border-dp-border-primary">
         <h2 class="text-lg font-semibold mb-4 flex items-center gap-2 text-dp-text-primary">
           <Bell class="w-5 h-5 text-dp-text-secondary" />
           {{ t('member.push.sectionTitle') }}
         </h2>
-        <button
-          type="button"
-          role="switch"
-          :aria-checked="isPushOn"
-          :disabled="togglingPush || isPushBlocked"
-          @click="togglePushNotification"
-          class="push-toggle-row w-full min-h-11 flex items-center justify-between gap-4 p-3 -mx-3 rounded-lg text-left cursor-pointer disabled:cursor-not-allowed"
-        >
+        <div class="push-toggle-row w-full min-h-11 flex items-center justify-between gap-4 p-3 -mx-3 rounded-lg">
           <span class="min-w-0">
             <span class="block font-medium text-dp-text-primary">{{ t('member.push.toggleLabel') }}</span>
             <span class="block text-sm mt-1 text-dp-text-secondary">{{ t('member.push.toggleDescription') }}</span>
           </span>
-          <span
-            class="push-switch"
-            :class="{ 'push-switch-on': isPushOn, 'push-switch-blocked': isPushBlocked }"
-            aria-hidden="true"
-          >
-            <span class="push-switch-thumb">
-              <Loader2 v-if="togglingPush" class="w-3.5 h-3.5 animate-spin text-dp-accent" />
-            </span>
-          </span>
-        </button>
+          <ToggleSwitch
+            :model-value="isPushOn"
+            :loading="togglingPush"
+            :disabled="isPushBlocked"
+            :label="t('member.push.toggleLabel')"
+            @update:model-value="togglePushNotification"
+          />
+        </div>
         <p v-if="isPushBlocked" class="flex items-start gap-1.5 text-sm mt-3 text-dp-warning">
           <Info class="w-4 h-4 shrink-0 mt-0.5" />
           <span>{{ t('member.push.messages.deniedHelp') }}</span>
@@ -171,55 +162,3 @@ onMounted(async () => {
     </template>
   </div>
 </template>
-
-<style scoped>
-.push-toggle-row {
-  transition: background-color 0.15s ease;
-}
-
-.push-toggle-row:hover:not(:disabled) {
-  background-color: var(--dp-bg-hover);
-}
-
-.push-toggle-row:hover:not(:disabled) .push-switch {
-  box-shadow: 0 0 0 4px var(--dp-accent-bg);
-}
-
-.push-switch {
-  position: relative;
-  display: inline-flex;
-  flex-shrink: 0;
-  width: 3rem;
-  height: 1.75rem;
-  border-radius: 9999px;
-  background-color: var(--dp-border-secondary);
-  transition: background-color 0.2s ease, box-shadow 0.15s ease;
-}
-
-.push-switch-on {
-  background-color: var(--dp-accent);
-}
-
-.push-switch-blocked {
-  opacity: 0.5;
-}
-
-.push-switch-thumb {
-  position: absolute;
-  top: 0.25rem;
-  left: 0.25rem;
-  width: 1.25rem;
-  height: 1.25rem;
-  border-radius: 9999px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background-color: var(--dp-text-on-dark);
-  box-shadow: var(--dp-shadow-sm);
-  transition: transform 0.2s ease;
-}
-
-.push-switch-on .push-switch-thumb {
-  transform: translateX(1.25rem);
-}
-</style>

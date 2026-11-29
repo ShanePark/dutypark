@@ -12,28 +12,34 @@ import { useNotificationStore } from '@/stores/notification'
 import { useNotificationNavigation } from '@/composables/useNotificationNavigation'
 import { useSwal } from '@/composables/useSwal'
 import type { NotificationDto, Page } from '@/types'
-import ProfileAvatar from '@/components/common/ProfileAvatar.vue'
-import {
-  formatNotificationMessage,
-  getNotificationActor,
-} from '@/utils/notificationFormatter'
+import NotificationAvatar from '@/components/common/NotificationAvatar.vue'
+import LoadingState from '@/components/common/LoadingState.vue'
+import ErrorState from '@/components/common/ErrorState.vue'
+import { formatDisplayDateTime } from '@/utils/date'
+import { formatNotificationMessage } from '@/utils/notificationFormatter'
 
 dayjs.extend(relativeTime)
 
 const notificationStore = useNotificationStore()
 const { navigateToNotification } = useNotificationNavigation()
-const { toastSuccess, toastError, showInfo, confirm } = useSwal()
+const { toastSuccess, toastError, confirmAction } = useSwal()
 const route = useRoute()
 const router = useRouter()
 const { locale, t } = useI18n()
 
 const notifications = ref<NotificationDto[]>([])
 const isLoading = ref(false)
+const loadFailed = ref(false)
 const currentPage = ref(0)
 const totalPages = ref(0)
 const pageSize = 20
 
 const hasMorePages = computed(() => currentPage.value < totalPages.value - 1)
+// W7: bulk actions stay disabled while there is nothing for them to change.
+const canMarkAllAsRead = computed(() =>
+  notificationStore.unreadCount > 0 || notifications.value.some(n => !n.isRead),
+)
+const canDeleteRead = computed(() => notifications.value.some(n => n.isRead))
 const dayjsLocale = computed(() => {
   if (locale.value.startsWith('en')) return 'en'
   return 'ko'
@@ -83,6 +89,7 @@ const handlePushRedirect = async (): Promise<boolean> => {
 
 async function loadNotifications(page: number = 0) {
   isLoading.value = true
+  loadFailed.value = false
   try {
     const response: Page<NotificationDto> = await notificationApi.getNotifications(page, pageSize)
     if (page === 0) {
@@ -94,7 +101,11 @@ async function loadNotifications(page: number = 0) {
     totalPages.value = response.totalPages
   } catch (error) {
     console.error('Failed to load notifications:', error)
-    toastError(t('notifications.messages.loadFailed'))
+    if (notifications.value.length === 0) {
+      loadFailed.value = true
+    } else {
+      toastError(t('notifications.messages.loadFailed'))
+    }
   } finally {
     isLoading.value = false
   }
@@ -111,24 +122,11 @@ function formatTimeAgo(dateString: string): string {
 }
 
 function formatDate(dateString: string): string {
-  const format = dayjsLocale.value === 'en'
-    ? 'MMM D, YYYY HH:mm'
-    : 'YYYY.MM.DD HH:mm'
-  return dayjs(dateString).locale(dayjsLocale.value).format(format)
+  return formatDisplayDateTime(dateString, dayjsLocale.value)
 }
 
 function getNotificationMessage(notification: NotificationDto): string {
   return formatNotificationMessage(notification, t)
-}
-
-function getAvatarProps(notification: NotificationDto) {
-  const actor = getNotificationActor(notification)
-  return {
-    memberId: notification.actorId,
-    name: actor?.name ?? '',
-    hasProfilePhoto: actor?.hasProfilePhoto ?? false,
-    profilePhotoVersion: actor?.profilePhotoVersion ?? 0,
-  }
 }
 
 async function handleNotificationClick(notification: NotificationDto) {
@@ -152,10 +150,13 @@ async function handleNotificationClick(notification: NotificationDto) {
 async function handleDeleteNotification(notification: NotificationDto, event: Event) {
   event.stopPropagation()
 
-  const confirmed = await confirm(
-    t('notifications.list.deleteConfirmMessage', { message: getNotificationMessage(notification) }),
-    t('notifications.list.deleteConfirmTitle')
-  )
+  const confirmed = await confirmAction({
+    title: 'notifications.list.deleteConfirmTitle',
+    message: 'notifications.list.deleteConfirmMessage',
+    params: { message: getNotificationMessage(notification) },
+    confirmLabel: 'common.actions.delete',
+    destructive: true,
+  })
   if (!confirmed) return
 
   try {
@@ -169,16 +170,16 @@ async function handleDeleteNotification(notification: NotificationDto, event: Ev
 }
 
 async function handleDeleteAllRead() {
+  if (!canDeleteRead.value) return
   const readNotifications = notifications.value.filter(n => n.isRead)
-  if (readNotifications.length === 0) {
-    showInfo(t('notifications.list.noReadNotifications'))
-    return
-  }
 
-  const confirmed = await confirm(
-    t('notifications.list.deleteAllReadConfirm', { count: readNotifications.length }),
-    t('notifications.list.deleteAllReadTitle')
-  )
+  const confirmed = await confirmAction({
+    title: 'notifications.list.deleteAllReadTitle',
+    message: 'notifications.list.deleteAllReadConfirm',
+    params: { count: readNotifications.length },
+    confirmLabel: 'common.actions.delete',
+    destructive: true,
+  })
   if (!confirmed) return
 
   try {
@@ -191,11 +192,7 @@ async function handleDeleteAllRead() {
 }
 
 async function handleMarkAllAsRead() {
-  const unreadNotifications = notifications.value.filter(n => !n.isRead)
-  if (unreadNotifications.length === 0) {
-    showInfo(t('notifications.list.noUnreadNotifications'))
-    return
-  }
+  if (!canMarkAllAsRead.value) return
 
   try {
     await notificationApi.markAllAsRead()
@@ -231,7 +228,8 @@ watch(
     <PageHeader :title="t('header.menu.notifications')" :icon="Bell" show-back back-fallback="/more">
       <button
         type="button"
-        class="notification-action-btn cursor-pointer flex items-center gap-1.5 text-xs sm:text-sm px-2.5 sm:px-3 py-2 rounded-lg transition-all duration-150 min-h-[44px]"
+        class="notification-action-btn m-hidden cursor-pointer flex items-center gap-1.5 text-xs sm:text-sm px-2.5 sm:px-3 py-2 rounded-lg transition-all duration-150 min-h-[44px]"
+        :disabled="!canMarkAllAsRead"
         @click="handleMarkAllAsRead"
       >
         <CheckCheck class="w-4 h-4" />
@@ -240,7 +238,8 @@ watch(
       </button>
       <button
         type="button"
-        class="notification-delete-btn cursor-pointer flex items-center gap-1.5 text-xs sm:text-sm px-2.5 sm:px-3 py-2 rounded-lg transition-all duration-150 min-h-[44px]"
+        class="notification-delete-btn m-hidden cursor-pointer flex items-center gap-1.5 text-xs sm:text-sm px-2.5 sm:px-3 py-2 rounded-lg transition-all duration-150 min-h-[44px]"
+        :disabled="!canDeleteRead"
         @click="handleDeleteAllRead"
       >
         <Trash2 class="w-4 h-4" />
@@ -249,14 +248,42 @@ watch(
       </button>
     </PageHeader>
 
-    <p class="notification-retention-notice text-xs mb-4">
+    <p class="notification-retention-notice m-hidden text-xs mb-4">
       {{ t('notifications.list.retentionNotice') }}
     </p>
 
+    <!-- Phone: the bulk actions share a row with the retention notice, as on iOS. -->
+    <div class="notification-phone-actions m-only">
+      <p class="notification-retention-notice notification-phone-actions__notice">
+        {{ t('notifications.list.retentionNotice') }}
+      </p>
+      <button
+        type="button"
+        class="notification-action-btn notification-phone-actions__btn"
+        :disabled="!canMarkAllAsRead"
+        @click="handleMarkAllAsRead"
+      >
+        {{ t('notifications.list.markAllAsReadShort') }}
+      </button>
+      <button
+        type="button"
+        class="notification-delete-btn notification-phone-actions__btn"
+        :disabled="!canDeleteRead"
+        @click="handleDeleteAllRead"
+      >
+        {{ t('notifications.list.deleteReadShort') }}
+      </button>
+    </div>
+
     <div class="notification-list-container card">
-      <div v-if="isLoading && notifications.length === 0" class="p-8 text-center">
-        <span class="notification-loading-text text-sm">{{ t('notifications.common.loading') }}</span>
-      </div>
+      <LoadingState v-if="isLoading && notifications.length === 0" size="section" />
+
+      <ErrorState
+        v-else-if="loadFailed"
+        size="section"
+        :message="t('notifications.messages.loadFailed')"
+        @retry="loadNotifications()"
+      />
 
       <div v-else-if="notifications.length === 0" class="p-12 text-center">
         <Bell class="w-12 h-12 mx-auto mb-4 notification-empty-icon" />
@@ -273,19 +300,19 @@ watch(
           @click="handleNotificationClick(notification)"
         >
           <div class="notification-avatar-wrap relative flex-shrink-0">
-            <ProfileAvatar
-              v-bind="getAvatarProps(notification)"
+            <NotificationAvatar
+              :notification="notification"
               size="md"
             />
             <span
               v-if="!notification.isRead"
-              class="notification-unread-dot absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full"
+              class="notification-unread-dot absolute -top-0.5 -right-0.5 w-3 h-3 max-sm:w-2.5 max-sm:h-2.5 rounded-full"
             />
           </div>
           <div class="flex-1 min-w-0">
             <div class="flex items-start justify-between gap-2">
               <p class="notification-list-item-title text-sm font-medium"
-                :class="notification.type === 'SCHEDULE_UPDATED' ? 'whitespace-normal break-words break-keep' : 'line-clamp-2'">
+                :class="notification.type === 'SCHEDULE_UPDATED' ? 'whitespace-normal break-words break-keep' : 'line-clamp-2 max-sm:line-clamp-3 max-sm:break-words max-sm:break-keep'">
                 <template v-if="notification.type === 'SCHEDULE_UPDATED'">
                   <span
                     v-for="(line, index) in getNotificationMessage(notification).split('\n')"
@@ -341,7 +368,7 @@ watch(
   background-color: var(--dp-bg-tertiary);
 }
 
-.notification-action-btn:hover {
+.notification-action-btn:hover:not(:disabled) {
   color: var(--dp-text-primary);
   background-color: var(--dp-bg-hover);
 }
@@ -351,17 +378,47 @@ watch(
   background-color: var(--dp-bg-tertiary);
 }
 
-.notification-delete-btn:hover {
+.notification-delete-btn:hover:not(:disabled) {
   color: var(--dp-danger-hover);
   background-color: var(--dp-danger-bg);
 }
 
-.notification-list-container {
-  overflow: hidden;
+.notification-action-btn:disabled,
+.notification-delete-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
-.notification-loading-text {
-  color: var(--dp-text-muted);
+@media (max-width: 639px) {
+  .notification-phone-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .notification-phone-actions__notice {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    font-size: 0.75rem;
+    line-height: 1.35;
+  }
+
+  .notification-phone-actions__btn {
+    flex: none;
+    min-height: 44px;
+    padding: 0 0.75rem;
+    border-radius: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+}
+
+.notification-list-container {
+  overflow: hidden;
 }
 
 .notification-empty-icon {

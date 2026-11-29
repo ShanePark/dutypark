@@ -321,8 +321,8 @@ final class DatePickerGridLogicTests: XCTestCase {
     }
 
     func testTheFieldReadsTheSelectedDayAndNothingAtAllWhenUnset() {
-        XCTAssertEqual(DatePickerGridLogic.fieldLabel(value("2026-08-20"), locale: Locale(identifier: "ko")), "2026. 08. 20.")
-        XCTAssertEqual(DatePickerGridLogic.fieldLabel(value("2026-08-20"), locale: Locale(identifier: "en")), "08/20/2026")
+        XCTAssertEqual(DatePickerGridLogic.fieldLabel(value("2026-08-20"), locale: Locale(identifier: "ko")), "2026.08.20 (목)")
+        XCTAssertEqual(DatePickerGridLogic.fieldLabel(value("2026-08-20"), locale: Locale(identifier: "en")), "2026.08.20 (Thu)")
         XCTAssertEqual(DatePickerGridLogic.fieldLabel(nil, locale: Locale(identifier: "ko")), "")
         XCTAssertEqual(DatePickerGridLogic.fieldLabel(value("not-a-date"), locale: Locale(identifier: "ko")), "")
     }

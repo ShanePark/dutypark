@@ -3,7 +3,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 const mocks = vi.hoisted(() => ({
   fire: vi.fn(),
   toastFire: vi.fn(),
-  translateGlobal: vi.fn((key: string) => `translated:${key}`),
+  translateGlobal: vi.fn((key: string, values?: Record<string, unknown>) =>
+    values ? `translated:${key}:${JSON.stringify(values)}` : `translated:${key}`),
 }))
 
 vi.mock('sweetalert2', () => ({
@@ -108,5 +109,90 @@ describe('useSwal', () => {
       confirmButtonText: 'Consent and use AI',
       denyButtonText: 'Save without AI',
     }))
+  })
+
+  // Three long labels cannot share one non-wrapping row on a phone, so the phone CSS stacks them.
+  it('marks three-way choices so phones can stack their buttons', async () => {
+    const { choose } = useSwal()
+
+    await choose('Disclosure', 'Use AI?', 'Consent and use AI', 'Save without AI')
+
+    expect(mocks.fire).toHaveBeenCalledWith(expect.objectContaining({
+      customClass: { popup: 'dp-swal-choice' },
+    }))
+  })
+
+  describe('confirmAction', () => {
+    it('asks a titled question with a short verb and the shared cancel label', async () => {
+      const { confirmAction } = useSwal()
+
+      await expect(confirmAction({
+        title: 'friends.confirm.deleteTitle',
+        message: 'friends.confirm.deleteMessage',
+        params: { name: 'Kim' },
+        confirmLabel: 'common.actions.delete',
+      })).resolves.toBe(true)
+
+      const options = mocks.fire.mock.calls[0]![0]
+      expect(options).toMatchObject({
+        titleText: 'translated:friends.confirm.deleteTitle:{"name":"Kim"}',
+        text: 'translated:friends.confirm.deleteMessage:{"name":"Kim"}',
+        showCancelButton: true,
+        confirmButtonText: 'translated:common.actions.delete',
+        cancelButtonText: 'translated:common.actions.cancel',
+        confirmButtonColor: 'var(--dp-accent)',
+        cancelButtonColor: 'var(--dp-bg-tertiary)',
+      })
+    })
+
+    // Swal renders `title` and button labels as HTML; interpolated names must stay text.
+    it('never routes interpolated copy through an HTML option', async () => {
+      const { confirmAction } = useSwal()
+
+      await confirmAction({
+        title: 'friends.confirm.deleteTitle',
+        params: { name: '<img src=x onerror=alert(1)>' },
+        confirmLabel: 'common.actions.delete',
+      })
+
+      const options = mocks.fire.mock.calls[0]![0]
+      expect(options).not.toHaveProperty('title')
+      expect(options).not.toHaveProperty('html')
+      expect(options.confirmButtonText).toBe('translated:common.actions.delete')
+    })
+
+    it('omits the body when there is no message', async () => {
+      const { confirmAction } = useSwal()
+
+      await confirmAction({ title: 'a.title', confirmLabel: 'a.confirm' })
+
+      expect(mocks.fire.mock.calls[0]![0]).not.toHaveProperty('text')
+    })
+
+    it('paints destructive confirmations with the danger colour', async () => {
+      const { confirmAction } = useSwal()
+
+      await confirmAction({
+        title: 'a.title',
+        confirmLabel: 'common.actions.delete',
+        cancelLabel: 'a.keep',
+        destructive: true,
+        animation: false,
+      })
+
+      expect(mocks.fire).toHaveBeenCalledWith(expect.objectContaining({
+        icon: 'warning',
+        confirmButtonColor: 'var(--dp-danger-hover)',
+        cancelButtonText: 'translated:a.keep',
+        animation: false,
+      }))
+    })
+
+    it('resolves false when the dialog is dismissed or cancelled', async () => {
+      mocks.fire.mockResolvedValue({ isConfirmed: false, isDismissed: true })
+      const { confirmAction } = useSwal()
+
+      await expect(confirmAction({ title: 'a.title', confirmLabel: 'a.confirm' })).resolves.toBe(false)
+    })
   })
 })

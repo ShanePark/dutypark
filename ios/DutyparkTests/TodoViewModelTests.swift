@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 import Testing
 import UIKit
 @testable import Dutypark
@@ -352,6 +353,84 @@ struct TodoViewModelTests {
         #expect(modalSource.contains("model.move(currentTodo, to: destination)"))
     }
 
+    /// At 375pt each of the three chips is about 109pt wide, too narrow for the full-size icon
+    /// plus "In progress". Dropping the icon left that one chip without the mark its neighbours
+    /// carry, so every layout keeps the icon: the chip tightens the icon and spacing first and
+    /// only then shrinks the label, so the whole label stays visible in Korean and English.
+    @Test
+    func statusChipsKeepTheWholeLabelAtCompactWidth() throws {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+        let boardSource = try String(
+            contentsOf: root.appending(path: "Dutypark/Features/Todo/TodoView.swift"),
+            encoding: .utf8
+        )
+        let start = try #require(boardSource.range(of: "private func statusChipContent("))
+        let end = try #require(
+            boardSource.range(of: "@ViewBuilder\n    private var content: some View", range: start.upperBound..<boardSource.endIndex)
+        )
+        let chip = String(boardSource[start.lowerBound..<end.lowerBound])
+
+        #expect(chip.contains("ViewThatFits(in: .horizontal)"))
+        #expect(chip.components(separatedBy: "HStack(spacing:").count - 1 == 3)
+        #expect(chip.components(separatedBy: "statusChipIcon(status, size:").count - 1 == 3,
+                "every layout shows the icon")
+        #expect(chip.contains("Image(systemName: status.systemImage)"))
+        #expect(chip.contains(".minimumScaleFactor(0.8)"))
+        #expect(boardSource.contains("statusChipContent(status)"))
+    }
+
+    /// The title's counter belongs to the whole row, like every other counter in the app: it
+    /// ends where the status picker does, not where the title field does.
+    @Test
+    func editorTitleCounterEndsAtTheRowsTrailingEdge() throws {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+        let source = try String(
+            contentsOf: root.appending(path: "Dutypark/Features/Todo/TodoView.swift"),
+            encoding: .utf8
+        )
+        let formStart = try #require(source.range(of: "private var formContent: some View"))
+        let titleStart = try #require(source.range(of: "private var titleField: some View"))
+        let pickerStart = try #require(source.range(of: "private var statusPicker: some View"))
+        let form = String(source[formStart.lowerBound..<titleStart.lowerBound])
+        let title = String(source[titleStart.lowerBound..<pickerStart.lowerBound])
+
+        #expect(!form.contains("HStack(alignment: .bottom"))
+        #expect(!form.contains("statusPicker"))
+        let counter = try #require(title.range(of: #""\(draft.title.count)/50""#))
+        let field = try #require(title.range(of: "TextField(\"\", text: $draft.title"))
+        let picker = try #require(title.range(of: "statusPicker"))
+        #expect(counter.lowerBound < field.lowerBound, "The counter heads the row")
+        #expect(field.lowerBound < picker.lowerBound, "The picker shares the field's line, under the counter")
+    }
+
+    /// The attachment controls sit on the form itself: a tinted, clipped well around them drew a
+    /// grey band under the add button and cut off the last file row's bottom border.
+    @Test
+    func editorAttachmentsSitOnTheFormWithoutAClippedWell() throws {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+        let source = try String(
+            contentsOf: root.appending(path: "Dutypark/Features/Todo/TodoView.swift"),
+            encoding: .utf8
+        )
+        let picker = try String(
+            contentsOf: root.appending(path: "Dutypark/Features/Attachments/AttachmentPicker.swift"),
+            encoding: .utf8
+        )
+        let use = try #require(source.range(of: "AttachmentPicker(model: attachmentModel)"))
+        let after = String(source[use.upperBound...].prefix(160))
+
+        #expect(!after.contains(".background(DPColor.backgroundTertiary)"))
+        #expect(!after.contains(".clipShape("))
+        #expect(!picker.contains(".stroke(DPColor.borderPrimary"), "Row borders are drawn inside their rows")
+        #expect(picker.contains(".strokeBorder(DPColor.borderPrimary, lineWidth: DPChrome.borderWidth)"))
+    }
+
     @Test
     func todoDetailFooterOwnActionsIncludeStatusEditAndDelete() throws {
         let root = URL(fileURLWithPath: #filePath)
@@ -497,6 +576,16 @@ struct TodoViewModelTests {
         #expect(!addClosure.contains("selectStatus("))
     }
 
+    /// The web's add card is `border: 2px dashed var(--dp-accent-border)`: half-strength
+    /// accent in light mode and the full accent in dark mode, drawn with the drop target's dash.
+    @Test
+    func addCardBorderMatchesTheWebDashedAccentBorder() {
+        #expect(TodoBoardLayout.dashedBorder.lineWidth == 2)
+        #expect(TodoBoardLayout.dashedBorder.dash == [7, 5])
+        #expect(TodoBoardLayout.addCardBorderOpacity(for: .light) == 0.5)
+        #expect(TodoBoardLayout.addCardBorderOpacity(for: .dark) == 1)
+    }
+
     @Test
     func nonEmptyColumnsOfferACompactDashedAddCardAfterTheLastCard() throws {
         let root = URL(fileURLWithPath: #filePath)
@@ -509,9 +598,9 @@ struct TodoViewModelTests {
         let columnStart = try #require(source.range(of: "private struct TodoKanbanColumn: View"))
         let cardStart = try #require(source.range(of: "private struct TodoCard: View", range: columnStart.upperBound..<source.endIndex))
         let column = String(source[columnStart.lowerBound..<cardStart.lowerBound])
-        let emptyCard = try #require(column.range(of: "TodoColumnAddCard(isCompact: false, action: add)"))
+        let emptyCard = try #require(column.range(of: "TodoColumnAddCard(isCompact: false, tint: status.color, action: add)"))
         let cards = try #require(column.range(of: "ForEach(Array(todos.enumerated())"))
-        let row = try #require(column.range(of: "TodoColumnAddCard(isCompact: true, action: add)"))
+        let row = try #require(column.range(of: "TodoColumnAddCard(isCompact: true, tint: status.color, action: add)"))
         let rowID = try #require(column.range(of: #".accessibilityIdentifier("todo.addRow.\(status.rawValue)")"#))
         let dropZone = try #require(column.range(of: "TodoColumnDropZone("))
 
@@ -528,7 +617,13 @@ struct TodoViewModelTests {
         let addCard = String(source[viewStart.lowerBound..<viewEnd.lowerBound])
         #expect(addCard.contains(".frame(maxWidth: .infinity, minHeight: isCompact ? DPSize.minimumTouchTarget : 112)"))
         #expect(addCard.contains("DPColor.backgroundCard.opacity(0.6)"))
-        #expect(addCard.contains("DPColor.accent.opacity(0.25), style: StrokeStyle(lineWidth: 1, dash: [5])"))
+        // The card takes its column's tint, so an empty Done column is not drawn in To do's blue.
+        #expect(addCard.contains(".foregroundStyle(tint)"))
+        // The web outlines the card with a 2px dash in `--dp-accent-border`; the card keeps
+        // its column's tint at that strength and shares the drop target's dash.
+        #expect(addCard.contains(".stroke(tint.opacity(TodoBoardLayout.addCardBorderOpacity(for: colorScheme)), style: TodoBoardLayout.dashedBorder)"))
+        #expect(column.contains("style: TodoBoardLayout.dashedBorder"))
+        #expect(!addCard.contains("DPColor.accent"))
         #expect(addCard.contains("RoundedRectangle(cornerRadius: DPRadius.large)"))
         #expect(addCard.contains("HStack(spacing: 6)"))
         #expect(addCard.components(separatedBy: #"todoLocalized("todo.action.add")"#).count == 3)
@@ -1075,7 +1170,7 @@ struct TodoViewModelTests {
         #expect(TodoDestructiveConfirmation.delete.actionKey == "todo.action.delete")
         #expect(TodoDestructiveConfirmation.leaveTag.titleKey == "todo.confirm.leaveTitle")
         #expect(TodoDestructiveConfirmation.leaveTag.messageKey == "todo.confirm.leaveMessage")
-        #expect(TodoDestructiveConfirmation.leaveTag.actionKey == "todo.action.leaveTag")
+        #expect(TodoDestructiveConfirmation.leaveTag.actionKey == "todo.confirm.leaveAction")
     }
 
     @Test(arguments: [
@@ -1585,6 +1680,78 @@ struct TodoViewModelTests {
     }
 
     @Test
+    func setAssignmentPatchesReturnedTodoAndEmitsSuccessAfterRepository() async {
+        let friend = MemberPreviewDTO(id: 7, name: "Friend", teamId: nil, team: nil, hasProfilePhoto: false, profilePhotoVersion: 0)
+        let todo = makeTodo(tags: [friend])
+        let assigned = makeTodo(id: todo.uuid, tags: [friend], assignees: [friend])
+        let repository = FakeTodoRepository(board: makeBoard(todo: [todo]), assignmentResponse: assigned)
+        let haptics = DPHapticCenter()
+        let model = TodoViewModel(repository: repository, hapticCenter: haptics)
+        await model.load()
+        #expect(haptics.event == nil)
+
+        let succeeded = await model.setAssignment(todo, memberID: 7, assigned: true)
+
+        #expect(succeeded)
+        #expect(await repository.assignmentCalls == [FakeAssignmentCall(id: todo.uuid, memberID: 7, assigned: true)])
+        #expect(model.todos(for: .todo).first?.assignees == [friend])
+        #expect(haptics.event?.kind == .success)
+
+        let unassigned = await model.setAssignment(assigned, memberID: 7, assigned: false)
+
+        #expect(unassigned)
+        #expect(await repository.assignmentCalls.last == FakeAssignmentCall(id: todo.uuid, memberID: 7, assigned: false))
+    }
+
+    @Test
+    func setAssignmentFailureSetsErrorKeyAndEmitsError() async {
+        let todo = makeTodo()
+        let original = makeBoard(todo: [todo])
+        let repository = FakeTodoRepository(board: original, shouldFailAssignment: true)
+        let haptics = DPHapticCenter()
+        let model = TodoViewModel(repository: repository, hapticCenter: haptics)
+        await model.load()
+
+        let succeeded = await model.setAssignment(todo, memberID: 7, assigned: true)
+
+        #expect(!succeeded)
+        #expect(await repository.assignmentCalls.count == 1)
+        #expect(model.board == original)
+        #expect(model.errorKey == "todo.error.assign")
+        #expect(haptics.event?.kind == .error)
+    }
+
+    @Test
+    func statusMoveKeepsAssignees() async {
+        let friend = MemberPreviewDTO(id: 7, name: "Friend", teamId: nil, team: nil, hasProfilePhoto: false, profilePhotoVersion: 0)
+        let todo = makeTodo(tags: [friend], assignees: [friend])
+        let repository = FakeTodoRepository(board: makeBoard(todo: [todo]))
+        let model = TodoViewModel(repository: repository, hapticCenter: DPHapticCenter())
+        await model.load()
+
+        let moved = await model.drop(todoID: todo.uuid, into: .inProgress)
+
+        #expect(moved)
+        #expect(model.todos(for: .inProgress).first?.assignees == [friend])
+    }
+
+    @Test
+    func setAssignmentOfflineIsRejectedWithWarning() async {
+        let todo = makeTodo()
+        let repository = FakeTodoRepository(board: makeBoard(todo: [todo]))
+        let haptics = DPHapticCenter()
+        let model = TodoViewModel(repository: repository, hapticCenter: haptics)
+        model.configureSession(accountID: 42, availability: .offline)
+
+        let succeeded = await model.setAssignment(todo, memberID: 7, assigned: true)
+
+        #expect(!succeeded)
+        #expect(await repository.assignmentCalls.isEmpty)
+        #expect(model.errorKey == "todo.error.offlineReadOnly")
+        #expect(haptics.event?.kind == .warning)
+    }
+
+    @Test
     func bannedWordingStopsATodoBeforeItReachesTheRepository() async {
         let defaults = UserDefaults(suiteName: "todo-content-filter-\(UUID().uuidString)")!
         defaults.set(["시발"], forKey: "dp-banned-words")
@@ -1620,6 +1787,9 @@ private actor FakeTodoRepository: TodoRepository {
     var fetchBoardCount = 0
     let shouldFailPositionUpdate: Bool
     let shouldFailAttachmentFetch: Bool
+    let assignmentResponse: TodoDTO?
+    let shouldFailAssignment: Bool
+    var assignmentCalls: [FakeAssignmentCall] = []
 
     init(
         board: TodoBoardDTO,
@@ -1630,9 +1800,13 @@ private actor FakeTodoRepository: TodoRepository {
         updateResponse: TodoDTO? = nil,
         statusResponse: TodoDTO? = nil,
         cleanupResponse: TodoCompletedCleanupResponse? = nil,
-        postCleanupBoard: TodoBoardDTO? = nil
+        postCleanupBoard: TodoBoardDTO? = nil,
+        assignmentResponse: TodoDTO? = nil,
+        shouldFailAssignment: Bool = false
     ) {
         self.board = board
+        self.assignmentResponse = assignmentResponse
+        self.shouldFailAssignment = shouldFailAssignment
         self.attachments = attachments
         self.createResponse = createResponse
         self.updateResponse = updateResponse
@@ -1690,6 +1864,20 @@ private actor FakeTodoRepository: TodoRepository {
 
     func leaveTag(id: TodoID) async throws {}
 
+    func assign(id: TodoID, memberID: MemberID) async throws -> TodoDTO {
+        try recordAssignment(id: id, memberID: memberID, assigned: true)
+    }
+
+    func unassign(id: TodoID, memberID: MemberID) async throws -> TodoDTO {
+        try recordAssignment(id: id, memberID: memberID, assigned: false)
+    }
+
+    private func recordAssignment(id: TodoID, memberID: MemberID, assigned: Bool) throws -> TodoDTO {
+        assignmentCalls.append(FakeAssignmentCall(id: id, memberID: memberID, assigned: assigned))
+        if shouldFailAssignment { throw CocoaError(.fileWriteUnknown) }
+        return try assignmentResponse ?? todo(id: id)
+    }
+
     func clearCompleted(todoIDs: [TodoID]) async throws -> TodoCompletedCleanupResponse {
         completedCleanupIDs = todoIDs
         guard let cleanupResponse else { throw CocoaError(.fileNoSuchFile) }
@@ -1707,6 +1895,12 @@ private actor FakeTodoRepository: TodoRepository {
         }
         return todo
     }
+}
+
+private struct FakeAssignmentCall: Equatable, Sendable {
+    let id: TodoID
+    let memberID: MemberID
+    let assigned: Bool
 }
 
 private actor TodoMutationCacheSpy: OfflineCacheProviding {
@@ -1734,7 +1928,9 @@ private func makeTodo(
     title: String = "Todo",
     status: TodoStatus = .todo,
     isTagged: Bool = false,
-    hasAttachments: Bool = false
+    hasAttachments: Bool = false,
+    tags: [MemberPreviewDTO] = [],
+    assignees: [MemberPreviewDTO] = []
 ) -> TodoDTO {
     TodoDTO(
         id: rawID ?? id.uuidString,
@@ -1749,8 +1945,10 @@ private func makeTodo(
         isTagged: isTagged,
         owner: isTagged ? "Owner" : "Me",
         taggedByMember: nil,
-        tags: [],
-        hasAttachments: hasAttachments
+        tags: tags,
+        hasAttachments: hasAttachments,
+        assignees: assignees,
+        isAssignedToMe: false
     )
 }
 

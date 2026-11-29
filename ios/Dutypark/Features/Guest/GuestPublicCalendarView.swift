@@ -34,6 +34,7 @@ struct GuestPublicCalendarView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @StateObject private var model: GuestPublicCalendarViewModel
     @State private var showsMonthPicker = false
+    @State private var monthPickerCanDismiss = true
     @State private var showsReportLoginPrompt = false
     private let memberID: MemberID
 
@@ -52,23 +53,13 @@ struct GuestPublicCalendarView: View {
                 ProgressView(GuestLocalization.text("guest.calendar.loading"))
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if model.hasError && model.days.isEmpty {
-                VStack(spacing: DPSpacing.medium) {
-                    Image(systemName: "exclamationmark.triangle")
-                        .font(.system(size: 32))
-                        .foregroundStyle(DPColor.danger)
-                    Text(GuestLocalization.text("guest.calendar.error.title"))
-                        .font(DPFont.bold(size: 17, relativeTo: .headline))
-                    Text(GuestLocalization.text("guest.calendar.error.message"))
-                        .font(DPTypography.supporting)
-                        .foregroundStyle(DPColor.textSecondary)
-                        .multilineTextAlignment(.center)
-                    Button(GuestLocalization.text("guest.retry")) {
-                        Task { await retryLoad() }
-                    }
-                    .buttonStyle(DPPrimaryButtonStyle())
-                }
-                .padding(DPSpacing.large)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                // A5: the shared load-failure state, as on the signed-in calendar.
+                DPErrorState(
+                    title: GuestLocalization.text("guest.calendar.error.title"),
+                    message: GuestLocalization.text("guest.calendar.error.message"),
+                    retryTitle: GuestLocalization.text("guest.retry"),
+                    retryAction: { Task { await retryLoad() } }
+                )
             } else {
                 content
             }
@@ -109,31 +100,35 @@ struct GuestPublicCalendarView: View {
         }
         .task { if model.days.isEmpty { await model.load() } }
         .refreshable { await retryLoad() }
-        .sheet(isPresented: $showsMonthPicker) {
-            DPYearMonthPicker(
-                selectedYear: model.year,
-                selectedMonth: model.month,
-                title: Text(verbatim: GuestLocalization.text("guest.calendar.month.choose")),
-                previousYearLabel: Text(
-                    verbatim: GuestLocalization.text("guest.calendar.month.previousYear")
-                ),
-                nextYearLabel: Text(
-                    verbatim: GuestLocalization.text("guest.calendar.month.nextYear")
-                ),
-                currentMonthTitle: Text(
-                    verbatim: GuestLocalization.text("guest.calendar.month.current")
-                ),
-                cancelTitle: GuestLocalization.text("guest.close"),
-                identifierPrefix: "guest.calendar.monthPicker",
-                onSelect: { year, month in
+        .fullScreenCover(isPresented: $showsMonthPicker) {
+            DPModalOverlay(
+                onDismiss: {
                     showsMonthPicker = false
-                    Task { await model.selectYearMonth(year: year, month: month) }
+                    monthPickerCanDismiss = true
                 },
-                onCurrentMonth: {
-                    showsMonthPicker = false
-                    Task { await model.goToToday() }
-                }
-            )
+                canDismiss: monthPickerCanDismiss
+            ) { availableSize, dismiss in
+                DPMonthPickerModal(
+                    selectedYear: model.year,
+                    selectedMonth: model.month,
+                    availableHeight: availableSize.height,
+                    labels: DPMonthPickerModal.Labels(
+                        title: GuestLocalization.text("guest.calendar.month.choose"),
+                        cancel: GuestLocalization.text("guest.cancel"),
+                        currentMonth: GuestLocalization.text("guest.calendar.month.current"),
+                        month: { DPYearMonthPickerLocalization.monthName($0) },
+                        previousYear: { _ in GuestLocalization.text("guest.calendar.month.previousYear") },
+                        nextYear: { _ in GuestLocalization.text("guest.calendar.month.nextYear") }
+                    ),
+                    identifierPrefix: "guest.calendar.monthPicker",
+                    onDismissabilityChange: { monthPickerCanDismiss = $0 },
+                    onSelect: { year, month in
+                        await model.selectYearMonth(year: year, month: month)
+                    },
+                    onCurrentMonth: { await model.goToToday(emitFeedback: false) },
+                    dismiss: dismiss
+                )
+            }
         }
         .fullScreenCover(item: $model.selectedDay) { day in
             DPModalOverlay(
@@ -243,7 +238,7 @@ struct GuestPublicCalendarView: View {
             }
         ) {
             DPHapticCenter.shared.emit(.selection)
-            showsMonthPicker = true
+            withoutPresentationAnimation { showsMonthPicker = true }
         }
         .frame(maxWidth: .infinity)
         .overlay(alignment: .trailing) {
@@ -303,8 +298,13 @@ struct GuestPublicCalendarView: View {
             daysFromStart: \.daysFromStart,
             totalDays: \.totalDays
         )
+        let today = CalendarDateSupport.calendar.dateComponents([.year, .month, .day], from: Date())
         let ribbonDays = visibleCalendarDays.map {
-            DPCalendarSpanRibbonDay(dutyColor: $0.duty?.dutyColor, isCurrentMonth: $0.cell.isCurrentMonth)
+            DPCalendarSpanRibbonDay(
+                dutyColor: $0.duty?.dutyColor,
+                isCurrentMonth: $0.cell.isCurrentMonth,
+                isToday: $0.cell.year == today.year && $0.cell.month == today.month && $0.cell.day == today.day
+            )
         }
         return VStack(spacing: DPCalendarCellStyle.gutterWidth) {
             DPCalendarWeekdayRow(
@@ -322,6 +322,8 @@ struct GuestPublicCalendarView: View {
                 GuestCalendarDayCell(
                     day: day,
                     weekday: index % 7,
+                    isFirstRow: index < 7,
+                    isLastRow: index / 7 == (visibleCalendarDays.count - 1) / 7,
                     spanLanes: spanLanes[index],
                     weekDays: DPCalendarSpanRibbonDay.week(containing: index, in: ribbonDays)
                 )
@@ -514,6 +516,8 @@ private struct GuestReportLoginPrompt: View {
 private struct GuestCalendarDayCell: View {
     let day: GuestCalendarDay
     let weekday: Int
+    let isFirstRow: Bool
+    let isLastRow: Bool
     let spanLanes: [DPCalendarSpanLanes.Placement<ScheduleDTO>?]
     let weekDays: [DPCalendarSpanRibbonDay]
 
@@ -525,7 +529,9 @@ private struct GuestCalendarDayCell: View {
             isCurrentMonth: isCurrentMonth,
             isToday: isToday,
             hasHoliday: !day.holidays.isEmpty,
-            ribbonColumn: DPCalendarSpanLanes.startsRibbon(spanLanes, column: weekday) ? weekday : nil
+            ribbonColumn: DPCalendarSpanLanes.startsRibbon(spanLanes, column: weekday) ? weekday : nil,
+            isFirstRow: isFirstRow,
+            isLastRow: isLastRow
         ) {
             EmptyView()
         } content: {
@@ -708,29 +714,7 @@ private struct GuestCalendarDayDetailView: View {
     }
 
     private var modalHeader: some View {
-        HStack(spacing: DPSpacing.small) {
-            Text(formattedDate)
-                .font(DPTypography.heading)
-                .foregroundStyle(DPColor.textPrimary)
-                .lineLimit(1)
-
-            Spacer()
-
-            Button {
-                dismiss()
-            } label: {
-                Image(systemName: "xmark")
-                    .font(.system(size: 17, weight: .semibold))
-                    .frame(width: DPSize.minimumTouchTarget, height: DPSize.minimumTouchTarget)
-            }
-            .buttonStyle(.plain)
-            .foregroundStyle(DPColor.textPrimary)
-            .accessibilityLabel(GuestLocalization.text("guest.close"))
-        }
-        .padding(.leading, 14)
-        .padding(.trailing, DPSpacing.extraSmall)
-        .padding(.vertical, DPSpacing.extraSmall)
-        .background(DPColor.backgroundTertiary)
+        DPModalHeader(Text(verbatim: formattedDate), onClose: dismiss)
     }
 
     private func scheduleCard(_ schedule: ScheduleDTO) -> some View {
@@ -788,11 +772,11 @@ private struct GuestCalendarDayDetailView: View {
         guard let date = CalendarDateSupport.date(from: day.cell.date) else {
             return day.cell.date.rawValue
         }
-        let dateFormatter = DateFormatter()
-        dateFormatter.locale = selectedLocale
-        dateFormatter.calendar = CalendarDateSupport.calendar
-        dateFormatter.setLocalizedDateFormatFromTemplate("yyyyMMMMdEEE")
-        return dateFormatter.string(from: date)
+        return DPDisplayDateFormat.date(
+            date,
+            locale: selectedLocale,
+            timeZone: CalendarDateSupport.calendar.timeZone
+        )
     }
 
     private var selectedLocale: Locale {

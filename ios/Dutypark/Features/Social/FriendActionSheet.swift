@@ -124,7 +124,8 @@ struct FriendActionSheet: View {
                 Text(title)
                     .font(DPFont.light(size: 15, relativeTo: .subheadline))
                     .multilineTextAlignment(.leading)
-                    .lineLimit(2)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
                 Spacer(minLength: 0)
             }
             .foregroundStyle(color)

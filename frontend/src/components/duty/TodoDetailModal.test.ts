@@ -56,10 +56,12 @@ describe('TodoDetailModal status changes', () => {
     expect(todoDetailModal).not.toMatch(/<OverflowMenu[\s\S]*?emit\('untagSelf'/)
   })
 
-  it('keeps primary footer actions equal-width while reserving report for its own trigger', () => {
+  // Below sm the three owner actions share a 375px row, so each column first takes its
+  // content width and "Change status" stays on one line; from sm up they are equal again.
+  it('keeps primary footer actions equal-width from sm up while reserving report for its own trigger', () => {
     expect(todoDetailModal).toContain('todo-detail-footer-actions')
     expect(todoDetailModal).toContain('todo-detail-primary-actions')
-    expect(todoDetailModal).toContain("isTaggedTodo ? 'grid-cols-2' : 'grid-cols-3'")
+    expect(todoDetailModal).toContain("isTaggedTodo ? 'grid-cols-2' : 'grid-cols-[repeat(3,minmax(0,auto))] sm:grid-cols-3'")
     expect(todoDetailModal).toContain('todo-detail-report-trigger')
   })
 
@@ -117,5 +119,34 @@ describe('TodoDetailModal due date field', () => {
     expect(todoDetailModal).toContain('DatePickerField')
     expect(todoDetailModal).toMatch(/<DatePickerField[\s\S]*?v-model="editDueDate"/)
     expect(todoDetailModal).not.toContain('type="date"')
+  })
+})
+
+describe('TodoDetailModal assignment toggles in parents', () => {
+  it('passes the signed-in member and handles toggles through the assignee API', () => {
+    for (const view of [dutyView, todoBoardView]) {
+      expect(view).toMatch(/<TodoDetailModal[\s\S]*?:current-member-id="[^"]+"[\s\S]*?@assignment-toggle="[^"]+"/)
+      expect(view).toContain('await todoApi.assign(todoId, memberId)')
+      expect(view).toContain('await todoApi.unassign(todoId, memberId)')
+      expect(view).toContain("fallbackKey: 'duty.todo.messages.assignFailed'")
+      expect(view).toContain('assigneeIds: data.assigneeIds')
+    }
+    expect(todoBoardView).toMatch(/<TodoAddModal[\s\S]*?:current-member-id="currentMemberId"/)
+    expect(dutyView).toContain('assignees: apiTodo.assignees ?? []')
+    expect(dutyView).toContain('isAssignedToMe: apiTodo.isAssignedToMe ?? false')
+  })
+})
+
+describe('TodoDetailModal Me pill photo in parents', () => {
+  it('passes the signed-in member\'s profile photo to both todo modals', () => {
+    expect(todoBoardView).toContain('memberApi.getMyInfo()')
+    for (const modal of ['TodoAddModal', 'TodoDetailModal']) {
+      expect(todoBoardView).toMatch(new RegExp(
+        `<${modal}[\\s\\S]*?:current-member-has-profile-photo="currentMemberHasProfilePhoto"[\\s\\S]*?:current-member-profile-photo-version="currentMemberProfilePhotoVersion"`,
+      ))
+    }
+    expect(dutyView).toMatch(
+      /<TodoDetailModal[\s\S]*?:current-member-has-profile-photo="isMyCalendar && memberHasProfilePhoto"[\s\S]*?:current-member-profile-photo-version="isMyCalendar \? memberProfilePhotoVersion : 0"/,
+    )
   })
 })

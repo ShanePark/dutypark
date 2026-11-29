@@ -4,6 +4,7 @@ import com.tistory.shanepark.dutypark.DutyparkIntegrationTest
 import com.tistory.shanepark.dutypark.attachment.domain.entity.Attachment
 import com.tistory.shanepark.dutypark.attachment.domain.enums.AttachmentContextType
 import com.tistory.shanepark.dutypark.attachment.repository.AttachmentRepository
+import com.tistory.shanepark.dutypark.attachment.service.StoragePathResolver
 import com.tistory.shanepark.dutypark.common.exceptions.BadRequestException
 import com.tistory.shanepark.dutypark.member.block.repository.MemberBlockRepository
 import com.tistory.shanepark.dutypark.member.domain.entity.Member
@@ -23,6 +24,7 @@ import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.springframework.beans.factory.annotation.Autowired
+import java.nio.file.Files
 import java.time.LocalDateTime
 import java.util.UUID
 
@@ -54,6 +56,9 @@ class ReportServiceIntegrationTest : DutyparkIntegrationTest() {
 
     @Autowired
     lateinit var memberBlockRepository: MemberBlockRepository
+
+    @Autowired
+    lateinit var storagePathResolver: StoragePathResolver
 
     @Test
     fun `report member stores member snapshot`() {
@@ -99,6 +104,71 @@ class ReportServiceIntegrationTest : DutyparkIntegrationTest() {
         val report = contentReportRepository.findById(result.id).orElseThrow()
         assertThat(report.contentSnapshot)
             .isEqualTo("이름: ${TestData.member2.name}\n프로필 사진: 없음(version 0)")
+    }
+
+    @Test
+    fun `report member copies the current profile photo as evidence`() {
+        val reported = reload(TestData.member2)
+        val photoRelativePath = "PROFILE/${reported.id}/evidence-source.png"
+        val photo = storagePathResolver.getStorageRoot().resolve(photoRelativePath)
+        Files.createDirectories(photo.parent)
+        Files.write(photo, byteArrayOf(7, 8, 9))
+        reported.profilePhotoPath = photoRelativePath
+        flushAndClear()
+
+        val result = reportService.createReport(TestData.member.id!!, memberReportRequest(TestData.member2))
+        flushAndClear()
+
+        val report = contentReportRepository.findById(result.id).orElseThrow()
+        assertThat(report.snapshotPhotoPath).isEqualTo("REPORT_EVIDENCE/${result.id}/photo.png")
+        val copy = storagePathResolver.getStorageRoot().resolve(report.snapshotPhotoPath!!)
+        assertThat(Files.readAllBytes(copy)).containsExactly(7, 8, 9)
+        Files.write(photo, byteArrayOf(1))
+        assertThat(Files.readAllBytes(copy)).containsExactly(7, 8, 9)
+        assertThat(adminReportService.findReport(result.id).snapshotPhotoAvailable).isTrue()
+    }
+
+    @Test
+    fun `report member copies a legacy profile attachment photo as evidence`() {
+        val reported = reload(TestData.member2)
+        val profileDir = storagePathResolver.getStorageRoot().resolve("PROFILE/${reported.id}")
+        Files.createDirectories(profileDir)
+        Files.write(profileDir.resolve("legacy-evidence-source.jpg"), byteArrayOf(4, 5, 6))
+        attachmentRepository.save(
+            Attachment(
+                contextType = AttachmentContextType.PROFILE,
+                contextId = reported.id.toString(),
+                uploadSessionId = null,
+                originalFilename = "profile.jpg",
+                storedFilename = "legacy-evidence-source.jpg",
+                contentType = "image/jpeg",
+                size = 3,
+                storagePath = profileDir.toString(),
+                createdBy = reported.id!!,
+            )
+        )
+        flushAndClear()
+
+        val result = reportService.createReport(TestData.member.id!!, memberReportRequest(TestData.member2))
+        flushAndClear()
+
+        val report = contentReportRepository.findById(result.id).orElseThrow()
+        assertThat(report.snapshotPhotoPath).isEqualTo("REPORT_EVIDENCE/${result.id}/photo.jpg")
+        val copy = storagePathResolver.getStorageRoot().resolve(report.snapshotPhotoPath!!)
+        assertThat(Files.readAllBytes(copy)).containsExactly(4, 5, 6)
+    }
+
+    @Test
+    fun `report member without a photo file stores no evidence copy`() {
+        val reported = reload(TestData.member2)
+        reported.profilePhotoPath = "PROFILE/${reported.id}/missing.png"
+        flushAndClear()
+
+        val result = reportService.createReport(TestData.member.id!!, memberReportRequest(TestData.member2))
+        flushAndClear()
+
+        assertThat(contentReportRepository.findById(result.id).orElseThrow().snapshotPhotoPath).isNull()
+        assertThat(adminReportService.findReport(result.id).snapshotPhotoAvailable).isFalse()
     }
 
     @Test

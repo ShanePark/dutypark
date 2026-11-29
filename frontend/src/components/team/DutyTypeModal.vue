@@ -7,6 +7,8 @@ import { teamApi } from '@/api/team'
 import Pickr from '@simonwep/pickr'
 import '@simonwep/pickr/dist/themes/monolith.min.css'
 import CharacterCounter from '@/components/common/CharacterCounter.vue'
+import InlineErrorMessage from '@/components/common/InlineErrorMessage.vue'
+import { useTouchedFields } from '@/composables/useTouchedFields'
 import type { DutyTypeDto } from '@/types'
 import { Check, X } from '@lucide/vue'
 import { resolveApiErrorMessage } from '@/utils/resolveApiError'
@@ -33,7 +35,7 @@ const emit = defineEmits<{
   'update:saving': [boolean]
 }>()
 
-const { showWarning, showError, toastSuccess } = useSwal()
+const { showWarning, toastSuccess } = useSwal()
 const { t, locale } = useI18n()
 const contentFilterStore = useContentFilterStore()
 
@@ -77,6 +79,9 @@ const hasDuplicateDutyTypeName = computed(() =>
   )
 )
 const isDutyTypeNameInvalid = computed(() => !trimmedDutyTypeName.value || hasDuplicateDutyTypeName.value)
+const dutyTypeFields = useTouchedFields<'name'>()
+const showDutyTypeNameInvalid = computed(() => dutyTypeFields.showInvalid('name', isDutyTypeNameInvalid.value))
+const saveError = ref<string | null>(null)
 const isDutyTypeSaveDisabled = computed(() => props.saving || submitting.value || isDutyTypeNameInvalid.value || isDutyAbbreviationInvalid.value)
 
 const customColorMode = ref(false)
@@ -124,9 +129,17 @@ function finishDutyAbbreviationComposition(event: CompositionEvent) {
 
 watch(
   () => props.isOpen,
-  (open) => { if (open) setFormFromProps() },
+  (open) => {
+    if (!open) return
+    setFormFromProps()
+    dutyTypeFields.reset()
+    saveError.value = null
+  },
   { immediate: true }
 )
+
+// Sync so an edit queued in the same tick cannot clear an error set by the save that follows it.
+watch(dutyTypeForm, () => { saveError.value = null }, { deep: true, flush: 'sync' })
 
 function selectColor(color: string) {
   if (props.saving || submitting.value) return
@@ -205,10 +218,11 @@ async function saveDutyType() {
 
   if (contentFilterStore.isBlocked(trimmedDutyTypeName.value)
     || (trimmedDutyAbbreviation.value && contentFilterStore.isBlocked(trimmedDutyAbbreviation.value))) {
-    showError(t('contentFilter.blocked'))
+    saveError.value = t('contentFilter.blocked')
     return
   }
 
+  saveError.value = null
   submitting.value = true
   emit('update:saving', true)
   let succeeded = false
@@ -240,9 +254,9 @@ async function saveDutyType() {
     succeeded = true
   } catch (error) {
     console.error('Failed to save duty type:', error)
-    showError(resolveApiErrorMessage(error, {
+    saveError.value = resolveApiErrorMessage(error, {
       fallbackKey: 'team.dutyType.messages.saveFailed',
-    }, t))
+    }, t)
   } finally {
     emit('update:saving', false)
     submitting.value = false
@@ -291,7 +305,8 @@ async function saveDutyType() {
             class="form-control"
             required
             aria-required="true"
-            :aria-invalid="isDutyTypeNameInvalid"
+            :aria-invalid="showDutyTypeNameInvalid"
+            @blur="dutyTypeFields.touch('name')"
           />
         </div>
 
@@ -403,20 +418,24 @@ async function saveDutyType() {
       </div>
     </div>
 
+    <InlineErrorMessage :message="saveError" />
+
     <div class="modal-actions-compact modal-actions-end modal-footer-safe">
       <button
+        type="button"
         @click="close"
         :disabled="saving || submitting"
-        class="flex-1 sm:flex-none px-4 py-2 rounded-lg font-medium hover-interactive cursor-pointer bg-dp-bg-tertiary text-dp-text-secondary disabled:opacity-50 disabled:cursor-not-allowed"
+        class="m-btn m-btn-outline flex-1 sm:flex-none px-4 py-2 rounded-lg font-medium hover-interactive cursor-pointer bg-dp-bg-tertiary text-dp-text-secondary disabled:opacity-50 disabled:cursor-not-allowed"
       >
-        {{ t('common.actions.close') }}
+        <span>{{ t('common.actions.cancel') }}</span>
       </button>
       <button
+        type="button"
         @click="saveDutyType"
         :disabled="isDutyTypeSaveDisabled"
-        class="flex-1 sm:flex-none px-4 py-2 bg-dp-success text-dp-text-on-dark rounded-lg font-medium hover:bg-dp-success-hover transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+        class="m-btn m-btn-primary flex-1 sm:flex-none px-4 py-2 bg-dp-success text-dp-text-on-dark rounded-lg font-medium hover:bg-dp-success-hover transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
       >
-        {{ dutyTypeForm.id !== null || dutyTypeForm.isDefault ? t('common.actions.save') : t('common.actions.add') }}
+        <span>{{ dutyTypeForm.id !== null || dutyTypeForm.isDefault ? t('common.actions.save') : t('common.actions.add') }}</span>
       </button>
     </div>
   </BaseModal>

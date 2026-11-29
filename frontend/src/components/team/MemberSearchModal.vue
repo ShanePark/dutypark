@@ -20,7 +20,7 @@ const emit = defineEmits<{
   'update:saving': [boolean]
 }>()
 
-const { showError, toastSuccess, confirm } = useSwal()
+const { showError, toastSuccess, confirmAction } = useSwal()
 const { t } = useI18n()
 
 const searchKeyword = ref('')
@@ -89,7 +89,12 @@ function goToPage(page: number) {
 
 async function addMember(member: MemberInviteCandidateDto) {
   if (!member.id) return
-  if (!await confirm(t('team.memberSearch.confirmAdd', { name: member.name }))) return
+  if (!await confirmAction({
+    title: 'team.memberSearch.confirmAddTitle',
+    message: 'team.memberSearch.confirmAdd',
+    params: { name: member.name },
+    confirmLabel: 'common.actions.add',
+  })) return
 
   emit('update:saving', true)
   try {
@@ -134,8 +139,10 @@ async function addMember(member: MemberInviteCandidateDto) {
           @keyup.enter="searchMembers"
         />
         <button
+          type="button"
           @click="searchMembers"
-          class="px-4 py-2 text-dp-text-on-dark rounded-lg hover:bg-dp-surface-strong-hover transition bg-dp-surface-strong cursor-pointer flex items-center justify-center"
+          :aria-label="t('common.actions.search')"
+          class="m-btn m-btn-primary max-sm:min-w-11 px-4 py-2 text-dp-text-on-dark rounded-lg hover:bg-dp-surface-strong-hover transition bg-dp-surface-strong cursor-pointer flex items-center justify-center"
         >
           <Search class="w-5 h-5" />
         </button>
@@ -161,9 +168,10 @@ async function addMember(member: MemberInviteCandidateDto) {
               <td class="px-3 py-2 text-sm font-medium text-dp-text-primary">{{ member.name }}</td>
               <td class="px-3 py-2 text-center">
                 <button
+                  type="button"
                   @click="addMember(member)"
                   :disabled="!!member.teamId || saving"
-                  class="px-3 py-1 bg-dp-accent text-dp-text-on-dark text-sm rounded hover:bg-dp-accent-hover transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                  class="max-sm:min-h-10 max-sm:rounded-lg max-sm:whitespace-nowrap px-3 py-1 bg-dp-accent text-dp-text-on-dark text-sm rounded hover:bg-dp-accent-hover transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                 >
                   {{ member.teamId ? t('team.memberSearch.alreadyAssigned') : t('common.actions.add') }}
                 </button>
@@ -210,8 +218,10 @@ async function addMember(member: MemberInviteCandidateDto) {
       </div>
     </div>
 
-    <div class="modal-actions modal-actions-end modal-footer-safe">
+    <!-- A1: a read-only picker closes from its header X on phones, so the footer close is desktop-only. -->
+    <div class="m-hidden modal-actions modal-actions-end modal-footer-safe">
       <button
+        type="button"
         @click="close"
         class="flex-1 sm:flex-none px-4 py-2 rounded-lg font-medium hover-interactive cursor-pointer bg-dp-bg-tertiary text-dp-text-secondary"
       >

@@ -58,8 +58,8 @@ describe('ImageCropModal default image action', () => {
 
     expect(ko.profilePhoto.useDefault).toBe('기본 이미지로 변경')
     expect(en.profilePhoto.useDefault).toBe('Use default image')
-    expect(ko.profilePhoto.deleteTitle).toBe('기본 이미지로 변경')
-    expect(ko.profilePhoto.deleteConfirm).toBe('프로필 사진을 기본 이미지로 변경하시겠습니까?')
+    expect(ko.profilePhoto.deleteTitle).toBe('기본 이미지로 변경할까요?')
+    expect(ko.profilePhoto.deleteConfirm).toBe('프로필 사진을 기본 이미지로 변경할까요?')
     expect(ko.profilePhoto.deleted).toBe('프로필 사진이 기본 이미지로 변경되었습니다.')
     expect(ko.profilePhoto.deleteFailed).toContain('기본 이미지로 변경하지 못했습니다.')
     expect(en.profilePhoto.deleteConfirm).toBe('Change your profile photo to the default image?')

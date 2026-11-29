@@ -14,7 +14,7 @@ final class TeamParityVisualUITests: XCTestCase {
         XCTAssertTrue(chooseMonth.waitForExistence(timeout: 10))
         chooseMonth.tap()
 
-        XCTAssertTrue(app.navigationBars["연월 선택"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["연월 선택"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.buttons["1월"].exists)
         XCTAssertTrue(app.buttons["6월"].exists)
         XCTAssertTrue(app.buttons["12월"].exists)
@@ -89,8 +89,8 @@ final class TeamParityVisualUITests: XCTestCase {
         XCTAssertTrue(confirm.waitForExistence(timeout: 10))
         XCTAssertEqual(cancel.label, "취소")
         XCTAssertEqual(confirm.label, "삭제")
-        XCTAssertTrue(app.staticTexts["일정 삭제"].exists)
-        XCTAssertTrue(app.staticTexts["“정기 팀 회의” 팀 일정을 삭제하시겠습니까?\n삭제된 일정은 복구할 수 없습니다."].exists)
+        XCTAssertTrue(app.staticTexts["팀 일정을 삭제할까요?"].exists)
+        XCTAssertTrue(app.staticTexts["\"정기 팀 회의\" 팀 일정을 삭제할까요?\n삭제된 일정은 복구할 수 없습니다."].exists)
         XCTAssertEqual((cancel.frame.midX + confirm.frame.midX) / 2, app.frame.midX, accuracy: 20)
         capture("parity-ios-team-schedule-delete-confirmation-after")
 
@@ -109,12 +109,12 @@ final class TeamParityVisualUITests: XCTestCase {
         XCTAssertTrue(addSchedule.isHittable)
         addSchedule.tap()
 
-        XCTAssertTrue(app.staticTexts["팀 일정 저장"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["팀 일정 추가"].waitForExistence(timeout: 10))
         let close = app.buttons["닫기"].firstMatch
         XCTAssertTrue(close.waitForExistence(timeout: 10))
         close.tap()
 
-        XCTAssertTrue(app.staticTexts["팀 일정 저장"].waitForNonExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["팀 일정 추가"].waitForNonExistence(timeout: 5))
         XCTAssertEqual(app.state, .runningForeground)
         XCTAssertTrue(app.buttons["팀 일정 추가"].waitForExistence(timeout: 5))
     }
@@ -140,8 +140,8 @@ final class TeamParityVisualUITests: XCTestCase {
         XCTAssertTrue(confirm.waitForExistence(timeout: 10))
         XCTAssertEqual(cancel.label, "취소")
         XCTAssertEqual(confirm.label, "제외")
-        XCTAssertTrue(app.staticTexts["제외"].exists)
-        XCTAssertTrue(app.staticTexts["테스트 관리자 님을 팀에서 제외하시겠습니까?"].exists)
+        XCTAssertTrue(app.staticTexts["팀원을 제외할까요?"].exists)
+        XCTAssertTrue(app.staticTexts["테스트 관리자 님을 팀에서 제외할까요?"].exists)
         XCTAssertEqual((cancel.frame.midX + confirm.frame.midX) / 2, app.frame.midX, accuracy: 20)
         capture("parity-ios-team-management-confirmation-after")
 
@@ -168,8 +168,9 @@ final class TeamParityVisualUITests: XCTestCase {
         hide.tap()
         assertVisibilityConfirmation(
             app: app,
-            title: "숨기기",
-            message: "[주간] 근무 유형을 숨기시겠습니까? 과거 근무 기록은 유지됩니다."
+            title: "근무 유형을 숨길까요?",
+            confirmTitle: "숨기기",
+            message: "\"주간\" 근무 유형을 숨길까요? 과거 근무 기록은 유지됩니다."
         )
         app.buttons["dp.confirmation.cancel"].tap()
         XCTAssertTrue(app.buttons["dp.confirmation.confirm"].waitForNonExistence(timeout: 5))
@@ -181,8 +182,9 @@ final class TeamParityVisualUITests: XCTestCase {
         restore.tap()
         assertVisibilityConfirmation(
             app: app,
-            title: "복원",
-            message: "[야간] 근무 유형을 다시 사용하시겠습니까?"
+            title: "근무 유형을 복원할까요?",
+            confirmTitle: "복원",
+            message: "\"야간\" 근무 유형을 다시 사용할까요?"
         )
         app.buttons["dp.confirmation.cancel"].tap()
         XCTAssertTrue(app.buttons["dp.confirmation.confirm"].waitForNonExistence(timeout: 5))
@@ -208,13 +210,13 @@ final class TeamParityVisualUITests: XCTestCase {
 
         let cancel = app.buttons["dp.confirmation.cancel"]
         let confirm = app.buttons["dp.confirmation.confirm"]
-        let message = app.staticTexts["김듀티 님의 팀 대표 권한을 초기화하시겠습니까?"]
+        let message = app.staticTexts["김듀티 님의 팀 대표 권한을 초기화할까요?"]
         XCTAssertTrue(cancel.waitForExistence(timeout: 10))
         XCTAssertTrue(confirm.waitForExistence(timeout: 10))
         XCTAssertTrue(message.exists)
         XCTAssertEqual(cancel.label, "취소")
-        XCTAssertEqual(confirm.label, "대표 취소")
-        XCTAssertTrue(app.staticTexts["대표 취소"].exists)
+        XCTAssertEqual(confirm.label, "초기화")
+        XCTAssertTrue(app.staticTexts["팀 대표 권한을 초기화할까요?"].exists)
         XCTAssertEqual((cancel.frame.midX + confirm.frame.midX) / 2, app.frame.midX, accuracy: 20)
         XCTAssertGreaterThanOrEqual(message.frame.minX, app.frame.minX)
         XCTAssertLessThanOrEqual(message.frame.maxX, app.frame.maxX)
@@ -309,6 +311,7 @@ final class TeamParityVisualUITests: XCTestCase {
     private func assertVisibilityConfirmation(
         app: XCUIApplication,
         title: String,
+        confirmTitle: String,
         message: String
     ) {
         let cancel = app.buttons["dp.confirmation.cancel"]
@@ -316,7 +319,7 @@ final class TeamParityVisualUITests: XCTestCase {
         XCTAssertTrue(cancel.waitForExistence(timeout: 10))
         XCTAssertTrue(confirm.waitForExistence(timeout: 10))
         XCTAssertEqual(cancel.label, "취소")
-        XCTAssertEqual(confirm.label, title)
+        XCTAssertEqual(confirm.label, confirmTitle)
         XCTAssertTrue(app.staticTexts[title].exists)
         XCTAssertTrue(app.staticTexts[message].exists)
         XCTAssertEqual((cancel.frame.midX + confirm.frame.midX) / 2, app.frame.midX, accuracy: 20)

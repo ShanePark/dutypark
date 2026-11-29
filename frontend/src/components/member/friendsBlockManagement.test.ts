@@ -159,8 +159,8 @@ describe('friend blocking', () => {
   it('confirms before blocking, then refreshes both lists', () => {
     const block = functionBody(friendsView, 'blockFriend')
 
-    expect(block).toMatch(/confirmDelete\([\s\S]*?friends\.block\.confirmMessage/)
-    expect(block).toMatch(/confirmDelete\([\s\S]*?blockApi\.block\(/)
+    expect(block).toMatch(/confirmAction\(\{[\s\S]*?friends\.block\.confirmMessage[\s\S]*?destructive: true/)
+    expect(block).toMatch(/confirmAction\([\s\S]*?blockApi\.block\(/)
     expect(block).toContain('loadFriendInfo()')
     expect(block).toContain('loadBlockedMembers()')
   })
@@ -168,15 +168,15 @@ describe('friend blocking', () => {
   it('asks before unblocking, since it undoes a protective action', () => {
     const unblock = functionBody(friendsView, 'unblockMember')
 
-    expect(unblock).toMatch(/confirm\([\s\S]*?friends\.block\.unblockConfirmMessage/)
-    expect(unblock).toMatch(/confirm\([\s\S]*?blockApi\.unblock\(/)
+    expect(unblock).toMatch(/confirmAction\(\{[\s\S]*?friends\.block\.unblockConfirmMessage/)
+    expect(unblock).toMatch(/confirmAction\([\s\S]*?blockApi\.unblock\(/)
   })
 
   it('asks before sending a family request, the way a friend request already does', () => {
     const addFamily = functionBody(friendsView, 'addFamily')
 
-    expect(addFamily).toMatch(/confirm\([\s\S]*?friends\.messages\.familyRequestConfirm/)
-    expect(addFamily).toMatch(/confirm\([\s\S]*?friendApi\.sendFamilyRequest\(/)
+    expect(addFamily).toMatch(/confirmAction\(\{[\s\S]*?friends\.messages\.familyRequestConfirm/)
+    expect(addFamily).toMatch(/confirmAction\([\s\S]*?friendApi\.sendFamilyRequest\(/)
   })
 
   it('uses displayOrder only as the complete internal order', () => {
@@ -332,5 +332,12 @@ describe('block translations', () => {
     expect(messages.friends.help.saveTitle).toBe(expected.saveTitle)
     expect(messages.friends.help.saveText).toBe(expected.saveText)
     expect(messages.friends.help.note).toBe(expected.helpNote)
+  })
+})
+
+describe('blocked member dates (A7)', () => {
+  it('shows the block date in the shared display format', () => {
+    expect(blockedMemberList).toContain("t('friends.block.blockedAt', { date: formatDisplayDate(member.blockedAt) })")
+    expect(blockedMemberList).not.toContain('formatDateNumeric')
   })
 })

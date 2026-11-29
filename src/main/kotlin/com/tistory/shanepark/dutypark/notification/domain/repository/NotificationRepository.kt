@@ -1,6 +1,8 @@
 package com.tistory.shanepark.dutypark.notification.domain.repository
 
 import com.tistory.shanepark.dutypark.notification.domain.entity.Notification
+import com.tistory.shanepark.dutypark.notification.domain.enums.NotificationReferenceType
+import com.tistory.shanepark.dutypark.notification.domain.enums.NotificationType
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
@@ -12,6 +14,22 @@ import java.util.*
 interface NotificationRepository : JpaRepository<Notification, UUID> {
 
     fun existsByEventKey(eventKey: String): Boolean
+
+    fun existsByMemberIdAndTypeAndActorIdAndReferenceTypeAndReferenceIdAndCreatedDateAfter(
+        memberId: Long,
+        type: NotificationType,
+        actorId: Long,
+        referenceType: NotificationReferenceType?,
+        referenceId: String?,
+        cutoff: LocalDateTime,
+    ): Boolean
+
+    fun existsByMemberIdAndTypeAndActorIdAndCreatedDateAfter(
+        memberId: Long,
+        type: NotificationType,
+        actorId: Long,
+        cutoff: LocalDateTime,
+    ): Boolean
 
     fun findByMemberIdAndIsReadFalseOrderByCreatedDateDesc(memberId: Long): List<Notification>
 

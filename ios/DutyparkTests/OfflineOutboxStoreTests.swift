@@ -53,6 +53,42 @@ struct OfflineOutboxStoreTests {
     }
 
     @Test
+    func todoRequestRoundTripPreservesAssigneeIds() async throws {
+        let root = try makeTemporaryRoot()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let store = OfflineOutboxStore(rootURL: root)
+        let request = TodoRequest(
+            title: "Offline todo",
+            content: "",
+            status: .todo,
+            dueDate: nil,
+            tagFriendIds: [],
+            assigneeIds: [],
+            attachmentSessionId: nil,
+            orderedAttachmentIds: []
+        )
+
+        _ = try await store.enqueueTodoCreate(accountID: 42, request: request, operationID: UUID())
+        let restored = try #require(await OfflineOutboxStore(rootURL: root).entries(accountID: 42).first)
+
+        #expect(restored.payload == .todoCreate(request))
+
+        let assigned = TodoRequest(
+            title: "Assigned offline",
+            content: "",
+            status: .todo,
+            dueDate: nil,
+            tagFriendIds: [],
+            assigneeIds: [42],
+            attachmentSessionId: nil,
+            orderedAttachmentIds: []
+        )
+        await #expect(throws: OfflineOutboxStoreError.unsupportedTodoPayload) {
+            try await store.enqueueTodoCreate(accountID: 42, request: assigned, operationID: UUID())
+        }
+    }
+
+    @Test
     func duplicateOperationIDIsIdempotent() async throws {
         let root = try makeTemporaryRoot()
         defer { try? FileManager.default.removeItem(at: root) }

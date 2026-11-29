@@ -1,6 +1,7 @@
 package com.tistory.shanepark.dutypark.todo.domain.entity
 
 import com.tistory.shanepark.dutypark.common.domain.entity.EntityBase
+import com.tistory.shanepark.dutypark.common.exceptions.BadRequestException
 import com.tistory.shanepark.dutypark.member.domain.entity.Member
 import jakarta.persistence.*
 import java.time.LocalDate
@@ -37,6 +38,9 @@ class Todo(
     @OneToMany(mappedBy = "todo", fetch = FetchType.LAZY, cascade = [CascadeType.ALL], orphanRemoval = true)
     val tags: MutableList<TodoTag> = mutableListOf()
 
+    @Column(name = "owner_assigned", nullable = false)
+    var ownerAssigned: Boolean = false
+
     fun update(title: String, content: String) {
         this.title = title
         this.content = content
@@ -59,6 +63,29 @@ class Todo(
         if (!removed) {
             throw IllegalArgumentException("$member is not tagged in todo $this")
         }
+    }
+
+    fun isAssigned(member: Member): Boolean =
+        if (member.id == this.member.id) ownerAssigned
+        else tags.any { it.member.id == member.id && it.assigned }
+
+    fun assignedMembers(): List<Member> = buildList {
+        if (ownerAssigned) add(member)
+        addAll(tags.filter { it.assigned }.sortedBy { it.id ?: Long.MAX_VALUE }.map { it.member })
+    }
+
+    /** Returns true when the flag actually changed. */
+    fun setAssigned(target: Member, assigned: Boolean): Boolean {
+        if (target.id == member.id) {
+            if (ownerAssigned == assigned) return false
+            ownerAssigned = assigned
+            return true
+        }
+        val tag = tags.find { it.member.id == target.id }
+            ?: throw BadRequestException("todo.assignee.notParticipant")
+        if (tag.assigned == assigned) return false
+        tag.assigned = assigned
+        return true
     }
 
     fun changeStatus(newStatus: TodoStatus, newPosition: Int) {

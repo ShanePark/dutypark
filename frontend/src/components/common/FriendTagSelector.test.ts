@@ -135,3 +135,13 @@ describe('FriendTagSelector selected chip gloss', () => {
     expect(hover).not.toMatch(/background:\s/)
   })
 })
+
+describe('FriendTagSelector clear confirmation (A3)', () => {
+  it('asks through the shared confirmAction with a question title and a short verb', () => {
+    expect(script).toContain('const { confirmAction } = useSwal()')
+    expect(script).toContain("title: 'friendTagSelector.clearConfirm'")
+    expect(script).toContain('params: { count: selectedCount.value }')
+    expect(script).toContain("confirmLabel: 'friendTagSelector.clearAction'")
+    expect(script).not.toMatch(/\bconfirm\(/)
+  })
+})

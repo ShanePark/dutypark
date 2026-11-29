@@ -1,0 +1,168 @@
+{
+  "intro.cta.descriptionLine1": {
+    "ko": "당신의 일정은 단순한 근무 그 이상이니까요.",
+    "en": "Your schedule is more than just work.",
+    "web": ["intro.cta.descriptionLine1"]
+  },
+  "intro.cta.descriptionLine2": {
+    "ko": "카카오톡으로 지금 바로 시작하세요.",
+    "en": "Start right now with KakaoTalk.",
+    "web": ["intro.cta.descriptionLine2"]
+  },
+  "intro.cta.guide": {
+    "ko": "먼저 기능 둘러보기",
+    "en": "Explore features first",
+    "web": ["intro.cta.guide"],
+    "ios": ["Guest/guest.guide.short"]
+  },
+  "intro.cta.login": {
+    "ko": "로그인 / 회원가입",
+    "en": "Sign in / Sign up",
+    "web": ["intro.cta.login"],
+    "ios": ["Guest/guest.login"]
+  },
+  "intro.cta.title": {
+    "ko": "소중한 사람들과 연결되세요",
+    "en": "Stay connected with the people you care about",
+    "web": ["intro.cta.title"],
+    "ios": ["Guest/guest.cta.title"]
+  },
+  "intro.features.dday.descriptionLine1": {
+    "ko": "기념일, 마감일, 중요한 날.",
+    "en": "Anniversaries, deadlines, and meaningful dates.",
+    "web": ["intro.features.dday.descriptionLine1"]
+  },
+  "intro.features.dday.descriptionLine2": {
+    "ko": "함께 기다리고, 함께 기억해요.",
+    "en": "Wait together and remember together.",
+    "web": ["intro.features.dday.descriptionLine2"]
+  },
+  "intro.features.dday.title": {
+    "ko": "D-Day 카운트다운",
+    "en": "D-Day countdown",
+    "web": ["intro.features.dday.title"],
+    "ios": ["Guest/guest.feature.dday.title"]
+  },
+  "intro.features.duty.descriptionLine1": {
+    "ko": "교대근무도, 평일 근무도 한눈에 정리.",
+    "en": "Organize shift work and standard work at a glance.",
+    "web": ["intro.features.duty.descriptionLine1"]
+  },
+  "intro.features.duty.descriptionLine2": {
+    "ko": "연차는 휴무로 바꾸고, 팀원들과 공유하세요.",
+    "en": "Turn vacation into days off and share it with your team.",
+    "web": ["intro.features.duty.descriptionLine2"]
+  },
+  "intro.features.duty.title": {
+    "ko": "근무 & 연차 관리",
+    "en": "Shifts and time off",
+    "web": ["intro.features.duty.title"],
+    "ios": ["Guest/guest.feature.duty.title"]
+  },
+  "intro.features.holiday.descriptionLine1": {
+    "ko": "대한민국 공휴일이 자동으로 표시됩니다.",
+    "en": "South Korean public holidays appear automatically.",
+    "web": ["intro.features.holiday.descriptionLine1"]
+  },
+  "intro.features.holiday.descriptionLine2": {
+    "ko": "일정 계획이 더 쉬워집니다.",
+    "en": "Planning your schedule gets easier.",
+    "web": ["intro.features.holiday.descriptionLine2"]
+  },
+  "intro.features.holiday.title": {
+    "ko": "공휴일 자동 연동",
+    "en": "Holiday sync",
+    "web": ["intro.features.holiday.title"],
+    "ios": ["Guest/guest.feature.holiday.title"]
+  },
+  "intro.features.life.descriptionLine1": {
+    "ko": "아이 등하원, 응원팀 경기 일정, 모임까지.",
+    "en": "School runs, sports fixtures, and meetups too.",
+    "web": ["intro.features.life.descriptionLine1"]
+  },
+  "intro.features.life.descriptionLine2": {
+    "ko": "내 일상의 모든 것을 한 곳에서 관리하세요.",
+    "en": "Keep everything in one place.",
+    "web": ["intro.features.life.descriptionLine2"]
+  },
+  "intro.features.life.title": {
+    "ko": "다양한 일상",
+    "en": "Everyday life",
+    "web": ["intro.features.life.title"],
+    "ios": ["Guest/guest.feature.life.title"]
+  },
+  "intro.features.share.descriptionLine1": {
+    "ko": "가족, 친구와 서로의 일정을 공유하세요.",
+    "en": "Share schedules with family and friends.",
+    "web": ["intro.features.share.descriptionLine1"]
+  },
+  "intro.features.share.descriptionLine2": {
+    "ko": "\"오늘 뭐 해?\" 더 이상 물어볼 필요 없어요.",
+    "en": "No more asking, \"What are you doing today?\"",
+    "web": ["intro.features.share.descriptionLine2"]
+  },
+  "intro.features.share.title": {
+    "ko": "일상을 함께",
+    "en": "Life together",
+    "web": ["intro.features.share.title"],
+    "ios": ["Guest/guest.feature.share.title"]
+  },
+  "intro.features.todo.descriptionLine1": {
+    "ko": "까먹지 않는 일상을 위한 투두 보드.",
+    "en": "A to-do board for the things you do not want to forget.",
+    "web": ["intro.features.todo.descriptionLine1"]
+  },
+  "intro.features.todo.descriptionLine2": {
+    "ko": "드래그로 순서 변경, 완료 체크까지.",
+    "en": "Drag to reorder and check off what is done.",
+    "web": ["intro.features.todo.descriptionLine2"]
+  },
+  "intro.features.todo.title": {
+    "ko": "할 일 관리",
+    "en": "To-do management",
+    "web": ["intro.features.todo.title"],
+    "ios": ["Guest/guest.feature.todo.title"]
+  },
+  "intro.hero.cta": {
+    "ko": "시작하기",
+    "en": "Get started",
+    "web": ["intro.hero.cta"]
+  },
+  "intro.hero.featureAlt": {
+    "ko": "{title} 미리보기",
+    "en": "{title} preview",
+    "web": ["intro.hero.featureAlt"]
+  },
+  "intro.hero.featureAriaLabel": {
+    "ko": "{title}으로 이동",
+    "en": "Go to {title}",
+    "web": ["intro.hero.featureAriaLabel"]
+  },
+  "intro.hero.featureFallback": {
+    "ko": "기능",
+    "en": "Feature",
+    "web": ["intro.hero.featureFallback"]
+  },
+  "intro.hero.scroll": {
+    "ko": "스크롤하여 더 알아보기",
+    "en": "Scroll to learn more",
+    "web": ["intro.hero.scroll"],
+    "ios": ["Guest/guest.hero.scroll"]
+  },
+  "intro.hero.subtitleLine1": {
+    "ko": "근무 일정, 아이 등원, 응원하는 팀의 경기까지.",
+    "en": "From work shifts to school drop-offs to your favorite team schedules.",
+    "web": ["intro.hero.subtitleLine1"]
+  },
+  "intro.hero.subtitleLine2": {
+    "ko": "서로의 일상을 공유하고 함께 계획하세요.",
+    "en": "Share daily life and make plans together.",
+    "web": ["intro.hero.subtitleLine2"]
+  },
+  "intro.hero.tagline": {
+    "ko": "나와 소중한 사람들을 위한 소셜 캘린더",
+    "en": "A social calendar for you and the people who matter most",
+    "web": ["intro.hero.tagline"],
+    "ios": ["Guest/guest.hero.tagline"]
+  }
+}

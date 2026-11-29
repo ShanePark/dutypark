@@ -33,6 +33,9 @@ export const notificationRendererRegistry: NotificationRendererRegistry = {
   TODO_TAGGED: {
     1: rendererV1<'TODO_TAGGED'>(notificationRenderersV1.TODO_TAGGED),
   },
+  TODO_ASSIGNED: {
+    1: rendererV1<'TODO_ASSIGNED'>(notificationRenderersV1.TODO_ASSIGNED),
+  },
   TODO_STATUS_TODO: {
     1: rendererV1<'TODO_STATUS_TODO'>(notificationRenderersV1.TODO_STATUS_TODO),
   },
@@ -44,5 +47,11 @@ export const notificationRendererRegistry: NotificationRendererRegistry = {
   },
   INQUIRY_ANSWERED: {
     1: rendererV1<'INQUIRY_ANSWERED'>(notificationRenderersV1.INQUIRY_ANSWERED),
+  },
+  REPORT_REVIEWED: {
+    1: rendererV1<'REPORT_REVIEWED'>(notificationRenderersV1.REPORT_REVIEWED),
+  },
+  PROFILE_NAME_RESET: {
+    1: rendererV1<'PROFILE_NAME_RESET'>(notificationRenderersV1.PROFILE_NAME_RESET),
   },
 }

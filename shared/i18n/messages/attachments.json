@@ -1,0 +1,167 @@
+{
+  "Attachments/attachment.action.add": {
+    "ko": "첨부파일 추가",
+    "en": "Add attachment",
+    "ios": ["Attachments/attachment.action.add"]
+  },
+  "Attachments/attachment.action.camera": {
+    "ko": "사진 촬영",
+    "en": "Take photo",
+    "ios": ["Attachments/attachment.action.camera"]
+  },
+  "Attachments/attachment.action.cancelUpload": {
+    "ko": "업로드 취소",
+    "en": "Cancel upload",
+    "ios": ["Attachments/attachment.action.cancelUpload"]
+  },
+  "Attachments/attachment.action.fileUpload": {
+    "ko": "파일 업로드",
+    "en": "Upload file",
+    "ios": ["Attachments/attachment.action.fileUpload"]
+  },
+  "Attachments/attachment.action.files": {
+    "ko": "파일",
+    "en": "Files",
+    "ios": ["Attachments/attachment.action.files"]
+  },
+  "Attachments/attachment.action.more": {
+    "ko": "첨부파일 더보기",
+    "en": "More attachment actions",
+    "ios": ["Attachments/attachment.action.more"]
+  },
+  "Attachments/attachment.action.moveDown": {
+    "ko": "아래로 이동",
+    "en": "Move down",
+    "ios": ["Attachments/attachment.action.moveDown"]
+  },
+  "Attachments/attachment.action.moveUp": {
+    "ko": "위로 이동",
+    "en": "Move up",
+    "ios": ["Attachments/attachment.action.moveUp"]
+  },
+  "Attachments/attachment.action.ok": {
+    "ko": "확인",
+    "en": "OK",
+    "ios": ["Attachments/attachment.action.ok"]
+  },
+  "Attachments/attachment.action.photoLibrary": {
+    "ko": "사진 앨범",
+    "en": "Photo library",
+    "ios": ["Attachments/attachment.action.photoLibrary"]
+  },
+  "Attachments/attachment.action.photos": {
+    "ko": "사진",
+    "en": "Photos",
+    "ios": ["Attachments/attachment.action.photos"]
+  },
+  "Attachments/attachment.action.preview": {
+    "ko": "첨부파일 미리보기",
+    "en": "Preview attachment",
+    "ios": ["Attachments/attachment.action.preview"]
+  },
+  "Attachments/attachment.action.remove": {
+    "ko": "첨부파일 제외",
+    "en": "Remove attachment",
+    "ios": ["Attachments/attachment.action.remove"]
+  },
+  "Attachments/attachment.action.share": {
+    "ko": "공유",
+    "en": "Share",
+    "ios": ["Attachments/attachment.action.share"]
+  },
+  "Attachments/attachment.delete.title": {
+    "ko": "이 첨부파일을 삭제할까요?",
+    "en": "Delete this attachment?",
+    "ios": ["Attachments/attachment.delete.title"]
+  },
+  "Attachments/attachment.empty": {
+    "ko": "첨부파일이 없습니다",
+    "en": "No attachments",
+    "ios": ["Attachments/attachment.empty"]
+  },
+  "Attachments/attachment.error.blockedExtension": {
+    "ko": "업로드할 수 없는 파일 형식입니다.",
+    "en": "This file type is not allowed.",
+    "ios": ["Attachments/attachment.error.blockedExtension"]
+  },
+  "Attachments/attachment.error.cameraPermissionDenied": {
+    "ko": "사진을 촬영하려면 설정에서 카메라 접근 권한을 허용해 주세요.",
+    "en": "Allow camera access in Settings to take a photo.",
+    "ios": ["Attachments/attachment.error.cameraPermissionDenied"]
+  },
+  "Attachments/attachment.error.cameraUnavailable": {
+    "ko": "이 기기에서는 카메라를 사용할 수 없습니다.",
+    "en": "Camera is not available on this device.",
+    "ios": ["Attachments/attachment.error.cameraUnavailable"]
+  },
+  "Attachments/attachment.error.conversion": {
+    "ko": "사진을 변환하지 못했습니다.",
+    "en": "Couldn't convert the photo.",
+    "ios": ["Attachments/attachment.error.conversion"]
+  },
+  "Attachments/attachment.error.delete": {
+    "ko": "첨부파일을 삭제하지 못했습니다.",
+    "en": "Couldn't delete the attachment.",
+    "ios": ["Attachments/attachment.error.delete"]
+  },
+  "Attachments/attachment.error.discard": {
+    "ko": "업로드한 파일을 정리하지 못했습니다.",
+    "en": "Couldn't discard uploaded files.",
+    "ios": ["Attachments/attachment.error.discard"]
+  },
+  "Attachments/attachment.error.download": {
+    "ko": "첨부파일을 다운로드하지 못했습니다.",
+    "en": "Couldn't download the attachment.",
+    "ios": ["Attachments/attachment.error.download"]
+  },
+  "Attachments/attachment.error.empty": {
+    "ko": "빈 파일은 업로드할 수 없습니다.",
+    "en": "Empty files cannot be uploaded.",
+    "ios": ["Attachments/attachment.error.empty"]
+  },
+  "Attachments/attachment.error.load": {
+    "ko": "첨부파일을 불러오지 못했습니다.",
+    "en": "Couldn't load attachments.",
+    "ios": ["Attachments/attachment.error.load"]
+  },
+  "Attachments/attachment.error.reorder": {
+    "ko": "첨부파일 순서를 변경하지 못했습니다.",
+    "en": "Couldn't change the attachment order.",
+    "ios": ["Attachments/attachment.error.reorder"]
+  },
+  "Attachments/attachment.error.title": {
+    "ko": "첨부파일 오류",
+    "en": "Attachment error",
+    "ios": ["Attachments/attachment.error.title"]
+  },
+  "Attachments/attachment.error.tooLarge": {
+    "ko": "10MB 미만의 파일을 선택해 주세요.",
+    "en": "Please choose a file smaller than 10 MB.",
+    "ios": ["Attachments/attachment.error.tooLarge"]
+  },
+  "Attachments/attachment.error.unreadable": {
+    "ko": "선택한 파일을 읽지 못했습니다.",
+    "en": "Couldn't read the selected file.",
+    "ios": ["Attachments/attachment.error.unreadable"]
+  },
+  "Attachments/attachment.error.upload": {
+    "ko": "첨부파일을 업로드하지 못했습니다.",
+    "en": "Couldn't upload the attachment.",
+    "ios": ["Attachments/attachment.error.upload"]
+  },
+  "Attachments/attachment.upload.current": {
+    "ko": "현재 파일",
+    "en": "Current file",
+    "ios": ["Attachments/attachment.upload.current"]
+  },
+  "Attachments/attachment.upload.overall": {
+    "ko": "전체 진행",
+    "en": "Overall progress",
+    "ios": ["Attachments/attachment.upload.overall"]
+  },
+  "Attachments/attachment.uploading": {
+    "ko": "첨부파일을 업로드하는 중",
+    "en": "Uploading attachments",
+    "ios": ["Attachments/attachment.uploading"]
+  }
+}

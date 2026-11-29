@@ -5,5 +5,7 @@ enum class NotificationReferenceType {
     SCHEDULE,
     TODO,
     MEMBER,
-    INQUIRY
+    INQUIRY,
+    REPORT,
+    PROFILE,
 }

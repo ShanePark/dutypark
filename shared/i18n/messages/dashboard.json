@@ -1,0 +1,101 @@
+{
+  "dashboard.actions.addFriend": {
+    "ko": "친구 추가",
+    "en": "Add friend",
+    "web": ["dashboard.actions.addFriend"],
+    "ios": ["Social/social.action.addFriend"]
+  },
+  "dashboard.actions.scrollNextAria": {
+    "ko": "다음 친구 보기",
+    "en": "Show next friends",
+    "web": ["dashboard.actions.scrollNextAria"]
+  },
+  "dashboard.actions.scrollPrevAria": {
+    "ko": "이전 친구 보기",
+    "en": "Show previous friends",
+    "web": ["dashboard.actions.scrollPrevAria"]
+  },
+  "dashboard.friendRequest.confirm": {
+    "ko": "{name}님에게 친구 요청을 보낼까요?",
+    "en": "Send a friend request to {name}?",
+    "web": ["dashboard.friendRequest.confirm"],
+    "ios": ["Social/social.confirm.sendFriend.message"],
+    "iosArgs": ["name"]
+  },
+  "dashboard.friendRequest.success": {
+    "ko": "{name}님에게 친구 요청을 보냈습니다.",
+    "en": "Sent a friend request to {name}.",
+    "web": ["dashboard.friendRequest.success"]
+  },
+  "dashboard.friendRequest.title": {
+    "ko": "친구 요청을 보낼까요?",
+    "en": "Send a friend request?",
+    "web": ["dashboard.friendRequest.title"],
+    "ios": ["Social/social.confirm.sendFriend.title"]
+  },
+  "dashboard.labels.duty": {
+    "ko": "근무:",
+    "en": "Duty:",
+    "web": ["dashboard.labels.duty"]
+  },
+  "dashboard.labels.familyMember": {
+    "ko": "가족 구성원",
+    "en": "Family member",
+    "web": ["dashboard.labels.familyMember"]
+  },
+  "dashboard.labels.friends": {
+    "ko": "친구",
+    "en": "Friends",
+    "web": ["dashboard.labels.friends"]
+  },
+  "dashboard.labels.loadingName": {
+    "ko": "로딩 중…",
+    "en": "Loading…",
+    "web": ["dashboard.labels.loadingName"]
+  },
+  "dashboard.labels.noFriends": {
+    "ko": "아직 친구가 없습니다.",
+    "en": "No friends yet.",
+    "web": ["dashboard.labels.noFriends"],
+    "ios": ["Home/home.noFriends", "Social/social.empty.friends"]
+  },
+  "dashboard.labels.noSchedules": {
+    "ko": "오늘 일정이 없습니다.",
+    "en": "No schedules for today.",
+    "web": ["dashboard.labels.noSchedules"],
+    "ios": ["Home/home.noSchedules"]
+  },
+  "dashboard.labels.none": {
+    "ko": "없음",
+    "en": "None",
+    "web": ["dashboard.labels.none"]
+  },
+  "dashboard.labels.offDuty": {
+    "ko": "휴무",
+    "en": "Off",
+    "web": ["dashboard.labels.offDuty"]
+  },
+  "dashboard.labels.todaySchedules": {
+    "ko": "오늘 일정",
+    "en": "Today's schedules",
+    "web": ["dashboard.labels.todaySchedules"]
+  },
+  "dashboard.messages.friendRequestFailed": {
+    "ko": "친구 요청을 보내지 못했습니다.",
+    "en": "Couldn't send the friend request.",
+    "web": ["dashboard.messages.friendRequestFailed", "friends.messages.friendRequestFailed"],
+    "ios": ["Social/social.error.sendFriend"]
+  },
+  "dashboard.messages.loadFriendsFailed": {
+    "ko": "친구 정보를 불러오지 못했습니다.",
+    "en": "Couldn't load friends.",
+    "web": ["dashboard.messages.loadFriendsFailed", "friends.messages.loadFailed"],
+    "ios": ["Home/home.error.friends", "Social/social.error.load"]
+  },
+  "dashboard.messages.loadMyFailed": {
+    "ko": "대시보드 정보를 불러오지 못했습니다.",
+    "en": "Couldn't load the dashboard.",
+    "web": ["dashboard.messages.loadMyFailed"],
+    "ios": ["Home/home.error.my"]
+  }
+}

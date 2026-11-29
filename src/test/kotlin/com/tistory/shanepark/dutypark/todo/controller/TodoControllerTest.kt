@@ -1,6 +1,7 @@
 package com.tistory.shanepark.dutypark.todo.controller
 
 import com.tistory.shanepark.dutypark.RestDocsTest
+import com.tistory.shanepark.dutypark.member.domain.entity.Member
 import com.tistory.shanepark.dutypark.todo.domain.entity.Todo
 import com.tistory.shanepark.dutypark.todo.domain.entity.TodoStatus
 import com.tistory.shanepark.dutypark.todo.repository.TodoRepository
@@ -11,6 +12,7 @@ import org.springframework.http.MediaType
 import org.springframework.restdocs.mockmvc.MockMvcRestDocumentation.document
 import org.springframework.restdocs.mockmvc.RestDocumentationRequestBuilders
 import org.springframework.restdocs.payload.FieldDescriptor
+import org.springframework.restdocs.payload.JsonFieldType
 import org.springframework.restdocs.payload.PayloadDocumentation.*
 import org.springframework.restdocs.request.RequestDocumentation.parameterWithName
 import org.springframework.restdocs.request.RequestDocumentation.pathParameters
@@ -557,6 +559,196 @@ class TodoControllerTest : RestDocsTest() {
         )
             .andExpect(status().isForbidden)
             .andExpect(jsonPath("$.code").value("todo.tag.notFriend"))
+    }
+
+    @Test
+    fun `assign and unassign endpoints`() {
+        val owner = TestData.member
+        val friend = TestData.member2
+        makeThemFriend(owner, friend)
+
+        val todo = todoRepository.save(
+            Todo(
+                member = owner,
+                title = "Assigned Todo",
+                content = "Content",
+                position = 0
+            ).apply { addTag(friend) }
+        )
+        em.flush()
+        em.clear()
+
+        mockMvc.perform(
+            RestDocumentationRequestBuilders.put("/api/todos/{id}/assignees/{memberId}", todo.id, friend.id!!)
+                .accept(MediaType.APPLICATION_JSON)
+                .contentType(MediaType.APPLICATION_JSON)
+                .withAuth(owner)
+        )
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.assignees.length()").value(1))
+            .andExpect(jsonPath("$.assignees[0].id").value(friend.id!!))
+            .andExpect(jsonPath("$.isAssignedToMe").value(false))
+            .andExpect(jsonPath("$.tags[0].id").value(friend.id!!))
+            .andDo(
+                document(
+                    "todos/assign",
+                    pathParameters(
+                        parameterWithName("id").description("Todo ID"),
+                        parameterWithName("memberId").description("담당자로 지정할 참여자(작성자 또는 태그된 멤버) ID")
+                    ),
+                    responseFields(*todoResponseFields())
+                )
+            )
+
+        mockMvc.perform(
+            RestDocumentationRequestBuilders.put("/api/todos/{id}/assignees/{memberId}", todo.id, friend.id!!)
+                .accept(MediaType.APPLICATION_JSON)
+                .contentType(MediaType.APPLICATION_JSON)
+                .withAuth(friend)
+        )
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.isAssignedToMe").value(true))
+
+        mockMvc.perform(
+            RestDocumentationRequestBuilders.delete("/api/todos/{id}/assignees/{memberId}", todo.id, friend.id!!)
+                .accept(MediaType.APPLICATION_JSON)
+                .contentType(MediaType.APPLICATION_JSON)
+                .withAuth(friend)
+        )
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.assignees.length()").value(0))
+            .andExpect(jsonPath("$.isAssignedToMe").value(false))
+            .andExpect(jsonPath("$.tags[0].id").value(friend.id!!))
+            .andDo(
+                document(
+                    "todos/unassign",
+                    pathParameters(
+                        parameterWithName("id").description("Todo ID"),
+                        parameterWithName("memberId").description("담당자에서 해제할 참여자(작성자 또는 태그된 멤버) ID")
+                    ),
+                    responseFields(*todoResponseFields())
+                )
+            )
+
+        em.flush()
+        em.clear()
+        val refreshed = todoRepository.findById(todo.id).orElseThrow()
+        assertThat(refreshed.tags.map { it.member.id }).containsExactly(friend.id)
+        assertThat(refreshed.tags.single().assigned).isFalse()
+    }
+
+    @Test
+    fun `assign by stranger returns 400`() {
+        val owner = TestData.member
+        val friend = TestData.member2
+        val stranger = memberRepository.save(Member("stranger", "stranger@duty.park", "password"))
+        makeThemFriend(owner, friend)
+
+        val todo = todoRepository.save(
+            Todo(
+                member = owner,
+                title = "Assigned Todo",
+                content = "Content",
+                position = 0
+            ).apply { addTag(friend) }
+        )
+
+        mockMvc.perform(
+            RestDocumentationRequestBuilders.put("/api/todos/{id}/assignees/{memberId}", todo.id, friend.id!!)
+                .accept(MediaType.APPLICATION_JSON)
+                .contentType(MediaType.APPLICATION_JSON)
+                .withAuth(stranger)
+        )
+            .andExpect(status().isBadRequest)
+            .andExpect(jsonPath("$.code").value("common.badRequest"))
+    }
+
+    @Test
+    fun `assign non participant returns 400 todo assignee notParticipant`() {
+        val owner = TestData.member
+        val friend = TestData.member2
+        makeThemFriend(owner, friend)
+
+        val todo = todoRepository.save(
+            Todo(
+                member = owner,
+                title = "Assigned Todo",
+                content = "Content",
+                position = 0
+            )
+        )
+
+        mockMvc.perform(
+            RestDocumentationRequestBuilders.put("/api/todos/{id}/assignees/{memberId}", todo.id, friend.id!!)
+                .accept(MediaType.APPLICATION_JSON)
+                .contentType(MediaType.APPLICATION_JSON)
+                .withAuth(owner)
+        )
+            .andExpect(status().isBadRequest)
+            .andExpect(jsonPath("$.code").value("todo.assignee.notParticipant"))
+    }
+
+    @Test
+    fun `create with assigneeIds returns assignees and tags include them`() {
+        val owner = TestData.member
+        val friend = TestData.member2
+        makeThemFriend(owner, friend)
+        val json = """
+            {
+                "title": "Assigned Todo",
+                "content": "Content",
+                "assigneeIds": [${owner.id}, ${friend.id}]
+            }
+        """.trimIndent()
+
+        mockMvc.perform(
+            RestDocumentationRequestBuilders.post("/api/todos")
+                .accept(MediaType.APPLICATION_JSON)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json)
+                .withAuth(owner)
+        )
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.assignees.length()").value(2))
+            .andExpect(jsonPath("$.assignees[0].id").value(owner.id!!))
+            .andExpect(jsonPath("$.assignees[1].id").value(friend.id!!))
+            .andExpect(jsonPath("$.isAssignedToMe").value(true))
+            .andExpect(jsonPath("$.tags.length()").value(1))
+            .andExpect(jsonPath("$.tags[0].id").value(friend.id!!))
+    }
+
+    @Test
+    fun `board response includes assignees for tagged viewer`() {
+        val owner = TestData.member
+        val friend = TestData.member2
+        makeThemFriend(owner, friend)
+        todoRepository.save(
+            Todo(
+                member = owner,
+                title = "Assigned Todo",
+                content = "Content",
+                position = 0
+            ).apply {
+                addTag(friend)
+                setAssigned(friend, true)
+                setAssigned(owner, true)
+            }
+        )
+        em.flush()
+        em.clear()
+
+        mockMvc.perform(
+            RestDocumentationRequestBuilders.get("/api/todos/board")
+                .accept(MediaType.APPLICATION_JSON)
+                .contentType(MediaType.APPLICATION_JSON)
+                .withAuth(friend)
+        )
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.todo[0].assignees.length()").value(2))
+            .andExpect(jsonPath("$.todo[0].assignees[0].id").value(owner.id!!))
+            .andExpect(jsonPath("$.todo[0].assignees[1].id").value(friend.id!!))
+            .andExpect(jsonPath("$.todo[0].isAssignedToMe").value(true))
+            .andExpect(jsonPath("$.todo[0].tags.length()").value(1))
     }
 
     // ========== Kanban Board Endpoints ==========
@@ -2221,6 +2413,7 @@ class TodoControllerTest : RestDocsTest() {
         fieldWithPath("status").type("String").optional().description("Todo status (TODO, IN_PROGRESS, DONE)"),
         fieldWithPath("dueDate").type("String").optional().description("Due date for the todo (YYYY-MM-DD)"),
         fieldWithPath("tagFriendIds").type("Array").optional().description("Friend member IDs to tag with the todo"),
+        fieldWithPath("assigneeIds").type(JsonFieldType.ARRAY).optional().description("담당자 회원 ID 목록 (본인 포함 가능, null이면 변경 없음)"),
         fieldWithPath("attachmentSessionId").type("UUID").optional().description("첨부 업로드 세션 ID"),
         fieldWithPath("orderedAttachmentIds").type("Array").optional().description("저장 순서를 유지할 첨부 ID 배열")
     )
@@ -2239,6 +2432,8 @@ class TodoControllerTest : RestDocsTest() {
         fieldWithPath("${prefix}owner").description("Owner name of the todo"),
         subsectionWithPath("${prefix}taggedByMember").description("태그된 TODO일 때 소유자 요약 정보").optional(),
         subsectionWithPath("${prefix}tags").description("태그된 멤버 요약 정보 목록").optional(),
+        subsectionWithPath("${prefix}assignees").description("담당자 목록 (작성자 우선)"),
+        fieldWithPath("${prefix}isAssignedToMe").description("조회자가 담당자인지 여부"),
         fieldWithPath("${prefix}hasAttachments").description("Has attachments")
     )
 

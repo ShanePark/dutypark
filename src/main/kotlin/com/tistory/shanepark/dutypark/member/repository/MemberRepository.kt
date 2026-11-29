@@ -7,13 +7,41 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.EntityGraph
 import org.springframework.data.jpa.repository.JpaRepository
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor
 import org.springframework.data.jpa.repository.Lock
+import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
 import org.springframework.data.jpa.repository.QueryHints
 import jakarta.persistence.LockModeType
+import com.tistory.shanepark.dutypark.member.domain.enums.MemberStatus
+import java.time.LocalDateTime
 import java.util.*
 
-interface MemberRepository : JpaRepository<Member, Long> {
+interface MemberRepository : JpaRepository<Member, Long>, JpaSpecificationExecutor<Member> {
+
+    /*
+     * The activity columns are written with column updates instead of entity changes: Member has no
+     * version column, so flushing a whole stale row here could undo a concurrent suspension.
+     */
+    @Modifying
+    @Query("UPDATE Member m SET m.lastLoginAt = :at, m.lastActiveAt = :at WHERE m.id = :memberId")
+    fun recordLogin(memberId: Long, at: LocalDateTime): Int
+
+    /** Writes only when the stored value is older than [staleBefore], so refreshes touch the row at most hourly. */
+    @Modifying
+    @Query(
+        """
+        UPDATE Member m SET m.lastActiveAt = :at
+        WHERE m.id = :memberId AND (m.lastActiveAt IS NULL OR m.lastActiveAt < :staleBefore)
+        """
+    )
+    fun recordActivity(memberId: Long, at: LocalDateTime, staleBefore: LocalDateTime): Int
+
+    fun countByStatus(status: MemberStatus): Long
+
+    fun countByCreatedDateGreaterThanEqual(since: LocalDateTime): Long
+
+    fun countByLastActiveAtGreaterThanEqual(since: LocalDateTime): Long
 
     @EntityGraph(attributePaths = ["team"])
     override fun findAll(): MutableList<Member>
@@ -49,29 +77,6 @@ interface MemberRepository : JpaRepository<Member, Long> {
     fun findMemberWithTeamForUpdate(memberId: Long): Optional<Member>
 
     fun findMembersByTeam(team: Team): List<Member>
-
-    @Query(
-        """
-        SELECT m FROM Member m
-        LEFT JOIN RefreshToken r ON r.member = m AND r.validUntil > CURRENT_TIMESTAMP
-        GROUP BY m
-        ORDER BY MAX(r.lastUsed) DESC NULLS LAST, m.name ASC
-        """,
-        countQuery = "SELECT COUNT(m) FROM Member m"
-    )
-    fun findAllOrderByLastTokenAccess(pageable: Pageable): Page<Member>
-
-    @Query(
-        """
-        SELECT m FROM Member m
-        LEFT JOIN RefreshToken r ON r.member = m AND r.validUntil > CURRENT_TIMESTAMP
-        WHERE LOWER(m.name) LIKE LOWER(CONCAT('%', :keyword, '%'))
-        GROUP BY m
-        ORDER BY MAX(r.lastUsed) DESC NULLS LAST, m.name ASC
-        """,
-        countQuery = "SELECT COUNT(m) FROM Member m WHERE LOWER(m.name) LIKE LOWER(CONCAT('%', :keyword, '%'))"
-    )
-    fun findByNameContainingOrderByLastTokenAccess(keyword: String, pageable: Pageable): Page<Member>
 
     @EntityGraph(attributePaths = ["team"])
     @Query(

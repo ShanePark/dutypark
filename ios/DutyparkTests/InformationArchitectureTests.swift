@@ -133,7 +133,7 @@ struct InformationArchitectureTests {
 
     @Test("Social sign-in status uses the web wording")
     func socialConnectedLabelMatchesWeb() {
-        #expect(SettingsLocalization.string("settings.social.connected", locale: .korean) == "연동됨")
+        #expect(SettingsLocalization.string("settings.social.connected", locale: .korean) == "연결됨")
         #expect(SettingsLocalization.string("settings.social.connected", locale: .english) == "Connected")
     }
 

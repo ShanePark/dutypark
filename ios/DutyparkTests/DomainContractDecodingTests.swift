@@ -54,6 +54,43 @@ struct DomainContractDecodingTests {
     }
 
     @Test
+    func decodesTodoAssigneesAndFlag() throws {
+        let json = Data("""
+            {
+              "id": "60fd4faf-ecda-48d4-a128-362791a599e7",
+              "title": "장보기",
+              "content": "",
+              "position": 0,
+              "status": "TODO",
+              "createdDate": "2026-11-29T10:00:00",
+              "completedDate": null,
+              "dueDate": null,
+              "isOverdue": false,
+              "isTagged": true,
+              "owner": "박태호",
+              "taggedByMember": {"id": 7, "name": "박태호", "teamId": null, "team": null, "hasProfilePhoto": false, "profilePhotoVersion": 0},
+              "tags": [{"id": 42, "name": "나", "teamId": null, "team": null, "hasProfilePhoto": true, "profilePhotoVersion": 2}],
+              "assignees": [
+                {"id": 7, "name": "박태호", "teamId": null, "team": null, "hasProfilePhoto": false, "profilePhotoVersion": 0},
+                {"id": 42, "name": "나", "teamId": null, "team": null, "hasProfilePhoto": true, "profilePhotoVersion": 2}
+              ],
+              "isAssignedToMe": true,
+              "hasAttachments": false
+            }
+            """.utf8)
+
+        let todo = try JSONDecoder().decode(TodoDTO.self, from: json)
+
+        #expect(todo.assignees.map(\.id) == [7, 42])
+        #expect(todo.isAssignedToMe)
+        #expect(todo.tags.map(\.id) == [42])
+
+        let legacy: TodoBoardDTO = try decodeFixture("todo-board")
+        #expect(legacy.todo.first?.assignees == [])
+        #expect(legacy.todo.first?.isAssignedToMe == false)
+    }
+
+    @Test
     func decodesTeamDefaultDutyTypeWithNullableIdentifier() throws {
         let team: TeamDTO = try decodeFixture("team")
 

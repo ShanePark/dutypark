@@ -1,0 +1,22 @@
+{
+  "footer.home": {
+    "ko": "홈",
+    "en": "Home",
+    "web": ["footer.home"]
+  },
+  "footer.more": {
+    "ko": "더보기",
+    "en": "More",
+    "web": ["footer.more"]
+  },
+  "footer.myCalendar": {
+    "ko": "달력",
+    "en": "Calendar",
+    "web": ["footer.myCalendar"]
+  },
+  "footer.myTeam": {
+    "ko": "팀",
+    "en": "Team",
+    "web": ["footer.myTeam"]
+  }
+}

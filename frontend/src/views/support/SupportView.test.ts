@@ -8,6 +8,7 @@ import {
   MY_REPORT_STATUS_DESCRIPTION_KEYS,
   MY_REPORT_STATUS_LABEL_KEYS,
   MY_REPORT_TARGET_TYPE_LABEL_KEYS,
+  formatSupportDateTime,
   myReportStatusToneClass,
 } from './supportHistory'
 
@@ -239,8 +240,8 @@ describe('withdrawing my own report', () => {
 
   it('asks for confirmation before withdrawing', () => {
     expect(myReportList).toContain('useSwal')
-    expect(myReportList).toContain("t('support.reports.cancel.confirmMessage')")
-    expect(myReportList).toContain("t('support.reports.cancel.confirmTitle')")
+    expect(myReportList).toMatch(/confirmAction\(\{[\s\S]*?message: 'support\.reports\.cancel\.confirmMessage'/)
+    expect(myReportList).toMatch(/confirmAction\(\{[\s\S]*?title: 'support\.reports\.cancel\.confirmTitle'/)
     expect(myReportList).toContain('if (!confirmed) return')
   })
 
@@ -265,5 +266,21 @@ describe('withdrawing my own report', () => {
   it('dates a withdrawn report as withdrawn rather than handled', () => {
     expect(myReportList).toContain('support.reports.canceledAt')
     expect(myReportList).toContain('support.reports.handledAt')
+  })
+})
+
+describe('my report reason (iOS parity)', () => {
+  it('shows the reason once: in the summary while collapsed, in the details while expanded', () => {
+    const reasonLines = myReportList.match(/<(span|dd)\b[^>]*>\s*\{\{ t\(MY_REPORT_REASON_LABEL_KEYS\[report\.reason\]\) \}\}/g) ?? []
+    expect(reasonLines).toHaveLength(2)
+    expect(reasonLines[0]).toContain('v-if="expandedId !== report.id"')
+    expect(myReportList.indexOf(reasonLines[1]!)).toBeGreaterThan(myReportList.indexOf('v-if="expandedId === report.id"'))
+  })
+})
+
+describe('support history dates (A7)', () => {
+  it('uses the shared display date and time', () => {
+    expect(formatSupportDateTime('2026-11-29T10:05:00', 'ko')).toBe('2026.11.29 (일) 10:05')
+    expect(formatSupportDateTime('2026-11-29T10:05:00', 'en')).toBe('2026.11.29 (Sun) 10:05')
   })
 })

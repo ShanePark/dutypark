@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { ref, computed, watch, nextTick, onBeforeUnmount } from 'vue'
-import { X, Plus } from '@lucide/vue'
+import { X, Plus, ChevronLeft } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 import BaseModal from '@/components/common/BaseModal.vue'
 import ScheduleList from '@/components/duty/ScheduleList.vue'
 import ScheduleForm from '@/components/duty/ScheduleForm.vue'
-import UntagConfirmModal from '@/components/duty/UntagConfirmModal.vue'
 import SaveShortcutHint from '@/components/common/SaveShortcutHint.vue'
+import InlineErrorMessage from '@/components/common/InlineErrorMessage.vue'
 import type { NormalizedAttachment, TaggableFriend } from '@/types'
 import { normalizeAttachment } from '@/api/attachment'
 import { useSwal } from '@/composables/useSwal'
@@ -21,8 +21,9 @@ import { VISIBILITY_ICONS, VISIBILITY_COLORS, type CalendarVisibility } from '@/
 import { effectiveEndDateTime, isRangeInvalid } from '@/utils/scheduleDateTime'
 import { hasUnsavedScheduleChanges, type ScheduleDismissalDraft } from '@/utils/formDismissal'
 import { dutyLabel, dutyTypeLabel } from '@/utils/dutyAbbreviation'
+import { formatDisplayDate, formatDisplayDateRange } from '@/utils/date'
 
-const { showWarning, showError, confirm, choose } = useSwal()
+const { showWarning, showError, confirmAction, choose } = useSwal()
 const contentFilterStore = useContentFilterStore()
 const aiConsentStore = useAiScheduleConsentStore()
 
@@ -86,12 +87,12 @@ const props = withDefaults(defineProps<Props>(), {
   friends: () => [],
 })
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
 
 interface ScheduleSaveData {
   ownerMemberId?: number
   expectedVersion?: number
-  complete?: (saved: boolean) => void
+  complete?: (saved: boolean, errorMessage?: string) => void
   id?: string
   content: string
   description: string
@@ -220,48 +221,33 @@ function isScheduleFormBusy() {
 }
 
 async function confirmDiscardChanges() {
-  return confirm(
-    t('common.unsavedChanges.message'),
-    t('common.unsavedChanges.title'),
-    t('common.unsavedChanges.discard'),
-    t('common.actions.cancel'),
-    { animation: false },
-  )
+  return confirmAction({
+    title: 'common.unsavedChanges.title',
+    message: 'common.unsavedChanges.message',
+    confirmLabel: 'common.unsavedChanges.discard',
+    destructive: true,
+    animation: false,
+  })
 }
 
 async function discardScheduleForm() {
   await scheduleFormRef.value?.discardSession()
 }
 
-const untagConfirmSchedule = ref<Pick<Schedule, 'id' | 'content'> | null>(null)
-
-function openUntagConfirmModal(schedule: Pick<Schedule, 'id' | 'content'>) {
-  untagConfirmSchedule.value = schedule
-}
-
-function closeUntagConfirmModal() {
-  untagConfirmSchedule.value = null
-}
-
-function confirmUntag() {
-  if (untagConfirmSchedule.value) {
-    emit('untagSelf', untagConfirmSchedule.value)
-    untagConfirmSchedule.value = null
-  }
+async function requestUntag(schedule: Pick<Schedule, 'id' | 'content'>) {
+  const confirmed = await confirmAction({
+    title: 'duty.untagConfirm.title',
+    message: 'duty.untagConfirm.message',
+    params: { title: schedule.content },
+    confirmLabel: 'duty.untagConfirm.action',
+    destructive: true,
+  })
+  if (confirmed) emit('untagSelf', schedule)
 }
 
 const formattedDate = computed(() => {
   const { year, month, day } = props.date
-  const date = new Date(year, month - 1, day)
-  const formatted = new Intl.DateTimeFormat(locale.value, {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  }).format(date)
-  const dayOfWeek = new Intl.DateTimeFormat(locale.value, {
-    weekday: 'short',
-  }).format(date)
-  return `${formatted} (${dayOfWeek})`
+  return formatDisplayDate(new Date(year, month - 1, day))
 })
 
 const visibilityOptions = computed(() => [
@@ -299,6 +285,12 @@ const isScheduleTimeRangeInvalid = computed(() => {
 const isScheduleSaveDisabled = computed(() =>
   isScheduleTitleMissing.value || isScheduleTimeRangeInvalid.value || isUploading.value || isResolvingAiConsent.value
 )
+
+// A failed save stays inline in the open editor until the user edits the form again.
+const saveError = ref<string | null>(null)
+watch(newSchedule, () => {
+  saveError.value = null
+}, { deep: true })
 
 watch(
   () => props.isOpen,
@@ -406,6 +398,7 @@ function startEditMode(schedule: Schedule) {
 }
 
 function exitEditor() {
+  saveError.value = null
   isCreateMode.value = false
   isEditMode.value = false
   editingScheduleId.value = null
@@ -482,12 +475,12 @@ function buildScheduleData(): ScheduleSaveData {
   }
 }
 
-async function confirmSaveWithoutAi(message: string): Promise<boolean | null> {
-  const confirmed = await confirm(
-    message,
-    t('aiScheduleConsent.schedule.promptTitle'),
-    t('aiScheduleConsent.schedule.saveWithoutAi'),
-  )
+async function confirmSaveWithoutAi(messageKey: string): Promise<boolean | null> {
+  const confirmed = await confirmAction({
+    title: 'aiScheduleConsent.schedule.promptTitle',
+    message: messageKey,
+    confirmLabel: 'aiScheduleConsent.schedule.saveWithoutAi',
+  })
   return confirmed ? false : null
 }
 
@@ -500,7 +493,7 @@ async function resolveAiTimeParsingRequest(data: ScheduleSaveData): Promise<bool
     consent = await aiConsentStore.loadForMember(props.memberId, true)
   } catch (error) {
     console.error('Failed to refresh AI schedule parsing consent:', error)
-    return confirmSaveWithoutAi(t('aiScheduleConsent.schedule.loadFailedContinue'))
+    return confirmSaveWithoutAi('aiScheduleConsent.schedule.loadFailedContinue')
   }
 
   const action = getAiScheduleConsentAction(consent)
@@ -525,7 +518,7 @@ async function resolveAiTimeParsingRequest(data: ScheduleSaveData): Promise<bool
       return true
     } catch (error) {
       console.error('Failed to grant AI schedule parsing consent:', error)
-      return confirmSaveWithoutAi(t('aiScheduleConsent.schedule.grantFailed'))
+      return confirmSaveWithoutAi('aiScheduleConsent.schedule.grantFailed')
     }
   }
 
@@ -534,7 +527,7 @@ async function resolveAiTimeParsingRequest(data: ScheduleSaveData): Promise<bool
     return false
   } catch (error) {
     console.error('Failed to record declined AI schedule parsing consent:', error)
-    return confirmSaveWithoutAi(t('aiScheduleConsent.messages.updateFailed'))
+    return confirmSaveWithoutAi('aiScheduleConsent.messages.updateFailed')
   }
 }
 
@@ -551,8 +544,9 @@ async function saveSchedule() {
     return
   }
 
+  saveError.value = null
   if (contentFilterStore.isBlocked(newSchedule.value.content, newSchedule.value.description)) {
-    showError(t('contentFilter.blocked'))
+    saveError.value = t('contentFilter.blocked')
     return
   }
 
@@ -563,15 +557,18 @@ async function saveSchedule() {
     if (aiTimeParsingRequested === null) return
     data.aiTimeParsingRequested = aiTimeParsingRequested
 
-    if (isEditMode.value) {
-      const saved = await new Promise<boolean>((resolve) => {
-        data.complete = resolve
+    const saved = await new Promise<boolean>((resolve) => {
+      data.complete = (succeeded, errorMessage) => {
+        if (!succeeded && errorMessage) saveError.value = errorMessage
+        resolve(succeeded)
+      }
+      if (isEditMode.value) {
         emit('editSchedule', data)
-      })
-      if (!saved) return
-    } else {
-      emit('createSchedule', data)
-    }
+      } else {
+        emit('createSchedule', data)
+      }
+    })
+    if (!saved) return
 
     exitEditor()
   } finally {
@@ -605,6 +602,17 @@ function handleUploadError(message: string) {
       <div class="w-full">
         <div class="flex items-center justify-between gap-3">
           <div class="flex items-center gap-2 min-w-0">
+            <button
+              v-if="isCreateMode || isEditMode"
+              type="button"
+              class="modal-back-btn m-only"
+              :aria-label="t('common.navigation.back')"
+              :title="t('common.navigation.back')"
+              :disabled="isScheduleFormBusy()"
+              @click="cancelEdit"
+            >
+              <ChevronLeft class="w-6 h-6" aria-hidden="true" />
+            </button>
             <span v-if="isCreateMode" class="px-2 py-0.5 bg-dp-success-soft text-dp-success text-xs font-medium rounded">{{ t('duty.schedule.dayDetail.createBadge') }}</span>
             <span v-else-if="isEditMode" class="px-2 py-0.5 bg-dp-accent-soft text-dp-accent-hover text-xs font-medium rounded">{{ t('duty.schedule.dayDetail.editBadge') }}</span>
             <h2>{{ formattedDate }}</h2>
@@ -666,7 +674,7 @@ function handleUploadError(message: string) {
             @edit="startEditMode"
             @delete="(schedule) => emit('deleteSchedule', schedule)"
             @reorder="(scheduleIds) => emit('reorderSchedules', scheduleIds)"
-            @request-untag="openUntagConfirmModal"
+            @request-untag="requestUntag"
             @report="(schedule) => emit('reportSchedule', schedule)"
           />
 
@@ -674,7 +682,7 @@ function handleUploadError(message: string) {
             <h3 class="font-semibold text-dp-text-primary">{{ t('duty.schedule.list.latestVersion') }}</h3>
             <p class="mt-2 font-medium break-words text-dp-text-primary">{{ latestEditingSchedule.content }}</p>
             <p class="mt-1 whitespace-pre-wrap break-words text-dp-text-secondary">{{ latestEditingSchedule.description }}</p>
-            <p class="mt-2 text-dp-text-secondary">{{ new Date(latestEditingSchedule.startDateTime).toLocaleString() }} – {{ new Date(latestEditingSchedule.endDateTime).toLocaleString() }}</p>
+            <p class="mt-2 text-dp-text-secondary">{{ formatDisplayDateRange(latestEditingSchedule.startDateTime, latestEditingSchedule.endDateTime) }}</p>
             <button type="button" class="mt-3 cursor-pointer text-dp-accent underline" @click="reloadLatestSchedule">{{ t('duty.schedule.list.reloadLatest') }}</button>
           </section>
           <p v-if="isEditMode && editingSchedule?.isTagged" class="mb-3 text-sm text-dp-text-secondary">{{ t('duty.schedule.list.editingOwner', { name: editingSchedule.taggedBy || '' }) }}</p>
@@ -695,6 +703,7 @@ function handleUploadError(message: string) {
           />
         </div>
 
+        <InlineErrorMessage v-if="isCreateMode || isEditMode" :message="saveError" />
         <div
           v-if="canEdit || isCreateMode || isEditMode"
           class="day-detail-modal-footer modal-footer-safe px-3 py-2.5 sm:p-4 flex-shrink-0 border-t border-dp-border-primary"
@@ -702,28 +711,19 @@ function handleUploadError(message: string) {
           <div v-if="!isCreateMode && !isEditMode && canEdit" class="flex justify-end">
             <button
               @click="startCreateMode"
-              class="flex items-center justify-center gap-2 w-full sm:w-auto px-4 py-2 bg-dp-success text-dp-text-on-dark rounded-lg hover:bg-dp-success-hover transition cursor-pointer"
+              class="m-btn m-btn-primary flex items-center justify-center gap-2 w-full sm:w-auto px-4 py-2 bg-dp-success text-dp-text-on-dark rounded-lg hover:bg-dp-success-hover transition cursor-pointer"
             >
               <Plus class="w-4 h-4" />
-              {{ t('duty.schedule.dayDetail.add') }}
-            </button>
-          </div>
-          <div v-else-if="!isCreateMode && !isEditMode" class="flex justify-end">
-            <button
-              @click="requestClose"
-              :disabled="isScheduleFormBusy()"
-              class="w-full sm:w-auto px-4 py-2 rounded-lg transition btn-outline cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {{ t('common.actions.close') }}
+              <span>{{ t('duty.schedule.dayDetail.add') }}</span>
             </button>
           </div>
           <div v-else-if="isCreateMode || isEditMode" class="flex justify-end gap-2">
             <button
               @click="cancelEdit"
               :disabled="isScheduleFormBusy()"
-              class="flex-1 sm:flex-none px-4 py-2 rounded-lg transition btn-outline cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
+              class="m-btn m-btn-outline flex-1 sm:flex-none px-4 py-2 rounded-lg transition btn-outline cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {{ t('common.actions.close') }}
+              <span>{{ t('common.actions.cancel') }}</span>
             </button>
             <button
               ref="saveButtonRef"
@@ -731,21 +731,14 @@ function handleUploadError(message: string) {
               :disabled="isScheduleSaveDisabled"
               :aria-label="t('duty.schedule.actions.save')"
               aria-keyshortcuts="Control+Enter Meta+Enter"
-              class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 whitespace-nowrap px-4 py-2 bg-dp-accent text-dp-text-on-dark rounded-lg hover:bg-dp-accent-hover transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+              class="m-btn m-btn-primary flex-1 sm:flex-none inline-flex items-center justify-center gap-2 whitespace-nowrap px-4 py-2 bg-dp-accent text-dp-text-on-dark rounded-lg hover:bg-dp-accent-hover transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
             >
-              {{ isUploading ? t('duty.common.uploading') : t('duty.schedule.actions.save') }}
+              <span>{{ isUploading ? t('duty.common.uploading') : t('duty.schedule.actions.save') }}</span>
               <SaveShortcutHint />
             </button>
           </div>
         </div>
   </BaseModal>
-
-  <UntagConfirmModal
-    :is-open="!!untagConfirmSchedule"
-    :schedule-title="untagConfirmSchedule?.content ?? ''"
-    @close="closeUntagConfirmModal"
-    @confirm="confirmUntag"
-  />
 </template>
 
 <style scoped>
@@ -762,6 +755,10 @@ function handleUploadError(message: string) {
     padding-top: 0.625rem;
     padding-left: 0.875rem;
     padding-right: 0.875rem;
+  }
+
+  .modal-inline-error + .day-detail-modal-footer {
+    border-top: 0;
   }
 }
 

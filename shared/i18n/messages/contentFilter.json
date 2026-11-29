@@ -1,0 +1,8 @@
+{
+  "contentFilter.blocked": {
+    "ko": "커뮤니티 가이드라인에 어긋나는 표현이 포함되어 있어 저장할 수 없습니다. 내용을 수정해 주세요.",
+    "en": "This includes wording that violates the community guidelines. Please revise it before saving.",
+    "web": ["contentFilter.blocked"],
+    "ios": ["Calendar/calendar.error.contentFilter", "OAuth/auth.oauth.signup.contentFilter", "Settings/settings.error.contentFilter", "Team/team.common.contentFilterError", "Todo/todo.error.contentFilter"]
+  }
+}

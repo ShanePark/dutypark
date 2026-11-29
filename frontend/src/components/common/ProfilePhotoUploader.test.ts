@@ -11,7 +11,7 @@ vi.mock('@/api/member', () => ({
 }))
 vi.mock('vue-i18n', () => ({ useI18n: () => ({ t: (key: string) => key }) }))
 vi.mock('@/composables/useSwal', () => ({
-  useSwal: () => ({ showError: vi.fn(), toastSuccess: vi.fn(), confirm: vi.fn() }),
+  useSwal: () => ({ showError: vi.fn(), toastSuccess: vi.fn(), confirmAction: vi.fn() }),
 }))
 vi.mock('@/components/common/ImageCropModal.vue', async () => {
   const { defineComponent, h } = await import('vue')

@@ -13,6 +13,7 @@ import type { DashboardFriendInfo, DashboardFriendRequestDto, MemberPreviewDto }
 import type { BlockedMember } from '@/types/block'
 import FriendSearchModal from '@/components/common/FriendSearchModal.vue'
 import PageHeader from '@/components/common/PageHeader.vue'
+import ErrorState from '@/components/common/ErrorState.vue'
 import FriendRequestList from '@/components/member/FriendRequestList.vue'
 import FriendCard from '@/components/member/FriendCard.vue'
 import FriendActionMenu from '@/components/member/FriendActionMenu.vue'
@@ -26,7 +27,7 @@ import { Users, UserPlus, CheckCircle2 } from '@lucide/vue'
 const router = useRouter()
 const notificationStore = useNotificationStore()
 const { t } = useI18n()
-const { showWarning, confirm, confirmDelete, toastSuccess } = useSwal()
+const { showWarning, confirmAction, toastSuccess } = useSwal()
 const dragClickGuard = useDragClickGuard()
 
 watch(() => notificationStore.friendsRefreshTrigger, (newValue) => {
@@ -124,10 +125,12 @@ async function acceptFriendRequest(req: DashboardFriendRequestDto) {
 
 async function rejectFriendRequest(req: DashboardFriendRequestDto) {
   if (!friendInfo.value || !req.fromMember.id) return
-  if (!await confirm(
-    t('friends.messages.rejectConfirm', { name: req.fromMember.name }),
-    t('friends.messages.rejectTitle'),
-  )) return
+  if (!await confirmAction({
+    title: 'friends.messages.rejectTitle',
+    message: 'friends.messages.rejectConfirm',
+    params: { name: req.fromMember.name },
+    confirmLabel: 'friends.messages.rejectAction',
+  })) return
   try {
     await friendApi.rejectFriendRequest(req.fromMember.id)
     friendInfo.value.pendingRequestsTo = friendInfo.value.pendingRequestsTo.filter(
@@ -143,10 +146,12 @@ async function rejectFriendRequest(req: DashboardFriendRequestDto) {
 
 async function cancelRequest(req: DashboardFriendRequestDto) {
   if (!friendInfo.value || !req.toMember.id) return
-  if (!await confirm(
-    t('friends.messages.cancelConfirm', { name: req.toMember.name }),
-    t('friends.messages.cancelTitle'),
-  )) return
+  if (!await confirmAction({
+    title: 'friends.messages.cancelTitle',
+    message: 'friends.messages.cancelConfirm',
+    params: { name: req.toMember.name },
+    confirmLabel: 'friends.actions.cancelRequest',
+  })) return
   try {
     await friendApi.cancelFriendRequest(req.toMember.id)
     await loadFriendInfo()
@@ -164,10 +169,12 @@ async function addFamily(member: { id: number | null; name: string }) {
     showWarning(t('friends.messages.familyAlreadyRequested'))
     return
   }
-  if (!await confirm(
-    t('friends.messages.familyRequestConfirm', { name: member.name }),
-    t('friends.messages.familyRequestTitle'),
-  )) return
+  if (!await confirmAction({
+    title: 'friends.messages.familyRequestTitle',
+    message: 'friends.messages.familyRequestConfirm',
+    params: { name: member.name },
+    confirmLabel: 'friends.messages.sendAction',
+  })) return
   try {
     await friendApi.sendFamilyRequest(member.id)
     await loadFriendInfo()
@@ -180,10 +187,12 @@ async function addFamily(member: { id: number | null; name: string }) {
 
 async function demoteFromFamily(member: { id: number | null; name: string }) {
   if (!friendInfo.value || !member.id) return
-  if (!await confirm(
-    t('friends.messages.removeFamilyConfirm', { name: member.name }),
-    t('friends.messages.removeFamilyTitle'),
-  )) return
+  if (!await confirmAction({
+    title: 'friends.messages.removeFamilyTitle',
+    message: 'friends.messages.removeFamilyConfirm',
+    params: { name: member.name },
+    confirmLabel: 'friends.actions.removeFamily',
+  })) return
   try {
     await friendApi.demoteFromFamily(member.id)
     const friend = friendInfo.value.friends.find((f) => f.member.id === member.id)
@@ -199,7 +208,13 @@ async function demoteFromFamily(member: { id: number | null; name: string }) {
 
 async function unfriend(member: { id: number | null; name: string }) {
   if (!friendInfo.value || !member.id) return
-  if (!await confirmDelete(t('friends.messages.unfriendConfirm', { name: member.name }))) return
+  if (!await confirmAction({
+    title: 'friends.messages.unfriendTitle',
+    message: 'friends.messages.unfriendConfirm',
+    params: { name: member.name },
+    confirmLabel: 'friends.messages.unfriendAction',
+    destructive: true,
+  })) return
   try {
     await friendApi.unfriend(member.id)
     friendInfo.value.friends = friendInfo.value.friends.filter((f) => f.member.id !== member.id)
@@ -212,11 +227,13 @@ async function unfriend(member: { id: number | null; name: string }) {
 
 async function blockFriend(member: { id: number | null; name: string }) {
   if (!friendInfo.value || !member.id) return
-  if (!await confirmDelete(
-    t('friends.block.confirmMessage', { name: member.name }),
-    t('friends.block.confirmTitle'),
-    t('friends.block.confirmAction'),
-  )) return
+  if (!await confirmAction({
+    title: 'friends.block.confirmTitle',
+    message: 'friends.block.confirmMessage',
+    params: { name: member.name },
+    confirmLabel: 'friends.block.confirmAction',
+    destructive: true,
+  })) return
   try {
     await blockApi.block(member.id)
     await Promise.all([loadFriendInfo(), loadBlockedMembers()])
@@ -229,11 +246,12 @@ async function blockFriend(member: { id: number | null; name: string }) {
 
 async function unblockMember(member: BlockedMember) {
   if (unblockingId.value !== null) return
-  if (!await confirm(
-    t('friends.block.unblockConfirmMessage', { name: member.name }),
-    t('friends.block.unblockConfirmTitle'),
-    t('friends.block.unblockAction'),
-  )) return
+  if (!await confirmAction({
+    title: 'friends.block.unblockConfirmTitle',
+    message: 'friends.block.unblockConfirmMessage',
+    params: { name: member.name },
+    confirmLabel: 'friends.block.unblockAction',
+  })) return
   unblockingId.value = member.id
   try {
     await blockApi.unblock(member.id)
@@ -349,10 +367,12 @@ async function search(keyword = searchKeyword.value, page = 0) {
 
 async function requestFriend(member: MemberPreviewDto) {
   if (!member.id) return
-  if (!await confirm(
-    t('friends.messages.friendRequestConfirm', { name: member.name }),
-    t('friends.messages.friendRequestTitle'),
-  )) return
+  if (!await confirmAction({
+    title: 'friends.messages.friendRequestTitle',
+    message: 'friends.messages.friendRequestConfirm',
+    params: { name: member.name },
+    confirmLabel: 'friends.messages.sendAction',
+  })) return
   try {
     await friendApi.sendFriendRequest(member.id)
     closeSearchModal()
@@ -506,9 +526,7 @@ onUnmounted(() => {
       <div class="w-8 h-8 border-3 rounded-full animate-spin" :style="{ borderColor: 'var(--dp-border-secondary)', borderTopColor: 'var(--dp-text-primary)' }"></div>
     </div>
 
-    <div v-else-if="error" class="text-center py-16 text-dp-danger">
-      {{ error }}
-    </div>
+    <ErrorState v-else-if="error" :message="error" @retry="loadFriendInfo" />
 
     <template v-else-if="friendInfo">
       <FriendRequestList

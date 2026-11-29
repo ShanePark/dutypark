@@ -84,6 +84,8 @@ export interface Todo {
   owner: string
   taggedByMember?: TodoTagMember | null
   tags: TodoTagMember[]
+  assignees: TodoTagMember[]
+  isAssignedToMe: boolean
   // Frontend-only computed fields (for backward compatibility with existing components)
   hasAttachments?: boolean
   attachments?: Attachment[]
@@ -122,6 +124,7 @@ export interface TodoCreateRequest {
   status?: TodoStatus
   dueDate?: string
   tagFriendIds?: number[]
+  assigneeIds?: number[]
   attachmentSessionId?: string
   orderedAttachmentIds?: string[]
 }
@@ -132,6 +135,7 @@ export interface TodoUpdateRequest {
   status?: TodoStatus
   dueDate?: string | null
   tagFriendIds?: number[]
+  assigneeIds?: number[]
   attachmentSessionId?: string
   orderedAttachmentIds?: string[]
 }
@@ -625,12 +629,15 @@ export type NotificationType =
   | 'SCHEDULE_TAGGED'
   | 'SCHEDULE_UPDATED'
   | 'TODO_TAGGED'
+  | 'TODO_ASSIGNED'
   | 'TODO_STATUS_TODO'
   | 'TODO_STATUS_IN_PROGRESS'
   | 'TODO_STATUS_DONE'
   | 'INQUIRY_ANSWERED'
+  | 'REPORT_REVIEWED'
+  | 'PROFILE_NAME_RESET'
 
-export type NotificationReferenceType = 'FRIEND_REQUEST' | 'SCHEDULE' | 'TODO' | 'MEMBER' | 'INQUIRY'
+export type NotificationReferenceType = 'FRIEND_REQUEST' | 'SCHEDULE' | 'TODO' | 'MEMBER' | 'INQUIRY' | 'REPORT' | 'PROFILE'
 
 export interface NotificationActorSnapshotV1 {
   name: string | null
@@ -673,6 +680,10 @@ export interface TodoTaggedPayloadV1 extends ActorNotificationPayloadV1 {
   todoTitle: string
 }
 
+export interface TodoAssignedPayloadV1 extends ActorNotificationPayloadV1 {
+  todoTitle: string
+}
+
 export interface TodoStatusTodoPayloadV1 extends ActorNotificationPayloadV1 {
   todoTitle: string
 }
@@ -690,6 +701,14 @@ export interface InquiryAnsweredPayloadV1 extends NotificationPayloadBaseV1 {
   subject: string | null
 }
 
+/** Sent to the reporter when a report closes. The actions taken are deliberately not disclosed. */
+export interface ReportReviewedPayloadV1 extends NotificationPayloadBaseV1 {
+  outcome: 'RESOLVED' | 'DISMISSED' | string | null
+}
+
+/** Sent to a member whose name an admin reset after a report. */
+export interface ProfileNameResetPayloadV1 extends NotificationPayloadBaseV1 {}
+
 export interface NotificationPayloadByTypeV1 {
   FRIEND_REQUEST_RECEIVED: FriendRequestReceivedPayloadV1
   FRIEND_REQUEST_ACCEPTED: FriendRequestAcceptedPayloadV1
@@ -698,10 +717,13 @@ export interface NotificationPayloadByTypeV1 {
   SCHEDULE_TAGGED: ScheduleTaggedPayloadV1
   SCHEDULE_UPDATED: ScheduleUpdatedPayloadV1
   TODO_TAGGED: TodoTaggedPayloadV1
+  TODO_ASSIGNED: TodoAssignedPayloadV1
   TODO_STATUS_TODO: TodoStatusTodoPayloadV1
   TODO_STATUS_IN_PROGRESS: TodoStatusInProgressPayloadV1
   TODO_STATUS_DONE: TodoStatusDonePayloadV1
   INQUIRY_ANSWERED: InquiryAnsweredPayloadV1
+  REPORT_REVIEWED: ReportReviewedPayloadV1
+  PROFILE_NAME_RESET: ProfileNameResetPayloadV1
 }
 
 export interface NotificationPayloadByTypeV0 {
@@ -712,10 +734,13 @@ export interface NotificationPayloadByTypeV0 {
   SCHEDULE_TAGGED: UnknownNotificationPayloadV0
   SCHEDULE_UPDATED: UnknownNotificationPayloadV0
   TODO_TAGGED: UnknownNotificationPayloadV0
+  TODO_ASSIGNED: UnknownNotificationPayloadV0
   TODO_STATUS_TODO: UnknownNotificationPayloadV0
   TODO_STATUS_IN_PROGRESS: UnknownNotificationPayloadV0
   TODO_STATUS_DONE: UnknownNotificationPayloadV0
   INQUIRY_ANSWERED: UnknownNotificationPayloadV0
+  REPORT_REVIEWED: UnknownNotificationPayloadV0
+  PROFILE_NAME_RESET: UnknownNotificationPayloadV0
 }
 
 export interface NotificationPayloadRegistry {

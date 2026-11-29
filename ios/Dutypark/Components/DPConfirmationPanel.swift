@@ -18,6 +18,8 @@ struct DPConfirmationPanel: View {
     let cancel: () -> Void
     let confirm: () -> Void
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     init(
         title: String,
         message: String,
@@ -68,14 +70,21 @@ struct DPConfirmationPanel: View {
         .accessibilityElement(children: .contain)
     }
 
+    /// The buttons are a horizontal pair; long labels shrink instead of
+    /// stacking. Only accessibility Dynamic Type sizes stack them.
+    static func stacksActionButtons(at dynamicTypeSize: DynamicTypeSize) -> Bool {
+        dynamicTypeSize.isAccessibilitySize
+    }
+
+    @ViewBuilder
     private var actionButtons: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: DPSpacing.compact) {
+        if Self.stacksActionButtons(at: dynamicTypeSize) {
+            VStack(spacing: DPSpacing.small) {
                 cancelButton
                 confirmButton
             }
-
-            VStack(spacing: DPSpacing.small) {
+        } else {
+            HStack(spacing: DPSpacing.compact) {
                 cancelButton
                 confirmButton
             }
@@ -85,8 +94,8 @@ struct DPConfirmationPanel: View {
     private var cancelButton: some View {
         Button(role: .cancel, action: cancel) {
             Text(verbatim: cancelTitle)
-                .lineLimit(2)
-                .multilineTextAlignment(.center)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
                 .frame(maxWidth: .infinity)
         }
         .buttonStyle(DPOutlineButtonStyle())
@@ -125,8 +134,8 @@ struct DPConfirmationPanel: View {
                     .tint(DPColor.textOnDark)
             } else {
                 Text(verbatim: confirmTitle)
-                    .lineLimit(2)
-                    .multilineTextAlignment(.center)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
             }
         }
         .frame(maxWidth: .infinity)

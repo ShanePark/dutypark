@@ -849,6 +849,16 @@ html.dark {
     @apply justify-center;
 }
 
+/* A5: a save failure shown right before `.modal-actions`, so the user's input stays put. */
+.modal-inline-error {
+    @apply flex items-start gap-1.5 px-4 pt-3 text-sm flex-shrink-0;
+    color: var(--dp-danger);
+}
+
+.modal-inline-error svg {
+    @apply w-4 h-4 flex-shrink-0 mt-0.5;
+}
+
 @media (max-width: 639px) {
     .modal-footer-safe {
         padding-bottom: 1rem;
@@ -1077,6 +1087,22 @@ html.dark {
 .hover-close-btn:hover {
     background-color: var(--dp-bg-hover);
     color: var(--dp-text-primary);
+}
+
+/* A1: the leading back control of a nested modal editor, styled like the close button. */
+.modal-back-btn {
+    @apply inline-flex items-center justify-center p-2 flex-shrink-0 cursor-pointer;
+    transition: all 0.15s ease;
+    border-radius: 9999px;
+    color: var(--dp-text-primary);
+}
+
+.modal-back-btn:hover:not(:disabled) {
+    background-color: var(--dp-bg-hover);
+}
+
+.modal-back-btn:disabled {
+    @apply cursor-not-allowed opacity-50;
 }
 
 /* Icon button hover effect */
@@ -1668,10 +1694,17 @@ body:not(.swal2-toast-shown) .swal2-container {
     @apply text-dp-accent;
 }
 
-/* Toast container z-index */
+/* Toast container z-index. Toasts start below the app header (h-12, sm:h-14) so they never cover the bell. */
 .swal2-container.swal2-top-end {
     z-index: 99999 !important;
     padding: 1rem !important;
+    padding-top: 3.5rem !important;
+}
+
+@media (min-width: 640px) {
+    .swal2-container.swal2-top-end {
+        padding-top: 4rem !important;
+    }
 }
 
 /* Reset SweetAlert2 default toast backgrounds */
@@ -1961,14 +1994,181 @@ div.swal2-popup.swal2-toast.colored-toast-success .swal2-title::before {
     }
 }
 
-/* ====================================
-   Notification System Styles
-   ==================================== */
+/* Mobile web parity: phone-only overrides (docs/design/mobile-web-parity.md).
+   Keep these two blocks last and unlayered: the component classes above are unlayered
+   too and beat Tailwind utilities, so only a later unlayered rule can override them.
+   Desktop (>= 640px) must stay pixel-identical, so nothing here may leak past 639px. */
 
-/* Line clamp utility for notification content */
-.line-clamp-2 {
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
+@media (min-width: 640px) {
+    .m-only {
+        display: none !important;
+    }
+}
+
+@media (max-width: 639px) {
+    .m-hidden {
+        display: none !important;
+    }
+
+    .m-one-line {
+        min-width: 0;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    /* W2 */
+    .modal-container {
+        border-radius: 1rem;
+        border: 1px solid var(--dp-border-primary);
+    }
+
+    /* A1 */
+    .modal-header {
+        min-height: 56px;
+    }
+
+    .hover-close-btn,
+    .modal-back-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        /* The bigger hit area must not grow the header past its 56px minimum. */
+        margin-block: -6px;
+    }
+
+    .hover-close-btn svg,
+    .modal-back-btn svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    .hover-close-btn:disabled,
+    .modal-back-btn:disabled {
+        opacity: 0.5;
+    }
+
+    /* A4 footers */
+    .modal-actions,
+    .modal-actions-compact {
+        background-color: var(--dp-bg-modal) !important;
+        border-top: 1px solid var(--dp-border-primary);
+    }
+
+    .modal-actions button,
+    .modal-actions-compact button {
+        min-height: 44px;
+        white-space: nowrap;
+    }
+
+    /* The inline error becomes the top of the footer, so it carries the divider instead. */
+    .modal-inline-error {
+        background-color: var(--dp-bg-modal);
+        border-top: 1px solid var(--dp-border-primary);
+    }
+
+    .modal-inline-error + .modal-actions,
+    .modal-inline-error + .modal-actions-compact {
+        border-top: 0;
+    }
+
+    /* Button helpers: add next to the existing classes; they do nothing on desktop. */
+    .m-btn {
+        min-width: 0;
+        min-height: 44px;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    /* A flex button's bare text cannot ellipsize, so a wrapping span carries it. */
+    .m-btn > span {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .m-btn-primary {
+        background-color: var(--dp-accent) !important;
+        border-color: var(--dp-accent) !important;
+        color: var(--dp-text-on-dark) !important;
+    }
+
+    .m-btn-outline {
+        background-color: var(--dp-bg-card) !important;
+        border: 1px solid var(--dp-border-primary) !important;
+        color: var(--dp-text-primary) !important;
+    }
+
+    .m-btn-danger {
+        background-color: var(--dp-danger) !important;
+        border-color: var(--dp-danger) !important;
+        color: var(--dp-text-on-dark) !important;
+    }
+
+    .m-btn-danger-text {
+        background-color: transparent !important;
+        border-color: transparent !important;
+        color: var(--dp-danger) !important;
+    }
+
+    .m-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    /* W1/A3: SweetAlert confirmations. Every selector excludes toasts. */
+    .swal2-popup:not(.swal2-toast) {
+        width: min(340px, 100vw - 2rem) !important;
+        min-width: 0;
+        max-width: none;
+    }
+
+    .swal2-popup:not(.swal2-toast) .swal2-actions {
+        box-sizing: border-box;
+        width: 100%;
+        flex-wrap: nowrap;
+        margin: 0 0 1rem;
+        padding: 0 1rem;
+    }
+
+    .swal2-popup:not(.swal2-toast) .swal2-actions button {
+        box-sizing: border-box;
+        flex: 1 1 0;
+        min-width: 0;
+        min-height: 44px;
+        margin: 0;
+        /* Every button carries the cancel outline's 1px border so the equal halves stay equal. */
+        border: 1px solid transparent;
+        padding-inline: 0.75rem;
+        /* A label too long for its half wraps between words instead of being cut off. */
+        white-space: normal;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+    }
+
+    .swal2-popup:not(.swal2-toast) .swal2-actions .swal2-cancel {
+        order: -1;
+        background-color: var(--dp-bg-card) !important;
+        border: 1px solid var(--dp-border-primary);
+        color: var(--dp-text-primary);
+    }
+
+    /* Three long labels cannot share one row, so a three-way choice stacks, cancel last. */
+    .swal2-popup:not(.swal2-toast).dp-swal-choice .swal2-actions {
+        flex-direction: column;
+    }
+
+    .swal2-popup:not(.swal2-toast).dp-swal-choice .swal2-actions button {
+        flex: none;
+        width: 100%;
+    }
+
+    .swal2-popup:not(.swal2-toast).dp-swal-choice .swal2-actions .swal2-cancel {
+        order: 0;
+    }
 }

@@ -41,7 +41,9 @@ describe('duty calendar report entry points', () => {
   it('sends guests to login before opening the report form', () => {
     expect(dutyView).toContain('async function requireLogin()')
     expect(dutyView).toContain('if (isLoggedIn.value) return true')
-    expect(dutyView).toContain("t('report.login.message')")
+    expect(dutyView).toMatch(
+      /await confirmAction\(\{\s*title: 'report\.login\.title',\s*message: 'report\.login\.message',\s*confirmLabel: 'report\.login\.confirm',\s*\}\)/
+    )
     expect(dutyView).toContain('router.push(buildLoginRoute(route.fullPath))')
     expect(dutyView).toMatch(/async function openMemberReport\(\) \{\s*if \(!await requireLogin\(\)\) return/)
     expect(dutyView).toMatch(/async function openScheduleReport\([\s\S]{0,80}?\{\s*if \(!await requireLogin\(\)\) return/)
@@ -83,7 +85,7 @@ describe('duty calendar report entry points', () => {
 
   it('confirms a block, then leaves the now hidden calendar', () => {
     expect(dutyView).toMatch(
-      /await confirm\(t\('report\.block\.message'\), t\('report\.block\.title'\), t\('report\.block\.confirm'\)\)/
+      /await confirmAction\(\{\s*title: 'report\.block\.title',\s*message: 'report\.block\.message',\s*confirmLabel: 'report\.block\.confirm',\s*destructive: true,\s*\}\)/
     )
     expect(dutyView).toMatch(/await blockApi\.block\(memberId\.value\)[\s\S]*?goBack\('\/'\)/)
   })

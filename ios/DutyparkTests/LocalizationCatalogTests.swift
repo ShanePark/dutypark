@@ -5,16 +5,24 @@ private final class LocalizationCatalogBundleMarker: NSObject {}
 
 struct LocalizationCatalogTests {
     private static let locales = ["en", "ko"]
+    /// A count that falls in each plural category for both supported locales.
+    private static let pluralSamples: [String: Int64] = ["one": 1, "other": 7]
     private static let expectedCatalogNames: Set<String> = [
         "Attachments.xcstrings",
+        "Calendar.xcstrings",
         "Errors.xcstrings",
+        "Guest.xcstrings",
+        "Home.xcstrings",
         "InfoPlist.xcstrings",
         "Localizable.xcstrings",
         "Notifications.xcstrings",
         "OAuth.xcstrings",
+        "Report.xcstrings",
         "Settings.xcstrings",
         "Social.xcstrings",
-        "Team.xcstrings"
+        "Support.xcstrings",
+        "Team.xcstrings",
+        "Todo.xcstrings"
     ]
 
     @Test
@@ -40,30 +48,38 @@ struct LocalizationCatalogTests {
 
                 translatableTableKeys.insert(tableKey)
                 for locale in Self.locales {
-                    let stringUnit = try #require(
-                        entry.localizations[locale]?.stringUnit,
+                    let localization = try #require(
+                        entry.localizations[locale],
                         "Missing \(locale) translation for \(tableKey)"
                     )
-                    #expect(
-                        stringUnit.state == "translated",
-                        "Untranslated \(locale) value for \(tableKey)"
-                    )
-                    #expect(
-                        !stringUnit.value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-                        "Empty \(locale) value for \(tableKey)"
-                    )
-                    #expect(
-                        stringUnit.value != key,
-                        "Localization falls back to its key for \(tableKey) [\(locale)]"
-                    )
+                    for (category, stringUnit) in localization.units {
+                        let label = category.map { "\(locale) \($0)" } ?? locale
+                        #expect(
+                            stringUnit.state == "translated",
+                            "Untranslated \(label) value for \(tableKey)"
+                        )
+                        #expect(
+                            !stringUnit.value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+                            "Empty \(label) value for \(tableKey)"
+                        )
+                        #expect(
+                            stringUnit.value != key,
+                            "Localization falls back to its key for \(tableKey) [\(label)]"
+                        )
+                    }
                 }
 
-                let english = try #require(entry.localizations["en"]?.stringUnit.value)
-                let korean = try #require(entry.localizations["ko"]?.stringUnit.value)
-                #expect(
-                    try printfSignature(in: english) == printfSignature(in: korean),
-                    "Printf placeholders differ for \(tableKey)"
-                )
+                // Every form a locale can produce, plain or plural, takes the same arguments.
+                let english = try #require(entry.localizations["en"]?.primaryValue)
+                let englishSignature = try printfSignature(in: english)
+                for locale in Self.locales {
+                    for value in entry.localizations[locale]?.units.values.map(\.value) ?? [] {
+                        #expect(
+                            try printfSignature(in: value) == englishSignature,
+                            "Printf placeholders differ for \(tableKey) [\(locale)]"
+                        )
+                    }
+                }
             }
         }
 
@@ -83,8 +99,8 @@ struct LocalizationCatalogTests {
 
             for catalog in catalogs {
                 for (key, entry) in catalog.strings where entry.shouldTranslate != false {
-                    let sourceValue = try #require(
-                        entry.localizations[locale]?.stringUnit.value,
+                    let localization = try #require(
+                        entry.localizations[locale],
                         "Missing source \(locale) value for \(catalog.table).\(key)"
                     )
                     let compiledValue = localizedBundle.localizedString(
@@ -92,10 +108,32 @@ struct LocalizationCatalogTests {
                         value: key,
                         table: catalog.table
                     )
+                    guard localization.isPlural else {
+                        #expect(
+                            compiledValue == localization.primaryValue,
+                            "Compiled \(locale) value differs for \(catalog.table).\(key)"
+                        )
+                        continue
+                    }
+                    // A plural entry compiles to a rule, not a string: check that it formats
+                    // each category's sample count the way the source variant does.
+                    let signature = try printfSignature(in: localization.primaryValue)
                     #expect(
-                        compiledValue == sourceValue,
-                        "Compiled \(locale) value differs for \(catalog.table).\(key)"
+                        signature.count == 1 && ["d", "ld", "lld"].contains(signature[0].type),
+                        "Plural \(catalog.table).\(key) must take exactly one integer argument"
                     )
+                    for (category, stringUnit) in localization.units {
+                        let sample = try #require(
+                            category.flatMap { Self.pluralSamples[$0] },
+                            "Unsupported plural category for \(catalog.table).\(key) [\(locale)]"
+                        )
+                        let formatLocale = Locale(identifier: locale)
+                        #expect(
+                            String(format: compiledValue, locale: formatLocale, sample)
+                                == String(format: stringUnit.value, locale: formatLocale, sample),
+                            "Compiled \(locale) \(category ?? "") value differs for \(catalog.table).\(key)"
+                        )
+                    }
                 }
             }
         }
@@ -157,16 +195,15 @@ struct LocalizationCatalogTests {
     }
 
     private func loadCatalogs() throws -> [Catalog] {
-        let resourcesDirectory = URL(fileURLWithPath: #filePath)
+        // Catalogs live in Resources and next to their features, so search the whole app.
+        let appDirectory = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent()
             .deletingLastPathComponent()
-            .appending(path: "Dutypark/Resources", directoryHint: .isDirectory)
-        let catalogURLs = try FileManager.default.contentsOfDirectory(
-            at: resourcesDirectory,
-            includingPropertiesForKeys: nil
-        )
-        .filter { $0.pathExtension == "xcstrings" }
-        .sorted { $0.lastPathComponent < $1.lastPathComponent }
+            .appending(path: "Dutypark", directoryHint: .isDirectory)
+        let catalogURLs = try FileManager.default.subpathsOfDirectory(atPath: appDirectory.path)
+            .filter { $0.hasSuffix(".xcstrings") }
+            .map { appDirectory.appending(path: $0) }
+            .sorted { $0.lastPathComponent < $1.lastPathComponent }
 
         #expect(Set(catalogURLs.map(\.lastPathComponent)) == Self.expectedCatalogNames)
 
@@ -190,17 +227,24 @@ struct LocalizationCatalogTests {
                 var localizations: [String: Localization] = [:]
 
                 for (locale, rawLocalization) in rawLocalizations {
-                    guard
-                        let localization = rawLocalization as? [String: Any],
-                        let rawStringUnit = localization["stringUnit"] as? [String: Any],
-                        let state = rawStringUnit["state"] as? String,
-                        let value = rawStringUnit["value"] as? String
-                    else {
+                    guard let localization = rawLocalization as? [String: Any] else { continue }
+                    if let stringUnit = Self.stringUnit(in: localization) {
+                        localizations[locale] = Localization(units: [nil: stringUnit])
                         continue
                     }
-                    localizations[locale] = Localization(
-                        stringUnit: StringUnit(state: state, value: value)
-                    )
+                    let rawPlural = (localization["variations"] as? [String: Any])?["plural"]
+                        as? [String: Any] ?? [:]
+                    var units: [String?: StringUnit] = [:]
+                    for (category, rawVariant) in rawPlural {
+                        guard
+                            let variant = rawVariant as? [String: Any],
+                            let stringUnit = Self.stringUnit(in: variant)
+                        else { continue }
+                        units[category] = stringUnit
+                    }
+                    // CLDR requires `other` in every plural rule; without it the entry is incomplete.
+                    guard units["other"] != nil else { continue }
+                    localizations[locale] = Localization(units: units)
                 }
 
                 strings[key] = CatalogEntry(
@@ -214,6 +258,17 @@ struct LocalizationCatalogTests {
                 strings: strings
             )
         }
+    }
+
+    private static func stringUnit(in localization: [String: Any]) -> StringUnit? {
+        guard
+            let rawStringUnit = localization["stringUnit"] as? [String: Any],
+            let state = rawStringUnit["state"] as? String,
+            let value = rawStringUnit["value"] as? String
+        else {
+            return nil
+        }
+        return StringUnit(state: state, value: value)
     }
 
     private func appResourceBundle() throws -> Bundle {
@@ -273,8 +328,15 @@ private struct CatalogEntry {
     let localizations: [String: Localization]
 }
 
+/// A plain translation is the single unit keyed by `nil`; a plural one has a unit per
+/// CLDR category and always includes `other`.
 private struct Localization {
-    let stringUnit: StringUnit
+    let units: [String?: StringUnit]
+
+    var isPlural: Bool { units[nil] == nil }
+
+    /// The plain value, or the `other` form of a plural.
+    var primaryValue: String { (units[nil] ?? units["other"])?.value ?? "" }
 }
 
 private struct StringUnit {

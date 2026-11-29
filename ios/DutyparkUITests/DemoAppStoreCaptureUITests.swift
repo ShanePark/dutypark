@@ -208,7 +208,7 @@ final class DemoAppStoreCaptureUITests: XCTestCase {
         let labels: [String: (ko: String, en: String)] = [
             "tab.home": ("홈", "Home"),
             "tab.calendar": ("달력", "Calendar"),
-            "tab.todo": ("할일", "Todo"),
+            "tab.todo": ("할 일", "Todo"),
             "tab.team": ("팀", "Team"),
             "tab.more": ("더보기", "More")
         ]
@@ -237,13 +237,8 @@ final class DemoAppStoreCaptureUITests: XCTestCase {
         monthDisplay.tap()
         let monthPicker = app.descendants(matching: .any)["calendar.monthPicker"]
         XCTAssertTrue(monthPicker.waitForExistence(timeout: 5), "Calendar month picker did not load")
-        // The calendar picker's year arrows have no identifier; they are labelled with the
-        // target year and the shown month, which `calendar.month.format` renders as
-        // "yyyy/M" in English.
-        moveMonthPickerYear(from: displayed.year, to: englishCaptureYear) { pickerYear, step in
-            app.buttons.matching(
-                NSPredicate(format: "label == %@", "\(pickerYear + step)/\(displayed.month)")
-            ).firstMatch
+        moveMonthPickerYear(from: displayed.year, to: englishCaptureYear) { _, step in
+            app.buttons[step > 0 ? "calendar.monthPicker.nextYear" : "calendar.monthPicker.previousYear"]
         }
         XCTAssertTrue(
             app.staticTexts["2026"].waitForExistence(timeout: 5),
@@ -279,12 +274,8 @@ final class DemoAppStoreCaptureUITests: XCTestCase {
         monthDisplay.tap()
         let monthPicker = app.descendants(matching: .any)["team.calendar.monthPicker"]
         XCTAssertTrue(monthPicker.waitForExistence(timeout: 5), "Team month picker did not load")
-        // The shared picker identifies only its next-year arrow; the previous-year arrow
-        // is reachable by its English label.
         moveMonthPickerYear(from: displayed.year, to: englishCaptureYear) { _, step in
-            step > 0
-                ? app.buttons["team.calendar.monthPicker.nextYear"]
-                : app.buttons.matching(NSPredicate(format: "label == %@", "Previous year")).firstMatch
+            app.buttons[step > 0 ? "team.calendar.monthPicker.nextYear" : "team.calendar.monthPicker.previousYear"]
         }
         XCTAssertTrue(
             app.staticTexts[String(englishCaptureYear)].waitForExistence(timeout: 5),

@@ -1,5 +1,6 @@
 package com.tistory.shanepark.dutypark.member.service
 
+import com.tistory.shanepark.dutypark.attachment.domain.entity.Attachment
 import com.tistory.shanepark.dutypark.attachment.domain.enums.AttachmentContextType
 import com.tistory.shanepark.dutypark.attachment.repository.AttachmentRepository
 import com.tistory.shanepark.dutypark.attachment.service.AttachmentService
@@ -11,10 +12,13 @@ import com.tistory.shanepark.dutypark.common.config.logger
 import com.tistory.shanepark.dutypark.common.logging.auditChangeAfterCommit
 import com.tistory.shanepark.dutypark.common.logging.auditContext
 import com.tistory.shanepark.dutypark.common.logging.toAuditActor
+import com.tistory.shanepark.dutypark.member.domain.entity.Member
 import com.tistory.shanepark.dutypark.member.repository.MemberRepository
 import com.tistory.shanepark.dutypark.security.domain.dto.LoginMember
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import org.springframework.transaction.support.TransactionSynchronization
+import org.springframework.transaction.support.TransactionSynchronizationManager
 import org.springframework.web.multipart.MultipartFile
 import java.nio.file.Files
 import java.nio.file.Path
@@ -111,6 +115,40 @@ class ProfilePhotoService(
         )
     }
 
+    /**
+     * Moderation removal. The files, legacy attachments included, are deleted only after commit, so a
+     * moderation transaction that rolls back leaves the member's photo intact.
+     */
+    fun removeProfilePhotoByAdmin(member: Member, actor: LoginMember) {
+        val previousPhotoPath = member.profilePhotoPath
+        val previousVersion = member.profilePhotoVersion
+
+        deleteLegacyProfilePhotos(member.id!!, actor, deferFileDeletion = true)
+        member.profilePhotoPath = null
+        member.incrementProfilePhotoVersion()
+        if (previousPhotoPath != null) {
+            runAfterCommit { deleteExistingPhotos(previousPhotoPath, actor) }
+        }
+
+        log.auditChangeAfterCommit(
+            event = "profile_photo_removed_by_admin",
+            actor = actor.toAuditActor(),
+            target = mapOf("memberId" to member.id),
+            before = mapOf("profilePhotoPath" to previousPhotoPath, "profilePhotoVersion" to previousVersion),
+            after = mapOf("profilePhotoPath" to member.profilePhotoPath, "profilePhotoVersion" to member.profilePhotoVersion),
+        )
+    }
+
+    private fun runAfterCommit(action: () -> Unit) {
+        if (!TransactionSynchronizationManager.isSynchronizationActive()) {
+            action()
+            return
+        }
+        TransactionSynchronizationManager.registerSynchronization(object : TransactionSynchronization {
+            override fun afterCommit() = action()
+        })
+    }
+
     private fun deleteExistingPhotos(photoPath: String?, actor: LoginMember) {
         if (photoPath == null) return
 
@@ -123,17 +161,47 @@ class ProfilePhotoService(
      * together with the current path so an explicit replacement/deletion cannot
      * expose the old file through the legacy read fallback.
      */
-    private fun deleteLegacyProfilePhotos(memberId: Long, actor: LoginMember) {
+    private fun deleteLegacyProfilePhotos(
+        memberId: Long,
+        actor: LoginMember,
+        deferFileDeletion: Boolean = false,
+    ) {
         val legacyAttachments = attachmentRepository.findAllByContextTypeAndContextId(
             AttachmentContextType.PROFILE,
             memberId.toString(),
         )
 
         legacyAttachments.forEach { attachment ->
-            attachmentService.deleteAttachment(
-                attachment,
-                actor = actor.toAuditActor(),
-                reason = "legacy_profile_photo",
+            if (deferFileDeletion) {
+                attachmentService.deleteAttachmentRecord(
+                    attachment,
+                    actor = actor.toAuditActor(),
+                    reason = "legacy_profile_photo",
+                )
+                runAfterCommit { deleteLegacyFiles(attachment, actor) }
+            } else {
+                attachmentService.deleteAttachment(
+                    attachment,
+                    actor = actor.toAuditActor(),
+                    reason = "legacy_profile_photo",
+                )
+            }
+        }
+    }
+
+    private fun deleteLegacyFiles(attachment: Attachment, actor: LoginMember) {
+        try {
+            attachmentService.deleteAttachmentFiles(attachment)
+        } catch (e: Exception) {
+            log.warn(
+                "Legacy profile photo file deletion failed {}",
+                auditContext(
+                    mapOf(
+                        "actor" to actor.toAuditActor(),
+                        "operation" to "delete_legacy_profile_photo_file",
+                        "attachmentId" to attachment.id,
+                    ) + e.toAttachmentLogDiagnostics()
+                ),
             )
         }
     }

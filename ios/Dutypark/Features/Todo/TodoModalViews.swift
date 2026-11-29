@@ -42,7 +42,7 @@ enum TodoDestructiveConfirmation: Equatable, Identifiable {
     var actionKey: String {
         switch self {
         case .delete: "todo.action.delete"
-        case .leaveTag: "todo.action.leaveTag"
+        case .leaveTag: "todo.confirm.leaveAction"
         }
     }
 }
@@ -80,6 +80,7 @@ struct TodoDetailModal: View {
     @State private var dismissesAfterReportedBlock = false
     @State private var isChangingStatus = false
     @StateObject private var gallery: AttachmentGalleryModel
+    @Environment(\.dpAccountProfilePhoto) private var accountPhoto
 
     init(
         model: TodoViewModel,
@@ -121,14 +122,14 @@ struct TodoDetailModal: View {
                     targetTodoID: todo.id,
                     existingAttachments: model.attachmentsByTodoID[currentTodo.uuid, default: []],
                     preservedTags: currentTodo.tags,
+                    preservedAssignees: currentTodo.assignees,
                     accountID: accountID,
                     sessionGeneration: sessionGeneration,
                     isSaving: model.isSaving,
                     maximumHeight: maximumHeight,
-                    dismissAction: {
-                        model.emitHaptic(.routine)
-                        showingEdit = false
-                    },
+                    dismissAction: dismiss,
+                    // The form gives the one routine impact for back and cancel.
+                    backAction: { showingEdit = false },
                     savedDismissAction: dismiss,
                     dismissRequest: dismissRequest,
                     onBusyChange: { onDismissabilityChange(!$0) }
@@ -282,40 +283,12 @@ struct TodoDetailModal: View {
     }
 
     private var header: some View {
-        HStack(alignment: .top, spacing: DPSpacing.small) {
-            VStack(alignment: .leading, spacing: 6) {
-                Text(todo.title)
-                    .font(DPTypography.heading)
-                    .foregroundStyle(DPColor.textPrimary)
-                    .multilineTextAlignment(.leading)
-                    .lineLimit(2)
-
-                HStack(spacing: DPSpacing.small) {
-                    Label(
-                        todo.createdDate.rawValue.replacingOccurrences(of: "T", with: " "),
-                        systemImage: "clock"
-                    )
-                    .lineLimit(1)
-                }
-                .font(DPTypography.caption)
-                .foregroundStyle(DPColor.textMuted)
-            }
-
-            Spacer(minLength: 0)
-
-            Button(action: dismiss) {
-                Image(systemName: "xmark")
-                    .font(.system(size: 17, weight: .semibold))
-                    .foregroundStyle(DPColor.textPrimary)
-                    .frame(width: DPSize.minimumTouchTarget, height: DPSize.minimumTouchTarget)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(todoLocalized("common.close"))
+        DPModalHeader(Text(todo.title), onClose: dismiss) {
+            Label(TodoDisplayDate.timestamp(todo.createdDate), systemImage: "clock")
+            .lineLimit(1)
+            .font(DPTypography.caption)
+            .foregroundStyle(DPColor.textMuted)
         }
-        .padding(.leading, DPSpacing.medium)
-        .padding(.trailing, DPSpacing.small)
-        .padding(.vertical, DPSpacing.compact)
     }
 
     private var currentTodo: TodoDTO {
@@ -382,7 +355,7 @@ struct TodoDetailModal: View {
         VStack(alignment: .leading, spacing: DPSpacing.medium) {
             if let dueDate = todo.dueDate {
                 Label {
-                    Text(todoLocalized("todo.field.dueDate") + ": " + dueDate.rawValue)
+                    Text(todoLocalized("todo.field.dueDate") + ": " + TodoDisplayDate.dueDate(dueDate))
                 } icon: {
                     Image(systemName: "calendar")
                 }
@@ -390,15 +363,36 @@ struct TodoDetailModal: View {
                 .foregroundStyle(todo.isOverdue ? DPColor.danger : DPColor.textSecondary)
             }
 
-            if todo.isTagged || !todo.tags.isEmpty {
-                VStack(alignment: .leading, spacing: DPSpacing.small) {
-                    Text(todoLocalized(todo.isTagged ? "todo.field.owner" : "todo.field.tags"))
-                        .font(DPFont.bold(size: 12, relativeTo: .caption))
-                        .foregroundStyle(DPColor.textMuted)
-                    TodoModalFlowLayout(spacing: DPSpacing.small) {
-                        ForEach(TodoMemberTagAdapter.items(of: todo)) { item in
-                            DPMemberTagChip(item: item, size: .regular)
-                        }
+            // Read the board's copy so an assignment toggle shows at once.
+            if currentTodo.isTagged {
+                peopleRow(title: todoLocalized("todo.field.owner")) {
+                    ForEach(TodoMemberTagAdapter.detailAuthorItems(of: currentTodo)) { item in
+                        DPMemberTagChip(item: item, size: .regular)
+                    }
+                }
+            }
+
+            VStack(alignment: .leading, spacing: DPSpacing.small) {
+                peopleTitle(todoLocalized("todo.field.assignees"))
+                TodoAssigneePicker(
+                    candidates: TodoAssigneeCandidates.participants(
+                        of: currentTodo,
+                        accountID: accountID,
+                        accountPhoto: accountPhoto
+                    ),
+                    selectedIDs: Set(currentTodo.assignees.compactMap(\.id)),
+                    accountID: accountID,
+                    disabled: statusChangeIsBlocked
+                ) { memberID, assigned in
+                    setAssignment(memberID: memberID, assigned: assigned)
+                }
+            }
+
+            let tagItems = TodoMemberTagAdapter.detailTagItems(of: currentTodo)
+            if !tagItems.isEmpty {
+                peopleRow(title: todoLocalized("todo.field.tags")) {
+                    ForEach(tagItems) { item in
+                        DPMemberTagChip(item: item, size: .regular)
                     }
                 }
             }
@@ -414,17 +408,41 @@ struct TodoDetailModal: View {
             // `AttachmentGallery` performs its own remote list request in its
             // task. Cached Calendar details are read-only offline, so do not
             // mount the gallery until the model is bound to an online session.
+            // The gallery labels itself with the attachment count; no second heading.
             if todo.hasAttachments, model.canPerformOnlineMutations {
-                VStack(alignment: .leading, spacing: DPSpacing.small) {
-                    Text(todoLocalized("todo.label.attachments"))
-                        .font(DPFont.bold(size: 12, relativeTo: .caption))
-                        .foregroundStyle(DPColor.textMuted)
-                    AttachmentGallery(model: gallery)
-                }
+                AttachmentGallery(model: gallery)
             }
         }
         .padding(DPSpacing.medium)
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func peopleTitle(_ title: String) -> some View {
+        Text(title)
+            .font(DPFont.bold(size: 12, relativeTo: .caption))
+            .foregroundStyle(DPColor.textMuted)
+    }
+
+    private func peopleRow<Content: View>(
+        title: String,
+        @ViewBuilder content: () -> Content
+    ) -> some View {
+        VStack(alignment: .leading, spacing: DPSpacing.small) {
+            peopleTitle(title)
+            TodoModalFlowLayout(spacing: DPSpacing.small) {
+                content()
+            }
+        }
+    }
+
+    /// The view model reports the outcome haptic once the server has answered.
+    private func setAssignment(memberID: MemberID, assigned: Bool) {
+        let target = currentTodo
+        Task {
+            if await model.setAssignment(target, memberID: memberID, assigned: assigned) {
+                await onTodoChanged()
+            }
+        }
     }
 
     private var footer: some View {
@@ -451,10 +469,9 @@ struct TodoDetailModal: View {
     private var secondaryActions: some View {
         HStack(spacing: DPSpacing.small) {
             if currentTodo.isTagged {
-                TodoModalBorderedAction(
+                TodoModalDestructiveAction(
                     title: todoLocalized("todo.action.leaveTag"),
                     systemImage: "xmark",
-                    color: DPColor.danger,
                     action: { confirmation = .leaveTag }
                 )
                 .accessibilityIdentifier("todo.detail.leaveTag")
@@ -465,22 +482,17 @@ struct TodoDetailModal: View {
                 TodoModalBorderedAction(
                     title: todoLocalized("common.edit"),
                     systemImage: "pencil",
-                    color: DPColor.accent,
                     isLoading: isLoadingEditAttachments,
-                    action: {
-                        model.emitHaptic(.routine)
-                        showingEdit = true
-                    }
+                    action: { showingEdit = true }
                 )
                 .disabled(
                     statusChangeIsBlocked
                         || (currentTodo.hasAttachments && model.attachmentsByTodoID[currentTodo.uuid] == nil)
                 )
 
-                TodoModalBorderedAction(
+                TodoModalDestructiveAction(
                     title: todoLocalized("todo.action.delete"),
                     systemImage: "trash",
-                    color: DPColor.danger,
                     action: { confirmation = .delete }
                 )
                 .disabled(statusChangeIsBlocked)
@@ -509,10 +521,19 @@ struct TodoDetailModal: View {
             }
             .accessibilityIdentifier("todo.detail.report")
         } label: {
+            // Outlined like the "Remove my tag" action beside it, so the pair reads as one row.
             Image(systemName: "ellipsis")
                 .font(.system(size: 17, weight: .semibold))
                 .foregroundStyle(DPColor.textSecondary)
                 .frame(width: DPSize.minimumTouchTarget, height: DPSize.minimumTouchTarget)
+                .background(
+                    RoundedRectangle(cornerRadius: DPRadius.standard)
+                        .fill(DPColor.backgroundPrimary)
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: DPRadius.standard)
+                        .stroke(DPColor.borderPrimary, lineWidth: DPChrome.borderWidth)
+                )
                 .contentShape(Rectangle())
         }
         .accessibilityLabel(todoLocalized("todo.action.more"))
@@ -542,7 +563,7 @@ private struct TodoModalFooterActionLabel: View {
                 Label(title, systemImage: systemImage)
             }
         }
-        .font(DPTypography.label)
+        .font(DPTypography.bodyMedium)
         .lineLimit(2)
         .multilineTextAlignment(.center)
         .fixedSize(horizontal: false, vertical: true)
@@ -553,29 +574,57 @@ private struct TodoModalFooterActionLabel: View {
         .clipShape(RoundedRectangle(cornerRadius: DPRadius.standard))
         .overlay(
             RoundedRectangle(cornerRadius: DPRadius.standard)
-                .stroke(color.opacity(0.55), lineWidth: 1)
+                .stroke(color.opacity(0.55), lineWidth: DPChrome.borderWidth)
         )
         .opacity(isEnabled ? 1 : DPChrome.disabledOpacity)
     }
 }
 
+/// Edit is the neutral half of the Edit/Delete pair, outlined exactly like the D-Day detail's
+/// Edit. The style emits the routine press feedback, so the action adds none.
 private struct TodoModalBorderedAction: View {
     let title: String
     let systemImage: String
-    let color: Color
     var isLoading = false
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            TodoModalFooterActionLabel(
-                title: title,
-                systemImage: systemImage,
-                color: color,
-                isLoading: isLoading
-            )
+            Group {
+                if isLoading {
+                    HStack(spacing: DPSpacing.extraSmall) {
+                        ProgressView()
+                            .controlSize(.small)
+                        Text(title)
+                    }
+                } else {
+                    Label(title, systemImage: systemImage)
+                }
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+            .frame(maxWidth: .infinity)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(DPOutlineButtonStyle())
+    }
+}
+
+/// Delete and untag only open a confirmation, so they are outlined like the D-Day detail's
+/// Delete; the red fill belongs to that confirmation's final action. The style emits the
+/// `.warning` press feedback, so the action adds none.
+private struct TodoModalDestructiveAction: View {
+    let title: String
+    let systemImage: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Label(title, systemImage: systemImage)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(DPDestructiveOutlineButtonStyle())
     }
 }
 

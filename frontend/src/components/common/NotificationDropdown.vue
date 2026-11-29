@@ -10,11 +10,8 @@ import { useNotificationStore } from '@/stores/notification'
 import { useAuthStore } from '@/stores/auth'
 import { useNotificationNavigation } from '@/composables/useNotificationNavigation'
 import type { NotificationDto } from '@/types'
-import ProfileAvatar from '@/components/common/ProfileAvatar.vue'
-import {
-  formatNotificationMessage,
-  getNotificationActor,
-} from '@/utils/notificationFormatter'
+import NotificationAvatar from '@/components/common/NotificationAvatar.vue'
+import { formatNotificationMessage } from '@/utils/notificationFormatter'
 
 dayjs.extend(relativeTime)
 
@@ -54,16 +51,6 @@ function formatTimeAgo(dateString: string): string {
 
 function getNotificationMessage(notification: NotificationDto): string {
   return formatNotificationMessage(notification, t)
-}
-
-function getAvatarProps(notification: NotificationDto) {
-  const actor = getNotificationActor(notification)
-  return {
-    memberId: notification.actorId,
-    name: actor?.name ?? '',
-    hasProfilePhoto: actor?.hasProfilePhoto ?? false,
-    profilePhotoVersion: actor?.profilePhotoVersion ?? 0,
-  }
 }
 
 async function handleNotificationClick(notification: NotificationDto) {
@@ -161,8 +148,8 @@ function handleOverlayClick() {
             @click="handleNotificationClick(notification)"
           >
             <div class="relative">
-              <ProfileAvatar
-                v-bind="getAvatarProps(notification)"
+              <NotificationAvatar
+                :notification="notification"
                 size="sm"
               />
               <span
@@ -172,11 +159,8 @@ function handleOverlayClick() {
             </div>
             <div class="flex-1 min-w-0">
               <p
-                class="text-sm"
-                :class="[
-                  notification.type === 'SCHEDULE_UPDATED' ? 'whitespace-normal break-words break-keep' : 'truncate',
-                  notification.isRead ? 'notification-item-title-read' : 'notification-item-title'
-                ]"
+                class="text-sm whitespace-normal break-words break-keep"
+                :class="notification.isRead ? 'notification-item-title-read' : 'notification-item-title'"
               >
                 <template v-if="notification.type === 'SCHEDULE_UPDATED'">
                   <span

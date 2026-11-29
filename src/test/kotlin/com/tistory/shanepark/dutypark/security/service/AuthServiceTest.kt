@@ -77,6 +77,7 @@ class AuthServiceTest {
             jwtConfig = jwtConfig,
             loginAttemptService = loginAttemptService,
             entityManager = entityManager,
+            adminActionLogService = mock(),
         )
     }
 

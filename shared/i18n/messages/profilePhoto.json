@@ -1,0 +1,57 @@
+{
+  "profilePhoto.alt": {
+    "ko": "프로필 사진",
+    "en": "Profile photo",
+    "web": ["profilePhoto.alt"]
+  },
+  "profilePhoto.deleteAction": {
+    "ko": "변경",
+    "en": "Change",
+    "web": ["profilePhoto.deleteAction"]
+  },
+  "profilePhoto.deleteConfirm": {
+    "ko": "프로필 사진을 기본 이미지로 변경할까요?",
+    "en": "Change your profile photo to the default image?",
+    "web": ["profilePhoto.deleteConfirm"],
+    "ios": ["Settings/settings.photo.deleteConfirm"]
+  },
+  "profilePhoto.deleteFailed": {
+    "ko": "프로필 사진을 기본 이미지로 변경하지 못했습니다.",
+    "en": "Couldn't change your profile photo to the default image.",
+    "web": ["profilePhoto.deleteFailed"],
+    "ios": ["Settings/settings.photo.deleteFailed"]
+  },
+  "profilePhoto.deleteTitle": {
+    "ko": "기본 이미지로 변경할까요?",
+    "en": "Use the default image?",
+    "web": ["profilePhoto.deleteTitle"],
+    "ios": ["Settings/settings.photo.deleteConfirmTitle"]
+  },
+  "profilePhoto.deleted": {
+    "ko": "프로필 사진이 기본 이미지로 변경되었습니다.",
+    "en": "Your profile photo is now set to the default image.",
+    "web": ["profilePhoto.deleted"],
+    "ios": ["Settings/settings.photo.deleted"]
+  },
+  "profilePhoto.updateFailed": {
+    "ko": "프로필 사진 변경에 실패했습니다.",
+    "en": "Couldn't update the profile photo.",
+    "web": ["profilePhoto.updateFailed"]
+  },
+  "profilePhoto.updated": {
+    "ko": "프로필 사진이 변경되었습니다.",
+    "en": "Your profile photo has been updated.",
+    "web": ["profilePhoto.updated"]
+  },
+  "profilePhoto.uploadPrompt": {
+    "ko": "사진 변경",
+    "en": "Change photo",
+    "web": ["profilePhoto.uploadPrompt"]
+  },
+  "profilePhoto.useDefault": {
+    "ko": "기본 이미지로 변경",
+    "en": "Use default image",
+    "web": ["profilePhoto.useDefault"],
+    "ios": ["Settings/settings.photo.delete"]
+  }
+}

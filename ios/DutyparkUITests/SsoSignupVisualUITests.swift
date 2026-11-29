@@ -38,15 +38,15 @@ final class SsoSignupVisualUITests: XCTestCase {
 
         let panel = app.descendants(matching: .any)["oauth.signup.discard.confirmation"]
         XCTAssertTrue(panel.waitForExistence(timeout: 5))
-        let title = app.staticTexts["회원가입을 취소할까요?"]
+        let title = app.staticTexts["회원가입 내용을 버릴까요?"]
         let message = app.staticTexts["입력한 이름과 약관 동의 내용이 사라집니다."]
         XCTAssertTrue(title.exists)
         XCTAssertTrue(message.exists)
 
         let continueButton = app.buttons["dp.confirmation.cancel"]
         let discardButton = app.buttons["dp.confirmation.confirm"]
-        XCTAssertEqual(continueButton.label, "계속 작성")
-        XCTAssertEqual(discardButton.label, "나가기")
+        XCTAssertEqual(continueButton.label, "취소")
+        XCTAssertEqual(discardButton.label, "버리기")
         XCTAssertTrue(continueButton.isHittable)
         XCTAssertTrue(discardButton.isHittable)
 

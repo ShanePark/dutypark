@@ -65,19 +65,19 @@ export const routes: RouteRecordRaw[] = [
     path: '/member',
     name: 'member',
     component: () => import('@/views/member/MemberView.vue'),
-    meta: { requiresAuth: true },
+    meta: { requiresAuth: true, phoneSubPage: true },
   },
   {
     path: '/settings',
     name: 'settings',
     component: () => import('@/views/settings/SettingsView.vue'),
-    meta: { requiresAuth: true },
+    meta: { requiresAuth: true, phoneSubPage: true },
   },
   {
     path: '/friends',
     name: 'friends',
     component: () => import('@/views/member/FriendsView.vue'),
-    meta: { requiresAuth: true },
+    meta: { requiresAuth: true, phoneSubPage: true },
   },
   {
     path: '/team',
@@ -89,13 +89,13 @@ export const routes: RouteRecordRaw[] = [
     path: '/team/manage/:teamId',
     name: 'team-manage',
     component: () => import('@/views/team/TeamManageView.vue'),
-    meta: { requiresAuth: true },
+    meta: { requiresAuth: true, phoneSubPage: true },
   },
   {
     path: '/notifications',
     name: 'notifications',
     component: () => import('@/views/notification/NotificationListView.vue'),
-    meta: { requiresAuth: true },
+    meta: { requiresAuth: true, phoneSubPage: true },
   },
   // Admin routes
   {
@@ -133,7 +133,7 @@ export const routes: RouteRecordRaw[] = [
     path: '/support',
     name: 'support',
     component: () => import('@/views/support/SupportView.vue'),
-    meta: { requiresAuth: false },
+    meta: { requiresAuth: false, phoneSubPage: true },
   },
   // Guide page
   {

@@ -29,7 +29,7 @@ struct SystemLanguageLocalizationTests {
     @Test
     func moreMenuTitlesAreTranslatedInEverySupportedLanguage() {
         #expect(moreMenuTitles(locale: .korean) == [
-            "친구관리",
+            "친구 관리",
             "알림",
             "이용 안내",
             "문의·지원",
@@ -42,7 +42,7 @@ struct SystemLanguageLocalizationTests {
             "Guide",
             "Support",
             "Settings",
-            "Log out",
+            "Sign out",
         ])
 
         // The menu renders those same entries in the language iOS resolved.
@@ -83,10 +83,10 @@ struct SystemLanguageLocalizationTests {
 
     @Test
     func loginAttemptWarningsAreTranslatedInEverySupportedLanguage() {
-        #expect(LoginAttemptMessage.text(remainingAttempts: 0, locale: .korean) == "로그인이 차단되었습니다. 잠시 후 다시 시도해주세요.")
+        #expect(LoginAttemptMessage.text(remainingAttempts: 0, locale: .korean) == "로그인이 차단되었습니다. 잠시 후 다시 시도해 주세요.")
         #expect(
             LoginAttemptMessage.text(remainingAttempts: 0, locale: .english)
-                == "Login has been temporarily blocked. Please try again later."
+                == "Sign-in has been temporarily blocked. Please try again later."
         )
         #expect(LoginAttemptMessage.text(remainingAttempts: 1, locale: .korean) == "주의: 마지막 시도입니다!")
         #expect(LoginAttemptMessage.text(remainingAttempts: 1, locale: .english) == "Warning: this is your last attempt.")

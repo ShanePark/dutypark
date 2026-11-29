@@ -1,0 +1,7 @@
+{
+  "InfoPlist/NSCameraUsageDescription": {
+    "ko": "첨부파일이나 프로필 사진을 촬영하려면 카메라 접근이 필요합니다.",
+    "en": "Camera access is needed to take photos for attachments or your profile.",
+    "ios": ["InfoPlist/NSCameraUsageDescription"]
+  }
+}

@@ -7,7 +7,7 @@ export function useLogout() {
   const router = useRouter()
   const authStore = useAuthStore()
   const { t } = useI18n()
-  const { confirm, showWarning } = useSwal()
+  const { confirmAction, showWarning } = useSwal()
 
   async function logoutAndRedirect() {
     const serverSessionCleared = await authStore.logout()
@@ -22,10 +22,12 @@ export function useLogout() {
   }
 
   async function confirmAndLogout() {
-    const confirmed = await confirm(
-      t('member.logoutDialog.message'),
-      t('member.logoutDialog.title')
-    )
+    const confirmed = await confirmAction({
+      title: 'member.logoutDialog.title',
+      message: 'member.logoutDialog.message',
+      confirmLabel: 'member.logoutDialog.confirmAction',
+      destructive: true,
+    })
     if (!confirmed) {
       return
     }

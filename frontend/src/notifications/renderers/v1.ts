@@ -104,6 +104,20 @@ export const notificationRenderersV1 = {
         todoTitle: notification.payload.todoTitle,
       })
   },
+  TODO_ASSIGNED: (
+    notification: NotificationDtoForTypeAndVersion<'TODO_ASSIGNED', 1>,
+    t: NotificationTranslate,
+  ) => {
+    const actorName = resolveActorName(notification)
+    return actorName
+      ? t(messageKey('todoAssigned'), {
+        actorName,
+        todoTitle: notification.payload.todoTitle,
+      })
+      : t(messageKey('todoAssignedFallback'), {
+        todoTitle: notification.payload.todoTitle,
+      })
+  },
   TODO_STATUS_TODO: (
     notification: NotificationDtoForTypeAndVersion<'TODO_STATUS_TODO', 1>,
     t: NotificationTranslate,
@@ -155,4 +169,17 @@ export const notificationRenderersV1 = {
       ? t(messageKey('inquiryAnswered'), { subject })
       : t(messageKey('inquiryAnsweredFallback'))
   },
+  REPORT_REVIEWED: (
+    notification: NotificationDtoForTypeAndVersion<'REPORT_REVIEWED', 1>,
+    t: NotificationTranslate,
+  ) => {
+    const outcome = notification.payload.outcome
+    if (outcome === 'RESOLVED') return t(messageKey('reportReviewedResolved'))
+    if (outcome === 'DISMISSED') return t(messageKey('reportReviewedDismissed'))
+    return t(messageKey('reportReviewedFallback'))
+  },
+  PROFILE_NAME_RESET: (
+    _notification: NotificationDtoForTypeAndVersion<'PROFILE_NAME_RESET', 1>,
+    t: NotificationTranslate,
+  ) => t(messageKey('profileNameReset')),
 } as const

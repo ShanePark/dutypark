@@ -151,3 +151,100 @@ export function formatDateKorean(dateStr: string): string {
     hour12: false,
   })
 }
+
+const DATE_ONLY_PATTERN = /^\d{4}-\d{2}-\d{2}$/
+const TIME_ONLY_PATTERN = /^(\d{2}):(\d{2})(?::\d{2}(?:\.\d+)?)?$/
+
+type DisplayValue = string | Date
+
+function toDisplayDate(value: DisplayValue): Date | null {
+  if (value instanceof Date) return Number.isNaN(value.getTime()) ? null : value
+  if (!value) return null
+  const date = DATE_ONLY_PATTERN.test(value) ? parseDateOnly(value) : new Date(value)
+  return Number.isNaN(date.getTime()) ? null : date
+}
+
+function pad2(value: number): string {
+  return String(value).padStart(2, '0')
+}
+
+const weekdayFormatters = new Map<string, Intl.DateTimeFormat>()
+
+// The weekday comes from the local day number and is formatted in UTC, so a cached
+// formatter can never disagree with getDate() after the default timezone changes.
+function formatWeekday(date: Date, locale: string): string {
+  let formatter = weekdayFormatters.get(locale)
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' })
+    weekdayFormatters.set(locale, formatter)
+  }
+  // 2024-01-07 is a Sunday, matching getDay() === 0.
+  return formatter.format(new Date(Date.UTC(2024, 0, 7 + date.getDay())))
+}
+
+/**
+ * The app's display date (A7): `2026.04.08 (수)` / `2026.04.08 (Wed)`. The weekday follows
+ * the app language; an unparseable value shows nothing rather than the raw string.
+ */
+export function formatDisplayDate(value: DisplayValue, locale: string = getLocale()): string {
+  const date = toDisplayDate(value)
+  if (!date) return ''
+  const day = `${date.getFullYear()}.${pad2(date.getMonth() + 1)}.${pad2(date.getDate())}`
+  return `${day} (${formatWeekday(date, locale)})`
+}
+
+/** The app's display time: `09:00`, never seconds. Also accepts a bare `HH:mm[:ss]` value. */
+export function formatDisplayTime(value: DisplayValue): string {
+  if (typeof value === 'string') {
+    const timeOnly = TIME_ONLY_PATTERN.exec(value)
+    if (timeOnly) return `${timeOnly[1]}:${timeOnly[2]}`
+  }
+  const date = toDisplayDate(value)
+  if (!date) return ''
+  return `${pad2(date.getHours())}:${pad2(date.getMinutes())}`
+}
+
+/** `2026.04.08 (수) 09:00`. */
+export function formatDisplayDateTime(value: DisplayValue, locale: string = getLocale()): string {
+  const date = toDisplayDate(value)
+  if (!date) return ''
+  return `${formatDisplayDate(date, locale)} ${formatDisplayTime(date)}`
+}
+
+function hasDisplayTime(value: DisplayValue, date: Date): boolean {
+  if (typeof value === 'string' && DATE_ONLY_PATTERN.test(value)) return false
+  // A schedule has no "has a time" flag: midnight means it carries no time at all.
+  return date.getHours() !== 0 || date.getMinutes() !== 0
+}
+
+/**
+ * A display range: one date for a single day, the end time alone when it shares the start's
+ * day, and both ends otherwise. Midnight reads as "no time", and `allDay` drops every time.
+ */
+export function formatDisplayDateRange(
+  start: DisplayValue,
+  end?: DisplayValue | null,
+  options: { allDay?: boolean; locale?: string } = {},
+): string {
+  const locale = options.locale ?? getLocale()
+  const startDate = toDisplayDate(start)
+  if (!startDate) return ''
+
+  const startHasTime = !options.allDay && hasDisplayTime(start, startDate)
+  const startText = startHasTime
+    ? formatDisplayDateTime(startDate, locale)
+    : formatDisplayDate(startDate, locale)
+
+  const endDate = end == null ? null : toDisplayDate(end)
+  if (!endDate || endDate.getTime() === startDate.getTime()) return startText
+
+  const endHasTime = !options.allDay && hasDisplayTime(end!, endDate)
+  if (startDate.toDateString() === endDate.toDateString()) {
+    return endHasTime ? `${startText} ~ ${formatDisplayTime(endDate)}` : startText
+  }
+
+  const endText = endHasTime
+    ? formatDisplayDateTime(endDate, locale)
+    : formatDisplayDate(endDate, locale)
+  return `${startText} ~ ${endText}`
+}

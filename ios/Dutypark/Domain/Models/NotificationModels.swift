@@ -8,10 +8,13 @@ nonisolated enum NotificationType: Codable, Hashable, Sendable {
     case scheduleTagged
     case scheduleUpdated
     case todoTagged
+    case todoAssigned
     case todoStatusTodo
     case todoStatusInProgress
     case todoStatusDone
     case inquiryAnswered
+    case reportReviewed
+    case profileNameReset
     case unknown(String)
 
     var rawValue: String {
@@ -23,10 +26,13 @@ nonisolated enum NotificationType: Codable, Hashable, Sendable {
         case .scheduleTagged: "SCHEDULE_TAGGED"
         case .scheduleUpdated: "SCHEDULE_UPDATED"
         case .todoTagged: "TODO_TAGGED"
+        case .todoAssigned: "TODO_ASSIGNED"
         case .todoStatusTodo: "TODO_STATUS_TODO"
         case .todoStatusInProgress: "TODO_STATUS_IN_PROGRESS"
         case .todoStatusDone: "TODO_STATUS_DONE"
         case .inquiryAnswered: "INQUIRY_ANSWERED"
+        case .reportReviewed: "REPORT_REVIEWED"
+        case .profileNameReset: "PROFILE_NAME_RESET"
         case .unknown(let value): value
         }
     }
@@ -41,10 +47,13 @@ nonisolated enum NotificationType: Codable, Hashable, Sendable {
         case "SCHEDULE_TAGGED": .scheduleTagged
         case "SCHEDULE_UPDATED": .scheduleUpdated
         case "TODO_TAGGED": .todoTagged
+        case "TODO_ASSIGNED": .todoAssigned
         case "TODO_STATUS_TODO": .todoStatusTodo
         case "TODO_STATUS_IN_PROGRESS": .todoStatusInProgress
         case "TODO_STATUS_DONE": .todoStatusDone
         case "INQUIRY_ANSWERED": .inquiryAnswered
+        case "REPORT_REVIEWED": .reportReviewed
+        case "PROFILE_NAME_RESET": .profileNameReset
         default: .unknown(value)
         }
     }
@@ -61,6 +70,8 @@ nonisolated enum NotificationReferenceType: Codable, Hashable, Sendable {
     case todo
     case member
     case inquiry
+    case report
+    case profile
     case unknown(String)
 
     var rawValue: String {
@@ -70,6 +81,8 @@ nonisolated enum NotificationReferenceType: Codable, Hashable, Sendable {
         case .todo: "TODO"
         case .member: "MEMBER"
         case .inquiry: "INQUIRY"
+        case .report: "REPORT"
+        case .profile: "PROFILE"
         case .unknown(let value): value
         }
     }
@@ -82,6 +95,8 @@ nonisolated enum NotificationReferenceType: Codable, Hashable, Sendable {
         case "TODO": .todo
         case "MEMBER": .member
         case "INQUIRY": .inquiry
+        case "REPORT": .report
+        case "PROFILE": .profile
         default: .unknown(value)
         }
     }
@@ -106,9 +121,11 @@ nonisolated struct NotificationPayloadDTO: Codable, Equatable, Sendable {
     let subject: String?
     let scheduleVersion: Int64?
     let changedFields: [String]
+    /// `REPORT_REVIEWED` only: `RESOLVED` or `DISMISSED`, kept raw so a new outcome still decodes.
+    let outcome: String?
 
     private enum CodingKeys: String, CodingKey {
-        case version, actor, scheduleTitle, todoTitle, subject, scheduleVersion, changedFields
+        case version, actor, scheduleTitle, todoTitle, subject, scheduleVersion, changedFields, outcome
     }
 
     init(from decoder: Decoder) throws {
@@ -120,6 +137,7 @@ nonisolated struct NotificationPayloadDTO: Codable, Equatable, Sendable {
         subject = try container.decodeIfPresent(String.self, forKey: .subject)
         scheduleVersion = try container.decodeIfPresent(Int64.self, forKey: .scheduleVersion)
         changedFields = try container.decodeIfPresent([String].self, forKey: .changedFields) ?? []
+        outcome = try container.decodeIfPresent(String.self, forKey: .outcome)
     }
 
     func encode(to encoder: Encoder) throws {
@@ -131,6 +149,7 @@ nonisolated struct NotificationPayloadDTO: Codable, Equatable, Sendable {
         try container.encodeIfPresent(subject, forKey: .subject)
         try container.encodeIfPresent(scheduleVersion, forKey: .scheduleVersion)
         if !changedFields.isEmpty { try container.encode(changedFields, forKey: .changedFields) }
+        try container.encodeIfPresent(outcome, forKey: .outcome)
     }
 }
 

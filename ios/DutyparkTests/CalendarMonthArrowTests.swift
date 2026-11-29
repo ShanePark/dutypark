@@ -265,6 +265,12 @@ final class CalendarMonthArrowTests: XCTestCase {
         XCTAssertTrue(identityBar.contains(".padding(.leading, DPMonthHeaderPlacement.marginOutset)"))
     }
 
+    /// The capsule draws a border and a shadow, so a 2pt gap read as the member name
+    /// touching it; keep a visible gap like the rest of the header's spacing.
+    func testTheLeadingItemKeepsAVisibleGapBeforeTheCapsule() {
+        XCTAssertGreaterThanOrEqual(DPMonthHeaderPlacement.capsuleSpacing, 6)
+    }
+
     func testANarrowHeaderGivesTheSidesNoRoomButKeepsTheCapsuleWhole() {
         let placement = DPMonthHeaderPlacement(
             containerWidth: 150,

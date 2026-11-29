@@ -7,6 +7,7 @@ const todoDraft = {
   status: 'TODO' as const,
   dueDate: '',
   tagFriendIds: [2, 5],
+  assigneeIds: [2],
 }
 
 const scheduleDraft = {
@@ -31,6 +32,12 @@ describe('todo form dismissal', () => {
     expect(hasUnsavedTodoChanges(todoDraft, { ...todoDraft, tagFriendIds: [2] }, ['a'], ['a'], false)).toBe(true)
     expect(hasUnsavedTodoChanges(todoDraft, todoDraft, ['a'], ['b'], false)).toBe(true)
     expect(hasUnsavedTodoChanges(todoDraft, todoDraft, [], [], true)).toBe(true)
+  })
+
+  it('assignee changes make the todo draft dirty', () => {
+    expect(hasUnsavedTodoChanges(todoDraft, { ...todoDraft, assigneeIds: [2] }, [], [], false)).toBe(false)
+    expect(hasUnsavedTodoChanges(todoDraft, { ...todoDraft, assigneeIds: [] }, [], [], false)).toBe(true)
+    expect(hasUnsavedTodoChanges(todoDraft, { ...todoDraft, assigneeIds: [2, 1] }, [], [], false)).toBe(true)
   })
 })
 

@@ -31,8 +31,8 @@ describe('ScheduleForm start and end rows', () => {
 
   it('marks a broken range on both dates and both times', () => {
     // The field turns `invalid` into aria-invalid itself, which is what paints the warning border.
-    expect(scheduleForm.match(/:invalid="isTimeRangeInvalid"/g) ?? []).toHaveLength(2)
-    expect(scheduleForm.match(/:aria-invalid="isTimeRangeInvalid"/g) ?? []).toHaveLength(2)
+    expect(scheduleForm.match(/:invalid="showTimeRangeInvalid"/g) ?? []).toHaveLength(2)
+    expect(scheduleForm.match(/:aria-invalid="showTimeRangeInvalid"/g) ?? []).toHaveLength(2)
   })
 
   it('drops the rule that only hid the native date picker button', () => {
@@ -89,6 +89,29 @@ describe('ScheduleForm start and end rows', () => {
     expect(scheduleForm).toMatch(
       /\.schedule-form:not\(:lang\(ko\)\) \.schedule-form__time-slot\s*\{[^}]*grid-column: 2;/
     )
+  })
+
+  it('drops the time under a locked start date on a phone too narrow for the whole date beside it', () => {
+    // Like iOS DPDateField's ViewThatFits: the locked start keeps its lock icon, so on the
+    // narrowest phones the date would clip beside the time; there the time goes below instead.
+    expect(scheduleForm).toMatch(
+      /class="schedule-form__datetime"\s+:class="\{ 'schedule-form__datetime--locked-start': !isEditMode \}"/
+    )
+    const phone = scheduleForm.slice(scheduleForm.indexOf('@media (max-width: 639px)'))
+    expect(phone).toMatch(/\.schedule-form\s*\{[^}]*container: schedule-form \/ inline-size;/)
+    expect(phone).toMatch(
+      /@container schedule-form \(max-width: 20rem\)\s*\{\s*\.schedule-form__datetime--locked-start\s*\{\s*grid-template-columns: var\(--schedule-form-label-width\) minmax\(0, 1fr\);/
+    )
+    expect(phone).toMatch(
+      /\.schedule-form__datetime--locked-start :deep\(\.schedule-form__date\),\s*\.schedule-form__datetime--locked-start \.schedule-form__time-slot\s*\{\s*grid-column: 2;/
+    )
+    // An end with no time offered leaves its slot empty; stacked, that slot would add a row gap.
+    expect(phone).toMatch(
+      /\.schedule-form__datetime--locked-start \.schedule-form__time-slot:empty\s*\{\s*display: none;/
+    )
+    // Desktop keeps one row: the container and the stacking exist only inside the phone block.
+    const desktop = scheduleForm.slice(0, scheduleForm.indexOf('@media (max-width: 639px)'))
+    expect(desktop).not.toMatch(/container: schedule-form|--locked-start \{/)
   })
 })
 

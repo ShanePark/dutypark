@@ -45,7 +45,72 @@ nonisolated struct TodoDTO: Codable, Equatable, Sendable {
     let owner: String
     let taggedByMember: MemberPreviewDTO?
     let tags: [MemberPreviewDTO]
+    let assignees: [MemberPreviewDTO]
+    let isAssignedToMe: Bool
     let hasAttachments: Bool
+
+    init(
+        id: String,
+        title: String,
+        content: String,
+        position: Int?,
+        status: TodoStatus,
+        createdDate: LocalDateTimeValue,
+        completedDate: LocalDateTimeValue?,
+        dueDate: DateOnly?,
+        isOverdue: Bool,
+        isTagged: Bool,
+        owner: String,
+        taggedByMember: MemberPreviewDTO?,
+        tags: [MemberPreviewDTO],
+        hasAttachments: Bool,
+        assignees: [MemberPreviewDTO] = [],
+        isAssignedToMe: Bool = false
+    ) {
+        self.id = id
+        self.title = title
+        self.content = content
+        self.position = position
+        self.status = status
+        self.createdDate = createdDate
+        self.completedDate = completedDate
+        self.dueDate = dueDate
+        self.isOverdue = isOverdue
+        self.isTagged = isTagged
+        self.owner = owner
+        self.taggedByMember = taggedByMember
+        self.tags = tags
+        self.assignees = assignees
+        self.isAssignedToMe = isAssignedToMe
+        self.hasAttachments = hasAttachments
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case id, title, content, position, status, createdDate, completedDate, dueDate
+        case isOverdue, isTagged, owner, taggedByMember, tags, assignees, isAssignedToMe
+        case hasAttachments
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(String.self, forKey: .id)
+        title = try container.decode(String.self, forKey: .title)
+        content = try container.decode(String.self, forKey: .content)
+        position = try container.decodeIfPresent(Int.self, forKey: .position)
+        status = try container.decode(TodoStatus.self, forKey: .status)
+        createdDate = try container.decode(LocalDateTimeValue.self, forKey: .createdDate)
+        completedDate = try container.decodeIfPresent(LocalDateTimeValue.self, forKey: .completedDate)
+        dueDate = try container.decodeIfPresent(DateOnly.self, forKey: .dueDate)
+        isOverdue = try container.decode(Bool.self, forKey: .isOverdue)
+        isTagged = try container.decode(Bool.self, forKey: .isTagged)
+        owner = try container.decode(String.self, forKey: .owner)
+        taggedByMember = try container.decodeIfPresent(MemberPreviewDTO.self, forKey: .taggedByMember)
+        tags = try container.decode([MemberPreviewDTO].self, forKey: .tags)
+        // Boards cached before assignees existed have neither field.
+        assignees = try container.decodeIfPresent([MemberPreviewDTO].self, forKey: .assignees) ?? []
+        isAssignedToMe = try container.decodeIfPresent(Bool.self, forKey: .isAssignedToMe) ?? false
+        hasAttachments = try container.decode(Bool.self, forKey: .hasAttachments)
+    }
 }
 
 nonisolated struct TodoCountsDTO: Codable, Equatable, Sendable {
@@ -68,6 +133,7 @@ nonisolated struct TodoRequest: Codable, Equatable, Sendable {
     let status: TodoStatus?
     let dueDate: DateOnly?
     let tagFriendIds: [MemberID]?
+    let assigneeIds: [MemberID]?
     let attachmentSessionId: UUID?
     let orderedAttachmentIds: [AttachmentID]
 
@@ -77,6 +143,7 @@ nonisolated struct TodoRequest: Codable, Equatable, Sendable {
         status: TodoStatus?,
         dueDate: DateOnly?,
         tagFriendIds: [MemberID]?,
+        assigneeIds: [MemberID]? = nil,
         attachmentSessionId: UUID?,
         orderedAttachmentIds: [AttachmentID]
     ) {
@@ -85,6 +152,7 @@ nonisolated struct TodoRequest: Codable, Equatable, Sendable {
         self.status = status
         self.dueDate = dueDate
         self.tagFriendIds = tagFriendIds
+        self.assigneeIds = assigneeIds
         self.attachmentSessionId = attachmentSessionId
         self.orderedAttachmentIds = orderedAttachmentIds
     }

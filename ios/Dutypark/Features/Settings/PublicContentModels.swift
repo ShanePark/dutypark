@@ -187,7 +187,7 @@ extension PublicGuideContent {
             locale: locale,
             title: "이용 안내",
             description: "Dutypark의 주요 기능과 사용 방법을 안내합니다.",
-            footer: "더 궁금한 점이 있으면 더보기 > 문의·지원으로 문의해주세요.",
+            footer: "더 궁금한 점이 있으면 더보기 > 문의·지원으로 문의해 주세요.",
             actions: PublicGuideActions(expandAll: "모두 펼치기", collapseAll: "모두 접기"),
             sections: [
                 PublicGuideSection(

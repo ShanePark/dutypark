@@ -46,6 +46,20 @@ const hiddenCount = computed(() => {
   return Math.max(props.members.length - visibleMembers.value.length, 0)
 })
 
+function assigneeLabel(member: DisplayTagMember) {
+  return `${member.name}, ${t('duty.todo.fields.assignee')}`
+}
+
+function chipTitle(member: DisplayTagMember) {
+  if (member.isAssignee) return assigneeLabel(member)
+  return member.isOwner ? t('duty.schedule.ownerLabel') : undefined
+}
+
+function chipAriaLabel(member: DisplayTagMember) {
+  if (member.isAssignee) return assigneeLabel(member)
+  return member.isOwner ? `${member.name}, ${t('duty.schedule.ownerLabel')}` : undefined
+}
+
 function handleChipClick(member: DisplayTagMember) {
   if (!props.interactive) {
     return
@@ -70,10 +84,10 @@ function handleChipClick(member: DisplayTagMember) {
         `member-tag-chip--${tone}`,
         `member-tag-chip--${density}`,
         interactive ? 'member-tag-chip--interactive' : 'member-tag-chip--static',
-        { 'member-tag-chip--owner': member.isOwner },
+        { 'member-tag-chip--owner': member.isOwner, 'member-tag-chip--assignee': member.isAssignee },
       ]"
-      :title="interactive ? buttonTitle : member.isOwner ? t('duty.schedule.ownerLabel') : undefined"
-      :aria-label="member.isOwner ? `${member.name}, ${t('duty.schedule.ownerLabel')}` : undefined"
+      :title="interactive ? buttonTitle : chipTitle(member)"
+      :aria-label="chipAriaLabel(member)"
       @click="handleChipClick(member)"
     >
       <ProfileAvatar
@@ -168,6 +182,32 @@ function handleChipClick(member: DisplayTagMember) {
 
 .member-tag-chip.member-tag-chip--owner {
   border-color: color-mix(in srgb, var(--dp-accent-border) 70%, var(--dp-text-secondary));
+}
+
+/*
+ * An assignee keeps the plain tag look and wears a check badge on its top-right corner.
+ * The ring matches --dp-bg-card (and the identical --dp-bg-modal) so the badge reads as cut
+ * out of the surface. Only to-do chips set isAssignee.
+ */
+.member-tag-chip--assignee {
+  position: relative;
+}
+
+.member-tag-chip--assignee::after {
+  content: '';
+  position: absolute;
+  top: -5px;
+  right: -1px;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background-color: var(--dp-accent);
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'white'%20stroke-width%3D'3.5'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M20%206%209%2017l-5-5'%2F%3E%3C%2Fsvg%3E");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 9px 9px;
+  box-shadow: 0 0 0 2px var(--dp-bg-card);
+  pointer-events: none;
 }
 
 .member-tag-chip--interactive:focus-visible {

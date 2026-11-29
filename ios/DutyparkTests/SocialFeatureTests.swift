@@ -6,6 +6,16 @@ import XCTest
 final class SocialFeatureTests: XCTestCase {
     private let baseURL = URL(string: "https://dutypark.test/api/")!
 
+    func testBlockedDateUsesTheSharedDisplayFormat() {
+        let value = LocalDateTimeValue(rawValue: "2026-08-12T09:51:00.817864")
+        XCTAssertEqual(BlockedMemberPresentation.blockedDate(value, locale: .korean), "2026.08.12 (수)")
+        XCTAssertEqual(BlockedMemberPresentation.blockedDate(value, locale: .english), "2026.08.12 (Wed)")
+        XCTAssertEqual(
+            BlockedMemberPresentation.blockedDate(LocalDateTimeValue(rawValue: "invalid"), locale: .english),
+            "invalid"
+        )
+    }
+
     /// The server's friend search matches member names only.
     func testFriendSearchPromptAdvertisesNameSearchOnly() throws {
         let expected = ["en": "Search by name", "ko": "이름으로 검색"]
@@ -32,7 +42,8 @@ final class SocialFeatureTests: XCTestCase {
         XCTAssertTrue(source.contains("canDismiss: !isPerformingConfirmation"))
         XCTAssertTrue(source.contains("isWorking: isPerformingConfirmation"))
         XCTAssertTrue(source.contains("isDestructive: confirmation.isDestructive"))
-        XCTAssertTrue(source.contains(".alert(item: $candidate)"))
+        XCTAssertFalse(source.contains(".alert(item: $candidate)"))
+        XCTAssertTrue(source.contains(".dpConfirmation(\n                    item: $candidate"))
     }
 
     func testUnblockAndFamilyRequestGoThroughTheConfirmationPanel() throws {
@@ -400,6 +411,30 @@ final class SocialFeatureTests: XCTestCase {
         XCTAssertTrue(modal.contains("showPage(viewModel.searchPage + 1)"), "Next page continues the submitted search")
         XCTAssertTrue(modal.contains("await viewModel.showSearchPage(page)"))
         XCTAssertFalse(modal.contains("search(page: viewModel.searchPage"), "Paging does not read the live field")
+    }
+
+    /// The friend search submit is the shared primary button, like the calendar search.
+    func testFriendSearchSubmitUsesThePrimaryButtonStyle() throws {
+        let modal = try Self.projectSource(at: "Dutypark/Features/Social/FriendSearchModalView.swift")
+        let start = try XCTUnwrap(modal.range(of: "private var searchBar: some View"))
+        let end = try XCTUnwrap(modal.range(of: "private var searchResults: some View", range: start.upperBound..<modal.endIndex))
+        let bar = String(modal[start.lowerBound..<end.lowerBound])
+
+        XCTAssertTrue(bar.contains(".buttonStyle(DPPrimaryButtonStyle())"))
+        XCTAssertTrue(bar.contains(".disabled(keyword.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || viewModel.isSearching)"))
+        XCTAssertFalse(bar.contains("surfaceStrong"))
+        XCTAssertFalse(bar.contains(".opacity("), "the style owns the disabled look")
+    }
+
+    /// 51: a submitted search puts the keyboard away, from the return key and the button alike,
+    /// so the results are not hidden behind it.
+    func testFriendSearchSubmitDismissesTheKeyboard() throws {
+        let modal = try Self.projectSource(at: "Dutypark/Features/Social/FriendSearchModalView.swift")
+        XCTAssertTrue(modal.contains(".onSubmit { search() }"))
+        XCTAssertTrue(modal.contains("Button { search() } label:"))
+        let start = try XCTUnwrap(modal.range(of: "private func search() {"))
+        let body = String(modal[start.lowerBound...].prefix(160))
+        XCTAssertTrue(body.contains("focusedField = nil"), body)
     }
 
     func testInlineReorderSavesDropOnlyOnce() async {

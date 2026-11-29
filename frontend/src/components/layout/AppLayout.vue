@@ -14,12 +14,23 @@ const authStore = useAuthStore()
 const showLayout = computed(() => {
   return !route.meta.hideLayout
 })
+
+/** W4/W5: on phones a sub-page's PageHeader becomes the title bar in place of the app header. */
+const isPhoneSubPage = computed(() => {
+  return showLayout.value && authStore.isLoggedIn && Boolean(route.meta.phoneSubPage)
+})
 </script>
 
 <template>
-  <div class="min-h-screen flex flex-col bg-dp-bg-secondary">
+  <div
+    class="min-h-screen flex flex-col bg-dp-bg-secondary"
+    :class="{
+      'app-layout--phone-subpage': isPhoneSubPage,
+      'app-layout--impersonating': authStore.isImpersonating,
+    }"
+  >
     <ImpersonationBanner v-if="authStore.isImpersonating" />
-    <AppHeader v-if="showLayout && authStore.isLoggedIn" />
+    <AppHeader v-if="showLayout && authStore.isLoggedIn" class="app-layout__header" />
     <div
       v-if="showLayout && authStore.sessionCheckFailed"
       class="border-b border-dp-warning/30 bg-dp-warning/10 px-4 py-3 text-sm text-dp-text-primary"
@@ -61,6 +72,12 @@ const showLayout = computed(() => {
 @media (min-width: 640px) {
   .app-layout__main--authed {
     padding-bottom: 5rem;
+  }
+}
+
+@media (max-width: 639px) {
+  .app-layout--phone-subpage > .app-layout__header {
+    display: none;
   }
 }
 </style>

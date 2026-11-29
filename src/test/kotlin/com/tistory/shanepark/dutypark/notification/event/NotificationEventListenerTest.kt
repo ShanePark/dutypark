@@ -1,5 +1,6 @@
 package com.tistory.shanepark.dutypark.notification.event
 
+import ch.qos.logback.classic.Level
 import ch.qos.logback.classic.Logger
 import ch.qos.logback.classic.spi.ILoggingEvent
 import ch.qos.logback.core.read.ListAppender
@@ -16,10 +17,13 @@ import com.tistory.shanepark.dutypark.notification.domain.payload.FriendRequestR
 import com.tistory.shanepark.dutypark.notification.domain.payload.InquiryAnsweredPayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.NotificationActorSnapshot
 import com.tistory.shanepark.dutypark.notification.domain.payload.NotificationPayload
+import com.tistory.shanepark.dutypark.notification.domain.payload.ProfileNameResetPayload
+import com.tistory.shanepark.dutypark.notification.domain.payload.ReportReviewedPayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.ScheduleTaggedPayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.TodoStatusDonePayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.TodoStatusInProgressPayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.TodoStatusTodoPayload
+import com.tistory.shanepark.dutypark.notification.domain.payload.TodoAssignedPayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.TodoTaggedPayload
 import com.tistory.shanepark.dutypark.notification.domain.repository.NotificationRepository
 import com.tistory.shanepark.dutypark.notification.dto.NotificationDto
@@ -263,6 +267,55 @@ class NotificationEventListenerTest {
         val payloadCaptor = argumentCaptor<PushNotificationPayload>()
         verify(webPushService).sendToMember(eq(member.id!!), payloadCaptor.capture())
         assertThat(payloadCaptor.firstValue.type).isEqualTo(NotificationType.TODO_TAGGED)
+        assertThat(payloadCaptor.firstValue.url).isEqualTo("/todo")
+        assertThat(payloadCaptor.firstValue.unreadCount).isEqualTo(2)
+        assertThat(payloadCaptor.firstValue.notification).isEqualTo(NotificationDto.of(notification, payload))
+    }
+
+    @Test
+    fun `handleTodoAssigned uses todo payload and todo url`() {
+        val member = memberWithId(1L, "receiver")
+        val actor = memberWithId(2L, "assigner")
+        val todoId = UUID.randomUUID()
+        val payload = TodoAssignedPayload(
+            actor = actorSnapshot(actor),
+            todoTitle = "보고서 정리",
+        )
+        val notification = notificationWith(
+            member = member,
+            type = NotificationType.TODO_ASSIGNED,
+            referenceType = NotificationReferenceType.TODO,
+            referenceId = todoId.toString(),
+            actorId = actor.id,
+            payload = payload,
+        )
+
+        whenever(memberRepository.findById(actor.id!!)).thenReturn(Optional.of(actor))
+        whenever(
+            notificationService.createNotification(
+                member.id!!,
+                NotificationType.TODO_ASSIGNED,
+                actor.id,
+                NotificationReferenceType.TODO,
+                todoId.toString(),
+                payload,
+            )
+        ).thenReturn(notification)
+        whenever(notificationRepository.countByMemberIdAndIsReadFalse(member.id!!)).thenReturn(2)
+
+        listener.handleTodoAssigned(TodoAssignedEvent(todoId, actor.id!!, member.id!!, "보고서 정리"))
+
+        verify(notificationService).createNotification(
+            member.id!!,
+            NotificationType.TODO_ASSIGNED,
+            actor.id,
+            NotificationReferenceType.TODO,
+            todoId.toString(),
+            payload,
+        )
+        val payloadCaptor = argumentCaptor<PushNotificationPayload>()
+        verify(webPushService).sendToMember(eq(member.id!!), payloadCaptor.capture())
+        assertThat(payloadCaptor.firstValue.type).isEqualTo(NotificationType.TODO_ASSIGNED)
         assertThat(payloadCaptor.firstValue.url).isEqualTo("/todo")
         assertThat(payloadCaptor.firstValue.unreadCount).isEqualTo(2)
         assertThat(payloadCaptor.firstValue.notification).isEqualTo(NotificationDto.of(notification, payload))
@@ -567,6 +620,29 @@ class NotificationEventListenerTest {
     }
 
     @Test
+    fun `sends no push when the notification is skipped as a repeat`() {
+        val actor = memberWithId(2L, "actor")
+        val todoId = UUID.randomUUID()
+        whenever(memberRepository.findById(actor.id!!)).thenReturn(Optional.of(actor))
+        // createNotification is left unstubbed, so the mock returns null: the skipped result.
+        val logger = LoggerFactory.getLogger(NotificationEventListener::class.java) as Logger
+        val appender = ListAppender<ILoggingEvent>().apply { start() }
+        logger.addAppender(appender)
+
+        try {
+            listener.handleTodoAssigned(
+                TodoAssignedEvent(todoId = todoId, actorId = actor.id!!, assignedMemberId = 3L, todoTitle = "title")
+            )
+        } finally {
+            logger.detachAppender(appender)
+        }
+
+        verifyNoInteractions(webPushService)
+        verifyNoInteractions(apnsPushService)
+        assertThat(appender.list.filter { it.level == Level.ERROR }).isEmpty()
+    }
+
+    @Test
     fun `skips notification and push when actor and recipient are blocked`() {
         whenever(blockService.isBlockedEitherWay(2L, 3L)).thenReturn(true)
 
@@ -644,6 +720,74 @@ class NotificationEventListenerTest {
         assertThat(payloadCaptor.firstValue.url).isEqualTo("/support?tab=history")
         assertThat(payloadCaptor.firstValue.notification).isEqualTo(NotificationDto.of(notification, payload))
         assertThat(payloadCaptor.firstValue.notification?.actorId).isNull()
+    }
+
+    @Test
+    fun `handleReportReviewed notifies the reporter and links to the support reports tab`() {
+        val member = memberWithId(1L, "reporter")
+        val reportId = UUID.randomUUID()
+        val payload = ReportReviewedPayload(outcome = "RESOLVED")
+        val notification = notificationWith(
+            member = member,
+            type = NotificationType.REPORT_REVIEWED,
+            referenceType = NotificationReferenceType.REPORT,
+            referenceId = reportId.toString(),
+            actorId = null,
+            payload = payload,
+        )
+        whenever(
+            notificationService.createNotification(
+                member.id!!,
+                NotificationType.REPORT_REVIEWED,
+                null,
+                NotificationReferenceType.REPORT,
+                reportId.toString(),
+                payload,
+            )
+        ).thenReturn(notification)
+        whenever(notificationRepository.countByMemberIdAndIsReadFalse(member.id!!)).thenReturn(1)
+
+        listener.handleReportReviewed(ReportReviewedEvent(reportId, member.id!!, "RESOLVED"))
+
+        val payloadCaptor = argumentCaptor<PushNotificationPayload>()
+        verify(webPushService).sendToMember(eq(member.id!!), payloadCaptor.capture())
+        verify(apnsPushService).sendToMember(eq(member.id!!), any())
+        assertThat(payloadCaptor.firstValue.type).isEqualTo(NotificationType.REPORT_REVIEWED)
+        assertThat(payloadCaptor.firstValue.url).isEqualTo("/support?tab=reports")
+        assertThat(payloadCaptor.firstValue.notification?.actorId).isNull()
+        verifyNoInteractions(blockService)
+    }
+
+    @Test
+    fun `handleProfileNameReset notifies the member and links to the profile page`() {
+        val member = memberWithId(1L, "회원1")
+        val payload = ProfileNameResetPayload()
+        val notification = notificationWith(
+            member = member,
+            type = NotificationType.PROFILE_NAME_RESET,
+            referenceType = NotificationReferenceType.PROFILE,
+            referenceId = member.id.toString(),
+            actorId = null,
+            payload = payload,
+        )
+        whenever(
+            notificationService.createNotification(
+                member.id!!,
+                NotificationType.PROFILE_NAME_RESET,
+                null,
+                NotificationReferenceType.PROFILE,
+                member.id.toString(),
+                payload,
+            )
+        ).thenReturn(notification)
+        whenever(notificationRepository.countByMemberIdAndIsReadFalse(member.id!!)).thenReturn(1)
+
+        listener.handleProfileNameReset(ProfileNameResetEvent(member.id!!))
+
+        val payloadCaptor = argumentCaptor<PushNotificationPayload>()
+        verify(webPushService).sendToMember(eq(member.id!!), payloadCaptor.capture())
+        assertThat(payloadCaptor.firstValue.type).isEqualTo(NotificationType.PROFILE_NAME_RESET)
+        assertThat(payloadCaptor.firstValue.url).isEqualTo("/member")
     }
 
     private fun notificationWith(

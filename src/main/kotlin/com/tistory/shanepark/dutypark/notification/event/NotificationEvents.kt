@@ -46,6 +46,13 @@ data class TodoTaggedEvent(
     val todoTitle: String
 )
 
+data class TodoAssignedEvent(
+    val todoId: UUID,
+    val actorId: Long,
+    val assignedMemberId: Long,
+    val todoTitle: String
+)
+
 data class TodoStatusChangedEvent(
     val todoId: UUID,
     val actorId: Long,
@@ -58,4 +65,14 @@ data class InquiryAnsweredEvent(
     val inquiryId: UUID,
     val memberId: Long,
     val subject: String?
+)
+
+data class ReportReviewedEvent(
+    val reportId: UUID,
+    val reporterId: Long,
+    val outcome: String,
+)
+
+data class ProfileNameResetEvent(
+    val memberId: Long,
 )

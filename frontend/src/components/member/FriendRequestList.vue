@@ -49,8 +49,8 @@ function getRequestTypeLabel(requestType: string) {
         :key="'to-' + req.fromMember.id"
         class="p-4 rounded-xl friend-request-received"
       >
-        <div class="flex justify-between items-center">
-          <div class="font-medium flex items-center gap-3 friend-request-name">
+        <div class="flex flex-wrap justify-between items-center gap-x-3 gap-y-2">
+          <div class="font-medium flex min-w-0 flex-1 basis-44 items-center gap-3 friend-request-name">
             <div class="relative">
               <ProfileAvatar
                 :member-id="req.fromMember.id"
@@ -63,22 +63,22 @@ function getRequestTypeLabel(requestType: string) {
                 <UserPlus v-else class="w-3 h-3 text-dp-text-on-dark" />
               </div>
             </div>
-            <div>
+            <div class="min-w-0">
               <p class="text-dp-text-primary">{{ req.fromMember.name }}</p>
-              <p class="text-xs text-dp-text-secondary">
+              <p class="text-xs text-dp-text-secondary break-keep">
                 {{ getRequestTypeLabel(req.requestType) }}
               </p>
             </div>
           </div>
-          <div class="flex gap-2">
+          <div class="ml-auto flex flex-shrink-0 gap-2">
             <button
-              class="px-4 py-2 text-sm font-medium bg-dp-success text-dp-text-on-dark rounded-lg hover:bg-dp-success-hover transition shadow-sm cursor-pointer"
+              class="whitespace-nowrap px-4 py-2 text-sm font-medium bg-dp-success text-dp-text-on-dark rounded-lg hover:bg-dp-success-hover transition shadow-sm cursor-pointer"
               @click="emit('accept', req)"
             >
               {{ t('friends.actions.approve') }}
             </button>
             <button
-              class="px-4 py-2 text-sm font-medium border border-dp-danger-border rounded-lg hover:bg-dp-danger-soft transition cursor-pointer bg-dp-bg-card text-dp-danger"
+              class="whitespace-nowrap px-4 py-2 text-sm font-medium border border-dp-danger-border rounded-lg hover:bg-dp-danger-soft transition cursor-pointer bg-dp-bg-card text-dp-danger"
               @click="emit('reject', req)"
             >
               {{ t('friends.actions.reject') }}
@@ -92,8 +92,8 @@ function getRequestTypeLabel(requestType: string) {
         :key="'from-' + req.toMember.id"
         class="p-4 rounded-xl friend-request-sent"
       >
-        <div class="flex justify-between items-center">
-          <div class="font-medium flex items-center gap-3 friend-request-name">
+        <div class="flex flex-wrap justify-between items-center gap-x-3 gap-y-2">
+          <div class="font-medium flex min-w-0 flex-1 basis-44 items-center gap-3 friend-request-name">
             <div class="relative">
               <ProfileAvatar
                 :member-id="req.toMember.id"
@@ -106,15 +106,15 @@ function getRequestTypeLabel(requestType: string) {
                 <UserPlus v-else class="w-3 h-3 text-dp-text-on-dark" />
               </div>
             </div>
-            <div>
+            <div class="min-w-0">
               <p class="text-dp-text-primary">{{ req.toMember.name }}</p>
-              <p class="text-xs text-dp-text-secondary">
+              <p class="text-xs text-dp-text-secondary break-keep">
                 {{ t('friends.labels.sentRequestStatus', { type: getRequestTypeLabel(req.requestType) }) }}
               </p>
             </div>
           </div>
           <button
-            class="px-4 py-2 text-sm font-medium border border-dp-warning-border rounded-lg hover:bg-dp-warning-soft transition cursor-pointer bg-dp-bg-card text-dp-warning-hover"
+            class="ml-auto flex-shrink-0 whitespace-nowrap px-4 py-2 text-sm font-medium border border-dp-warning-border rounded-lg hover:bg-dp-warning-soft transition cursor-pointer bg-dp-bg-card text-dp-warning-hover"
             @click="emit('cancel', req)"
           >
             {{ t('friends.actions.cancelRequest') }}

@@ -23,7 +23,9 @@ import type { MemberPreviewDto, MemberDto, RefreshTokenDto } from '@/types'
 import BaseModal from '@/components/common/BaseModal.vue'
 import PageHeader from '@/components/common/PageHeader.vue'
 import SessionTokenList from '@/components/common/SessionTokenList.vue'
-import { sessionClientName } from '@/components/common/sessionClient'
+import { formatSessionIp, sessionClientName } from '@/components/common/sessionClient'
+import InlineErrorMessage from '@/components/common/InlineErrorMessage.vue'
+import MiddleEllipsis from '@/components/common/MiddleEllipsis.vue'
 import ProfilePhotoUploader from '@/components/common/ProfilePhotoUploader.vue'
 import ProfileAvatar from '@/components/common/ProfileAvatar.vue'
 import DutyPatternCard from '@/components/member/DutyPatternCard.vue'
@@ -71,7 +73,7 @@ const router = useRouter()
 const authStore = useAuthStore()
 const canManageOwnAccount = computed(() => !authStore.isImpersonating)
 const { t } = useI18n()
-const { showSuccess, showError, showWarning, showInfo, confirm, confirmDelete, toastSuccess } = useSwal()
+const { showSuccess, showError, showWarning, showInfo, confirm, confirmAction, confirmDelete, toastSuccess } = useSwal()
 const contentFilterStore = useContentFilterStore()
 const { logoutAndRedirect } = useLogout()
 
@@ -97,8 +99,12 @@ async function fetchManagedMembers() {
   }
 }
 
+const auxiliarySaveError = ref<string | null>(null)
+watch(auxiliaryName, () => { auxiliarySaveError.value = null })
+
 function openAuxiliaryModal() {
   auxiliaryName.value = ''
+  auxiliarySaveError.value = null
   showAuxiliaryModal.value = true
 }
 
@@ -125,8 +131,7 @@ async function createAuxiliaryAccount() {
     toastSuccess(t('member.auxiliary.success'))
   } catch (error: any) {
     console.error('Failed to create auxiliary account:', error)
-    const errorMessage = resolveApiErrorMessage(error, { fallbackKey: 'member.auxiliary.createFailed' }, t)
-    showError(errorMessage)
+    auxiliarySaveError.value = resolveApiErrorMessage(error, { fallbackKey: 'member.auxiliary.createFailed' }, t)
   } finally {
     creatingAuxiliary.value = false
   }
@@ -135,10 +140,12 @@ async function createAuxiliaryAccount() {
 async function handleImpersonate(member: MemberPreviewDto) {
   if (!member.id) return
 
-  const confirmed = await confirm(
-    t('member.manager.impersonateMessage', { name: member.name }),
-    t('member.manager.impersonateTitle')
-  )
+  const confirmed = await confirmAction({
+    title: 'member.manager.impersonateTitle',
+    message: 'member.manager.impersonateMessage',
+    params: { name: member.name },
+    confirmLabel: 'member.manager.impersonateAction',
+  })
 
   if (!confirmed) return
 
@@ -236,7 +243,13 @@ async function assignManager() {
 }
 
 async function unAssignManager(manager: MemberPreviewDto) {
-  if (!await confirm(t('member.manager.unassignConfirm', { name: manager.name }))) return
+  if (!await confirmAction({
+    title: 'member.manager.unassignTitle',
+    message: 'member.manager.unassignConfirm',
+    params: { name: manager.name },
+    confirmLabel: 'member.manager.unassignAction',
+    destructive: true,
+  })) return
 
   try {
     await memberApi.unassignManager(manager.id!)
@@ -264,14 +277,17 @@ async function fetchTokens() {
 }
 
 async function deleteToken(token: RefreshTokenDto) {
-  const confirmed = await confirm(
-    t('member.sessions.signOutCurrentConfirm', {
+  const confirmed = await confirmAction({
+    title: 'member.sessions.signOutCurrentTitle',
+    message: 'member.sessions.signOutCurrentConfirm',
+    params: {
       device: token.userAgent?.device ?? '-',
       browser: sessionClientName(token, t),
-      ip: token.remoteAddr ?? '-',
-    }),
-    t('member.sessions.signOutCurrentTitle')
-  )
+      ip: formatSessionIp(token.remoteAddr, t),
+    },
+    confirmLabel: 'member.sessions.signOutCurrentAction',
+    destructive: true,
+  })
   if (!confirmed) return
 
   try {
@@ -293,10 +309,13 @@ async function deleteOtherTokens() {
     return
   }
 
-  const confirmed = await confirm(
-    t('member.sessions.signOutOthersConfirm', { count: otherTokensCount }),
-    t('member.sessions.signOutOthersTitle')
-  )
+  const confirmed = await confirmAction({
+    title: 'member.sessions.signOutOthersTitle',
+    message: 'member.sessions.signOutOthersConfirm',
+    params: { count: otherTokensCount },
+    confirmLabel: 'member.sessions.signOutOthersAction',
+    destructive: true,
+  })
   if (!confirmed) return
 
   deletingOtherTokens.value = true
@@ -565,6 +584,8 @@ const passwordErrors = ref({
   confirmPassword: '',
 })
 const changingPassword = ref(false)
+const passwordSaveError = ref<string | null>(null)
+watch(passwordForm, () => { passwordSaveError.value = null }, { deep: true })
 const passwordSubmitHint = computed(() => {
   if (!passwordForm.value.currentPassword) return t('member.password.validation.currentRequired')
   if (!passwordForm.value.newPassword) return t('member.password.validation.newRequired')
@@ -586,6 +607,7 @@ function openPasswordModal() {
   if (!canChangePassword.value) return
   passwordForm.value = { currentPassword: '', newPassword: '', confirmPassword: '' }
   passwordErrors.value = { currentPassword: '', newPassword: '', confirmPassword: '' }
+  passwordSaveError.value = null
   showPasswordModal.value = true
 }
 
@@ -636,8 +658,7 @@ async function changePassword() {
     showPasswordModal.value = false
     await logoutAndRedirect()
   } catch (error: any) {
-    const message = resolveApiErrorMessage(error, { fallbackKey: 'member.password.changeFailed' }, t)
-    showError(message)
+    passwordSaveError.value = resolveApiErrorMessage(error, { fallbackKey: 'member.password.changeFailed' }, t)
   } finally {
     changingPassword.value = false
   }
@@ -697,9 +718,14 @@ const isNameSubmitDisabled = computed(() =>
   || trimmedNameDraft.value === memberInfo.value?.name
 )
 
+// A5: save failures stay inside the editor and clear as soon as the input changes.
+const nameSaveError = ref<string | null>(null)
+watch(nameDraft, () => { nameSaveError.value = null })
+
 function openNameModal() {
   if (!memberInfo.value) return
   nameDraft.value = memberInfo.value.name
+  nameSaveError.value = null
   showNameModal.value = true
 }
 
@@ -722,7 +748,7 @@ async function saveName() {
     toastSuccess(t('member.profile.nameChange.success'))
   } catch (error) {
     console.error('Failed to update name:', error)
-    showError(resolveApiErrorMessage(error, { fallbackKey: 'member.profile.nameChange.failed' }, t))
+    nameSaveError.value = resolveApiErrorMessage(error, { fallbackKey: 'member.profile.nameChange.failed' }, t)
   } finally {
     savingName.value = false
   }
@@ -801,7 +827,7 @@ onMounted(async () => {
 
     <template v-else>
       <!-- Profile Section -->
-      <section class="rounded-xl shadow-sm p-6 mb-4 bg-dp-bg-card border border-dp-border-primary">
+      <section class="rounded-xl shadow-sm p-6 mb-4 max-sm:rounded-lg max-sm:p-4 bg-dp-bg-card border border-dp-border-primary">
         <h2 class="text-lg font-semibold mb-4 flex items-center gap-2 text-dp-text-primary">
           <User class="w-5 h-5 text-dp-text-secondary" />
           {{ t('member.profile.sectionTitle') }}
@@ -845,7 +871,7 @@ onMounted(async () => {
             <div v-if="memberInfo?.email" class="flex items-center gap-2 sm:gap-3">
               <Mail class="w-4 h-4 flex-shrink-0 text-dp-text-secondary" />
               <span class="text-sm w-12 sm:w-14 flex-shrink-0 text-dp-text-secondary">{{ t('member.profile.email') }}</span>
-              <span class="font-medium truncate text-sm sm:text-base text-dp-text-primary">{{ memberInfo?.email }}</span>
+              <MiddleEllipsis class="font-medium text-sm sm:text-base text-dp-text-primary" :text="memberInfo.email" />
             </div>
           </div>
         </div>
@@ -858,7 +884,7 @@ onMounted(async () => {
       <AiScheduleConsentCard />
 
       <!-- Manager Delegation Section -->
-      <section class="rounded-xl shadow-sm p-6 mb-4 bg-dp-bg-card border border-dp-border-primary">
+      <section class="rounded-xl shadow-sm p-6 mb-4 max-sm:rounded-lg max-sm:p-4 bg-dp-bg-card border border-dp-border-primary">
         <h2 class="text-lg font-semibold mb-4 flex items-center gap-2 text-dp-text-primary">
           <Shield class="w-5 h-5 text-dp-text-secondary" />
           {{ t('member.manager.sectionTitle') }}
@@ -953,7 +979,7 @@ onMounted(async () => {
       </section>
 
       <!-- Session Management Section -->
-      <section class="rounded-xl shadow-sm p-6 mb-4 bg-dp-bg-card border border-dp-border-primary">
+      <section class="rounded-xl shadow-sm p-6 mb-4 max-sm:rounded-lg max-sm:p-4 bg-dp-bg-card border border-dp-border-primary">
         <div class="flex items-center justify-between mb-4">
           <h2 class="text-lg font-semibold flex items-center gap-2 text-dp-text-primary">
             <Smartphone class="w-5 h-5 text-dp-text-secondary" />
@@ -974,12 +1000,13 @@ onMounted(async () => {
           :tokens="tokens"
           :loading="tokensLoading"
           :show-delete-button="true"
+          :recent-limit="5"
           @delete="deleteToken"
         />
       </section>
 
       <!-- SSO Connections Section -->
-      <section v-if="canManageOwnAccount" class="rounded-xl shadow-sm p-6 mb-4 bg-dp-bg-card border border-dp-border-primary">
+      <section v-if="canManageOwnAccount" class="rounded-xl shadow-sm p-6 mb-4 max-sm:rounded-lg max-sm:p-4 bg-dp-bg-card border border-dp-border-primary">
         <h2 class="text-lg font-semibold mb-4 flex items-center gap-2 text-dp-text-primary">
           <Link class="w-5 h-5 text-dp-text-secondary" />
           {{ t('member.sso.sectionTitle') }}
@@ -1062,7 +1089,7 @@ onMounted(async () => {
       </section>
 
       <!-- Account Management Section -->
-      <section v-if="canManageOwnAccount" class="rounded-xl shadow-sm p-6 mb-4 bg-dp-bg-card border border-dp-border-primary">
+      <section v-if="canManageOwnAccount" class="rounded-xl shadow-sm p-6 mb-4 max-sm:rounded-lg max-sm:p-4 bg-dp-bg-card border border-dp-border-primary">
         <h2 class="text-lg font-semibold mb-4 flex items-center gap-2 text-dp-text-primary">
           <Lock class="w-5 h-5 text-dp-text-secondary" />
           {{ t('member.account.sectionTitle') }}
@@ -1071,14 +1098,14 @@ onMounted(async () => {
           <button
             v-if="canChangePassword"
             @click="openPasswordModal"
-            class="px-4 py-3 sm:py-2 min-h-11 text-sm font-medium text-dp-accent bg-dp-accent-soft hover:bg-dp-accent-soft-hover rounded-lg transition flex items-center gap-2 cursor-pointer"
+            class="m-btn px-4 py-3 sm:py-2 min-h-11 text-sm font-medium text-dp-accent bg-dp-accent-soft hover:bg-dp-accent-soft-hover rounded-lg transition flex items-center gap-2 cursor-pointer"
           >
             <Lock class="w-4 h-4" />
             {{ t('member.account.changePassword') }}
           </button>
           <button
             @click="deleteAccount"
-            class="px-4 py-3 sm:py-2 min-h-11 text-sm font-medium text-dp-danger bg-dp-danger-soft hover:bg-dp-danger-soft-hover rounded-lg transition flex items-center gap-2 cursor-pointer"
+            class="m-btn px-4 py-3 sm:py-2 min-h-11 text-sm font-medium text-dp-danger bg-dp-danger-soft hover:bg-dp-danger-soft-hover rounded-lg transition flex items-center gap-2 cursor-pointer"
           >
             <UserX class="w-4 h-4" />
             {{ t('member.account.deleteAccount') }}
@@ -1175,19 +1202,20 @@ onMounted(async () => {
           </p>
         </div>
       </div>
+      <InlineErrorMessage :message="passwordSaveError" />
       <div class="modal-actions modal-footer-safe sm:px-6 sm:py-6">
         <button
           @click="showPasswordModal = false"
           :disabled="changingPassword"
-          class="flex-1 px-4 py-3 sm:py-2 min-h-11 rounded-lg font-medium hover-interactive cursor-pointer disabled:opacity-50"
+          class="m-btn m-btn-outline flex-1 px-4 py-3 sm:py-2 min-h-11 rounded-lg font-medium hover-interactive cursor-pointer disabled:opacity-50"
           :style="{ backgroundColor: 'var(--dp-bg-hover)', color: 'var(--dp-text-primary)' }"
         >
-          {{ t('common.actions.close') }}
+          {{ t('common.actions.cancel') }}
         </button>
         <button
           @click="changePassword"
           :disabled="isPasswordSubmitDisabled"
-          class="flex-1 px-4 py-3 sm:py-2 min-h-11 bg-dp-accent hover:bg-dp-accent-hover rounded-lg text-dp-text-on-dark font-medium transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+          class="m-btn m-btn-primary flex-1 px-4 py-3 sm:py-2 min-h-11 bg-dp-accent hover:bg-dp-accent-hover rounded-lg text-dp-text-on-dark font-medium transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
         >
           <Loader2 v-if="changingPassword" class="w-4 h-4 animate-spin" />
           {{ changingPassword ? t('member.password.submitting') : t('member.password.submit') }}
@@ -1232,19 +1260,20 @@ onMounted(async () => {
           </p>
         </div>
       </div>
+      <InlineErrorMessage :message="nameSaveError" />
       <div class="modal-actions modal-footer-safe sm:px-6 sm:py-6">
         <button
           @click="showNameModal = false"
           :disabled="savingName"
-          class="flex-1 px-4 py-3 sm:py-2 min-h-11 rounded-lg font-medium hover-interactive cursor-pointer disabled:opacity-50"
+          class="m-btn m-btn-outline flex-1 px-4 py-3 sm:py-2 min-h-11 rounded-lg font-medium hover-interactive cursor-pointer disabled:opacity-50"
           :style="{ backgroundColor: 'var(--dp-bg-hover)', color: 'var(--dp-text-primary)' }"
         >
-          {{ t('common.actions.close') }}
+          {{ t('common.actions.cancel') }}
         </button>
         <button
           @click="saveName"
           :disabled="isNameSubmitDisabled"
-          class="flex-1 px-4 py-3 sm:py-2 min-h-11 bg-dp-accent hover:bg-dp-accent-hover rounded-lg text-dp-text-on-dark font-medium transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer"
+          class="m-btn m-btn-primary flex-1 px-4 py-3 sm:py-2 min-h-11 bg-dp-accent hover:bg-dp-accent-hover rounded-lg text-dp-text-on-dark font-medium transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer"
         >
           <Loader2 v-if="savingName" class="w-4 h-4 animate-spin" />
           {{ savingName ? t('member.profile.nameChange.submitting') : t('member.profile.nameChange.submit') }}
@@ -1284,19 +1313,20 @@ onMounted(async () => {
           <p class="text-xs mt-1 text-dp-text-muted">{{ t('member.auxiliary.maxLength') }}</p>
         </div>
       </div>
+      <InlineErrorMessage :message="auxiliarySaveError" />
       <div class="modal-actions modal-footer-safe sm:px-6 sm:py-6">
         <button
           @click="showAuxiliaryModal = false"
           :disabled="creatingAuxiliary"
-          class="flex-1 px-4 py-3 sm:py-2 min-h-11 rounded-lg font-medium hover-interactive cursor-pointer disabled:opacity-50"
+          class="m-btn m-btn-outline flex-1 px-4 py-3 sm:py-2 min-h-11 rounded-lg font-medium hover-interactive cursor-pointer disabled:opacity-50"
           :style="{ backgroundColor: 'var(--dp-bg-hover)', color: 'var(--dp-text-primary)' }"
         >
-          {{ t('common.actions.close') }}
+          {{ t('common.actions.cancel') }}
         </button>
         <button
           @click="createAuxiliaryAccount"
           :disabled="creatingAuxiliary || !auxiliaryName.trim()"
-          class="flex-1 px-4 py-3 sm:py-2 min-h-11 bg-dp-accent hover:bg-dp-accent-hover rounded-lg text-dp-text-on-dark font-medium transition disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
+          class="m-btn m-btn-primary flex-1 px-4 py-3 sm:py-2 min-h-11 bg-dp-accent hover:bg-dp-accent-hover rounded-lg text-dp-text-on-dark font-medium transition disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
         >
           <Loader2 v-if="creatingAuxiliary" class="w-4 h-4 animate-spin" />
           {{ creatingAuxiliary ? t('member.auxiliary.submitting') : t('member.auxiliary.submit') }}

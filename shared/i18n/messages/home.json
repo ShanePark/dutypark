@@ -1,0 +1,77 @@
+{
+  "Home/home.action.moveDown": {
+    "ko": "아래로 이동",
+    "en": "Move down",
+    "ios": ["Home/home.action.moveDown"]
+  },
+  "Home/home.action.moveUp": {
+    "ko": "위로 이동",
+    "en": "Move up",
+    "ios": ["Home/home.action.moveUp"]
+  },
+  "Home/home.action.ok": {
+    "ko": "확인",
+    "en": "OK",
+    "ios": ["Home/home.action.ok"]
+  },
+  "Home/home.duty": {
+    "ko": "근무",
+    "en": "Duty",
+    "ios": ["Home/home.duty"]
+  },
+  "Home/home.error.message": {
+    "ko": "다시 시도해 주세요.",
+    "en": "Please try again.",
+    "ios": ["Home/home.error.message"]
+  },
+  "Home/home.family": {
+    "ko": "가족 구성원",
+    "en": "Family member",
+    "ios": ["Home/home.family"]
+  },
+  "Home/home.friends": {
+    "ko": "친구",
+    "en": "Friends",
+    "ios": ["Home/home.friends"]
+  },
+  "Home/home.loading": {
+    "ko": "불러오는 중…",
+    "en": "Loading…",
+    "ios": ["Home/home.loading"]
+  },
+  "Home/home.myDashboard": {
+    "ko": "내 대시보드",
+    "en": "My dashboard",
+    "ios": ["Home/home.myDashboard"]
+  },
+  "Home/home.none": {
+    "ko": "없음",
+    "en": "None",
+    "ios": ["Home/home.none"]
+  },
+  "Home/home.offDuty": {
+    "ko": "휴무",
+    "en": "Off",
+    "ios": ["Home/home.offDuty"]
+  },
+  "Home/home.openCalendar": {
+    "ko": "캘린더 열기",
+    "en": "Open calendar",
+    "ios": ["Home/home.openCalendar"]
+  },
+  "Home/home.requests.received": {
+    "ko": "받은 요청",
+    "en": "Received requests",
+    "ios": ["Home/home.requests.received"]
+  },
+  "Home/home.requests.sent": {
+    "ko": "보낸 요청",
+    "en": "Sent requests",
+    "ios": ["Home/home.requests.sent"]
+  },
+  "Home/home.todaySchedules": {
+    "ko": "오늘 일정",
+    "en": "Today's schedules",
+    "ios": ["Home/home.todaySchedules"]
+  }
+}

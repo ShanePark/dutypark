@@ -90,7 +90,7 @@ vi.mock('@lucide/vue', async () => {
       return () => h('span')
     },
   })
-  return { X: icon, Check: icon }
+  return { X: icon, Check: icon, AlertCircle: icon }
 })
 
 const { default: DutyTypeModal } = await import('./DutyTypeModal.vue')
@@ -147,6 +147,13 @@ function saveButton(root: HostNode): HostNode {
   return button
 }
 
+function inlineErrorText(root: HostNode): string | null {
+  const node = findHostNode(root, (candidate) =>
+    candidate.type === 'p' && String(candidate.props.class ?? '').includes('modal-inline-error')
+  )
+  return node ? hostText(node) : null
+}
+
 function enterName(root: HostNode, name: string) {
   triggerHost(nameInput(root), 'onInput', { target: { value: name } })
 }
@@ -197,7 +204,8 @@ describe('DutyTypeModal save behavior', () => {
 
     expect(mocks.filterStore.isBlocked).toHaveBeenCalledWith('금지')
     expect(mocks.teamApi[variant.method]).not.toHaveBeenCalled()
-    expect(mocks.showError).toHaveBeenCalledWith(ko.contentFilter.blocked)
+    expect(inlineErrorText(mounted.root)).toBe(ko.contentFilter.blocked)
+    expect(mocks.showError).not.toHaveBeenCalled()
     expect(mounted.savingEvents).toEqual([])
   })
 
@@ -223,7 +231,8 @@ describe('DutyTypeModal save behavior', () => {
     triggerHost(saveButton(mounted.root), 'onClick')
     await flush()
 
-    expect(mocks.showError).toHaveBeenCalledWith(ko.apiErrors.contentFilter.blocked)
+    expect(inlineErrorText(mounted.root)).toBe(ko.apiErrors.contentFilter.blocked)
+    expect(mocks.showError).not.toHaveBeenCalled()
     expect(mounted.savingEvents).toEqual([true, false])
     expect(mounted.state.saving).toBe(false)
     expect(mounted.state.isOpen).toBe(true)
@@ -337,7 +346,8 @@ describe('DutyTypeModal save behavior', () => {
     triggerHost(saveButton(mounted.root), 'onClick')
     await flush()
     expect(mocks.teamApi.addDutyType).not.toHaveBeenCalled()
-    expect(mocks.showError).toHaveBeenCalledWith(ko.contentFilter.blocked)
+    expect(inlineErrorText(mounted.root)).toBe(ko.contentFilter.blocked)
+    expect(mocks.showError).not.toHaveBeenCalled()
     expect(mounted.savingEvents).toEqual([])
   })
 
@@ -371,6 +381,41 @@ describe('DutyTypeModal save behavior', () => {
     await flush()
     expect(mounted.savingEvents).toEqual([true, false])
     expect(mounted.state.saving).toBe(false)
+  })
+
+  it('clears the inline save error once the form changes', async () => {
+    mocks.filterStore.isBlocked.mockReturnValue(true)
+    const mounted = mountDutyType()
+    await flush()
+    enterName(mounted.root, '금지')
+    triggerHost(saveButton(mounted.root), 'onClick')
+    await flush()
+    expect(inlineErrorText(mounted.root)).toBe(ko.contentFilter.blocked)
+
+    enterName(mounted.root, '주간')
+    await flush()
+    expect(inlineErrorText(mounted.root)).toBeNull()
+  })
+
+  it('marks the empty name invalid only after the field is touched', async () => {
+    const mounted = mountDutyType()
+    await flush()
+    expect(nameInput(mounted.root).props['aria-invalid']).toBe(false)
+
+    triggerHost(nameInput(mounted.root), 'onBlur')
+    await flush()
+    expect(nameInput(mounted.root).props['aria-invalid']).toBe(true)
+  })
+
+  it('pairs a cancel action with the accent primary save on phones', async () => {
+    const mounted = mountDutyType()
+    await flush()
+    const buttons = findHostNodes(mounted.root, (node) => node.type === 'button')
+    const cancel = buttons.find((node) => hostText(node) === 'common.actions.cancel')
+    expect(cancel).toBeDefined()
+    expect(String(cancel?.props.class)).toContain('m-btn m-btn-outline')
+    expect(String(saveButton(mounted.root).props.class)).toContain('m-btn m-btn-primary')
+    expect(buttons.some((node) => hostText(node) === 'common.actions.close')).toBe(false)
   })
 })
 

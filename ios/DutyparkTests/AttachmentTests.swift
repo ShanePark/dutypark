@@ -70,6 +70,29 @@ struct AttachmentTests {
         #expect(!label.contains("%lld"))
     }
 
+    /// The schedule and todo editors share one add control, so a narrow column shows the
+    /// same one-line row as a wide one.
+    @Test
+    func pickerAddMenuUsesTheSharedAddButtonLabel() throws {
+        let source = try String(
+            contentsOf: URL(fileURLWithPath: #filePath)
+                .deletingLastPathComponent()
+                .deletingLastPathComponent()
+                .appending(path: "Dutypark/Features/Attachments/AttachmentPicker.swift"),
+            encoding: .utf8
+        )
+        let menu = try #require(
+            source.components(separatedBy: "private var attachmentActionButtons: some View {").last?
+                .components(separatedBy: "private func pickerRow(").first
+        )
+
+        #expect(menu.contains(#"DPAttachmentAddButtonLabel(title: AttachmentLocalization.text("attachment.action.add"))"#))
+        #expect(!menu.contains(#"Image(systemName: "paperclip")"#))
+        #expect(menu.contains(".disabled(model.isBusy)"))
+        #expect(menu.contains(#".accessibilityIdentifier("attachment.add")"#))
+        #expect(menu.contains(".accessibilityLabel(AttachmentLocalization.text(\"attachment.action.add\"))"))
+    }
+
     @Test
     func galleryDeleteConfirmationUsesTheCenteredSharedPanel() throws {
         let gallerySourceURL = URL(fileURLWithPath: #filePath)
@@ -81,6 +104,24 @@ struct AttachmentTests {
         #expect(!source.contains(".confirmationDialog("))
         #expect(source.contains(".dpConfirmation("))
         #expect(!source.contains("DPModalOverlay("))
+    }
+
+    @Test
+    func thumbnailFillsAnOverlaySoWidePhotosCannotWidenTheGalleryCard() throws {
+        let gallerySourceURL = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .appending(path: "Dutypark/Features/Attachments/AttachmentGallery.swift")
+        let source = try String(contentsOf: gallerySourceURL, encoding: .utf8)
+        let thumbnail = try #require(
+            source.components(separatedBy: "struct AttachmentThumbnail: View {").last?
+                .components(separatedBy: "private var iconName").first
+        )
+
+        #expect(!thumbnail.contains("ZStack"))
+        #expect(thumbnail.contains(".overlay {"))
+        #expect(thumbnail.contains(".scaledToFill()"))
+        #expect(thumbnail.contains(".clipShape(RoundedRectangle(cornerRadius: DPRadius.standard))"))
     }
 
     @Test

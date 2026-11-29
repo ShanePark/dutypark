@@ -32,6 +32,7 @@ import org.springframework.data.domain.PageImpl
 import org.springframework.data.domain.PageRequest
 import org.springframework.test.util.ReflectionTestUtils
 import tools.jackson.module.kotlin.jacksonMapperBuilder
+import java.time.Clock
 import java.util.Optional
 import java.util.UUID
 
@@ -66,6 +67,7 @@ class NotificationServiceTest {
             friendRequestRepository = friendRequestRepository,
             notificationPayloadCodec = notificationPayloadCodec,
             scheduleChangesService = scheduleChangesService,
+            clock = Clock.systemUTC(),
         )
 
         testMember = Member(name = "testUser", email = "test@test.com", password = "password")
@@ -311,8 +313,8 @@ class NotificationServiceTest {
             payload = payload,
         )
 
-        assertThat(result.payloadJson).isEqualTo(notificationPayloadCodec.serialize(payload))
-        assertThat(result.payloadVersion).isEqualTo(payload.version)
+        assertThat(result!!.payloadJson).isEqualTo(notificationPayloadCodec.serialize(payload))
+        assertThat(result!!.payloadVersion).isEqualTo(payload.version)
     }
 
     @Test
@@ -357,8 +359,8 @@ class NotificationServiceTest {
             payload = payload,
         )
 
-        assertThat(result.payloadJson).isEqualTo(notificationPayloadCodec.serialize(payload))
-        assertThat(result.payloadVersion).isEqualTo(1)
+        assertThat(result!!.payloadJson).isEqualTo(notificationPayloadCodec.serialize(payload))
+        assertThat(result!!.payloadVersion).isEqualTo(1)
     }
 
     @Test
@@ -425,6 +427,7 @@ class NotificationServiceTest {
             friendRequestRepository = friendRequestRepository,
             notificationPayloadCodec = codec,
             scheduleChangesService = scheduleChangesService,
+            clock = Clock.systemUTC(),
         )
         val notification = Notification(
             member = testMember,

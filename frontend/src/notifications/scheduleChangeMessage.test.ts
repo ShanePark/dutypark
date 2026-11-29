@@ -18,6 +18,6 @@ describe('compact schedule change rows', () => {
     expect(scheduleChangeMessage(changes('2026-12-31T23:00:00', '2027-01-01T00:30:00', '2027-01-01T23:00:00', '2027-01-02T00:30:00'), t)).toBe('2026/12/31 23:00–2027/1/1 00:30 → 2027/1/1 23:00–2027/1/2 00:30')
   })
   it('keeps meaningful words together and separates field rows', () => {
-    expect(scheduleChangeMessage({ scheduleId: 's', scheduleVersion: 2, title: { before: 'old', after: 'new' }, description: { before: '회의실 A', after: '화상 통화' } }, t)).toBe('‘회의실 A’ → ‘화상 통화’')
+    expect(scheduleChangeMessage({ scheduleId: 's', scheduleVersion: 2, title: { before: 'old', after: 'new' }, description: { before: '회의실 A', after: '화상 통화' } }, t)).toBe('"회의실 A" → "화상 통화"')
   })
 })

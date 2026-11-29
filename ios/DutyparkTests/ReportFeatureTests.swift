@@ -194,6 +194,52 @@ final class ReportFeatureTests: XCTestCase {
         XCTAssertEqual(haptics.event?.kind, .error)
     }
 
+    func testASubmitFailureClearsOnTheNextEdit() async {
+        let model = ReportViewModel(
+            target: ReportTarget(type: .member, targetID: "7", name: "홍길동"),
+            repository: ReportRepositorySpy(error: APIError.server(status: 400, code: "report.self")),
+            hapticCenter: DPHapticCenter()
+        )
+
+        _ = await model.submit()
+        XCTAssertNotNil(model.errorMessage)
+        model.detail = "추가 설명"
+        XCTAssertNil(model.errorMessage, "editing the detail clears the inline error")
+
+        _ = await model.submit()
+        XCTAssertNotNil(model.errorMessage)
+        model.selectReason(.harassment)
+        XCTAssertNil(model.errorMessage, "changing the reason clears the inline error")
+    }
+
+    func testReportSheetShowsASubmitFailureInlineAboveTheFooterButtons() throws {
+        let source = try source(of: "Dutypark/Features/Report/ReportSheet.swift")
+        let footerStart = try XCTUnwrap(source.range(of: "private var footer: some View"))
+        let footer = String(source[footerStart.lowerBound...])
+        let inline = try XCTUnwrap(footer.range(of: "DPInlineErrorMessage("))
+        let cancel = try XCTUnwrap(footer.range(of: "report.action.cancel"))
+
+        XCTAssertLessThan(inline.lowerBound, cancel.lowerBound)
+        XCTAssertFalse(source.contains("report.error.title"), "a submit failure no longer opens an alert")
+    }
+
+    /// The reason reads like the app's other form pickers — the chosen value in the text
+    /// colour with an up-down chevron — not a system-tinted menu label.
+    func testReasonPickerUsesTheFormPickerLabelRatherThanTheSystemTint() throws {
+        let source = try source(of: "Dutypark/Features/Report/ReportSheet.swift")
+        let start = try XCTUnwrap(source.range(of: "ReportFormSection(title: ReportLocalization.text(\"report.field.reason\"))"))
+        let end = try XCTUnwrap(source.range(of: "ReportFormSection(title: ReportLocalization.text(\"report.field.detail\"))"))
+        let reason = String(source[start.upperBound..<end.lowerBound])
+
+        XCTAssertTrue(reason.contains("Menu {"))
+        XCTAssertTrue(reason.contains("Picker(selection:"), "the menu keeps the checkmark on the chosen reason")
+        XCTAssertTrue(reason.contains("ReportLocalization.text(model.reason.titleKey)"))
+        XCTAssertTrue(reason.contains(".foregroundStyle(DPColor.textPrimary)"))
+        XCTAssertTrue(reason.contains("chevron.up.chevron.down"))
+        XCTAssertFalse(reason.contains(".tint("), "no system tint on the label")
+        XCTAssertTrue(reason.contains(".accessibilityIdentifier(\"report.reason\")"))
+    }
+
     // MARK: - Repository contract
 
     func testANewReportPostsTheDocumentedBodyAndAcceptsA201() async throws {

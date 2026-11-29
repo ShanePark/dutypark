@@ -5,13 +5,11 @@ import type { RefreshTokenDto } from '@/types'
 import {
   AppWindow,
   Clock,
-  Monitor,
   Globe,
-  Smartphone,
   Loader2,
   LogOut,
 } from '@lucide/vue'
-import { isAppSession, sessionClientIcon, sessionClientLabelKey, sessionClientName } from './sessionClient'
+import { formatSessionIp, isAppSession, sessionClientIcon, sessionClientLabelKey, sessionClientName, sessionDeviceIcon } from './sessionClient'
 
 const props = withDefaults(defineProps<{
   tokens: RefreshTokenDto[]
@@ -19,11 +17,17 @@ const props = withDefaults(defineProps<{
   showDeleteButton?: boolean
   compact?: boolean
   collapsible?: boolean
+  /**
+   * Lists the current session plus this many most recent others until the
+   * viewer asks for all of them. Unset lists every session.
+   */
+  recentLimit?: number
 }>(), {
   loading: false,
   showDeleteButton: true,
   compact: false,
   collapsible: false,
+  recentLimit: undefined,
 })
 
 const emit = defineEmits<{
@@ -66,6 +70,18 @@ const visibleTokens = computed(() => {
   return sortedTokens.value.slice(0, 1)
 })
 
+const showAll = ref(false)
+
+const listedTokens = computed(() => {
+  const limit = props.recentLimit
+  if (limit === undefined || showAll.value) return sortedTokens.value
+  const current = sortedTokens.value.filter(token => token.isCurrentLogin)
+  const others = sortedTokens.value.filter(token => !token.isCurrentLogin)
+  return [...current, ...others.slice(0, limit)]
+})
+
+const canShowAll = computed(() => listedTokens.value.length < sortedTokens.value.length)
+
 const hiddenCount = computed(() => {
   if (!props.collapsible) return 0
   return sortedTokens.value.length - 1
@@ -95,8 +111,8 @@ function formatDate(dateStr: string | null | undefined): string {
   return compactDateFormatter.value.format(date)
 }
 
-function isDesktopDevice(device: string | undefined): boolean {
-  return device === 'Other'
+function formatIp(token: RefreshTokenDto): string {
+  return formatSessionIp(token.remoteAddr, t)
 }
 
 function handleDelete(token: RefreshTokenDto) {
@@ -161,10 +177,10 @@ function handleDelete(token: RefreshTokenDto) {
             <div class="space-y-1">
               <div class="flex items-center gap-2 text-dp-text-secondary">
                 <Globe class="w-4 h-4 flex-shrink-0 text-dp-text-muted" />
-                <span>{{ token.remoteAddr || '-' }}</span>
+                <span>{{ formatIp(token) }}</span>
               </div>
               <div class="flex items-center gap-2 text-dp-text-secondary">
-                <component :is="isDesktopDevice(token.userAgent?.device) ? Monitor : Smartphone" class="w-4 h-4 flex-shrink-0 text-dp-text-muted" />
+                <component :is="sessionDeviceIcon(token)" class="w-4 h-4 flex-shrink-0 text-dp-text-muted" />
                 <span>{{ token.userAgent?.device || '-' }}</span>
                 <span v-if="isAppSession(token)" class="flex items-center gap-1 text-dp-text-muted">
                   <AppWindow class="w-4 h-4 flex-shrink-0" />
@@ -197,10 +213,10 @@ function handleDelete(token: RefreshTokenDto) {
               </div>
             <div class="flex items-center gap-2 text-dp-text-secondary">
               <Globe class="w-4 h-4 flex-shrink-0 text-dp-text-muted" />
-              <span class="truncate">{{ token.remoteAddr || '-' }}</span>
+              <span class="truncate">{{ formatIp(token) }}</span>
             </div>
             <div class="flex items-center gap-2 text-dp-text-secondary">
-              <component :is="isDesktopDevice(token.userAgent?.device) ? Monitor : Smartphone" class="w-4 h-4 flex-shrink-0 text-dp-text-muted" />
+              <component :is="sessionDeviceIcon(token)" class="w-4 h-4 flex-shrink-0 text-dp-text-muted" />
               <span class="truncate">{{ token.userAgent?.device || '-' }}</span>
             </div>
             <div v-if="isAppSession(token)" class="truncate flex items-center gap-1 text-dp-text-muted">
@@ -238,9 +254,9 @@ function handleDelete(token: RefreshTokenDto) {
       </template>
 
       <template v-else>
-        <div class="sm:hidden space-y-3">
+        <div class="session-token-list__cards sm:hidden space-y-3">
           <div
-            v-for="token in sortedTokens"
+            v-for="token in listedTokens"
             :key="token.id"
             class="p-4 rounded-lg bg-dp-bg-secondary border border-dp-border-primary"
           >
@@ -268,12 +284,12 @@ function handleDelete(token: RefreshTokenDto) {
             <div class="space-y-2 text-sm">
               <div class="flex items-center gap-2 text-dp-text-secondary">
                 <span class="w-16 text-dp-text-muted">{{ t('member.sessions.ipLabel') }}</span>
-                <span>{{ token.remoteAddr || '-' }}</span>
+                <span>{{ formatIp(token) }}</span>
               </div>
               <div class="flex items-center gap-2 text-dp-text-secondary">
                 <span class="w-16 text-dp-text-muted">{{ t('member.sessions.deviceLabel') }}</span>
                 <span class="flex items-center gap-1">
-                  <component :is="isDesktopDevice(token.userAgent?.device) ? Monitor : Smartphone" class="w-4 h-4 text-dp-text-muted" />
+                  <component :is="sessionDeviceIcon(token)" class="w-4 h-4 text-dp-text-muted" />
                   {{ token.userAgent?.device || '-' }}
                 </span>
               </div>
@@ -302,7 +318,7 @@ function handleDelete(token: RefreshTokenDto) {
             </thead>
             <tbody>
               <tr
-                v-for="token in sortedTokens"
+                v-for="token in listedTokens"
                 :key="token.id"
                 class="hover:opacity-90 border-b border-dp-border-secondary"
               >
@@ -313,11 +329,11 @@ function handleDelete(token: RefreshTokenDto) {
                   {{ formatDate(token.createdDate) }}
                 </td>
                 <td class="py-3 px-2 text-dp-text-primary">
-                  {{ token.remoteAddr || '-' }}
+                  {{ formatIp(token) }}
                 </td>
                 <td class="py-3 px-2">
                   <span class="flex items-center gap-1 text-dp-text-primary">
-                    <component :is="isDesktopDevice(token.userAgent?.device) ? Monitor : Smartphone" class="w-4 h-4 text-dp-text-muted" />
+                    <component :is="sessionDeviceIcon(token)" class="w-4 h-4 text-dp-text-muted" />
                     {{ token.userAgent?.device || '-' }}
                   </span>
                 </td>
@@ -344,6 +360,15 @@ function handleDelete(token: RefreshTokenDto) {
             </tbody>
           </table>
         </div>
+
+        <button
+          v-if="canShowAll"
+          type="button"
+          class="m-btn m-btn-outline w-full mt-3 px-4 py-2.5 text-sm font-medium rounded-lg border border-dp-border-primary text-dp-text-secondary hover-bg-light cursor-pointer"
+          @click="showAll = true"
+        >
+          {{ t('member.sessions.viewAll', { count: sortedTokens.length }) }}
+        </button>
       </template>
     </template>
   </div>

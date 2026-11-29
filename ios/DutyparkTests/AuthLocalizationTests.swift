@@ -7,15 +7,15 @@ struct AuthLocalizationTests {
     func knownOAuthErrorsReadTheServerErrorCatalog() {
         #expect(
             errorCopy("auth.oauth.mobile.callback.invalid", locale: .korean)
-                == "소셜 로그인 응답이 올바르지 않습니다. 다시 시도해주세요."
+                == "소셜 로그인 응답이 올바르지 않습니다. 다시 시도해 주세요."
         )
         #expect(
             errorCopy("auth.oauth.mobile.callback.invalid", locale: .english)
-                == "The social login response is invalid. Please try again."
+                == "The social sign-in response is invalid. Please try again."
         )
         #expect(
             errorCopy("auth.apple.credential.invalid", locale: .korean)
-                == "Apple 로그인 응답이 올바르지 않거나 만료되었습니다. 다시 시도해주세요."
+                == "Apple 로그인 응답이 올바르지 않거나 만료되었습니다. 다시 시도해 주세요."
         )
         #expect(
             errorCopy("auth.apple.credential.invalid", locale: .english)
@@ -43,11 +43,11 @@ struct AuthLocalizationTests {
 
         #expect(
             oauthCopy("auth.oauth.error", locale: .korean)
-                == "소셜 로그인에 실패했습니다. 다시 시도해주세요."
+                == "소셜 로그인에 실패했습니다. 다시 시도해 주세요."
         )
         #expect(
             oauthCopy("auth.oauth.error", locale: .english)
-                == "Social login failed. Please try again."
+                == "Couldn't sign in with your social account. Please try again."
         )
         #expect(
             OAuthLoginErrorMessage.text(for: systemError)
@@ -59,15 +59,15 @@ struct AuthLocalizationTests {
     func loginFailuresSeparateNetworkAndServerMessages() {
         #expect(
             LoginErrorMessage.text(key: "auth.login.error.network", status: nil, locale: .korean)
-                == "서버에 연결할 수 없습니다. 네트워크 상태를 확인한 뒤 다시 시도해주세요."
+                == "서버에 연결할 수 없습니다. 네트워크 상태를 확인한 뒤 다시 시도해 주세요."
         )
         #expect(
             LoginErrorMessage.text(key: "auth.login.error.network", status: nil, locale: .english)
-                == "Unable to reach the server. Check your network connection and try again."
+                == "Couldn't reach the server. Check your network connection and try again."
         )
         #expect(
             LoginErrorMessage.text(key: "auth.login.error.server", status: 502, locale: .korean)
-                == "서버에 일시적인 문제가 발생했습니다. 잠시 후 다시 시도해주세요. (오류 502)"
+                == "서버에 일시적인 문제가 발생했습니다. 잠시 후 다시 시도해 주세요. (오류 502)"
         )
         #expect(
             LoginErrorMessage.text(key: "auth.login.error.server", status: 502, locale: .english)
@@ -75,11 +75,11 @@ struct AuthLocalizationTests {
         )
         #expect(
             LoginErrorMessage.text(key: "auth.login.error.unknown", status: 400, locale: .korean)
-                == "로그인에 실패했습니다. 잠시 후 다시 시도해주세요. (오류 400)"
+                == "로그인에 실패했습니다. 잠시 후 다시 시도해 주세요. (오류 400)"
         )
         #expect(
             LoginErrorMessage.text(key: "auth.login.error.unknown", status: 400, locale: .english)
-                == "Failed to log in. Please try again shortly. (error 400)"
+                == "Couldn't sign in. Please try again shortly. (error 400)"
         )
     }
 

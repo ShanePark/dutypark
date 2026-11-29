@@ -1,0 +1,1292 @@
+{
+  "Team/team.batchUpload.period": {
+    "ko": "기간",
+    "en": "Period",
+    "ios": ["Team/team.batchUpload.period"]
+  },
+  "Team/team.batchUpload.periodValue": {
+    "ko": "{arg1} ~ {arg2}",
+    "en": "{arg1} – {arg2}",
+    "ios": ["Team/team.batchUpload.periodValue"],
+    "iosArgs": ["arg1", "arg2"],
+    "iosPositional": false
+  },
+  "Team/team.batchUpload.result": {
+    "ko": "업로드 결과",
+    "en": "Upload result",
+    "ios": ["Team/team.batchUpload.result"]
+  },
+  "Team/team.batchUpload.template": {
+    "ko": "근무 반입 양식",
+    "en": "Duty import template",
+    "ios": ["Team/team.batchUpload.template"]
+  },
+  "Team/team.batchUpload.upload": {
+    "ko": "업로드",
+    "en": "Upload",
+    "ios": ["Team/team.batchUpload.upload"]
+  },
+  "Team/team.common.error": {
+    "ko": "오류가 발생했습니다.",
+    "en": "Something went wrong.",
+    "ios": ["Team/team.common.error"]
+  },
+  "Team/team.common.loading": {
+    "ko": "팀 정보를 불러오는 중…",
+    "en": "Loading team information…",
+    "ios": ["Team/team.common.loading"]
+  },
+  "Team/team.create.checkFailed": {
+    "ko": "팀 이름 중복을 확인하지 못했습니다.",
+    "en": "Couldn't check the team name.",
+    "ios": ["Team/team.create.checkFailed"]
+  },
+  "Team/team.create.descriptionInvalid": {
+    "ko": "팀 설명은 50자 이하여야 합니다.",
+    "en": "Team descriptions can be at most 50 characters.",
+    "ios": ["Team/team.create.descriptionInvalid"]
+  },
+  "Team/team.create.descriptionLength": {
+    "ko": "최대 50자",
+    "en": "Up to 50 characters",
+    "ios": ["Team/team.create.descriptionLength"]
+  },
+  "Team/team.create.descriptionPlaceholder": {
+    "ko": "팀을 소개해 보세요",
+    "en": "Describe your team",
+    "ios": ["Team/team.create.descriptionPlaceholder"]
+  },
+  "Team/team.create.failed": {
+    "ko": "팀을 만들지 못했습니다.",
+    "en": "Couldn't create the team.",
+    "ios": ["Team/team.create.failed"]
+  },
+  "Team/team.create.name": {
+    "ko": "팀 이름",
+    "en": "Team name",
+    "ios": ["Team/team.create.name"]
+  },
+  "Team/team.create.nameAvailable": {
+    "ko": "사용할 수 있는 팀 이름입니다.",
+    "en": "This name is available.",
+    "ios": ["Team/team.create.nameAvailable"]
+  },
+  "Team/team.create.nameDuplicated": {
+    "ko": "이미 사용 중인 팀 이름입니다.",
+    "en": "That team name is already in use.",
+    "ios": ["Team/team.create.nameDuplicated"]
+  },
+  "Team/team.create.nameInvalid": {
+    "ko": "팀 이름을 2~20자로 입력해 주세요.",
+    "en": "Enter a team name between 2 and 20 characters.",
+    "ios": ["Team/team.create.nameInvalid"]
+  },
+  "Team/team.create.nameLength": {
+    "ko": "2~20자",
+    "en": "2–20 characters",
+    "ios": ["Team/team.create.nameLength"]
+  },
+  "Team/team.create.submit": {
+    "ko": "생성",
+    "en": "Create",
+    "ios": ["Team/team.create.submit"]
+  },
+  "Team/team.create.title": {
+    "ko": "팀 만들기",
+    "en": "Create a team",
+    "ios": ["Team/team.create.title"]
+  },
+  "Team/team.dutyType.abbreviation.hint": {
+    "ko": "비워 두면 근무명의 첫 글자를 사용합니다. 영문 또는 완성형 한글 1~3글자를 입력할 수 있습니다.",
+    "en": "Leave blank to use the first character of the duty name. Enter 1 to 3 English letters or complete Korean syllables.",
+    "ios": ["Team/team.dutyType.abbreviation.hint"]
+  },
+  "Team/team.dutyType.abbreviation.invalid": {
+    "ko": "영문 또는 완성형 한글을 1~3글자로 입력해 주세요.",
+    "en": "Enter 1 to 3 English letters or complete Korean syllables.",
+    "ios": ["Team/team.dutyType.abbreviation.invalid"]
+  },
+  "Team/team.dutyType.abbreviation.label": {
+    "ko": "단축어",
+    "en": "Abbreviation",
+    "ios": ["Team/team.dutyType.abbreviation.label"]
+  },
+  "Team/team.dutyType.abbreviation.preview": {
+    "ko": "단축어 미리보기",
+    "en": "Abbreviation preview",
+    "ios": ["Team/team.dutyType.abbreviation.preview"]
+  },
+  "Team/team.dutyType.actions.create": {
+    "ko": "근무 유형 추가",
+    "en": "Add duty type",
+    "ios": ["Team/team.dutyType.actions.create"]
+  },
+  "Team/team.dutyType.actions.hide": {
+    "ko": "숨기기",
+    "en": "Hide",
+    "ios": ["Team/team.dutyType.actions.hide"]
+  },
+  "Team/team.dutyType.actions.restore": {
+    "ko": "복원",
+    "en": "Restore",
+    "ios": ["Team/team.dutyType.actions.restore"]
+  },
+  "Team/team.dutyType.actions.saveOrder": {
+    "ko": "순서 저장",
+    "en": "Save order",
+    "ios": ["Team/team.dutyType.actions.saveOrder"]
+  },
+  "Team/team.dutyType.default": {
+    "ko": "기본",
+    "en": "Default",
+    "ios": ["Team/team.dutyType.default"]
+  },
+  "Team/team.dutyType.fields.name.requiredHint": {
+    "ko": "필수 입력 항목",
+    "en": "Required field",
+    "ios": ["Team/team.dutyType.fields.name.requiredHint"]
+  },
+  "Team/team.dutyType.fields.order": {
+    "ko": "순서",
+    "en": "Order",
+    "ios": ["Team/team.dutyType.fields.order"]
+  },
+  "Team/team.dutyType.fields.visibility": {
+    "ko": "표시 상태",
+    "en": "Visibility",
+    "ios": ["Team/team.dutyType.fields.visibility"]
+  },
+  "Team/team.manage.actions.dutyTypeTools": {
+    "ko": "근무 유형 도구",
+    "en": "Duty type actions",
+    "ios": ["Team/team.manage.actions.dutyTypeTools"]
+  },
+  "Team/team.manage.actions.resetAdmin": {
+    "ko": "대표 취소",
+    "en": "Reset lead",
+    "ios": ["Team/team.manage.actions.resetAdmin"]
+  },
+  "Team/team.manage.messages.changeAdminConfirm": {
+    "ko": "{arg1}님을 팀 대표로 변경할까요?\n다시 대표 권한을 획득하려면 {arg2}님에게 요청해야 합니다.",
+    "en": "Make {arg1} the team lead?\nYou will need {arg2} to transfer the role back later.",
+    "ios": ["Team/team.manage.messages.changeAdminConfirm"],
+    "iosArgs": ["arg1", "arg2"],
+    "iosPositional": false
+  },
+  "Team/team.manage.messages.unassignManagerSuccess": {
+    "ko": "매니저 권한이 해제되었습니다.",
+    "en": "Manager permissions removed.",
+    "ios": ["Team/team.manage.messages.unassignManagerSuccess"]
+  },
+  "Team/team.manage.messages.updateFailed": {
+    "ko": "팀 변경에 실패했습니다.",
+    "en": "Couldn't update the team.",
+    "ios": ["Team/team.manage.messages.updateFailed"]
+  },
+  "Team/team.manage.messages.updateSuccess": {
+    "ko": "팀 정보가 변경되었습니다.",
+    "en": "The team has been updated.",
+    "ios": ["Team/team.manage.messages.updateSuccess"]
+  },
+  "Team/team.memberSearch.email": {
+    "ko": "이메일",
+    "en": "Email",
+    "ios": ["Team/team.memberSearch.email"]
+  },
+  "Team/team.memberSearch.name": {
+    "ko": "이름",
+    "en": "Name",
+    "ios": ["Team/team.memberSearch.name"]
+  },
+  "Team/team.modal.discard.action": {
+    "ko": "버리기",
+    "en": "Discard",
+    "ios": ["Team/team.modal.discard.action"]
+  },
+  "Team/team.view.actions.create": {
+    "ko": "팀 만들기",
+    "en": "Create a team",
+    "ios": ["Team/team.view.actions.create"]
+  },
+  "Team/team.view.calendar.chooseMonth": {
+    "ko": "연월 선택",
+    "en": "Choose month",
+    "ios": ["Team/team.view.calendar.chooseMonth"]
+  },
+  "Team/team.view.calendar.monthShort": {
+    "ko": "{arg1}월",
+    "en": "{arg1}",
+    "ios": ["Team/team.view.calendar.monthShort"],
+    "iosArgs": ["arg1:lld"]
+  },
+  "Team/team.view.calendar.thisMonth": {
+    "ko": "이번 달",
+    "en": "This month",
+    "ios": ["Team/team.view.calendar.thisMonth"]
+  },
+  "Team/team.view.calendar.today": {
+    "ko": "오늘",
+    "en": "Today",
+    "ios": ["Team/team.view.calendar.today"]
+  },
+  "Team/team.view.schedule.createdBy": {
+    "ko": "작성: {arg1}",
+    "en": "Created by {arg1}",
+    "ios": ["Team/team.view.schedule.createdBy"],
+    "iosArgs": ["arg1"]
+  },
+  "Team/team.view.schedule.form.contentLabel": {
+    "ko": "제목",
+    "en": "Title",
+    "ios": ["Team/team.view.schedule.form.contentLabel"]
+  },
+  "Team/team.view.schedule.form.descriptionLabel": {
+    "ko": "상세",
+    "en": "Details",
+    "ios": ["Team/team.view.schedule.form.descriptionLabel"]
+  },
+  "Team/team.view.schedule.form.endDate": {
+    "ko": "종료",
+    "en": "End",
+    "ios": ["Team/team.view.schedule.form.endDate"]
+  },
+  "Team/team.view.schedule.form.startDate": {
+    "ko": "시작",
+    "en": "Start",
+    "ios": ["Team/team.view.schedule.form.startDate"]
+  },
+  "Team/team.view.schedule.form.title": {
+    "ko": "팀 일정 저장",
+    "en": "Save team schedule",
+    "ios": ["Team/team.view.schedule.form.title"]
+  },
+  "Team/team.view.selectedDate": {
+    "ko": "{arg1}",
+    "en": "{arg1}",
+    "ios": ["Team/team.view.selectedDate"],
+    "iosArgs": ["arg1"]
+  },
+  "Team/team.view.shift.title": {
+    "ko": "근무",
+    "en": "Shifts",
+    "ios": ["Team/team.view.shift.title"]
+  },
+  "team.batchUpload.failed": {
+    "ko": "근무표 업로드에 실패했습니다.",
+    "en": "Couldn't upload the duty roster.",
+    "web": ["team.batchUpload.failed"],
+    "ios": ["Calendar/calendar.duty.excel.failed", "Team/team.batchUpload.failed"]
+  },
+  "team.batchUpload.fileLabel": {
+    "ko": "엑셀 파일",
+    "en": "Excel file",
+    "web": ["team.batchUpload.fileLabel"],
+    "ios": ["Team/team.batchUpload.fileLabel"]
+  },
+  "team.batchUpload.month": {
+    "ko": "월",
+    "en": "Month",
+    "web": ["team.batchUpload.month"],
+    "ios": ["Team/team.batchUpload.month"]
+  },
+  "team.batchUpload.selectFile": {
+    "ko": "업로드할 파일을 선택해 주세요.",
+    "en": "Select a file to upload.",
+    "web": ["team.batchUpload.selectFile"],
+    "ios": ["Team/team.batchUpload.selectFile"]
+  },
+  "team.batchUpload.success": {
+    "ko": "근무표 업로드가 완료되었습니다.",
+    "en": "The duty roster has been uploaded.",
+    "web": ["team.batchUpload.success"],
+    "ios": ["Team/team.batchUpload.success"]
+  },
+  "team.batchUpload.title": {
+    "ko": "근무표 업로드",
+    "en": "Duty roster upload",
+    "web": ["team.batchUpload.title", "team.manage.fields.dutyUpload"],
+    "ios": ["Calendar/calendar.duty.excel.title", "Team/team.batchUpload.title", "Team/team.manage.fields.dutyUpload"]
+  },
+  "team.batchUpload.validation.period": {
+    "ko": "올바른 연도와 월을 입력해 주세요.",
+    "en": "Enter a valid year and month.",
+    "web": ["team.batchUpload.validation.period"],
+    "ios": ["Team/team.batchUpload.validation.period"]
+  },
+  "team.batchUpload.year": {
+    "ko": "연도",
+    "en": "Year",
+    "web": ["team.batchUpload.year"],
+    "ios": ["Team/team.batchUpload.year"]
+  },
+  "team.dutyType.defaultNoticeEnd": {
+    "ko": " 유형도 이름과 색상을 바꿀 수 있습니다.",
+    "en": " duty can also be renamed and recolored.",
+    "web": ["team.dutyType.defaultNoticeEnd"],
+    "ios": ["Team/team.dutyType.defaultNoticeEnd"]
+  },
+  "team.dutyType.defaultNoticeStart": {
+    "ko": "기본 ",
+    "en": "The default ",
+    "web": ["team.dutyType.defaultNoticeStart"],
+    "ios": ["Team/team.dutyType.defaultNoticeStart"]
+  },
+  "team.dutyType.defaultNoticeStrong": {
+    "ko": "휴무",
+    "en": "Off",
+    "web": ["team.dutyType.defaultNoticeStrong"],
+    "ios": ["Team/team.dutyType.defaultNoticeStrong"]
+  },
+  "team.dutyType.description": {
+    "ko": "팀에서 사용할 근무 유형 이름과 색상을 설정하세요.",
+    "en": "Set the duty name and color used by your team.",
+    "web": ["team.dutyType.description"],
+    "ios": ["Team/team.dutyType.description"]
+  },
+  "team.dutyType.fields.color": {
+    "ko": "색상",
+    "en": "Color",
+    "web": ["team.dutyType.fields.color"],
+    "ios": ["Team/team.dutyType.fields.color"]
+  },
+  "team.dutyType.fields.name": {
+    "ko": "근무명",
+    "en": "Duty name",
+    "web": ["team.dutyType.fields.name"],
+    "ios": ["Team/team.dutyType.fields.name"]
+  },
+  "team.dutyType.fields.preview": {
+    "ko": "미리보기",
+    "en": "Preview",
+    "web": ["team.dutyType.fields.preview"],
+    "ios": ["Team/team.dutyType.fields.preview"]
+  },
+  "team.dutyType.messages.saveFailed": {
+    "ko": "근무 유형 저장에 실패했습니다.",
+    "en": "Couldn't save the duty type.",
+    "web": ["team.dutyType.messages.saveFailed"],
+    "ios": ["Team/team.dutyType.messages.saveFailed"]
+  },
+  "team.dutyType.messages.saveSuccess": {
+    "ko": "근무 유형이 저장되었습니다.",
+    "en": "The duty type has been saved.",
+    "web": ["team.dutyType.messages.saveSuccess"],
+    "ios": ["Team/team.dutyType.messages.saveSuccess"]
+  },
+  "team.dutyType.palette.aqua": {
+    "ko": "아쿠아",
+    "en": "Aqua",
+    "web": ["team.dutyType.palette.aqua"],
+    "ios": ["Team/team.dutyType.palette.aqua"]
+  },
+  "team.dutyType.palette.blush": {
+    "ko": "블러시",
+    "en": "Blush",
+    "web": ["team.dutyType.palette.blush"],
+    "ios": ["Team/team.dutyType.palette.blush"]
+  },
+  "team.dutyType.palette.currentColor": {
+    "ko": "기존 색상",
+    "en": "Existing color",
+    "web": ["team.dutyType.palette.currentColor"]
+  },
+  "team.dutyType.palette.custom": {
+    "ko": "커스텀",
+    "en": "Custom",
+    "web": ["team.dutyType.palette.custom"],
+    "ios": ["Team/team.dutyType.palette.custom"]
+  },
+  "team.dutyType.palette.leaf": {
+    "ko": "리프",
+    "en": "Leaf",
+    "web": ["team.dutyType.palette.leaf"],
+    "ios": ["Team/team.dutyType.palette.leaf"]
+  },
+  "team.dutyType.palette.lilac": {
+    "ko": "라일락",
+    "en": "Lilac",
+    "web": ["team.dutyType.palette.lilac"],
+    "ios": ["Team/team.dutyType.palette.lilac"]
+  },
+  "team.dutyType.palette.lime": {
+    "ko": "라임",
+    "en": "Lime",
+    "web": ["team.dutyType.palette.lime"],
+    "ios": ["Team/team.dutyType.palette.lime"]
+  },
+  "team.dutyType.palette.magenta": {
+    "ko": "마젠타",
+    "en": "Magenta",
+    "web": ["team.dutyType.palette.magenta"],
+    "ios": ["Team/team.dutyType.palette.magenta"]
+  },
+  "team.dutyType.palette.mint": {
+    "ko": "민트",
+    "en": "Mint",
+    "web": ["team.dutyType.palette.mint"],
+    "ios": ["Team/team.dutyType.palette.mint"]
+  },
+  "team.dutyType.palette.orange": {
+    "ko": "오렌지",
+    "en": "Orange",
+    "web": ["team.dutyType.palette.orange"],
+    "ios": ["Team/team.dutyType.palette.orange"]
+  },
+  "team.dutyType.palette.sand": {
+    "ko": "샌드",
+    "en": "Sand",
+    "web": ["team.dutyType.palette.sand"],
+    "ios": ["Team/team.dutyType.palette.sand"]
+  },
+  "team.dutyType.palette.stone": {
+    "ko": "스톤",
+    "en": "Stone",
+    "web": ["team.dutyType.palette.stone"],
+    "ios": ["Team/team.dutyType.palette.stone"]
+  },
+  "team.dutyType.palette.yellow": {
+    "ko": "노랑",
+    "en": "Yellow",
+    "web": ["team.dutyType.palette.yellow"],
+    "ios": ["Team/team.dutyType.palette.yellow"]
+  },
+  "team.dutyType.placeholders.name": {
+    "ko": "근무명을 입력하세요",
+    "en": "Enter a duty name",
+    "web": ["team.dutyType.placeholders.name"],
+    "ios": ["Team/team.dutyType.placeholders.name"]
+  },
+  "team.dutyType.placeholders.preview": {
+    "ko": "미리보기",
+    "en": "Preview",
+    "web": ["team.dutyType.placeholders.preview"],
+    "ios": ["Team/team.dutyType.placeholders.preview"]
+  },
+  "team.dutyType.titleAdd": {
+    "ko": "근무 유형 추가",
+    "en": "Add duty type",
+    "web": ["team.dutyType.titleAdd"],
+    "ios": ["Team/team.dutyType.titleAdd"]
+  },
+  "team.dutyType.titleEdit": {
+    "ko": "근무 유형 수정",
+    "en": "Edit duty type",
+    "web": ["team.dutyType.titleEdit"],
+    "ios": ["Team/team.dutyType.titleEdit"]
+  },
+  "team.dutyType.warnings.duplicate": {
+    "ko": "\"{name}\" 이름의 근무 유형이 이미 있습니다.",
+    "en": "A duty type named \"{name}\" already exists.",
+    "web": ["team.dutyType.warnings.duplicate"],
+    "ios": ["Team/team.dutyType.warnings.duplicate"],
+    "iosArgs": ["name"]
+  },
+  "team.dutyType.warnings.nameRequired": {
+    "ko": "근무명을 입력해 주세요.",
+    "en": "Enter a duty name.",
+    "web": ["team.dutyType.warnings.nameRequired"],
+    "ios": ["Team/team.dutyType.warnings.nameRequired"]
+  },
+  "team.manage.actions.addDutyType": {
+    "ko": "추가",
+    "en": "Add",
+    "web": ["team.manage.actions.addDutyType"],
+    "ios": ["Team/team.manage.actions.addDutyType"]
+  },
+  "team.manage.actions.addMember": {
+    "ko": "팀원 추가",
+    "en": "Add member",
+    "web": ["team.manage.actions.addMember"],
+    "ios": ["Team/team.manage.actions.addMember"]
+  },
+  "team.manage.actions.assignAdmin": {
+    "ko": "대표 지정",
+    "en": "Assign lead",
+    "web": ["team.manage.actions.assignAdmin"]
+  },
+  "team.manage.actions.assignManager": {
+    "ko": "매니저 지정",
+    "en": "Make manager",
+    "web": ["team.manage.actions.assignManager"],
+    "ios": ["Team/team.manage.actions.assignManager"]
+  },
+  "team.manage.actions.back": {
+    "ko": "뒤로",
+    "en": "Back",
+    "web": ["team.manage.actions.back"]
+  },
+  "team.manage.actions.cancelAdmin": {
+    "ko": "대표 취소",
+    "en": "Reset lead",
+    "web": ["team.manage.actions.cancelAdmin"]
+  },
+  "team.manage.actions.deleteTeam": {
+    "ko": "팀 삭제",
+    "en": "Delete team",
+    "web": ["team.manage.actions.deleteTeam"],
+    "ios": ["Team/team.manage.actions.deleteTeam"]
+  },
+  "team.manage.actions.editDutyType": {
+    "ko": "근무 유형 수정",
+    "en": "Edit duty type",
+    "web": ["team.manage.actions.editDutyType"]
+  },
+  "team.manage.actions.hideDutyType": {
+    "ko": "숨기기",
+    "en": "Hide",
+    "web": ["team.manage.actions.hideDutyType"],
+    "ios": ["Team/team.manage.actions.hideDutyType"]
+  },
+  "team.manage.actions.moveDutyTypeDown": {
+    "ko": "아래로 이동",
+    "en": "Move down",
+    "web": ["team.manage.actions.moveDutyTypeDown"],
+    "ios": ["Team/team.manage.actions.moveDutyTypeDown"]
+  },
+  "team.manage.actions.moveDutyTypeUp": {
+    "ko": "위로 이동",
+    "en": "Move up",
+    "web": ["team.manage.actions.moveDutyTypeUp"],
+    "ios": ["Team/team.manage.actions.moveDutyTypeUp"]
+  },
+  "team.manage.actions.removeMember": {
+    "ko": "제외",
+    "en": "Remove",
+    "web": ["team.manage.actions.removeMember"],
+    "ios": ["Team/team.manage.actions.removeMember"]
+  },
+  "team.manage.actions.restoreDutyType": {
+    "ko": "복원",
+    "en": "Restore",
+    "web": ["team.manage.actions.restoreDutyType"],
+    "ios": ["Team/team.manage.actions.restoreDutyType"]
+  },
+  "team.manage.actions.revokeManager": {
+    "ko": "매니저 해제",
+    "en": "Remove manager",
+    "web": ["team.manage.actions.revokeManager"],
+    "ios": ["Team/team.manage.actions.revokeManager"]
+  },
+  "team.manage.actions.transferAdmin": {
+    "ko": "대표 위임",
+    "en": "Transfer lead",
+    "web": ["team.manage.actions.transferAdmin"],
+    "ios": ["Team/team.manage.actions.transferAdmin"]
+  },
+  "team.manage.actions.upload": {
+    "ko": "등록",
+    "en": "Upload",
+    "web": ["team.manage.actions.upload"],
+    "ios": ["Team/team.manage.actions.upload"]
+  },
+  "team.manage.confirm.assignAdmin.action": {
+    "ko": "지정",
+    "en": "Assign",
+    "web": ["team.manage.confirm.assignAdmin.action"]
+  },
+  "team.manage.confirm.assignAdmin.title": {
+    "ko": "팀 대표로 지정할까요?",
+    "en": "Make this member the team lead?",
+    "web": ["team.manage.confirm.assignAdmin.title"]
+  },
+  "team.manage.confirm.assignManager.action": {
+    "ko": "지정",
+    "en": "Assign",
+    "web": ["team.manage.confirm.assignManager.action"],
+    "ios": ["Team/team.manage.confirm.assignManager.action"]
+  },
+  "team.manage.confirm.assignManager.title": {
+    "ko": "매니저로 지정할까요?",
+    "en": "Make this member a manager?",
+    "web": ["team.manage.confirm.assignManager.title"],
+    "ios": ["Team/team.manage.confirm.assignManager.title"]
+  },
+  "team.manage.confirm.deleteTeam.title": {
+    "ko": "팀을 삭제할까요?",
+    "en": "Delete this team?",
+    "web": ["team.manage.confirm.deleteTeam.title"]
+  },
+  "team.manage.confirm.hideDutyType.title": {
+    "ko": "근무 유형을 숨길까요?",
+    "en": "Hide this duty type?",
+    "web": ["team.manage.confirm.hideDutyType.title"],
+    "ios": ["Team/team.manage.confirm.hideDutyType.title"]
+  },
+  "team.manage.confirm.removeMember.title": {
+    "ko": "팀원을 제외할까요?",
+    "en": "Remove this member?",
+    "web": ["team.manage.confirm.removeMember.title"],
+    "ios": ["Team/team.manage.confirm.removeMember.title"]
+  },
+  "team.manage.confirm.resetAdmin.action": {
+    "ko": "초기화",
+    "en": "Reset",
+    "web": ["team.manage.confirm.resetAdmin.action"],
+    "ios": ["Team/team.manage.confirm.resetAdmin.action"]
+  },
+  "team.manage.confirm.resetAdmin.title": {
+    "ko": "팀 대표 권한을 초기화할까요?",
+    "en": "Reset the team lead?",
+    "web": ["team.manage.confirm.resetAdmin.title"],
+    "ios": ["Team/team.manage.confirm.resetAdmin.title"]
+  },
+  "team.manage.confirm.restoreDutyType.title": {
+    "ko": "근무 유형을 복원할까요?",
+    "en": "Restore this duty type?",
+    "web": ["team.manage.confirm.restoreDutyType.title"],
+    "ios": ["Team/team.manage.confirm.restoreDutyType.title"]
+  },
+  "team.manage.confirm.revokeManager.action": {
+    "ko": "해제",
+    "en": "Remove",
+    "web": ["team.manage.confirm.revokeManager.action"],
+    "ios": ["Team/team.manage.confirm.revokeManager.action"]
+  },
+  "team.manage.confirm.revokeManager.title": {
+    "ko": "매니저 권한을 해제할까요?",
+    "en": "Remove the manager role?",
+    "web": ["team.manage.confirm.revokeManager.title"],
+    "ios": ["Team/team.manage.confirm.revokeManager.title"]
+  },
+  "team.manage.confirm.transferAdmin.action": {
+    "ko": "위임",
+    "en": "Transfer",
+    "web": ["team.manage.confirm.transferAdmin.action"],
+    "ios": ["Team/team.manage.confirm.transferAdmin.action"]
+  },
+  "team.manage.confirm.transferAdmin.title": {
+    "ko": "팀 대표를 위임할까요?",
+    "en": "Transfer the team lead?",
+    "web": ["team.manage.confirm.transferAdmin.title"],
+    "ios": ["Team/team.manage.confirm.transferAdmin.title"]
+  },
+  "team.manage.fields.admin": {
+    "ko": "팀 대표",
+    "en": "Team lead",
+    "web": ["team.manage.fields.admin"],
+    "ios": ["Team/team.manage.fields.admin"]
+  },
+  "team.manage.fields.batchTemplate": {
+    "ko": "근무 반입 양식",
+    "en": "Duty import template",
+    "web": ["team.manage.fields.batchTemplate"],
+    "ios": ["Team/team.manage.fields.batchTemplate"]
+  },
+  "team.manage.fields.color": {
+    "ko": "색상",
+    "en": "Color",
+    "web": ["team.manage.fields.color"],
+    "ios": ["Team/team.manage.fields.color"]
+  },
+  "team.manage.fields.description": {
+    "ko": "팀 설명",
+    "en": "Team description",
+    "web": ["team.manage.fields.description"],
+    "ios": ["Team/team.manage.fields.description"]
+  },
+  "team.manage.fields.dutyName": {
+    "ko": "근무명",
+    "en": "Duty name",
+    "web": ["team.manage.fields.dutyName"],
+    "ios": ["Team/team.manage.fields.dutyName"]
+  },
+  "team.manage.fields.dutyTypes": {
+    "ko": "근무 유형",
+    "en": "Duty types",
+    "web": ["team.manage.fields.dutyTypes"],
+    "ios": ["Team/team.manage.fields.dutyTypes"]
+  },
+  "team.manage.fields.manager": {
+    "ko": "매니저",
+    "en": "Manager",
+    "web": ["team.manage.fields.manager"],
+    "ios": ["Team/team.manage.fields.manager"]
+  },
+  "team.manage.fields.members": {
+    "ko": "팀 멤버",
+    "en": "Team members",
+    "web": ["team.manage.fields.members"],
+    "ios": ["Team/team.manage.fields.members"]
+  },
+  "team.manage.fields.name": {
+    "ko": "이름",
+    "en": "Name",
+    "web": ["team.manage.fields.name"],
+    "ios": ["Team/team.manage.fields.name"]
+  },
+  "team.manage.fields.status": {
+    "ko": "상태",
+    "en": "Status",
+    "web": ["team.manage.fields.status"],
+    "ios": ["Team/team.manage.fields.status"]
+  },
+  "team.manage.fields.tools": {
+    "ko": "도구",
+    "en": "Actions",
+    "web": ["team.manage.fields.tools"],
+    "ios": ["Team/team.manage.fields.tools"]
+  },
+  "team.manage.labels.hidden": {
+    "ko": "숨김",
+    "en": "Hidden",
+    "web": ["team.manage.labels.hidden"],
+    "ios": ["Team/team.manage.labels.hidden"]
+  },
+  "team.manage.labels.noDutyTypes": {
+    "ko": "근무 유형이 없습니다.",
+    "en": "There are no duty types.",
+    "web": ["team.manage.labels.noDutyTypes"],
+    "ios": ["Team/team.manage.labels.noDutyTypes"]
+  },
+  "team.manage.labels.noMembers": {
+    "ko": "이 팀에 멤버가 없습니다.",
+    "en": "This team has no members.",
+    "web": ["team.manage.labels.noMembers"],
+    "ios": ["Team/team.manage.labels.noMembers"]
+  },
+  "team.manage.labels.none": {
+    "ko": "없음",
+    "en": "None",
+    "web": ["team.manage.labels.none"],
+    "ios": ["Team/team.manage.labels.none"]
+  },
+  "team.manage.labels.notAvailable": {
+    "ko": "해당 없음",
+    "en": "N/A",
+    "web": ["team.manage.labels.notAvailable"],
+    "ios": ["Team/team.manage.labels.notAvailable"]
+  },
+  "team.manage.labels.offDuty": {
+    "ko": "휴무",
+    "en": "Off",
+    "web": ["team.manage.labels.offDuty"],
+    "ios": ["Team/team.manage.labels.offDuty"]
+  },
+  "team.manage.labels.visible": {
+    "ko": "사용 중",
+    "en": "Active",
+    "web": ["team.manage.labels.visible"],
+    "ios": ["Team/team.manage.labels.visible"]
+  },
+  "team.manage.messages.assignAdminConfirm": {
+    "ko": "{name}님을 팀 대표로 지정할까요?",
+    "en": "Make {name} the team lead?",
+    "web": ["team.manage.messages.assignAdminConfirm"]
+  },
+  "team.manage.messages.assignManagerConfirm": {
+    "ko": "{name}님에게 매니저 권한을 부여할까요?",
+    "en": "Grant manager permissions to {name}?",
+    "web": ["team.manage.messages.assignManagerConfirm"],
+    "ios": ["Team/team.manage.messages.assignManagerConfirm"],
+    "iosArgs": ["name"]
+  },
+  "team.manage.messages.assignManagerFailed": {
+    "ko": "매니저 권한 부여에 실패했습니다.",
+    "en": "Couldn't grant manager permissions.",
+    "web": ["team.manage.messages.assignManagerFailed"],
+    "ios": ["Team/team.manage.messages.assignManagerFailed"]
+  },
+  "team.manage.messages.assignManagerSuccess": {
+    "ko": "{name}님에게 매니저 권한이 부여되었습니다.",
+    "en": "{name} is now a manager.",
+    "web": ["team.manage.messages.assignManagerSuccess"],
+    "ios": ["Team/team.manage.messages.assignManagerSuccess"],
+    "iosArgs": ["name"]
+  },
+  "team.manage.messages.changeAdminConfirm": {
+    "ko": "{name}님을 팀 대표로 변경할까요?\n다시 대표 권한을 획득하려면 {name}님에게 요청해야 합니다.",
+    "en": "Make {name} the team lead?\nYou will need {name} to transfer the role back later.",
+    "web": ["team.manage.messages.changeAdminConfirm"]
+  },
+  "team.manage.messages.changeAdminFailed": {
+    "ko": "대표 변경에 실패했습니다.",
+    "en": "Couldn't change the team lead.",
+    "web": ["team.manage.messages.changeAdminFailed"],
+    "ios": ["Team/team.manage.messages.changeAdminFailed"]
+  },
+  "team.manage.messages.changeAdminSuccess": {
+    "ko": "{name}님이 팀 대표로 변경되었습니다.",
+    "en": "{name} is now the team lead.",
+    "web": ["team.manage.messages.changeAdminSuccess"],
+    "ios": ["Team/team.manage.messages.changeAdminSuccess"],
+    "iosArgs": ["name"]
+  },
+  "team.manage.messages.deleteTeamConfirm": {
+    "ko": "\"{name}\" 팀을 삭제할까요?",
+    "en": "Delete the team \"{name}\"?",
+    "web": ["team.manage.messages.deleteTeamConfirm"],
+    "ios": ["Team/team.manage.messages.deleteTeamConfirm"],
+    "iosArgs": ["name"]
+  },
+  "team.manage.messages.deleteTeamFailed": {
+    "ko": "팀 삭제에 실패했습니다.",
+    "en": "Couldn't delete the team.",
+    "web": ["team.manage.messages.deleteTeamFailed"],
+    "ios": ["Team/team.manage.messages.deleteTeamFailed"]
+  },
+  "team.manage.messages.deleteTeamSuccess": {
+    "ko": "팀이 삭제되었습니다.",
+    "en": "The team has been deleted.",
+    "web": ["team.manage.messages.deleteTeamSuccess"],
+    "ios": ["Team/team.manage.messages.deleteTeamSuccess"]
+  },
+  "team.manage.messages.fetchFailed": {
+    "ko": "팀 정보를 불러오는 데 실패했습니다.",
+    "en": "Couldn't load team information.",
+    "web": ["team.manage.messages.fetchFailed"],
+    "ios": ["Team/team.manage.messages.fetchFailed"]
+  },
+  "team.manage.messages.hideDutyTypeConfirm": {
+    "ko": "\"{name}\" 근무 유형을 숨길까요? 과거 근무 기록은 유지됩니다.",
+    "en": "Hide the duty type \"{name}\"? Historical duties will be preserved.",
+    "web": ["team.manage.messages.hideDutyTypeConfirm"],
+    "ios": ["Team/team.dutyType.messages.hideConfirm"],
+    "iosArgs": ["name"]
+  },
+  "team.manage.messages.hideDutyTypeSuccess": {
+    "ko": "근무 유형을 숨겼습니다.",
+    "en": "The duty type has been hidden.",
+    "web": ["team.manage.messages.hideDutyTypeSuccess"],
+    "ios": ["Team/team.manage.messages.hideDutyTypeSuccess"]
+  },
+  "team.manage.messages.removeMemberConfirm": {
+    "ko": "{name}님을 팀에서 제외할까요?",
+    "en": "Remove {name} from the team?",
+    "web": ["team.manage.messages.removeMemberConfirm"],
+    "ios": ["Team/team.manage.messages.removeMemberConfirm"],
+    "iosArgs": ["name"]
+  },
+  "team.manage.messages.removeMemberFailed": {
+    "ko": "멤버 제외에 실패했습니다.",
+    "en": "Couldn't remove the member.",
+    "web": ["team.manage.messages.removeMemberFailed"],
+    "ios": ["Team/team.manage.messages.removeMemberFailed"]
+  },
+  "team.manage.messages.removeMemberSuccess": {
+    "ko": "{name}님이 팀에서 제외되었습니다.",
+    "en": "{name} has been removed from the team.",
+    "web": ["team.manage.messages.removeMemberSuccess"],
+    "ios": ["Team/team.manage.messages.removeMemberSuccess"],
+    "iosArgs": ["name"]
+  },
+  "team.manage.messages.reorderDutyTypesFailed": {
+    "ko": "순서 변경에 실패했습니다.",
+    "en": "Couldn't update the order.",
+    "web": ["team.manage.messages.reorderDutyTypesFailed"],
+    "ios": ["Team/team.manage.messages.reorderDutyTypesFailed"]
+  },
+  "team.manage.messages.reorderDutyTypesSuccess": {
+    "ko": "순서가 변경되었습니다.",
+    "en": "The order has been updated.",
+    "web": ["team.manage.messages.reorderDutyTypesSuccess"],
+    "ios": ["Team/team.dutyType.messages.orderSuccess", "Team/team.manage.messages.reorderDutyTypesSuccess"]
+  },
+  "team.manage.messages.resetAdminConfirm": {
+    "ko": "{name}님의 팀 대표 권한을 초기화할까요?",
+    "en": "Remove {name} as the team lead?",
+    "web": ["team.manage.messages.resetAdminConfirm"],
+    "ios": ["Team/team.manage.messages.resetAdminConfirm"],
+    "iosArgs": ["name"]
+  },
+  "team.manage.messages.resetAdminSuccess": {
+    "ko": "대표가 초기화되었습니다.",
+    "en": "The team lead has been reset.",
+    "web": ["team.manage.messages.resetAdminSuccess"],
+    "ios": ["Team/team.manage.messages.resetAdminSuccess"]
+  },
+  "team.manage.messages.restoreDutyTypeConfirm": {
+    "ko": "\"{name}\" 근무 유형을 다시 사용할까요?",
+    "en": "Restore the duty type \"{name}\"?",
+    "web": ["team.manage.messages.restoreDutyTypeConfirm"],
+    "ios": ["Team/team.dutyType.messages.restoreConfirm"],
+    "iosArgs": ["name"]
+  },
+  "team.manage.messages.restoreDutyTypeSuccess": {
+    "ko": "근무 유형을 복원했습니다.",
+    "en": "The duty type has been restored.",
+    "web": ["team.manage.messages.restoreDutyTypeSuccess"],
+    "ios": ["Team/team.manage.messages.restoreDutyTypeSuccess"]
+  },
+  "team.manage.messages.unassignManagerConfirm": {
+    "ko": "{name}님의 매니저 권한을 해제합니다.",
+    "en": "{name} will no longer be a team manager.",
+    "web": ["team.manage.messages.unassignManagerConfirm"],
+    "ios": ["Team/team.manage.messages.unassignManagerConfirm"],
+    "iosArgs": ["name"]
+  },
+  "team.manage.messages.unassignManagerFailed": {
+    "ko": "매니저 권한 해제에 실패했습니다.",
+    "en": "Couldn't remove manager permissions.",
+    "web": ["team.manage.messages.unassignManagerFailed"],
+    "ios": ["Team/team.manage.messages.unassignManagerFailed"]
+  },
+  "team.manage.messages.unassignManagerSuccess": {
+    "ko": "{name}님의 매니저 권한이 해제되었습니다.",
+    "en": "Manager permissions have been removed from {name}.",
+    "web": ["team.manage.messages.unassignManagerSuccess"]
+  },
+  "team.manage.messages.updateBatchTemplateFailed": {
+    "ko": "근무 반입 양식 변경에 실패했습니다.",
+    "en": "Couldn't update the duty import template.",
+    "web": ["team.manage.messages.updateBatchTemplateFailed"],
+    "ios": ["Team/team.manage.messages.updateBatchTemplateFailed"]
+  },
+  "team.manage.messages.updateBatchTemplateSuccess": {
+    "ko": "근무 반입 양식이 변경되었습니다.",
+    "en": "The duty import template has been updated.",
+    "web": ["team.manage.messages.updateBatchTemplateSuccess"],
+    "ios": ["Team/team.manage.messages.updateBatchTemplateSuccess"]
+  },
+  "team.manage.messages.updateDutyTypeVisibilityFailed": {
+    "ko": "근무 유형 상태를 변경하지 못했습니다.",
+    "en": "Couldn't update the duty type status.",
+    "web": ["team.manage.messages.updateDutyTypeVisibilityFailed"],
+    "ios": ["Team/team.manage.messages.updateDutyTypeVisibilityFailed"]
+  },
+  "team.manage.title": {
+    "ko": "{name} 관리",
+    "en": "Manage {name}",
+    "web": ["team.manage.title"],
+    "ios": ["Team/team.manage.title"],
+    "iosArgs": ["name"]
+  },
+  "team.memberSearch.addFailed": {
+    "ko": "멤버 추가에 실패했습니다.",
+    "en": "Couldn't add the member.",
+    "web": ["team.memberSearch.addFailed"],
+    "ios": ["Team/team.memberSearch.addFailed"]
+  },
+  "team.memberSearch.addedSuccess": {
+    "ko": "{name}님이 팀에 추가되었습니다.",
+    "en": "{name} has been added to the team.",
+    "web": ["team.memberSearch.addedSuccess"],
+    "ios": ["Team/team.memberSearch.addedSuccess"],
+    "iosArgs": ["name"]
+  },
+  "team.memberSearch.alreadyAssigned": {
+    "ko": "이미 소속됨",
+    "en": "Already assigned",
+    "web": ["team.memberSearch.alreadyAssigned"],
+    "ios": ["Team/team.memberSearch.alreadyAssigned"]
+  },
+  "team.memberSearch.columns.add": {
+    "ko": "추가",
+    "en": "Add",
+    "web": ["team.memberSearch.columns.add"],
+    "ios": ["Team/team.memberSearch.columns.add"]
+  },
+  "team.memberSearch.columns.name": {
+    "ko": "이름",
+    "en": "Name",
+    "web": ["team.memberSearch.columns.name"],
+    "ios": ["Team/team.memberSearch.columns.name"]
+  },
+  "team.memberSearch.confirmAdd": {
+    "ko": "{name}님을 이 팀에 추가할까요?",
+    "en": "Add {name} to this team?",
+    "web": ["team.memberSearch.confirmAdd"],
+    "ios": ["Team/team.memberSearch.confirmAdd"],
+    "iosArgs": ["name"]
+  },
+  "team.memberSearch.confirmAddTitle": {
+    "ko": "팀원을 추가할까요?",
+    "en": "Add this member?",
+    "web": ["team.memberSearch.confirmAddTitle"],
+    "ios": ["Team/team.memberSearch.confirmAddTitle"]
+  },
+  "team.memberSearch.empty": {
+    "ko": "검색 결과가 없습니다.",
+    "en": "No members matched your search.",
+    "web": ["team.memberSearch.empty"],
+    "ios": ["Team/team.memberSearch.empty"]
+  },
+  "team.memberSearch.pagination": {
+    "ko": "{current}/{total} 페이지 · 총 {count}명",
+    "en": "Page {current} of {total} · {count} results",
+    "web": ["team.memberSearch.pagination"],
+    "ios": ["Team/team.memberSearch.pagination"],
+    "iosArgs": ["current:lld", "total:lld", "count:lld"],
+    "iosPositional": false
+  },
+  "team.memberSearch.searchPlaceholder": {
+    "ko": "이름으로 검색",
+    "en": "Search by name",
+    "web": ["team.memberSearch.searchPlaceholder"],
+    "ios": ["Team/team.memberSearch.searchPlaceholder"]
+  },
+  "team.memberSearch.title": {
+    "ko": "팀 멤버 추가",
+    "en": "Add team member",
+    "web": ["team.memberSearch.title"],
+    "ios": ["Team/team.memberSearch.title"]
+  },
+  "team.view.actions.addSchedule": {
+    "ko": "팀 일정 추가",
+    "en": "Add team schedule",
+    "web": ["team.view.actions.addSchedule"],
+    "ios": ["Team/team.view.actions.addSchedule"]
+  },
+  "team.view.actions.createTeam": {
+    "ko": "팀 만들기",
+    "en": "Create team",
+    "web": ["team.view.actions.createTeam"]
+  },
+  "team.view.actions.deleteSchedule": {
+    "ko": "일정 삭제",
+    "en": "Delete schedule",
+    "web": ["team.view.actions.deleteSchedule"],
+    "ios": ["Team/team.view.actions.deleteSchedule"]
+  },
+  "team.view.actions.editSchedule": {
+    "ko": "일정 수정",
+    "en": "Edit schedule",
+    "web": ["team.view.actions.editSchedule"],
+    "ios": ["Team/team.view.actions.editSchedule"]
+  },
+  "team.view.actions.manage": {
+    "ko": "팀 관리",
+    "en": "Manage team",
+    "web": ["team.view.actions.manage"],
+    "ios": ["Team/team.view.actions.manage"]
+  },
+  "team.view.createTeam.checkButton": {
+    "ko": "중복 확인",
+    "en": "Check availability",
+    "web": ["team.view.createTeam.checkButton"],
+    "ios": ["Team/team.create.checkName"]
+  },
+  "team.view.createTeam.createButton": {
+    "ko": "팀 만들기",
+    "en": "Create team",
+    "web": ["team.view.createTeam.createButton"]
+  },
+  "team.view.createTeam.descriptionLabel": {
+    "ko": "팀 설명(선택)",
+    "en": "Team description (optional)",
+    "web": ["team.view.createTeam.descriptionLabel"],
+    "ios": ["Team/team.create.description"]
+  },
+  "team.view.createTeam.descriptionPlaceholder": {
+    "ko": "팀 설명 입력",
+    "en": "Enter a team description",
+    "web": ["team.view.createTeam.descriptionPlaceholder"]
+  },
+  "team.view.createTeam.messages.createFailed": {
+    "ko": "팀 생성에 실패했습니다.",
+    "en": "Couldn't create the team.",
+    "web": ["team.view.createTeam.messages.createFailed"]
+  },
+  "team.view.createTeam.messages.createSuccess": {
+    "ko": "팀이 생성되었습니다.",
+    "en": "The team has been created.",
+    "web": ["team.view.createTeam.messages.createSuccess"]
+  },
+  "team.view.createTeam.messages.nameCheckFailed": {
+    "ko": "팀 이름 확인에 실패했습니다.",
+    "en": "Couldn't check the team name.",
+    "web": ["team.view.createTeam.messages.nameCheckFailed"]
+  },
+  "team.view.createTeam.messages.nameDuplicated": {
+    "ko": "팀 이름이 이미 사용 중입니다. 다른 이름을 선택해 주세요.",
+    "en": "This team name was just taken. Choose another name.",
+    "web": ["team.view.createTeam.messages.nameDuplicated"]
+  },
+  "team.view.createTeam.nameCheck.duplicated": {
+    "ko": "이미 존재하는 팀 이름입니다.",
+    "en": "A team with this name already exists.",
+    "web": ["team.view.createTeam.nameCheck.duplicated"]
+  },
+  "team.view.createTeam.nameCheck.ok": {
+    "ko": "사용 가능한 팀 이름입니다.",
+    "en": "This team name is available.",
+    "web": ["team.view.createTeam.nameCheck.ok"]
+  },
+  "team.view.createTeam.nameCheck.tooLong": {
+    "ko": "팀 이름은 20자 이하여야 합니다.",
+    "en": "Team names can be at most 20 characters.",
+    "web": ["team.view.createTeam.nameCheck.tooLong"],
+    "ios": ["Team/team.create.nameTooLong"]
+  },
+  "team.view.createTeam.nameCheck.tooShort": {
+    "ko": "팀 이름은 2자 이상이어야 합니다.",
+    "en": "Team names must be at least 2 characters.",
+    "web": ["team.view.createTeam.nameCheck.tooShort"],
+    "ios": ["Team/team.create.nameTooShort"]
+  },
+  "team.view.createTeam.nameLabel": {
+    "ko": "팀 이름",
+    "en": "Team name",
+    "web": ["team.view.createTeam.nameLabel"]
+  },
+  "team.view.createTeam.namePlaceholder": {
+    "ko": "팀 이름을 입력하세요",
+    "en": "Enter a team name",
+    "web": ["team.view.createTeam.namePlaceholder"],
+    "ios": ["Team/team.create.namePlaceholder"]
+  },
+  "team.view.createTeam.title": {
+    "ko": "새 팀 만들기",
+    "en": "Create a new team",
+    "web": ["team.view.createTeam.title"]
+  },
+  "team.view.emptyDescription": {
+    "ko": "팀 관리자에게 회원 추가를 요청하거나 새 팀을 만들어 보세요.",
+    "en": "Ask a team manager to add you or create a new team.",
+    "web": ["team.view.emptyDescription"],
+    "ios": ["Team/team.view.emptyDescription"]
+  },
+  "team.view.emptyTitle": {
+    "ko": "어느 팀에도 속해있지 않습니다.",
+    "en": "You are not part of any team.",
+    "web": ["team.view.emptyTitle"],
+    "ios": ["Team/team.view.emptyTitle"]
+  },
+  "team.view.leave.action": {
+    "ko": "팀 나가기",
+    "en": "Leave team",
+    "web": ["team.view.leave.action"],
+    "ios": ["Team/team.view.leave.action"]
+  },
+  "team.view.leave.confirm": {
+    "ko": "\"{name}\" 팀에서 나갈까요? 지난 근무 기록은 유지되지만 주간 근무 패턴은 오늘부로 종료됩니다.",
+    "en": "Leave \"{name}\"? Your past duties are kept, but your weekly duty pattern ends today.",
+    "web": ["team.view.leave.confirm"],
+    "ios": ["Team/team.view.leave.confirm"],
+    "iosArgs": ["name"]
+  },
+  "team.view.leave.confirmAction": {
+    "ko": "나가기",
+    "en": "Leave",
+    "web": ["team.view.leave.confirmAction"],
+    "ios": ["Team/team.view.leave.confirmAction"]
+  },
+  "team.view.leave.failed": {
+    "ko": "팀 나가기에 실패했습니다.",
+    "en": "Couldn't leave the team.",
+    "web": ["team.view.leave.failed"]
+  },
+  "team.view.leave.success": {
+    "ko": "팀에서 나갔습니다.",
+    "en": "You left the team.",
+    "web": ["team.view.leave.success"]
+  },
+  "team.view.leave.title": {
+    "ko": "팀에서 나갈까요?",
+    "en": "Leave the team?",
+    "web": ["team.view.leave.title"],
+    "ios": ["Team/team.view.leave.title"]
+  },
+  "team.view.loadFailed": {
+    "ko": "팀 정보를 불러오지 못했습니다.",
+    "en": "Couldn't load team information.",
+    "web": ["team.view.loadFailed"]
+  },
+  "team.view.schedule.createdBy": {
+    "ko": "작성:",
+    "en": "Created by:",
+    "web": ["team.view.schedule.createdBy"]
+  },
+  "team.view.schedule.deleteConfirm": {
+    "ko": "\"{title}\" 팀 일정을 삭제할까요?\n삭제된 일정은 복구할 수 없습니다.",
+    "en": "Delete the team schedule \"{title}\"?\nDeleted schedules cannot be restored.",
+    "web": ["team.view.schedule.deleteConfirm"],
+    "ios": ["Team/team.view.schedule.deleteConfirm"],
+    "iosArgs": ["title"]
+  },
+  "team.view.schedule.deleteConfirmTitle": {
+    "ko": "팀 일정을 삭제할까요?",
+    "en": "Delete this team schedule?",
+    "web": ["team.view.schedule.deleteConfirmTitle"],
+    "ios": ["Team/team.view.schedule.deleteConfirmTitle"]
+  },
+  "team.view.schedule.deleteFailed": {
+    "ko": "일정 삭제에 실패했습니다.",
+    "en": "Couldn't delete the schedule.",
+    "web": ["team.view.schedule.deleteFailed"],
+    "ios": ["Team/team.view.schedule.deleteFailed"]
+  },
+  "team.view.schedule.deleteSuccess": {
+    "ko": "일정이 삭제되었습니다.",
+    "en": "The schedule has been deleted.",
+    "web": ["team.view.schedule.deleteSuccess"],
+    "ios": ["Team/team.view.schedule.deleteSuccess"]
+  },
+  "team.view.schedule.empty": {
+    "ko": "이 날의 팀 일정이 없습니다.",
+    "en": "There are no team schedules for this day.",
+    "web": ["team.view.schedule.empty"],
+    "ios": ["Team/team.view.schedule.empty"]
+  },
+  "team.view.schedule.modal.contentLabel": {
+    "ko": "제목(필수)",
+    "en": "Title (required)",
+    "web": ["team.view.schedule.modal.contentLabel"],
+    "ios": ["Team/team.view.schedule.modal.contentLabel"]
+  },
+  "team.view.schedule.modal.descriptionLabel": {
+    "ko": "상세(선택)",
+    "en": "Details (optional)",
+    "web": ["team.view.schedule.modal.descriptionLabel"],
+    "ios": ["Team/team.view.schedule.modal.descriptionLabel"]
+  },
+  "team.view.schedule.modal.descriptionPlaceholder": {
+    "ko": "상세 내용을 입력하세요",
+    "en": "Enter schedule details",
+    "web": ["team.view.schedule.modal.descriptionPlaceholder"],
+    "ios": ["Team/team.view.schedule.form.descriptionPlaceholder", "Team/team.view.schedule.modal.descriptionPlaceholder"]
+  },
+  "team.view.schedule.modal.endDate": {
+    "ko": "종료일",
+    "en": "End date",
+    "web": ["team.view.schedule.modal.endDate"],
+    "ios": ["Team/team.view.schedule.modal.endDate"]
+  },
+  "team.view.schedule.modal.save": {
+    "ko": "저장",
+    "en": "Save",
+    "web": ["team.view.schedule.modal.save"],
+    "ios": ["Team/team.view.schedule.modal.save"]
+  },
+  "team.view.schedule.modal.startDate": {
+    "ko": "시작일",
+    "en": "Start date",
+    "web": ["team.view.schedule.modal.startDate"],
+    "ios": ["Team/team.view.schedule.modal.startDate"]
+  },
+  "team.view.schedule.modal.titleAdd": {
+    "ko": "팀 일정 추가",
+    "en": "Add team schedule",
+    "web": ["team.view.schedule.modal.titleAdd"],
+    "ios": ["Team/team.view.schedule.modal.titleAdd"]
+  },
+  "team.view.schedule.modal.titleEdit": {
+    "ko": "팀 일정 수정",
+    "en": "Edit team schedule",
+    "web": ["team.view.schedule.modal.titleEdit"],
+    "ios": ["Team/team.view.schedule.modal.titleEdit"]
+  },
+  "team.view.schedule.saveFailed": {
+    "ko": "일정 저장에 실패했습니다.",
+    "en": "Couldn't save the schedule.",
+    "web": ["team.view.schedule.saveFailed"],
+    "ios": ["Team/team.view.schedule.saveFailed"]
+  },
+  "team.view.schedule.saveSuccess": {
+    "ko": "일정이 저장되었습니다.",
+    "en": "The schedule has been saved.",
+    "web": ["duty.schedule.messages.created", "team.view.schedule.saveSuccess"],
+    "ios": ["Team/team.view.schedule.saveSuccess"]
+  },
+  "team.view.selectedDate": {
+    "ko": "{year}년 {month}월 {day}일",
+    "en": "{month}/{day}/{year}",
+    "web": ["team.view.selectedDate"]
+  },
+  "team.view.shift.memberCount": {
+    "ko": "{count}명",
+    "en": "{count} person | {count} people",
+    "web": ["team.view.shift.memberCount"],
+    "ios": ["Team/team.view.shift.memberCount"],
+    "iosArgs": ["count:lld"]
+  }
+}

@@ -32,7 +32,7 @@ struct BlockedMembersPanel: View {
         .clipShape(RoundedRectangle(cornerRadius: DPRadius.extraLarge, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: DPRadius.extraLarge, style: .continuous)
-                .stroke(DPColor.borderPrimary, lineWidth: 1)
+                .stroke(DPColor.borderPrimary, lineWidth: DPChrome.borderWidth)
         }
         .shadow(color: Color.black.opacity(0.05), radius: 2, y: 1)
         .accessibilityIdentifier("social.blocked.list")
@@ -81,7 +81,7 @@ struct BlockedMembersPanel: View {
             .clipShape(RoundedRectangle(cornerRadius: DPRadius.standard, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: DPRadius.standard, style: .continuous)
-                    .stroke(DPColor.borderPrimary, lineWidth: 1)
+                    .stroke(DPColor.borderPrimary, lineWidth: DPChrome.borderWidth)
             }
             .accessibilityIdentifier("social.blocked.\(member.id).unblock")
         }
@@ -90,7 +90,7 @@ struct BlockedMembersPanel: View {
         .clipShape(RoundedRectangle(cornerRadius: DPRadius.large, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: DPRadius.large, style: .continuous)
-                .stroke(DPColor.borderPrimary, lineWidth: 1)
+                .stroke(DPColor.borderPrimary, lineWidth: DPChrome.borderWidth)
         }
         .accessibilityIdentifier("social.blocked.\(member.id)")
     }
@@ -126,16 +126,6 @@ nonisolated enum BlockedMemberPresentation {
             ? "yyyy-MM-dd'T'HH:mm:ss.SSSSSS"
             : "yyyy-MM-dd'T'HH:mm:ss"
         guard let date = parser.date(from: value.rawValue) else { return value.rawValue }
-
-        let supportedLocale = AppLocalization.supportedLocale(
-            languageCode: locale.identifier,
-            preferredLanguages: []
-        )
-        let formatter = DateFormatter()
-        formatter.calendar = Calendar(identifier: .gregorian)
-        formatter.locale = supportedLocale
-        formatter.timeZone = .current
-        formatter.dateFormat = supportedLocale.identifier == "ko" ? "yyyy.MM.dd" : "MMM d, yyyy"
-        return formatter.string(from: date)
+        return DPDisplayDateFormat.date(date, locale: locale)
     }
 }

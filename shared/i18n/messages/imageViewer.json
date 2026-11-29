@@ -1,0 +1,32 @@
+{
+  "imageViewer.closeAria": {
+    "ko": "이미지 뷰어 닫기",
+    "en": "Close image viewer",
+    "web": ["imageViewer.closeAria"]
+  },
+  "imageViewer.loadFailed": {
+    "ko": "이미지를 불러오지 못했습니다.",
+    "en": "Couldn't load the image.",
+    "web": ["imageViewer.loadFailed"]
+  },
+  "imageViewer.loading": {
+    "ko": "이미지를 불러오는 중…",
+    "en": "Loading image…",
+    "web": ["imageViewer.loading"]
+  },
+  "imageViewer.nextAria": {
+    "ko": "다음 이미지",
+    "en": "Next image",
+    "web": ["imageViewer.nextAria"]
+  },
+  "imageViewer.position": {
+    "ko": "{current} / {total}",
+    "en": "{current} / {total}",
+    "web": ["imageViewer.position"]
+  },
+  "imageViewer.previousAria": {
+    "ko": "이전 이미지",
+    "en": "Previous image",
+    "web": ["imageViewer.previousAria"]
+  }
+}

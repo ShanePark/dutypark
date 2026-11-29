@@ -1,52 +1,87 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { computed, onMounted, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import type { AxiosResponse } from 'axios'
 import { useAuthStore } from '@/stores/auth'
 import { adminApi } from '@/api/admin'
 import { useSwal } from '@/composables/useSwal'
 import { useAdminModerationCounts } from '@/composables/useAdminModerationCounts'
 import { resolveApiErrorMessage } from '@/utils/resolveApiError'
+import { formatDisplayDateTime } from '@/utils/date'
 import AdminNavTiles from '@/components/admin/AdminNavTiles.vue'
 import AdminReportDetailModal from '@/components/admin/AdminReportDetailModal.vue'
-import { createLatestRequestTracker, lastValidPage } from './moderationListState'
+import EmptyState from '@/components/common/EmptyState.vue'
+import ErrorState from '@/components/common/ErrorState.vue'
+import LoadingState from '@/components/common/LoadingState.vue'
+import {
+  createLatestRequestTracker,
+  lastValidPage,
+  parseReportListQuery,
+  reportListQuery,
+  type ReportListState,
+} from './moderationListState'
 import {
   MEMBER_STATUS_LABEL_KEYS,
+  REPORT_ACTION_LABEL_KEYS,
+  REPORT_DISMISS_REASON_LABEL_KEYS,
   REPORT_REASON_LABEL_KEYS,
+  REPORT_STATUS_FILTER_LABEL_KEYS,
   REPORT_STATUS_LABEL_KEYS,
   REPORT_TARGET_TYPE_LABEL_KEYS,
   memberStatusToneClass,
   reportStatusToneClass,
 } from '@/components/admin/adminModerationLabels'
+import {
+  formatReportElapsed,
+  isReportConflict,
+  isReportOverdue,
+  reportActionErrorKey,
+  reportSnapshotPreview,
+  reportTargetRoute,
+} from '@/components/admin/reportModeration'
 import type {
   AdminReportDetailDto,
   AdminReportSummaryDto,
-  ReportResolutionStatus,
+  ChangeReportDecisionRequest,
+  DismissReportRequest,
   ReportStatusFilter,
+  ResolveReportRequest,
 } from '@/types/adminModeration'
-import { ChevronLeft, ChevronRight, Loader2 } from '@lucide/vue'
+import { ChevronLeft, ChevronRight, X } from '@lucide/vue'
 
+const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
-const { t, locale } = useI18n()
-const { confirm, confirmDelete, showError, toastSuccess } = useSwal()
+const { t } = useI18n()
+const { confirmAction, toastSuccess } = useSwal()
 const { loadReports } = useAdminModerationCounts()
 
-const STATUS_FILTERS: { value: ReportStatusFilter; labelKey: string }[] = [
-  { value: 'OPEN', labelKey: 'admin.reports.filters.open' },
-  { value: 'RESOLVED', labelKey: 'admin.reports.filters.resolved' },
-  { value: 'DISMISSED', labelKey: 'admin.reports.filters.dismissed' },
-  { value: 'CANCELED', labelKey: 'admin.reports.filters.canceled' },
-  { value: 'ALL', labelKey: 'admin.reports.filters.all' },
+const STATUS_FILTERS: { value: ReportStatusFilter }[] = [
+  { value: 'OPEN' },
+  { value: 'RESOLVED' },
+  { value: 'DISMISSED' },
+  { value: 'CANCELED' },
+  { value: 'ALL' },
 ]
 
-const statusFilter = ref<ReportStatusFilter>('OPEN')
+const EMPTY_TITLE_KEYS: Record<ReportStatusFilter, string> = {
+  OPEN: 'admin.reports.empty.open',
+  RESOLVED: 'admin.reports.empty.resolved',
+  DISMISSED: 'admin.reports.empty.dismissed',
+  CANCELED: 'admin.reports.empty.canceled',
+  ALL: 'admin.reports.empty.all',
+}
+
+const listState = computed(() => parseReportListQuery(route.query))
+const activeFilterLabelKey = computed(() => REPORT_STATUS_FILTER_LABEL_KEYS[listState.value.status])
+
 const reports = ref<AdminReportSummaryDto[]>([])
-const page = ref(0)
 const pageSize = 10
 const totalElements = ref(0)
 const totalPages = ref(0)
 const isLoading = ref(false)
+const loadError = ref<string | null>(null)
 
 const showDetailModal = ref(false)
 const selectedReportId = ref<string | null>(null)
@@ -54,24 +89,34 @@ const selectedReport = ref<AdminReportDetailDto | null>(null)
 const isDetailLoading = ref(false)
 const detailError = ref<string | null>(null)
 const isWorking = ref(false)
+const actionError = ref<string | null>(null)
 let detailRequestId = 0
 const reportRequestTracker = createLatestRequestTracker()
 
-const reportedMemberId = computed(() => selectedReport.value?.reportedMember?.id ?? null)
+const memberFilterName = computed(() => {
+  const memberId = listState.value.reportedMemberId
+  if (memberId == null) return null
+  const match = reports.value.find((report) => report.reportedMember?.id === memberId)
+  return match?.reportedMember?.name ?? t('admin.reports.memberFilter.fallbackName', { id: memberId })
+})
+
+function updateListQuery(next: Partial<ReportListState>) {
+  router.replace({ query: reportListQuery({ ...listState.value, ...next }) })
+}
 
 async function fetchReports() {
   const requestId = reportRequestTracker.start()
-  const requestedStatus = statusFilter.value
-  const requestedPage = page.value
+  const requested = parseReportListQuery(route.query)
   isLoading.value = true
+  loadError.value = null
   try {
-    const res = await adminApi.getReports(requestedStatus, requestedPage, pageSize)
+    const res = await adminApi.getReports(requested.status, requested.page, pageSize, requested.reportedMemberId)
     if (!reportRequestTracker.isLatest(requestId)) return
 
-    const validPage = lastValidPage(requestedPage, res.data.totalPages)
-    if (validPage !== requestedPage) {
-      page.value = validPage
-      await fetchReports()
+    const validPage = lastValidPage(requested.page, res.data.totalPages)
+    if (validPage !== requested.page) {
+      // The query watcher fetches the corrected page.
+      updateListQuery({ page: validPage })
       return
     }
 
@@ -81,7 +126,8 @@ async function fetchReports() {
   } catch (error) {
     if (!reportRequestTracker.isLatest(requestId)) return
     console.error('Failed to fetch reports:', error)
-    showError(t('admin.reports.messages.loadFailed'))
+    reports.value = []
+    loadError.value = t('admin.reports.messages.loadFailed')
   } finally {
     if (reportRequestTracker.isLatest(requestId)) {
       isLoading.value = false
@@ -90,25 +136,28 @@ async function fetchReports() {
 }
 
 function selectStatusFilter(value: ReportStatusFilter) {
-  if (statusFilter.value === value) return
-  statusFilter.value = value
-  page.value = 0
-  fetchReports()
+  if (listState.value.status === value) return
+  updateListQuery({ status: value, page: 0 })
+}
+
+function clearMemberFilter() {
+  updateListQuery({ reportedMemberId: null, status: listState.value.status, page: 0 })
 }
 
 function goToPage(target: number) {
   if (target >= 0 && target < totalPages.value) {
-    page.value = target
-    fetchReports()
+    updateListQuery({ page: target })
   }
 }
 
-async function fetchSelectedReport(reportId: string | null = selectedReportId.value) {
+async function fetchSelectedReport(reportId: string | null = selectedReportId.value, silent = false) {
   if (!reportId) return
 
   const requestId = ++detailRequestId
-  isDetailLoading.value = true
-  detailError.value = null
+  if (!silent) {
+    isDetailLoading.value = true
+    detailError.value = null
+  }
 
   try {
     const res = await adminApi.getReport(reportId)
@@ -116,7 +165,7 @@ async function fetchSelectedReport(reportId: string | null = selectedReportId.va
     selectedReport.value = res.data
   } catch (error) {
     console.error('Failed to fetch report detail:', error)
-    if (requestId !== detailRequestId) return
+    if (requestId !== detailRequestId || silent) return
     selectedReport.value = null
     detailError.value = t('admin.reports.messages.loadDetailFailed')
   } finally {
@@ -126,12 +175,13 @@ async function fetchSelectedReport(reportId: string | null = selectedReportId.va
   }
 }
 
-function openReportDetail(report: AdminReportSummaryDto) {
-  selectedReportId.value = report.id
+function openReportById(reportId: string) {
+  selectedReportId.value = reportId
   selectedReport.value = null
   detailError.value = null
+  actionError.value = null
   showDetailModal.value = true
-  fetchSelectedReport(report.id)
+  fetchSelectedReport(reportId)
 }
 
 function closeReportDetail() {
@@ -139,136 +189,138 @@ function closeReportDetail() {
   selectedReportId.value = null
   selectedReport.value = null
   detailError.value = null
+  actionError.value = null
   detailRequestId += 1
   isDetailLoading.value = false
 }
 
-async function handleUpdateStatus(status: ReportResolutionStatus, memo: string) {
-  if (!selectedReportId.value) return
-
-  isWorking.value = true
-  try {
-    // Always send the box contents: an emptied box must clear the stored memo, not be treated as "keep".
-    const res = await adminApi.updateReportStatus(selectedReportId.value, {
-      status,
-      memo: memo.trim(),
-    })
-    selectedReport.value = res.data
-    await loadReports(true)
-    toastSuccess(t('admin.reports.messages.updateStatusSuccess'))
-    await fetchReports()
-  } catch (error) {
-    console.error('Failed to update report status:', error)
-    showError(resolveApiErrorMessage(error, { fallbackKey: 'admin.reports.messages.updateStatusFailed' }, t))
-  } finally {
-    isWorking.value = false
-  }
+async function refreshAfterChange() {
+  await Promise.all([loadReports(true), fetchReports()])
 }
 
-async function handleDeleteTarget(expectedCurrentVersion?: number) {
-  const report = selectedReport.value
-  if (!report || !selectedReportId.value) return
+function actionErrorMessage(error: unknown, fallbackKey: string) {
+  const key = reportActionErrorKey(error)
+  return key ? t(key) : resolveApiErrorMessage(error, { fallbackKey }, t)
+}
 
-  const confirmation = expectedCurrentVersion == null
-    ? t('admin.reports.messages.deleteTargetConfirm', { name: report.reportedMemberName || t('report.scheduleVersionTarget') })
-    : t('report.deleteCurrentVersionConfirm', { version: expectedCurrentVersion })
-  if (!await confirmDelete(confirmation)) return
-
+async function runReportAction(
+  reportId: string,
+  request: () => Promise<AxiosResponse<AdminReportDetailDto>>,
+  successKey: string,
+  fallbackKey = 'admin.reports.messages.actionFailed',
+) {
+  // The panel may close or switch reports while this runs; only the same report takes the result.
+  const isStillSelected = () => selectedReportId.value === reportId
   isWorking.value = true
+  actionError.value = null
   try {
-    const res = await adminApi.deleteReportTarget(selectedReportId.value, expectedCurrentVersion)
-    selectedReport.value = res.data
-    toastSuccess(t('admin.reports.messages.deleteTargetSuccess'))
-    await fetchReports()
+    const res = await request()
+    if (isStillSelected()) selectedReport.value = res.data
+    toastSuccess(t(successKey))
+    await refreshAfterChange()
   } catch (error) {
-    if ((error as { response?: { status?: number } }).response?.status === 409) {
-      const refreshed = await adminApi.getReport(selectedReportId.value)
-      selectedReport.value = refreshed.data
+    console.error('Failed to update report:', error)
+    const message = actionErrorMessage(error, fallbackKey)
+    if (isReportConflict(error)) {
+      // The server moved past what is on screen: show the latest state under the explanation.
+      if (isStillSelected()) actionError.value = t('admin.reports.errors.conflictRefreshed', { message })
+      await Promise.all([isStillSelected() ? fetchSelectedReport(reportId, true) : null, refreshAfterChange()])
+    } else if (isStillSelected()) {
+      actionError.value = message
     }
-    console.error('Failed to delete report target:', error)
-    showError(resolveApiErrorMessage(error, { fallbackKey: 'admin.reports.messages.deleteTargetFailed' }, t))
   } finally {
     isWorking.value = false
   }
 }
 
-async function handleSuspend() {
-  const report = selectedReport.value
-  const memberId = reportedMemberId.value
-  if (!report || memberId == null) return
+async function handleResolve(request: ResolveReportRequest) {
+  if (isWorking.value) return
+  const reportId = selectedReportId.value
+  if (!reportId) return
 
-  if (!await confirm(
-    t('admin.memberDetail.suspension.suspendConfirm', { name: report.reportedMemberName || t('report.scheduleVersionTarget') }),
-    t('admin.memberDetail.suspension.suspendConfirmTitle'),
-  )) return
+  const sameTargetCount = request.includeSameTargetOpen ? selectedReport.value?.sameTargetOpenCount ?? 0 : 0
+  const actions = request.actions.map((action) => t(REPORT_ACTION_LABEL_KEYS[action])).join(', ')
+  const confirmed = await confirmAction({
+    title: 'admin.reports.confirm.resolveTitle',
+    message: sameTargetCount > 0
+      ? 'admin.reports.confirm.resolveMessageWithSameTarget'
+      : 'admin.reports.confirm.resolveMessage',
+    params: { actions, count: sameTargetCount },
+    confirmLabel: 'admin.reports.confirm.close',
+    destructive: request.actions.some((action) => action !== 'RECORD_ONLY'),
+  })
+  if (!confirmed) return
+
+  await runReportAction(reportId, () => adminApi.resolveReport(reportId, request), 'admin.reports.messages.resolveSuccess')
+}
+
+async function handleDismiss(request: DismissReportRequest) {
+  if (isWorking.value) return
+  const reportId = selectedReportId.value
+  if (!reportId) return
+
+  const sameTargetCount = request.includeSameTargetOpen ? selectedReport.value?.sameTargetOpenCount ?? 0 : 0
+  const confirmed = await confirmAction({
+    title: 'admin.reports.confirm.dismissTitle',
+    message: sameTargetCount > 0
+      ? 'admin.reports.confirm.dismissMessageWithSameTarget'
+      : 'admin.reports.confirm.dismissMessage',
+    params: { reason: t(REPORT_DISMISS_REASON_LABEL_KEYS[request.reason]), count: sameTargetCount },
+    confirmLabel: 'admin.reports.confirm.close',
+  })
+  if (!confirmed) return
+
+  await runReportAction(reportId, () => adminApi.dismissReport(reportId, request), 'admin.reports.messages.dismissSuccess')
+}
+
+async function handleChangeDecision(request: ChangeReportDecisionRequest) {
+  if (isWorking.value) return
+  const reportId = selectedReportId.value
+  if (!reportId) return
+
+  const confirmed = await confirmAction({
+    title: request.status === 'RESOLVED'
+      ? 'admin.reports.confirm.decisionToResolvedTitle'
+      : 'admin.reports.confirm.decisionToDismissedTitle',
+    message: 'admin.reports.confirm.decisionMessage',
+    confirmLabel: 'admin.reports.confirm.decisionConfirm',
+  })
+  if (!confirmed) return
+
+  await runReportAction(reportId, () => adminApi.changeReportDecision(reportId, request), 'admin.reports.messages.decisionSuccess')
+}
+
+async function handleSaveMemo(memo: string) {
+  if (isWorking.value) return
+  const reportId = selectedReportId.value
+  if (!reportId) return
 
   isWorking.value = true
+  actionError.value = null
   try {
-    await adminApi.suspendMember(memberId)
-    toastSuccess(t('admin.memberDetail.suspension.suspendSuccess', { name: report.reportedMemberName || t('report.scheduleVersionTarget') }))
-    await fetchSelectedReport()
-    await fetchReports()
+    const res = await adminApi.updateReportMemo(reportId, memo.trim())
+    if (selectedReportId.value === reportId) selectedReport.value = res.data
+    toastSuccess(t('admin.reports.messages.memoSaved'))
   } catch (error) {
-    console.error('Failed to suspend member:', error)
-    showError(resolveApiErrorMessage(error, { fallbackKey: 'admin.memberDetail.suspension.suspendFailed' }, t))
+    console.error('Failed to save report memo:', error)
+    if (selectedReportId.value === reportId) {
+      actionError.value = actionErrorMessage(error, 'admin.reports.messages.memoFailed')
+    }
   } finally {
     isWorking.value = false
   }
 }
 
-async function handleUnsuspend() {
-  const report = selectedReport.value
-  const memberId = reportedMemberId.value
-  if (!report || memberId == null) return
-
-  if (!await confirm(
-    t('admin.memberDetail.suspension.unsuspendConfirm', { name: report.reportedMemberName || t('report.scheduleVersionTarget') }),
-    t('admin.memberDetail.suspension.unsuspendConfirmTitle'),
-  )) return
-
-  isWorking.value = true
-  try {
-    await adminApi.unsuspendMember(memberId)
-    toastSuccess(t('admin.memberDetail.suspension.unsuspendSuccess', { name: report.reportedMemberName || t('report.scheduleVersionTarget') }))
-    await fetchSelectedReport()
-    await fetchReports()
-  } catch (error) {
-    console.error('Failed to lift member suspension:', error)
-    showError(resolveApiErrorMessage(error, { fallbackKey: 'admin.memberDetail.suspension.unsuspendFailed' }, t))
-  } finally {
-    isWorking.value = false
-  }
-}
-
-async function handleGoToCalendar() {
-  const memberId = reportedMemberId.value
-  if (memberId == null) return
+async function handleOpenTarget() {
+  const target = selectedReport.value ? reportTargetRoute(selectedReport.value) : null
+  if (!target) return
   closeReportDetail()
-  await router.push({ name: 'duty', params: { id: String(memberId) } })
+  await router.push(target)
 }
 
-function formatDate(value: string) {
-  return new Intl.DateTimeFormat(locale.value, {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false,
-  }).format(new Date(value))
-}
-
-function setHoverBg(e: Event) {
-  if (e.currentTarget) {
-    (e.currentTarget as HTMLElement).style.backgroundColor = 'var(--dp-bg-hover)'
-  }
-}
-
-function clearHoverBg(e: Event, bgColor = 'transparent') {
-  if (e.currentTarget) {
-    (e.currentTarget as HTMLElement).style.backgroundColor = bgColor
-  }
-}
+watch(() => route.query, () => {
+  if (authStore.isAdmin) fetchReports()
+})
 
 onMounted(() => {
   if (!authStore.isAdmin) {
@@ -288,109 +340,144 @@ onMounted(() => {
         <div class="flex flex-col gap-3">
           <div>
             <h2 class="text-lg font-semibold text-dp-text-primary">{{ t('admin.reports.title') }}</h2>
-            <p class="text-sm text-dp-text-secondary">{{ t('admin.reports.totalReports', { count: totalElements }) }}</p>
+            <p v-if="!loadError" class="text-sm text-dp-text-secondary" aria-live="polite">
+              {{ t('admin.reports.count', { filter: t(activeFilterLabelKey), count: totalElements }) }}
+            </p>
           </div>
-          <div class="flex flex-wrap gap-2">
+          <div class="flex flex-wrap gap-2" role="group" :aria-label="t('admin.reports.filtersLabel')">
             <button
               v-for="option in STATUS_FILTERS"
               :key="option.value"
-              class="px-3 py-1.5 text-sm font-medium rounded-lg transition cursor-pointer"
-              :class="statusFilter === option.value
+              type="button"
+              class="min-h-9 px-3 py-1.5 text-sm font-medium rounded-lg transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-accent-ring"
+              :class="listState.status === option.value
                 ? 'bg-dp-surface-strong text-dp-text-on-dark'
                 : 'bg-dp-bg-tertiary text-dp-text-secondary hover-interactive'"
-              :aria-pressed="statusFilter === option.value"
+              :aria-pressed="listState.status === option.value"
               @click="selectStatusFilter(option.value)"
             >
-              {{ t(option.labelKey) }}
+              {{ t(REPORT_STATUS_FILTER_LABEL_KEYS[option.value]) }}
             </button>
           </div>
+          <div v-if="listState.reportedMemberId != null" class="flex">
+            <span class="inline-flex min-h-9 items-center gap-1 rounded-full bg-dp-accent-soft pl-3 pr-1 text-sm font-semibold text-dp-accent">
+              {{ t('admin.reports.memberFilter.label', { name: memberFilterName }) }}
+              <button
+                type="button"
+                class="inline-flex h-7 w-7 items-center justify-center rounded-full cursor-pointer hover:bg-dp-bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-accent-ring"
+                :aria-label="t('admin.reports.memberFilter.clear')"
+                @click="clearMemberFilter"
+              >
+                <X class="w-4 h-4" aria-hidden="true" />
+              </button>
+            </span>
+          </div>
         </div>
       </div>
 
-      <div class="border-t border-dp-border-secondary">
-        <div v-if="isLoading" class="flex items-center justify-center py-12">
-          <Loader2 class="w-6 h-6 animate-spin text-dp-text-muted" />
-        </div>
+      <div>
+        <LoadingState v-if="isLoading" size="section" />
 
-        <template v-else>
-          <div
-            v-for="report in reports"
-            :key="report.id"
-            class="p-4 cursor-pointer transition border-b border-dp-border-secondary focus-visible:outline-none"
-            role="button"
-            tabindex="0"
-            @click="openReportDetail(report)"
-            @keydown.enter.prevent="openReportDetail(report)"
-            @keydown.space.prevent="openReportDetail(report)"
-            @mouseover="(e: Event) => setHoverBg(e)"
-            @mouseleave="(e: Event) => clearHoverBg(e)"
-          >
-            <div class="flex items-start justify-between gap-3">
-              <div class="min-w-0">
-                <div class="flex flex-wrap items-center gap-1.5">
-                  <span
-                    class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-bold"
-                    :class="reportStatusToneClass(report.status)"
-                  >{{ t(REPORT_STATUS_LABEL_KEYS[report.status]) }}</span>
-                  <span class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-bold bg-dp-accent-soft text-dp-accent">
-                    {{ t(REPORT_REASON_LABEL_KEYS[report.reason]) }}
-                  </span>
-                  <span class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-bold bg-dp-bg-tertiary text-dp-text-secondary">
-                    {{ t(REPORT_TARGET_TYPE_LABEL_KEYS[report.targetType]) }}
-                  </span>
-                  <span
-                    v-if="report.reportedMember && report.reportedMember.status !== 'ACTIVE'"
-                    class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-bold"
-                    :class="memberStatusToneClass(report.reportedMember.status)"
-                  >{{ t(MEMBER_STATUS_LABEL_KEYS[report.reportedMember.status]) }}</span>
+        <ErrorState
+          v-else-if="loadError"
+          size="section"
+          :message="loadError"
+          @retry="fetchReports()"
+        />
+
+        <EmptyState
+          v-else-if="reports.length === 0"
+          :title="t(EMPTY_TITLE_KEYS[listState.status])"
+        />
+
+        <ul v-else>
+          <li v-for="report in reports" :key="report.id" class="border-b border-dp-border-secondary last:border-b-0">
+            <button
+              type="button"
+              class="block w-full p-4 text-left cursor-pointer transition hover:bg-dp-bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-dp-accent-ring"
+              @click="openReportById(report.id)"
+            >
+              <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span
+                      class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-bold"
+                      :class="reportStatusToneClass(report.status)"
+                    >{{ t(REPORT_STATUS_LABEL_KEYS[report.status]) }}</span>
+                    <span class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-bold bg-dp-accent-soft text-dp-accent">
+                      {{ t(REPORT_REASON_LABEL_KEYS[report.reason]) }}
+                    </span>
+                    <span class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-bold bg-dp-bg-tertiary text-dp-text-secondary">
+                      {{ t(REPORT_TARGET_TYPE_LABEL_KEYS[report.targetType]) }}
+                    </span>
+                    <span
+                      v-if="report.reportedMember && report.reportedMember.status !== 'ACTIVE'"
+                      class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-bold"
+                      :class="memberStatusToneClass(report.reportedMember.status)"
+                    >{{ t(MEMBER_STATUS_LABEL_KEYS[report.reportedMember.status]) }}</span>
+                    <span
+                      v-if="isReportOverdue(report)"
+                      class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-bold bg-dp-danger-soft text-dp-danger"
+                    >{{ t('admin.reports.row.overdue') }}</span>
+                  </div>
+                  <p class="mt-2 font-medium truncate text-dp-text-primary">
+                    {{ t('admin.reports.row.reportedMember', { name: report.reportedMemberName || t('admin.reports.detail.values.unknownAuthor') }) }}
+                  </p>
+                  <p class="text-sm truncate text-dp-text-secondary">{{ reportSnapshotPreview(report.snapshotPreview) }}</p>
+                  <p class="mt-1 text-xs text-dp-text-muted">
+                    {{ t('admin.reports.row.reporter', { name: report.reporterName }) }}
+                  </p>
                 </div>
-                <p class="mt-2 font-medium truncate text-dp-text-primary">
-                  {{ t('admin.reports.row.reportedMember', { name: report.reportedMemberName || t('report.scheduleVersionTarget') }) }}
-                </p>
-                <p class="text-sm truncate text-dp-text-secondary">{{ report.snapshotPreview }}</p>
-                <p class="mt-1 text-xs text-dp-text-muted">
-                  {{ t('admin.reports.row.reporter', { name: report.reporterName }) }}
-                </p>
+                <div class="flex flex-col items-end gap-1 flex-shrink-0 text-dp-text-muted">
+                  <span class="text-xs whitespace-nowrap">{{ formatDisplayDateTime(report.createdAt) }}</span>
+                  <span
+                    class="text-xs font-semibold whitespace-nowrap"
+                    :class="isReportOverdue(report) ? 'text-dp-danger' : 'text-dp-text-secondary'"
+                  >
+                    {{ formatReportElapsed(report, t) }}
+                  </span>
+                  <ChevronRight class="w-4 h-4" aria-hidden="true" />
+                </div>
               </div>
-              <div class="flex flex-col items-end gap-1 flex-shrink-0 text-dp-text-muted">
-                <span class="text-xs whitespace-nowrap">{{ formatDate(report.createdAt) }}</span>
-                <ChevronRight class="w-4 h-4" />
-              </div>
-            </div>
-          </div>
-
-          <div v-if="reports.length === 0" class="p-8 text-center text-dp-text-muted">
-            {{ t('admin.reports.empty') }}
-          </div>
-        </template>
+            </button>
+          </li>
+        </ul>
       </div>
 
-      <div v-if="totalPages > 1" class="p-4 flex items-center justify-between border-t border-dp-border-primary">
+      <nav
+        v-if="totalPages > 1 && !loadError"
+        class="p-4 flex items-center justify-between gap-2 border-t border-dp-border-primary"
+        :aria-label="t('admin.reports.paginationLabel')"
+      >
         <p class="text-sm text-dp-text-secondary">
           {{ t('admin.reports.pagination', {
             total: totalElements,
-            start: page * pageSize + 1,
-            end: Math.min((page + 1) * pageSize, totalElements),
+            start: listState.page * pageSize + 1,
+            end: Math.min((listState.page + 1) * pageSize, totalElements),
           }) }}
         </p>
         <div class="flex items-center gap-2">
           <button
-            :disabled="page === 0"
-            class="p-2 rounded-lg transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed bg-dp-bg-tertiary"
-            @click="goToPage(page - 1)"
+            type="button"
+            :disabled="listState.page === 0"
+            class="inline-flex h-11 w-11 items-center justify-center rounded-lg transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed bg-dp-bg-tertiary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-accent-ring"
+            :aria-label="t('admin.reports.paginationPrevious')"
+            @click="goToPage(listState.page - 1)"
           >
-            <ChevronLeft class="w-4 h-4 text-dp-text-secondary" />
+            <ChevronLeft class="w-4 h-4 text-dp-text-secondary" aria-hidden="true" />
           </button>
-          <span class="text-sm px-2 text-dp-text-primary">{{ page + 1 }} / {{ totalPages }}</span>
+          <span class="text-sm px-2 text-dp-text-primary" aria-current="page">{{ listState.page + 1 }} / {{ totalPages }}</span>
           <button
-            :disabled="page >= totalPages - 1"
-            class="p-2 rounded-lg transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed bg-dp-bg-tertiary"
-            @click="goToPage(page + 1)"
+            type="button"
+            :disabled="listState.page >= totalPages - 1"
+            class="inline-flex h-11 w-11 items-center justify-center rounded-lg transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed bg-dp-bg-tertiary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-accent-ring"
+            :aria-label="t('admin.reports.paginationNext')"
+            @click="goToPage(listState.page + 1)"
           >
-            <ChevronRight class="w-4 h-4 text-dp-text-secondary" />
+            <ChevronRight class="w-4 h-4 text-dp-text-secondary" aria-hidden="true" />
           </button>
         </div>
-      </div>
+      </nav>
     </div>
 
     <AdminReportDetailModal
@@ -399,13 +486,15 @@ onMounted(() => {
       :loading="isDetailLoading"
       :load-error="detailError"
       :working="isWorking"
+      :action-error="actionError"
       @close="closeReportDetail"
       @retry="fetchSelectedReport()"
-      @update-status="handleUpdateStatus"
-      @delete-target="handleDeleteTarget"
-      @suspend="handleSuspend"
-      @unsuspend="handleUnsuspend"
-      @go-to-calendar="handleGoToCalendar"
+      @resolve="handleResolve"
+      @dismiss="handleDismiss"
+      @change-decision="handleChangeDecision"
+      @save-memo="handleSaveMemo"
+      @open-report="openReportById"
+      @open-target="handleOpenTarget"
     />
   </div>
 </template>

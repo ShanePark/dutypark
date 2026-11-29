@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import {
@@ -32,6 +32,10 @@ import CalendarMonthNavigator from '@/components/common/CalendarMonthNavigator.v
 import YearMonthPicker from '@/components/common/YearMonthPicker.vue'
 import CharacterCounter from '@/components/common/CharacterCounter.vue'
 import CalendarGrid from '@/components/common/CalendarGrid.vue'
+import ErrorState from '@/components/common/ErrorState.vue'
+import EmptyState from '@/components/common/EmptyState.vue'
+import InlineErrorMessage from '@/components/common/InlineErrorMessage.vue'
+import { useTouchedFields } from '@/composables/useTouchedFields'
 import type {
   TeamDto,
   TeamScheduleDto,
@@ -46,7 +50,7 @@ import type {
 const router = useRouter()
 const authStore = useAuthStore()
 const { t } = useI18n()
-const { showError, confirmDelete, toastSuccess } = useSwal()
+const { showError, confirmAction, toastSuccess } = useSwal()
 const contentFilterStore = useContentFilterStore()
 
 const loading = ref(false)
@@ -75,6 +79,7 @@ const isCreateTeamDisabled = computed(() =>
 )
 
 const hasTeam = ref(false)
+const loadError = ref(false)
 const isTeamManager = ref(false)
 const loginMemberId = computed(() => authStore.user?.id ?? 0)
 // The server requires the lead to hand over the role before leaving.
@@ -142,6 +147,15 @@ const scheduleForm = ref({
   endDate: '',
 })
 const isTeamScheduleTitleMissing = computed(() => !scheduleForm.value.content.trim())
+const scheduleFields = useTouchedFields<'content'>()
+const showTeamScheduleTitleInvalid = computed(() =>
+  scheduleFields.showInvalid('content', isTeamScheduleTitleMissing.value)
+)
+const scheduleError = ref<string | null>(null)
+let scheduleSnapshot = ''
+const isScheduleDirty = computed(() => JSON.stringify(scheduleForm.value) !== scheduleSnapshot)
+// Editing again after a failed save is a fresh attempt, so the stale message goes away.
+watch(scheduleForm, () => { scheduleError.value = null }, { deep: true, flush: 'sync' })
 const isTeamScheduleDateRangeInvalid = computed(() => {
   const { startDate, endDate } = scheduleForm.value
   if (!startDate || !endDate) return true
@@ -166,6 +180,7 @@ async function fetchTeamSummary(day = selectedDay.value.day) {
   const sequence = ++monthLoadSequence
   const initialLoad = !team.value
   loading.value = initialLoad
+  if (initialLoad) loadError.value = false
   isMonthLoading.value = true
   try {
     const [calendarDays, response] = await Promise.all([
@@ -230,7 +245,8 @@ async function fetchTeamSummary(day = selectedDay.value.day) {
     if (sequence !== monthLoadSequence) return
     console.error('Failed to fetch team summary:', error)
     if (initialLoad) {
-      hasTeam.value = false
+      // A failed request says nothing about membership, so never fall back to the no-team screen.
+      loadError.value = true
     } else {
       currentYear.value = calendarDataYear.value
       currentMonth.value = calendarDataMonth.value
@@ -445,11 +461,13 @@ async function handleCreateTeam() {
 
 async function leaveTeam() {
   if (!team.value || isLeavingTeam.value) return
-  if (!await confirmDelete(
-    t('team.view.leave.confirm', { name: team.value.name }),
-    t('team.view.leave.action'),
-    t('team.view.leave.confirmAction'),
-  )) return
+  if (!await confirmAction({
+    title: 'team.view.leave.title',
+    message: 'team.view.leave.confirm',
+    params: { name: team.value.name },
+    confirmLabel: 'team.view.leave.confirmAction',
+    destructive: true,
+  })) return
 
   isLeavingTeam.value = true
   try {
@@ -494,7 +512,7 @@ function openNewScheduleModal() {
     startDate: dateStr,
     endDate: dateStr,
   }
-  showScheduleModal.value = true
+  presentScheduleModal()
 }
 
 function openEditScheduleModal(schedule: TeamScheduleDto) {
@@ -506,10 +524,24 @@ function openEditScheduleModal(schedule: TeamScheduleDto) {
     startDate: schedule.startDateTime.slice(0, 10),
     endDate: schedule.endDateTime.slice(0, 10),
   }
+  presentScheduleModal()
+}
+
+function presentScheduleModal() {
+  scheduleSnapshot = JSON.stringify(scheduleForm.value)
+  scheduleFields.reset()
+  scheduleError.value = null
   showScheduleModal.value = true
 }
 
-function closeScheduleModal() {
+async function closeScheduleModal() {
+  if (saving.value) return
+  if (isScheduleDirty.value && !await confirmAction({
+    title: 'common.unsavedChanges.title',
+    message: 'common.unsavedChanges.message',
+    confirmLabel: 'common.unsavedChanges.discard',
+    destructive: true,
+  })) return
   showScheduleModal.value = false
 }
 
@@ -520,10 +552,11 @@ async function saveSchedule() {
   }
 
   if (contentFilterStore.isBlocked(scheduleForm.value.content, scheduleForm.value.description)) {
-    showError(t('contentFilter.blocked'))
+    scheduleError.value = t('contentFilter.blocked')
     return
   }
 
+  scheduleError.value = null
   saving.value = true
   const isNew = !scheduleForm.value.id
   try {
@@ -542,7 +575,7 @@ async function saveSchedule() {
     }
   } catch (error) {
     console.error('Failed to save schedule:', error)
-    showError(t('team.view.schedule.saveFailed'))
+    scheduleError.value = t('team.view.schedule.saveFailed')
   } finally {
     saving.value = false
   }
@@ -550,7 +583,13 @@ async function saveSchedule() {
 
 async function deleteSchedule(schedule: TeamScheduleDto) {
   if (isMonthLoading.value) return
-  if (!await confirmDelete(t('team.view.schedule.deleteConfirm', { title: schedule.content }))) return
+  if (!await confirmAction({
+    title: 'team.view.schedule.deleteConfirmTitle',
+    message: 'team.view.schedule.deleteConfirm',
+    params: { title: schedule.content },
+    confirmLabel: 'common.actions.delete',
+    destructive: true,
+  })) return
 
   try {
     await teamApi.deleteTeamSchedule(schedule.id)
@@ -573,8 +612,22 @@ onMounted(() => {
       <Loader2 class="w-8 h-8 animate-spin text-dp-accent" />
     </div>
 
+    <ErrorState
+      v-else-if="loadError"
+      :message="t('team.view.loadFailed')"
+      @retry="fetchTeamSummary()"
+    />
+
     <template v-else-if="!hasTeam">
-      <div class="rounded-lg shadow overflow-hidden bg-dp-bg-card">
+      <EmptyState
+        class="m-only"
+        :icon="Building2"
+        :title="t('team.view.emptyTitle')"
+        :description="t('team.view.emptyDescription')"
+        :action-label="t('team.view.actions.createTeam')"
+        @action="openCreateTeamModal"
+      />
+      <div class="m-hidden rounded-lg shadow overflow-hidden bg-dp-bg-card">
         <div class="bg-dp-surface-strong text-dp-text-on-dark font-bold text-xl text-center py-3">
           {{ t('header.menu.myTeam') }}
         </div>
@@ -599,10 +652,12 @@ onMounted(() => {
            bubble that hangs under the month capsule; it stays open so nothing jumps. -->
       <div class="flex items-center justify-between gap-1 mb-7">
         <div class="w-20 sm:w-24 flex-shrink-0 flex items-center justify-start">
-          <div class="flex items-center gap-1.5 px-2 py-1 rounded-full border bg-dp-bg-tertiary border-dp-border-secondary">
+          <div class="m-hidden flex items-center gap-1.5 px-2 py-1 rounded-full border bg-dp-bg-tertiary border-dp-border-secondary">
             <Building2 class="w-3.5 h-3.5 flex-shrink-0 text-dp-text-secondary" />
             <span class="text-xs sm:text-sm font-semibold truncate max-w-[60px] sm:max-w-[72px] text-dp-text-primary">{{ team.name }}</span>
           </div>
+          <!-- Not interactive, so on phones it reads as the bar's title rather than a chip. -->
+          <h2 class="m-only min-w-0 truncate text-xs font-bold text-dp-text-primary">{{ team.name }}</h2>
         </div>
 
         <CalendarMonthNavigator
@@ -680,10 +735,10 @@ onMounted(() => {
             v-if="isTeamManager"
             :disabled="isMonthLoading"
             @click="openNewScheduleModal"
-            class="px-3 py-1.5 bg-dp-success text-dp-text-on-dark rounded-lg font-medium hover:bg-dp-success-hover transition flex items-center gap-1 w-full sm:w-auto justify-center cursor-pointer"
+            class="m-btn m-btn-primary px-3 py-1.5 bg-dp-success text-dp-text-on-dark rounded-lg font-medium hover:bg-dp-success-hover transition flex items-center gap-1 w-full sm:w-auto justify-center cursor-pointer"
           >
-            <CalendarPlus class="w-4 h-4" />
-            {{ t('team.view.actions.addSchedule') }}
+            <CalendarPlus class="w-4 h-4 flex-shrink-0" />
+            <span>{{ t('team.view.actions.addSchedule') }}</span>
           </button>
         </div>
 
@@ -741,7 +796,7 @@ onMounted(() => {
         <template v-for="group in shift" :key="group.dutyType.id ?? group.dutyType.name">
           <div
             v-if="group.members.length > 0"
-            class="rounded-lg border overflow-hidden shadow-sm"
+            class="team-shift-card rounded-lg border overflow-hidden shadow-sm"
             :class="{ 'ring-2': group.isMyGroup }"
             :style="{
               backgroundColor: 'var(--dp-bg-card)',
@@ -755,7 +810,7 @@ onMounted(() => {
             >
               <span class="font-bold" :style="{ color: getDutyTypeHeaderTextColor(group.dutyType.color) }">{{ group.dutyType.name }}</span>
               <span class="px-2 py-0.5 rounded-full text-sm font-medium" :style="{ backgroundColor: 'var(--dp-chip-on-dark-bg)', color: 'var(--dp-text-on-light)' }">
-                {{ t('team.view.shift.memberCount', { count: group.members.length }) }}
+                {{ t('team.view.shift.memberCount', { count: group.members.length }, group.members.length) }}
               </span>
             </div>
 
@@ -764,11 +819,12 @@ onMounted(() => {
                 v-for="member in group.members"
                 :key="getShiftMemberKey(group, member)"
                 @click="goToMemberDutyIfAvailable(member)"
-                class="flex flex-col items-center p-2 border rounded-lg hover-card-select"
+                class="team-shift-member flex flex-col items-center p-2 border rounded-lg hover-card-select"
                 :class="{
                   'cursor-pointer': member.id != null,
                   'cursor-default': member.id == null,
                   'ring-2': member.id === loginMemberId,
+                  'team-shift-member--me': member.id === loginMemberId,
                 }"
                 :style="{
                   borderColor: 'var(--dp-border-secondary)',
@@ -880,18 +936,18 @@ onMounted(() => {
         <button
           type="button"
           @click="closeCreateTeamModal"
-          class="flex-1 rounded-lg bg-dp-bg-tertiary px-4 py-2 text-sm font-medium text-dp-text-primary transition hover-interactive cursor-pointer sm:flex-none"
+          class="m-btn m-btn-outline flex-1 rounded-lg bg-dp-bg-tertiary px-4 py-2 text-sm font-medium text-dp-text-primary transition hover-interactive cursor-pointer sm:flex-none"
         >
-          {{ t('common.actions.close') }}
+          <span>{{ t('common.actions.cancel') }}</span>
         </button>
         <button
           type="button"
           @click="handleCreateTeam"
           :disabled="isCreateTeamDisabled"
-          class="flex flex-1 items-center justify-center gap-2 rounded-lg bg-dp-accent px-4 py-2 text-sm font-medium text-dp-text-on-dark transition hover:bg-dp-accent-hover disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer sm:flex-none"
+          class="m-btn m-btn-primary flex flex-1 items-center justify-center gap-2 rounded-lg bg-dp-accent px-4 py-2 text-sm font-medium text-dp-text-on-dark transition hover:bg-dp-accent-hover disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer sm:flex-none"
         >
-          <Loader2 v-if="isCreatingTeam" class="w-4 h-4 animate-spin" />
-          {{ t('team.view.createTeam.createButton') }}
+          <Loader2 v-if="isCreatingTeam" class="w-4 h-4 flex-shrink-0 animate-spin" />
+          <span>{{ t('team.view.createTeam.createButton') }}</span>
         </button>
       </div>
     </BaseModal>
@@ -900,59 +956,77 @@ onMounted(() => {
       :is-open="showScheduleModal"
       size="lg"
       height="fit"
+      :close-on-backdrop="!saving"
+      :close-on-escape="!saving"
+      aria-labelledby="team-schedule-modal-title"
       @close="closeScheduleModal"
     >
       <div class="modal-header">
-        <h2>{{ t('team.view.schedule.modal.title') }}</h2>
+        <h2 id="team-schedule-modal-title">
+          {{ t(scheduleForm.id ? 'team.view.schedule.modal.titleEdit' : 'team.view.schedule.modal.titleAdd') }}
+        </h2>
         <button
+          type="button"
+          :disabled="saving"
           @click="closeScheduleModal"
-          class="p-1.5 rounded-full hover-close-btn cursor-pointer"
+          class="p-1.5 rounded-full hover-close-btn cursor-pointer disabled:cursor-not-allowed"
+          :aria-label="t('common.actions.close')"
         >
           <X class="w-5 h-5 text-dp-text-primary" />
         </button>
       </div>
 
-      <div class="modal-body-form">
-        <div>
-          <label class="form-label text-dp-text-primary">
+      <!-- On phones every row lays out from one label column, like the personal schedule form. -->
+      <div class="modal-body-form team-schedule-form">
+        <div class="team-schedule-form__row">
+          <label class="form-label text-dp-text-primary team-schedule-form__label" for="team-schedule-content">
             {{ t('team.view.schedule.modal.contentLabel') }}
-            <CharacterCounter :current="scheduleForm.content.length" :max="50" />
+            <CharacterCounter class="m-hidden" :current="scheduleForm.content.length" :max="50" />
           </label>
-          <input
-            v-model="scheduleForm.content"
-            type="text"
-            maxlength="50"
-            class="form-control"
-            :placeholder="t('team.view.schedule.modal.contentPlaceholder')"
-            :aria-invalid="isTeamScheduleTitleMissing"
-          />
+          <div class="team-schedule-form__control relative">
+            <input
+              id="team-schedule-content"
+              v-model="scheduleForm.content"
+              type="text"
+              maxlength="50"
+              class="form-control team-schedule-form__input"
+              :placeholder="t('team.view.schedule.modal.contentPlaceholder')"
+              :aria-invalid="showTeamScheduleTitleInvalid"
+              @blur="scheduleFields.touch('content')"
+            />
+            <div class="m-only pointer-events-none absolute right-2 top-1/2 -translate-y-1/2">
+              <CharacterCounter :current="scheduleForm.content.length" :max="50" />
+            </div>
+          </div>
         </div>
 
-        <div>
-          <label class="form-label text-dp-text-primary">
+        <div class="team-schedule-form__row team-schedule-form__row--top">
+          <label class="form-label text-dp-text-primary team-schedule-form__label" for="team-schedule-description">
             {{ t('team.view.schedule.modal.descriptionLabel') }}
           </label>
           <textarea
+            id="team-schedule-description"
             v-model="scheduleForm.description"
             rows="4"
-            class="form-control resize-none"
+            class="form-control resize-none team-schedule-form__control"
             :placeholder="t('team.view.schedule.modal.descriptionPlaceholder')"
           ></textarea>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label class="form-label text-dp-text-primary">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 team-schedule-form__dates">
+          <div class="team-schedule-form__row">
+            <label class="form-label text-dp-text-primary team-schedule-form__label">
               {{ t('team.view.schedule.modal.startDate') }}
             </label>
             <DatePickerField
               v-model="scheduleForm.startDate"
               readonly
+              class="team-schedule-form__control"
               :aria-label="t('team.view.schedule.modal.startDate')"
             />
           </div>
-          <div>
-            <label class="form-label text-dp-text-primary">
+          <div class="team-schedule-form__row">
+            <label class="form-label text-dp-text-primary team-schedule-form__label">
               {{ t('team.view.schedule.modal.endDate') }}
             </label>
             <!-- Range mode makes the anchor the floor, so `invalid` is left for what the control
@@ -962,26 +1036,31 @@ onMounted(() => {
               mode="range"
               :range-start="scheduleForm.startDate"
               :invalid="isTeamScheduleDateRangeInvalid"
+              class="team-schedule-form__control"
               :aria-label="t('team.view.schedule.modal.endDate')"
             />
           </div>
         </div>
       </div>
 
+      <InlineErrorMessage :message="scheduleError" />
       <div class="modal-actions modal-actions-end modal-footer-safe">
         <button
+          type="button"
+          :disabled="saving"
           @click="closeScheduleModal"
-          class="flex-1 sm:flex-none px-4 py-2 rounded-lg font-medium hover-interactive cursor-pointer bg-dp-bg-tertiary text-dp-text-primary"
+          class="m-btn m-btn-outline flex-1 sm:flex-none px-4 py-2 rounded-lg font-medium hover-interactive cursor-pointer bg-dp-bg-tertiary text-dp-text-primary disabled:cursor-not-allowed"
         >
-          {{ t('common.actions.close') }}
+          <span>{{ t('common.actions.cancel') }}</span>
         </button>
         <button
+          type="button"
           @click="saveSchedule"
           :disabled="isTeamScheduleSaveDisabled"
-          class="flex-1 sm:flex-none px-4 py-2 bg-dp-accent text-dp-text-on-dark rounded-lg font-medium hover:bg-dp-accent-hover transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer"
+          class="m-btn m-btn-primary flex-1 sm:flex-none px-4 py-2 bg-dp-accent text-dp-text-on-dark rounded-lg font-medium hover:bg-dp-accent-hover transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer"
         >
-          <Loader2 v-if="saving" class="w-4 h-4 animate-spin" />
-          {{ t('team.view.schedule.modal.save') }}
+          <Loader2 v-if="saving" class="w-4 h-4 flex-shrink-0 animate-spin" />
+          <span>{{ t('team.view.schedule.modal.save') }}</span>
         </button>
       </div>
     </BaseModal>
@@ -1001,5 +1080,75 @@ onMounted(() => {
 .team-calendar-month-swipe {
   overflow-x: clip;
   touch-action: pan-y;
+}
+
+@media (max-width: 639px) {
+  /* The same label column and control height as the personal schedule form (ScheduleForm.vue). */
+  .team-schedule-form {
+    --team-schedule-label-width: 5.5rem;
+    --team-schedule-column-gap: 0.5rem;
+  }
+
+  .team-schedule-form:lang(ko) {
+    --team-schedule-label-width: 2rem;
+    --team-schedule-column-gap: 0.25rem;
+  }
+
+  .team-schedule-form > :not(:first-child) {
+    margin-top: 0.375rem;
+  }
+
+  .team-schedule-form__dates {
+    gap: 0.375rem;
+  }
+
+  .team-schedule-form__row {
+    display: grid;
+    grid-template-columns: var(--team-schedule-label-width) minmax(0, 1fr);
+    align-items: center;
+    column-gap: var(--team-schedule-column-gap);
+  }
+
+  .team-schedule-form__row--top {
+    align-items: start;
+  }
+
+  .team-schedule-form__label {
+    margin-bottom: 0;
+    font-size: 0.8125rem;
+    line-height: 1.15rem;
+    color: var(--dp-text-secondary);
+  }
+
+  .team-schedule-form__row--top .team-schedule-form__label {
+    padding-top: calc(0.625rem + 1px + (1.40625rem - 1.15rem) / 2);
+  }
+
+  .team-schedule-form :deep(.team-schedule-form__control) {
+    min-width: 0;
+  }
+
+  input.team-schedule-form__input,
+  .team-schedule-form :deep(.date-picker-field.team-schedule-form__control) {
+    min-height: 2.75rem;
+  }
+
+  /* Leaves room for the character counter that sits inside the field on phones. */
+  input.team-schedule-form__input {
+    padding-right: 3.75rem;
+  }
+
+  .team-shift-card {
+    --tw-ring-shadow: 0 0 #0000 !important;
+    border-color: var(--dp-border-primary) !important;
+  }
+
+  .team-shift-member {
+    --tw-ring-shadow: 0 0 #0000 !important;
+  }
+
+  .team-shift-member--me {
+    border-color: var(--dp-accent-border) !important;
+  }
 }
 </style>

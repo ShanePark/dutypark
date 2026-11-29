@@ -519,6 +519,9 @@ struct AccountDeletionView: View {
                     .accessibilityIdentifier("accountDeletion.error")
             }
         }
+        // Step copy without its own role (messages, account rows, the picker) reads
+        // in the app's body face rather than the system font.
+        .font(DPTypography.body)
         .padding(DPSpacing.large)
     }
 
@@ -550,28 +553,18 @@ struct AccountDeletionView: View {
     }
 
     private var header: some View {
-        HStack {
-            VStack(alignment: .leading, spacing: 2) {
-                SettingsLocalization.text("settings.accountDeletion.title")
-                    .font(DPTypography.pageTitle)
-                Text("\(model.flow.step.rawValue + 1) / \(AccountDeletionStep.allCases.count)")
-                    .font(DPTypography.caption)
-                    .foregroundStyle(DPColor.textMuted)
-            }
-            Spacer()
-            Button {
+        DPModalHeader(
+            SettingsLocalization.text("settings.accountDeletion.title"),
+            isCloseDisabled: model.isWorking,
+            onClose: {
                 model.cancel()
                 dismiss()
-            } label: {
-                Image(systemName: "xmark")
-                    .frame(width: DPSize.minimumTouchTarget, height: DPSize.minimumTouchTarget)
             }
-            .disabled(model.isWorking)
-            .accessibilityLabel(SettingsLocalization.text("settings.action.cancel"))
-            .accessibilityIdentifier("accountDeletion.cancel")
+        ) {
+            Text("\(model.flow.step.rawValue + 1) / \(AccountDeletionStep.allCases.count)")
+                .font(DPTypography.caption)
+                .foregroundStyle(DPColor.textMuted)
         }
-        .padding(.horizontal, DPSpacing.large)
-        .padding(.vertical, DPSpacing.medium)
     }
 
     private var progress: some View {
@@ -664,9 +657,7 @@ struct AccountDeletionView: View {
                 .textContentType(.password)
                 .submitLabel(.done)
                 .focused($focusedField, equals: .password)
-                .padding(.horizontal, DPSpacing.medium)
-                .frame(minHeight: DPSize.minimumTouchTarget)
-                .background(DPColor.backgroundSecondary, in: RoundedRectangle(cornerRadius: DPRadius.standard))
+                .dpInputChrome(isFocused: focusedField == .password)
                 .accessibilityIdentifier("accountDeletion.password")
                 .id(Field.password)
                 Button(SettingsLocalization.string("settings.accountDeletion.reauth.passwordAction")) {
@@ -712,9 +703,7 @@ struct AccountDeletionView: View {
             .textInputAutocapitalization(.never)
             .autocorrectionDisabled()
             .focused($focusedField, equals: .name)
-            .padding(.horizontal, DPSpacing.medium)
-            .frame(minHeight: DPSize.minimumTouchTarget)
-            .background(DPColor.backgroundSecondary, in: RoundedRectangle(cornerRadius: DPRadius.standard))
+            .dpInputChrome(isFocused: focusedField == .name)
             .accessibilityIdentifier("accountDeletion.nameConfirmation")
             .id(Field.name)
         }
@@ -755,7 +744,7 @@ struct AccountDeletionView: View {
                         SettingsLocalization.text("settings.accountDeletion.back")
                             .frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(DPSecondaryButtonStyle())
+                    .buttonStyle(DPOutlineButtonStyle())
                     .disabled(model.isWorking)
                     .accessibilityIdentifier("accountDeletion.back")
                 }

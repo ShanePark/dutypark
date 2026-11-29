@@ -1,0 +1,128 @@
+{
+  "Errors/already_linked": {
+    "ko": "이미 다른 계정에 연결된 소셜 계정입니다.",
+    "en": "This social account is already connected to another account.",
+    "ios": ["Errors/already_linked"]
+  },
+  "Errors/auth.apple.accountMismatch": {
+    "ko": "현재 확인 중인 계정과 Apple 계정이 일치하지 않습니다.",
+    "en": "This Apple account does not match the account being verified.",
+    "ios": ["Errors/auth.apple.accountMismatch"]
+  },
+  "Errors/auth.oauth.mobile.authorizationUrl.invalid": {
+    "ko": "소셜 로그인을 시작하지 못했습니다. 다시 시도해 주세요.",
+    "en": "Couldn't start social sign-in. Please try again.",
+    "ios": ["Errors/auth.oauth.mobile.authorizationUrl.invalid"]
+  },
+  "Errors/auth.oauth.mobile.callback.invalid": {
+    "ko": "소셜 로그인 응답이 올바르지 않습니다. 다시 시도해 주세요.",
+    "en": "The social sign-in response is invalid. Please try again.",
+    "ios": ["Errors/auth.oauth.mobile.callback.invalid"]
+  },
+  "Errors/auth.oauth.mobile.callback.notAllowed": {
+    "ko": "허용되지 않은 소셜 로그인 콜백 주소입니다.",
+    "en": "The social sign-in callback address is not allowed.",
+    "ios": ["Errors/auth.oauth.mobile.callback.notAllowed"]
+  },
+  "Errors/auth.oauth.mobile.code.invalid": {
+    "ko": "소셜 로그인 코드가 올바르지 않거나 만료되었습니다. 처음부터 다시 시도해 주세요.",
+    "en": "The social sign-in code is invalid or expired. Please start again.",
+    "ios": ["Errors/auth.oauth.mobile.code.invalid"]
+  },
+  "Errors/auth.oauth.mobile.native.accessToken.required": {
+    "ko": "소셜 로그인 응답에 필요한 토큰이 없습니다. 다시 시도해 주세요.",
+    "en": "The social sign-in response is missing a required token. Please try again.",
+    "ios": ["Errors/auth.oauth.mobile.native.accessToken.required"]
+  },
+  "Errors/auth.oauth.mobile.native.accessToken.unexpected": {
+    "ko": "소셜 로그인 응답에 예상하지 못한 토큰이 있습니다. 다시 시도해 주세요.",
+    "en": "The social sign-in response contains an unexpected token. Please try again.",
+    "ios": ["Errors/auth.oauth.mobile.native.accessToken.unexpected"]
+  },
+  "Errors/auth.oauth.mobile.native.refreshToken.required": {
+    "ko": "소셜 로그인 응답에 필요한 갱신 토큰이 없습니다. 다시 시도해 주세요.",
+    "en": "The social sign-in response is missing a required refresh token. Please try again.",
+    "ios": ["Errors/auth.oauth.mobile.native.refreshToken.required"]
+  },
+  "Errors/auth.oauth.mobile.native.refreshToken.unexpected": {
+    "ko": "소셜 로그인 응답에 예상하지 못한 갱신 토큰이 있습니다. 다시 시도해 주세요.",
+    "en": "The social sign-in response contains an unexpected refresh token. Please try again.",
+    "ios": ["Errors/auth.oauth.mobile.native.refreshToken.unexpected"]
+  },
+  "Errors/auth.oauth.mobile.native.token.tooLong": {
+    "ko": "소셜 로그인 응답이 너무 큽니다. 다시 시도해 주세요.",
+    "en": "The social sign-in response is too large. Please try again.",
+    "ios": ["Errors/auth.oauth.mobile.native.token.tooLong"]
+  },
+  "Errors/auth.oauth.mobile.pkce.invalid": {
+    "ko": "소셜 로그인 보안 확인에 실패했습니다. 처음부터 다시 시도해 주세요.",
+    "en": "Couldn't complete the social sign-in security check. Please start again.",
+    "ios": ["Errors/auth.oauth.mobile.pkce.invalid"]
+  },
+  "Errors/auth.oauth.mobile.provider.failed": {
+    "ko": "소셜 로그인 제공자 인증에 실패했습니다. 다시 시도해 주세요.",
+    "en": "The social sign-in provider couldn't complete authentication. Please try again.",
+    "ios": ["Errors/auth.oauth.mobile.provider.failed"]
+  },
+  "Errors/auth.oauth.mobile.provider.invalid": {
+    "ko": "지원하지 않는 소셜 로그인 제공자입니다.",
+    "en": "This social sign-in provider is not supported.",
+    "ios": ["Errors/auth.oauth.mobile.provider.invalid"]
+  },
+  "Errors/auth.oauth.mobile.provider.required": {
+    "ko": "소셜 로그인 제공자를 선택해 주세요.",
+    "en": "Choose a social sign-in provider.",
+    "ios": ["Errors/auth.oauth.mobile.provider.required"]
+  },
+  "Errors/auth.oauth.mobile.provider.unavailable": {
+    "ko": "소셜 로그인 제공자를 일시적으로 사용할 수 없습니다. 잠시 후 다시 시도해 주세요.",
+    "en": "This social sign-in provider is temporarily unavailable. Please try again later.",
+    "ios": ["Errors/auth.oauth.mobile.provider.unavailable"]
+  },
+  "Errors/auth.oauth.mobile.purpose.invalid": {
+    "ko": "지원하지 않는 소셜 로그인 요청입니다.",
+    "en": "This social sign-in request is not supported.",
+    "ios": ["Errors/auth.oauth.mobile.purpose.invalid"]
+  },
+  "Errors/auth.oauth.mobile.state.invalid": {
+    "ko": "소셜 로그인 세션이 올바르지 않거나 만료되었습니다. 처음부터 다시 시도해 주세요.",
+    "en": "The social sign-in session is invalid or expired. Please start again.",
+    "ios": ["Errors/auth.oauth.mobile.state.invalid"]
+  },
+  "Errors/auth.oauth.socialAccountAlreadyLinked": {
+    "ko": "이미 다른 계정에 연결된 소셜 계정입니다.",
+    "en": "This social account is already connected to another account.",
+    "ios": ["Errors/auth.oauth.socialAccountAlreadyLinked"]
+  },
+  "Errors/auth.reauth.impersonationForbidden": {
+    "ko": "본인 계정으로 돌아간 뒤 로그인 관련 설정을 변경해 주세요.",
+    "en": "Return to your own account before changing authentication settings.",
+    "ios": ["Errors/auth.reauth.impersonationForbidden"]
+  },
+  "Errors/errors.generic": {
+    "ko": "오류가 발생했습니다. 다시 시도해 주세요.",
+    "en": "Something went wrong. Please try again.",
+    "ios": ["Errors/errors.generic"]
+  },
+  "Errors/errors.transport": {
+    "ko": "연결할 수 없습니다. 네트워크를 확인한 후 다시 시도해 주세요.",
+    "en": "Couldn't connect. Check your network and try again.",
+    "ios": ["Errors/errors.transport"]
+  },
+  "Errors/provider_failed": {
+    "ko": "소셜 로그인 제공자 인증에 실패했습니다. 다시 시도해 주세요.",
+    "en": "The social sign-in provider couldn't complete authentication. Please try again.",
+    "ios": ["Errors/provider_failed"]
+  },
+  "errors.notFound.message": {
+    "ko": "페이지를 찾을 수 없습니다",
+    "en": "Page not found",
+    "web": ["errors.notFound.message"],
+    "ios": ["Localizable/link.unsupported.title"]
+  },
+  "errors.saveFailed": {
+    "ko": "저장하지 못했습니다. 다시 시도해 주세요.",
+    "en": "Couldn't save. Please try again.",
+    "web": ["errors.saveFailed"]
+  }
+}

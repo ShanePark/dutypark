@@ -1,0 +1,490 @@
+{
+  "Notifications/notifications.bell.friendRequests": {
+    "ko": "친구 요청 {arg1}개",
+    "en": "{arg1} friend requests",
+    "ios": ["Notifications/notifications.bell.friendRequests"],
+    "iosArgs": ["arg1"]
+  },
+  "Notifications/notifications.bell.unread": {
+    "ko": "읽지 않음 {arg1}개",
+    "en": "{arg1} unread",
+    "ios": ["Notifications/notifications.bell.unread"],
+    "iosArgs": ["arg1"]
+  },
+  "Notifications/notifications.changes.description": {
+    "ko": "본문",
+    "en": "Description",
+    "ios": ["Notifications/notifications.changes.description"]
+  },
+  "Notifications/notifications.changes.headingFallback": {
+    "ko": "일정이 수정되었습니다.",
+    "en": "The schedule was updated.",
+    "ios": ["Notifications/notifications.changes.headingFallback"]
+  },
+  "Notifications/notifications.changes.renameHeadingEuro": {
+    "ko": "{arg1}님이 \"{arg2}\" 일정을 \"{arg3}\"으로 변경했습니다.",
+    "en": "{arg1} renamed the \"{arg2}\" schedule to \"{arg3}\".",
+    "ios": ["Notifications/notifications.changes.renameHeadingEuro"],
+    "iosArgs": ["arg1", "arg2", "arg3"],
+    "iosPositional": false
+  },
+  "Notifications/notifications.changes.renameHeadingFallbackEuro": {
+    "ko": "\"{arg1}\" 일정이 \"{arg2}\"으로 변경되었습니다.",
+    "en": "The \"{arg1}\" schedule was renamed to \"{arg2}\".",
+    "ios": ["Notifications/notifications.changes.renameHeadingFallbackEuro"],
+    "iosArgs": ["arg1", "arg2"],
+    "iosPositional": false
+  },
+  "Notifications/notifications.changes.renameHeadingFallbackRo": {
+    "ko": "\"{arg1}\" 일정이 \"{arg2}\"로 변경되었습니다.",
+    "en": "The \"{arg1}\" schedule was renamed to \"{arg2}\".",
+    "ios": ["Notifications/notifications.changes.renameHeadingFallbackRo"],
+    "iosArgs": ["arg1", "arg2"],
+    "iosPositional": false
+  },
+  "Notifications/notifications.changes.renameHeadingRo": {
+    "ko": "{arg1}님이 \"{arg2}\" 일정을 \"{arg3}\"로 변경했습니다.",
+    "en": "{arg1} renamed the \"{arg2}\" schedule to \"{arg3}\".",
+    "ios": ["Notifications/notifications.changes.renameHeadingRo"],
+    "iosArgs": ["arg1", "arg2", "arg3"],
+    "iosPositional": false
+  },
+  "Notifications/notifications.changes.time": {
+    "ko": "날짜·시간",
+    "en": "Date and time",
+    "ios": ["Notifications/notifications.changes.time"]
+  },
+  "Notifications/notifications.changes.timeOnly": {
+    "ko": "시간",
+    "en": "Time",
+    "ios": ["Notifications/notifications.changes.timeOnly"]
+  },
+  "Notifications/notifications.changes.title": {
+    "ko": "제목",
+    "en": "Title",
+    "ios": ["Notifications/notifications.changes.title"]
+  },
+  "Notifications/notifications.changes.titledHeadingFallback": {
+    "ko": "\"{arg1}\" 일정이 수정되었습니다.",
+    "en": "The \"{arg1}\" schedule was updated.",
+    "ios": ["Notifications/notifications.changes.titledHeadingFallback"],
+    "iosArgs": ["arg1"]
+  },
+  "Notifications/notifications.common.close": {
+    "ko": "알림 닫기",
+    "en": "Close notifications",
+    "ios": ["Notifications/notifications.common.close"]
+  },
+  "Notifications/notifications.common.error": {
+    "ko": "오류",
+    "en": "Error",
+    "ios": ["Notifications/notifications.common.error"]
+  },
+  "Notifications/notifications.common.ok": {
+    "ko": "확인",
+    "en": "OK",
+    "ios": ["Notifications/notifications.common.ok"]
+  },
+  "Notifications/notifications.list.deleteConfirmMessage": {
+    "ko": "삭제한 알림은 되돌릴 수 없습니다.",
+    "en": "Deleted notifications can't be restored.",
+    "ios": ["Notifications/notifications.list.deleteConfirmMessage"]
+  },
+  "Notifications/notifications.title": {
+    "ko": "알림",
+    "en": "Notifications",
+    "ios": ["Notifications/notifications.title"]
+  },
+  "notifications.changes.empty": {
+    "ko": "(비어 있음)",
+    "en": "(empty)",
+    "web": ["notifications.changes.empty"],
+    "ios": ["Notifications/notifications.changes.empty"]
+  },
+  "notifications.changes.fields.DESCRIPTION": {
+    "ko": "본문",
+    "en": "Description",
+    "web": ["notifications.changes.fields.DESCRIPTION"]
+  },
+  "notifications.changes.fields.TIME": {
+    "ko": "날짜·시간",
+    "en": "Date and time",
+    "web": ["notifications.changes.fields.TIME"]
+  },
+  "notifications.changes.fields.TITLE": {
+    "ko": "제목",
+    "en": "Title",
+    "web": ["notifications.changes.fields.TITLE"]
+  },
+  "notifications.changes.heading": {
+    "ko": "{actorName}님이 일정을 수정했습니다.",
+    "en": "{actorName} updated the schedule.",
+    "web": ["notifications.changes.heading"],
+    "ios": ["Notifications/notifications.changes.heading"],
+    "iosArgs": ["actorName"]
+  },
+  "notifications.changes.headingRenamed": {
+    "ko": "{actorName}님이 \"{before}\" 일정을 \"{after}\"{particle} 변경했습니다.",
+    "en": "{actorName} renamed \"{before}\" to \"{after}\".",
+    "web": ["notifications.changes.headingRenamed"],
+    "localeOnlyPlaceholders": ["particle"]
+  },
+  "notifications.changes.headingWithTitle": {
+    "ko": "{actorName}님이 \"{scheduleTitle}\" 일정을 수정했습니다.",
+    "en": "{actorName} updated the \"{scheduleTitle}\" schedule.",
+    "web": ["notifications.changes.headingWithTitle"],
+    "ios": ["Notifications/notifications.changes.titledHeading"],
+    "iosArgs": ["actorName", "scheduleTitle"],
+    "iosPositional": false
+  },
+  "notifications.changes.inlineText": {
+    "ko": "\"{before}\" → \"{after}\"",
+    "en": "\"{before}\" → \"{after}\"",
+    "web": ["notifications.changes.inlineText"],
+    "ios": ["Notifications/notifications.changes.inlineClause"],
+    "iosArgs": ["before", "after"],
+    "iosPositional": false
+  },
+  "notifications.changes.inlineTime": {
+    "ko": "{before} → {after}",
+    "en": "{before} → {after}",
+    "web": ["notifications.changes.inlineTime"]
+  },
+  "notifications.common.ariaLabel": {
+    "ko": "알림",
+    "en": "Notifications",
+    "web": ["notifications.common.ariaLabel"]
+  },
+  "notifications.common.empty": {
+    "ko": "알림이 없습니다",
+    "en": "No notifications",
+    "web": ["notifications.common.empty"],
+    "ios": ["Notifications/notifications.common.empty"]
+  },
+  "notifications.common.loading": {
+    "ko": "불러오는 중…",
+    "en": "Loading…",
+    "web": ["notifications.common.loading"],
+    "ios": ["Notifications/notifications.common.loading"]
+  },
+  "notifications.dropdown.title": {
+    "ko": "알림",
+    "en": "Notifications",
+    "web": ["notifications.dropdown.title"]
+  },
+  "notifications.dropdown.viewAll": {
+    "ko": "전체보기",
+    "en": "View all",
+    "web": ["notifications.dropdown.viewAll"],
+    "ios": ["Notifications/notifications.dropdown.viewAll"]
+  },
+  "notifications.items.familyRequestAccepted.v1": {
+    "ko": "{actorName}님이 가족 요청을 수락했습니다.",
+    "en": "{actorName} accepted your family request.",
+    "web": ["notifications.items.familyRequestAccepted.v1"],
+    "ios": ["Localizable/notifications.items.familyRequestAccepted", "Notifications/notifications.items.familyRequestAccepted"],
+    "iosArgs": ["actorName"]
+  },
+  "notifications.items.familyRequestAcceptedFallback.v1": {
+    "ko": "가족 요청이 수락되었습니다.",
+    "en": "Your family request was accepted.",
+    "web": ["notifications.items.familyRequestAcceptedFallback.v1"],
+    "ios": ["Localizable/notifications.items.familyRequestAcceptedFallback", "Notifications/notifications.items.familyRequestAcceptedFallback"]
+  },
+  "notifications.items.familyRequestReceived.v1": {
+    "ko": "{actorName}님이 가족 요청을 보냈습니다.",
+    "en": "{actorName} sent you a family request.",
+    "web": ["notifications.items.familyRequestReceived.v1"],
+    "ios": ["Localizable/notifications.items.familyRequestReceived", "Notifications/notifications.items.familyRequestReceived"],
+    "iosArgs": ["actorName"]
+  },
+  "notifications.items.familyRequestReceivedFallback.v1": {
+    "ko": "가족 요청이 도착했습니다.",
+    "en": "You received a family request.",
+    "web": ["notifications.items.familyRequestReceivedFallback.v1"],
+    "ios": ["Localizable/notifications.items.familyRequestReceivedFallback", "Notifications/notifications.items.familyRequestReceivedFallback"]
+  },
+  "notifications.items.friendRequestAccepted.v1": {
+    "ko": "{actorName}님이 친구 요청을 수락했습니다.",
+    "en": "{actorName} accepted your friend request.",
+    "web": ["notifications.items.friendRequestAccepted.v1"],
+    "ios": ["Localizable/notifications.items.friendRequestAccepted", "Notifications/notifications.items.friendRequestAccepted"],
+    "iosArgs": ["actorName"]
+  },
+  "notifications.items.friendRequestAcceptedFallback.v1": {
+    "ko": "친구 요청이 수락되었습니다.",
+    "en": "Your friend request was accepted.",
+    "web": ["notifications.items.friendRequestAcceptedFallback.v1"],
+    "ios": ["Localizable/notifications.items.friendRequestAcceptedFallback", "Notifications/notifications.items.friendRequestAcceptedFallback"]
+  },
+  "notifications.items.friendRequestReceived.v1": {
+    "ko": "{actorName}님이 친구 요청을 보냈습니다.",
+    "en": "{actorName} sent you a friend request.",
+    "web": ["notifications.items.friendRequestReceived.v1"],
+    "ios": ["Localizable/notifications.items.friendRequestReceived", "Notifications/notifications.items.friendRequestReceived"],
+    "iosArgs": ["actorName"]
+  },
+  "notifications.items.friendRequestReceivedFallback.v1": {
+    "ko": "친구 요청이 도착했습니다.",
+    "en": "You received a friend request.",
+    "web": ["notifications.items.friendRequestReceivedFallback.v1"],
+    "ios": ["Localizable/notifications.items.friendRequestReceivedFallback", "Notifications/notifications.items.friendRequestReceivedFallback"]
+  },
+  "notifications.items.generic": {
+    "ko": "새 알림이 도착했습니다.",
+    "en": "You have a new notification.",
+    "web": ["notifications.items.generic"],
+    "ios": ["Notifications/notifications.items.generic"]
+  },
+  "notifications.items.inquiryAnswered.v1": {
+    "ko": "문의 \"{subject}\"에 답변이 등록되었습니다.",
+    "en": "Your inquiry \"{subject}\" has been answered.",
+    "web": ["notifications.items.inquiryAnswered.v1"],
+    "ios": ["Localizable/notifications.items.inquiryAnswered", "Notifications/notifications.items.inquiryAnswered"],
+    "iosArgs": ["subject"]
+  },
+  "notifications.items.inquiryAnsweredFallback.v1": {
+    "ko": "문의에 답변이 등록되었습니다.",
+    "en": "Your inquiry has been answered.",
+    "web": ["notifications.items.inquiryAnsweredFallback.v1"],
+    "ios": ["Localizable/notifications.items.inquiryAnsweredFallback", "Notifications/notifications.items.inquiryAnsweredFallback"]
+  },
+  "notifications.items.profileNameReset.v1": {
+    "ko": "운영 정책에 따라 이름이 초기화되었습니다. 새 이름을 설정해 주세요.",
+    "en": "Your name was reset under our community policy. Please set a new name.",
+    "web": ["notifications.items.profileNameReset.v1"],
+    "ios": ["Localizable/notifications.items.profileNameReset", "Notifications/notifications.items.profileNameReset"]
+  },
+  "notifications.items.reportReviewedDismissed.v1": {
+    "ko": "검토했지만 조치할 사항을 찾지 못했습니다.",
+    "en": "We reviewed your report but found nothing to act on.",
+    "web": ["notifications.items.reportReviewedDismissed.v1"],
+    "ios": ["Localizable/notifications.items.reportReviewedDismissed", "Notifications/notifications.items.reportReviewedDismissed"]
+  },
+  "notifications.items.reportReviewedFallback.v1": {
+    "ko": "신고하신 내용을 검토했습니다.",
+    "en": "We reviewed your report.",
+    "web": ["notifications.items.reportReviewedFallback.v1"],
+    "ios": ["Localizable/notifications.items.reportReviewedFallback", "Notifications/notifications.items.reportReviewedFallback"]
+  },
+  "notifications.items.reportReviewedResolved.v1": {
+    "ko": "신고하신 내용을 검토해 조치했습니다.",
+    "en": "We reviewed your report and took action.",
+    "web": ["notifications.items.reportReviewedResolved.v1"],
+    "ios": ["Localizable/notifications.items.reportReviewedResolved", "Notifications/notifications.items.reportReviewedResolved"]
+  },
+  "notifications.items.scheduleTagged.v1": {
+    "ko": "{actorName}님의 \"{scheduleTitle}\" 일정에 태그되었습니다.",
+    "en": "{actorName} tagged you in \"{scheduleTitle}\".",
+    "web": ["notifications.items.scheduleTagged.v1"],
+    "ios": ["Localizable/notifications.items.scheduleTagged", "Notifications/notifications.items.scheduleTagged"],
+    "iosArgs": ["actorName", "scheduleTitle"],
+    "iosPositional": false
+  },
+  "notifications.items.scheduleTaggedFallback.v1": {
+    "ko": "\"{scheduleTitle}\" 일정에 태그되었습니다.",
+    "en": "You were tagged in \"{scheduleTitle}\".",
+    "web": ["notifications.items.scheduleTaggedFallback.v1"],
+    "ios": ["Localizable/notifications.items.scheduleTaggedFallback", "Notifications/notifications.items.scheduleTaggedFallback"],
+    "iosArgs": ["scheduleTitle"]
+  },
+  "notifications.items.scheduleUpdated.v1": {
+    "ko": "{actorName}님이 일정의 {fields}을 변경했습니다.",
+    "en": "{actorName} changed the schedule {fields}.",
+    "web": ["notifications.items.scheduleUpdated.v1"]
+  },
+  "notifications.items.someone": {
+    "ko": "누군가",
+    "en": "Someone",
+    "web": ["notifications.items.someone"]
+  },
+  "notifications.items.todoAssigned.v1": {
+    "ko": "{actorName}님이 회원님을 \"{todoTitle}\" 할 일의 담당자로 지정했습니다.",
+    "en": "{actorName} assigned you to the to-do \"{todoTitle}\".",
+    "web": ["notifications.items.todoAssigned.v1"],
+    "ios": ["Localizable/notifications.items.todoAssigned", "Notifications/notifications.items.todoAssigned"],
+    "iosArgs": ["actorName", "todoTitle"],
+    "iosPositional": false
+  },
+  "notifications.items.todoAssignedFallback.v1": {
+    "ko": "회원님이 \"{todoTitle}\" 할 일의 담당자로 지정되었습니다.",
+    "en": "You were assigned to the to-do \"{todoTitle}\".",
+    "web": ["notifications.items.todoAssignedFallback.v1"],
+    "ios": ["Localizable/notifications.items.todoAssignedFallback", "Notifications/notifications.items.todoAssignedFallback"],
+    "iosArgs": ["todoTitle"]
+  },
+  "notifications.items.todoStatusDone.v1": {
+    "ko": "{actorName}님이 \"{todoTitle}\" 할 일을 완료 처리했습니다.",
+    "en": "{actorName} marked the to-do \"{todoTitle}\" as done.",
+    "web": ["notifications.items.todoStatusDone.v1"],
+    "ios": ["Localizable/notifications.items.todoStatusDone", "Notifications/notifications.items.todoStatusDone"],
+    "iosArgs": ["actorName", "todoTitle"],
+    "iosPositional": false
+  },
+  "notifications.items.todoStatusDoneFallback.v1": {
+    "ko": "\"{todoTitle}\" 할 일이 완료 처리되었습니다.",
+    "en": "The to-do \"{todoTitle}\" was marked as done.",
+    "web": ["notifications.items.todoStatusDoneFallback.v1"],
+    "ios": ["Localizable/notifications.items.todoStatusDoneFallback", "Notifications/notifications.items.todoStatusDoneFallback"],
+    "iosArgs": ["todoTitle"]
+  },
+  "notifications.items.todoStatusInProgress.v1": {
+    "ko": "{actorName}님이 \"{todoTitle}\" 할 일을 진행 중으로 변경했습니다.",
+    "en": "{actorName} moved the to-do \"{todoTitle}\" to In progress.",
+    "web": ["notifications.items.todoStatusInProgress.v1"],
+    "ios": ["Localizable/notifications.items.todoStatusInProgress", "Notifications/notifications.items.todoStatusInProgress"],
+    "iosArgs": ["actorName", "todoTitle"],
+    "iosPositional": false
+  },
+  "notifications.items.todoStatusInProgressFallback.v1": {
+    "ko": "\"{todoTitle}\" 할 일이 진행 중으로 변경되었습니다.",
+    "en": "The to-do \"{todoTitle}\" was moved to In progress.",
+    "web": ["notifications.items.todoStatusInProgressFallback.v1"],
+    "ios": ["Localizable/notifications.items.todoStatusInProgressFallback", "Notifications/notifications.items.todoStatusInProgressFallback"],
+    "iosArgs": ["todoTitle"]
+  },
+  "notifications.items.todoStatusTodo.v1": {
+    "ko": "{actorName}님이 \"{todoTitle}\" 할 일을 할 일 상태로 변경했습니다.",
+    "en": "{actorName} moved the to-do \"{todoTitle}\" to To-do.",
+    "web": ["notifications.items.todoStatusTodo.v1"],
+    "ios": ["Localizable/notifications.items.todoStatusTodo", "Notifications/notifications.items.todoStatusTodo"],
+    "iosArgs": ["actorName", "todoTitle"],
+    "iosPositional": false
+  },
+  "notifications.items.todoStatusTodoFallback.v1": {
+    "ko": "\"{todoTitle}\" 할 일이 할 일 상태로 변경되었습니다.",
+    "en": "The to-do \"{todoTitle}\" was moved to To-do.",
+    "web": ["notifications.items.todoStatusTodoFallback.v1"],
+    "ios": ["Localizable/notifications.items.todoStatusTodoFallback", "Notifications/notifications.items.todoStatusTodoFallback"],
+    "iosArgs": ["todoTitle"]
+  },
+  "notifications.items.todoTagged.v1": {
+    "ko": "{actorName}님의 \"{todoTitle}\" 할 일에 태그되었습니다.",
+    "en": "{actorName} tagged you in the to-do \"{todoTitle}\".",
+    "web": ["notifications.items.todoTagged.v1"],
+    "ios": ["Localizable/notifications.items.todoTagged", "Notifications/notifications.items.todoTagged"],
+    "iosArgs": ["actorName", "todoTitle"],
+    "iosPositional": false
+  },
+  "notifications.items.todoTaggedFallback.v1": {
+    "ko": "\"{todoTitle}\" 할 일에 태그되었습니다.",
+    "en": "You were tagged in the to-do \"{todoTitle}\".",
+    "web": ["notifications.items.todoTaggedFallback.v1"],
+    "ios": ["Localizable/notifications.items.todoTaggedFallback", "Notifications/notifications.items.todoTaggedFallback"],
+    "iosArgs": ["todoTitle"]
+  },
+  "notifications.list.deleteAllReadConfirm": {
+    "ko": "읽지 않은 알림은 그대로 남습니다. 삭제한 알림은 되돌릴 수 없습니다.",
+    "en": "Unread notifications stay. Deleted notifications can't be restored.",
+    "web": ["notifications.list.deleteAllReadConfirm"],
+    "ios": ["Notifications/notifications.list.deleteAllReadConfirm"]
+  },
+  "notifications.list.deleteAllReadTitle": {
+    "ko": "읽은 알림을 삭제할까요?",
+    "en": "Delete read notifications?",
+    "web": ["notifications.list.deleteAllReadTitle"],
+    "ios": ["Notifications/notifications.list.deleteAllReadTitle"]
+  },
+  "notifications.list.deleteConfirmMessage": {
+    "ko": "\"{message}\"\n삭제한 알림은 되돌릴 수 없습니다.",
+    "en": "\"{message}\"\nDeleted notifications can't be restored.",
+    "web": ["notifications.list.deleteConfirmMessage"]
+  },
+  "notifications.list.deleteConfirmTitle": {
+    "ko": "알림을 삭제할까요?",
+    "en": "Delete this notification?",
+    "web": ["notifications.list.deleteConfirmTitle"],
+    "ios": ["Notifications/notifications.list.deleteConfirmTitle"]
+  },
+  "notifications.list.deleteRead": {
+    "ko": "읽은 알림 삭제",
+    "en": "Delete read",
+    "web": ["notifications.list.deleteRead"],
+    "ios": ["Notifications/notifications.list.deleteRead"]
+  },
+  "notifications.list.deleteReadShort": {
+    "ko": "읽음 삭제",
+    "en": "Delete read",
+    "web": ["notifications.list.deleteReadShort"],
+    "ios": ["Notifications/notifications.list.deleteReadShort"]
+  },
+  "notifications.list.loadMore": {
+    "ko": "더보기",
+    "en": "Load more",
+    "web": ["notifications.list.loadMore"],
+    "ios": ["Notifications/notifications.list.loadMore"]
+  },
+  "notifications.list.markAllAsRead": {
+    "ko": "전체 읽음",
+    "en": "Mark all as read",
+    "web": ["notifications.list.markAllAsRead"],
+    "ios": ["Notifications/notifications.list.markAllAsRead"]
+  },
+  "notifications.list.markAllAsReadShort": {
+    "ko": "전체 읽음",
+    "en": "Read all",
+    "web": ["notifications.list.markAllAsReadShort"],
+    "ios": ["Notifications/notifications.list.markAllAsReadShort"]
+  },
+  "notifications.list.noReadNotifications": {
+    "ko": "삭제할 읽은 알림이 없습니다",
+    "en": "There are no read notifications to delete.",
+    "web": ["notifications.list.noReadNotifications"],
+    "ios": ["Notifications/notifications.list.noReadNotifications"]
+  },
+  "notifications.list.noUnreadNotifications": {
+    "ko": "읽지 않은 알림이 없습니다",
+    "en": "There are no unread notifications.",
+    "web": ["notifications.list.noUnreadNotifications"],
+    "ios": ["Notifications/notifications.list.noUnreadNotifications"]
+  },
+  "notifications.list.retentionNotice": {
+    "ko": "알림은 30일간 보관됩니다.",
+    "en": "Notifications are kept for 30 days.",
+    "web": ["notifications.list.retentionNotice"],
+    "ios": ["Notifications/notifications.list.retentionNotice"]
+  },
+  "notifications.messages.deleteAllReadSuccess": {
+    "ko": "{count}개의 알림이 삭제되었습니다",
+    "en": "{count} notifications have been deleted.",
+    "web": ["notifications.messages.deleteAllReadSuccess"]
+  },
+  "notifications.messages.deleteFailed": {
+    "ko": "알림 삭제에 실패했습니다",
+    "en": "Couldn't delete notifications.",
+    "web": ["notifications.messages.deleteFailed"],
+    "ios": ["Notifications/notifications.messages.deleteFailed"]
+  },
+  "notifications.messages.deleteSuccess": {
+    "ko": "알림이 삭제되었습니다",
+    "en": "The notification has been deleted.",
+    "web": ["notifications.messages.deleteSuccess"]
+  },
+  "notifications.messages.loadFailed": {
+    "ko": "알림을 불러오는 데 실패했습니다",
+    "en": "Couldn't load notifications.",
+    "web": ["notifications.messages.loadFailed"],
+    "ios": ["Notifications/notifications.messages.loadFailed"]
+  },
+  "notifications.messages.markAllAsReadFailed": {
+    "ko": "알림 처리에 실패했습니다",
+    "en": "Couldn't update notifications.",
+    "web": ["notifications.messages.markAllAsReadFailed"],
+    "ios": ["Notifications/notifications.messages.markAllAsReadFailed"]
+  },
+  "notifications.messages.markAllAsReadSuccess": {
+    "ko": "모든 알림을 읽음으로 표시했습니다",
+    "en": "All notifications have been marked as read.",
+    "web": ["notifications.messages.markAllAsReadSuccess"]
+  },
+  "notifications.messages.pushOpenFailed": {
+    "ko": "푸시 알림을 열지 못했습니다",
+    "en": "Couldn't open the push notification.",
+    "web": ["notifications.messages.pushOpenFailed"]
+  },
+  "notifications.messages.scheduleLoadFailed": {
+    "ko": "스케줄 정보를 불러오는 데 실패했습니다",
+    "en": "Couldn't load the schedule information.",
+    "web": ["notifications.messages.scheduleLoadFailed"]
+  }
+}

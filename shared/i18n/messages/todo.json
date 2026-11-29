@@ -1,0 +1,209 @@
+{
+  "Todo/common.ok": {
+    "ko": "확인",
+    "en": "OK",
+    "ios": ["Todo/common.ok"]
+  },
+  "Todo/todo.action.complete": {
+    "ko": "완료",
+    "en": "Complete",
+    "ios": ["Todo/todo.action.complete"]
+  },
+  "Todo/todo.action.leaveTag": {
+    "ko": "내 태그 해제",
+    "en": "Remove my tag",
+    "ios": ["Todo/todo.action.leaveTag"]
+  },
+  "Todo/todo.action.more": {
+    "ko": "더보기",
+    "en": "More",
+    "ios": ["Todo/todo.action.more"]
+  },
+  "Todo/todo.action.moveDown": {
+    "ko": "아래로",
+    "en": "Move down",
+    "ios": ["Todo/todo.action.moveDown"]
+  },
+  "Todo/todo.action.moveUp": {
+    "ko": "위로",
+    "en": "Move up",
+    "ios": ["Todo/todo.action.moveUp"]
+  },
+  "Todo/todo.action.reopen": {
+    "ko": "다시 열기",
+    "en": "Reopen",
+    "ios": ["Todo/todo.action.reopen"]
+  },
+  "Todo/todo.action.report": {
+    "ko": "신고",
+    "en": "Report",
+    "ios": ["Todo/todo.action.report"]
+  },
+  "Todo/todo.action.status": {
+    "ko": "상태 변경",
+    "en": "Change status",
+    "ios": ["Todo/todo.action.status"]
+  },
+  "Todo/todo.chip.accessibilityLabel": {
+    "ko": "{name}, {role}",
+    "en": "{name}, {role}",
+    "ios": ["Todo/todo.chip.accessibilityLabel"],
+    "iosArgs": ["name", "role"]
+  },
+  "Todo/todo.confirm.clearCompletedAction": {
+    "ko": "정리",
+    "en": "Clear",
+    "ios": ["Todo/todo.confirm.clearCompletedAction"]
+  },
+  "Todo/todo.confirm.deleteMessage": {
+    "ko": "할 일과 첨부파일이 함께 삭제됩니다.",
+    "en": "This to-do and its attachments will be deleted.",
+    "ios": ["Todo/todo.confirm.deleteMessage"]
+  },
+  "Todo/todo.confirm.discardAction": {
+    "ko": "버리기",
+    "en": "Discard",
+    "ios": ["Todo/todo.confirm.discardAction"]
+  },
+  "Todo/todo.confirm.leaveAction": {
+    "ko": "해제",
+    "en": "Remove",
+    "ios": ["Todo/todo.confirm.leaveAction"]
+  },
+  "Todo/todo.confirm.leaveMessage": {
+    "ko": "이 할 일이 내 보드에서 제거됩니다.",
+    "en": "This to-do will be removed from your board.",
+    "ios": ["Todo/todo.confirm.leaveMessage"]
+  },
+  "Todo/todo.drag.dropHere": {
+    "ko": "맨 아래로 놓기",
+    "en": "Drop at end",
+    "ios": ["Todo/todo.drag.dropHere"]
+  },
+  "Todo/todo.empty.message": {
+    "ko": "이 상태에 할 일을 추가해 보세요.",
+    "en": "Add a to-do to this status.",
+    "ios": ["Todo/todo.empty.message"]
+  },
+  "Todo/todo.empty.title": {
+    "ko": "할 일이 없습니다",
+    "en": "No to-dos",
+    "ios": ["Todo/todo.empty.title"]
+  },
+  "Todo/todo.error.attachments": {
+    "ko": "첨부파일을 불러오지 못했습니다.",
+    "en": "Couldn't load attachments.",
+    "ios": ["Todo/todo.error.attachments"]
+  },
+  "Todo/todo.error.attachmentsRequired": {
+    "ko": "수정 전에 기존 첨부파일을 불러와 주세요.",
+    "en": "Load the existing attachments before editing.",
+    "ios": ["Todo/todo.error.attachmentsRequired"]
+  },
+  "Todo/todo.error.create": {
+    "ko": "할 일을 추가하지 못했습니다.",
+    "en": "Couldn't add the to-do.",
+    "ios": ["Todo/todo.error.create"]
+  },
+  "Todo/todo.error.leaveTag": {
+    "ko": "태그를 해제하지 못했습니다.",
+    "en": "Couldn't remove your tag.",
+    "ios": ["Todo/todo.error.leaveTag"]
+  },
+  "Todo/todo.error.load": {
+    "ko": "할 일을 불러오지 못했습니다.",
+    "en": "Couldn't load to-dos.",
+    "ios": ["Todo/todo.error.load"]
+  },
+  "Todo/todo.error.offlineQueue": {
+    "ko": "할 일을 나중에 저장하지 못했습니다. 다시 시도해 주세요.",
+    "en": "Couldn't save the to-do for later. Please try again.",
+    "ios": ["Todo/todo.error.offlineQueue"]
+  },
+  "Todo/todo.error.offlineReadOnly": {
+    "ko": "이 작업은 온라인 상태에서 이용할 수 있습니다.",
+    "en": "This action is available when you are online.",
+    "ios": ["Todo/todo.error.offlineReadOnly"]
+  },
+  "Todo/todo.error.offlineUnsupported": {
+    "ko": "오프라인에서는 태그와 첨부파일이 없는 일반 할 일만 만들 수 있습니다.",
+    "en": "Offline to-do creation supports plain to-dos without tags or attachments.",
+    "ios": ["Todo/todo.error.offlineUnsupported"]
+  },
+  "Todo/todo.error.reorder": {
+    "ko": "할 일 순서를 변경하지 못했습니다.",
+    "en": "Couldn't reorder the to-do.",
+    "ios": ["Todo/todo.error.reorder"]
+  },
+  "Todo/todo.error.title": {
+    "ko": "할 일 오류",
+    "en": "To-do error",
+    "ios": ["Todo/todo.error.title"]
+  },
+  "Todo/todo.field.content": {
+    "ko": "내용",
+    "en": "Details",
+    "ios": ["Todo/todo.field.content"]
+  },
+  "Todo/todo.field.dueDate": {
+    "ko": "마감일",
+    "en": "Due date",
+    "ios": ["Todo/todo.field.dueDate"]
+  },
+  "Todo/todo.field.owner": {
+    "ko": "작성자",
+    "en": "Owner",
+    "ios": ["Todo/todo.field.owner"]
+  },
+  "Todo/todo.field.setDueDate": {
+    "ko": "마감일 설정",
+    "en": "Set a due date",
+    "ios": ["Todo/todo.field.setDueDate"]
+  },
+  "Todo/todo.field.status": {
+    "ko": "상태",
+    "en": "Status",
+    "ios": ["Todo/todo.field.status"]
+  },
+  "Todo/todo.field.title": {
+    "ko": "제목",
+    "en": "Title",
+    "ios": ["Todo/todo.field.title"]
+  },
+  "Todo/todo.form.editTitle": {
+    "ko": "할 일 수정",
+    "en": "Edit to-do",
+    "ios": ["Todo/todo.form.editTitle"]
+  },
+  "Todo/todo.label.attachments": {
+    "ko": "첨부파일",
+    "en": "Attachments",
+    "ios": ["Todo/todo.label.attachments"]
+  },
+  "Todo/todo.label.shared": {
+    "ko": "공유된 할 일",
+    "en": "Shared to-do",
+    "ios": ["Todo/todo.label.shared"]
+  },
+  "Todo/todo.loading": {
+    "ko": "할 일을 불러오는 중…",
+    "en": "Loading to-dos…",
+    "ios": ["Todo/todo.loading"]
+  },
+  "Todo/todo.offline.cached": {
+    "ko": "오프라인 — 저장된 할 일을 표시 중",
+    "en": "Offline — showing saved to-dos",
+    "ios": ["Todo/todo.offline.cached"]
+  },
+  "Todo/todo.offline.pending": {
+    "ko": "동기화를 기다리는 할 일 {arg1}개",
+    "en": "{arg1} to-do(s) waiting to sync",
+    "ios": ["Todo/todo.offline.pending"],
+    "iosArgs": ["arg1:d"]
+  },
+  "Todo/todo.status.unknown": {
+    "ko": "알 수 없음",
+    "en": "Unknown",
+    "ios": ["Todo/todo.status.unknown"]
+  }
+}

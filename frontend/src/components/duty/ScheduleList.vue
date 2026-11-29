@@ -22,6 +22,7 @@ import type { NormalizedAttachment } from '@/types'
 import { normalizeAttachment } from '@/api/attachment'
 import { buildDisplayTagMembers } from '@/utils/tagMembers'
 import { canEditCalendarSchedule, canReportCalendarSchedule } from '@/utils/schedulePermissions'
+import { formatDisplayDateTime } from '@/utils/date'
 
 interface Schedule {
   id: string
@@ -373,7 +374,7 @@ function handleTagClick(schedule: Schedule) {
               <span>{{ t('duty.schedule.list.lastEditor') }}</span>
               <ProfileAvatar :member-id="schedule.lastEditedBy.id" :name="schedule.lastEditedBy.name" :has-profile-photo="schedule.lastEditedBy.hasProfilePhoto" :profile-photo-version="schedule.lastEditedBy.profilePhotoVersion" size="xs" />
               <span>{{ schedule.lastEditedBy.name }}</span>
-              <time v-if="schedule.lastEditedAt" :datetime="schedule.lastEditedAt">{{ new Date(schedule.lastEditedAt).toLocaleString() }}</time>
+              <time v-if="schedule.lastEditedAt" :datetime="schedule.lastEditedAt">{{ formatDisplayDateTime(schedule.lastEditedAt) }}</time>
             </div>
 
             <div v-if="schedule.description" class="mt-2 pt-2 border-t border-dp-border-primary flex items-start gap-2">

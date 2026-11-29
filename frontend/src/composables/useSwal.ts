@@ -32,6 +32,21 @@ const Toast = Swal.mixin({
   },
 })
 
+export interface ConfirmActionOptions {
+  /** i18n key: a question naming the target, e.g. "친구를 삭제할까요?". */
+  title: string
+  /** i18n key for an optional body line. */
+  message?: string
+  /** Interpolation values for `title` and `message`. */
+  params?: Record<string, unknown>
+  /** i18n key: a short verb such as 삭제 / Remove. Labels are rendered as HTML by Swal, so they are never interpolated. */
+  confirmLabel: string
+  /** i18n key; defaults to 취소 / Cancel. */
+  cancelLabel?: string
+  destructive?: boolean
+  animation?: boolean
+}
+
 export function useSwal() {
   type ChoiceResult = 'confirm' | 'deny' | 'cancel'
 
@@ -121,6 +136,7 @@ export function useSwal() {
       confirmButtonColor: colors.confirmButtonColor,
       denyButtonColor: colors.cancelButtonColor,
       cancelButtonColor: colors.cancelButtonColor,
+      customClass: { popup: 'dp-swal-choice' },
     }).then((result) => {
       if (result.isConfirmed) return 'confirm'
       if (result.isDenied) return 'deny'
@@ -143,6 +159,31 @@ export function useSwal() {
       cancelButtonText: translateGlobal('common.actions.cancel'),
       confirmButtonColor: colors.dangerButtonColor,
       cancelButtonColor: colors.cancelButtonColor,
+    }).then((result) => result.isConfirmed)
+  }
+
+  // The title and body may interpolate user-provided names, so they go through text-only options
+  // (titleText, text), never the HTML ones.
+  const confirmAction = ({
+    title,
+    message,
+    params,
+    confirmLabel,
+    cancelLabel = 'common.actions.cancel',
+    destructive = false,
+    animation,
+  }: ConfirmActionOptions): Promise<boolean> => {
+    const colors = getSwalColors()
+    return Swal.fire({
+      icon: destructive ? 'warning' : 'question',
+      titleText: translateGlobal(title, params),
+      ...(message === undefined ? {} : { text: translateGlobal(message, params) }),
+      showCancelButton: true,
+      confirmButtonText: translateGlobal(confirmLabel),
+      cancelButtonText: translateGlobal(cancelLabel),
+      confirmButtonColor: destructive ? colors.dangerButtonColor : colors.confirmButtonColor,
+      cancelButtonColor: colors.cancelButtonColor,
+      ...(animation === undefined ? {} : { animation }),
     }).then((result) => result.isConfirmed)
   }
 
@@ -184,6 +225,7 @@ export function useSwal() {
     showSuccess,
     showInfo,
     confirm,
+    confirmAction,
     choose,
     confirmDelete,
     toastSuccess,

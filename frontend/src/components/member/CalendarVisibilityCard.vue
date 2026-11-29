@@ -156,7 +156,7 @@ async function setVisibility(value: CalendarVisibility) {
 </script>
 
 <template>
-  <section class="rounded-xl shadow-sm p-6 mb-4 bg-dp-bg-card border border-dp-border-primary">
+  <section class="rounded-xl shadow-sm p-6 mb-4 max-sm:rounded-lg max-sm:p-4 bg-dp-bg-card border border-dp-border-primary">
     <h2 class="text-lg font-semibold mb-4 flex items-center gap-2 text-dp-text-primary">
       <Eye class="w-5 h-5 text-dp-text-secondary" />
       {{ t('member.visibility.sectionTitle') }}

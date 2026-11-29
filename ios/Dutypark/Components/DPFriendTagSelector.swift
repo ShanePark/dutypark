@@ -195,9 +195,9 @@ struct DPFriendTagSelector: View {
                     .frame(width: 40, height: 40)
                     .background(DPColor.backgroundTertiary)
                     .clipShape(Circle())
-                Text(localized("friendTag.title"))
+                Text(localized("friendTag.expand"))
                     .font(DPTypography.label)
-                    .foregroundStyle(DPColor.textPrimary)
+                    .foregroundStyle(DPColor.textMuted)
                 Spacer(minLength: 0)
                 if !selection.isEmpty {
                     Text(format("friendTag.selected", selection.count))

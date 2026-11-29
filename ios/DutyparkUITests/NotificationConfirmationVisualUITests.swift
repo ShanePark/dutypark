@@ -151,7 +151,7 @@ final class NotificationConfirmationVisualUITests: XCTestCase {
 
         assertCenteredConfirmation(
             in: app,
-            title: "알림 삭제",
+            title: "알림을 삭제할까요?",
             message: "이 알림을 삭제하시겠습니까?",
             confirmTitle: "삭제"
         )
@@ -173,9 +173,9 @@ final class NotificationConfirmationVisualUITests: XCTestCase {
 
         assertCenteredConfirmation(
             in: app,
-            title: "읽은 알림 삭제",
+            title: "읽은 알림을 삭제할까요?",
             message: "읽은 알림을 모두 삭제하시겠습니까?",
-            confirmTitle: "읽은 알림 삭제"
+            confirmTitle: "삭제"
         )
         capture("parity-ios-read-notifications-delete-confirmation-after")
     }

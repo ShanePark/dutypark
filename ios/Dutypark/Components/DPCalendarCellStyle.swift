@@ -29,6 +29,7 @@ nonisolated enum DPCalendarCellStyle {
     static let cellTopPadding: CGFloat = 4
     /// Narrow enough that a full "HH:MM~HH:MM" time fits one line at the 375pt width.
     static let cellHorizontalPadding: CGFloat = 1.5
+    static let todayCircleDiameter: CGFloat = 20
     static let outsideDutyWeight = 0.6
 
     static let gutterColor = DPColor.borderPrimary
@@ -170,7 +171,15 @@ nonisolated enum DPCalendarCellStyle {
         return DPColor.textSecondary
     }
 
-    /// The weekday header column filled red for today, only while today's month is shown.
+    /// Today's column header is inked like body text and underlined, rather than filled
+    /// with a colour a duty could also use.
+    static let todayWeekdayUnderlineWidth: CGFloat = 2
+
+    static func weekdayHeaderInk(_ index: Int, isToday: Bool) -> Color {
+        isToday ? DPColor.textPrimary : weekdayColor(index)
+    }
+
+    /// The weekday header column marked for today, only while today's month is shown.
     static func todayWeekdayIndex(
         year: Int,
         month: Int,
@@ -188,7 +197,7 @@ nonisolated enum DPCalendarCellStyle {
         Color(uiColor: UIColor(calendarHex: hex, alpha: opacity))
     }
 
-    private static func dynamic(light: UInt32, dark: UInt32) -> Color {
+    fileprivate static func dynamic(light: UInt32, dark: UInt32) -> Color {
         Color(uiColor: UIColor { traits in
             UIColor(calendarHex: traits.userInterfaceStyle == .dark ? dark : light)
         })
@@ -231,19 +240,34 @@ nonisolated struct DPCalendarDayNumber: View {
     }
 
     var body: some View {
-        Text(verbatim: String(day))
-            .font(DPFont.bold(size: DPCalendarCellStyle.dayNumberFontSize, relativeTo: .caption))
-            .monospacedDigit()
-            .foregroundStyle(
-                isToday
-                    ? DPCalendarTodayStrip.ink
-                    : DPCalendarCellStyle.dayNumberColor(
+        if isToday {
+            Text(verbatim: String(day))
+                .font(DPFont.bold(size: 12, relativeTo: .caption))
+                .monospacedDigit()
+                .foregroundStyle(Color.white)
+                .frame(
+                    width: DPCalendarCellStyle.todayCircleDiameter,
+                    height: DPCalendarCellStyle.todayCircleDiameter
+                )
+                .background(Circle().fill(DPCalendarCellStyle.todayColor))
+                .modifier(DPCalendarTodayCircleInset())
+                .padding(.leading, -1)
+                // The circle overhangs the header by a point each way, so today's header is
+                // as tall as every other and ribbon lanes stay level across the row.
+                .padding(.vertical, -1)
+        } else {
+            Text(verbatim: String(day))
+                .font(DPFont.bold(size: DPCalendarCellStyle.dayNumberFontSize, relativeTo: .caption))
+                .monospacedDigit()
+                .foregroundStyle(
+                    DPCalendarCellStyle.dayNumberColor(
                         dutyColor: dutyColor,
                         isCurrentMonth: isCurrentMonth,
                         weekdayIndex: weekdayIndex,
                         hasHoliday: hasHoliday
                     )
-            )
+                )
+        }
     }
 }
 
@@ -255,9 +279,16 @@ nonisolated struct DPCalendarWeekdayHeaderCell: View {
     var body: some View {
         Text(verbatim: label)
             .font(DPFont.bold(size: DPCalendarCellStyle.weekdayFontSize, relativeTo: .caption))
-            .foregroundStyle(isToday ? Color.white : DPCalendarCellStyle.weekdayColor(weekdayIndex))
+            .foregroundStyle(DPCalendarCellStyle.weekdayHeaderInk(weekdayIndex, isToday: isToday))
             .frame(maxWidth: .infinity, minHeight: DPCalendarCellStyle.weekdayHeaderHeight)
-            .background(isToday ? DPCalendarCellStyle.todayColor : DPCalendarCellStyle.weekdayHeaderBackground)
+            .background(DPCalendarCellStyle.weekdayHeaderBackground)
+            .overlay(alignment: .bottom) {
+                if isToday {
+                    DPColor.textPrimary
+                        .frame(height: DPCalendarCellStyle.todayWeekdayUnderlineWidth)
+                        .accessibilityHidden(true)
+                }
+            }
     }
 }
 
@@ -276,7 +307,8 @@ nonisolated struct DPCalendarWeekdayRow: View {
 }
 
 /// One day tile of a flat month grid: the fill, the date number with its accessory,
-/// and the day's content. Today's date row is a red strip across the tile's top.
+/// and the day's content. Today is the same tile lifted off the grid as a card, its
+/// numeral in a red circle.
 nonisolated struct DPCalendarDayTile<Accessory: View, Content: View>: View {
     let day: Int
     let weekdayIndex: Int
@@ -284,10 +316,13 @@ nonisolated struct DPCalendarDayTile<Accessory: View, Content: View>: View {
     let isCurrentMonth: Bool
     let isToday: Bool
     var hasHoliday = false
-    /// A border for a selected, highlighted or focused day, drawn over today's strip.
+    /// A border for a selected, highlighted or focused day.
     var highlight: Color?
     /// The tile's column when it draws a ribbon that reaches over the next tiles of its row.
     var ribbonColumn: Int?
+    /// Where the grid's edges are, so a lifted today grows away from them.
+    var isFirstRow = false
+    var isLastRow = false
     @ViewBuilder var accessory: () -> Accessory
     @ViewBuilder var content: () -> Content
 
@@ -306,16 +341,7 @@ nonisolated struct DPCalendarDayTile<Accessory: View, Content: View>: View {
                 accessory()
             }
             .frame(minHeight: 18)
-            .padding(.horizontal, isToday ? DPCalendarTodayStrip.textInset : 0)
             .padding(.bottom, 2)
-            .background {
-                if isToday {
-                    DPCalendarTodayStrip.Band()
-                        .padding(.top, -DPCalendarTodayStrip.bleed.top)
-                        .padding(.leading, -DPCalendarTodayStrip.bleed.leading)
-                        .padding(.trailing, -DPCalendarTodayStrip.bleed.trailing)
-                }
-            }
             // The tallest tile of a row is placed at exactly its measured height, and the
             // stack could then propose less than two lines to the first of several wrapping
             // titles, which collapses it to one truncated line. Content keeps its full height.
@@ -327,14 +353,39 @@ nonisolated struct DPCalendarDayTile<Accessory: View, Content: View>: View {
         .padding(.horizontal, DPCalendarCellStyle.cellHorizontalPadding)
         .padding(.bottom, 5)
         .frame(maxWidth: .infinity, minHeight: DPCalendarCellStyle.cellMinimumHeight, alignment: .topLeading)
-        .background(DPCalendarCellStyle.cellBackground(dutyColor: dutyColor, isCurrentMonth: isCurrentMonth))
-        .overlay {
-            if ring == .highlight, let highlight {
-                Rectangle().strokeBorder(highlight, lineWidth: DPCalendarTileRing.highlightWidth)
-                    .allowsHitTesting(false)
+        .background {
+            if isToday {
+                DPCalendarTodayLift.Card(fill: fill, placement: liftPlacement)
+            } else {
+                fill
             }
         }
-        .zIndex(DPCalendarTileRing.zIndex(ring: ring, ribbonColumn: ribbonColumn))
+        .overlay {
+            if ring == .highlight, let highlight {
+                let width = DPCalendarTileRing.highlightWidth
+                if isToday {
+                    DPCalendarTodayLift.CardShape(placement: liftPlacement, outset: -width / 2)
+                        .stroke(highlight, lineWidth: width)
+                        .allowsHitTesting(false)
+                } else {
+                    Rectangle()
+                        .strokeBorder(highlight, lineWidth: width)
+                        .allowsHitTesting(false)
+                }
+            }
+        }
+        .modifier(DPCalendarTodayLift.Effect(isActive: isToday, placement: liftPlacement))
+        // Today's own slot keeps its fill under the card, where the card stands off an edge.
+        .background { if isToday { fill } }
+        .zIndex(DPCalendarTileRing.zIndex(ring: ring, ribbonColumn: ribbonColumn, isToday: isToday))
+    }
+
+    private var fill: Color {
+        DPCalendarCellStyle.cellBackground(dutyColor: dutyColor, isCurrentMonth: isCurrentMonth)
+    }
+
+    private var liftPlacement: DPCalendarTodayLift.Placement {
+        DPCalendarTodayLift.placement(column: weekdayIndex, isFirstRow: isFirstRow, isLastRow: isLastRow)
     }
 
     private var ring: DPCalendarTileRing {
@@ -342,7 +393,7 @@ nonisolated struct DPCalendarDayTile<Accessory: View, Content: View>: View {
     }
 }
 
-/// The one ring a tile draws: a selection border. Today is marked by its strip instead.
+/// The one ring a tile draws: a selection border. Today is marked by its lift instead.
 nonisolated enum DPCalendarTileRing: Equatable {
     case none
     case highlight
@@ -356,43 +407,190 @@ nonisolated enum DPCalendarTileRing: Equatable {
 
     /// A selected tile sits above its neighbours. A tile that draws a ribbon over the
     /// following tiles sits above all of them, the earlier column higher, so each ribbon
-    /// stays on top of the tiles it crosses.
-    static func zIndex(ring: DPCalendarTileRing, ribbonColumn: Int?) -> Double {
+    /// stays on top of the tiles it crosses. Today sits above everything, so its shadow
+    /// falls on its neighbours; it redraws its stretch of any ribbon that crosses it.
+    static func zIndex(ring: DPCalendarTileRing, ribbonColumn: Int?, isToday: Bool = false) -> Double {
+        if isToday { return DPCalendarTodayLift.zIndex }
         if let ribbonColumn { return 3 + Double(6 - ribbonColumn) }
         return ring == .highlight ? 1 : 0
     }
 }
 
-/// Today's date row (web `E2`): a red strip from the tile's top, left and right edges,
-/// the same red in light and dark, carrying a white numeral and any pinned D-Day label,
-/// with a faint dark hairline beneath it.
-nonisolated enum DPCalendarTodayStrip {
-    static let background = DPCalendarCellStyle.todayColor
-    static let ink = Color.white
-    static let hairlineWidth: CGFloat = 1
-    static let hairlineOpacity = 0.2
-    /// The text sits a little in from the strip's edges.
-    static let textInset: CGFloat = 2
-    /// How far the strip reaches past the date row to the tile's edges.
-    static let bleed = EdgeInsets(
-        top: DPCalendarCellStyle.cellTopPadding,
-        leading: DPCalendarCellStyle.cellHorizontalPadding,
-        bottom: 0,
-        trailing: DPCalendarCellStyle.cellHorizontalPadding
-    )
+/// Today (web `F`): the day's own tile, scaled up a little, rounded, with a drop shadow
+/// and a thin halo in the page colour. Nothing about it is a colour a duty could share.
+nonisolated enum DPCalendarTodayLift {
+    /// The web's phone lift (1.03), which keeps the card clear of the next row's date.
+    static let scale: CGFloat = 1.03
+    /// The share of its tile's length the card grows by on each side facing another day.
+    static let overhang = (scale - 1) / 2
+    static let cornerRadius: CGFloat = 8
+    /// The web's `0 8px 20px rgb(0 0 0 / 35%)`.
+    static let shadowOpacity = 0.35
+    static let shadowRadius: CGFloat = 10
+    static let shadowY: CGFloat = 4
+    static let haloWidth: CGFloat = 1.5
+    static let haloColor = DPCalendarCellStyle.dynamic(light: 0xFFFFFF, dark: 0x111827)
+    /// How far a card on a grid edge stands in from it: the halo then sits flush on the
+    /// edge, and the grid's rounded clip never cuts it or the card's corners.
+    static let edgeInset = haloWidth
+    /// Above every ribbon tile (at most 9).
+    static let zIndex: Double = 10
+    /// Today's unscaled tile, which the ribbons inside it measure against.
+    static let tileSpace = "DPCalendarTodayLiftTile"
 
-    /// The hairline is the strip's last point, so the date row keeps its height.
-    nonisolated struct Band: View {
+    /// How the tile's content is lifted: scaled about `anchor`, then moved by `shift`.
+    struct Placement: Equatable {
+        let anchor: UnitPoint
+        let shift: CGSize
+    }
+
+    /// On a grid edge the card stands in by `edgeInset`, where the grid's clip would
+    /// otherwise cut it, so it is narrower there than the uniformly scaled content. The
+    /// content is centred on that card (scaled about the quarter point, moved half the
+    /// inset), so its padding keeps the date inside the card on both sides.
+    static func placement(column: Int, isFirstRow: Bool, isLastRow: Bool) -> Placement {
+        let x: CGFloat = column == 0 ? 1 : column == 6 ? -1 : 0
+        let y: CGFloat = isFirstRow == isLastRow ? 0 : isFirstRow ? 1 : -1
+        return Placement(
+            anchor: UnitPoint(x: 0.5 - x / 4, y: 0.5 - y / 4),
+            shift: CGSize(width: x * edgeInset / 2, height: y * edgeInset / 2)
+        )
+    }
+
+    /// Where the lifted card is drawn for a tile laid out at `frame`: each side facing
+    /// another day grows by half the lift's growth, as on a mid-grid card, and each side
+    /// on a grid edge stands in by `edgeInset`.
+    static func liftedFrame(_ frame: CGRect, placement: Placement) -> CGRect {
+        func side(standsIn: Bool, length: CGFloat) -> CGFloat { standsIn ? -edgeInset : overhang * length }
+        let leading = side(standsIn: placement.shift.width > 0, length: frame.width)
+        let trailing = side(standsIn: placement.shift.width < 0, length: frame.width)
+        let top = side(standsIn: placement.shift.height > 0, length: frame.height)
+        let bottom = side(standsIn: placement.shift.height < 0, length: frame.height)
+        return CGRect(
+            x: frame.minX - leading,
+            y: frame.minY - top,
+            width: frame.width + leading + trailing,
+            height: frame.height + top + bottom
+        )
+    }
+
+    /// Where `rect`, drawn in the lifted tile, lies in the tile's own unlifted layout at
+    /// `frame`: the content's lift undone.
+    static func unlifted(_ rect: CGRect, in frame: CGRect, placement: Placement) -> CGRect {
+        let pivot = CGPoint(
+            x: frame.minX + frame.width * placement.anchor.x,
+            y: frame.minY + frame.height * placement.anchor.y
+        )
+        return CGRect(
+            x: pivot.x + (rect.minX - placement.shift.width - pivot.x) / scale,
+            y: pivot.y + (rect.minY - placement.shift.height - pivot.y) / scale,
+            width: rect.width / scale,
+            height: rect.height / scale
+        )
+    }
+
+    /// Lifts today's tile and tells its ribbons how. Other tiles are left untouched: the
+    /// coordinate space and transform pixel-round a tile's layout, which would wrap time
+    /// ranges that otherwise fit.
+    struct Effect: ViewModifier {
+        let isActive: Bool
+        let placement: Placement
+
+        func body(content: Content) -> some View {
+            if isActive {
+                content
+                    .coordinateSpace(.named(DPCalendarTodayLift.tileSpace))
+                    .environment(\.dpCalendarTodayLift, placement)
+                    .scaleEffect(DPCalendarTodayLift.scale, anchor: placement.anchor)
+                    .offset(placement.shift)
+            } else {
+                content
+            }
+        }
+    }
+
+    /// How far today's date circle stands inside its card's leading and top edges, in the
+    /// unlifted tile: the interior cells' top inset, which clears the 1.5pt selection stroke.
+    static let circleInset: CGFloat = 3
+
+    /// How far to move a date circle laid out at `circle` (in the unlifted tile of
+    /// `tileSize`) so it stands `circleInset` inside the card on every column and row.
+    /// An edge card stands in from its tile, so its circle moves further than a mid-grid
+    /// one; it never moves up or left of its layout.
+    static func circleOffset(circle: CGRect, tileSize: CGSize, placement: Placement) -> CGSize {
+        let tile = CGRect(origin: .zero, size: tileSize)
+        let card = unlifted(liftedFrame(tile, placement: placement), in: tile, placement: placement)
+        return CGSize(
+            width: max(0, card.minX + circleInset - circle.minX),
+            height: max(0, card.minY + circleInset - circle.minY)
+        )
+    }
+
+    /// The card under today's content: its fill clipped to the rounded shape, the shadow,
+    /// and the halo just outside it.
+    struct Card: View {
+        let fill: Color
+        let placement: Placement
+
         var body: some View {
-            DPCalendarTodayStrip.background
-                .overlay(alignment: .bottom) {
-                    Color.black.opacity(DPCalendarTodayStrip.hairlineOpacity)
-                        .frame(height: DPCalendarTodayStrip.hairlineWidth)
+            let lift = DPCalendarTodayLift.self
+            CardShape(placement: placement)
+                .fill(fill)
+                .shadow(color: .black.opacity(lift.shadowOpacity), radius: lift.shadowRadius, y: lift.shadowY)
+                .overlay {
+                    CardShape(placement: placement, outset: lift.haloWidth / 2)
+                        .stroke(lift.haloColor, lineWidth: lift.haloWidth)
                 }
-                .allowsHitTesting(false)
                 .accessibilityHidden(true)
         }
     }
+
+    /// The card's rounded outline grown by `outset`, drawn inside the lifted tile: its
+    /// `liftedFrame` mapped back through the content's lift, so the lift lands it there.
+    struct CardShape: Shape {
+        let placement: Placement
+        var outset: CGFloat = 0
+
+        nonisolated func path(in rect: CGRect) -> Path {
+            let card = DPCalendarTodayLift.unlifted(
+                DPCalendarTodayLift.liftedFrame(rect, placement: placement),
+                in: rect,
+                placement: placement
+            )
+            return RoundedRectangle(cornerRadius: DPCalendarTodayLift.cornerRadius + outset)
+                .path(in: card.insetBy(dx: -outset, dy: -outset))
+        }
+    }
+}
+
+/// Moves today's date circle inside its card, read from the lift's environment, which is
+/// set inside a lifted today tile only. A visual effect, so the date row's layout (and
+/// the ribbon lanes level with it) stays as on every other day.
+struct DPCalendarTodayCircleInset: ViewModifier {
+    @Environment(\.dpCalendarTodayLift) private var lift
+
+    func body(content: Content) -> some View {
+        if let placement = lift {
+            content.visualEffect { content, proxy in
+                let space = NamedCoordinateSpace.named(DPCalendarTodayLift.tileSpace)
+                let offset = proxy.bounds(of: space).map {
+                    DPCalendarTodayLift.circleOffset(
+                        circle: proxy.frame(in: space),
+                        tileSize: $0.size,
+                        placement: placement
+                    )
+                } ?? .zero
+                return content.offset(offset)
+            }
+        } else {
+            content
+        }
+    }
+}
+
+extension EnvironmentValues {
+    /// How today's tile is lifted, inside today's tile only.
+    @Entry var dpCalendarTodayLift: DPCalendarTodayLift.Placement?
 }
 
 /// One item line inside a tile (a schedule or a D-Day marker). Items after the first

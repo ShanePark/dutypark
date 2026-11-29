@@ -7,8 +7,9 @@ import SwiftUI
 /// side items differ. The container reaches `marginOutset` past the bar's margin on each side;
 /// the leading item starts at the container's edge, the trailing item stays at the margin.
 nonisolated struct DPMonthHeaderPlacement: Equatable, Sendable {
-    /// Gap kept between a side item and the capsule.
-    static let capsuleSpacing: CGFloat = 2
+    /// Gap kept between a side item and the capsule. The capsule's border and shadow make a
+    /// narrower gap read as the member name touching it.
+    static let capsuleSpacing: CGFloat = 6
 
     /// How far the header reaches into the bar's 16pt margin: down to the `DPSpacing.small`
     /// (8pt) inset of the content below, so the leading item lines up with it instead of

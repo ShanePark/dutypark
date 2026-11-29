@@ -7,22 +7,30 @@ import FileUploader from '@/components/common/FileUploader.vue'
 import CharacterCounter from '@/components/common/CharacterCounter.vue'
 import DatePickerField from '@/components/common/DatePickerField.vue'
 import FriendTagSelector from '@/components/common/FriendTagSelector.vue'
+import TodoAssigneePicker, { type AssigneeCandidate } from '@/components/todo/TodoAssigneePicker.vue'
 import SaveShortcutHint from '@/components/common/SaveShortcutHint.vue'
 import { useEscapeKey } from '@/composables/useEscapeKey'
 import { useSaveShortcut } from '@/composables/useSaveShortcut'
 import type { NormalizedAttachment, TaggableFriend, TodoStatus } from '@/types'
 import { useSwal } from '@/composables/useSwal'
+import { useTouchedFields } from '@/composables/useTouchedFields'
 import { hasUnsavedTodoChanges, type TodoDismissalDraft } from '@/utils/formDismissal'
 
 interface Props {
   isOpen: boolean
   initialStatus?: TodoStatus
   friends?: TaggableFriend[]
+  currentMemberId?: number | null
+  currentMemberHasProfilePhoto?: boolean
+  currentMemberProfilePhotoVersion?: number
 }
 
 const props = withDefaults(defineProps<Props>(), {
   initialStatus: 'TODO',
   friends: () => [],
+  currentMemberId: null,
+  currentMemberHasProfilePhoto: false,
+  currentMemberProfilePhotoVersion: 0,
 })
 
 const emit = defineEmits<{
@@ -33,6 +41,7 @@ const emit = defineEmits<{
     status: TodoStatus
     dueDate?: string
     tagFriendIds?: number[]
+    assigneeIds?: number[]
     attachmentSessionId?: string
     orderedAttachmentIds?: string[]
   }): void
@@ -43,6 +52,7 @@ const content = ref('')
 const status = ref<TodoStatus>('TODO')
 const dueDate = ref('')
 const tagFriendIds = ref<number[]>([])
+const assigneeIds = ref<number[]>([])
 const attachments = ref<NormalizedAttachment[]>([])
 const sessionId = ref<string | null>(null)
 const isUploading = ref(false)
@@ -53,11 +63,12 @@ const isDesktop = ref(
 )
 let desktopMediaQuery: MediaQueryList | null = null
 
-const { showWarning, showError, confirm } = useSwal()
+const { showWarning, showError, confirmAction } = useSwal()
 
 const { t } = useI18n()
 
 const isTitleMissing = computed(() => !title.value.trim())
+const titleFields = useTouchedFields<'title'>()
 
 function emptyDraft(initialStatus: TodoStatus): TodoDismissalDraft {
   return {
@@ -66,6 +77,7 @@ function emptyDraft(initialStatus: TodoStatus): TodoDismissalDraft {
     status: initialStatus,
     dueDate: '',
     tagFriendIds: [],
+    assigneeIds: [],
   }
 }
 
@@ -81,6 +93,7 @@ function hasUnsavedChanges() {
       status: status.value,
       dueDate: dueDate.value,
       tagFriendIds: tagFriendIds.value,
+      assigneeIds: assigneeIds.value,
     },
     [],
     attachments.value.map((attachment) => attachment.id),
@@ -89,13 +102,13 @@ function hasUnsavedChanges() {
 }
 
 async function confirmDiscardChanges() {
-  return confirm(
-    t('common.unsavedChanges.message'),
-    t('common.unsavedChanges.title'),
-    t('common.unsavedChanges.discard'),
-    t('common.actions.cancel'),
-    { animation: false },
-  )
+  return confirmAction({
+    title: 'common.unsavedChanges.title',
+    message: 'common.unsavedChanges.message',
+    confirmLabel: 'common.unsavedChanges.discard',
+    destructive: true,
+    animation: false,
+  })
 }
 
 const statusOptions = computed<Array<{ value: TodoStatus; label: string; icon: typeof ListTodo; colorClass: string }>>(() => [
@@ -224,6 +237,29 @@ const selectedTagSummaries = computed(() => {
   })
 })
 
+// Friends are tagged first; only the author and the tagged friends, in tag order, can be assigned.
+const assigneeCandidates = computed<AssigneeCandidate[]>(() => {
+  const me: AssigneeCandidate[] = props.currentMemberId != null
+    ? [{
+        id: props.currentMemberId,
+        name: '',
+        hasProfilePhoto: props.currentMemberHasProfilePhoto,
+        profilePhotoVersion: props.currentMemberProfilePhotoVersion,
+      }]
+    : []
+  const tagged = tagFriendIds.value.flatMap((id) => props.friends.filter((friend) => friend.id === id))
+  return [...me, ...tagged]
+})
+
+const showsAssigneeTagHint = computed(() => props.friends.length > 0 && tagFriendIds.value.length === 0)
+
+// Untagging a friend also unassigns them; unassigning keeps the tag.
+watch(tagFriendIds, (ids, previousIds) => {
+  const untagged = previousIds.filter((id) => !ids.includes(id))
+  if (untagged.length === 0) return
+  assigneeIds.value = assigneeIds.value.filter((id) => !untagged.includes(id))
+})
+
 function handleDesktopMediaChange(event: MediaQueryListEvent) {
   isDesktop.value = event.matches
   if (event.matches) {
@@ -261,9 +297,11 @@ watch(
       status.value = props.initialStatus
       dueDate.value = ''
       tagFriendIds.value = []
+      assigneeIds.value = []
       attachments.value = []
       sessionId.value = null
       isUploading.value = false
+      titleFields.reset()
     } else {
       closeStatusMenu()
     }
@@ -283,6 +321,7 @@ async function handleClose() {
     status.value = 'TODO'
     dueDate.value = ''
     tagFriendIds.value = []
+    assigneeIds.value = []
     attachments.value = []
     sessionId.value = null
     isUploading.value = false
@@ -310,6 +349,7 @@ function handleSave() {
     status: status.value,
     dueDate: dueDate.value || undefined,
     tagFriendIds: tagFriendIds.value.length ? [...tagFriendIds.value] : undefined,
+    assigneeIds: assigneeIds.value.length ? [...assigneeIds.value] : undefined,
     attachmentSessionId: sessionId.value || undefined,
     orderedAttachmentIds: orderedAttachmentIds.length > 0 ? orderedAttachmentIds : undefined,
   })
@@ -323,6 +363,7 @@ function handleSave() {
   status.value = 'TODO'
   dueDate.value = ''
   tagFriendIds.value = []
+  assigneeIds.value = []
   attachments.value = []
   sessionId.value = null
   isUploading.value = false
@@ -391,7 +432,8 @@ function onUploadError(message: string) {
                 maxlength="50"
                 class="form-control"
                 :placeholder="t('duty.todo.placeholders.title')"
-                :aria-invalid="isTitleMissing"
+                :aria-invalid="titleFields.showInvalid('title', isTitleMissing)"
+                @blur="titleFields.touch('title')"
               />
             </div>
 
@@ -510,15 +552,25 @@ function onUploadError(message: string) {
             />
           </div>
 
-          <div v-if="props.friends.length > 0" class="todo-add-modal-side-section">
+          <div v-if="friends.length > 0 || tagFriendIds.length > 0" class="todo-add-modal-side-section">
             <label class="form-label">{{ t('duty.todo.fields.friendTag') }}</label>
             <FriendTagSelector
               v-model="tagFriendIds"
-              :friends="props.friends"
+              :friends="friends"
               :selected-summaries="selectedTagSummaries"
               :always-expanded="isDesktop"
               appearance="flat"
             />
+          </div>
+
+          <div v-if="assigneeCandidates.length > 0" class="todo-add-modal-side-section">
+            <label class="form-label">{{ t('duty.todo.fields.assignees') }}</label>
+            <TodoAssigneePicker
+              v-model="assigneeIds"
+              :candidates="assigneeCandidates"
+              :current-member-id="props.currentMemberId"
+            />
+            <p v-if="showsAssigneeTagHint" class="mt-1 text-xs text-dp-text-muted">{{ t('duty.todo.labels.assigneeTagHint') }}</p>
           </div>
 
           <div class="todo-add-modal-side-section">
@@ -541,20 +593,21 @@ function onUploadError(message: string) {
     <!-- Footer (sticky at bottom) -->
     <div class="todo-add-modal-footer modal-actions-compact modal-actions-end modal-footer-safe">
       <button
+        type="button"
         @click="handleClose"
-        class="flex-1 sm:flex-none px-4 py-2 rounded-lg transition btn-outline cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
+        class="m-btn m-btn-outline flex-1 sm:flex-none px-4 py-2 rounded-lg transition btn-outline cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
         :disabled="isUploading"
       >
-        {{ t('common.actions.close') }}
+        <span>{{ t('common.actions.cancel') }}</span>
       </button>
       <button
         ref="saveButtonRef"
         @click="handleSave"
         :disabled="isTitleMissing || isUploading"
         aria-keyshortcuts="Control+Enter Meta+Enter"
-        class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 whitespace-nowrap px-4 py-2 bg-dp-accent text-dp-text-on-dark rounded-lg hover:bg-dp-accent-hover transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+        class="m-btn m-btn-primary flex-1 sm:flex-none inline-flex items-center justify-center gap-2 whitespace-nowrap px-4 py-2 bg-dp-accent text-dp-text-on-dark rounded-lg hover:bg-dp-accent-hover transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
       >
-        {{ isUploading ? t('duty.common.uploading') : t('duty.todo.actions.save') }}
+        <span>{{ isUploading ? t('duty.common.uploading') : t('duty.todo.actions.save') }}</span>
         <SaveShortcutHint />
       </button>
     </div>
@@ -808,6 +861,11 @@ function onUploadError(message: string) {
     border-left: 1px solid var(--dp-border-primary);
     padding-left: 1.25rem;
     gap: 0.5rem;
+    /* The rail scrolls inside a fixed-height modal. Fading its lower edge shows that more
+       follows instead of cutting a line in half; the padding lets the last item scroll clear. */
+    padding-bottom: 1.5rem;
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 1.5rem), transparent);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 1.5rem), transparent);
   }
 
   .todo-add-modal-side-column::-webkit-scrollbar {

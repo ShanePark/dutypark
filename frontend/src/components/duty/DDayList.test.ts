@@ -30,7 +30,7 @@ vi.mock('@lucide/vue', async () => {
       return () => h('svg', { 'data-icon': name })
     },
   })
-  return { Lock: icon('lock'), Plus: icon('plus'), Star: icon('star') }
+  return { Lock: icon('lock'), Plus: icon('plus'), Star: icon('star'), CalendarClock: icon('calendar-clock') }
 })
 
 const { default: DDayList } = await import('./DDayList.vue')
@@ -51,7 +51,7 @@ const dDays: LocalDDay[] = [
 
 type Emitted = { openDetail: LocalDDay[]; togglePin: LocalDDay[]; add: number }
 
-function mountList(props: { pinnedDDayId: number | null; isMyCalendar: boolean }) {
+function mountList(props: { pinnedDDayId: number | null; isMyCalendar: boolean; dDays?: LocalDDay[] }) {
   const emitted: Emitted = { openDetail: [], togglePin: [], add: 0 }
   const { root } = mountHost(createHostWrapper(() => h(DDayList, {
     dDays,
@@ -155,5 +155,22 @@ describe('DDayList', () => {
 
     expect(hostText(byTestId(root, 'dday-count'))).toBe('4')
     expect(findHostNode(root, n => n.props['data-testid'] === 'dday-add')).toBeNull()
+  })
+
+  it('shows a phone empty state with an add action when my list is empty (B1)', async () => {
+    const { root, emitted } = mountList({ pinnedDDayId: null, isMyCalendar: true, dDays: [] })
+    await nextTick()
+
+    const empty = byTestId(root, 'dday-empty')
+    expect(String(empty.props.class)).toContain('m-only')
+    expect(hostText(empty)).toContain('duty.ddayList.empty')
+    triggerHost(byTestId(empty, 'dday-empty-add'), 'onClick')
+    expect(emitted.add).toBe(1)
+  })
+
+  it('shows no empty state while the list has items', async () => {
+    const { root } = mountList({ pinnedDDayId: null, isMyCalendar: true })
+    await nextTick()
+    expect(findHostNode(root, n => n.props['data-testid'] === 'dday-empty')).toBeNull()
   })
 })

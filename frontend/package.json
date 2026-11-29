@@ -4,11 +4,18 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "i18n": "node ../scripts/i18n/generate.mjs",
+    "i18n:check": "node ../scripts/i18n/generate.mjs --check",
+    "i18n:test": "node --test ../scripts/i18n/generate.test.mjs",
+    "predev": "npm run i18n",
     "dev": "vite",
+    "prebuild": "npm run i18n",
     "build": "vue-tsc -b && vite build",
     "preview": "vite preview",
+    "pretype-check": "npm run i18n",
     "type-check": "vue-tsc -b --noEmit",
     "release-notes:check": "node scripts/check-release-notes.mjs",
+    "pretest": "npm run i18n",
     "test": "vitest run"
   },
   "dependencies": {

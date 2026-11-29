@@ -464,8 +464,8 @@ struct SupportFeatureTests {
     func historyDatesUseTheSelectedLocale() {
         let value = LocalDateTimeValue(rawValue: "2026-08-12T09:51:51.163702")
 
-        #expect(MyInquiryPresentation.date(value, locale: Locale(identifier: "ko")) == "2026.08.12")
-        #expect(MyInquiryPresentation.date(value, locale: Locale(identifier: "en")) == "Aug 12, 2026")
+        #expect(MyInquiryPresentation.date(value, locale: Locale(identifier: "ko")) == "2026.08.12 (수)")
+        #expect(MyInquiryPresentation.date(value, locale: Locale(identifier: "en")) == "2026.08.12 (Wed)")
     }
 
     @Test
@@ -601,6 +601,85 @@ struct SupportFeatureTests {
 
         // The reason keeps the wording the reporter already read in the report sheet.
         #expect(MyReportPresentation.reasonText(.spam) == ReportLocalization.text("report.reason.spam"))
+    }
+
+    /// The reporter-side terms from docs/design/admin-moderation.md R6: 접수됨 / 조치 완료 /
+    /// 조치 없음 / 철회됨, a neutral dismissal that does not claim the terms were not breached,
+    /// and "신고 철회" for the reporter's own withdrawal.
+    @Test
+    func theReportCopyUsesTheReporterTerms() {
+        let labels: [(ReportStatus, String, String)] = [
+            (.open, "접수됨", "Received"),
+            (.resolved, "조치 완료", "Action taken"),
+            (.dismissed, "조치 없음", "No action"),
+            (.canceled, "철회됨", "Withdrawn")
+        ]
+        for (status, korean, english) in labels {
+            #expect(SupportLocalization.text(MyReportPresentation.statusKey(status), locale: .korean) == korean)
+            #expect(SupportLocalization.text(MyReportPresentation.statusKey(status), locale: .english) == english)
+        }
+
+        // The result line repeats the reporter notification from R4 word for word.
+        #expect(
+            SupportLocalization.text("support.reports.statusDescription.resolved", locale: .korean)
+                == "신고하신 내용을 검토해 조치했습니다."
+        )
+        #expect(
+            SupportLocalization.text("support.reports.statusDescription.resolved", locale: .english)
+                == "We reviewed your report and took action."
+        )
+        #expect(
+            SupportLocalization.text("support.reports.statusDescription.dismissed", locale: .korean)
+                == "검토했지만 조치할 사항을 찾지 못했습니다."
+        )
+        #expect(
+            SupportLocalization.text("support.reports.statusDescription.dismissed", locale: .english)
+                == "We reviewed your report but found nothing to act on."
+        )
+        #expect(SupportLocalization.text("support.reports.cancel", locale: .korean) == "신고 철회")
+        #expect(SupportLocalization.text("support.reports.cancel", locale: .english) == "Withdraw report")
+
+        // Only the dialog's own dismiss button says 취소; everything about the withdrawal says 철회.
+        let withdrawalKeys = [
+            "support.reports.status.canceled",
+            "support.reports.statusDescription.canceled",
+            "support.reports.cancel",
+            "support.reports.cancel.confirmTitle",
+            "support.reports.cancel.confirmMessage",
+            "support.reports.cancel.confirmAction",
+            "support.reports.cancel.errorTitle",
+            "support.reports.cancel.error.notOpen"
+        ]
+        for key in withdrawalKeys {
+            #expect(!SupportLocalization.text(key, locale: .korean).contains("취소"), "\(key)")
+        }
+        for status: ReportStatus in [.open, .resolved, .dismissed, .canceled] {
+            let description = SupportLocalization.text(MyReportPresentation.statusDescriptionKey(status), locale: .korean)
+            #expect(!description.contains("이용약관"), "\(status): \(description)")
+        }
+    }
+
+    /// The result line used to share its row with the handled date, so the Korean
+    /// sentence wrapped after a few words. The date now sits on its own line below it.
+    @Test
+    func theReportResultLineTakesTheFullWidth() throws {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+        let source = try String(
+            contentsOf: root.appending(path: "Dutypark/Features/Support/MyReportListView.swift"),
+            encoding: .utf8
+        )
+        let result = try #require(source.range(of: "MyReportPresentation.statusDescriptionKey(report.status)"))
+        let date = try #require(
+            source.range(of: "MyInquiryPresentation.date(resolvedAt)", range: result.upperBound..<source.endIndex)
+        )
+        let resultBlockStart = try #require(
+            source.range(of: "VStack(alignment: .leading", options: .backwards, range: source.startIndex..<result.lowerBound)
+        )
+        let between = String(source[resultBlockStart.lowerBound..<date.lowerBound])
+        #expect(!between.contains("HStack"))
+        #expect(!between.contains("Spacer("))
     }
 
     /// A withdrawal only takes back a review that has not happened yet, so every other
@@ -799,6 +878,25 @@ struct SupportFeatureTests {
         #expect(updated.status == .canceled)
     }
 
+    /// The collapsed row previews the reason; once expanded, the labelled "Reason" row
+    /// shows it, so it appears only once.
+    @Test
+    func anExpandedReportShowsItsReasonOnce() throws {
+        let source = try String(
+            contentsOf: URL(fileURLWithPath: #filePath)
+                .deletingLastPathComponent()
+                .deletingLastPathComponent()
+                .appending(path: "Dutypark/Features/Support/MyReportListView.swift"),
+            encoding: .utf8
+        )
+        let preview = try #require(
+            source.range(of: "if !isExpanded {\n                            Text(verbatim: MyReportPresentation.reasonText(report.reason))")
+        )
+        #expect(!preview.isEmpty)
+        #expect(source.components(separatedBy: "MyReportPresentation.reasonText(report.reason)").count == 3)
+        #expect(source.contains("label: \"support.reports.reason\""))
+    }
+
     @Test
     func theSupportCatalogIsFullyTranslated() throws {
         let catalogURL = URL(fileURLWithPath: #filePath)
@@ -864,7 +962,7 @@ struct SupportFeatureTests {
                 "support.reports.cancel.confirmTitle",
                 "support.reports.cancel.confirmMessage",
                 "support.reports.cancel.confirmAction",
-                "support.reports.cancel.keep",
+                "support.reports.cancel.dismiss",
                 "support.reports.cancel.errorTitle",
                 "support.reports.cancel.error",
                 "support.reports.cancel.error.notOpen",

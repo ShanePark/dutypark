@@ -64,7 +64,9 @@ function clearHoverBg(e: Event, bgColor = 'var(--dp-bg-card)') {
       @mouseover="(e: Event) => active !== 'members' && setHoverBg(e)"
       @mouseleave="(e: Event) => active !== 'members' && clearHoverBg(e)"
     >
-      <Users class="admin-top-tile-icon" :class="active === 'members' ? 'text-dp-text-on-dark' : 'text-dp-text-secondary'" />
+      <div class="admin-top-tile-head">
+        <Users class="admin-top-tile-icon" :class="active === 'members' ? 'text-dp-text-on-dark' : 'text-dp-text-secondary'" />
+      </div>
       <span class="admin-top-tile-label" :class="active === 'members' ? 'text-dp-text-on-dark' : 'text-dp-text-primary'">
         {{ t('admin.nav.members') }}
       </span>
@@ -79,7 +81,9 @@ function clearHoverBg(e: Event, bgColor = 'var(--dp-bg-card)') {
       @mouseover="(e: Event) => active !== 'teams' && setHoverBg(e)"
       @mouseleave="(e: Event) => active !== 'teams' && clearHoverBg(e)"
     >
-      <Building2 class="admin-top-tile-icon" :class="active === 'teams' ? 'text-dp-text-on-dark' : 'text-dp-text-secondary'" />
+      <div class="admin-top-tile-head">
+        <Building2 class="admin-top-tile-icon" :class="active === 'teams' ? 'text-dp-text-on-dark' : 'text-dp-text-secondary'" />
+      </div>
       <span class="admin-top-tile-label" :class="active === 'teams' ? 'text-dp-text-on-dark' : 'text-dp-text-primary'">
         {{ t('admin.nav.teams') }}
       </span>
@@ -94,8 +98,8 @@ function clearHoverBg(e: Event, bgColor = 'var(--dp-bg-card)') {
       @mouseover="(e: Event) => active !== 'reports' && setHoverBg(e)"
       @mouseleave="(e: Event) => active !== 'reports' && clearHoverBg(e)"
     >
-      <div class="mb-2 flex items-center gap-1">
-        <Flag class="admin-top-tile-icon mb-0" :class="active === 'reports' ? 'text-dp-text-on-dark' : 'text-dp-text-secondary'" />
+      <div class="admin-top-tile-head">
+        <Flag class="admin-top-tile-icon" :class="active === 'reports' ? 'text-dp-text-on-dark' : 'text-dp-text-secondary'" />
         <span
           v-if="displayOpenReportCount"
           class="admin-top-tile-badge"
@@ -116,8 +120,8 @@ function clearHoverBg(e: Event, bgColor = 'var(--dp-bg-card)') {
       @mouseover="(e: Event) => active !== 'inquiries' && setHoverBg(e)"
       @mouseleave="(e: Event) => active !== 'inquiries' && clearHoverBg(e)"
     >
-      <div class="mb-2 flex items-center gap-1">
-        <MessageSquare class="admin-top-tile-icon mb-0" :class="active === 'inquiries' ? 'text-dp-text-on-dark' : 'text-dp-text-secondary'" />
+      <div class="admin-top-tile-head">
+        <MessageSquare class="admin-top-tile-icon" :class="active === 'inquiries' ? 'text-dp-text-on-dark' : 'text-dp-text-secondary'" />
         <span
           v-if="displayOpenInquiryCount"
           class="admin-top-tile-badge"
@@ -153,10 +157,18 @@ function clearHoverBg(e: Event, bgColor = 'var(--dp-bg-card)') {
   background-color: var(--dp-modal-header-bg);
 }
 
+/* Every tile shares one icon row, badge or not, so the labels line up. */
+.admin-top-tile-head {
+  display: flex;
+  height: 1.15rem;
+  align-items: center;
+  gap: 0.25rem;
+  margin-bottom: 0.5rem;
+}
+
 .admin-top-tile-icon {
   width: 1.15rem;
   height: 1.15rem;
-  margin-bottom: 0.5rem;
   flex-shrink: 0;
 }
 
@@ -193,6 +205,10 @@ function clearHoverBg(e: Event, bgColor = 'var(--dp-bg-card)') {
     align-items: flex-start;
     padding: 1rem;
     text-align: left;
+  }
+
+  .admin-top-tile-head {
+    height: 1.5rem;
   }
 
   .admin-top-tile-icon {

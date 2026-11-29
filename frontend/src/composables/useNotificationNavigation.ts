@@ -21,6 +21,8 @@ export function useNotificationNavigation() {
       TODO: '/todo',
       MEMBER: referenceId ? `/duty/${referenceId}` : null,
       INQUIRY: '/support?tab=history',
+      REPORT: '/support?tab=reports',
+      PROFILE: '/member',
     }
 
     return typeRoutes[referenceType] || null

@@ -76,4 +76,15 @@ class StoragePathResolver(
     fun getStorageRoot(): Path {
         return Paths.get(storageProperties.root)
     }
+
+    /** Report evidence lives outside the attachment contexts so no attachment flow can serve or delete it. */
+    fun reportEvidenceRelativeDirectory(reportId: UUID): String = "$REPORT_EVIDENCE_DIRECTORY/$reportId"
+
+    fun resolveReportEvidenceDirectory(reportId: UUID): Path {
+        return getStorageRoot().resolve(reportEvidenceRelativeDirectory(reportId))
+    }
+
+    companion object {
+        const val REPORT_EVIDENCE_DIRECTORY = "REPORT_EVIDENCE"
+    }
 }

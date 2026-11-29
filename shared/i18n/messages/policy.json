@@ -1,0 +1,35 @@
+{
+  "policy.loading": {
+    "ko": "정책을 불러오는 중…",
+    "en": "Loading policy…",
+    "web": ["policy.loading"],
+    "ios": ["Guest/guest.policy.loading"]
+  },
+  "policy.privacy.loadError": {
+    "ko": "개인정보 처리방침을 불러오는 데 실패했습니다.",
+    "en": "Couldn't load the Privacy Policy.",
+    "web": ["policy.privacy.loadError"]
+  },
+  "policy.privacy.title": {
+    "ko": "개인정보 처리방침",
+    "en": "Privacy Policy",
+    "web": ["auth.ssoSignup.policy.privacyTitle", "policy.privacy.title"],
+    "ios": ["Settings/settings.policy.privacy"]
+  },
+  "policy.terms.loadError": {
+    "ko": "이용약관을 불러오는 데 실패했습니다.",
+    "en": "Couldn't load the Terms of Service.",
+    "web": ["policy.terms.loadError"]
+  },
+  "policy.terms.title": {
+    "ko": "이용약관",
+    "en": "Terms of Service",
+    "web": ["policy.terms.title"]
+  },
+  "policy.unavailable": {
+    "ko": "정책을 불러오지 못했습니다.",
+    "en": "Couldn't load the policy.",
+    "web": ["policy.unavailable"],
+    "ios": ["Guest/guest.policy.unavailable", "Settings/settings.policy.unavailable"]
+  }
+}

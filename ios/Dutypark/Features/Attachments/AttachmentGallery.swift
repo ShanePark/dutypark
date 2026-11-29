@@ -32,20 +32,22 @@ struct AttachmentThumbnail: View {
     @State private var image: UIImage?
 
     var body: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: DPRadius.standard)
-                .fill(DPColor.backgroundSecondary)
-            if let image {
-                Image(uiImage: image)
-                    .resizable()
-                    .scaledToFill()
-                    .clipShape(RoundedRectangle(cornerRadius: DPRadius.standard))
-            } else {
-                Image(systemName: iconName)
-                    .foregroundStyle(DPColor.textSecondary)
+        // The filled image lives in an overlay so its overflow never becomes the
+        // thumbnail's size. Sized by a stack instead, a wide photo pushed the gallery card
+        // past its grid column and the modal clipped it at the leading edge.
+        RoundedRectangle(cornerRadius: DPRadius.standard)
+            .fill(DPColor.backgroundSecondary)
+            .overlay {
+                if let image {
+                    Image(uiImage: image)
+                        .resizable()
+                        .scaledToFill()
+                } else {
+                    Image(systemName: iconName)
+                        .foregroundStyle(DPColor.textSecondary)
+                }
             }
-        }
-        .clipped()
+            .clipShape(RoundedRectangle(cornerRadius: DPRadius.standard))
         .task(id: attachment.id) {
             guard attachment.contentType.hasPrefix("image/") else { return }
             guard let data = try? await client.thumbnailData(for: attachment.id) else { return }

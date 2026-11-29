@@ -25,7 +25,7 @@ struct NotificationFeatureTests {
         #expect(allRead.id == .allRead)
         #expect(allRead.titleKey == "notifications.list.deleteAllReadTitle")
         #expect(allRead.messageKey == "notifications.list.deleteAllReadConfirm")
-        #expect(allRead.confirmTitleKey == "notifications.list.deleteRead")
+        #expect(allRead.confirmTitleKey == "notifications.common.delete")
     }
 
     @Test
@@ -79,6 +79,44 @@ struct NotificationFeatureTests {
     }
 
     @Test
+    func todoAssignedUsesAssignedTemplate() throws {
+        let todoID = UUID(uuidString: "60fd4faf-ecda-48d4-a128-362791a599e7")!
+        let notification = try decodeTodoAssignedNotification(
+            actor: #"{"name": "김하나", "hasProfilePhoto": true, "profilePhotoVersion": 3}"#,
+            referenceID: todoID.uuidString
+        )
+
+        #expect(notification.type == .todoAssigned)
+        #expect(notification.type.rawValue == "TODO_ASSIGNED")
+        #expect(NotificationRoute(notification: notification) == .todo(todoID))
+        #expect(
+            NotificationPresentation.message(for: notification, locale: Locale(identifier: "ko"))
+                == "김하나님이 회원님을 \"Task\" 할 일의 담당자로 지정했습니다."
+        )
+        #expect(
+            NotificationPresentation.message(for: notification, locale: Locale(identifier: "en"))
+                == "김하나 assigned you to the to-do \"Task\"."
+        )
+    }
+
+    @Test
+    func todoAssignedWithoutAnActorUsesFallbackTemplate() throws {
+        let notification = try decodeTodoAssignedNotification(
+            actor: "null",
+            referenceID: "60fd4faf-ecda-48d4-a128-362791a599e7"
+        )
+
+        #expect(
+            NotificationPresentation.message(for: notification, locale: Locale(identifier: "ko"))
+                == "회원님이 \"Task\" 할 일의 담당자로 지정되었습니다."
+        )
+        #expect(
+            NotificationPresentation.message(for: notification, locale: Locale(identifier: "en"))
+                == "You were assigned to the to-do \"Task\"."
+        )
+    }
+
+    @Test
     func keepsTodoRouteAvailableWhenLegacyReferenceIsMissing() throws {
         let notification = try decodeNotification(
             type: "TODO_STATUS_DONE",
@@ -100,7 +138,7 @@ struct NotificationFeatureTests {
         // The answering administrator stays anonymous, so the row has no actor to show.
         #expect(notification.actorId == nil)
         #expect(notification.payload.subject == "Reporting a user")
-        #expect(NotificationRoute(notification: notification) == .support)
+        #expect(NotificationRoute(notification: notification) == .support(.history))
     }
 
     @Test
@@ -124,11 +162,11 @@ struct NotificationFeatureTests {
 
         #expect(
             NotificationPresentation.message(for: titled, locale: Locale(identifier: "ko"))
-                == "문의 [Reporting a user]에 답변이 등록되었습니다."
+                == "문의 \"Reporting a user\"에 답변이 등록되었습니다."
         )
         #expect(
             NotificationPresentation.message(for: titled, locale: Locale(identifier: "en"))
-                == "Your inquiry [Reporting a user] has been answered."
+                == "Your inquiry \"Reporting a user\" has been answered."
         )
         for withoutSubject in [blank, missing] {
             #expect(
@@ -164,11 +202,218 @@ struct NotificationFeatureTests {
     }
 
     @Test
+    func reportReviewsDecodeAndRouteToTheReporterReportList() throws {
+        let notification = try decodeAdminNotification(
+            type: "REPORT_REVIEWED", referenceType: "REPORT",
+            referenceID: "0190f3c2-4b1e-7c3a-9d2f-1a2b3c4d5e6f", payload: #"{"version": 1, "outcome": "RESOLVED"}"#
+        )
+
+        #expect(notification.type == .reportReviewed)
+        #expect(notification.type.rawValue == "REPORT_REVIEWED")
+        #expect(notification.referenceType == .report)
+        #expect(notification.referenceType?.rawValue == "REPORT")
+        #expect(notification.actorId == nil)
+        #expect(notification.payload.outcome == "RESOLVED")
+        #expect(NotificationRoute(notification: notification) == .support(.reports))
+    }
+
+    /// The reporter learns only whether anything was done, never which action was taken.
+    @Test
+    func reportReviewedMessagesFollowTheOutcomeWithoutNamingTheAction() throws {
+        let expectations: [(String, String, String)] = [
+            (#""outcome": "RESOLVED""#, "신고하신 내용을 검토해 조치했습니다.", "We reviewed your report and took action."),
+            (#""outcome": "DISMISSED""#, "검토했지만 조치할 사항을 찾지 못했습니다.", "We reviewed your report but found nothing to act on."),
+            (#""outcome": "SOMETHING_NEW""#, "신고하신 내용을 검토했습니다.", "We reviewed your report."),
+            (#""outcome": null"#, "신고하신 내용을 검토했습니다.", "We reviewed your report.")
+        ]
+        for (outcome, korean, english) in expectations {
+            let notification = try decodeAdminNotification(
+                type: "REPORT_REVIEWED", referenceType: "REPORT",
+                referenceID: "0190f3c2-4b1e-7c3a-9d2f-1a2b3c4d5e6f", payload: "{\"version\": 1, \(outcome)}"
+            )
+            #expect(NotificationPresentation.message(for: notification, locale: Locale(identifier: "ko")) == korean)
+            #expect(NotificationPresentation.message(for: notification, locale: Locale(identifier: "en")) == english)
+        }
+    }
+
+    @Test
+    func profileNameResetDecodesAndRoutesToMyInfo() throws {
+        let notification = try decodeAdminNotification(
+            type: "PROFILE_NAME_RESET", referenceType: "PROFILE", referenceID: "42", payload: #"{"version": 1}"#
+        )
+
+        #expect(notification.type == .profileNameReset)
+        #expect(notification.type.rawValue == "PROFILE_NAME_RESET")
+        #expect(notification.referenceType == .profile)
+        #expect(notification.referenceType?.rawValue == "PROFILE")
+        #expect(NotificationRoute(notification: notification) == .myInfo)
+        #expect(
+            NotificationPresentation.message(for: notification, locale: Locale(identifier: "ko"))
+                == "운영 정책에 따라 이름이 초기화되었습니다. 새 이름을 설정해 주세요."
+        )
+        #expect(
+            NotificationPresentation.message(for: notification, locale: Locale(identifier: "en"))
+                == "Your name was reset under our community policy. Please set a new name."
+        )
+    }
+
+    /// APNs resolves these `loc-key`s against `Localizable.strings`; the list renders from
+    /// `Notifications`, so both tables carry the same copy.
+    @Test
+    func moderationPushAlertKeysResolveInEveryLocale() throws {
+        for locale in ["en", "ko"] {
+            let url = try #require(Bundle.main.url(forResource: locale, withExtension: "lproj"))
+            let bundle = try #require(Bundle(url: url))
+            for key in [
+                "notifications.items.reportReviewedResolved",
+                "notifications.items.reportReviewedDismissed",
+                "notifications.items.reportReviewedFallback",
+                "notifications.items.profileNameReset",
+                "notifications.items.todoAssigned",
+                "notifications.items.todoAssignedFallback"
+            ] {
+                let values = ["Localizable", "Notifications"].map {
+                    bundle.localizedString(forKey: key, value: key, table: $0)
+                }
+                #expect(values[0] != key, "Missing \(key) in Localizable for \(locale)")
+                #expect(values[0] == values[1], "\(key) differs between tables for \(locale)")
+            }
+        }
+    }
+
+    @Test
     func onlyAnExplicitSupportRequestOpensTheHistoryTab() {
-        #expect(RootNavigationPolicy.supportTab(for: .support, requested: .history) == .history)
-        #expect(RootNavigationPolicy.supportTab(for: .support, requested: nil) == .form)
+        #expect(
+            RootNavigationPolicy.moreStackEntry(
+                for: .support(),
+                supportTab: .history,
+                lastSupportPresentationID: 0
+            ) == .support(SupportRoute(tab: .history, presentationID: 1))
+        )
+        #expect(
+            RootNavigationPolicy.moreStackEntry(
+                for: .support(),
+                supportTab: nil,
+                lastSupportPresentationID: 0
+            ) == .support(SupportRoute(tab: .form, presentationID: 1))
+        )
+        // A route already carried by the destination is replaced, never reused.
+        #expect(
+            RootNavigationPolicy.moreStackEntry(
+                for: .support(SupportRoute(tab: .history, presentationID: 9)),
+                supportTab: nil,
+                lastSupportPresentationID: 2
+            ) == .support(SupportRoute(tab: .form, presentationID: 3))
+        )
         // A stale history request must not follow the member into an unrelated screen.
-        #expect(RootNavigationPolicy.supportTab(for: .settings, requested: .history) == .form)
+        #expect(
+            RootNavigationPolicy.moreStackEntry(
+                for: .settings,
+                supportTab: .history,
+                lastSupportPresentationID: 0
+            ) == .settings
+        )
+    }
+
+    /// A `navigationDestination` closure can run with root state from before the route
+    /// was written, so the pushed screen used to start from a stale presentation ID and
+    /// was rebuilt, back on the form, by the next unrelated re-render of the root. The
+    /// stack entry is the only value the destination is guaranteed to see current.
+    @Test
+    func supportScreenTakesItsTabAndIdentityFromItsStackEntry() throws {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+        let source = try String(
+            contentsOf: root.appending(path: "Dutypark/App/RootTabView.swift"),
+            encoding: .utf8
+        )
+        let destinationStart = try #require(
+            source.range(of: "private func moreDestinationView(_ destination: MoreDestination)")
+        )
+        let destinationEnd = try #require(
+            source.range(of: "case .myInfo:", range: destinationStart.upperBound..<source.endIndex)
+        )
+        let destination = String(source[destinationStart.upperBound..<destinationEnd.lowerBound])
+
+        #expect(destination.contains("case .support(let route):"))
+        #expect(destination.contains("initialTab: route.tab"))
+        #expect(destination.contains(".id(route)"))
+        #expect(!destination.contains("supportPresentationID"))
+        #expect(!source.contains("@State private var supportTab"))
+    }
+
+    /// Report and moderation notices are whole sentences with nothing to tap through to
+    /// for the rest, so they wrap to three lines in the dropdown and the full list alike,
+    /// like the web list on phones. Schedule changes keep their own unlimited layout.
+    @Test
+    func reportAndModerationNoticesWrapToThreeLines() {
+        for ordinary in [1, 2] {
+            #expect(NotificationPresentation.messageLineLimit(for: .reportReviewed, ordinaryLineLimit: ordinary) == 3)
+            #expect(NotificationPresentation.messageLineLimit(for: .profileNameReset, ordinaryLineLimit: ordinary) == 3)
+            #expect(NotificationPresentation.messageLineLimit(for: .friendRequestReceived, ordinaryLineLimit: ordinary) == ordinary)
+            #expect(NotificationPresentation.messageLineLimit(for: .inquiryAnswered, ordinaryLineLimit: ordinary) == ordinary)
+            #expect(NotificationPresentation.messageLineLimit(for: .scheduleUpdated, ordinaryLineLimit: ordinary) == nil)
+        }
+    }
+
+    /// Notices with no member behind them show a type icon instead of the default
+    /// profile silhouette, so they never read as if a member had sent them.
+    @Test
+    func actorlessNoticesUseATypeSpecificSystemIcon() {
+        #expect(NotificationPresentation.systemIcon(for: .reportReviewed)
+            == NotificationSystemIcon(systemName: "checkmark.shield.fill", tint: .success))
+        #expect(NotificationPresentation.systemIcon(for: .profileNameReset)
+            == NotificationSystemIcon(systemName: "person.text.rectangle.fill", tint: .warning))
+        #expect(NotificationPresentation.systemIcon(for: .inquiryAnswered)
+            == NotificationSystemIcon(systemName: "bubble.left.fill", tint: .accent))
+    }
+
+    @Test(arguments: [
+        NotificationType.friendRequestReceived, .friendRequestAccepted, .familyRequestReceived,
+        .familyRequestAccepted, .scheduleTagged, .scheduleUpdated, .todoTagged, .todoAssigned, .todoStatusTodo,
+        .todoStatusInProgress, .todoStatusDone, .unknown("FUTURE_TYPE"),
+    ])
+    func memberNoticesKeepTheirProfileAvatar(type: NotificationType) {
+        #expect(NotificationPresentation.systemIcon(for: type) == nil)
+    }
+
+    @Test
+    func notificationMessageTextTakesItsLineLimitFromThePresentationRule() throws {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+        let source = try String(
+            contentsOf: root.appending(path: "Dutypark/Features/Notifications/NotificationPresentation.swift"),
+            encoding: .utf8
+        )
+        let start = try #require(source.range(of: "struct NotificationMessageText: View"))
+        let view = String(source[start.lowerBound...])
+        #expect(view.contains(".lineLimit(NotificationPresentation.messageLineLimit(for: notification.type, ordinaryLineLimit: ordinaryLineLimit))"))
+    }
+
+    /// At 375pt the English restore button used to be truncated to "Return to my acc…".
+    /// The button keeps its full label and the status text gives way instead.
+    @Test
+    func impersonationBannerNeverTruncatesTheRestoreButton() throws {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+        let source = try String(
+            contentsOf: root.appending(path: "Dutypark/App/RootTabView.swift"),
+            encoding: .utf8
+        )
+        let start = try #require(source.range(of: "private struct ImpersonationBanner: View"))
+        let end = try #require(source.range(of: "private static func duration", range: start.upperBound..<source.endIndex))
+        let banner = String(source[start.lowerBound..<end.lowerBound])
+        let button = try #require(banner.range(of: #"RootChromeLocalization.settings("settings.managed.restore")"#))
+        let afterButton = String(banner[button.upperBound...])
+        // A compact label leaves the status text room to stay whole beside it.
+        #expect(afterButton.contains(".font(DPTypography.label)"))
+        #expect(afterButton.contains(".fixedSize()"))
+        #expect(afterButton.contains(".layoutPriority(1)"))
+        #expect(!afterButton.contains(".lineLimit(1)"))
+        #expect(banner.contains(".lineLimit(2)"))
     }
 
     @Test
@@ -203,23 +448,21 @@ struct NotificationFeatureTests {
 
     @Test
     func reopeningSupportAdvancesThePresentationIDEvenWhenTheRequestedTabIsUnchanged() {
-        let firstOpen = RootNavigationPolicy.supportPresentationID(
-            for: .support,
-            current: 0
+        let firstOpen = RootNavigationPolicy.moreStackEntry(
+            for: .support(),
+            supportTab: .reports,
+            lastSupportPresentationID: 0
         )
-        let secondOpen = RootNavigationPolicy.supportPresentationID(
-            for: .support,
-            current: firstOpen
+        let secondOpen = RootNavigationPolicy.moreStackEntry(
+            for: .support(),
+            supportTab: .reports,
+            lastSupportPresentationID: 1
         )
 
-        #expect(firstOpen == 1)
-        #expect(secondOpen == 2)
-        #expect(
-            RootNavigationPolicy.supportPresentationID(
-                for: .settings,
-                current: secondOpen
-            ) == secondOpen
-        )
+        #expect(firstOpen == .support(SupportRoute(tab: .reports, presentationID: 1)))
+        #expect(secondOpen == .support(SupportRoute(tab: .reports, presentationID: 2)))
+        // Distinct entries give the pushed screen distinct identities.
+        #expect(firstOpen != secondOpen)
     }
 
     @Test
@@ -385,9 +628,51 @@ struct NotificationFeatureTests {
         let date = try #require(ISO8601DateFormatter().date(from: "2026-08-12T09:51:00Z"))
         let utc = try #require(TimeZone(secondsFromGMT: 0))
 
-        #expect(NotificationPresentation.absoluteDate(date, locale: Locale(identifier: "en"), timeZone: utc) == "Aug 12, 2026 09:51")
-        #expect(NotificationPresentation.absoluteDate(date, locale: Locale(identifier: "ko"), timeZone: utc) == "2026.08.12 09:51")
-        #expect(NotificationPresentation.absoluteDate(date, locale: Locale(identifier: "fr-FR"), timeZone: utc) == "Aug 12, 2026 09:51")
+        #expect(NotificationPresentation.absoluteDate(date, locale: Locale(identifier: "en"), timeZone: utc) == "2026.08.12 (Wed) 09:51")
+        #expect(NotificationPresentation.absoluteDate(date, locale: Locale(identifier: "ko"), timeZone: utc) == "2026.08.12 (수) 09:51")
+        #expect(NotificationPresentation.absoluteDate(date, locale: Locale(identifier: "fr-FR"), timeZone: utc) == "2026.08.12 (Wed) 09:51")
+    }
+
+    @Test
+    func bulkActionsAreDisabledWhenThereIsNothingToChange() {
+        #expect(!NotificationBulkActionPolicy.canMarkAllAsRead(unreadCount: 0, hasLoadedUnread: false))
+        #expect(NotificationBulkActionPolicy.canMarkAllAsRead(unreadCount: 3, hasLoadedUnread: false))
+        #expect(NotificationBulkActionPolicy.canMarkAllAsRead(unreadCount: 0, hasLoadedUnread: true))
+
+        #expect(!NotificationBulkActionPolicy.canDeleteRead(hasLoadedRead: false, hasMore: false))
+        #expect(NotificationBulkActionPolicy.canDeleteRead(hasLoadedRead: true, hasMore: false))
+        #expect(NotificationBulkActionPolicy.canDeleteRead(hasLoadedRead: false, hasMore: true))
+    }
+
+    @Test
+    func listAndHomeDropdownShareTheUnreadIndicatorAndBulkPolicy() throws {
+        let iosDirectory = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+        let listSource = try String(
+            contentsOf: iosDirectory.appending(path: "Dutypark/Features/Notifications/NotificationCenterView.swift"),
+            encoding: .utf8
+        )
+        let rootSource = try String(
+            contentsOf: iosDirectory.appending(path: "Dutypark/App/RootTabView.swift"),
+            encoding: .utf8
+        )
+        let rowStart = try #require(listSource.range(of: "private struct NotificationRow: View"))
+        let listRow = String(listSource[rowStart.lowerBound...])
+            .components(separatedBy: "nonisolated enum NotificationCenterTargetLocator").first ?? ""
+        let dropdownStart = try #require(rootSource.range(of: "private struct NotificationDropdownRow"))
+        let dropdownRow = String(rootSource[dropdownStart.lowerBound...])
+            .components(separatedBy: "nonisolated struct NotificationDropdownActorPhotoRequest").first ?? ""
+
+        for row in [listRow, dropdownRow] {
+            #expect(row.contains("NotificationUnreadDot()"))
+            #expect(row.contains("NotificationRowBackground(isRead: notification.isRead)"))
+            #expect(!row.contains("Circle()"))
+        }
+        #expect(listSource.contains(".disabled(!canMarkAllAsRead)"))
+        #expect(listSource.contains(".disabled(!canDeleteRead)"))
+        #expect(rootSource.contains(".disabled(!canMarkAllAsRead)"))
+        #expect(rootSource.contains("NotificationBulkActionPolicy.canMarkAllAsRead("))
     }
 
     @Test
@@ -1131,6 +1416,44 @@ struct NotificationFeatureTests {
                   "payload": {"version": 1, \(subjectJSON)},
                   "isRead": false,
                   "createdAt": "2026-08-12T09:51:51.163702"
+                }
+                """.utf8)
+        )
+    }
+
+    private func decodeTodoAssignedNotification(actor: String, referenceID: String) throws -> NotificationDTO {
+        try JSONDecoder().decode(
+            NotificationDTO.self,
+            from: Data("""
+                {
+                  "id": "ae71ee7d-3af9-4936-a6e8-75b9c0d37822",
+                  "type": "TODO_ASSIGNED",
+                  "referenceType": "TODO",
+                  "referenceId": "\(referenceID)",
+                  "actorId": 11,
+                  "payload": {"version": 1, "actor": \(actor), "todoTitle": "Task"},
+                  "isRead": false,
+                  "createdAt": "2026-11-29T09:51:51.163702"
+                }
+                """.utf8)
+        )
+    }
+
+    private func decodeAdminNotification(
+        type: String, referenceType: String, referenceID: String, payload: String
+    ) throws -> NotificationDTO {
+        try JSONDecoder().decode(
+            NotificationDTO.self,
+            from: Data("""
+                {
+                  "id": "ae71ee7d-3af9-4936-a6e8-75b9c0d37822",
+                  "type": "\(type)",
+                  "referenceType": "\(referenceType)",
+                  "referenceId": "\(referenceID)",
+                  "actorId": null,
+                  "payload": \(payload),
+                  "isRead": false,
+                  "createdAt": "2026-11-29T09:51:51.163702"
                 }
                 """.utf8)
         )

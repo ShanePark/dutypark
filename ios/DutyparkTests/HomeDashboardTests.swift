@@ -424,6 +424,14 @@ final class HomeDashboardTests: XCTestCase {
         )
     }
 
+    /// A7: today's date on the dashboard uses the shared display format, "2026.11.29 (일)".
+    func testHomeTodayDateUsesTheSharedDisplayFormat() throws {
+        let source = try Self.projectSource(at: "Dutypark/Features/Home/HomeView.swift")
+
+        XCTAssertTrue(source.contains("Text(verbatim: DPDisplayDateFormat.date(Date.now))"))
+        XCTAssertFalse(source.contains(".month(.wide).day().weekday(.wide)"))
+    }
+
     private nonisolated static func duty(type: String?) -> DutyDTO {
         DutyDTO(
             year: 2026,

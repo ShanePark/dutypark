@@ -323,12 +323,12 @@ struct CalendarView: View {
     var body: some View {
         Group {
             if model.isLoading && model.days.isEmpty {
-                DPLoadingState(label: LocalizedStringKey(CalendarLocalization.text("calendar.loading")))
+                DPLoadingState(label: CalendarLocalization.text("calendar.loading"))
             } else if let error = model.errorMessage, model.days.isEmpty {
                 DPErrorState(
-                    title: LocalizedStringKey(CalendarLocalization.text("calendar.error.title")),
-                    message: LocalizedStringKey(error),
-                    retryTitle: LocalizedStringKey(CalendarLocalization.text("calendar.retry")),
+                    title: CalendarLocalization.text("calendar.error.title"),
+                    message: error,
+                    retryTitle: CalendarLocalization.text("calendar.retry"),
                     retryAction: { Task { await model.load(emitErrorFeedback: true) } }
                 )
             } else {
@@ -481,10 +481,17 @@ struct CalendarView: View {
                 },
                 canDismiss: monthPickerCanDismiss
             ) { availableSize, dismiss in
-                YearMonthPickerView(
-                    model: model,
-                    maximumHeight: availableSize.height,
+                DPMonthPickerModal(
+                    selectedYear: model.year,
+                    selectedMonth: model.month,
+                    availableHeight: availableSize.height,
+                    labels: CalendarMonthPickerLabels.labels(month: model.month),
+                    identifierPrefix: "calendar.monthPicker",
                     onDismissabilityChange: { monthPickerCanDismiss = $0 },
+                    onSelect: { year, month in
+                        await model.selectYearMonth(year: year, month: month, emitFeedback: false)
+                    },
+                    onCurrentMonth: { await model.goToToday(emitFeedback: false) },
                     dismiss: dismiss
                 )
             }
@@ -536,26 +543,20 @@ struct CalendarView: View {
                 )
             }
         }
-        .fullScreenCover(isPresented: $showsBlockConfirmation) {
-            DPModalOverlay(
-                maximumContentWidth: DPConfirmationPanel.maximumWidth,
-                onDismiss: { finishBlockConfirmationDismissal() },
-                canDismiss: !blockModel.isBlocking,
-                dismissHaptic: nil
-            ) { availableSize, dismiss in
-                DPConfirmationPanel(
-                    title: CalendarLocalization.text("calendar.block.confirm.title"),
-                    message: CalendarLocalization.text("calendar.block.confirm.message"),
-                    confirmTitle: CalendarLocalization.text("calendar.block.confirm.action"),
-                    cancelTitle: CalendarLocalization.text("calendar.cancel"),
-                    isDestructive: true,
-                    isWorking: blockModel.isBlocking,
-                    maximumHeight: availableSize.height,
-                    cancel: dismiss,
-                    confirm: { confirmBlock(dismissConfirmation: dismiss) }
-                )
-            }
-        }
+        .dpConfirmation(
+            isPresented: $showsBlockConfirmation,
+            copy: DPConfirmationCopy(
+                title: CalendarLocalization.text("calendar.block.confirm.title"),
+                message: CalendarLocalization.text("calendar.block.confirm.message"),
+                confirmTitle: CalendarLocalization.text("calendar.block.confirm.action"),
+                cancelTitle: CalendarLocalization.text("calendar.cancel"),
+                isDestructive: true
+            ),
+            isWorking: blockModel.isBlocking,
+            canDismiss: !blockModel.isBlocking,
+            finishDismissal: { finishBlockConfirmationDismissal() },
+            confirm: { dismiss in confirmBlock(dismissConfirmation: dismiss) }
+        )
         .alert(CalendarLocalization.text("calendar.error.title"), isPresented: Binding(
             get: { blockModel.errorMessage != nil },
             set: { if !$0 { blockModel.errorMessage = nil } }
@@ -1254,7 +1255,7 @@ struct CalendarView: View {
         .overlayPreferenceValue(CalendarDateSpotlightTargetKey.self) { target in
             if let target, let flash = model.dateFlash {
                 GeometryReader { proxy in
-                    CalendarDateSpotlight(target: proxy[target]).id(flash.id)
+                    CalendarDateSpotlight(target: proxy[target.bounds], lift: target.lift).id(flash.id)
                 }
             }
         }
@@ -1336,8 +1337,13 @@ struct CalendarView: View {
             daysFromStart: \.daysFromStart,
             totalDays: \.totalDays
         )
+        let today = CalendarDateSupport.calendar.dateComponents([.year, .month, .day], from: Date())
         let ribbonDays = days.map {
-            DPCalendarSpanRibbonDay(dutyColor: $0.duty?.dutyColor, isCurrentMonth: $0.cell.isCurrentMonth)
+            DPCalendarSpanRibbonDay(
+                dutyColor: $0.duty?.dutyColor,
+                isCurrentMonth: $0.cell.isCurrentMonth,
+                isToday: $0.cell.year == today.year && $0.cell.month == today.month && $0.cell.day == today.day
+            )
         }
         let comparedDutyRows = CalendarComparedDutyRows.rows(for: days.map(\.comparedDuties))
 
@@ -1347,6 +1353,8 @@ struct CalendarView: View {
                 let cell = CalendarDayCell(
                     day: day,
                     weekday: index % 7,
+                    isFirstRow: index < 7,
+                    isLastRow: index / 7 == (days.count - 1) / 7,
                     comparedDuties: comparedDutyRows[index],
                     spanLanes: spanLanes[index],
                     weekDays: DPCalendarSpanRibbonDay.week(containing: index, in: ribbonDays),
@@ -1626,14 +1634,14 @@ struct CalendarView: View {
     @ViewBuilder
     private var dDaySection: some View {
         if !model.dDays.isEmpty || model.isMyCalendar {
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: DPSpacing.small) {
                 HStack(alignment: .center, spacing: DPSpacing.small) {
                     HStack(alignment: .firstTextBaseline, spacing: DPSpacing.small) {
                         Text("calendar.dday.title", tableName: "Calendar")
-                            .font(DPFont.bold(size: 17, relativeTo: .headline))
+                            .font(DPTypography.heading)
                             .foregroundStyle(DPColor.textPrimary)
                         Text(verbatim: "\(model.dDays.count)")
-                            .font(DPFont.light(size: 13, relativeTo: .subheadline))
+                            .font(DPTypography.supporting)
                             .monospacedDigit()
                             .foregroundStyle(DPColor.textMuted)
                     }
@@ -1644,14 +1652,14 @@ struct CalendarView: View {
                             DPHapticCenter.shared.emit(.routine)
                             withoutPresentationAnimation { dDayModalSelection = .create }
                         } label: {
-                            HStack(spacing: 4) {
+                            HStack(spacing: DPSpacing.extraSmall) {
                                 Image(systemName: "plus")
                                     .font(.system(size: 12, weight: .semibold))
                                 Text("calendar.dday.add.short", tableName: "Calendar")
-                                    .font(DPFont.bold(size: 13, relativeTo: .subheadline))
+                                    .font(DPTypography.label)
                             }
                             .foregroundStyle(DPColor.textPrimary)
-                            .padding(.horizontal, 10)
+                            .padding(.horizontal, DPSpacing.compact)
                             .frame(height: 30)
                             .background(DPColor.backgroundTertiary, in: RoundedRectangle(cornerRadius: DPRadius.compact))
                             .frame(minHeight: DPSize.minimumTouchTarget)
@@ -1664,7 +1672,9 @@ struct CalendarView: View {
                 .padding(.horizontal, 2)
                 .frame(minHeight: DPSize.minimumTouchTarget)
 
-                if !model.dDays.isEmpty {
+                if model.dDays.isEmpty {
+                    dDayEmptyState
+                } else {
                     VStack(spacing: 0) {
                         ForEach(Array(model.dDays.enumerated()), id: \.element.id) { index, item in
                             DDayRow(
@@ -1687,6 +1697,38 @@ struct CalendarView: View {
             }
             .padding(.top, DPSpacing.extraSmall)
         }
+    }
+
+    /// B1: only the owner sees the section without D-Days, so it always offers the add action.
+    private var dDayEmptyState: some View {
+        VStack(spacing: DPSpacing.small) {
+            Image(systemName: "calendar.badge.plus")
+                .font(DPTypography.heading)
+                .foregroundStyle(DPColor.textMuted)
+                .accessibilityHidden(true)
+            Text("calendar.dday.empty", tableName: "Calendar")
+                .font(DPTypography.supporting)
+                .foregroundStyle(DPColor.textSecondary)
+                .multilineTextAlignment(.center)
+            Button {
+                withoutPresentationAnimation { dDayModalSelection = .create }
+            } label: {
+                Label(CalendarLocalization.text("calendar.dday.add"), systemImage: "plus")
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+            .buttonStyle(DPOutlineButtonStyle())
+            .accessibilityIdentifier("calendar.dday.empty.add")
+        }
+        .frame(maxWidth: .infinity)
+        .padding(DPSpacing.medium)
+        .background(DPColor.backgroundCard)
+        .clipShape(RoundedRectangle(cornerRadius: DPRadius.compact))
+        .overlay(
+            RoundedRectangle(cornerRadius: DPRadius.compact)
+                .stroke(DPColor.borderPrimary, lineWidth: 1)
+        )
+        .accessibilityIdentifier("calendar.dday.empty")
     }
 
     private func color(hex: String?) -> Color {
@@ -1754,6 +1796,8 @@ private struct CalendarFlowLayout: Layout {
 
 enum CalendarCompactModalLayout {
     static let maximumPanelHeightRatio: CGFloat = 0.9
+    /// Tall screens size compact modals as if they were this tall, so they stay compact.
+    static let maximumReferenceHeight: CGFloat = 874
     static let minimumBodyHeight: CGFloat = 1
 
     static func bodyHeight(
@@ -1766,174 +1810,17 @@ enum CalendarCompactModalLayout {
     }
 }
 
-private struct YearMonthPickerView: View {
-    @ObservedObject var model: CalendarViewModel
-    let maximumHeight: CGFloat
-    let onDismissabilityChange: (Bool) -> Void
-    let dismiss: () -> Void
-    @State private var pickerYear: Int
-    @State private var isSelecting = false
-
-    init(
-        model: CalendarViewModel,
-        maximumHeight: CGFloat,
-        onDismissabilityChange: @escaping (Bool) -> Void,
-        dismiss: @escaping () -> Void
-    ) {
-        self.model = model
-        self.maximumHeight = maximumHeight
-        self.onDismissabilityChange = onDismissabilityChange
-        self.dismiss = dismiss
-        _pickerYear = State(initialValue: model.year)
-    }
-
-    var body: some View {
-        DPModalPanel(
-            maximumPanelHeight: maximumHeight * CalendarCompactModalLayout.maximumPanelHeightRatio
-        ) {
-            header
-        } content: {
-            pickerBody
-        } footer: {
-            footerActions
-        }
-        .opacity(isSelecting ? DPChrome.disabledOpacity : 1)
-        .onAppear { onDismissabilityChange(!isSelecting) }
-        .onChange(of: isSelecting) { _, value in onDismissabilityChange(!value) }
-        .onDisappear { onDismissabilityChange(true) }
-        .accessibilityIdentifier("calendar.monthPicker")
-    }
-
-    private var header: some View {
-        HStack(spacing: DPSpacing.small) {
-            Text(CalendarLocalization.text("calendar.month.choose"))
-                .font(DPTypography.heading)
-                .foregroundStyle(DPColor.textPrimary)
-            Spacer(minLength: 0)
-            Button(action: guardedDismiss) {
-                Image(systemName: "xmark")
-                    .font(.system(size: 17, weight: .semibold))
-                    .foregroundStyle(DPColor.textPrimary)
-                    .frame(width: DPSize.minimumTouchTarget, height: DPSize.minimumTouchTarget)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .disabled(isSelecting)
-            .accessibilityLabel(CalendarLocalization.text("calendar.close"))
-        }
-        .padding(.leading, DPSpacing.medium)
-        .padding(.trailing, DPSpacing.small)
-        .padding(.vertical, DPSpacing.compact)
-    }
-
-    private var pickerBody: some View {
-        VStack(spacing: DPSpacing.medium) {
-            HStack(spacing: DPSpacing.small) {
-                Button {
-                    pickerYear -= 1
-                    DPHapticCenter.shared.emit(.selection)
-                } label: {
-                    Image(systemName: "chevron.left")
-                        .frame(width: DPSize.minimumTouchTarget, height: DPSize.minimumTouchTarget)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(CalendarLocalization.format("calendar.month.format", pickerYear - 1, model.month))
-
-                Spacer(minLength: 0)
-
-                Text(String(pickerYear))
-                    .font(DPTypography.sectionTitle)
-                    .foregroundStyle(DPColor.textPrimary)
-
-                Spacer(minLength: 0)
-
-                Button {
-                    pickerYear += 1
-                    DPHapticCenter.shared.emit(.selection)
-                } label: {
-                    Image(systemName: "chevron.right")
-                        .frame(width: DPSize.minimumTouchTarget, height: DPSize.minimumTouchTarget)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(CalendarLocalization.format("calendar.month.format", pickerYear + 1, model.month))
-            }
-            .foregroundStyle(DPColor.accent)
-            .disabled(isSelecting)
-
-            LazyVGrid(
-                columns: Array(repeating: GridItem(.flexible(), spacing: DPSpacing.small), count: 4),
-                spacing: DPSpacing.small
-            ) {
-                ForEach(1...12, id: \.self) { month in
-                    let isSelected = pickerYear == model.year && month == model.month
-                    Button {
-                        select(month: month)
-                    } label: {
-                        Text(CalendarLocalization.format("calendar.month.short", month))
-                            .font(DPTypography.label)
-                            .foregroundStyle(isSelected ? DPColor.textOnDark : DPColor.textPrimary)
-                            .frame(maxWidth: .infinity, minHeight: DPSize.minimumTouchTarget)
-                            .background(isSelected ? DPColor.accent : DPColor.backgroundTertiary)
-                            .clipShape(RoundedRectangle(cornerRadius: DPRadius.standard))
-                            .overlay {
-                                RoundedRectangle(cornerRadius: DPRadius.standard)
-                                    .stroke(isSelected ? DPColor.accent : DPColor.borderPrimary)
-                            }
-                    }
-                    .buttonStyle(.plain)
-                    .disabled(isSelecting)
-                    .accessibilityIdentifier("calendar.monthPicker.month.\(month)")
-                }
-            }
-        }
-        .padding(DPSpacing.medium)
-    }
-
-    private var footerActions: some View {
-        HStack(spacing: DPSpacing.small) {
-            Button(action: guardedDismiss) {
-                Text(CalendarLocalization.text("calendar.close"))
-                    .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(DPOutlineButtonStyle())
-            .disabled(isSelecting)
-
-            Button {
-                selectCurrentMonth()
-            } label: {
-                HStack(spacing: DPSpacing.extraSmall) {
-                    if isSelecting { ProgressView().controlSize(.small) }
-                    Text(CalendarLocalization.text("calendar.month.current"))
-                }
-                .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(DPPrimaryButtonStyle())
-            .disabled(isSelecting)
-        }
-        .padding(DPSpacing.compact)
-    }
-
-    private func guardedDismiss() {
-        guard !isSelecting else { return }
-        dismiss()
-    }
-
-    private func select(month: Int) {
-        guard !isSelecting else { return }
-        isSelecting = true
-        Task {
-            await model.selectYearMonth(year: pickerYear, month: month, emitFeedback: false)
-            dismiss()
-        }
-    }
-
-    private func selectCurrentMonth() {
-        guard !isSelecting else { return }
-        isSelecting = true
-        Task {
-            await model.goToToday(emitFeedback: false)
-            dismiss()
-        }
+/// The Calendar copy for the shared `DPMonthPickerModal`.
+enum CalendarMonthPickerLabels {
+    static func labels(month: Int) -> DPMonthPickerModal.Labels {
+        DPMonthPickerModal.Labels(
+            title: CalendarLocalization.text("calendar.month.choose"),
+            cancel: CalendarLocalization.text("calendar.cancel"),
+            currentMonth: CalendarLocalization.text("calendar.month.current"),
+            month: { CalendarLocalization.format("calendar.month.short", $0) },
+            previousYear: { CalendarLocalization.format("calendar.month.format", $0, month) },
+            nextYear: { CalendarLocalization.format("calendar.month.format", $0, month) }
+        )
     }
 }
 
@@ -1968,27 +1855,13 @@ private struct DutyComparisonView: View {
 
     private var header: some View {
         VStack(spacing: 0) {
-            HStack(spacing: DPSpacing.small) {
-                Image(systemName: "person.2.fill")
-                    .foregroundStyle(DPColor.accent)
-                Text(CalendarLocalization.text("calendar.compare"))
-                    .font(DPTypography.heading)
-                    .foregroundStyle(DPColor.textPrimary)
-                Spacer()
-                Button(action: dismiss) {
-                    Image(systemName: "xmark")
-                        .font(.system(size: 17, weight: .semibold))
-                        .frame(width: DPSize.minimumTouchTarget, height: DPSize.minimumTouchTarget)
+            DPModalHeader(isCloseDisabled: isApplying, onClose: dismiss) {
+                HStack(spacing: DPSpacing.small) {
+                    Image(systemName: "person.2.fill")
+                        .foregroundStyle(DPColor.accent)
+                    Text(CalendarLocalization.text("calendar.compare"))
                 }
-                .buttonStyle(.plain)
-                .foregroundStyle(DPColor.textPrimary)
-                .disabled(isApplying)
-                .accessibilityLabel(CalendarLocalization.text("calendar.close"))
             }
-            .padding(.leading, DPSpacing.medium)
-            .padding(.trailing, DPSpacing.extraSmall)
-            .padding(.vertical, DPSpacing.extraSmall)
-            .background(DPColor.backgroundTertiary)
 
             Text(CalendarLocalization.format("calendar.compare.description", 3))
                 .font(DPTypography.supporting)
@@ -2044,7 +1917,7 @@ private struct DutyComparisonView: View {
                     Text(CalendarLocalization.text("calendar.cancel"))
                         .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(DPSecondaryButtonStyle())
+                .buttonStyle(DPOutlineButtonStyle())
                 .disabled(isApplying)
 
                 Button {
@@ -2180,11 +2053,17 @@ private struct CalendarAppearanceReporter: UIViewControllerRepresentable {
     }
 }
 
+/// The spotlit day's laid-out frame, and how it is lifted when it is today.
+private struct CalendarDateSpotlightTarget {
+    let bounds: Anchor<CGRect>
+    let lift: DPCalendarTodayLift.Placement?
+}
+
 /// The frame of the spotlit day, reported up to the month grid.
 private struct CalendarDateSpotlightTargetKey: PreferenceKey {
-    static let defaultValue: Anchor<CGRect>? = nil
+    static let defaultValue: CalendarDateSpotlightTarget? = nil
 
-    static func reduce(value: inout Anchor<CGRect>?, nextValue: () -> Anchor<CGRect>?) {
+    static func reduce(value: inout CalendarDateSpotlightTarget?, nextValue: () -> CalendarDateSpotlightTarget?) {
         value = value ?? nextValue()
     }
 }
@@ -2194,10 +2073,15 @@ private struct CalendarDateSpotlightTargetKey: PreferenceKey {
 /// gets a fresh view, so the timeline replays from the start.
 private struct CalendarDateSpotlight: View {
     let target: CGRect
+    /// Today's lift: the hole is then its lifted, rounded card.
+    let lift: DPCalendarTodayLift.Placement?
     @State private var dim = 0.0
 
     var body: some View {
-        Cutout(hole: target)
+        Cutout(
+            hole: lift.map { DPCalendarTodayLift.liftedFrame(target, placement: $0) } ?? target,
+            cornerRadius: lift == nil ? 0 : DPCalendarTodayLift.cornerRadius * DPCalendarTodayLift.scale
+        )
             .fill(Color.black, style: FillStyle(eoFill: true))
             .opacity(dim)
             .allowsHitTesting(false)
@@ -2220,10 +2104,11 @@ private struct CalendarDateSpotlight: View {
 
     private struct Cutout: Shape {
         let hole: CGRect
+        let cornerRadius: CGFloat
 
         nonisolated func path(in rect: CGRect) -> Path {
             var path = Path(rect)
-            path.addRect(hole)
+            path.addRoundedRect(in: hole, cornerSize: CGSize(width: cornerRadius, height: cornerRadius))
             return path
         }
     }
@@ -2232,6 +2117,8 @@ private struct CalendarDateSpotlight: View {
 private struct CalendarDayCell: View {
     let day: CalendarDayContent
     let weekday: Int
+    let isFirstRow: Bool
+    let isLastRow: Bool
     /// The month's compared-duty rows for this day; `nil` keeps an empty row.
     let comparedDuties: [ComparedDuty?]
     let spanLanes: [DPCalendarSpanLanes.Placement<ScheduleDTO>?]
@@ -2253,10 +2140,12 @@ private struct CalendarDayCell: View {
             weekdayIndex: weekday,
             dutyColor: dutyColor,
             isCurrentMonth: isCurrentMonth,
-            isToday: showsToday,
+            isToday: isToday,
             hasHoliday: !hidesDetails && !day.holidays.isEmpty,
             highlight: highlightBorder,
-            ribbonColumn: !hidesDetails && DPCalendarSpanLanes.startsRibbon(spanLanes, column: weekday) ? weekday : nil
+            ribbonColumn: !hidesDetails && DPCalendarSpanLanes.startsRibbon(spanLanes, column: weekday) ? weekday : nil,
+            isFirstRow: isFirstRow,
+            isLastRow: isLastRow
         ) {
             if let label = pinLabel {
                 Text(verbatim: label)
@@ -2266,9 +2155,7 @@ private struct CalendarDayCell: View {
                     .monospacedDigit()
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
-                    .foregroundStyle(showsToday
-                        ? DPCalendarTodayStrip.ink.opacity(label == "D-Day" ? 1 : 0.95)
-                        : label == "D-Day" ? primaryForeground : secondaryForeground)
+                    .foregroundStyle(label == "D-Day" ? primaryForeground : secondaryForeground)
             }
         } content: {
             if !hidesDetails {
@@ -2276,7 +2163,7 @@ private struct CalendarDayCell: View {
             }
         }
         .anchorPreference(key: CalendarDateSpotlightTargetKey.self, value: .bounds) {
-            isSpotlit && !hidesDetails ? $0 : nil
+            isSpotlit && !hidesDetails ? CalendarDateSpotlightTarget(bounds: $0, lift: isToday ? liftPlacement : nil) : nil
         }
         .contentShape(Rectangle())
         // The day gesture belongs to the whole cell. Without an explicit accessibility
@@ -2391,8 +2278,10 @@ private struct CalendarDayCell: View {
         return day.cell.year == today.year && day.cell.month == today.month && day.cell.day == today.day
     }
 
-    /// Quick duty editing keeps its own selection indicator without the today strip.
-    private var showsToday: Bool { isToday && !hidesDetails }
+
+    private var liftPlacement: DPCalendarTodayLift.Placement {
+        DPCalendarTodayLift.placement(column: weekday, isFirstRow: isFirstRow, isLastRow: isLastRow)
+    }
 
     private var pinLabel: String? {
         guard let pinnedDDay, !hidesDetails else { return nil }
@@ -2601,7 +2490,7 @@ enum CalendarScheduleDestructiveAction: Identifiable {
     var actionKey: String {
         switch self {
         case .delete: "calendar.delete"
-        case .untag: "calendar.schedule.untag"
+        case .untag: "calendar.schedule.untag.confirm.action"
         }
     }
 
@@ -2617,22 +2506,6 @@ enum CalendarScheduleDestructiveAction: Identifiable {
 
 enum CalendarDestructiveActionPolicy {
     static func canBegin(isWorking: Bool) -> Bool { !isWorking }
-}
-
-nonisolated enum CalendarDDayEditorDeleteRoute: Equatable, Sendable {
-    case centralConfirmation
-    case unavailable
-}
-
-nonisolated enum CalendarDDayEditorDeleteRoutingPolicy {
-    static func route(
-        hasExistingDDay: Bool,
-        hasCentralConfirmationHandler: Bool
-    ) -> CalendarDDayEditorDeleteRoute {
-        hasExistingDDay && hasCentralConfirmationHandler
-            ? .centralConfirmation
-            : .unavailable
-    }
 }
 
 enum CalendarDDayDeleteSuccessDismissalPolicy {
@@ -2665,61 +2538,6 @@ enum CalendarModalDismissabilityPolicy {
     }
 }
 
-private struct CalendarDestructiveConfirmationModal: View {
-    let action: CalendarScheduleDestructiveAction
-    let isWorking: Bool
-    let cancel: () -> Void
-    let confirm: () async -> Void
-
-    var body: some View {
-        VStack(spacing: 0) {
-            Text(CalendarLocalization.text(action.titleKey))
-                .font(DPTypography.bodyMedium)
-                .foregroundStyle(DPColor.textPrimary)
-                .frame(maxWidth: .infinity)
-                .padding(.horizontal, DPSpacing.large)
-                .frame(minHeight: 56)
-                .background(DPColor.backgroundTertiary)
-
-            Text(action.message)
-                .font(DPTypography.supporting)
-                .foregroundStyle(DPColor.textSecondary)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, DPSpacing.large)
-                .padding(.vertical, DPSpacing.large)
-                .frame(maxWidth: .infinity)
-
-            HStack(spacing: DPSpacing.compact) {
-                Button(action: cancel) {
-                    Text(CalendarLocalization.text("calendar.cancel"))
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(DPOutlineButtonStyle())
-                .disabled(isWorking)
-
-                Button {
-                    Task { await confirm() }
-                } label: {
-                    Group {
-                        if isWorking {
-                            ProgressView().tint(DPColor.textOnDark)
-                        } else {
-                            Text(CalendarLocalization.text(action.actionKey))
-                        }
-                    }
-                    .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(DPDestructiveButtonStyle())
-                .disabled(isWorking)
-            }
-            .padding(.horizontal, DPSpacing.large)
-            .padding(.bottom, DPSpacing.large)
-        }
-        .frame(maxWidth: .infinity)
-    }
-}
-
 private struct DayDetailView: View {
     @ObservedObject var model: CalendarViewModel
     let initialDay: CalendarDayContent
@@ -2734,6 +2552,9 @@ private struct DayDetailView: View {
     @State private var createsSchedule = false
     @State private var destructiveAction: CalendarScheduleDestructiveAction?
     @State private var isPerformingDestructiveAction = false
+    /// A failed delete or untag reports its error once the confirmation has left;
+    /// the Day detail cannot present an alert while the confirmation covers it.
+    @State private var deferredDestructiveErrorMessage: String?
     @State private var isEditorWorking = false
     @State private var editorDismissRequest = 0
     @State private var reportTarget: ReportTarget?
@@ -2751,36 +2572,39 @@ private struct DayDetailView: View {
 
     var body: some View {
         Group {
-            if let destructiveAction {
-                CalendarDestructiveConfirmationModal(
-                    action: destructiveAction,
-                    isWorking: isPerformingDestructiveAction,
-                    cancel: { self.destructiveAction = nil },
-                    confirm: performDestructiveAction
-                )
-            } else if showsEditor {
+            if showsEditor {
                 ScheduleEditorView(
                     model: model,
                     day: day,
                     existing: editorSchedule,
                     maximumPanelHeight: maximumHeight,
                     onCancel: closeEditor,
+                    onClose: dismiss,
                     onSaved: closeEditor,
                     dismissRequest: editorDismissRequest,
                     onWorkingChange: updateEditorWorking
-                ) {
-                    modalHeader
+                ) { actions in
+                    modalHeader(onBack: actions.back, onClose: actions.close)
                 }
                 .id(editorSchedule?.id.uuidString ?? "new-\(day.id)")
-            } else {
+            } else if model.canEdit {
                 DPModalPanel(
                     maximumPanelHeight: maximumHeight * CalendarCompactModalLayout.maximumPanelHeightRatio
                 ) {
-                    modalHeader
+                    modalHeader(onClose: requestDismissal)
                 } content: {
                     scheduleList
                 } footer: {
                     modalFooter
+                }
+            } else {
+                // Read-only: the header X is the only dismiss control, so there is no footer.
+                DPModalPanel(
+                    maximumPanelHeight: maximumHeight * CalendarCompactModalLayout.maximumPanelHeightRatio
+                ) {
+                    modalHeader(onClose: requestDismissal)
+                } content: {
+                    scheduleList
                 }
             }
         }
@@ -2789,7 +2613,11 @@ private struct DayDetailView: View {
         .onChange(of: destructiveAction != nil) { _, _ in reportDismissability() }
         .onChange(of: isPerformingDestructiveAction) { _, _ in reportDismissability() }
         .onChange(of: dismissRequest) { _, _ in requestDismissal() }
-        .onDisappear { onDismissabilityChange(true) }
+        .onDisappear {
+            // The confirmation cover can hide this view; the Day detail stays guarded.
+            guard destructiveAction == nil else { return }
+            onDismissabilityChange(true)
+        }
         .fullScreenCover(item: $reportTarget) { target in
             DPModalOverlay(
                 onDismiss: { finishReportDismissal() },
@@ -2804,6 +2632,24 @@ private struct DayDetailView: View {
                 )
             }
         }
+        .dpConfirmation(
+            item: $destructiveAction,
+            copy: { action in
+                DPConfirmationCopy(
+                    title: CalendarLocalization.text(action.titleKey),
+                    message: action.message,
+                    confirmTitle: CalendarLocalization.text(action.actionKey),
+                    cancelTitle: CalendarLocalization.text("calendar.cancel"),
+                    isDestructive: true
+                )
+            },
+            isWorking: isPerformingDestructiveAction,
+            canDismiss: !isPerformingDestructiveAction,
+            finishDismissal: { finishDestructiveConfirmationDismissal() },
+            confirm: { action, dismissConfirmation in
+                performDestructiveAction(action, dismissConfirmation: dismissConfirmation)
+            }
+        )
         .alert(
             CalendarLocalization.text(model.errorMessage == nil ? "calendar.schedule.title" : "calendar.error.title"),
             isPresented: Binding(
@@ -2820,37 +2666,31 @@ private struct DayDetailView: View {
         }
     }
 
-    private var modalHeader: some View {
-        VStack(alignment: .leading, spacing: DPSpacing.small) {
+    private func modalHeader(
+        onBack: (() -> Void)? = nil,
+        onClose: @escaping () -> Void
+    ) -> some View {
+        DPModalHeader(
+            onBack: onBack,
+            isBackDisabled: !dayModalCanRequestDismissal,
+            isCloseDisabled: !dayModalCanRequestDismissal,
+            onClose: onClose
+        ) {
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: DPSpacing.small) {
                     modalModeBadge
                         .fixedSize(horizontal: true, vertical: false)
                     Text(formattedDate)
-                        .font(DPFont.bold(size: CalendarTypography.detailTitle, relativeTo: .headline))
-                        .foregroundStyle(DPColor.textPrimary)
                         .lineLimit(1)
                         .fixedSize(horizontal: true, vertical: false)
-
-                    Spacer(minLength: 0)
-                    modalCloseButton
                 }
 
-                VStack(alignment: .leading, spacing: DPSpacing.small) {
-                    HStack(spacing: DPSpacing.small) {
-                        modalModeBadge
-                        Spacer(minLength: 0)
-                        modalCloseButton
-                    }
-
+                VStack(alignment: .leading, spacing: DPSpacing.extraSmall) {
+                    modalModeBadge
                     Text(formattedDate)
-                        .font(DPFont.bold(size: CalendarTypography.detailTitle, relativeTo: .headline))
-                        .foregroundStyle(DPColor.textPrimary)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
-
+        } accessory: {
             // Somebody else's duty is already told by the colour of the day in the grid
             // behind this sheet, so the sheet does not repeat it.
             if model.canEditDuty, !showsEditor, !model.visibleDutyTypes.isEmpty {
@@ -2869,34 +2709,15 @@ private struct DayDetailView: View {
                 .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .padding(.leading, 14)
-        .padding(.trailing, DPSpacing.extraSmall)
-        .padding(.vertical, DPSpacing.small)
-        .background(DPColor.backgroundTertiary)
     }
 
     @ViewBuilder
     private var modalModeBadge: some View {
         if createsSchedule {
-            modeBadge("calendar.schedule.add", color: DPColor.success)
+            modeBadge("calendar.schedule.add")
         } else if editorSchedule != nil {
-            modeBadge("calendar.schedule.edit", color: DPColor.accent)
+            modeBadge("calendar.schedule.edit")
         }
-    }
-
-    private var modalCloseButton: some View {
-        Button {
-            requestDismissal()
-        } label: {
-            Image(systemName: "xmark")
-                .font(.system(size: 17, weight: .semibold))
-                .frame(width: 44, height: 44)
-        }
-        .buttonStyle(.plain)
-        .foregroundStyle(DPColor.textPrimary)
-        .opacity(dayModalCanRequestDismissal ? 1 : 0.35)
-        .disabled(!dayModalCanRequestDismissal)
-        .accessibilityLabel(CalendarLocalization.text("calendar.close"))
     }
 
     private var scheduleList: some View {
@@ -2912,30 +2733,20 @@ private struct DayDetailView: View {
                 }
             }
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 10)
+        .padding(DPSpacing.compact)
     }
 
     private var modalFooter: some View {
         HStack {
-            if model.canEdit {
-                Button {
-                    createsSchedule = true
-                } label: {
-                    Label(CalendarLocalization.text("calendar.schedule.add"), systemImage: "plus")
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(DPSuccessButtonStyle())
-            } else {
-                Button(action: dismiss) {
-                    Text(CalendarLocalization.text("calendar.close"))
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(DPOutlineButtonStyle())
+            Button {
+                createsSchedule = true
+            } label: {
+                Label(CalendarLocalization.text("calendar.schedule.add"), systemImage: "plus")
+                    .frame(maxWidth: .infinity)
             }
+            .buttonStyle(DPPrimaryButtonStyle())
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 10)
+        .padding(DPSpacing.compact)
     }
 
     private func scheduleCard(_ schedule: ScheduleDTO) -> some View {
@@ -2969,7 +2780,7 @@ private struct DayDetailView: View {
                             label: CalendarLocalization.text("calendar.schedule.delete"),
                             tone: .danger
                         ) {
-                            destructiveAction = .delete(schedule)
+                            withoutPresentationAnimation { destructiveAction = .delete(schedule) }
                         }
                     }
 
@@ -3048,7 +2859,7 @@ private struct DayDetailView: View {
         Menu {
             if canUntag(schedule) {
                 Button {
-                    destructiveAction = .untag(schedule)
+                    withoutPresentationAnimation { destructiveAction = .untag(schedule) }
                 } label: {
                     Label(CalendarLocalization.text("calendar.schedule.untag"), systemImage: "tag.slash")
                 }
@@ -3182,13 +2993,13 @@ private struct DayDetailView: View {
         .buttonStyle(.plain)
     }
 
-    private func modeBadge(_ key: String, color: Color) -> some View {
+    private func modeBadge(_ key: String) -> some View {
         Text(CalendarLocalization.text(key))
             .font(DPTypography.caption)
-            .foregroundStyle(color)
+            .foregroundStyle(DPColor.accent)
             .padding(.horizontal, DPSpacing.small)
             .padding(.vertical, 3)
-            .background(color.opacity(0.12))
+            .background(DPColor.accent.opacity(0.12))
             .clipShape(RoundedRectangle(cornerRadius: DPRadius.small))
     }
 
@@ -3231,20 +3042,39 @@ private struct DayDetailView: View {
         reportDismissability()
     }
 
-    private func performDestructiveAction() async {
-        guard let destructiveAction,
+    private func performDestructiveAction(
+        _ action: CalendarScheduleDestructiveAction,
+        dismissConfirmation: @escaping DPConfirmationDismiss
+    ) {
+        guard destructiveAction?.id == action.id,
               CalendarDestructiveActionPolicy.canBegin(isWorking: isPerformingDestructiveAction)
         else { return }
         isPerformingDestructiveAction = true
-        switch destructiveAction {
-        case .delete(let schedule):
-            let succeeded = await model.deleteSchedule(schedule)
+        Task {
+            let succeeded: Bool
+            switch action {
+            case .delete(let schedule):
+                succeeded = await model.deleteSchedule(schedule)
+            case .untag(let schedule):
+                succeeded = await model.untagSelf(schedule)
+            }
             isPerformingDestructiveAction = false
-            if succeeded { self.destructiveAction = nil }
-        case .untag(let schedule):
-            let succeeded = await model.untagSelf(schedule)
-            isPerformingDestructiveAction = false
-            if succeeded { self.destructiveAction = nil }
+            if !succeeded {
+                deferredDestructiveErrorMessage = model.errorMessage
+                model.errorMessage = nil
+            }
+            await Task.yield()
+            dismissConfirmation()
+        }
+    }
+
+    private func finishDestructiveConfirmationDismissal() {
+        destructiveAction = nil
+        guard let deferredDestructiveErrorMessage else { return }
+        self.deferredDestructiveErrorMessage = nil
+        Task {
+            await Task.yield()
+            model.errorMessage = deferredDestructiveErrorMessage
         }
     }
 
@@ -3262,15 +3092,11 @@ private struct DayDetailView: View {
         guard let date = CalendarDateSupport.date(from: day.cell.date) else {
             return day.cell.date.rawValue
         }
-        let dateFormatter = DateFormatter()
-        dateFormatter.locale = CalendarLocalization.selectedLocale
-        dateFormatter.calendar = CalendarDateSupport.calendar
-        dateFormatter.setLocalizedDateFormatFromTemplate("yyyyMMMMd")
-        let weekdayFormatter = DateFormatter()
-        weekdayFormatter.locale = CalendarLocalization.selectedLocale
-        weekdayFormatter.calendar = CalendarDateSupport.calendar
-        weekdayFormatter.setLocalizedDateFormatFromTemplate("EEE")
-        return "\(dateFormatter.string(from: date)) (\(weekdayFormatter.string(from: date)))"
+        return DPDisplayDateFormat.date(
+            date,
+            locale: CalendarLocalization.selectedLocale,
+            timeZone: CalendarDateSupport.calendar.timeZone
+        )
     }
 
     private func scheduleTime(_ schedule: ScheduleDTO) -> String? {
@@ -3303,16 +3129,45 @@ private struct DayDetailView: View {
     }
 }
 
+/// Discard-changes copy shared by the schedule and D-Day editors.
+enum CalendarDiscardConfirmation {
+    static var copy: DPConfirmationCopy {
+        DPConfirmationCopy(
+            title: CalendarLocalization.text("calendar.discard.title"),
+            message: CalendarLocalization.text("calendar.discard.message"),
+            confirmTitle: CalendarLocalization.text("calendar.discard.action"),
+            cancelTitle: CalendarLocalization.text("calendar.cancel"),
+            isDestructive: true
+        )
+    }
+}
+
+/// The two ways out of the schedule editor nested in the Day detail modal.
+nonisolated enum ScheduleEditorExit: Equatable, Sendable {
+    /// `<`, the footer cancel and outside requests: back to the day's schedule list.
+    case returnToList
+    /// The header X: closes the whole Day detail modal.
+    case closeModal
+}
+
+struct ScheduleEditorHeaderActions {
+    let back: () -> Void
+    let close: () -> Void
+}
+
 private struct ScheduleEditorView<Header: View>: View {
     @ObservedObject var model: CalendarViewModel
     let day: CalendarDayContent
     let existing: ScheduleDTO?
     let maximumPanelHeight: CGFloat
+    /// Returns to the schedule list.
     let onCancel: () -> Void
+    /// Closes the whole Day detail modal.
+    let onClose: () -> Void
     let onSaved: () -> Void
     let dismissRequest: Int
     let onWorkingChange: (Bool) -> Void
-    let header: Header
+    let header: (ScheduleEditorHeaderActions) -> Header
     /// The dismissal baseline is pinned to the same snapshot that seeded the editable state.
     /// Recomputing it per render lets an unrelated re-render redefine "unchanged" — the
     /// `?? base` fallbacks resolve to a fresh `Date()` — and marks an untouched editor dirty.
@@ -3336,6 +3191,12 @@ private struct ScheduleEditorView<Header: View>: View {
     @State private var isSaving = false
     @State private var isDiscarding = false
     @State private var showsDiscardConfirmation = false
+    @State private var discardsAfterConfirmation = false
+    @State private var pendingExit: ScheduleEditorExit = .returnToList
+    /// A5: the title shows as invalid only once it has been edited or left.
+    @State private var titleTouched = false
+    /// A5: a failed save is shown above the footer buttons until the next attempt or edit.
+    @State private var saveError: String?
     @State private var pendingAIConsentPolicy: PolicyDTO?
     @StateObject private var attachmentModel: AttachmentPickerModel
     @StateObject private var aiConsent = AIScheduleParsingConsentStore.shared
@@ -3344,6 +3205,10 @@ private struct ScheduleEditorView<Header: View>: View {
     @State private var isTagSelectorExpanded = false
     @ScaledMetric(relativeTo: .subheadline) private var rowLabelWidth: CGFloat =
         CalendarVisualLogic.formLabelWidth(locale: CalendarLocalization.selectedLocale)
+    /// Each label's own one-line width, keyed by its string key.
+    @State private var labelWidths: [String: CGFloat] = [:]
+    /// What the start and end rows need, so both put their time in the same place.
+    @State private var dateAccessoryFit = DPDateFieldAccessoryFit()
     /// Reserved on every date and time cell so a row keeps its height in each of the time's
     /// states. It follows the body text style because the pickers it has to fit do.
     @ScaledMetric(relativeTo: .body) private var dateRowHeight: CGFloat =
@@ -3372,20 +3237,22 @@ private struct ScheduleEditorView<Header: View>: View {
         existing: ScheduleDTO?,
         maximumPanelHeight: CGFloat,
         onCancel: @escaping () -> Void,
+        onClose: @escaping () -> Void,
         onSaved: @escaping () -> Void,
         dismissRequest: Int = 0,
         onWorkingChange: @escaping (Bool) -> Void = { _ in },
-        @ViewBuilder header: () -> Header
+        @ViewBuilder header: @escaping (ScheduleEditorHeaderActions) -> Header
     ) {
         self.model = model
         self.day = day
         self.existing = existing
         self.maximumPanelHeight = maximumPanelHeight
         self.onCancel = onCancel
+        self.onClose = onClose
         self.onSaved = onSaved
         self.dismissRequest = dismissRequest
         self.onWorkingChange = onWorkingChange
-        self.header = header()
+        self.header = header
         let base = CalendarDateSupport.date(from: day.cell.date) ?? Date()
         let initialContent = existing?.content ?? ""
         let initialDescription = existing?.description ?? ""
@@ -3460,7 +3327,10 @@ private struct ScheduleEditorView<Header: View>: View {
             maximumPanelHeight: maximumPanelHeight,
             scrollTarget: scrollTarget
         ) {
-            header
+            header(ScheduleEditorHeaderActions(
+                back: { requestDismissal(.returnToList) },
+                close: { requestDismissal(.closeModal) }
+            ))
         } content: {
             editorForm
         } footer: {
@@ -3472,17 +3342,22 @@ private struct ScheduleEditorView<Header: View>: View {
         }
         .onChange(of: dismissRequest) { _, _ in handleOutsideDismissRequest() }
         .onDisappear { onWorkingChange(false) }
-        .alert(
-            CalendarLocalization.text("calendar.discard.title"),
-            isPresented: $showsDiscardConfirmation
-        ) {
-            Button(CalendarLocalization.text("calendar.discard.action"), role: .destructive) {
-                discardAndCancel()
+        .dpConfirmation(
+            isPresented: $showsDiscardConfirmation,
+            copy: CalendarDiscardConfirmation.copy,
+            finishDismissal: {
+                showsDiscardConfirmation = false
+                // Exit only once the panel has left: closing the whole Day detail
+                // while its confirmation is still up would race the two covers.
+                guard discardsAfterConfirmation else { return }
+                discardsAfterConfirmation = false
+                discardAndExit(pendingExit)
+            },
+            confirm: { dismissConfirmation in
+                discardsAfterConfirmation = true
+                dismissConfirmation()
             }
-            Button(CalendarLocalization.text("calendar.cancel"), role: .cancel) {}
-        } message: {
-            Text(CalendarLocalization.text("calendar.discard.message"))
-        }
+        )
         .alert(
             CalendarLocalization.text("calendar.aiConsent.prompt.title"),
             isPresented: Binding(
@@ -3541,7 +3416,10 @@ private struct ScheduleEditorView<Header: View>: View {
                         .font(DPFont.light(size: 15, relativeTo: .body))
                         .focused($focusedField, equals: .title)
                         .padding(.trailing, 54)
-                        .dpInputChrome(isInvalid: content.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || content.count > 50)
+                        .dpInputChrome(
+                            isInvalid: titleTouched
+                                && (content.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || content.count > 50)
+                        )
                     Text("\(content.count)/50")
                         .font(DPTypography.caption)
                         .foregroundStyle(content.count > 50 ? DPColor.danger : DPColor.textMuted)
@@ -3601,40 +3479,55 @@ private struct ScheduleEditorView<Header: View>: View {
                 .id(Field.tags)
             }
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 10)
+        .padding(DPSpacing.compact)
+        .onChange(of: content) { _, _ in
+            titleTouched = true
+            saveError = nil
+        }
+        .onChange(of: focusedField) { previous, _ in
+            if previous == .title { titleTouched = true }
+        }
+        .onChange(of: description) { _, _ in saveError = nil }
+        .onChange(of: visibility) { _, _ in saveError = nil }
+        .onChange(of: start) { _, _ in saveError = nil }
+        .onChange(of: end) { _, _ in saveError = nil }
+        .onChange(of: tagIDs) { _, _ in saveError = nil }
     }
 
     private var editorActions: some View {
-        HStack(spacing: DPSpacing.small) {
-            Button {
-                requestDismissal()
-            } label: {
-                Text(CalendarLocalization.text("calendar.close"))
-                    .frame(maxWidth: .infinity)
+        VStack(spacing: DPSpacing.small) {
+            if let saveError {
+                DPInlineErrorMessage(saveError)
             }
-            .buttonStyle(DPOutlineButtonStyle())
-            .disabled(interactionsDisabled)
+            HStack(spacing: DPSpacing.small) {
+                Button {
+                    requestDismissal(.returnToList)
+                } label: {
+                    Text(CalendarLocalization.text("calendar.cancel"))
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(DPOutlineButtonStyle())
+                .disabled(interactionsDisabled)
 
-            Button {
-                save()
-            } label: {
-                Text(CalendarLocalization.text("calendar.save"))
-                    .frame(maxWidth: .infinity)
+                Button {
+                    save()
+                } label: {
+                    Text(CalendarLocalization.text("calendar.save"))
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(DPPrimaryButtonStyle())
+                .disabled(saveDisabled)
             }
-            .buttonStyle(DPPrimaryButtonStyle())
-            .disabled(saveDisabled)
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 10)
+        .padding(DPSpacing.compact)
     }
 
     /// Start and end are two rows of one shape: a label, the day, and the optional time beside
-    /// it — the arrangement the web keeps as well. The two controls have to share a line: the
-    /// end's time button is deliberately absent until a start time exists, and a row that
-    /// stacked them had to reserve that absent button's height anyway (a time may never move
-    /// the fields below it), which left a visible hole under the end date. Beside the date the
-    /// same reserve is invisible.
+    /// it — the arrangement the web keeps as well. The rows decide that shape together: both
+    /// put their time beside the date when the widest date and the widest time fit the row,
+    /// and both put it below when they do not (an iPhone 13 mini in English). Beside the date,
+    /// every row reserves the same time column, so the two date boxes end at one edge whether
+    /// or not a row has a time yet.
     ///
     /// The calendar the day is picked in does not share the row's width: it bleeds back across
     /// the label column, because seven columns squeezed into what the label leaves are 29
@@ -3651,6 +3544,9 @@ private struct ScheduleEditorView<Header: View>: View {
             .id(ScheduleDateField.end)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        // The two rows decide together where their times go, so a few points' difference
+        // between them can no longer put one time beside its date and the other below.
+        .onPreferenceChange(DPDateFieldAccessoryFitKey.self) { dateAccessoryFit = $0 }
         // The calendar needs the height the keyboard is holding, and it has just taken the
         // screen from whatever field was being typed into.
         .onChange(of: expandedDateField) { _, field in
@@ -3772,8 +3668,9 @@ private struct ScheduleEditorView<Header: View>: View {
             minimum: minimum,
             isReadOnly: isReadOnly,
             locale: CalendarLocalization.selectedLocale,
-            calendarLeadingBleed: CalendarVisualLogic.formRowContentInset(labelWidth: rowLabelWidth),
+            calendarLeadingBleed: CalendarVisualLogic.formRowContentInset(labelWidth: labelColumnWidth),
             expansion: expansion(of: field),
+            accessoryLayout: dateAccessoryFit.layout(spacing: DPSpacing.small),
             accessory: accessory
         )
     }
@@ -3813,9 +3710,12 @@ private struct ScheduleEditorView<Header: View>: View {
 
     /// The time is optional: until it is added the field stays empty instead of showing a
     /// midnight the user would feel obliged to correct.
-    @ViewBuilder
+    ///
     /// The end time depends on the start, so until a start time exists the end offers no button
-    /// at all: an always-visible control the user cannot use reads as something broken.
+    /// at all: an always-visible control the user cannot use reads as something broken. With
+    /// nothing to offer the cell is no view at all, so a stacked row leaves no band under its
+    /// date and a row beside it is held to the shared column by the date field instead.
+    @ViewBuilder
     private func timeControl(
         time: Binding<Date?>,
         fieldKey: String,
@@ -3824,8 +3724,12 @@ private struct ScheduleEditorView<Header: View>: View {
         add: @escaping () -> Void,
         remove: @escaping () -> Void
     ) -> some View {
-        HStack(spacing: DPSpacing.extraSmall) {
-            if time.wrappedValue != nil {
+        // The button that adds a time is shorter than the picker that replaces it, so a cell
+        // sized to whichever it holds moved every field below it the moment a time was added.
+        // The height is fixed rather than a floor because a picker handed a taller proposal
+        // grows into it, and `fixedSize` keeps each control at its own size within that height.
+        if time.wrappedValue != nil {
+            HStack(spacing: DPSpacing.extraSmall) {
                 // The bound is a whole instant, not a clock reading, so it only narrows the
                 // wheel while the end sits on the start's own day; a later end day is free.
                 // That holds because the end's clock is kept anchored to the end's own date.
@@ -3854,38 +3758,44 @@ private struct ScheduleEditorView<Header: View>: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(CalendarLocalization.text("calendar.schedule.time.remove"))
-            } else if canAdd {
-                Button {
-                    add()
-                    DPHapticCenter.shared.emit(.selection)
-                } label: {
-                    Label(
-                        CalendarLocalization.text("calendar.schedule.time.add"),
-                        systemImage: "clock"
-                    )
-                    .font(DPFont.light(size: 13, relativeTo: .subheadline))
-                    .foregroundStyle(DPColor.accent)
-                    .padding(.horizontal, DPSpacing.small)
-                    .padding(.vertical, 7)
-                    .background(DPColor.accentSoft)
-                    .clipShape(RoundedRectangle(cornerRadius: DPRadius.compact))
-                }
-                .buttonStyle(.plain)
             }
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(height: dateRowHeight, alignment: .leading)
+        } else if canAdd {
+            Button {
+                add()
+                DPHapticCenter.shared.emit(.selection)
+            } label: {
+                Label(
+                    CalendarLocalization.text("calendar.schedule.time.add"),
+                    systemImage: "clock"
+                )
+                .font(DPFont.light(size: 13, relativeTo: .subheadline))
+                .foregroundStyle(DPColor.accent)
+                .lineLimit(1)
+                .fixedSize()
+                .padding(.horizontal, DPSpacing.small)
+                .padding(.vertical, 7)
+                .background(DPColor.accentSoft)
+                .clipShape(RoundedRectangle(cornerRadius: DPRadius.compact))
+            }
+            .buttonStyle(.plain)
+            .frame(height: dateRowHeight, alignment: .leading)
         }
-        // The button that adds a time is shorter than the picker that replaces it, so a row
-        // sized to whichever it holds moved every field below it the moment a time was added.
-        // The height is fixed rather than a floor because a picker handed a taller proposal
-        // grows into it, and `fixedSize` keeps each control at its own size within that height.
-        .fixedSize(horizontal: false, vertical: true)
-        .frame(height: dateRowHeight, alignment: .leading)
+    }
+
+    private var labelColumnWidth: CGFloat {
+        CalendarVisualLogic.formLabelColumnWidth(minimum: rowLabelWidth, labelWidths: labelWidths.values)
     }
 
     private func rowLabel(_ key: String, topPadding: CGFloat = 0) -> some View {
         Text(CalendarLocalization.text(key))
             .font(DPFont.light(size: 13, relativeTo: .subheadline))
             .foregroundStyle(DPColor.textSecondary)
-            .frame(width: rowLabelWidth, alignment: .leading)
+            .lineLimit(1)
+            .fixedSize()
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { labelWidths[key] = $0 }
+            .frame(width: labelColumnWidth, alignment: .leading)
             .padding(.top, topPadding)
     }
 
@@ -3947,20 +3857,21 @@ private struct ScheduleEditorView<Header: View>: View {
         case .closeDateCalendar:
             expandedDateField = nil
         case .requestEditorDismissal:
-            requestDismissal()
+            requestDismissal(.returnToList)
         }
     }
 
-    private func requestDismissal() {
+    private func requestDismissal(_ exit: ScheduleEditorExit) {
         guard !interactionsDisabled else { return }
         if isDirty {
-            showsDiscardConfirmation = true
+            pendingExit = exit
+            withoutPresentationAnimation { showsDiscardConfirmation = true }
         } else {
-            discardAndCancel()
+            discardAndExit(exit)
         }
     }
 
-    private func discardAndCancel() {
+    private func discardAndExit(_ exit: ScheduleEditorExit) {
         guard !interactionsDisabled else { return }
         isDiscarding = true
         Task {
@@ -3968,7 +3879,10 @@ private struct ScheduleEditorView<Header: View>: View {
             isDiscarding = false
             if discarded {
                 await Task.yield()
-                onCancel()
+                switch exit {
+                case .returnToList: onCancel()
+                case .closeModal: onClose()
+                }
             }
         }
     }
@@ -3995,6 +3909,7 @@ private struct ScheduleEditorView<Header: View>: View {
 
     private func save() {
         isSaving = true
+        saveError = nil
         Task {
             guard model.isMyCalendar && existing?.isTagged != true else {
                 await performSave(aiTimeParsingRequested: true)
@@ -4021,6 +3936,7 @@ private struct ScheduleEditorView<Header: View>: View {
 
     private func saveWithoutConsentRequest() {
         isSaving = true
+        saveError = nil
         Task { await performSave(aiTimeParsingRequested: false) }
     }
 
@@ -4042,7 +3958,14 @@ private struct ScheduleEditorView<Header: View>: View {
             aiTimeParsingRequested: aiTimeParsingRequested
         )
         isSaving = false
-        if saved { onSaved() }
+        if saved {
+            onSaved()
+        } else if let message = model.errorMessage {
+            // Inline instead of the Day detail's alert, so the input stays in place; the
+            // model has already given the failure's haptic.
+            saveError = message
+            model.errorMessage = nil
+        }
     }
 
     private var saveDisabled: Bool {
@@ -4340,13 +4263,14 @@ private struct ScheduleSearchView: View {
     let onDismissabilityChange: (Bool) -> Void
     let dismiss: () -> Void
     @State private var isSelectingResult = false
+    @FocusState private var isQueryFocused: Bool
 
     private var trimmedQuery: String {
         model.searchQuery.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     private var maximumPanelHeight: CGFloat {
-        min(maximumHeight, 874) * 0.85
+        min(maximumHeight, CalendarCompactModalLayout.maximumReferenceHeight) * 0.85
     }
 
     var body: some View {
@@ -4363,26 +4287,9 @@ private struct ScheduleSearchView: View {
 
     private var header: some View {
         VStack(spacing: 0) {
-            HStack(spacing: DPSpacing.small) {
+            DPModalHeader(isCloseDisabled: isWorking, onClose: guardedDismiss) {
                 Label(CalendarLocalization.text("calendar.search"), systemImage: "magnifyingglass")
-                    .font(DPTypography.heading)
-                    .foregroundStyle(DPColor.textPrimary)
-                Spacer(minLength: 0)
-                Button(action: guardedDismiss) {
-                    Image(systemName: "xmark")
-                        .font(.system(size: 17, weight: .semibold))
-                        .foregroundStyle(DPColor.textPrimary)
-                        .frame(width: DPSize.minimumTouchTarget, height: DPSize.minimumTouchTarget)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .disabled(isWorking)
-                .accessibilityLabel(CalendarLocalization.text("calendar.close"))
             }
-            .padding(.leading, DPSpacing.medium)
-            .padding(.trailing, DPSpacing.small)
-            .padding(.vertical, DPSpacing.compact)
-            .background(DPColor.backgroundTertiary)
 
             Divider().overlay(DPColor.borderPrimary)
 
@@ -4391,6 +4298,7 @@ private struct ScheduleSearchView: View {
                     .font(DPTypography.body)
                     .foregroundStyle(DPColor.textPrimary)
                     .submitLabel(.search)
+                    .focused($isQueryFocused)
                     .onSubmit(performSearch)
                     .padding(.horizontal, DPSpacing.compact)
                     .frame(minHeight: DPSize.minimumTouchTarget)
@@ -4416,18 +4324,17 @@ private struct ScheduleSearchView: View {
             .padding(.top, DPSpacing.medium)
             .padding(.bottom, DPSpacing.small)
 
-            HStack {
-                if let searchedQuery = model.searchedQuery {
+            // B4: before a search the hint shows once, in the results area.
+            if let searchedQuery = model.searchedQuery {
+                HStack {
                     Text(CalendarLocalization.format("calendar.search.summary", searchedQuery, model.searchResults.count))
-                } else {
-                    Text(CalendarLocalization.text("calendar.search.hint"))
+                    Spacer(minLength: 0)
                 }
-                Spacer(minLength: 0)
+                .font(DPTypography.caption)
+                .foregroundStyle(DPColor.textMuted)
+                .padding(.horizontal, DPSpacing.medium)
+                .padding(.bottom, DPSpacing.small)
             }
-            .font(DPTypography.caption)
-            .foregroundStyle(DPColor.textMuted)
-            .padding(.horizontal, DPSpacing.medium)
-            .padding(.bottom, DPSpacing.small)
         }
     }
 
@@ -4488,7 +4395,10 @@ private struct ScheduleSearchView: View {
         .padding(DPSpacing.medium)
     }
 
+    /// The return key and the button both submit here, so either one hands the screen from the
+    /// keyboard to the results.
     private func performSearch() {
+        isQueryFocused = false
         guard !trimmedQuery.isEmpty, !model.isSearching else { return }
         Task { await model.search() }
     }
@@ -4513,7 +4423,6 @@ private struct DDayModalView: View {
     private enum Route: Equatable {
         case detail
         case edit
-        case confirmDelete
     }
 
     @ObservedObject var model: CalendarViewModel
@@ -4524,8 +4433,12 @@ private struct DDayModalView: View {
     let dismiss: () -> Void
     let onDeleteSuccess: () -> Void
     @State private var route: Route
+    @State private var isConfirmingDelete = false
     @State private var isDeleting = false
     @State private var deleteSucceeded = false
+    /// A failed delete reports its error once the confirmation has left; this modal
+    /// cannot present an alert while the confirmation covers it.
+    @State private var deferredDeleteErrorMessage: String?
     @State private var isChildWorking = false
 
     init(
@@ -4570,7 +4483,7 @@ private struct DDayModalView: View {
                         maximumHeight: maximumHeight,
                         dismiss: dismiss,
                         edit: { route = .edit },
-                        delete: { route = .confirmDelete },
+                        delete: requestDelete,
                         togglePin: { model.togglePinnedDDay(item) }
                     )
                 case .edit:
@@ -4580,41 +4493,45 @@ private struct DDayModalView: View {
                         maximumHeight: maximumHeight,
                         dismiss: dismiss,
                         onCancel: { route = .detail },
-                        onDeleteRequest: { _ in route = .confirmDelete },
                         dismissRequest: dismissRequest,
                         onWorkingChange: updateChildWorking
-                    )
-                case .confirmDelete:
-                    DDayDeleteConfirmationModal(
-                        item: item,
-                        isWorking: isDeleting,
-                        cancel: { route = .detail },
-                        confirm: {
-                            guard CalendarDestructiveActionPolicy.canBegin(isWorking: isDeleting) else { return }
-                            isDeleting = true
-                            let succeeded = await model.deleteDDay(item)
-                            deleteSucceeded = succeeded
-                            isDeleting = false
-                            if succeeded {
-                                await CalendarDDayDeleteSuccessDismissalPolicy.prepareForDismiss(
-                                    authorizeDismiss: { onDismissabilityChange(true) },
-                                    dismissPresentation: onDeleteSuccess
-                                )
-                            }
-                        }
                     )
                 }
             }
         }
         .onAppear(perform: reportDismissability)
         .onChange(of: route) { _, _ in reportDismissability() }
+        .onChange(of: isConfirmingDelete) { _, _ in reportDismissability() }
         .onChange(of: isDeleting) { _, _ in reportDismissability() }
         .onChange(of: dismissRequest) { _, _ in
-            if selection != .create, route == .detail, !isDeleting, !isChildWorking {
+            if selection != .create, route == .detail, !isConfirmingDelete, !isDeleting, !isChildWorking {
                 dismiss()
             }
         }
-        .onDisappear { onDismissabilityChange(true) }
+        .onDisappear {
+            // The confirmation cover can hide this view; the D-Day modal stays guarded.
+            guard !isConfirmingDelete else { return }
+            onDismissabilityChange(true)
+        }
+        .dpConfirmation(
+            isPresented: $isConfirmingDelete,
+            copy: DPConfirmationCopy(
+                title: CalendarLocalization.text("calendar.dday.delete.confirm.title"),
+                message: CalendarLocalization.format(
+                    "calendar.dday.delete.confirm.message",
+                    deletionTarget?.title ?? ""
+                ),
+                confirmTitle: CalendarLocalization.text("calendar.delete"),
+                cancelTitle: CalendarLocalization.text("calendar.cancel"),
+                isDestructive: true
+            ),
+            isWorking: isDeleting,
+            canDismiss: !isDeleting,
+            finishDismissal: { finishDeleteConfirmationDismissal() },
+            confirm: { dismissConfirmation in
+                performDelete(dismissConfirmation: dismissConfirmation)
+            }
+        )
         .alert(
             CalendarLocalization.text("calendar.error.title"),
             isPresented: Binding(
@@ -4635,11 +4552,58 @@ private struct DDayModalView: View {
         reportDismissability()
     }
 
+    private var deletionTarget: DDayDTO? {
+        if case .detail(let item) = selection { return item }
+        return nil
+    }
+
+    private func requestDelete() {
+        guard deletionTarget != nil else { return }
+        withoutPresentationAnimation { isConfirmingDelete = true }
+    }
+
+    private func performDelete(dismissConfirmation: @escaping DPConfirmationDismiss) {
+        guard let item = deletionTarget,
+              CalendarDestructiveActionPolicy.canBegin(isWorking: isDeleting)
+        else { return }
+        isDeleting = true
+        Task {
+            let succeeded = await model.deleteDDay(item)
+            deleteSucceeded = succeeded
+            isDeleting = false
+            if !succeeded {
+                deferredDeleteErrorMessage = model.errorMessage
+                model.errorMessage = nil
+            }
+            await Task.yield()
+            dismissConfirmation()
+        }
+    }
+
+    private func finishDeleteConfirmationDismissal() {
+        isConfirmingDelete = false
+        if deleteSucceeded {
+            // The confirmation has left, so the D-Day modal itself can now close.
+            Task {
+                await CalendarDDayDeleteSuccessDismissalPolicy.prepareForDismiss(
+                    authorizeDismiss: { onDismissabilityChange(true) },
+                    dismissPresentation: onDeleteSuccess
+                )
+            }
+        } else if let deferredDeleteErrorMessage {
+            self.deferredDeleteErrorMessage = nil
+            Task {
+                await Task.yield()
+                model.errorMessage = deferredDeleteErrorMessage
+            }
+        }
+    }
+
     private func reportDismissability() {
         onDismissabilityChange(
             CalendarModalDismissabilityPolicy.dDayCanDismiss(
                 isWorking: isDeleting || isChildWorking,
-                isConfirmingDelete: route == .confirmDelete,
+                isConfirmingDelete: isConfirmingDelete,
                 deleteSucceeded: deleteSucceeded
             )
         )
@@ -4657,52 +4621,49 @@ private struct DDayDetailModal: View {
     let togglePin: () -> Void
 
     private var maximumPanelHeight: CGFloat {
-        min(maximumHeight, 874) * CalendarCompactModalLayout.maximumPanelHeightRatio
+        min(maximumHeight, CalendarCompactModalLayout.maximumReferenceHeight) * CalendarCompactModalLayout.maximumPanelHeightRatio
     }
 
     var body: some View {
-        DPModalPanel(maximumPanelHeight: maximumPanelHeight) {
-            header
-        } content: {
-            detailBody
-        } footer: {
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: DPSpacing.small) { footerActions }
-                VStack(spacing: DPSpacing.small) { footerActions }
+        // An info modal: the header X is its only dismiss control, so the footer exists
+        // only to carry the management actions.
+        if canManage {
+            DPModalPanel(maximumPanelHeight: maximumPanelHeight) {
+                header
+            } content: {
+                detailBody
+            } footer: {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: DPSpacing.small) { footerActions }
+                    VStack(spacing: DPSpacing.small) { footerActions }
+                }
+                .padding(DPSpacing.compact)
             }
-            .padding(DPSpacing.compact)
+        } else {
+            DPModalPanel(maximumPanelHeight: maximumPanelHeight) {
+                header
+            } content: {
+                detailBody
+            }
         }
     }
 
     private var header: some View {
-        HStack(spacing: DPSpacing.small) {
-            Text(CalendarLocalization.text("calendar.dday.detail.title"))
-                .font(DPTypography.heading)
-                .foregroundStyle(DPColor.textPrimary)
-            Spacer(minLength: 0)
-            Button(action: dismiss) {
-                Image(systemName: "xmark")
-                    .font(.system(size: 17, weight: .semibold))
-                    .foregroundStyle(DPColor.textPrimary)
-                    .frame(width: DPSize.minimumTouchTarget, height: DPSize.minimumTouchTarget)
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(CalendarLocalization.text("calendar.close"))
-        }
-        .padding(.leading, DPSpacing.medium)
-        .padding(.trailing, DPSpacing.small)
-        .padding(.vertical, DPSpacing.compact)
-        .background(DPColor.backgroundTertiary)
+        DPModalHeader(
+            Text(CalendarLocalization.text("calendar.dday.detail.title")),
+            onClose: dismiss
+        )
     }
 
     private var detailBody: some View {
         VStack(alignment: .leading, spacing: DPSpacing.large) {
-            Text(dDayLabel)
-                .font(DPFont.bold(size: 24, relativeTo: .title2))
-                .foregroundStyle(DPColor.textOnDark)
+            Text(verbatim: DDayListPresentation.label(calc: item.calc))
+                .font(DPTypography.pageTitle)
+                .monospacedDigit()
+                .foregroundStyle(DDayRow.valueColor(for: state))
                 .padding(.horizontal, DPSpacing.large)
                 .padding(.vertical, DPSpacing.compact)
-                .background(badgeBackground, in: Capsule())
+                .background(DDayRow.badgeFill(for: state), in: Capsule())
                 .frame(maxWidth: .infinity)
 
             detailField(
@@ -4741,25 +4702,24 @@ private struct DDayDetailModal: View {
 
     @ViewBuilder
     private var footerActions: some View {
-        if canManage {
-            Button(action: edit) {
-                Label(CalendarLocalization.text("calendar.dday.edit.action"), systemImage: "pencil")
-                    .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(DPOutlineButtonStyle())
-
-            Button(action: delete) {
-                Label(CalendarLocalization.text("calendar.delete"), systemImage: "trash")
-                    .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(DPDestructiveButtonStyle())
-        }
-
-        Button(action: dismiss) {
-            Text(CalendarLocalization.text("calendar.close"))
+        Button(action: edit) {
+            Label(CalendarLocalization.text("calendar.dday.edit.action"), systemImage: "pencil")
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
                 .frame(maxWidth: .infinity)
         }
         .buttonStyle(DPOutlineButtonStyle())
+
+        Button(action: delete) {
+            // A8: "Delete" stays on one line beside "Edit" rather than wrapping a letter.
+            Label(CalendarLocalization.text("calendar.delete"), systemImage: "trash")
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .frame(maxWidth: .infinity)
+        }
+        // Delete here only opens the confirmation, so it is outlined; the red fill
+        // belongs to that confirmation's final Delete.
+        .buttonStyle(DPDestructiveOutlineButtonStyle())
     }
 
     private func detailField(label: String, value: String, systemImage: String?) -> some View {
@@ -4782,75 +4742,16 @@ private struct DDayDetailModal: View {
 
     private var formattedDate: String {
         guard let date = CalendarDateSupport.date(from: item.date) else { return item.date.rawValue }
-        let formatter = DateFormatter()
-        formatter.locale = CalendarLocalization.selectedLocale
-        formatter.calendar = CalendarDateSupport.calendar
-        formatter.setLocalizedDateFormatFromTemplate("yyyyMMMMdEEEE")
-        return formatter.string(from: date)
+        return DPDisplayDateFormat.date(
+            date,
+            locale: CalendarLocalization.selectedLocale,
+            timeZone: CalendarDateSupport.calendar.timeZone
+        )
     }
 
-    private var dDayLabel: String {
-        item.calc == 0 ? "D-Day" : item.calc < 0 ? "D+\(abs(item.calc))" : "D-\(item.calc)"
-    }
-
-    private var badgeBackground: Color {
-        switch item.calc {
-        case 0, 1: DPColor.danger
-        case 2, 3: DPColor.warning
-        case ..<0: DPColor.textMuted
-        default: DPColor.accent
-        }
-    }
-}
-
-private struct DDayDeleteConfirmationModal: View {
-    let item: DDayDTO
-    let isWorking: Bool
-    let cancel: () -> Void
-    let confirm: () async -> Void
-
-    var body: some View {
-        VStack(spacing: 0) {
-            Text(CalendarLocalization.text("calendar.dday.delete.confirm.title"))
-                .font(DPTypography.bodyMedium)
-                .foregroundStyle(DPColor.textPrimary)
-                .frame(maxWidth: .infinity)
-                .padding(.horizontal, DPSpacing.large)
-                .frame(minHeight: 56)
-                .background(DPColor.backgroundTertiary)
-
-            Text(CalendarLocalization.format("calendar.dday.delete.confirm.message", item.title))
-                .font(DPTypography.supporting)
-                .foregroundStyle(DPColor.textSecondary)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, DPSpacing.large)
-                .padding(.vertical, DPSpacing.large)
-
-            HStack(spacing: DPSpacing.compact) {
-                Button(action: cancel) {
-                    Text(CalendarLocalization.text("calendar.cancel"))
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(DPOutlineButtonStyle())
-                .disabled(isWorking)
-
-                Button {
-                    Task { await confirm() }
-                } label: {
-                    Group {
-                        if isWorking { ProgressView().tint(DPColor.textOnDark) }
-                        else { Text(CalendarLocalization.text("calendar.delete")) }
-                    }
-                    .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(DPDestructiveButtonStyle())
-                .disabled(isWorking)
-            }
-            .padding(.horizontal, DPSpacing.large)
-            .padding(.bottom, DPSpacing.large)
-        }
-        .frame(maxWidth: .infinity)
+    /// B1: the same state colours as the D-Day list's counter.
+    private var state: DDayListPresentation.State {
+        DDayListPresentation.state(calc: item.calc)
     }
 }
 
@@ -4959,13 +4860,22 @@ struct DDayRow: View {
             .accessibilityLabel(Text("calendar.dday.private", tableName: "Calendar"))
     }
 
-    private var valueColor: Color {
+    private var valueColor: Color { Self.valueColor(for: state) }
+
+    /// The counter's colour for a D-Day state: the list's counter and the detail badge's text.
+    static func valueColor(for state: DDayListPresentation.State) -> Color {
         switch state {
         case .past: DPColor.textMuted
-        case .urgent: Self.urgentColor
-        case .soon: Self.soonColor
+        case .urgent: urgentColor
+        case .soon: soonColor
         case .future: DPColor.textPrimary
         }
+    }
+
+    /// The detail badge's fill: a light tint of the counter colour, so the coloured text
+    /// keeps its contrast on every state (never white text on yellow).
+    static func badgeFill(for state: DDayListPresentation.State) -> Color {
+        state == .future ? DPColor.backgroundTertiary : valueColor(for: state).opacity(0.12)
     }
 
     /// Web: `--dp-danger-hover` / `--dp-warning-hover`, lifted toward white in dark mode.
@@ -4981,13 +4891,25 @@ struct DDayRow: View {
     })
 }
 
+/// The D-Day editor's "Today" step. Blue text on the dark accent surface is about 2.2:1, so
+/// dark mode writes it in the primary text colour; the accent surface still marks the chip.
+nonisolated enum DDayQuickDateChipStyle {
+    static let todayBackground = DPColor.accentSoft
+
+    static func todayForeground(for colorScheme: ColorScheme) -> Color {
+        colorScheme == .dark ? DPColor.textPrimary : DPColor.accentHover
+    }
+}
+
 private struct DDayEditorView: View {
+    @Environment(\.colorScheme) private var colorScheme
     @ObservedObject var model: CalendarViewModel
     let existing: DDayDTO?
     let maximumHeight: CGFloat
     let dismiss: () -> Void
+    /// Set when the editor is nested in the D-Day detail: `<`, the footer cancel and
+    /// outside requests return to the detail, and the header X closes the whole modal.
     let onCancel: (() -> Void)?
-    let onDeleteRequest: ((DDayDTO) -> Void)?
     let dismissRequest: Int
     let onWorkingChange: (Bool) -> Void
     /// The dismissal baseline is pinned to the same snapshot that seeded the editable state.
@@ -5001,11 +4923,21 @@ private struct DDayEditorView: View {
     @State private var isPrivate: Bool
     @State private var isSaving = false
     @State private var showsDiscardConfirmation = false
+    @State private var discardsAfterConfirmation = false
+    @State private var pendingExit: Exit = .back
+    /// A5: the name shows as invalid only once it has been edited or left.
+    @State private var titleTouched = false
+    /// A5: a failed save is shown above the footer buttons until the next attempt or edit.
+    @State private var saveError: String?
     @State private var isDateCalendarOpen = false
     @FocusState private var focusedField: Field?
 
     /// `date` is never focused; it only names the row the panel scrolls to.
     private enum Field { case title, date }
+
+    /// Where a dismissal goes: `.back` is `<`, the footer cancel and outside requests
+    /// (back to the detail when nested); `.close` is the header X (the whole modal).
+    private enum Exit { case back, close }
 
     init(
         model: CalendarViewModel,
@@ -5013,7 +4945,6 @@ private struct DDayEditorView: View {
         maximumHeight: CGFloat,
         dismiss: @escaping () -> Void,
         onCancel: (() -> Void)? = nil,
-        onDeleteRequest: ((DDayDTO) -> Void)? = nil,
         dismissRequest: Int = 0,
         onWorkingChange: @escaping (Bool) -> Void = { _ in }
     ) {
@@ -5022,7 +4953,6 @@ private struct DDayEditorView: View {
         self.maximumHeight = maximumHeight
         self.dismiss = dismiss
         self.onCancel = onCancel
-        self.onDeleteRequest = onDeleteRequest
         self.dismissRequest = dismissRequest
         self.onWorkingChange = onWorkingChange
         let initialTitle = existing?.title ?? ""
@@ -5037,7 +4967,7 @@ private struct DDayEditorView: View {
     }
 
     private var maximumPanelHeight: CGFloat {
-        min(maximumHeight, 874) * CalendarCompactModalLayout.maximumPanelHeightRatio
+        min(maximumHeight, CalendarCompactModalLayout.maximumReferenceHeight) * CalendarCompactModalLayout.maximumPanelHeightRatio
     }
 
     private var canSave: Bool {
@@ -5047,8 +4977,10 @@ private struct DDayEditorView: View {
     var body: some View {
         DPModalPanel(
             maximumPanelHeight: maximumPanelHeight,
-            // An open calendar grows below the fold the moment it opens, so it outranks focus.
-            scrollTarget: isDateCalendarOpen ? Field.date : focusedField
+            // An open calendar outranks focus. Anchored at the name rather than the date, the
+            // name stays in view above it: the two fields and the calendar fit an iPhone 13
+            // mini together once the day steps step aside.
+            scrollTarget: isDateCalendarOpen ? Field.title : focusedField
         ) {
             header
         } content: {
@@ -5059,44 +4991,43 @@ private struct DDayEditorView: View {
         .onAppear { onWorkingChange(isSaving) }
         .onChange(of: isSaving) { _, isWorking in onWorkingChange(isWorking) }
         .onChange(of: isPrivate) { _, _ in
+            saveError = nil
             guard !isSaving else { return }
             DPHapticCenter.shared.emit(.selection)
         }
-        .onChange(of: dismissRequest) { _, _ in guardedDismiss() }
-        .onDisappear { onWorkingChange(false) }
-        .alert(
-            CalendarLocalization.text("calendar.discard.title"),
-            isPresented: $showsDiscardConfirmation
-        ) {
-            Button(CalendarLocalization.text("calendar.discard.action"), role: .destructive) {
-                performDismissal()
-            }
-            Button(CalendarLocalization.text("calendar.cancel"), role: .cancel) {}
-        } message: {
-            Text(CalendarLocalization.text("calendar.discard.message"))
+        .onChange(of: title) { _, _ in
+            titleTouched = true
+            saveError = nil
         }
+        .onChange(of: focusedField) { previous, _ in
+            if previous == .title { titleTouched = true }
+        }
+        .onChange(of: dismissRequest) { _, _ in requestExit(.back) }
+        .onDisappear { onWorkingChange(false) }
+        .dpConfirmation(
+            isPresented: $showsDiscardConfirmation,
+            copy: CalendarDiscardConfirmation.copy,
+            finishDismissal: {
+                showsDiscardConfirmation = false
+                guard discardsAfterConfirmation else { return }
+                discardsAfterConfirmation = false
+                performExit(pendingExit)
+            },
+            confirm: { dismissConfirmation in
+                discardsAfterConfirmation = true
+                dismissConfirmation()
+            }
+        )
     }
 
     private var header: some View {
-        HStack(spacing: DPSpacing.small) {
-            Text(CalendarLocalization.text(existing == nil ? "calendar.dday.add" : "calendar.dday.edit"))
-                .font(DPTypography.heading)
-                .foregroundStyle(DPColor.textPrimary)
-            Spacer(minLength: 0)
-            Button(action: guardedDismiss) {
-                Image(systemName: "xmark")
-                    .font(.system(size: 17, weight: .semibold))
-                    .foregroundStyle(DPColor.textPrimary)
-                    .frame(width: DPSize.minimumTouchTarget, height: DPSize.minimumTouchTarget)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .disabled(isSaving)
-            .accessibilityLabel(CalendarLocalization.text("calendar.close"))
-        }
-        .padding(.leading, DPSpacing.medium)
-        .padding(.trailing, DPSpacing.small)
-        .padding(.vertical, DPSpacing.compact)
+        DPModalHeader(
+            Text(CalendarLocalization.text(existing == nil ? "calendar.dday.add" : "calendar.dday.edit")),
+            onBack: onCancel == nil ? nil : { requestExit(.back) },
+            isBackDisabled: isSaving,
+            isCloseDisabled: isSaving,
+            onClose: { requestExit(.close) }
+        )
     }
 
     private var editorBody: some View {
@@ -5113,7 +5044,7 @@ private struct DDayEditorView: View {
                 }
                 TextField(CalendarLocalization.text("calendar.dday.name"), text: $title)
                     .focused($focusedField, equals: .title)
-                    .dpInputChrome(isInvalid: !canSave)
+                    .dpInputChrome(isInvalid: titleTouched && !canSave)
                     .disabled(isSaving)
             }
             .id(Field.title)
@@ -5138,25 +5069,10 @@ private struct DDayEditorView: View {
                 if isOpen { focusedField = nil }
             }
 
-            HStack(spacing: DPSpacing.small) {
-                ForEach([-7, -1, 0, 1, 7], id: \.self) { offset in
-                    Button(offset == 0 ? CalendarLocalization.text("calendar.today") : (offset > 0 ? "+\(offset)" : "\(offset)")) {
-                        let moved = CalendarDateSupport.calendar.date(
-                            byAdding: .day,
-                            value: offset,
-                            to: offset == 0 ? Date() : date
-                        ) ?? date
-                        guard !CalendarDateSupport.calendar.isDate(moved, inSameDayAs: date) else { return }
-                        date = moved
-                        DPHapticCenter.shared.emit(.selection)
-                    }
-                    .font(DPTypography.caption)
-                    .foregroundStyle(offset == 0 ? DPColor.accentHover : DPColor.textPrimary)
-                    .frame(maxWidth: .infinity, minHeight: DPSize.minimumTouchTarget)
-                    .background(offset == 0 ? DPColor.accentSoft : DPColor.backgroundTertiary)
-                    .clipShape(RoundedRectangle(cornerRadius: DPRadius.small))
-                    .disabled(isSaving)
-                }
+            // The open calendar picks any day and has its own Today, so the steps make way for
+            // it rather than pushing the name off screen.
+            if !isDateCalendarOpen {
+                dayStepButtons
             }
 
             HStack {
@@ -5171,22 +5087,34 @@ private struct DDayEditorView: View {
             .padding(DPSpacing.compact)
             .background(DPColor.backgroundSecondary)
             .clipShape(RoundedRectangle(cornerRadius: DPRadius.standard))
-
-            if CalendarDDayEditorDeleteRoutingPolicy.route(
-                hasExistingDDay: existing != nil,
-                hasCentralConfirmationHandler: onDeleteRequest != nil
-            ) == .centralConfirmation {
-                Button(CalendarLocalization.text("calendar.delete"), role: .destructive) {
-                    guard let existing, let onDeleteRequest else { return }
-                    onDeleteRequest(existing)
-                }
-                .font(DPTypography.label)
-                .frame(minHeight: DPSize.minimumTouchTarget)
-                .disabled(isSaving)
-            }
         }
         .padding(DPSpacing.medium)
         .opacity(isSaving ? DPChrome.disabledOpacity : 1)
+    }
+
+    private var dayStepButtons: some View {
+        HStack(spacing: DPSpacing.small) {
+            ForEach([-7, -1, 0, 1, 7], id: \.self) { offset in
+                Button(offset == 0 ? CalendarLocalization.text("calendar.today") : (offset > 0 ? "+\(offset)" : "\(offset)")) {
+                    let moved = CalendarDateSupport.calendar.date(
+                        byAdding: .day,
+                        value: offset,
+                        to: offset == 0 ? Date() : date
+                    ) ?? date
+                    guard !CalendarDateSupport.calendar.isDate(moved, inSameDayAs: date) else { return }
+                    date = moved
+                    DPHapticCenter.shared.emit(.selection)
+                }
+                .font(DPTypography.caption)
+                .foregroundStyle(
+                    offset == 0 ? DDayQuickDateChipStyle.todayForeground(for: colorScheme) : DPColor.textPrimary
+                )
+                .frame(maxWidth: .infinity, minHeight: DPSize.minimumTouchTarget)
+                .background(offset == 0 ? DDayQuickDateChipStyle.todayBackground : DPColor.backgroundTertiary)
+                .clipShape(RoundedRectangle(cornerRadius: DPRadius.small))
+                .disabled(isSaving)
+            }
+        }
     }
 
     /// The editor keeps an instant and the field speaks calendar days; a picked day moves the
@@ -5195,15 +5123,29 @@ private struct DDayEditorView: View {
         Binding(
             get: { ScheduleEditorTimePolicy.day(of: date) },
             set: {
+                // A picked day clears a failed save; the field itself owns the date haptic.
+                saveError = nil
                 date = ScheduleEditorTimePolicy.date(date, movedTo: $0, calendar: CalendarDateSupport.calendar)
             }
         )
     }
 
     private var footer: some View {
+        VStack(spacing: DPSpacing.small) {
+            if let saveError {
+                DPInlineErrorMessage(saveError)
+            }
+            footerButtons
+        }
+        .padding(DPSpacing.compact)
+    }
+
+    private var footerButtons: some View {
         HStack(spacing: DPSpacing.small) {
-            Button(action: guardedDismiss) {
-                Text(CalendarLocalization.text("calendar.close"))
+            Button {
+                requestExit(.back)
+            } label: {
+                Text(CalendarLocalization.text("calendar.cancel"))
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(DPOutlineButtonStyle())
@@ -5219,10 +5161,9 @@ private struct DDayEditorView: View {
             .buttonStyle(DPPrimaryButtonStyle())
             .disabled(!canSave || isSaving)
         }
-        .padding(DPSpacing.compact)
     }
 
-    private func guardedDismiss() {
+    private func requestExit(_ exit: Exit) {
         guard !isSaving else { return }
         if DDayEditorDismissalPolicy.isDirty(
             initialTitle: initialTitle,
@@ -5232,20 +5173,25 @@ private struct DDayEditorView: View {
             initialIsPrivate: initialIsPrivate,
             isPrivate: isPrivate
         ) {
-            showsDiscardConfirmation = true
+            pendingExit = exit
+            withoutPresentationAnimation { showsDiscardConfirmation = true }
         } else {
-            performDismissal()
+            performExit(exit)
         }
     }
 
-    private func performDismissal() {
+    private func performExit(_ exit: Exit) {
         guard !isSaving else { return }
-        if let onCancel { onCancel() } else { dismiss() }
+        switch exit {
+        case .back: if let onCancel { onCancel() } else { dismiss() }
+        case .close: dismiss()
+        }
     }
 
     private func save() {
         guard canSave, !isSaving else { return }
         isSaving = true
+        saveError = nil
         Task {
             let saved = await model.saveDDay(
                 existing: existing,
@@ -5255,7 +5201,14 @@ private struct DDayEditorView: View {
             )
             isSaving = false
             onWorkingChange(false)
-            if saved { dismiss() }
+            if saved {
+                dismiss()
+            } else if let message = model.errorMessage {
+                // Inline instead of the D-Day modal's alert, so the input stays in place;
+                // the model has already given the failure's haptic.
+                saveError = message
+                model.errorMessage = nil
+            }
         }
     }
 

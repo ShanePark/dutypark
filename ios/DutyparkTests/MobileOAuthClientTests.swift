@@ -463,21 +463,21 @@ final class MobileOAuthClientTests: XCTestCase {
 
         XCTAssertEqual(
             APIErrorLocalization.message(code: "provider_failed", bundle: bundle),
-            "소셜 로그인 제공자 인증에 실패했습니다. 다시 시도해주세요."
+            "소셜 로그인 제공자 인증에 실패했습니다. 다시 시도해 주세요."
         )
         XCTAssertEqual(
             APIErrorLocalization.message(
                 code: "auth.oauth.mobile.provider.failed",
                 bundle: bundle
             ),
-            "소셜 로그인 제공자 인증에 실패했습니다. 다시 시도해주세요."
+            "소셜 로그인 제공자 인증에 실패했습니다. 다시 시도해 주세요."
         )
         XCTAssertEqual(
             APIErrorLocalization.message(
                 code: "auth.oauth.mobile.provider.unavailable",
                 bundle: bundle
             ),
-            "소셜 로그인 제공자를 일시적으로 사용할 수 없습니다. 잠시 후 다시 시도해주세요."
+            "소셜 로그인 제공자를 일시적으로 사용할 수 없습니다. 잠시 후 다시 시도해 주세요."
         )
         XCTAssertEqual(
             APIErrorLocalization.message(code: "already_linked", bundle: bundle),

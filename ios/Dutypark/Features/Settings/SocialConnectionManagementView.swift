@@ -103,15 +103,6 @@ struct SocialConnectionManagementView: View {
                 providerAction
             }
             .padding(DPSpacing.large)
-        } footer: {
-            Button(action: dismiss) {
-                SettingsLocalization.text("settings.visibility.close")
-                    .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(DPSecondaryButtonStyle())
-            .disabled(state.isWorking)
-            .padding(DPSpacing.compact)
-            .accessibilityIdentifier("settings.social.management.close")
         }
         .accessibilityIdentifier("settings.social.management.panel.\(providerID)")
         .onChange(of: state.isImpersonating) { _, isImpersonating in
@@ -129,7 +120,7 @@ struct SocialConnectionManagementView: View {
                 DPConfirmationPanel(
                     title: SettingsLocalization.string("settings.social.unlinkConfirmTitle"),
                     message: SettingsSocialUnlinkPolicy.confirmationMessage(for: state.provider),
-                    confirmTitle: SettingsLocalization.string("settings.social.unlink"),
+                    confirmTitle: SettingsLocalization.string("settings.social.unlinkConfirmAction"),
                     cancelTitle: SettingsLocalization.string("settings.action.cancel"),
                     isDestructive: true,
                     isWorking: isUnlinkWorking,
@@ -144,25 +135,11 @@ struct SocialConnectionManagementView: View {
     }
 
     private var modalHeader: some View {
-        HStack(spacing: DPSpacing.small) {
-            SettingsLocalization.text("settings.social.title")
-                .font(DPTypography.heading)
-                .foregroundStyle(DPColor.textPrimary)
-                .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: DPSpacing.small)
-            Button(action: dismiss) {
-                Image(systemName: "xmark")
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(DPColor.textMuted)
-                    .frame(width: DPSize.minimumTouchTarget, height: DPSize.minimumTouchTarget)
-                    .background(DPColor.backgroundTertiary, in: Circle())
-            }
-            .buttonStyle(.plain)
-            .disabled(state.isWorking)
-            .accessibilityLabel(SettingsLocalization.string("settings.visibility.close"))
-        }
-        .padding(.horizontal, DPSpacing.large)
-        .frame(minHeight: 64)
+        SettingsModalHeader(
+            titleKey: "settings.social.title",
+            closeDisabled: state.isWorking,
+            close: dismiss
+        )
     }
 
     private var providerStatus: some View {

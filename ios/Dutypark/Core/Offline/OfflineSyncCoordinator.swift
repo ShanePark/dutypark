@@ -577,6 +577,7 @@ final class OfflineSyncCoordinator: ObservableObject {
             status: request.status,
             dueDate: request.dueDate,
             tagFriendIds: request.tagFriendIds,
+            assigneeIds: request.assigneeIds,
             attachmentSessionId: request.attachmentSessionId,
             orderedAttachmentIds: request.orderedAttachmentIds
         )

@@ -38,7 +38,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Could not submit the report"
+            "value" : "Couldn't submit the report"
           }
         },
         "ko" : {
@@ -86,13 +86,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tell us what is wrong with this content."
+            "value" : "Tell us what's wrong."
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "어떤 점이 문제인지 알려주세요."
+            "value" : "어떤 점이 문제인지 알려 주세요."
           }
         }
       }

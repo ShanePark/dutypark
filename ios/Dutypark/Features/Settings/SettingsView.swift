@@ -128,7 +128,7 @@ struct SettingsView: View {
                     Spacer(minLength: DPSpacing.small)
                     SettingsSwitch(isOn: push.isToggleOn)
                 }
-                .padding(.horizontal, DPSpacing.compact)
+                // Same insets as the language row.
                 .frame(minHeight: 64)
                 .contentShape(Rectangle())
             }
@@ -331,7 +331,7 @@ nonisolated enum SettingsSessionFormatter {
 
     static func dateText(_ value: String?) -> String {
         guard let date = date(from: value) else { return "-" }
-        return DisplayFormatters.current.date.string(from: date)
+        return DPDisplayDateFormat.date(date)
     }
 
     static func date(from value: String?) -> Date? {
@@ -381,7 +381,6 @@ nonisolated enum SettingsSessionFormatter {
 
     private struct DisplayFormatters: @unchecked Sendable {
         let relative: RelativeDateTimeFormatter
-        let date: DateFormatter
 
         private static let lock = NSLock()
         private nonisolated(unsafe) static var cache: [String: DisplayFormatters] = [:]
@@ -396,12 +395,7 @@ nonisolated enum SettingsSessionFormatter {
             relative.locale = locale
             relative.unitsStyle = .full
             relative.dateTimeStyle = .numeric
-            let date = DateFormatter()
-            date.locale = locale
-            date.timeZone = .autoupdatingCurrent
-            date.dateStyle = .medium
-            date.timeStyle = .none
-            let formatters = DisplayFormatters(relative: relative, date: date)
+            let formatters = DisplayFormatters(relative: relative)
             cache[locale.identifier] = formatters
             return formatters
         }
@@ -425,20 +419,20 @@ enum SettingsConfirmation: Identifiable {
 
     var titleKey: String {
         switch self {
-        case .deleteProfilePhoto: "settings.photo.delete"
+        case .deleteProfilePhoto: "settings.photo.deleteConfirmTitle"
         case .removeManager: "settings.manager.removeTitle"
-        case .switchManagedAccount: "settings.managed.switch"
+        case .switchManagedAccount: "settings.managed.switchTitle"
         case .session(let confirmation): confirmation.titleKey
         }
     }
 
     var confirmTitleKey: String {
         switch self {
-        case .deleteProfilePhoto: "settings.photo.delete"
+        case .deleteProfilePhoto: "settings.photo.deleteConfirmAction"
         case .removeManager: "settings.manager.remove"
-        case .switchManagedAccount: "settings.managed.switch"
-        case .session(.session): "settings.sessions.revoke"
-        case .session(.otherSessions): "settings.sessions.revokeOthers"
+        case .switchManagedAccount: "settings.managed.switchAction"
+        case .session(.session): "settings.sessions.revokeConfirmAction"
+        case .session(.otherSessions): "settings.sessions.revokeOthersConfirmAction"
         }
     }
 
@@ -482,7 +476,7 @@ enum SettingsSessionConfirmation: Identifiable {
 
     var titleKey: String {
         switch self {
-        case .session: "settings.sessions.revokeTitle"
+        case .session: "settings.sessions.revokeConfirmTitle"
         case .otherSessions: "settings.sessions.revokeOthersTitle"
         }
     }
@@ -496,11 +490,65 @@ enum SettingsSessionConfirmation: Identifiable {
                     of: "{browser}",
                     with: SettingsSessionClientPresentation(token: token).clientValue
                 )
-                .replacingOccurrences(of: "{ip}", with: token.remoteAddr ?? "-")
+                .replacingOccurrences(of: "{ip}", with: SettingsSessionAddressPresentation.display(token.remoteAddr))
         case .otherSessions(let count):
             SettingsLocalization.string("settings.sessions.revokeOthersMessage")
                 .replacingOccurrences(of: "{count}", with: "\(count)")
         }
+    }
+}
+
+/// My info lists the current device plus the most recently used others; the rest are on the full list.
+nonisolated enum SettingsSessionListPolicy {
+    static let recentOtherLimit = 5
+
+    /// Expects `SettingsSessionFormatter.sorted` order, so the kept sessions are the most recent ones.
+    static func preview(_ sessions: [SettingsRefreshToken]) -> [SettingsRefreshToken] {
+        var keptOthers = 0
+        return sessions.filter { token in
+            guard SettingsSessionPolicy.canRevoke(token) else { return true }
+            keptOthers += 1
+            return keptOthers <= recentOtherLimit
+        }
+    }
+
+    static func showsViewAll(_ sessions: [SettingsRefreshToken]) -> Bool {
+        preview(sessions).count < sessions.count
+    }
+
+    static func viewAllTitle(totalCount: Int, locale: Locale? = nil) -> String {
+        SettingsLocalization.string("settings.sessions.viewAll", locale: locale)
+            .replacingOccurrences(of: "{count}", with: "\(totalCount)")
+    }
+}
+
+/// The server reports addresses as the servlet saw them, so IPv6 arrives uncompressed
+/// (`0:0:0:0:0:0:0:1`) and local development sessions show a loopback address.
+nonisolated enum SettingsSessionAddressPresentation {
+    static func display(_ value: String?, locale: Locale? = nil) -> String {
+        let address = SettingsSessionClientPresentation.nonempty(value)
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        guard address != "-" else { return address }
+
+        var ipv4 = in_addr()
+        if inet_pton(AF_INET, address, &ipv4) == 1 {
+            let isLoopback = UInt32(bigEndian: ipv4.s_addr) >> 24 == 127
+            return isLoopback ? localTitle(locale: locale) : address
+        }
+
+        var ipv6 = in6_addr()
+        guard inet_pton(AF_INET6, address, &ipv6) == 1 else { return address }
+        var buffer = [CChar](repeating: 0, count: Int(INET6_ADDRSTRLEN))
+        guard inet_ntop(AF_INET6, &ipv6, &buffer, socklen_t(buffer.count)) != nil else { return address }
+        let compressed = buffer.withUnsafeBufferPointer { String(cString: $0.baseAddress!) }
+        if compressed == "::1" || compressed.hasPrefix("::ffff:127.") {
+            return localTitle(locale: locale)
+        }
+        return compressed
+    }
+
+    private static func localTitle(locale: Locale?) -> String {
+        SettingsLocalization.string("settings.sessions.ipLocal", locale: locale)
     }
 }
 
@@ -564,14 +612,16 @@ struct SettingsSwitch: View {
     let isOn: Bool
 
     var body: some View {
+        // Drawn at the system switch's size so it matches the accent-tinted `Toggle`s
+        // used elsewhere in Settings and My info.
         Capsule()
             .fill(isOn ? DPColor.accent : DPColor.borderSecondary)
-            .frame(width: 48, height: 28)
+            .frame(width: 51, height: 31)
             .overlay(alignment: isOn ? .trailing : .leading) {
                 Circle()
                     .fill(DPColor.textOnDark)
-                    .frame(width: 20, height: 20)
-                    .padding(4)
+                    .frame(width: 27, height: 27)
+                    .padding(2)
                     .shadow(color: .black.opacity(0.12), radius: 1, y: 1)
             }
             .animation(.easeOut(duration: 0.2), value: isOn)
@@ -585,6 +635,8 @@ struct AccentSoftButtonStyle: ButtonStyle {
         configuration.label
             .font(DPTypography.supporting)
             .foregroundStyle(DPColor.accent)
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
             .padding(.horizontal, DPSpacing.compact)
             .frame(minHeight: DPSize.minimumTouchTarget)
             .background(configuration.isPressed ? DPColor.accentSoftHover : DPColor.accentSoft)
@@ -599,6 +651,8 @@ struct DangerSoftButtonStyle: ButtonStyle {
         configuration.label
             .font(DPTypography.supporting)
             .foregroundStyle(DPColor.danger)
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
             .padding(.horizontal, DPSpacing.compact)
             .frame(minHeight: DPSize.minimumTouchTarget)
             .background(configuration.isPressed ? DPColor.dangerSoftHover : DPColor.dangerSoft)
@@ -613,37 +667,32 @@ struct SettingsModalHeader: View {
     let close: () -> Void
 
     var body: some View {
-        HStack {
-            SettingsLocalization.text(titleKey)
-                .font(DPTypography.heading)
-                .foregroundStyle(DPColor.textPrimary)
-                .fixedSize(horizontal: false, vertical: true)
-            Spacer()
-            Button(action: close) {
-                Image(systemName: "xmark")
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(DPColor.textMuted)
-                    .frame(width: 44, height: 44)
-                    .background(DPColor.backgroundTertiary, in: Circle())
-            }
-            .buttonStyle(.plain)
-            .disabled(closeDisabled)
-            .accessibilityLabel(SettingsLocalization.string("settings.action.cancel"))
-        }
-        .padding(.horizontal, DPSpacing.large)
-        .frame(minHeight: 64)
+        DPModalHeader(
+            SettingsLocalization.text(titleKey),
+            isCloseDisabled: closeDisabled,
+            onClose: close
+        )
     }
 }
 
 /// Footer row for `DPModalPanel`. The panel draws the separating divider and
 /// `DPModalOverlay` paints the modal background behind it.
 struct SettingsModalActions<Content: View>: View {
+    let errorMessage: String?
     @ViewBuilder let content: Content
-    init(@ViewBuilder content: () -> Content) { self.content = content() }
+    init(errorMessage: String? = nil, @ViewBuilder content: () -> Content) {
+        self.errorMessage = errorMessage
+        self.content = content()
+    }
 
     var body: some View {
-        HStack(spacing: DPSpacing.small) { content }
-            .padding(DPSpacing.compact)
+        VStack(alignment: .leading, spacing: DPSpacing.small) {
+            if let errorMessage {
+                DPInlineErrorMessage(errorMessage)
+            }
+            HStack(spacing: DPSpacing.small) { content }
+        }
+        .padding(DPSpacing.compact)
     }
 }
 
@@ -662,15 +711,6 @@ struct VisibilitySettingsModal: View {
             )
         } content: {
             bodyContent
-        } footer: {
-            SettingsModalActions {
-                Button(action: dismiss) {
-                    SettingsLocalization.text("settings.visibility.close")
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(DPSecondaryButtonStyle())
-                .disabled(model.isWorking)
-            }
         }
     }
 
@@ -879,25 +919,16 @@ struct AIScheduleConsentActivationModal: View {
                 ))
                 .accessibilityHint(SettingsLocalization.string("settings.aiConsent.confirmAcknowledgementHint"))
                 .accessibilityIdentifier("settings.aiConsent.confirmAcknowledgement")
-
-                if let errorKey = store.errorKey {
-                    Label(SettingsLocalization.string(errorKey), systemImage: "exclamationmark.circle.fill")
-                        .font(DPTypography.supporting)
-                        .foregroundStyle(DPColor.danger)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityElement(children: .combine)
-                        .accessibilityIdentifier("settings.aiConsent.error")
-                }
             }
             .padding(DPSpacing.large)
         } footer: {
-            SettingsModalActions {
+            SettingsModalActions(errorMessage: store.errorKey.map { SettingsLocalization.string($0) }) {
                 Button(action: dismiss) {
                     SettingsLocalization.text("settings.action.cancel")
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(DPSecondaryButtonStyle())
+                .buttonStyle(DPOutlineButtonStyle())
                 .disabled(store.isUpdating)
 
                 Button(action: enable) {
@@ -973,19 +1004,15 @@ struct AIScheduleConsentPolicyView: View {
                 ProgressView(SettingsLocalization.string("settings.loading"))
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                ContentUnavailableView {
-                    Label(
-                        SettingsLocalization.string("settings.aiConsent.loadFailed"),
-                        systemImage: "exclamationmark.triangle"
-                    )
-                } actions: {
-                    if let memberID {
-                        Button(SettingsLocalization.string("settings.action.retry")) {
-                            Task { await store.load(for: memberID, force: true) }
-                        }
-                        .buttonStyle(.borderedProminent)
+                DPErrorState(
+                    title: SettingsLocalization.string("settings.aiConsent.loadFailed"),
+                    retryTitle: memberID == nil
+                        ? nil
+                        : SettingsLocalization.string("settings.action.retry"),
+                    retryAction: memberID.map { memberID in
+                        { Task { await store.load(for: memberID, force: true) } }
                     }
-                }
+                )
             }
         }
         .navigationTitle(SettingsLocalization.string("settings.aiConsent.policy"))
@@ -1010,17 +1037,11 @@ struct DeepLinkedPolicyView: View {
         if model.loadedSections.contains(.policies) {
             PolicyView(titleKey: titleKey, policy: policy)
         } else if model.policyLoadFailed {
-            ContentUnavailableView {
-                Label(
-                    SettingsLocalization.string("settings.policy.loadError"),
-                    systemImage: "exclamationmark.triangle"
-                )
-            } actions: {
-                Button(SettingsLocalization.string("settings.action.retry")) {
-                    Task { await model.reloadPolicies() }
-                }
-                .buttonStyle(.borderedProminent)
-            }
+            DPErrorState(
+                title: SettingsLocalization.string("settings.policy.loadError"),
+                retryTitle: SettingsLocalization.string("settings.action.retry"),
+                retryAction: { Task { await model.reloadPolicies() } }
+            )
             .navigationTitle(SettingsLocalization.string(titleKey))
         } else {
             ProgressView(SettingsLocalization.string("settings.loading"))

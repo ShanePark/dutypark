@@ -1,5 +1,7 @@
 package com.tistory.shanepark.dutypark.security.service
 
+import com.tistory.shanepark.dutypark.admin.domain.enums.AdminActionType
+import com.tistory.shanepark.dutypark.admin.service.AdminActionLogService
 import com.tistory.shanepark.dutypark.common.config.logger
 import com.tistory.shanepark.dutypark.common.exceptions.AuthException
 import com.tistory.shanepark.dutypark.common.exceptions.BadRequestException
@@ -24,6 +26,8 @@ import jakarta.servlet.http.HttpServletRequest
 import org.springframework.http.HttpHeaders
 import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.stereotype.Service
+import java.time.Duration
+import java.time.LocalDateTime
 import org.springframework.transaction.annotation.Transactional
 
 @Service
@@ -37,6 +41,7 @@ class AuthService(
     private val jwtConfig: JwtConfig,
     private val loginAttemptService: LoginAttemptService,
     private val entityManager: EntityManager,
+    private val adminActionLogService: AdminActionLogService,
 ) {
     private val log = logger()
 
@@ -44,6 +49,7 @@ class AuthService(
         private const val LOGIN_FAILED_MESSAGE = "auth.login.failed"
         private const val RATE_LIMIT_MESSAGE = "auth.login.rateLimited"
         const val SUSPENDED_MESSAGE = "auth.account.suspended"
+        val ACTIVITY_WRITE_INTERVAL: Duration = Duration.ofHours(1)
     }
 
     @Transactional(readOnly = true)
@@ -145,6 +151,14 @@ class AuthService(
             actor = actor,
             reason = "password_changed",
         )
+        if (byAdmin && actor != null && actor.id != member.id) {
+            adminActionLogService.record(
+                actor = actor,
+                action = AdminActionType.CHANGE_PASSWORD,
+                targetMember = member,
+                details = mapOf("revokedSessions" to true),
+            )
+        }
         log.auditEventAfterCommit(
             event = "member.password.changed",
             actor = auditActor,
@@ -207,6 +221,7 @@ class AuthService(
         ensureActive(lockedMember, LOGIN_FAILED_MESSAGE)
 
         loginAttemptService.recordSuccessfulAttempt(ipAddress, email)
+        memberRepository.recordLogin(requireNotNull(lockedMember.id), LocalDateTime.now())
 
         val refreshToken = refreshTokenService.createRefreshToken(
             memberId = requireNotNull(lockedMember.id),
@@ -237,6 +252,7 @@ class AuthService(
 
         val member = refreshToken.member
         ensureActive(member)
+        recordActivity(requireNotNull(member.id))
         val newJwt = jwtProvider.createToken(member, requireNotNull(refreshToken.id))
 
         refreshToken.slideValidUntil(
@@ -280,6 +296,7 @@ class AuthService(
             AuthException("auth.token.memberNotFound")
         }
         ensureActive(member)
+        memberRepository.recordLogin(memberId, LocalDateTime.now())
 
         val refreshToken = refreshTokenService.createRefreshToken(
             memberId = memberId,
@@ -420,6 +437,11 @@ class AuthService(
             refreshToken = refreshToken.token,
             expiresIn = jwtConfig.tokenValidityInSeconds
         )
+    }
+
+    private fun recordActivity(memberId: Long) {
+        val now = LocalDateTime.now()
+        memberRepository.recordActivity(memberId, now, now.minus(ACTIVITY_WRITE_INTERVAL))
     }
 
     private fun logLoginCompleted(member: Member, sessionId: Long?, method: String, req: HttpServletRequest) {

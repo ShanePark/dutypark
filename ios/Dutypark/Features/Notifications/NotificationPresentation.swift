@@ -6,7 +6,8 @@ nonisolated enum NotificationRoute: Equatable, Hashable, Sendable {
     case taggedSchedule(ScheduleID)
     case todo(TodoID?)
     case member(MemberID)
-    case support
+    case support(SupportTab)
+    case myInfo
 
     init?(notification: NotificationDTO) {
         switch notification.referenceType {
@@ -29,7 +30,14 @@ nonisolated enum NotificationRoute: Equatable, Hashable, Sendable {
         // The inquiry itself has no screen of its own: the answer is read in the
         // support screen's history tab, which loads the member's whole list.
         case .inquiry:
-            self = .support
+            self = .support(.history)
+        // A reviewed report reads its outcome in the reporter's own report list, the
+        // same `/support?tab=reports` the push carries.
+        case .report:
+            self = .support(.reports)
+        // A name reset sends the member to My info, where the name is edited.
+        case .profile:
+            self = .myInfo
         case .unknown, nil:
             return nil
         }
@@ -116,6 +124,14 @@ nonisolated enum NotificationPresentation {
                 fallbackKey: "notifications.items.todoTaggedFallback",
                 locale: locale
             )
+        case .todoAssigned:
+            return titledMessage(
+                actor: actor,
+                title: notification.payload.todoTitle ?? "",
+                key: "notifications.items.todoAssigned",
+                fallbackKey: "notifications.items.todoAssignedFallback",
+                locale: locale
+            )
         case .todoStatusTodo:
             return titledMessage(
                 actor: actor,
@@ -147,6 +163,16 @@ nonisolated enum NotificationPresentation {
                 fallbackKey: "notifications.items.inquiryAnsweredFallback",
                 locale: locale
             )
+        case .reportReviewed:
+            // Only the outcome is shared; the action taken on the other member stays private.
+            let key = switch notification.payload.outcome {
+            case "RESOLVED": "notifications.items.reportReviewedResolved"
+            case "DISMISSED": "notifications.items.reportReviewedDismissed"
+            default: "notifications.items.reportReviewedFallback"
+            }
+            return localized(key, locale: locale)
+        case .profileNameReset:
+            return localized("notifications.items.profileNameReset", locale: locale)
         case .unknown:
             return localized("notifications.items.generic", locale: locale)
         }
@@ -221,6 +247,12 @@ nonisolated enum NotificationPresentation {
         return normalized.count > 100 ? String(normalized.prefix(100)) + "…" : normalized
     }
 
+    /// A time range wraps as one piece: only the " → " between two ranges may break a line,
+    /// so "11/28 09:00–" never ends a line above "09:30". A no-break space joins the date
+    /// and the clock, and word joiners hold the dash to both ends.
+    private static let rangeSpace = "\u{00A0}"
+    private static let rangeDash = "\u{2060}–\u{2060}"
+
     private static func timeRange(
         _ range: ScheduleNotificationChangesDTO.TimeRange, includeDate: Bool, includeYear: Bool
     ) -> String {
@@ -231,13 +263,13 @@ nonisolated enum NotificationPresentation {
             guard withDate else { return clock }
             let pieces = date(value).split(separator: "-")
             guard pieces.count == 3, let month = Int(pieces[1]), let day = Int(pieces[2]) else {
-                return "\(date(value)) \(clock)"
+                return "\(date(value))\(Self.rangeSpace)\(clock)"
             }
             let prefix = includeYear ? "\(pieces[0])/" : ""
-            return "\(prefix)\(month)/\(day) \(clock)"
+            return "\(prefix)\(month)/\(day)\(Self.rangeSpace)\(clock)"
         }
         // LocalDateTime is a wall-clock value; formatting must never apply a time-zone conversion.
-        return "\(stamp(range.startDateTime, withDate: includeDate))–\(stamp(range.endDateTime, withDate: includeDate && date(range.startDateTime) != date(range.endDateTime)))"
+        return "\(stamp(range.startDateTime, withDate: includeDate))\(Self.rangeDash)\(stamp(range.endDateTime, withDate: includeDate && date(range.startDateTime) != date(range.endDateTime)))"
     }
 
     static func date(from value: LocalDateTimeValue) -> Date? {
@@ -301,27 +333,36 @@ nonisolated enum NotificationPresentation {
         return formatter.localizedString(from: components)
     }
 
+    /// Report and moderation notices are whole sentences with no screen behind them that
+    /// repeats the wording, so they get three lines wherever a row shows them.
+    static func messageLineLimit(for type: NotificationType, ordinaryLineLimit: Int) -> Int? {
+        switch type {
+        case .scheduleUpdated: nil
+        case .reportReviewed, .profileNameReset: max(ordinaryLineLimit, 3)
+        default: ordinaryLineLimit
+        }
+    }
+
+    /// Notices sent by the service rather than a member show a type icon in place of the
+    /// profile silhouette, which would otherwise make them look member-sent.
+    static func systemIcon(for type: NotificationType) -> NotificationSystemIcon? {
+        switch type {
+        case .reportReviewed: NotificationSystemIcon(systemName: "checkmark.shield.fill", tint: .success)
+        // SF Symbols has no person-with-pencil glyph; the name card stands for the
+        // profile name that was reset.
+        case .profileNameReset: NotificationSystemIcon(systemName: "person.text.rectangle.fill", tint: .warning)
+        case .inquiryAnswered: NotificationSystemIcon(systemName: "bubble.left.fill", tint: .accent)
+        default: nil
+        }
+    }
+
     /// Matches the locale-specific absolute timestamp shown beside relative time on the web list.
     static func absoluteDate(
         _ date: Date,
         locale: Locale = AppLocalization.locale,
         timeZone: TimeZone = .current
     ) -> String {
-        let supportedLocale = AppLocalization.supportedLocale(
-            languageCode: locale.identifier,
-            preferredLanguages: []
-        )
-        let formatter = DateFormatter()
-        formatter.calendar = Calendar(identifier: .gregorian)
-        formatter.locale = supportedLocale
-        formatter.timeZone = timeZone
-
-        if supportedLocale.identifier == "ko" {
-            formatter.dateFormat = "yyyy.MM.dd HH:mm"
-        } else {
-            formatter.dateFormat = "MMM d, yyyy HH:mm"
-        }
-        return formatter.string(from: date)
+        DPDisplayDateFormat.dateTime(date, locale: locale, timeZone: timeZone)
     }
 
     private static func actorMessage(
@@ -369,6 +410,51 @@ nonisolated enum NotificationPresentation {
     }
 }
 
+nonisolated struct NotificationSystemIcon: Equatable, Sendable {
+    enum Tint: Equatable, Sendable {
+        case success
+        case warning
+        case accent
+    }
+
+    let systemName: String
+    let tint: Tint
+}
+
+/// Takes the avatar's place and size; the row text already says what the notice is.
+struct NotificationSystemIconView: View {
+    let icon: NotificationSystemIcon
+    let size: CGFloat
+
+    var body: some View {
+        Circle()
+            .fill(background)
+            .frame(width: size, height: size)
+            .overlay {
+                Image(systemName: icon.systemName)
+                    .font(.system(size: size * 0.45, weight: .semibold))
+                    .foregroundStyle(foreground)
+            }
+            .accessibilityHidden(true)
+    }
+
+    private var foreground: Color {
+        switch icon.tint {
+        case .success: DPColor.success
+        case .warning: DPColor.warning
+        case .accent: DPColor.accent
+        }
+    }
+
+    private var background: Color {
+        switch icon.tint {
+        case .success: DPColor.successSoft
+        case .warning: DPColor.warningSoft
+        case .accent: DPColor.accentSoft
+        }
+    }
+}
+
 struct NotificationRelativeTimeText: View {
     let date: Date
 
@@ -397,7 +483,7 @@ struct NotificationMessageText: View {
         VStack(alignment: .leading, spacing: 4) {
             Text(String(lines[0]))
                 .font(notification.isRead ? DPTypography.label : DPFont.bold(size: 14, relativeTo: .subheadline))
-                .lineLimit(notification.type == .scheduleUpdated ? nil : ordinaryLineLimit)
+                .lineLimit(NotificationPresentation.messageLineLimit(for: notification.type, ordinaryLineLimit: ordinaryLineLimit))
             if notification.type == .scheduleUpdated, lines.count > 1 {
                 Text(String(lines[1]))
                     .font(DPTypography.label)

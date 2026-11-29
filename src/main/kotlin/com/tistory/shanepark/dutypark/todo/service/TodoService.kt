@@ -13,6 +13,7 @@ import com.tistory.shanepark.dutypark.common.logging.toAuditActor
 import com.tistory.shanepark.dutypark.member.domain.entity.Member
 import com.tistory.shanepark.dutypark.member.repository.MemberRepository
 import com.tistory.shanepark.dutypark.member.service.FriendService
+import com.tistory.shanepark.dutypark.notification.event.TodoAssignedEvent
 import com.tistory.shanepark.dutypark.notification.event.TodoStatusChangedEvent
 import com.tistory.shanepark.dutypark.notification.event.TodoTaggedEvent
 import com.tistory.shanepark.dutypark.security.domain.dto.LoginMember
@@ -107,6 +108,7 @@ class TodoService(
         status: TodoStatus? = null,
         dueDate: LocalDate? = null,
         tagFriendIds: List<Long> = emptyList(),
+        assigneeIds: List<Long> = emptyList(),
         attachmentSessionId: UUID? = null,
         orderedAttachmentIds: List<UUID> = emptyList(),
     ): TodoResponse {
@@ -139,7 +141,11 @@ class TodoService(
             dueDate = dueDate
         )
         todoRepository.save(todo)
-        syncTodoTags(todo, tagFriendIds, loginMember.toAuditActor())
+        val auditActor = loginMember.toAuditActor()
+        val assigneeSet = assigneeIds.toSet()
+        val nonOwnerAssignees = assigneeSet - member.id!!
+        syncTodoTags(todo, (tagFriendIds + nonOwnerAssignees).distinct(), auditActor, suppressTaggedFor = nonOwnerAssignees)
+        applyAssignees(todo, assigneeSet, member, auditActor)
         log.auditEventAfterCommit("todo.created", loginMember.toAuditActor(),
             todoTarget(todo), mapOf("status" to todo.status, "dueDate" to dueDate))
 
@@ -162,12 +168,13 @@ class TodoService(
         status: TodoStatus? = null,
         dueDate: LocalDate? = null,
         tagFriendIds: List<Long>? = null,
+        assigneeIds: List<Long>? = null,
         attachmentSessionId: UUID? = null,
         orderedAttachmentIds: List<UUID> = emptyList()
     ): TodoResponse {
         val member = findMember(loginMember)
 
-        val todo = if (tagFriendIds != null) {
+        val todo = if (tagFriendIds != null || assigneeIds != null) {
             findTodoForTagUpdate(id)
         } else {
             todoRepository.findById(id)
@@ -186,7 +193,15 @@ class TodoService(
         if (changedStatus != null) {
             bumpTodoToTopOfStatus(todo, changedStatus, loginMember.toAuditActor())
         }
-        tagFriendIds?.let { syncTodoTags(todo, it, loginMember.toAuditActor()) }
+        val auditActor = loginMember.toAuditActor()
+        val assigneeSet = assigneeIds?.toSet()
+        val nonOwnerAssignees = assigneeSet?.minus(todo.member.id!!) ?: emptySet()
+        if (tagFriendIds != null) {
+            syncTodoTags(todo, (tagFriendIds + nonOwnerAssignees).distinct(), auditActor, suppressTaggedFor = nonOwnerAssignees)
+        } else if (nonOwnerAssignees.isNotEmpty()) {
+            ensureTagged(todo, nonOwnerAssignees, auditActor)
+        }
+        assigneeSet?.let { applyAssignees(todo, it, member, auditActor) }
         log.auditChangeAfterCommit("todo.updated", loginMember.toAuditActor(), todoTarget(todo), before,
             mapOf("dueDate" to todo.dueDate, "titleChanged" to titleChanged, "contentChanged" to contentChanged))
         if (changedStatus != null) {
@@ -421,6 +436,26 @@ class TodoService(
             mapOf("taggedMemberId" to member.id, "reason" to "self_removed"))
     }
 
+    fun assign(loginMember: LoginMember, id: UUID, memberId: Long): TodoResponse =
+        setAssignment(loginMember, id, memberId, true)
+
+    fun unassign(loginMember: LoginMember, id: UUID, memberId: Long): TodoResponse =
+        setAssignment(loginMember, id, memberId, false)
+
+    // Assignment flips a flag only. It never touches position or tagOrder, so the card
+    // stays where every participant put it on their board.
+    private fun setAssignment(loginMember: LoginMember, id: UUID, memberId: Long, assigned: Boolean): TodoResponse {
+        val todo = findTodoForTagUpdate(id)
+        val member = findMember(loginMember)
+        verifyParticipant(todo, member, loginMember, if (assigned) "assign" else "unassign")
+        val target = memberRepository.findById(memberId).orElseThrow { IllegalArgumentException("Member not found") }
+        if (todo.setAssigned(target, assigned)) {
+            auditAssignment(todo, target, assigned, loginMember.toAuditActor())
+            if (assigned && target.id != member.id) publishTodoAssignedEvent(todo, member, target)
+        }
+        return toResponse(todo, member)
+    }
+
     private fun verifyOwnership(todoEntity: Todo, member: Member, loginMember: LoginMember, operation: String) {
         if (todoEntity.member.id != member.id) {
             log.warn(
@@ -462,6 +497,24 @@ class TodoService(
             ),
         )
         throw IllegalArgumentException("Todo status change is not allowed")
+    }
+
+    private fun verifyParticipant(todoEntity: Todo, member: Member, loginMember: LoginMember, operation: String) {
+        if (isOwner(todoEntity, member) || isTaggedMember(todoEntity, member)) {
+            return
+        }
+        log.warn(
+            "Todo assignment denied {}",
+            auditContext(
+                mapOf(
+                    "actor" to loginMember.toAuditActor(),
+                    "todoId" to todoEntity.id,
+                    "ownerId" to todoEntity.member.id,
+                    "operation" to operation,
+                )
+            ),
+        )
+        throw IllegalArgumentException("Todo assignment is not allowed")
     }
 
     private fun isOwner(todoEntity: Todo, member: Member): Boolean {
@@ -575,7 +628,12 @@ class TodoService(
         }
     }
 
-    private fun syncTodoTags(todo: Todo, tagFriendIds: List<Long>, actor: AuditActor) {
+    private fun syncTodoTags(
+        todo: Todo,
+        tagFriendIds: List<Long>,
+        actor: AuditActor,
+        suppressTaggedFor: Set<Long> = emptySet(),
+    ) {
         val desiredTagIds = tagFriendIds.distinct()
         val desiredTagSet = desiredTagIds.toSet()
 
@@ -593,11 +651,42 @@ class TodoService(
             .filterNot(existingTagIds::contains)
             .forEach { friendId ->
                 val friend = memberRepository.findById(friendId).orElseThrow { IllegalArgumentException("Member not found") }
-                addTagToTodo(todo, friend, actor)
+                addTagToTodo(todo, friend, actor, notifyTagged = friendId !in suppressTaggedFor)
             }
     }
 
-    private fun addTagToTodo(todo: Todo, friend: Member, actor: AuditActor) {
+    /** Tags each member without removing anyone; assignees get TODO_ASSIGNED instead of TODO_TAGGED. */
+    private fun ensureTagged(todo: Todo, memberIds: Collection<Long>, auditActor: AuditActor) {
+        memberIds.forEach { id ->
+            val friend = memberRepository.findById(id).orElseThrow { IllegalArgumentException("Member not found") }
+            addTagToTodo(todo, friend, auditActor, notifyTagged = false)
+        }
+    }
+
+    /**
+     * Sets the assignees of [todo] to exactly [assigneeIds]. Every non-owner id must already be
+     * tagged. Members newly assigned by someone else are notified.
+     */
+    private fun applyAssignees(todo: Todo, assigneeIds: Set<Long>, actor: Member, auditActor: AuditActor) {
+        if (todo.setAssigned(todo.member, todo.member.id in assigneeIds)) {
+            auditAssignment(todo, todo.member, todo.ownerAssigned, auditActor)
+        }
+        todo.tags.toList().forEach { tag ->
+            val target = tag.member
+            val wasAssigned = tag.assigned
+            if (todo.setAssigned(target, target.id in assigneeIds)) {
+                auditAssignment(todo, target, tag.assigned, auditActor)
+                if (!wasAssigned && tag.assigned && target.id != actor.id) publishTodoAssignedEvent(todo, actor, target)
+            }
+        }
+    }
+
+    private fun auditAssignment(todo: Todo, target: Member, assigned: Boolean, actor: AuditActor) {
+        log.auditEventAfterCommit(if (assigned) "todo.assigned" else "todo.unassigned", actor, todoTarget(todo),
+            mapOf("assigneeMemberId" to target.id))
+    }
+
+    private fun addTagToTodo(todo: Todo, friend: Member, actor: AuditActor, notifyTagged: Boolean = true) {
         if (todo.hasTag(friend)) {
             return
         }
@@ -609,7 +698,7 @@ class TodoService(
         val tagOrder = topPositionForViewer(friend, todo.status)
         todo.addTag(friend)
         todo.tags.find { it.member.id == friend.id }?.tagOrder = tagOrder
-        publishTodoTaggedEvent(todo, friend)
+        if (notifyTagged) publishTodoTaggedEvent(todo, friend)
         log.auditEventAfterCommit("todo.tagged", actor, todoTarget(todo), mapOf("taggedMemberId" to friend.id))
     }
 
@@ -619,6 +708,17 @@ class TodoService(
                 todoId = todo.id,
                 ownerId = todo.member.id!!,
                 taggedMemberId = friend.id!!,
+                todoTitle = todo.title
+            )
+        )
+    }
+
+    private fun publishTodoAssignedEvent(todo: Todo, actor: Member, target: Member) {
+        eventPublisher.publishEvent(
+            TodoAssignedEvent(
+                todoId = todo.id,
+                actorId = actor.id!!,
+                assignedMemberId = target.id!!,
                 todoTitle = todo.title
             )
         )

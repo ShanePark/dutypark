@@ -1,0 +1,320 @@
+{
+  "Localizable/auth.impersonation.active": {
+    "ko": "관리 계정으로 사용 중",
+    "en": "Using a managed account",
+    "ios": ["Localizable/auth.impersonation.active"]
+  },
+  "Localizable/auth.impersonation.remaining": {
+    "ko": "남은 시간: {arg1}",
+    "en": "Time remaining: {arg1}",
+    "ios": ["Localizable/auth.impersonation.remaining"],
+    "iosArgs": ["arg1"]
+  },
+  "Localizable/auth.login.backHome": {
+    "ko": "홈으로 돌아가기",
+    "en": "Back to home",
+    "ios": ["Localizable/auth.login.backHome"]
+  },
+  "Localizable/auth.login.error.invalidCredentials": {
+    "ko": "로그인에 실패했습니다. 이메일과 비밀번호를 확인해 주세요.",
+    "en": "Couldn't sign in. Check your email and password.",
+    "ios": ["Localizable/auth.login.error.invalidCredentials"]
+  },
+  "Localizable/auth.login.or": {
+    "ko": "또는",
+    "en": "or",
+    "ios": ["Localizable/auth.login.or"]
+  },
+  "Localizable/auth.logout.serverWarning.message": {
+    "ko": "서버 세션 종료를 확인하지 못했습니다. 로그인된 다른 기기에서 설정 > 세션을 열어 남아 있는 세션을 종료해 주세요.",
+    "en": "Dutypark couldn't confirm that the server session ended. On another signed-in device, open Settings > Sessions to end the remaining session.",
+    "ios": ["Localizable/auth.logout.serverWarning.message"]
+  },
+  "Localizable/auth.logout.serverWarning.ok": {
+    "ko": "확인",
+    "en": "OK",
+    "ios": ["Localizable/auth.logout.serverWarning.ok"]
+  },
+  "Localizable/auth.logout.serverWarning.title": {
+    "ko": "이 기기에서 로그아웃했습니다",
+    "en": "Signed out on this device",
+    "ios": ["Localizable/auth.logout.serverWarning.title"]
+  },
+  "Localizable/auth.session.continueAsGuest": {
+    "ko": "공개 기능 계속 이용",
+    "en": "Continue with public features",
+    "ios": ["Localizable/auth.session.continueAsGuest"]
+  },
+  "Localizable/auth.session.error": {
+    "ko": "Dutypark에 연결할 수 없습니다",
+    "en": "Couldn't connect to Dutypark",
+    "ios": ["Localizable/auth.session.error"]
+  },
+  "Localizable/auth.session.error.description": {
+    "ko": "연결 상태를 확인해 다시 시도하거나, 이 기기에 저장된 세션을 지우고 공개 기능을 계속 이용할 수 있습니다.",
+    "en": "Check your connection and try again, or clear this device's saved session and continue with public features.",
+    "ios": ["Localizable/auth.session.error.description"]
+  },
+  "Localizable/auth.session.offline": {
+    "ko": "오프라인 모드 · 저장된 데이터를 표시 중입니다",
+    "en": "Offline mode · Showing saved data",
+    "ios": ["Localizable/auth.session.offline"]
+  },
+  "Localizable/auth.session.restoring": {
+    "ko": "로그인 상태를 확인하고 있습니다",
+    "en": "Restoring session",
+    "ios": ["Localizable/auth.session.restoring"]
+  },
+  "Localizable/auth.transition.failure.message": {
+    "ko": "계정을 전환하지 못해 보안을 위해 로그아웃했습니다. 다시 로그인한 후 한 번 더 시도해 주세요.",
+    "en": "Couldn't switch accounts, so you were signed out for your security. Please sign in again and try once more.",
+    "ios": ["Localizable/auth.transition.failure.message"]
+  },
+  "Localizable/auth.transition.failure.ok": {
+    "ko": "확인",
+    "en": "OK",
+    "ios": ["Localizable/auth.transition.failure.ok"]
+  },
+  "Localizable/auth.transition.failure.title": {
+    "ko": "계정 전환 실패",
+    "en": "Couldn't switch accounts",
+    "ios": ["Localizable/auth.transition.failure.title"]
+  },
+  "Localizable/common.keyboard.done": {
+    "ko": "완료",
+    "en": "Done",
+    "ios": ["Localizable/common.keyboard.done"]
+  },
+  "Localizable/common.modal.back": {
+    "ko": "뒤로",
+    "en": "Back",
+    "ios": ["Localizable/common.modal.back"]
+  },
+  "Localizable/friendTag.clearSearch": {
+    "ko": "검색어 지우기",
+    "en": "Clear search",
+    "ios": ["Localizable/friendTag.clearSearch"]
+  },
+  "Localizable/friendTag.clearShort": {
+    "ko": "초기화",
+    "en": "Clear",
+    "ios": ["Localizable/friendTag.clearShort"]
+  },
+  "Localizable/friendTag.empty": {
+    "ko": "표시할 친구가 없습니다",
+    "en": "No friends found",
+    "ios": ["Localizable/friendTag.empty"]
+  },
+  "Localizable/friendTag.expand": {
+    "ko": "태그할 친구 선택",
+    "en": "Choose friends to tag",
+    "ios": ["Localizable/friendTag.expand"]
+  },
+  "Localizable/friendTag.noneSelected": {
+    "ko": "선택한 친구 없음",
+    "en": "No friends selected",
+    "ios": ["Localizable/friendTag.noneSelected"]
+  },
+  "Localizable/friendTag.notSelectedState": {
+    "ko": "선택 안 됨",
+    "en": "Not selected",
+    "ios": ["Localizable/friendTag.notSelectedState"]
+  },
+  "Localizable/friendTag.search": {
+    "ko": "이름 또는 팀 검색",
+    "en": "Search name or team",
+    "ios": ["Localizable/friendTag.search"]
+  },
+  "Localizable/friendTag.selectedState": {
+    "ko": "선택됨",
+    "en": "Selected",
+    "ios": ["Localizable/friendTag.selectedState"]
+  },
+  "Localizable/friendTag.title": {
+    "ko": "친구 태그",
+    "en": "Friend tags",
+    "ios": ["Localizable/friendTag.title"]
+  },
+  "Localizable/link.unsupported.message": {
+    "ko": "앱에서 열 수 없는 페이지입니다.",
+    "en": "This link does not point to a page available in the app.",
+    "ios": ["Localizable/link.unsupported.message"]
+  },
+  "Localizable/link.unsupported.ok": {
+    "ko": "확인",
+    "en": "OK",
+    "ios": ["Localizable/link.unsupported.ok"]
+  },
+  "Localizable/memberTag.author": {
+    "ko": "{arg1}, 작성자",
+    "en": "{arg1}, author",
+    "ios": ["Localizable/memberTag.author"],
+    "iosArgs": ["arg1"]
+  },
+  "Localizable/notifications.items.scheduleUpdated": {
+    "ko": "{arg1}님이 일정을 수정했습니다.",
+    "en": "{arg1} updated a schedule.",
+    "ios": ["Localizable/notifications.items.scheduleUpdated", "Notifications/notifications.items.scheduleUpdated"],
+    "iosArgs": ["arg1"]
+  },
+  "Localizable/notifications.items.scheduleUpdatedDescription": {
+    "ko": "{arg1}님이 일정의 본문을 변경했습니다.",
+    "en": "{arg1} changed the schedule description.",
+    "ios": ["Localizable/notifications.items.scheduleUpdatedDescription", "Notifications/notifications.items.scheduleUpdatedDescription"],
+    "iosArgs": ["arg1"]
+  },
+  "Localizable/notifications.items.scheduleUpdatedDescriptionFallback": {
+    "ko": "일정의 본문이 변경되었습니다.",
+    "en": "The schedule description changed.",
+    "ios": ["Localizable/notifications.items.scheduleUpdatedDescriptionFallback", "Notifications/notifications.items.scheduleUpdatedDescriptionFallback"]
+  },
+  "Localizable/notifications.items.scheduleUpdatedDescriptionTime": {
+    "ko": "{arg1}님이 일정의 본문·날짜·시간을 변경했습니다.",
+    "en": "{arg1} changed the schedule description, date and time.",
+    "ios": ["Localizable/notifications.items.scheduleUpdatedDescriptionTime", "Notifications/notifications.items.scheduleUpdatedDescriptionTime"],
+    "iosArgs": ["arg1"]
+  },
+  "Localizable/notifications.items.scheduleUpdatedDescriptionTimeFallback": {
+    "ko": "일정의 본문·날짜·시간이 변경되었습니다.",
+    "en": "The schedule description, date and time changed.",
+    "ios": ["Localizable/notifications.items.scheduleUpdatedDescriptionTimeFallback", "Notifications/notifications.items.scheduleUpdatedDescriptionTimeFallback"]
+  },
+  "Localizable/notifications.items.scheduleUpdatedFallback": {
+    "ko": "일정이 수정되었습니다.",
+    "en": "A schedule was updated.",
+    "ios": ["Localizable/notifications.items.scheduleUpdatedFallback", "Notifications/notifications.items.scheduleUpdatedFallback"]
+  },
+  "Localizable/notifications.items.scheduleUpdatedTime": {
+    "ko": "{arg1}님이 일정의 날짜·시간을 변경했습니다.",
+    "en": "{arg1} changed the schedule date and time.",
+    "ios": ["Localizable/notifications.items.scheduleUpdatedTime", "Notifications/notifications.items.scheduleUpdatedTime"],
+    "iosArgs": ["arg1"]
+  },
+  "Localizable/notifications.items.scheduleUpdatedTimeFallback": {
+    "ko": "일정의 날짜·시간이 변경되었습니다.",
+    "en": "The schedule date and time changed.",
+    "ios": ["Localizable/notifications.items.scheduleUpdatedTimeFallback", "Notifications/notifications.items.scheduleUpdatedTimeFallback"]
+  },
+  "Localizable/notifications.items.scheduleUpdatedTitle": {
+    "ko": "{arg1}님이 일정의 제목을 변경했습니다.",
+    "en": "{arg1} changed the schedule title.",
+    "ios": ["Localizable/notifications.items.scheduleUpdatedTitle", "Notifications/notifications.items.scheduleUpdatedTitle"],
+    "iosArgs": ["arg1"]
+  },
+  "Localizable/notifications.items.scheduleUpdatedTitleDescription": {
+    "ko": "{arg1}님이 일정의 제목·본문을 변경했습니다.",
+    "en": "{arg1} changed the schedule title and description.",
+    "ios": ["Localizable/notifications.items.scheduleUpdatedTitleDescription", "Notifications/notifications.items.scheduleUpdatedTitleDescription"],
+    "iosArgs": ["arg1"]
+  },
+  "Localizable/notifications.items.scheduleUpdatedTitleDescriptionFallback": {
+    "ko": "일정의 제목·본문이 변경되었습니다.",
+    "en": "The schedule title and description changed.",
+    "ios": ["Localizable/notifications.items.scheduleUpdatedTitleDescriptionFallback", "Notifications/notifications.items.scheduleUpdatedTitleDescriptionFallback"]
+  },
+  "Localizable/notifications.items.scheduleUpdatedTitleDescriptionTime": {
+    "ko": "{arg1}님이 일정의 제목·본문·날짜·시간을 변경했습니다.",
+    "en": "{arg1} changed the schedule title, description, date and time.",
+    "ios": ["Localizable/notifications.items.scheduleUpdatedTitleDescriptionTime", "Notifications/notifications.items.scheduleUpdatedTitleDescriptionTime"],
+    "iosArgs": ["arg1"]
+  },
+  "Localizable/notifications.items.scheduleUpdatedTitleDescriptionTimeFallback": {
+    "ko": "일정의 제목·본문·날짜·시간이 변경되었습니다.",
+    "en": "The schedule title, description, date and time changed.",
+    "ios": ["Localizable/notifications.items.scheduleUpdatedTitleDescriptionTimeFallback", "Notifications/notifications.items.scheduleUpdatedTitleDescriptionTimeFallback"]
+  },
+  "Localizable/notifications.items.scheduleUpdatedTitleFallback": {
+    "ko": "일정의 제목이 변경되었습니다.",
+    "en": "The schedule title changed.",
+    "ios": ["Localizable/notifications.items.scheduleUpdatedTitleFallback", "Notifications/notifications.items.scheduleUpdatedTitleFallback"]
+  },
+  "Localizable/notifications.items.scheduleUpdatedTitleTime": {
+    "ko": "{arg1}님이 일정의 제목·날짜·시간을 변경했습니다.",
+    "en": "{arg1} changed the schedule title, date and time.",
+    "ios": ["Localizable/notifications.items.scheduleUpdatedTitleTime", "Notifications/notifications.items.scheduleUpdatedTitleTime"],
+    "iosArgs": ["arg1"]
+  },
+  "Localizable/notifications.items.scheduleUpdatedTitleTimeFallback": {
+    "ko": "일정의 제목·날짜·시간이 변경되었습니다.",
+    "en": "The schedule title, date and time changed.",
+    "ios": ["Localizable/notifications.items.scheduleUpdatedTitleTimeFallback", "Notifications/notifications.items.scheduleUpdatedTitleTimeFallback"]
+  },
+  "Localizable/root.menu.myInfo": {
+    "ko": "내 정보",
+    "en": "My info",
+    "ios": ["Localizable/root.menu.myInfo"]
+  },
+  "Localizable/root.more.version": {
+    "ko": "버전 {arg1}",
+    "en": "Version {arg1}",
+    "ios": ["Localizable/root.more.version"],
+    "iosArgs": ["arg1"]
+  },
+  "Localizable/root.offline.failures": {
+    "ko": "확인이 필요한 변경 사항 {arg1}개",
+    "en": "{arg1} changes need attention",
+    "ios": ["Localizable/root.offline.failures"],
+    "iosArgs": ["arg1:d"]
+  },
+  "Localizable/root.offline.onlineOnly.home.title": {
+    "ko": "오프라인에서는 홈을 사용할 수 없습니다",
+    "en": "Home is unavailable offline",
+    "ios": ["Localizable/root.offline.onlineOnly.home.title"]
+  },
+  "Localizable/root.offline.onlineOnly.message": {
+    "ko": "이 기능을 사용하려면 인터넷에 연결해 주세요. 저장된 일정과 할 일은 오프라인에서도 확인할 수 있습니다.",
+    "en": "Reconnect to use this section. Your saved calendar and to-do data remain available offline.",
+    "ios": ["Localizable/root.offline.onlineOnly.message"]
+  },
+  "Localizable/root.offline.onlineOnly.notifications.title": {
+    "ko": "알림은 연결이 필요합니다",
+    "en": "Notifications need a connection",
+    "ios": ["Localizable/root.offline.onlineOnly.notifications.title"]
+  },
+  "Localizable/root.offline.onlineOnly.social.title": {
+    "ko": "친구 기능은 연결이 필요합니다",
+    "en": "Friends need a connection",
+    "ios": ["Localizable/root.offline.onlineOnly.social.title"]
+  },
+  "Localizable/root.offline.onlineOnly.team.title": {
+    "ko": "팀 기능은 연결이 필요합니다",
+    "en": "Team needs a connection",
+    "ios": ["Localizable/root.offline.onlineOnly.team.title"]
+  },
+  "Localizable/root.offline.pending": {
+    "ko": "동기화 대기 중인 변경 사항 {arg1}개",
+    "en": "{arg1} changes waiting to sync",
+    "ios": ["Localizable/root.offline.pending"],
+    "iosArgs": ["arg1:d"]
+  },
+  "Localizable/root.offline.retryFailures": {
+    "ko": "실패한 변경 사항 다시 시도",
+    "en": "Retry failed changes",
+    "ios": ["Localizable/root.offline.retryFailures"]
+  },
+  "Localizable/root.offline.syncing": {
+    "ko": "저장된 변경 사항을 동기화하는 중입니다…",
+    "en": "Syncing saved changes…",
+    "ios": ["Localizable/root.offline.syncing"]
+  },
+  "Localizable/tab.calendar": {
+    "ko": "달력",
+    "en": "Calendar",
+    "ios": ["Localizable/tab.calendar"]
+  },
+  "Localizable/tab.home": {
+    "ko": "홈",
+    "en": "Home",
+    "ios": ["Localizable/tab.home"]
+  },
+  "Localizable/tab.more": {
+    "ko": "더보기",
+    "en": "More",
+    "ios": ["Localizable/tab.more"]
+  },
+  "Localizable/tab.team": {
+    "ko": "팀",
+    "en": "Team",
+    "ios": ["Localizable/tab.team"]
+  }
+}

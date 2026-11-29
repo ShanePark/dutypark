@@ -22,14 +22,20 @@ const templates: Record<string, string> = {
   'notifications.items.scheduleTaggedFallback.v1': '[{scheduleTitle}] 일정에 태그되었습니다.',
   'notifications.items.todoTagged.v1': '{actorName}님의 [{todoTitle}] TODO에 태그되었습니다.',
   'notifications.items.todoTaggedFallback.v1': '[{todoTitle}] TODO에 태그되었습니다.',
+  'notifications.items.todoAssigned.v1': '{actorName}님이 [{todoTitle}] TODO의 담당자로 지정했습니다.',
+  'notifications.items.todoAssignedFallback.v1': '[{todoTitle}] TODO의 담당자로 지정되었습니다.',
   'notifications.items.todoStatusTodo.v1': '{actorName}님이 [{todoTitle}] TODO를 할 일로 변경했습니다.',
   'notifications.items.todoStatusTodoFallback.v1': '[{todoTitle}] TODO가 할 일로 변경되었습니다.',
-  'notifications.items.todoStatusInProgress.v1': '{actorName}님이 [{todoTitle}] TODO를 진행중으로 변경했습니다.',
-  'notifications.items.todoStatusInProgressFallback.v1': '[{todoTitle}] TODO가 진행중으로 변경되었습니다.',
+  'notifications.items.todoStatusInProgress.v1': '{actorName}님이 [{todoTitle}] TODO를 진행 중으로 변경했습니다.',
+  'notifications.items.todoStatusInProgressFallback.v1': '[{todoTitle}] TODO가 진행 중으로 변경되었습니다.',
   'notifications.items.todoStatusDone.v1': '{actorName}님이 [{todoTitle}] TODO를 완료 처리했습니다.',
   'notifications.items.todoStatusDoneFallback.v1': '[{todoTitle}] TODO가 완료 처리되었습니다.',
   'notifications.items.inquiryAnswered.v1': '문의 [{subject}]에 답변이 등록되었습니다.',
   'notifications.items.inquiryAnsweredFallback.v1': '문의에 답변이 등록되었습니다.',
+  'notifications.items.reportReviewedResolved.v1': '신고하신 내용을 검토해 조치했습니다.',
+  'notifications.items.reportReviewedDismissed.v1': '검토했지만 조치할 사항을 찾지 못했습니다.',
+  'notifications.items.reportReviewedFallback.v1': '신고하신 내용을 검토했습니다.',
+  'notifications.items.profileNameReset.v1': '운영 정책에 따라 이름이 초기화되었습니다. 새 이름을 설정해 주세요.',
 }
 
 const t: NotificationTranslate = (key, params = {}) => {
@@ -72,10 +78,13 @@ const supportedTypes: NotificationDto['type'][] = [
   'FAMILY_REQUEST_ACCEPTED',
   'SCHEDULE_TAGGED',
   'TODO_TAGGED',
+  'TODO_ASSIGNED',
   'TODO_STATUS_TODO',
   'TODO_STATUS_IN_PROGRESS',
   'TODO_STATUS_DONE',
   'INQUIRY_ANSWERED',
+  'REPORT_REVIEWED',
+  'PROFILE_NAME_RESET',
 ]
 
 describe('notificationFormatter', () => {
@@ -127,6 +136,20 @@ describe('notificationFormatter', () => {
     })
 
     expect(formatNotificationMessage(notification, t)).toBe('[보고서 정리] TODO가 완료 처리되었습니다.')
+  })
+
+  it('uses fallback copy for an assignment without an actor name', () => {
+    const notification = createNotification({
+      type: 'TODO_ASSIGNED',
+      referenceType: 'TODO',
+      payload: {
+        version: 1,
+        actor: { name: null, hasProfilePhoto: false, profilePhotoVersion: 0 },
+        todoTitle: '보고서 정리',
+      },
+    })
+
+    expect(formatNotificationMessage(notification, t)).toBe('[보고서 정리] TODO의 담당자로 지정되었습니다.')
   })
 
   it('returns actor snapshot data for avatar rendering', () => {
@@ -217,6 +240,22 @@ describe('notificationFormatter', () => {
       },
       {
         notification: createNotification({
+          type: 'TODO_ASSIGNED',
+          referenceType: 'TODO',
+          payload: {
+            version: 1,
+            actor: {
+              name: 'Shane',
+              hasProfilePhoto: false,
+              profilePhotoVersion: 0,
+            },
+            todoTitle: '보고서 정리',
+          },
+        }),
+        expected: 'Shane님이 [보고서 정리] TODO의 담당자로 지정했습니다.',
+      },
+      {
+        notification: createNotification({
           type: 'TODO_STATUS_TODO',
           referenceType: 'TODO',
           payload: {
@@ -245,7 +284,7 @@ describe('notificationFormatter', () => {
             todoTitle: '보고서 정리',
           },
         }),
-        expected: 'Shane님이 [보고서 정리] TODO를 진행중으로 변경했습니다.',
+        expected: 'Shane님이 [보고서 정리] TODO를 진행 중으로 변경했습니다.',
       },
       {
         notification: createNotification({
@@ -298,6 +337,37 @@ describe('notificationFormatter', () => {
     })
 
     expect(formatNotificationMessage(notification, t)).toBe('문의에 답변이 등록되었습니다.')
+  })
+
+  it.each([
+    ['RESOLVED', '신고하신 내용을 검토해 조치했습니다.'],
+    ['DISMISSED', '검토했지만 조치할 사항을 찾지 못했습니다.'],
+    ['SOMETHING_NEW', '신고하신 내용을 검토했습니다.'],
+    [undefined, '신고하신 내용을 검토했습니다.'],
+  ])('tells the reporter the %s outcome without naming any action', (outcome, message) => {
+    const notification = createNotification({
+      type: 'REPORT_REVIEWED',
+      referenceType: 'REPORT',
+      referenceId: '0f2b6d4c-2d5f-4f4c-9a53-9d0f2b6d4c2d',
+      actorId: null,
+      payload: { version: 1, outcome } as NotificationDto['payload'],
+    })
+
+    expect(formatNotificationMessage(notification, t)).toBe(message)
+    expect(getNotificationActor(notification)).toBeNull()
+  })
+
+  it('asks a member whose name was reset to pick a new one', () => {
+    const notification = createNotification({
+      type: 'PROFILE_NAME_RESET',
+      referenceType: 'PROFILE',
+      referenceId: '42',
+      actorId: null,
+      payload: { version: 1 },
+    })
+
+    expect(formatNotificationMessage(notification, t)).toBe('운영 정책에 따라 이름이 초기화되었습니다. 새 이름을 설정해 주세요.')
+    expect(getNotificationActor(notification)).toBeNull()
   })
 
   it('uses fallback copy when actor name is blank', () => {
@@ -353,7 +423,7 @@ describe('inline schedule changes', () => {
       payload: { version: 1, actor: { name: '박세현', hasProfilePhoto: false, profilePhotoVersion: 0 }, scheduleVersion: 3, changedFields: ['DESCRIPTION'] },
       scheduleChanges: { scheduleId: 's', scheduleVersion: 3, description: { before: '공통 ㄴㄴㄴ 공통', after: '공통 ㅇㅇㅇ 공통' } },
     } as Partial<NotificationDto>)
-    expect(formatNotificationMessage(notification, createStaticNotificationTranslate('ko'))).toBe('박세현님이 일정을 수정했습니다.\n‘ㄴㄴㄴ’ → ‘ㅇㅇㅇ’')
+    expect(formatNotificationMessage(notification, createStaticNotificationTranslate('ko'))).toBe('박세현님이 일정을 수정했습니다.\n"ㄴㄴㄴ" → "ㅇㅇㅇ"')
   })
 })
 
@@ -366,8 +436,8 @@ describe('inline schedule change combinations', () => {
       scheduleChanges: { scheduleId: 's', scheduleVersion: 3, title: { before: 'Old', after: 'New' }, description: { before: 'before\ntext', after: 'after\ttext' }, time: { before: { startDateTime: '2026-11-23T14:00:00', endDateTime: '2026-11-23T15:00:00' }, after: { startDateTime: '2026-11-23T15:00:00', endDateTime: '2026-11-23T16:00:00' } } },
     })
     const message = formatNotificationMessage(notification, createStaticNotificationTranslate('en'))
-    expect(message).toContain('Park renamed “Old” to “New”.')
-    expect(message).toContain('\n“')
+    expect(message).toContain('Park renamed "Old" to "New".')
+    expect(message).toContain('\n"')
     expect(message).toContain('14:00–15:00 → 15:00–16:00')
     expect(message.split('\n')).toHaveLength(3)
   })
@@ -380,7 +450,7 @@ it('identifies an unchanged schedule title once in the heading', () => {
     payload: { version: 1, actor: { name: '부계테스트', hasProfilePhoto: false, profilePhotoVersion: 0 }, scheduleVersion: 3, changedFields: ['DESCRIPTION'] },
     scheduleChanges: { scheduleId: 's', scheduleVersion: 3, scheduleTitle: '알림 확인 · 일정 확정', description: { before: '온라인', after: '대면' } },
   })
-  expect(formatNotificationMessage(notification, createStaticNotificationTranslate('ko'))).toBe('부계테스트님이 ‘알림 확인 · 일정 확정’ 일정을 수정했습니다.\n‘온라인’ → ‘대면’')
+  expect(formatNotificationMessage(notification, createStaticNotificationTranslate('ko'))).toBe('부계테스트님이 "알림 확인 · 일정 확정" 일정을 수정했습니다.\n"온라인" → "대면"')
 })
 
 
@@ -391,6 +461,6 @@ describe('renamed schedule sentence', () => {
       payload: { version: 1, actor: { name: '부계테스트', hasProfilePhoto: false, profilePhotoVersion: 0 }, scheduleVersion: 3, changedFields: ['TITLE'] },
       scheduleChanges: { scheduleId: 's', scheduleVersion: 3, title: { before: '자료 검토', after } },
     })
-    expect(formatNotificationMessage(notification, createStaticNotificationTranslate('ko'))).toBe(`부계테스트님이 ‘자료 검토’ 일정을 ‘${after.trim()}’${particle} 변경했습니다.`)
+    expect(formatNotificationMessage(notification, createStaticNotificationTranslate('ko'))).toBe(`부계테스트님이 "자료 검토" 일정을 "${after.trim()}"${particle} 변경했습니다.`)
   })
 })

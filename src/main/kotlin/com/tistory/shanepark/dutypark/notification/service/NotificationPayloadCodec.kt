@@ -6,12 +6,15 @@ import com.tistory.shanepark.dutypark.notification.domain.payload.FamilyRequestR
 import com.tistory.shanepark.dutypark.notification.domain.payload.FriendRequestAcceptedPayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.FriendRequestReceivedPayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.InquiryAnsweredPayload
+import com.tistory.shanepark.dutypark.notification.domain.payload.ProfileNameResetPayload
+import com.tistory.shanepark.dutypark.notification.domain.payload.ReportReviewedPayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.NotificationPayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.ScheduleTaggedPayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.ScheduleUpdatedPayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.TodoStatusDonePayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.TodoStatusInProgressPayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.TodoStatusTodoPayload
+import com.tistory.shanepark.dutypark.notification.domain.payload.TodoAssignedPayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.TodoTaggedPayload
 import org.springframework.stereotype.Component
 import tools.jackson.databind.ObjectMapper
@@ -76,10 +79,13 @@ class NotificationPayloadCodec(
                 NotificationType.SCHEDULE_TAGGED -> ScheduleTaggedPayload::class.java
                 NotificationType.SCHEDULE_UPDATED -> ScheduleUpdatedPayload::class.java
                 NotificationType.TODO_TAGGED -> TodoTaggedPayload::class.java
+                NotificationType.TODO_ASSIGNED -> TodoAssignedPayload::class.java
                 NotificationType.TODO_STATUS_TODO -> TodoStatusTodoPayload::class.java
                 NotificationType.TODO_STATUS_IN_PROGRESS -> TodoStatusInProgressPayload::class.java
                 NotificationType.TODO_STATUS_DONE -> TodoStatusDonePayload::class.java
                 NotificationType.INQUIRY_ANSWERED -> InquiryAnsweredPayload::class.java
+                NotificationType.REPORT_REVIEWED -> ReportReviewedPayload::class.java
+                NotificationType.PROFILE_NAME_RESET -> ProfileNameResetPayload::class.java
             }
 
             else -> throw IllegalArgumentException("Unsupported notification payload version $version for $type")

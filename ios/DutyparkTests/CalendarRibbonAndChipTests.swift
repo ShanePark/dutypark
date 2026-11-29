@@ -421,6 +421,67 @@ struct CalendarSpanRibbonGutterTests {
         #expect(DPCalendarSpanRibbon.gutters(bandWidth: tile - 2 * inset, columnCount: 1, isTrueStart: true, isTrueEnd: true).isEmpty)
     }
 
+    /// Today's lifted card overhangs its tile on the sides facing other days, so the day
+    /// boundaries beside today move out to the card's edges: no divider or neighbouring
+    /// colour shows inside the card, and the band steps with the card (web `35a11d0e`).
+    @Test
+    func theBoundariesBesideTodayMeetItsLiftedCard() {
+        let tile = 41 + DPCalendarCellStyle.cellHorizontalPadding * 2
+        let gutter = DPCalendarCellStyle.gutterWidth
+        let inset = DPCalendarSpanRibbon.edgeInset
+        func close(_ a: CGFloat, _ b: CGFloat) -> Bool { abs(a - b) < 0.0001 }
+        /// Today's card in band coordinates, for today `index` columns into the band.
+        func card(index: Int, column: Int, isTrueStart: Bool) -> CGRect {
+            let leading = isTrueStart ? inset : 0
+            let frame = CGRect(x: CGFloat(index) * (tile + gutter) - leading, y: 0, width: tile, height: 80)
+            let placement = DPCalendarTodayLift.placement(column: column, isFirstRow: false, isLastRow: false)
+            return DPCalendarTodayLift.liftedFrame(frame, placement: placement)
+        }
+
+        // Today mid-band, mid-row: both boundaries move out to the card.
+        let width = 3 * tile + 2 * gutter - 2 * inset
+        let middle = card(index: 1, column: 3, isTrueStart: true)
+        let dividers = DPCalendarSpanRibbon.gutters(
+            bandWidth: width, columnCount: 3, isTrueStart: true, isTrueEnd: true, todayIndex: 1
+        )
+        #expect(close(dividers[0].upperBound, middle.minX))
+        #expect(close(dividers[1].lowerBound, middle.maxX))
+        #expect(close(dividers[0].upperBound - dividers[0].lowerBound, gutter))
+        let spans = DPCalendarSpanRibbon.daySpans(
+            bandWidth: width, columnCount: 3, isTrueStart: true, isTrueEnd: true, todayIndex: 1
+        )
+        #expect(close(spans[1].lowerBound, middle.minX - gutter / 2))
+        #expect(close(spans[1].upperBound, middle.maxX + gutter / 2))
+
+        // Today on Sunday, the band carried over from the row before (as on 2026-11-29):
+        // the grid edge keeps the card in, the boundary after today moves out.
+        let carried = 3 * tile + 2 * gutter - inset
+        let sunday = card(index: 0, column: 0, isTrueStart: false)
+        let after = DPCalendarSpanRibbon.gutters(
+            bandWidth: carried, columnCount: 3, isTrueStart: false, isTrueEnd: true, todayIndex: 0
+        )
+        #expect(close(after[0].lowerBound, sunday.maxX))
+        #expect(close(after[1].lowerBound, 2 * tile + gutter), "A gutter away from today stays on the grid")
+
+        // A band ending today: the boundary before today moves out to the card.
+        let ending = card(index: 1, column: 4, isTrueStart: false)
+        let before = DPCalendarSpanRibbon.gutters(
+            bandWidth: 2 * tile + gutter - inset, columnCount: 2, isTrueStart: false, isTrueEnd: true, todayIndex: 1
+        )
+        #expect(close(before[0].upperBound, ending.minX))
+
+        // Without today in the band, nothing moves.
+        #expect(DPCalendarSpanRibbon.gutters(bandWidth: width, columnCount: 3, isTrueStart: true, isTrueEnd: true, todayIndex: nil)
+            == DPCalendarSpanRibbon.gutters(bandWidth: width, columnCount: 3, isTrueStart: true, isTrueEnd: true))
+    }
+
+    /// A band finds today among the days it covers.
+    @Test
+    func aRibbonDayKnowsWhetherItIsToday() {
+        #expect(!DPCalendarSpanRibbonDay(dutyColor: nil, isCurrentMonth: true).isToday)
+        #expect(DPCalendarSpanRibbonDay(dutyColor: nil, isCurrentMonth: false, isToday: true).isToday)
+    }
+
     @Test
     func anUnmeasuredBandHasNoVisibleDividers() {
         let dividers = DPCalendarSpanRibbon.gutters(bandWidth: 0, columnCount: 3, isTrueStart: true, isTrueEnd: false)

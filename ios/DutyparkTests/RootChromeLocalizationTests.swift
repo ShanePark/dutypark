@@ -9,13 +9,13 @@ struct RootChromeLocalizationTests {
     func moreMenuAndNotificationChromeUseTheRequestedLocale() {
         // The dashboard panel names the people; the menu entry names the screen it opens.
         #expect(RootChromeLocalization.home("home.friends", locale: korean) == "친구")
-        #expect(RootChromeLocalization.social("social.title", locale: korean) == "친구관리")
+        #expect(RootChromeLocalization.social("social.title", locale: korean) == "친구 관리")
         #expect(RootChromeLocalization.localizable("root.menu.guide", locale: korean) == "이용 안내")
         #expect(RootChromeLocalization.localizable("root.menu.support", locale: korean) == "문의·지원")
         #expect(RootChromeLocalization.localizable("root.menu.settings", locale: korean) == "설정")
         #expect(RootChromeLocalization.notifications("notifications.title", locale: korean) == "알림")
         #expect(RootChromeLocalization.notifications("notifications.common.close", locale: korean) == "알림 닫기")
-        #expect(RootChromeLocalization.notifications("notifications.common.loading", locale: korean) == "불러오는 중...")
+        #expect(RootChromeLocalization.notifications("notifications.common.loading", locale: korean) == "불러오는 중…")
         #expect(RootChromeLocalization.notifications("notifications.common.empty", locale: korean) == "알림이 없습니다")
         #expect(RootChromeLocalization.notifications("notifications.dropdown.viewAll", locale: korean) == "전체보기")
     }

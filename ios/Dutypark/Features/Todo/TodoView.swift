@@ -18,6 +18,14 @@ enum TodoBoardLayout {
     static let dragPushAnimationDuration = 0.1
     static let dragAutoScrollDuration: TimeInterval = 0.3
     static let dragAutoScrollInterval = Duration.milliseconds(300)
+    /// One dash for the drop target and the add card, matching the web's 2px dashed outline.
+    static let dashedBorder = StrokeStyle(lineWidth: 2, dash: [7, 5])
+
+    /// The web draws the add card in `--dp-accent-border`, which is the accent at about half
+    /// strength in light mode and the full accent in dark mode.
+    static func addCardBorderOpacity(for colorScheme: ColorScheme) -> Double {
+        colorScheme == .dark ? 1 : 0.5
+    }
 
     static func mobileColumnWidth(in containerWidth: CGFloat) -> CGFloat {
         containerWidth * mobileColumnWidthRatio
@@ -524,6 +532,7 @@ struct TodoView: View {
                 TodoDragPreview(
                     todo: todo,
                     status: todo.status,
+                    accountID: authenticatedAccountID,
                     size: dragPreviewSize
                 )
                     .position(
@@ -627,7 +636,7 @@ struct TodoView: View {
                 DPConfirmationCopy(
                     title: todoLocalized("todo.confirm.clearCompletedTitle"),
                     message: todoLocalized("todo.confirm.clearCompletedMessage"),
-                    confirmTitle: todoLocalized("todo.action.clearCompleted"),
+                    confirmTitle: todoLocalized("todo.confirm.clearCompletedAction"),
                     cancelTitle: todoLocalized("common.cancel"),
                     isDestructive: true
                 )
@@ -949,38 +958,23 @@ struct TodoView: View {
                 Button {
                     selectStatus(status)
                 } label: {
-                    HStack(spacing: 5) {
-                        Image(systemName: status.systemImage)
-                            .font(.system(size: 15, weight: .semibold))
-                        Text(todoLocalized(status.shortTitleKey))
-                            .font(DPFont.bold(size: 12, relativeTo: .caption))
-                            .lineLimit(1)
-                        Spacer(minLength: 0)
-                        Text(verbatim: "\(model.count(for: status))")
-                            .font(DPFont.bold(size: 11, relativeTo: .caption2))
-                            .foregroundStyle(model.selectedStatus == status ? DPColor.textOnDark : DPColor.textMuted)
-                            .padding(.horizontal, 6)
-                            .padding(.vertical, 2)
-                            .background(
-                                Capsule().fill(model.selectedStatus == status ? status.color : DPColor.backgroundTertiary)
-                            )
-                    }
-                    .padding(.horizontal, 9)
-                    .frame(maxWidth: .infinity, minHeight: DPSize.minimumTouchTarget)
-                    .foregroundStyle(status.color)
-                    .background(
-                        RoundedRectangle(cornerRadius: DPRadius.large)
-                            .fill(DPColor.backgroundCard)
-                    )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: DPRadius.large)
-                            .stroke(
-                                dragTargetStatus == status
-                                    ? DPColor.accent
-                                    : (model.selectedStatus == status ? status.color : DPColor.borderPrimary),
-                                lineWidth: dragTargetStatus == status || model.selectedStatus == status ? 2 : 1
-                            )
-                    )
+                    statusChipContent(status)
+                        .padding(.horizontal, 7)
+                        .frame(maxWidth: .infinity, minHeight: DPSize.minimumTouchTarget)
+                        .foregroundStyle(status.color)
+                        .background(
+                            RoundedRectangle(cornerRadius: DPRadius.large)
+                                .fill(DPColor.backgroundCard)
+                        )
+                        .overlay(
+                            RoundedRectangle(cornerRadius: DPRadius.large)
+                                .stroke(
+                                    dragTargetStatus == status
+                                        ? DPColor.accent
+                                        : (model.selectedStatus == status ? status.color : DPColor.borderPrimary),
+                                    lineWidth: dragTargetStatus == status || model.selectedStatus == status ? 2 : 1
+                                )
+                        )
                 }
                 .buttonStyle(.plain)
                 .background {
@@ -1004,14 +998,62 @@ struct TodoView: View {
         .accessibilityIdentifier("todo.statusSelector")
     }
 
+    /// The widest layout that keeps the whole label: icon, label and count; then label and
+    /// count; then a slightly smaller label. The chip colour still names the status.
+    private func statusChipContent(_ status: TodoStatus) -> some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 5) {
+                statusChipIcon(status, size: 15)
+                statusChipLabel(status)
+                Spacer(minLength: 0)
+                statusChipCount(status)
+            }
+            HStack(spacing: 3) {
+                statusChipIcon(status, size: 12)
+                statusChipLabel(status)
+                Spacer(minLength: 0)
+                statusChipCount(status)
+            }
+            HStack(spacing: 3) {
+                statusChipIcon(status, size: 12)
+                statusChipLabel(status)
+                    .minimumScaleFactor(0.8)
+                Spacer(minLength: 0)
+                statusChipCount(status)
+            }
+        }
+    }
+
+    private func statusChipIcon(_ status: TodoStatus, size: CGFloat) -> some View {
+        Image(systemName: status.systemImage)
+            .font(.system(size: size, weight: .semibold))
+    }
+
+    private func statusChipLabel(_ status: TodoStatus) -> some View {
+        Text(todoLocalized(status.shortTitleKey))
+            .font(DPFont.bold(size: 12, relativeTo: .caption))
+            .lineLimit(1)
+    }
+
+    private func statusChipCount(_ status: TodoStatus) -> some View {
+        Text(verbatim: "\(model.count(for: status))")
+            .font(DPFont.bold(size: 11, relativeTo: .caption2))
+            .foregroundStyle(model.selectedStatus == status ? DPColor.textOnDark : DPColor.textMuted)
+            .padding(.horizontal, 6)
+            .padding(.vertical, 2)
+            .background(
+                Capsule().fill(model.selectedStatus == status ? status.color : DPColor.backgroundTertiary)
+            )
+    }
+
     @ViewBuilder
     private var content: some View {
         if model.isLoading && model.board == nil {
-            DPLoadingState(label: LocalizedStringKey(todoLocalized("todo.loading")))
+            DPLoadingState(label: todoLocalized("todo.loading"))
         } else if model.board == nil {
             DPErrorState(
-                title: LocalizedStringKey(todoLocalized("todo.error.load")),
-                retryTitle: LocalizedStringKey(todoLocalized("common.retry")),
+                title: todoLocalized("todo.error.load"),
+                retryTitle: todoLocalized("common.retry"),
                 retryAction: {
                     Task {
                         await model.load(
@@ -1031,6 +1073,7 @@ struct TodoView: View {
                             ForEach(TodoStatus.boardStatuses, id: \.rawValue) { status in
                                 TodoKanbanColumn(
                                     status: status,
+                                    accountID: authenticatedAccountID,
                                     count: model.count(for: status),
                                     todos: displayedTodos(for: status),
                                     width: columnWidth,
@@ -1218,6 +1261,7 @@ struct TodoView: View {
 
 private struct TodoKanbanColumn: View {
     let status: TodoStatus
+    let accountID: MemberID?
     let count: Int
     let todos: [TodoDTO]
     let width: CGFloat
@@ -1247,7 +1291,7 @@ private struct TodoKanbanColumn: View {
                     HStack(spacing: 6) {
                         Image(systemName: status.systemImage)
                             .font(.system(size: 16, weight: .semibold))
-                        Text(todoLocalized(status.shortTitleKey))
+                        Text(todoLocalized(status.titleKey))
                             .font(DPFont.bold(size: 14, relativeTo: .subheadline))
                         Spacer(minLength: 4)
                         Text(verbatim: "\(count)")
@@ -1308,12 +1352,13 @@ private struct TodoKanbanColumn: View {
             ScrollView(.vertical) {
                 LazyVStack(spacing: DPSpacing.small) {
                     if todos.isEmpty {
-                        TodoColumnAddCard(isCompact: false, action: add)
+                        TodoColumnAddCard(isCompact: false, tint: status.color, action: add)
                     } else {
                         ForEach(Array(todos.enumerated()), id: \.element.id) { index, todo in
                             TodoCard(
                                 todo: todo,
                                 status: status,
+                                accountID: accountID,
                                 isDragging: draggedTodoID == todo.uuid,
                                 isPressing: pressedTodoID == todo.uuid,
                                 canMoveUp: index > 0,
@@ -1344,7 +1389,7 @@ private struct TodoKanbanColumn: View {
                         // Hidden mid-drag so the end-of-column drop indicator stays
                         // right below the last card.
                         if draggedTodoID == nil {
-                            TodoColumnAddCard(isCompact: true, action: add)
+                            TodoColumnAddCard(isCompact: true, tint: status.color, action: add)
                                 .accessibilityIdentifier("todo.addRow.\(status.rawValue)")
                         }
                     }
@@ -1388,7 +1433,7 @@ private struct TodoKanbanColumn: View {
             RoundedRectangle(cornerRadius: TodoBoardLayout.columnRadius)
                 .stroke(
                     dragTargetStatus == status ? status.color : .clear,
-                    style: StrokeStyle(lineWidth: 2, dash: [7, 5])
+                    style: TodoBoardLayout.dashedBorder
                 )
                 .allowsHitTesting(false)
         )
@@ -1397,10 +1442,12 @@ private struct TodoKanbanColumn: View {
 }
 
 private struct TodoCard: View {
+    @Environment(\.colorScheme) private var colorScheme
     @State private var suppressTapAfterLongPress = false
 
     let todo: TodoDTO
     let status: TodoStatus
+    let accountID: MemberID?
     let isDragging: Bool
     let isPressing: Bool
     let canMoveUp: Bool
@@ -1447,7 +1494,7 @@ private struct TodoCard: View {
                             .padding(.top, 6)
                     }
 
-                    let tags = TodoMemberTagAdapter.items(of: todo)
+                    let tags = TodoMemberTagAdapter.cardItems(of: todo, accountID: accountID)
                     if !tags.isEmpty {
                         DPMemberTagChips(items: tags, size: .compact, limit: 2)
                             .frame(maxWidth: .infinity, alignment: .trailing)
@@ -1455,16 +1502,21 @@ private struct TodoCard: View {
                     }
 
                     if let dueDate = todo.dueDate {
-                        Label(dueDate.rawValue, systemImage: "calendar.badge.checkmark")
-                            .font(DPFont.light(size: 12, relativeTo: .caption))
-                            .foregroundStyle(todo.isOverdue ? DPColor.danger : DPColor.textSecondary)
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 4)
-                            .background(
-                                todo.isOverdue ? DPColor.dangerSoft : DPColor.backgroundTertiary,
-                                in: Capsule()
-                            )
-                            .padding(.top, DPSpacing.small)
+                        Label {
+                            Text(verbatim: TodoDisplayDate.dueDate(dueDate))
+                                .foregroundStyle(
+                                    TodoDueDatePillStyle.foreground(isOverdue: todo.isOverdue, colorScheme: colorScheme)
+                                )
+                        } icon: {
+                            Image(systemName: "calendar.badge.checkmark")
+                                .foregroundStyle(todo.isOverdue ? DPColor.danger : DPColor.textSecondary)
+                        }
+                        .lineLimit(1)
+                        .font(DPFont.light(size: 12, relativeTo: .caption))
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 4)
+                        .background(TodoDueDatePillStyle.background(isOverdue: todo.isOverdue), in: Capsule())
+                        .padding(.top, DPSpacing.small)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -1546,6 +1598,20 @@ private struct TodoCard: View {
             return
         }
         open()
+    }
+}
+
+/// The card's due-date pill. Dark mode's danger red on the dark red surface is about 4.3:1,
+/// so the overdue date reads in the primary text colour there while the red icon and surface
+/// keep the overdue signal.
+nonisolated enum TodoDueDatePillStyle {
+    static func foreground(isOverdue: Bool, colorScheme: ColorScheme) -> Color {
+        guard isOverdue else { return DPColor.textSecondary }
+        return colorScheme == .dark ? DPColor.textPrimary : DPColor.danger
+    }
+
+    static func background(isOverdue: Bool) -> Color {
+        isOverdue ? DPColor.dangerSoft : DPColor.backgroundTertiary
     }
 }
 
@@ -1651,20 +1717,24 @@ private enum TodoDropEdge: Equatable {
 
 /// The dashed add card: full height in an empty column, and a compact inline
 /// row after the last card of a non-empty one.
+/// Drawn in its column's tint, like the column header above it.
 private struct TodoColumnAddCard: View {
     let isCompact: Bool
+    let tint: Color
     let action: () -> Void
+
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         Button(action: action) {
             label
-                .foregroundStyle(DPColor.accent)
+                .foregroundStyle(tint)
                 .frame(maxWidth: .infinity, minHeight: isCompact ? DPSize.minimumTouchTarget : 112)
                 .background(DPColor.backgroundCard.opacity(0.6))
                 .clipShape(RoundedRectangle(cornerRadius: DPRadius.large))
                 .overlay(
                     RoundedRectangle(cornerRadius: DPRadius.large)
-                        .stroke(DPColor.accent.opacity(0.25), style: StrokeStyle(lineWidth: 1, dash: [5]))
+                        .stroke(tint.opacity(TodoBoardLayout.addCardBorderOpacity(for: colorScheme)), style: TodoBoardLayout.dashedBorder)
                 )
         }
         .buttonStyle(.plain)
@@ -1707,12 +1777,14 @@ private struct TodoColumnDropZone: View {
 private struct TodoDragPreview: View {
     let todo: TodoDTO
     let status: TodoStatus
+    let accountID: MemberID?
     let size: CGSize
 
     var body: some View {
         TodoCard(
             todo: todo,
             status: status,
+            accountID: accountID,
             // This copy is the held card itself, so it is past the countdown the
             // ring shows: it is already dragging, and never pressing.
             isDragging: true,
@@ -2041,6 +2113,57 @@ nonisolated enum TodoMemberTagAdapter {
         }
         return [DPMemberTagItem(taggedByMember)]
     }
+
+    /// The card's chips. On a to-do shared with you the author leads, marked as the author.
+    /// Then come the assigned members and the tags not already shown, so an assignee
+    /// appears once, badged. The account's own chip is left to the detail.
+    static func cardItems(of todo: TodoDTO, accountID: MemberID?) -> [DPMemberTagItem] {
+        let author = todo.isTagged ? items(of: todo).map { authored($0) }.map { highlighted($0, in: todo) } : []
+        let authorID = author.first?.memberID
+        func isShown(_ id: MemberID) -> Bool { id == accountID || id == authorID }
+
+        let assigned = todo.assignees
+            .filter { $0.id.map { !isShown($0) } ?? false }
+            .map { highlighted(DPMemberTagItem($0), in: todo) }
+        let assignedIDs = Set(assigned.compactMap(\.memberID))
+        let tagged = todo.tags
+            .filter { $0.id.map { !assignedIDs.contains($0) && !isShown($0) } ?? true }
+            .map { DPMemberTagItem($0) }
+        return author + assigned + tagged
+    }
+
+    /// The detail's author row: the author, badged once assigned.
+    static func detailAuthorItems(of todo: TodoDTO) -> [DPMemberTagItem] {
+        guard todo.isTagged else { return [] }
+        return items(of: todo).map { highlighted($0, in: todo) }
+    }
+
+    /// The detail's tag row: every tagged member, assignees included and badged.
+    static func detailTagItems(of todo: TodoDTO) -> [DPMemberTagItem] {
+        todo.tags.map { highlighted(DPMemberTagItem($0), in: todo) }
+    }
+
+    private static func authored(_ item: DPMemberTagItem) -> DPMemberTagItem {
+        DPMemberTagItem(
+            memberID: item.memberID,
+            name: item.name,
+            hasProfilePhoto: item.hasProfilePhoto,
+            profilePhotoVersion: item.profilePhotoVersion,
+            isAuthor: true
+        )
+    }
+
+    private static func highlighted(_ item: DPMemberTagItem, in todo: TodoDTO) -> DPMemberTagItem {
+        guard let id = item.memberID, todo.assignees.contains(where: { $0.id == id }) else { return item }
+        return DPMemberTagItem(
+            memberID: id,
+            name: item.name,
+            hasProfilePhoto: item.hasProfilePhoto,
+            profilePhotoVersion: item.profilePhotoVersion,
+            isAuthor: item.isAuthor,
+            highlightRole: todoLocalized("todo.field.assignee")
+        )
+    }
 }
 
 
@@ -2074,11 +2197,15 @@ struct TodoFormSheet: View {
     let titleKey: String
     let friends: [FriendDTO]
     let preservedTags: [MemberPreviewDTO]
+    let preservedAssignees: [MemberPreviewDTO]
     let accountID: MemberID?
     let sessionGeneration: UInt64?
     let isSaving: Bool
     let maximumHeight: CGFloat?
     let dismissAction: (() -> Void)?
+    /// Set when the form is nested in another modal (edit from the detail): `<`, the
+    /// footer cancel and outside requests return there, while X runs `dismissAction`.
+    let backAction: (() -> Void)?
     let savedDismissAction: (() -> Void)?
     let dismissRequest: Int
     let onBusyChange: (Bool) -> Void
@@ -2088,6 +2215,7 @@ struct TodoFormSheet: View {
     @ObservedObject var model: TodoViewModel
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dpAccountProfilePhoto) private var accountPhoto
     @State private var draft: TodoDraft
     /// The dismissal baseline is pinned to the same snapshot that seeded `draft` and
     /// `attachmentModel`. Presenters rebuild `initialDraft` on every render, so reading it
@@ -2099,7 +2227,11 @@ struct TodoFormSheet: View {
     @State private var showsDiscardConfirmation = false
     @State private var isDiscarding = false
     @State private var dismissFormAfterDiscard = false
+    @State private var pendingExit: TodoFormExit = .back
     @State private var isSubmitting = false
+    @State private var saveFailureKey: String?
+    @State private var isTitleEdited = false
+    @State private var isTitleTouched = false
     @StateObject private var attachmentModel: AttachmentPickerModel
     /// Keep the authentication context from the presentation that created the
     /// attachment session. SwiftUI may render this form again after the
@@ -2120,11 +2252,13 @@ struct TodoFormSheet: View {
         targetTodoID: String?,
         existingAttachments: [AttachmentDTO],
         preservedTags: [MemberPreviewDTO] = [],
+        preservedAssignees: [MemberPreviewDTO] = [],
         accountID: MemberID? = nil,
         sessionGeneration: UInt64? = nil,
         isSaving: Bool,
         maximumHeight: CGFloat? = nil,
         dismissAction: (() -> Void)? = nil,
+        backAction: (() -> Void)? = nil,
         savedDismissAction: (() -> Void)? = nil,
         dismissRequest: Int = 0,
         onBusyChange: @escaping (Bool) -> Void = { _ in },
@@ -2133,12 +2267,14 @@ struct TodoFormSheet: View {
         self.titleKey = titleKey
         self.friends = friends
         self.preservedTags = preservedTags
+        self.preservedAssignees = preservedAssignees
         self.accountID = accountID
         self.sessionGeneration = sessionGeneration
         self.model = model
         self.isSaving = isSaving
         self.maximumHeight = maximumHeight
         self.dismissAction = dismissAction
+        self.backAction = backAction
         self.savedDismissAction = savedDismissAction
         self.dismissRequest = dismissRequest
         self.onBusyChange = onBusyChange
@@ -2187,7 +2323,8 @@ struct TodoFormSheet: View {
         }
         .interactiveDismissDisabled(isOperationallyBusy || isDirty)
         .onChange(of: isBusy) { _, value in onBusyChange(value) }
-        .onChange(of: dismissRequest) { _, _ in requestDismissal() }
+        .onChange(of: dismissRequest) { _, _ in requestDismissal(.back) }
+        .onChange(of: draft) { _, _ in saveFailureKey = nil }
         .onAppear { onBusyChange(isBusy) }
         .onDisappear {
             guard !showsDiscardConfirmation else { return }
@@ -2228,40 +2365,32 @@ struct TodoFormSheet: View {
     }
 
     private var formHeader: some View {
-        HStack(spacing: DPSpacing.small) {
-            Text(todoLocalized(titleKey))
-                .font(DPTypography.heading)
-                .foregroundStyle(DPColor.textPrimary)
-            Spacer()
-            Button {
-                requestDismissal()
-            } label: {
-                Image(systemName: "xmark")
-                    .font(.system(size: 17, weight: .semibold))
-                    .foregroundStyle(DPColor.textPrimary)
-                    .frame(width: DPSize.minimumTouchTarget, height: DPSize.minimumTouchTarget)
-            }
-            .buttonStyle(.plain)
-            .disabled(isOperationallyBusy)
-            .accessibilityLabel(todoLocalized("common.cancel"))
-            .accessibilityIdentifier("todo.form.cancel")
-        }
-        .padding(.leading, DPSpacing.medium)
-        .padding(.trailing, DPSpacing.small)
-        .padding(.vertical, DPSpacing.small)
+        DPModalHeader(
+            Text(todoLocalized(titleKey)),
+            onBack: headerBackAction,
+            isBackDisabled: isOperationallyBusy,
+            isCloseDisabled: isOperationallyBusy,
+            onClose: { requestDismissal(.close) }
+        )
+    }
+
+    /// The footer cancel already ticks through `DPOutlineButtonStyle`; the header's plain
+    /// chevron gives the same single routine impact here, so `backAction` stays silent.
+    /// The X stays silent like every other `DPModalHeader` close.
+    private var headerBackAction: (() -> Void)? {
+        guard backAction != nil else { return nil }
+        return backFromHeader
+    }
+
+    private func backFromHeader() {
+        model.emitHaptic(.routine)
+        requestDismissal(.back)
     }
 
     private var formContent: some View {
         VStack(alignment: .leading, spacing: DPSpacing.compact) {
-            HStack(alignment: .bottom, spacing: DPSpacing.small) {
-                titleField
-
-                if showsStatusSelection {
-                    statusPicker
-                        .frame(width: 132)
-                }
-            }
-            .id(TodoFormField.title)
+            titleField
+                .id(TodoFormField.title)
 
             TodoFormSection(title: todoLocalized("todo.field.content")) {
                 TextEditor(text: $draft.content)
@@ -2323,11 +2452,11 @@ struct TodoFormSheet: View {
             }
             .id(TodoFormField.dueDate)
 
-            if !friends.isEmpty || !preservedTags.isEmpty {
+            if showsTagSelector {
                 TodoFormSection(title: todoLocalized("todo.field.tags")) {
                     DPFriendTagSelector(
-                        items: friends.map(TodoFriendTagAdapter.item),
-                        preservedItems: preservedTags.compactMap(TodoFriendTagAdapter.item),
+                        items: tagSelectorItems,
+                        preservedItems: tagSelectorPreservedItems,
                         selection: $draft.taggedFriendIDs,
                         disabled: isBusy,
                         isSearchFocused: $isTagSearchFocused,
@@ -2337,14 +2466,70 @@ struct TodoFormSheet: View {
                 .id(TodoFormField.tags)
             }
 
+            if !assigneeCandidates.isEmpty {
+                TodoFormSection(title: todoLocalized("todo.field.assignees")) {
+                    VStack(alignment: .leading, spacing: DPSpacing.extraSmall) {
+                        TodoAssigneePicker(
+                            candidates: assigneeCandidates,
+                            selectedIDs: draft.assigneeIDs,
+                            accountID: accountID,
+                            disabled: isBusy
+                        ) { id, assigned in
+                            if assigned {
+                                draft.assigneeIDs.insert(id)
+                            } else {
+                                draft.assigneeIDs.remove(id)
+                            }
+                        }
+                        if showsTagSelector && draft.taggedFriendIDs.isEmpty {
+                            Text(todoLocalized("todo.field.assigneeTagHint"))
+                                .font(DPTypography.caption)
+                                .foregroundStyle(DPColor.textMuted)
+                        }
+                    }
+                }
+                .sensoryFeedback(trigger: assigneeFeedbackState) { previous, current in
+                    TodoAssigneeFeedback.feedback(isEnabled: !isBusy, previous: previous, current: current)
+                }
+            }
+
             TodoFormSection(title: todoLocalized("todo.label.attachments")) {
                 AttachmentPicker(model: attachmentModel)
-                    .background(DPColor.backgroundTertiary)
-                    .clipShape(RoundedRectangle(cornerRadius: DPRadius.standard))
             }
         }
         .padding(.horizontal, DPSpacing.medium)
         .padding(.vertical, DPSpacing.compact)
+    }
+
+    private var assigneeCandidates: [TodoAssigneeCandidate] {
+        TodoAssigneeCandidates.form(
+            accountID: accountID,
+            accountPhoto: accountPhoto,
+            taggedIDs: draft.taggedFriendIDs,
+            friends: friends,
+            preservedTags: preservedTags,
+            preservedAssignees: preservedAssignees
+        )
+    }
+
+    private var tagSelectorItems: [DPFriendTagItem] {
+        friends.map(TodoFriendTagAdapter.item)
+    }
+
+    private var tagSelectorPreservedItems: [DPFriendTagItem] {
+        preservedTags.compactMap(TodoFriendTagAdapter.item)
+    }
+
+    private var showsTagSelector: Bool {
+        !tagSelectorItems.isEmpty || !tagSelectorPreservedItems.isEmpty
+    }
+
+    private var assigneeFeedbackState: TodoAssigneeFeedbackState {
+        TodoAssigneeFeedbackState(
+            assigneeIDs: draft.assigneeIDs,
+            taggedFriendIDs: draft.taggedFriendIDs,
+            showsTagSelector: showsTagSelector
+        )
     }
 
     private var titleField: some View {
@@ -2363,14 +2548,30 @@ struct TodoFormSheet: View {
                     .foregroundStyle(draft.title.count > 50 ? DPColor.danger : DPColor.textMuted)
             }
 
-            TextField("", text: $draft.title, prompt: Text(todoLocalized("todo.field.title")))
-                .textInputAutocapitalization(.sentences)
-                .focused($focusedField, equals: .title)
-                .accessibilityIdentifier("todo.form.title")
-                .dpInputChrome(
-                    isFocused: focusedField == .title,
-                    isInvalid: draft.title.count > 50
-                )
+            // The header above spans the whole row, so its counter ends where the row does;
+            // the status picker shares the field's line under it.
+            HStack(spacing: DPSpacing.small) {
+                TextField("", text: $draft.title, prompt: Text(todoLocalized("todo.field.title")))
+                    .textInputAutocapitalization(.sentences)
+                    .focused($focusedField, equals: .title)
+                    .accessibilityIdentifier("todo.form.title")
+                    .dpInputChrome(
+                        isFocused: focusedField == .title,
+                        isInvalid: isTitleTouched && draft.title.count > 50
+                    )
+                    .onChange(of: draft.title) { _, title in
+                        isTitleEdited = true
+                        if title.isEmpty { isTitleTouched = true }
+                    }
+                    .onChange(of: focusedField) { previous, _ in
+                        if previous == .title, isTitleEdited { isTitleTouched = true }
+                    }
+
+                if showsStatusSelection {
+                    statusPicker
+                        .frame(width: 132)
+                }
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -2387,7 +2588,7 @@ struct TodoFormSheet: View {
             HStack(spacing: DPSpacing.extraSmall) {
                 Image(systemName: selectedStatus.systemImage)
                     .font(.system(size: DPSize.iconSmall, weight: .semibold))
-                Text(todoLocalized(selectedStatus.shortTitleKey))
+                Text(todoLocalized(selectedStatus.titleKey))
                     .font(DPFont.bold(size: 13, relativeTo: .subheadline))
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
@@ -2463,15 +2664,27 @@ struct TodoFormSheet: View {
     }
 
     private var formFooter: some View {
+        VStack(alignment: .leading, spacing: DPSpacing.small) {
+            if let saveFailureKey {
+                DPInlineErrorMessage(todoLocalized(saveFailureKey))
+            }
+            formFooterButtons
+        }
+        .padding(DPSpacing.compact)
+        .safeAreaPadding(.bottom, DPSpacing.extraSmall)
+    }
+
+    private var formFooterButtons: some View {
         HStack(spacing: DPSpacing.small) {
             Button {
-                requestDismissal()
+                requestDismissal(.back)
             } label: {
-                Text(todoLocalized("common.close"))
+                Text(todoLocalized("common.cancel"))
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(DPOutlineButtonStyle())
             .disabled(isOperationallyBusy)
+            .accessibilityIdentifier("todo.form.cancel")
 
             Button {
                 submit()
@@ -2482,15 +2695,14 @@ struct TodoFormSheet: View {
             .buttonStyle(DPPrimaryButtonStyle())
             .disabled(!draft.canSave || isOperationallyBusy)
         }
-        .padding(DPSpacing.compact)
-        .safeAreaPadding(.bottom, DPSpacing.extraSmall)
     }
 
-    private func requestDismissal() {
+    private func requestDismissal(_ exit: TodoFormExit) {
         switch TodoFormDismissalPolicy.action(isDirty: isDirty, isBusy: isOperationallyBusy) {
         case .dismiss:
-            dismissForm(saved: false)
+            dismissForm(saved: false, exit: exit)
         case .confirmDiscard:
+            pendingExit = exit
             showsDiscardConfirmation = true
         case .ignore:
             break
@@ -2524,7 +2736,7 @@ struct TodoFormSheet: View {
         onBusyChange(isBusy)
         Task {
             await Task.yield()
-            dismissForm(saved: false)
+            dismissForm(saved: false, exit: pendingExit)
         }
     }
 
@@ -2535,6 +2747,7 @@ struct TodoFormSheet: View {
             isBusy: isOperationallyBusy
         ) else { return }
         isSubmitting = true
+        saveFailureKey = nil
         onBusyChange(true)
         Task {
             guard let attachments = await attachmentModel.resultForSave() else {
@@ -2551,6 +2764,11 @@ struct TodoFormSheet: View {
                 await Task.yield()
                 dismissForm(saved: true)
             } else {
+                // A save failure stays inline in this form's footer with the input
+                // intact. Taking the key in the same main-actor turn that set it keeps
+                // the alert presenters bound to `errorKey` from showing it too.
+                saveFailureKey = model.errorKey
+                model.errorKey = nil
                 isSubmitting = false
                 onBusyChange(isBusy)
             }
@@ -2581,9 +2799,11 @@ struct TodoFormSheet: View {
         isSubmitting || isSaving || attachmentModel.isBusy
     }
 
-    private func dismissForm(saved: Bool) {
+    private func dismissForm(saved: Bool, exit: TodoFormExit = .close) {
         if saved, let savedDismissAction {
             savedDismissAction()
+        } else if !saved, exit == .back, let backAction {
+            backAction()
         } else if !saved, let dismissAction {
             dismissAction()
         } else {
@@ -2591,6 +2811,9 @@ struct TodoFormSheet: View {
         }
     }
 }
+
+/// `.back` is `<`, the footer cancel and outside requests; `.close` is the header X.
+private enum TodoFormExit { case back, close }
 
 private enum TodoFormField: Hashable {
     case title

@@ -4,6 +4,10 @@ import {
   formatDateOnly,
   formatDateRange,
   formatDateTime,
+  formatDisplayDate,
+  formatDisplayDateRange,
+  formatDisplayDateTime,
+  formatDisplayTime,
   parseDateOnly,
 } from './date'
 
@@ -61,5 +65,76 @@ describe('date utils', () => {
     } finally {
       dateTimeFormat.mockRestore()
     }
+  })
+})
+
+describe('display date formats (A7)', () => {
+  it('shows a date with the weekday in the given language', () => {
+    expect(formatDisplayDate('2026-04-08', 'ko')).toBe('2026.04.08 (수)')
+    expect(formatDisplayDate('2026-04-08', 'en')).toBe('2026.04.08 (Wed)')
+    expect(formatDisplayDate(new Date(2026, 0, 4, 23, 30), 'ko')).toBe('2026.01.04 (일)')
+  })
+
+  it('reads date-only strings as local days and datetimes in local time', () => {
+    expect(formatDisplayDate('2026-12-31', 'en')).toBe('2026.12.31 (Thu)')
+    expect(formatDisplayDate('2026-04-08T23:59', 'ko')).toBe('2026.04.08 (수)')
+  })
+
+  it('shows times as hours and minutes, never seconds', () => {
+    expect(formatDisplayTime('2026-04-08T09:05:30')).toBe('09:05')
+    expect(formatDisplayTime(new Date(2026, 3, 8, 21, 7, 45))).toBe('21:07')
+    expect(formatDisplayTime('09:00:00')).toBe('09:00')
+  })
+
+  it('joins the date and the time', () => {
+    expect(formatDisplayDateTime('2026-04-08T09:00:00', 'ko')).toBe('2026.04.08 (수) 09:00')
+    expect(formatDisplayDateTime(new Date(2026, 3, 8, 18, 30), 'en')).toBe('2026.04.08 (Wed) 18:30')
+  })
+
+  it('never shows an unparseable value raw', () => {
+    expect(formatDisplayDate('', 'ko')).toBe('')
+    expect(formatDisplayDate('not-a-date', 'ko')).toBe('')
+    expect(formatDisplayTime('later')).toBe('')
+    expect(formatDisplayDateTime('2026-99-99Tnope', 'ko')).toBe('')
+  })
+
+  describe('formatDisplayDateRange', () => {
+    it('shows one date for a single day or a missing end', () => {
+      expect(formatDisplayDateRange('2026-04-08', '2026-04-08', { locale: 'ko' })).toBe('2026.04.08 (수)')
+      expect(formatDisplayDateRange('2026-04-08', undefined, { locale: 'ko' })).toBe('2026.04.08 (수)')
+    })
+
+    it('spans days with both dates', () => {
+      expect(formatDisplayDateRange('2026-04-08', '2026-04-10', { locale: 'ko' }))
+        .toBe('2026.04.08 (수) ~ 2026.04.10 (금)')
+    })
+
+    it('keeps the date once and only the end time on the same day', () => {
+      expect(formatDisplayDateRange('2026-04-08T09:00', '2026-04-08T10:30', { locale: 'ko' }))
+        .toBe('2026.04.08 (수) 09:00 ~ 10:30')
+    })
+
+    it('shows both datetimes across days', () => {
+      expect(formatDisplayDateRange('2026-04-08T22:00', '2026-04-09T06:00', { locale: 'en' }))
+        .toBe('2026.04.08 (Wed) 22:00 ~ 2026.04.09 (Thu) 06:00')
+    })
+
+    it('treats midnight as no time, the way schedules store it', () => {
+      expect(formatDisplayDateRange('2026-04-08T00:00', '2026-04-08T00:00', { locale: 'ko' })).toBe('2026.04.08 (수)')
+      expect(formatDisplayDateRange('2026-04-08T00:00', '2026-04-10T00:00', { locale: 'ko' }))
+        .toBe('2026.04.08 (수) ~ 2026.04.10 (금)')
+      expect(formatDisplayDateRange('2026-04-08T09:00', '2026-04-08T00:00', { locale: 'ko' })).toBe('2026.04.08 (수) 09:00')
+    })
+
+    it('shows a start time with no end time once', () => {
+      expect(formatDisplayDateRange('2026-04-08T09:00', '2026-04-08T09:00', { locale: 'ko' })).toBe('2026.04.08 (수) 09:00')
+    })
+
+    it('drops every time for an all-day range', () => {
+      expect(formatDisplayDateRange('2026-04-08T09:00', '2026-04-08T18:00', { allDay: true, locale: 'ko' }))
+        .toBe('2026.04.08 (수)')
+      expect(formatDisplayDateRange('2026-04-08T09:00', '2026-04-09T18:00', { allDay: true, locale: 'en' }))
+        .toBe('2026.04.08 (Wed) ~ 2026.04.09 (Thu)')
+    })
   })
 })

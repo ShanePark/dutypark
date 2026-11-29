@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 const mocks = vi.hoisted(() => ({
   push: vi.fn(),
   logout: vi.fn(),
-  confirm: vi.fn(),
+  confirmAction: vi.fn(),
   showWarning: vi.fn(),
   replace: vi.fn(),
 }))
@@ -21,7 +21,7 @@ vi.mock('@/stores/auth', () => ({
 }))
 
 vi.mock('@/composables/useSwal', () => ({
-  useSwal: () => ({ confirm: mocks.confirm, showWarning: mocks.showWarning }),
+  useSwal: () => ({ confirmAction: mocks.confirmAction, showWarning: mocks.showWarning }),
 }))
 
 import { useLogout } from './useLogout'
@@ -48,7 +48,7 @@ describe('useLogout', () => {
   })
 
   it('does nothing when the confirmation is dismissed', async () => {
-    mocks.confirm.mockResolvedValue(false)
+    mocks.confirmAction.mockResolvedValue(false)
 
     await useLogout().confirmAndLogout()
 
@@ -58,7 +58,7 @@ describe('useLogout', () => {
   })
 
   it('logs out and redirects to the login page once confirmed', async () => {
-    mocks.confirm.mockResolvedValue(true)
+    mocks.confirmAction.mockResolvedValue(true)
 
     await useLogout().confirmAndLogout()
 
@@ -69,7 +69,7 @@ describe('useLogout', () => {
   })
 
   it('warns when the server session could not be confirmed as cleared', async () => {
-    mocks.confirm.mockResolvedValue(true)
+    mocks.confirmAction.mockResolvedValue(true)
     mocks.logout.mockResolvedValue(false)
 
     await useLogout().confirmAndLogout()
@@ -84,7 +84,7 @@ describe('useLogout', () => {
   it('skips the confirmation when logging out directly', async () => {
     await useLogout().logoutAndRedirect()
 
-    expect(mocks.confirm).not.toHaveBeenCalled()
+    expect(mocks.confirmAction).not.toHaveBeenCalled()
     expect(mocks.logout).toHaveBeenCalledTimes(1)
     expect(mocks.replace).toHaveBeenCalledWith('/auth/login')
   })

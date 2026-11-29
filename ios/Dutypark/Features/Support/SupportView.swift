@@ -264,6 +264,10 @@ struct SupportView: View {
             }
             .padding(DPSpacing.medium)
         }
+        // A submit failure is cleared as soon as the user edits the inquiry again.
+        .onChange(of: model.email) { _, _ in model.errorKey = nil }
+        .onChange(of: model.subject) { _, _ in model.errorKey = nil }
+        .onChange(of: model.content) { _, _ in model.errorKey = nil }
     }
 
     private var confirmation: some View {

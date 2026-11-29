@@ -300,7 +300,9 @@ final class TeamViewModel: ObservableObject {
         }
     }
 
-    func goToToday() async {
+    /// `emitFeedback: false` when the caller's own control already ticked, such as the
+    /// month picker's 이번 달 button, so one tap gives one haptic.
+    func goToToday(emitFeedback: Bool = true) async {
         guard !isLoading else { return }
         let previousYear = year
         let previousMonth = month
@@ -312,7 +314,8 @@ final class TeamViewModel: ObservableObject {
         if loadFailed {
             year = previousYear
             month = previousMonth
-        } else if !Task.isCancelled,
+        } else if emitFeedback,
+                  !Task.isCancelled,
                   (year != previousYear || month != previousMonth),
                   haptics.event?.id == eventIDBeforeReload {
             haptics.emit(.routine)
@@ -460,6 +463,15 @@ final class TeamViewModel: ObservableObject {
             presentError((error as? APIError)?.errorDescription)
             return false
         }
+    }
+
+    /// Moves the pending failure into a modal's inline error so the screen-level
+    /// alert stays hidden; the `.error` haptic has already been emitted.
+    func takeInlineError() -> String {
+        let message = errorMessage ?? teamLocalized("team.common.error")
+        showsError = false
+        errorMessage = nil
+        return message
     }
 
     private func presentError(_ message: String? = nil, emitHaptic: Bool = true) {
@@ -676,6 +688,10 @@ final class TeamCreationViewModel: ObservableObject {
     func invalidateNameCheck() {
         nameCheckResult = nil
         checkedName = nil
+        errorMessage = nil
+    }
+
+    func clearError() {
         errorMessage = nil
     }
 
@@ -1097,6 +1113,15 @@ final class TeamManageViewModel: ObservableObject {
         }
     }
 
+    /// Moves the pending failure into a modal's inline error so the screen-level
+    /// alert stays hidden; the `.error` haptic has already been emitted.
+    func takeInlineError() -> String {
+        let message = errorMessage ?? teamLocalized("team.common.error")
+        showsError = false
+        errorMessage = nil
+        return message
+    }
+
     private func presentError(_ message: String? = nil) {
         errorMessage = message
         showsError = true
@@ -1334,6 +1359,8 @@ final class TeamMemberSearchViewModel: ObservableObject {
     @Published var showsError = false
     /// Server reason for a failed add; the alert falls back to the generic error.
     @Published private(set) var errorMessage: String?
+    /// The last search failed; the results area shows a retryable error state.
+    @Published private(set) var searchFailed = false
 
     private let teamID: TeamID
     private let repository: TeamRepository
@@ -1375,8 +1402,9 @@ final class TeamMemberSearchViewModel: ObservableObject {
             currentPage = response.number
             totalPages = max(response.totalPages, 1)
             totalElements = response.totalElements
+            searchFailed = false
         } catch {
-            showsError = true
+            searchFailed = true
             DPHapticCenter.shared.emit(.error)
         }
     }

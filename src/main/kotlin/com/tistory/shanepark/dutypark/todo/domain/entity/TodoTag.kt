@@ -25,4 +25,7 @@ class TodoTag(
     var id: Long? = null
         protected set
 
+    @Column(name = "assigned", nullable = false)
+    var assigned: Boolean = false
+
 }

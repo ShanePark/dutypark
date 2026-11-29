@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { X, Plus, Minus, RotateCcw, Lock, Unlock, Loader2 } from '@lucide/vue'
+import { X, RotateCcw, Lock, Unlock, Loader2 } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 import BaseModal from '@/components/common/BaseModal.vue'
 import CharacterCounter from '@/components/common/CharacterCounter.vue'
 import DatePickerField from '@/components/common/DatePickerField.vue'
+import InlineErrorMessage from '@/components/common/InlineErrorMessage.vue'
+import ToggleSwitch from '@/components/common/ToggleSwitch.vue'
+import { useTouchedFields } from '@/composables/useTouchedFields'
 import { formatDateOnly, parseDateOnly } from '@/utils/date'
 
 interface DDay {
@@ -20,10 +23,13 @@ interface Props {
   isOpen: boolean
   dday?: DDay | null
   isSubmitting?: boolean
+  /** A failed save, shown inline above the footer until the user edits or retries. */
+  error?: string | null
 }
 
 const props = withDefaults(defineProps<Props>(), {
   isSubmitting: false,
+  error: null,
 })
 
 const emit = defineEmits<{
@@ -40,6 +46,29 @@ const isPrivate = ref(false)
 const isTitleMissing = computed(() => !title.value.trim())
 const isDateMissing = computed(() => !date.value)
 
+const { touch, showInvalid, reset: resetTouched } = useTouchedFields<'title' | 'date'>()
+const saveError = ref<string | null>(null)
+
+watch(() => props.error, (error) => {
+  saveError.value = error
+})
+
+// Only user edits count: the open watcher also rewrites these values.
+function handleTitleInput(event: Event) {
+  saveError.value = null
+  if (!(event.target as HTMLInputElement).value) touch('title')
+}
+
+function handleDateChange(value: string) {
+  saveError.value = null
+  if (!value) touch('date')
+}
+
+function togglePrivate() {
+  saveError.value = null
+  isPrivate.value = !isPrivate.value
+}
+
 watch(
   () => props.isOpen,
   (open) => {
@@ -53,11 +82,14 @@ watch(
         date.value = formatDateOnly(new Date())
         isPrivate.value = false
       }
+      resetTouched()
+      saveError.value = props.error
     }
   }
 )
 
 function addDays(days: number) {
+  saveError.value = null
   if (date.value) {
     const currentDate = parseDateOnly(date.value)
     currentDate.setDate(currentDate.getDate() + days)
@@ -66,6 +98,7 @@ function addDays(days: number) {
 }
 
 function resetToToday() {
+  saveError.value = null
   date.value = formatDateOnly(new Date())
 }
 
@@ -117,8 +150,10 @@ function handleClose() {
           maxlength="30"
           class="form-control"
           :placeholder="t('duty.ddayModal.placeholders.title')"
-          :aria-invalid="isTitleMissing"
+          :aria-invalid="showInvalid('title', isTitleMissing)"
           :disabled="isSubmitting"
+          @input="handleTitleInput"
+          @blur="touch('title')"
         />
       </div>
 
@@ -128,33 +163,32 @@ function handleClose() {
         </label>
         <DatePickerField
           v-model="date"
-          :invalid="isDateMissing"
+          :invalid="showInvalid('date', isDateMissing)"
+          @update:model-value="handleDateChange"
           :aria-label="t('duty.ddayModal.fields.date')"
           :disabled="isSubmitting"
         />
       </div>
 
-      <div class="flex justify-center gap-2">
+      <div class="flex flex-wrap justify-center gap-1.5 sm:gap-2">
         <button
           @click="addDays(-7)"
           :disabled="isSubmitting"
-          class="date-adjust-btn flex items-center justify-center gap-1 px-3 py-1.5 text-xs rounded"
+          class="date-adjust-btn flex items-center justify-center gap-1 whitespace-nowrap px-1.5 py-1.5 text-xs rounded sm:px-3"
         >
-          <Minus class="w-3 h-3" />
           {{ t('duty.ddayModal.quick.minusWeek') }}
         </button>
         <button
           @click="addDays(-1)"
           :disabled="isSubmitting"
-          class="date-adjust-btn flex items-center justify-center gap-1 px-3 py-1.5 text-xs rounded"
+          class="date-adjust-btn flex items-center justify-center gap-1 whitespace-nowrap px-1.5 py-1.5 text-xs rounded sm:px-3"
         >
-          <Minus class="w-3 h-3" />
           {{ t('duty.ddayModal.quick.minusDay') }}
         </button>
         <button
           @click="resetToToday"
           :disabled="isSubmitting"
-          class="date-adjust-btn date-adjust-btn--today flex items-center justify-center gap-1 px-3 py-1.5 text-xs rounded"
+          class="date-adjust-btn date-adjust-btn--today flex items-center justify-center gap-1 whitespace-nowrap px-1.5 py-1.5 text-xs rounded sm:px-3"
         >
           <RotateCcw class="w-3 h-3" />
           {{ t('duty.ddayModal.quick.today') }}
@@ -162,17 +196,15 @@ function handleClose() {
         <button
           @click="addDays(1)"
           :disabled="isSubmitting"
-          class="date-adjust-btn flex items-center justify-center gap-1 px-3 py-1.5 text-xs rounded"
+          class="date-adjust-btn flex items-center justify-center gap-1 whitespace-nowrap px-1.5 py-1.5 text-xs rounded sm:px-3"
         >
-          <Plus class="w-3 h-3" />
           {{ t('duty.ddayModal.quick.plusDay') }}
         </button>
         <button
           @click="addDays(7)"
           :disabled="isSubmitting"
-          class="date-adjust-btn flex items-center justify-center gap-1 px-3 py-1.5 text-xs rounded"
+          class="date-adjust-btn flex items-center justify-center gap-1 whitespace-nowrap px-1.5 py-1.5 text-xs rounded sm:px-3"
         >
-          <Plus class="w-3 h-3" />
           {{ t('duty.ddayModal.quick.plusWeek') }}
         </button>
       </div>
@@ -182,10 +214,17 @@ function handleClose() {
           <component :is="isPrivate ? Lock : Unlock" class="w-5 h-5 text-dp-text-secondary" />
           <span class="text-sm text-dp-text-primary">{{ t('visibility.labels.private') }}</span>
         </div>
-        <button
-          @click="isPrivate = !isPrivate"
+        <ToggleSwitch
+          :model-value="isPrivate"
+          class="m-only"
           :disabled="isSubmitting"
-          class="relative inline-flex h-6 w-11 items-center rounded-full transition cursor-pointer"
+          :label="t('visibility.labels.private')"
+          @update:model-value="togglePrivate"
+        />
+        <button
+          @click="togglePrivate"
+          :disabled="isSubmitting"
+          class="m-hidden relative inline-flex h-6 w-11 items-center rounded-full transition cursor-pointer"
           :class="isPrivate ? 'bg-dp-accent' : 'bg-dp-border-secondary'"
         >
           <span
@@ -196,21 +235,22 @@ function handleClose() {
       </div>
     </div>
 
+    <InlineErrorMessage :message="saveError" />
     <div class="modal-actions-compact modal-actions-end modal-footer-safe">
       <button
         @click="handleClose"
         :disabled="isSubmitting"
-        class="flex-1 sm:flex-none px-4 py-2 rounded-lg transition btn-outline cursor-pointer"
+        class="m-btn m-btn-outline flex-1 sm:flex-none px-4 py-2 rounded-lg transition btn-outline cursor-pointer"
       >
-        {{ t('common.actions.close') }}
+        <span>{{ t('common.actions.cancel') }}</span>
       </button>
       <button
         @click="handleSave"
         :disabled="isSubmitting || isTitleMissing || isDateMissing"
-        class="flex-1 sm:flex-none px-4 py-2 bg-dp-accent text-dp-text-on-dark rounded-lg hover:bg-dp-accent-hover transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer flex items-center justify-center gap-2"
+        class="m-btn m-btn-primary flex-1 sm:flex-none px-4 py-2 bg-dp-accent text-dp-text-on-dark rounded-lg hover:bg-dp-accent-hover transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer flex items-center justify-center gap-2"
       >
         <Loader2 v-if="isSubmitting" class="w-4 h-4 animate-spin" />
-        {{ isSubmitting ? t('duty.ddayModal.saving') : t('duty.ddayModal.save') }}
+        <span>{{ isSubmitting ? t('duty.ddayModal.saving') : t('duty.ddayModal.save') }}</span>
       </button>
     </div>
   </BaseModal>
@@ -235,6 +275,12 @@ function handleClose() {
 .date-adjust-btn:active {
   transform: scale(0.92);
   box-shadow: inset 0 1px 3px color-mix(in srgb, var(--dp-overlay-scrim) 30%, transparent);
+}
+
+/* The dark accent fill is close to the modal surface, so the outline is what sets Today apart. */
+.date-adjust-btn--today,
+.date-adjust-btn--today:hover {
+  border-color: var(--dp-accent-border);
 }
 
 .date-adjust-btn--today {

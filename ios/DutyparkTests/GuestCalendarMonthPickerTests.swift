@@ -63,6 +63,22 @@ final class GuestCalendarMonthPickerTests: XCTestCase {
         XCTAssertEqual(haptics.event?.id, eventID)
     }
 
+    func testPickerThisMonthLeavesFeedbackToItsButtonStyle() async {
+        let haptics = DPHapticCenter()
+        let model = GuestPublicCalendarViewModel(
+            memberID: 42,
+            api: GuestCalendarMonthPickerAPIMock(),
+            now: date(2020, 1, 15),
+            haptics: haptics
+        )
+        await model.load()
+
+        await model.goToToday(emitFeedback: false)
+
+        XCTAssertNil(haptics.event)
+        XCTAssertNotEqual(model.year, 2020)
+    }
+
     func testMonthPickerStringsResolveInEverySupportedLocale() throws {
         let keys = [
             "guest.calendar.month.choose",

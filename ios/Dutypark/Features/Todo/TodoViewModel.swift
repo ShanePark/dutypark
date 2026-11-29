@@ -916,6 +916,15 @@ final class TodoViewModel: ObservableObject {
         }
     }
 
+    func setAssignment(_ todo: TodoDTO, memberID: MemberID, assigned: Bool) async -> Bool {
+        guard ensureOnlineMutationAllowed() else { return false }
+        return await performMutation(errorKey: "todo.error.assign", expectedTodoID: todo.uuid) {
+            assigned
+                ? try await repository.assign(id: todo.uuid, memberID: memberID)
+                : try await repository.unassign(id: todo.uuid, memberID: memberID)
+        }
+    }
+
     @discardableResult
     func clearCompleted(todoIDs: [TodoID]) async -> TodoCompletedCleanupResponse? {
         guard !todoIDs.isEmpty, !isSaving else { return nil }
@@ -1642,7 +1651,9 @@ private extension TodoDTO {
             owner: owner,
             taggedByMember: taggedByMember,
             tags: tags,
-            hasAttachments: hasAttachments
+            hasAttachments: hasAttachments,
+            assignees: assignees,
+            isAssignedToMe: isAssignedToMe
         )
     }
 }
@@ -1653,7 +1664,12 @@ struct TodoDraft: Equatable {
     var status: TodoStatus = .todo
     var hasDueDate = false
     var dueDate = Date()
-    var taggedFriendIDs: Set<MemberID> = []
+    /// Every tagged friend, assignees included: friends are tagged first and assigned from
+    /// the tags, so untagging a friend also unassigns them.
+    var taggedFriendIDs: Set<MemberID> = [] {
+        didSet { assigneeIDs.subtract(oldValue.subtracting(taggedFriendIDs)) }
+    }
+    var assigneeIDs: Set<MemberID> = []
     var attachmentSessionId: UUID?
     var orderedAttachmentIDs: [AttachmentID] = []
 
@@ -1666,6 +1682,7 @@ struct TodoDraft: Equatable {
         content = todo.content
         status = todo.status
         taggedFriendIDs = Set(todo.tags.compactMap(\.id))
+        assigneeIDs = Set(todo.assignees.compactMap(\.id))
         if let dueDate = todo.dueDate, let date = TodoDateFormatter.date(from: dueDate.rawValue) {
             hasDueDate = true
             self.dueDate = date
@@ -1694,6 +1711,7 @@ struct TodoDraft: Equatable {
             status: status,
             dueDate: hasDueDate ? DateOnly(rawValue: TodoDateFormatter.string(from: dueDate)) : nil,
             tagFriendIds: taggedFriendIDs.sorted(),
+            assigneeIds: assigneeIDs.sorted(),
             attachmentSessionId: attachmentSessionId,
             orderedAttachmentIds: orderedAttachmentIDs
         )
@@ -1716,6 +1734,30 @@ enum TodoDateFormatter {
 
     static func string(from date: Date) -> String {
         dateFormatter.string(from: date)
+    }
+}
+
+/// Read-only Todo dates in the app's shared display format. Values the server sent in
+/// an unexpected shape are shown as they arrived rather than hidden.
+enum TodoDisplayDate {
+    static func dueDate(_ value: DateOnly, locale: Locale = AppLocalization.locale) -> String {
+        guard let date = TodoDateFormatter.date(from: value.rawValue) else { return value.rawValue }
+        return DPDisplayDateFormat.date(date, locale: locale)
+    }
+
+    /// The server sends a `LocalDateTime`, so it is read in the device time zone.
+    static func timestamp(_ value: LocalDateTimeValue, locale: Locale = AppLocalization.locale) -> String {
+        let parser = DateFormatter()
+        parser.calendar = Calendar(identifier: .gregorian)
+        parser.locale = Locale(identifier: "en_US_POSIX")
+        parser.timeZone = .current
+        parser.dateFormat = value.rawValue.contains(".")
+            ? "yyyy-MM-dd'T'HH:mm:ss.SSSSSS"
+            : "yyyy-MM-dd'T'HH:mm:ss"
+        guard let date = parser.date(from: value.rawValue) else {
+            return value.rawValue.replacingOccurrences(of: "T", with: " ")
+        }
+        return DPDisplayDateFormat.dateTime(date, locale: locale)
     }
 }
 
@@ -1748,6 +1790,7 @@ extension TodoDTO {
 private extension TodoRequest {
     var supportsOfflineCreate: Bool {
         tagFriendIds?.isEmpty != false
+            && assigneeIds?.isEmpty != false
             && attachmentSessionId == nil
             && orderedAttachmentIds.isEmpty
     }

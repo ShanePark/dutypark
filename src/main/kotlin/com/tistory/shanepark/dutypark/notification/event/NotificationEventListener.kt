@@ -12,6 +12,8 @@ import com.tistory.shanepark.dutypark.notification.domain.payload.FamilyRequestR
 import com.tistory.shanepark.dutypark.notification.domain.payload.FriendRequestAcceptedPayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.FriendRequestReceivedPayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.InquiryAnsweredPayload
+import com.tistory.shanepark.dutypark.notification.domain.payload.ProfileNameResetPayload
+import com.tistory.shanepark.dutypark.notification.domain.payload.ReportReviewedPayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.ActorNotificationPayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.NotificationActorSnapshot
 import com.tistory.shanepark.dutypark.notification.domain.payload.NotificationPayload
@@ -19,6 +21,7 @@ import com.tistory.shanepark.dutypark.notification.domain.payload.ScheduleTagged
 import com.tistory.shanepark.dutypark.notification.domain.payload.TodoStatusDonePayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.TodoStatusInProgressPayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.TodoStatusTodoPayload
+import com.tistory.shanepark.dutypark.notification.domain.payload.TodoAssignedPayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.TodoTaggedPayload
 import com.tistory.shanepark.dutypark.notification.domain.repository.NotificationRepository
 import com.tistory.shanepark.dutypark.notification.dto.NotificationDto
@@ -181,6 +184,26 @@ class NotificationEventListener(
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     @Async("notificationExecutor")
     @Transactional(propagation = Propagation.REQUIRES_NEW)
+    fun handleTodoAssigned(event: TodoAssignedEvent) {
+        processNotificationEvent(
+            eventName = "todo_assigned",
+            eventId = event.todoId,
+            memberId = event.assignedMemberId,
+            type = NotificationType.TODO_ASSIGNED,
+            actorId = event.actorId,
+            referenceType = NotificationReferenceType.TODO,
+            referenceId = event.todoId.toString(),
+        ) {
+            TodoAssignedPayload(
+                actor = actorSnapshot(event.actorId),
+                todoTitle = event.todoTitle,
+            )
+        }
+    }
+
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    @Async("notificationExecutor")
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
     fun handleTodoStatusChanged(event: TodoStatusChangedEvent) {
         processNotificationEvent(
             eventName = "todo_status_changed",
@@ -209,6 +232,40 @@ class NotificationEventListener(
             referenceId = event.inquiryId.toString(),
         ) {
             InquiryAnsweredPayload(subject = event.subject)
+        }
+    }
+
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    @Async("notificationExecutor")
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    fun handleReportReviewed(event: ReportReviewedEvent) {
+        processNotificationEvent(
+            eventName = "report_reviewed",
+            eventId = event.reportId,
+            memberId = event.reporterId,
+            type = NotificationType.REPORT_REVIEWED,
+            actorId = null,
+            referenceType = NotificationReferenceType.REPORT,
+            referenceId = event.reportId.toString(),
+        ) {
+            ReportReviewedPayload(outcome = event.outcome)
+        }
+    }
+
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    @Async("notificationExecutor")
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    fun handleProfileNameReset(event: ProfileNameResetEvent) {
+        processNotificationEvent(
+            eventName = "profile_name_reset",
+            eventId = event.memberId,
+            memberId = event.memberId,
+            type = NotificationType.PROFILE_NAME_RESET,
+            actorId = null,
+            referenceType = NotificationReferenceType.PROFILE,
+            referenceId = event.memberId.toString(),
+        ) {
+            ProfileNameResetPayload()
         }
     }
 
@@ -254,7 +311,7 @@ class NotificationEventListener(
                 referenceType = referenceType,
                 referenceId = referenceId,
                 payload = payload,
-            )
+            ) ?: return
             notificationId = notification.id
             sendPushNotification(notification, NotificationDto.of(notification, payload))
         } catch (e: Exception) {
@@ -351,6 +408,8 @@ class NotificationEventListener(
             NotificationReferenceType.TODO -> "/todo"
             NotificationReferenceType.MEMBER -> "/duty/${notification.referenceId}"
             NotificationReferenceType.INQUIRY -> "/support?tab=history"
+            NotificationReferenceType.REPORT -> "/support?tab=reports"
+            NotificationReferenceType.PROFILE -> "/member"
             else -> "/"
         }
     }

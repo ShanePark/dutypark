@@ -63,6 +63,10 @@ describe('TodoAddModal two-column layout', () => {
     expect(todoAddModal).toContain('.todo-add-modal-side-column::-webkit-scrollbar')
   })
 
+  it('fades the scrolling side rail at its lower edge instead of cutting a line in half', () => {
+    expect(todoAddModal).toMatch(/@media \(min-width: 640px\) \{[\s\S]*?\.todo-add-modal-side-column \{[\s\S]*?padding-bottom: 1\.5rem;[\s\S]*?mask-image: linear-gradient\(to bottom, #000 calc\(100% - 1\.5rem\), transparent\);/)
+  })
+
   it('keeps desktop geometry stable and constrains the inline selector to the side rail', () => {
     const desktopMedia = todoAddModal.slice(todoAddModal.indexOf('@media (min-width: 640px)'))
 
@@ -141,5 +145,51 @@ describe('TodoAddModal two-column layout', () => {
     expect(todoAddModal).toContain("showWarning(t('duty.todo.warnings.uploadInProgress'))")
     expect(todoAddModal).toContain(':disabled="isTitleMissing || isUploading"')
     expect(todoAddModal).toContain('orderedAttachmentIds')
+  })
+})
+
+describe('TodoAddModal form behaviour', () => {
+  const footer = todoAddModal.slice(todoAddModal.indexOf('class="todo-add-modal-footer'))
+
+  it('asks before discarding a draft with the shared question', () => {
+    expect(todoAddModal).not.toMatch(/[^.\w]confirm\(/)
+    expect(todoAddModal).toMatch(/confirmAction\(\{\s*title: 'common\.unsavedChanges\.title',\s*message: 'common\.unsavedChanges\.message',\s*confirmLabel: 'common\.unsavedChanges\.discard',\s*destructive: true,/)
+  })
+
+  it('marks a missing title only after the field is touched', () => {
+    expect(todoAddModal).toContain("const titleFields = useTouchedFields<'title'>()")
+    expect(todoAddModal).toContain(":aria-invalid=\"titleFields.showInvalid('title', isTitleMissing)\"")
+    expect(todoAddModal).toContain("@blur=\"titleFields.touch('title')\"")
+    expect(todoAddModal).toMatch(/if \(open\) \{[\s\S]*?titleFields\.reset\(\)/)
+  })
+
+  it('pairs cancel with the accent primary save', () => {
+    expect(footer).toContain("{{ t('common.actions.cancel') }}")
+    expect(footer).not.toContain("t('common.actions.close')")
+    expect(footer).toMatch(/@click="handleClose"\s*class="m-btn m-btn-outline /)
+    expect(footer).toMatch(/class="m-btn m-btn-primary [^"]*bg-dp-accent/)
+  })
+})
+
+describe('TodoAddModal assignees', () => {
+  it('places the friend tag selector before the assignee picker', () => {
+    const pickerIndex = todoAddModal.indexOf('<TodoAssigneePicker')
+    const tagIndex = todoAddModal.indexOf('<FriendTagSelector')
+    expect(tagIndex).toBeGreaterThan(-1)
+    expect(tagIndex).toBeLessThan(pickerIndex)
+    expect(todoAddModal).toContain("t('duty.todo.fields.assignees')")
+  })
+
+  it('emits assigneeIds on save and tracks them in the dirty check', () => {
+    expect(todoAddModal).toContain('assigneeIds: assigneeIds.value.length ? [...assigneeIds.value] : undefined')
+    expect(todoAddModal).toContain('assigneeIds: assigneeIds.value,')
+  })
+
+  it('gives the Me pill the signed-in member\'s profile photo', () => {
+    expect(todoAddModal).toContain('currentMemberHasProfilePhoto?: boolean')
+    expect(todoAddModal).toContain('currentMemberProfilePhotoVersion?: number')
+    expect(todoAddModal).toMatch(
+      /const assigneeCandidates[\s\S]*?id: props\.currentMemberId,[\s\S]*?hasProfilePhoto: props\.currentMemberHasProfilePhoto,[\s\S]*?profilePhotoVersion: props\.currentMemberProfilePhotoVersion/,
+    )
   })
 })

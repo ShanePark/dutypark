@@ -1,0 +1,22 @@
+{
+  "sessionRecovery.checkFailed": {
+    "ko": "세션을 확인하지 못했습니다. 공개 기능은 계속 사용하거나 다시 로그인할 수 있습니다.",
+    "en": "Couldn't verify your session. You can keep using public features or sign in again.",
+    "web": ["sessionRecovery.checkFailed"]
+  },
+  "sessionRecovery.logoutUnconfirmed": {
+    "ko": "이 기기의 로그인 정보는 안전하게 정리했지만 서버 세션이 남아 있을 수 있습니다. 다시 로그인한 뒤 내 정보 > 접속 세션 관리에서 종료하거나, 로그인된 다른 기기에서 해당 세션을 종료해 주세요.",
+    "en": "This device was signed out safely, but a server session may remain. Sign in again and open My info > Sessions, or use another signed-in device, to end it.",
+    "web": ["sessionRecovery.logoutUnconfirmed"]
+  },
+  "sessionRecovery.logoutUnconfirmedTitle": {
+    "ko": "서버 로그아웃 확인 실패",
+    "en": "Server sign-out not confirmed",
+    "web": ["sessionRecovery.logoutUnconfirmedTitle"]
+  },
+  "sessionRecovery.signIn": {
+    "ko": "로그인으로 이동",
+    "en": "Go to sign in",
+    "web": ["sessionRecovery.signIn"]
+  }
+}

@@ -114,9 +114,11 @@ struct RootNotificationDropdownReadPolicy {
         shouldMarkAllAsReadOnClose = didLoad && isPresented && hasUnread
     }
 
-    mutating func consumeClose() -> Bool {
+    /// An admin acting as a managed account only looks at that member's notifications,
+    /// so closing must leave them unread; tapping one or "mark all read" still reads them.
+    mutating func consumeClose(isActingAsManagedAccount: Bool) -> Bool {
         defer { shouldMarkAllAsReadOnClose = false }
-        return shouldMarkAllAsReadOnClose
+        return shouldMarkAllAsReadOnClose && !isActingAsManagedAccount
     }
 }
 
@@ -173,7 +175,6 @@ struct RootTabView: View {
     @State private var morePath: [MoreDestination] = []
     @State private var todoTarget: TodoID?
     @State private var settingsDestination: SettingsDestination?
-    @State private var supportTab: SupportTab = .form
     @State private var supportPresentationID = 0
     // Bumped when the profile photo changes so the cached avatar in the "more" tab is
     // refetched instead of showing the replaced image.
@@ -201,6 +202,9 @@ struct RootTabView: View {
             rootContent
         }
         .tint(DPColor.accent)
+        .environment(\.dpAccountProfilePhoto, hasProfilePhoto.map {
+            DPAccountProfilePhoto(hasProfilePhoto: $0, profilePhotoVersion: profilePhotoVersion)
+        })
     }
 
     private var rootContent: some View {
@@ -725,14 +729,15 @@ struct RootTabView: View {
             }
         case .guide:
             PublicGuideView()
-        case .support:
+        case .support(let route):
             SupportView(
                 isSignedIn: authenticatedMember != nil,
-                initialTab: supportTab
+                initialTab: route.tab
             )
-            // The screen owns its tab once it exists, so a notification arriving while
-            // support is already open has to rebuild it to land on the history tab.
-            .id(supportPresentationID)
+            // The screen owns its tab once it exists, so only a new route may rebuild it.
+            // Root state read here can lag behind the push, and a later re-render would
+            // then rebuild the screen and drop the tab the member picked.
+            .id(route)
         case .myInfo:
             MyInfoView(
                 onProfilePhotoChanged: {
@@ -769,15 +774,15 @@ struct RootTabView: View {
             for: destination,
             requested: settingsDestination
         )
-        self.supportTab = RootNavigationPolicy.supportTab(
+        let entry = RootNavigationPolicy.moreStackEntry(
             for: destination,
-            requested: supportTab
+            supportTab: supportTab,
+            lastSupportPresentationID: supportPresentationID
         )
-        supportPresentationID = RootNavigationPolicy.supportPresentationID(
-            for: destination,
-            current: supportPresentationID
-        )
-        morePath = [destination]
+        if case .support(let route) = entry {
+            supportPresentationID = route.presentationID
+        }
+        morePath = [entry]
         selectedTab = .more
     }
 
@@ -833,7 +838,9 @@ struct RootTabView: View {
 
     private func closeNotificationDropdown(emitHaptic: Bool) {
         let wasPresented = showsNotifications
-        let shouldMarkAllAsRead = notificationDropdownReadPolicy.consumeClose()
+        let shouldMarkAllAsRead = notificationDropdownReadPolicy.consumeClose(
+            isActingAsManagedAccount: authenticatedMember?.isImpersonating == true
+        )
         showsNotifications = false
         if wasPresented, emitHaptic {
             DPHapticCenter.shared.emit(RootHapticPolicy.notificationDropdownFeedback)
@@ -918,8 +925,11 @@ struct RootTabView: View {
             todoTarget = todoID
             selectedTab = .todo
             return true
-        case .support:
-            openMore(.support, supportTab: .history)
+        case .support(let tab):
+            openMore(.support(), supportTab: tab)
+            return true
+        case .myInfo:
+            openMore(.myInfo)
             return true
         }
     }
@@ -1064,7 +1074,7 @@ nonisolated enum RootNavigationPolicy {
         case .guide:
             .guide
         case .support:
-            .support
+            .support()
         case .settings:
             .settings
         case .logout:
@@ -1081,22 +1091,22 @@ nonisolated enum RootNavigationPolicy {
         destination == .settings ? requested : nil
     }
 
-    // Only an explicit request asks for one of the history tabs; every other way into
-    // support opens the inquiry form, so a stale request cannot follow the member.
-    static func supportTab(
+    /// The entry a route pushes onto the "more" stack. Support carries its route in the
+    /// entry: only an explicit request opens a history tab, so a stale request cannot
+    /// follow the member, and every route gets a new presentation ID, so reopening
+    /// rebuilds the screen even when the requested tab has not changed.
+    static func moreStackEntry(
         for destination: MoreDestination,
-        requested: SupportTab?
-    ) -> SupportTab {
-        destination == .support ? (requested ?? .form) : .form
-    }
-
-    /// Reopening support must rebuild its state even when the requested tab has not
-    /// changed, because the member may have switched tabs since the previous route.
-    static func supportPresentationID(
-        for destination: MoreDestination,
-        current: Int
-    ) -> Int {
-        destination == .support ? current &+ 1 : current
+        supportTab requested: SupportTab?,
+        lastSupportPresentationID: Int
+    ) -> MoreDestination {
+        guard case .support = destination else { return destination }
+        return .support(
+            SupportRoute(
+                tab: requested ?? .form,
+                presentationID: lastSupportPresentationID &+ 1
+            )
+        )
     }
 
     static func scheduleMemberID(
@@ -1230,10 +1240,18 @@ nonisolated enum MoreDestination: Hashable, Sendable {
     case friends
     case notifications
     case guide
-    case support
+    case support(SupportRoute = SupportRoute())
     case myInfo
     case settings
     case memberCalendar(MemberCalendarRoute)
+}
+
+/// The support screen's entry on the "more" stack. The destination reads its tab and
+/// identity from here because the entry is the one value it is guaranteed to see
+/// current when the screen is pushed.
+nonisolated struct SupportRoute: Hashable, Sendable {
+    var tab: SupportTab = .form
+    var presentationID = 0
 }
 
 /// A member calendar pushed onto a tab's navigation stack. It carries the deep-link
@@ -1266,7 +1284,7 @@ nonisolated enum RootMoreDeepLinkPolicy {
         // Support is not a preference document, so it opens directly under More
         // instead of going through the settings screen.
         if components == ["support"] {
-            return .support
+            return .support()
         }
         guard components.first == "member" else { return nil }
         return .myInfo
@@ -1284,7 +1302,7 @@ nonisolated enum RootMoreDeepLinkPolicy {
         from url: URL,
         allowedHost: String = "dutypark.o-r.kr"
     ) -> SupportTab? {
-        guard destination(from: url, allowedHost: allowedHost) == .support,
+        guard case .support = destination(from: url, allowedHost: allowedHost),
               let requested = URLComponents(url: url, resolvingAgainstBaseURL: false)?
                 .queryItems?
                 .first(where: { $0.name == "tab" })?
@@ -1307,18 +1325,24 @@ private struct ImpersonationBanner: View {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(RootChromeLocalization.localizable("auth.impersonation.active"))
                         .font(DPFont.bold(size: 12, relativeTo: .caption))
+                        .lineLimit(2)
                     if let remaining = session.impersonationRemainingTime(at: context.date) {
                         Text(RootChromeLocalization.impersonationRemaining(Self.duration(remaining)))
                         .font(DPFont.light(size: 11, relativeTo: .caption2).monospacedDigit())
                     }
                 }
                 Spacer(minLength: 4)
-                Button(RootChromeLocalization.settings("settings.managed.restore")) {
+                // The way back is the one action here, so its label is never cut;
+                // the status text wraps instead.
+                Button {
                     Task { await session.restoreOriginalAccount() }
+                } label: {
+                    Text(RootChromeLocalization.settings("settings.managed.restore"))
+                        .font(DPTypography.label)
                 }
-                .font(DPFont.bold(size: 12, relativeTo: .caption))
-                .buttonStyle(.bordered)
-                .tint(DPColor.warningHover)
+                .buttonStyle(DPOutlineButtonStyle())
+                .fixedSize()
+                .layoutPriority(1)
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 6)
@@ -1355,8 +1379,11 @@ private struct NotificationDropdown: View {
         Array(store.notifications.prefix(10))
     }
 
-    private var hasUnreadDisplayedNotifications: Bool {
-        displayedNotifications.contains { !$0.isRead }
+    private var canMarkAllAsRead: Bool {
+        NotificationBulkActionPolicy.canMarkAllAsRead(
+            unreadCount: store.unreadCount,
+            hasLoadedUnread: store.notifications.contains { !$0.isRead }
+        )
     }
 
     var body: some View {
@@ -1377,7 +1404,7 @@ private struct NotificationDropdown: View {
                 ) {
                     Task { try? await store.markAllAsRead() }
                 }
-                .disabled(!hasUnreadDisplayedNotifications)
+                .disabled(!canMarkAllAsRead)
             }
             .padding(.horizontal, DPSpacing.medium)
             .frame(minHeight: DPSize.minimumTouchTarget)
@@ -1514,11 +1541,7 @@ private struct NotificationDropdownRow: View {
                     NotificationDropdownActorAvatar(notification: notification)
 
                     if !notification.isRead {
-                        Circle()
-                            .fill(DPColor.accent)
-                            .frame(width: 10, height: 10)
-                            .overlay(Circle().stroke(DPColor.backgroundCard, lineWidth: 2))
-                            .offset(x: 2, y: -2)
+                        NotificationUnreadDot()
                     }
                 }
 
@@ -1541,7 +1564,7 @@ private struct NotificationDropdownRow: View {
             .padding(.horizontal, DPSpacing.medium)
             .padding(.vertical, DPSpacing.compact)
             .frame(minHeight: 60)
-            .background(notification.isRead ? DPColor.backgroundCard : DPColor.backgroundTertiary)
+            .background { NotificationRowBackground(isRead: notification.isRead) }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -1584,6 +1607,14 @@ private struct NotificationDropdownActorAvatar: View {
     @State private var image: UIImage?
 
     var body: some View {
+        if let icon = NotificationPresentation.systemIcon(for: notification.type) {
+            NotificationSystemIconView(icon: icon, size: 36)
+        } else {
+            actorAvatar
+        }
+    }
+
+    private var actorAvatar: some View {
         Circle()
             .fill(DPColor.backgroundTertiary)
             .frame(width: 36, height: 36)

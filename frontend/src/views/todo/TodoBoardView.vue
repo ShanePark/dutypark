@@ -5,10 +5,11 @@ import Sortable from 'sortablejs'
 import type { MoveEvent, SortableEvent } from 'sortablejs'
 import { ListTodo, Clock, CheckCircle2, Plus, BrushCleaning } from '@lucide/vue'
 import { todoApi } from '@/api/todo'
-import { friendApi } from '@/api/member'
+import { friendApi, memberApi } from '@/api/member'
 import { reportApi } from '@/api/report'
 import { useSwal } from '@/composables/useSwal'
 import { useContentFilterStore } from '@/stores/contentFilter'
+import { useAuthStore } from '@/stores/auth'
 import { useDragClickGuard } from '@/composables/useDragClickGuard'
 import { resolveApiErrorMessage } from '@/utils/resolveApiError'
 import KanbanColumn from '@/components/todo/KanbanColumn.vue'
@@ -16,17 +17,24 @@ import KanbanCard from '@/components/todo/KanbanCard.vue'
 import TodoAddModal from '@/components/duty/TodoAddModal.vue'
 import TodoDetailModal from '@/components/duty/TodoDetailModal.vue'
 import ReportModal from '@/components/common/ReportModal.vue'
+import ErrorState from '@/components/common/ErrorState.vue'
 import type { TaggableFriend, Todo, TodoBoard, TodoStatus } from '@/types'
 import type { ReportSubmission, ReportTarget } from '@/types/report'
 
 const { t } = useI18n()
-const { showSuccess, showError, confirm, confirmDelete, toastSuccess } = useSwal()
+const { showSuccess, showError, confirmAction, toastSuccess } = useSwal()
 const contentFilterStore = useContentFilterStore()
+const authStore = useAuthStore()
+const currentMemberId = computed(() => authStore.user?.id ?? null)
+// The login state has no profile photo, so the Me pill in the assignee picker reads it from the member API.
+const currentMemberHasProfilePhoto = ref(false)
+const currentMemberProfilePhotoVersion = ref(0)
 const dragClickGuard = useDragClickGuard()
 
 const board = ref<TodoBoard | null>(null)
 const boardScroller = ref<HTMLElement | null>(null)
 const isLoading = ref(false)
+const loadError = ref(false)
 const isAddModalOpen = ref(false)
 const addModalInitialStatus = ref<TodoStatus>('TODO')
 const isDetailModalOpen = ref(false)
@@ -75,6 +83,7 @@ function getStatusCount(status: TodoStatus): number {
 
 async function loadBoard() {
   isLoading.value = true
+  loadError.value = false
   try {
     board.value = await todoApi.getBoard()
     await nextTick()
@@ -88,7 +97,12 @@ async function loadBoard() {
     }, 50)
   } catch (error) {
     console.error('Failed to load board:', error)
-    showError(t('todoBoard.messages.loadFailed'))
+    // Without a board there is nothing to keep showing, so offer a retry instead of empty columns.
+    if (!board.value) {
+      loadError.value = true
+    } else {
+      showError(t('todoBoard.messages.loadFailed'))
+    }
   } finally {
     isLoading.value = false
   }
@@ -562,6 +576,7 @@ async function handleAddTodo(data: {
   status: TodoStatus
   dueDate?: string
   tagFriendIds?: number[]
+  assigneeIds?: number[]
   attachmentSessionId?: string
   orderedAttachmentIds?: string[]
 }) {
@@ -577,6 +592,7 @@ async function handleAddTodo(data: {
       status: data.status,
       dueDate: data.dueDate,
       tagFriendIds: data.tagFriendIds,
+      assigneeIds: data.assigneeIds,
       attachmentSessionId: data.attachmentSessionId,
       orderedAttachmentIds: data.orderedAttachmentIds,
     })
@@ -596,6 +612,7 @@ async function handleUpdateTodo(data: {
   status: TodoStatus
   dueDate?: string | null
   tagFriendIds?: number[]
+  assigneeIds?: number[]
   attachmentSessionId?: string
   orderedAttachmentIds?: string[]
 }) {
@@ -613,6 +630,7 @@ async function handleUpdateTodo(data: {
       status: data.status,
       dueDate: data.dueDate,
       tagFriendIds: data.tagFriendIds,
+      assigneeIds: data.assigneeIds,
       attachmentSessionId: data.attachmentSessionId,
       orderedAttachmentIds: data.orderedAttachmentIds,
     })
@@ -633,9 +651,46 @@ async function handleUpdateTodo(data: {
   }
 }
 
+async function handleAssignmentToggle({ todoId, memberId, assigned }: {
+  todoId: string
+  memberId: number
+  assigned: boolean
+}) {
+  if (pendingStatusTodoIds.value.has(todoId)) return
+
+  pendingStatusTodoIds.value.add(todoId)
+  try {
+    const updatedTodo = assigned
+      ? await todoApi.assign(todoId, memberId)
+      : await todoApi.unassign(todoId, memberId)
+    if (selectedTodo.value?.id === todoId) {
+      selectedTodo.value = updatedTodo
+    }
+    await loadBoard()
+    if (selectedTodo.value?.id === todoId && board.value) {
+      const allTodos = [...board.value.todo, ...board.value.inProgress, ...board.value.done]
+      const refreshedTodo = allTodos.find(t => t.id === todoId)
+      if (refreshedTodo) {
+        selectedTodo.value = refreshedTodo
+      }
+    }
+  } catch (error) {
+    console.error('Failed to change todo assignees:', error)
+    showError(resolveApiErrorMessage(error, { fallbackKey: 'duty.todo.messages.assignFailed' }, t))
+  } finally {
+    pendingStatusTodoIds.value.delete(todoId)
+  }
+}
+
 async function handleDeleteTodo(todo: Pick<Todo, 'id' | 'title'>) {
   if (pendingStatusTodoIds.value.has(todo.id)) return
-  const confirmed = await confirmDelete(t('todoBoard.messages.deleteConfirm', { title: todo.title }))
+  const confirmed = await confirmAction({
+    title: 'todoBoard.messages.deleteTitle',
+    message: 'todoBoard.messages.deleteConfirm',
+    params: { title: todo.title },
+    confirmLabel: 'common.actions.delete',
+    destructive: true,
+  })
   if (!confirmed || pendingStatusTodoIds.value.has(todo.id)) return
 
   pendingStatusTodoIds.value.add(todo.id)
@@ -663,11 +718,12 @@ async function handleDeleteCompletedTodos() {
 
   isClearingCompleted.value = true
   try {
-    const confirmed = await confirmDelete(
-      t('todoBoard.messages.deleteCompletedConfirm'),
-      t('todoBoard.messages.deleteCompletedTitle'),
-      t('todoBoard.actions.clearCompleted'),
-    )
+    const confirmed = await confirmAction({
+      title: 'todoBoard.messages.deleteCompletedTitle',
+      message: 'todoBoard.messages.deleteCompletedConfirm',
+      confirmLabel: 'todoBoard.actions.clear',
+      destructive: true,
+    })
     if (!confirmed) return
 
     await todoApi.deleteCompletedTodos(completedTodoIds)
@@ -683,10 +739,13 @@ async function handleDeleteCompletedTodos() {
 
 async function handleUntagSelf(todo: Pick<Todo, 'id' | 'title'>) {
   if (pendingStatusTodoIds.value.has(todo.id)) return
-  const confirmed = await confirm(
-    t('todoBoard.messages.untagConfirm', { title: todo.title }),
-    t('todoBoard.messages.untagTitle'),
-  )
+  const confirmed = await confirmAction({
+    title: 'todoBoard.messages.untagTitle',
+    message: 'todoBoard.messages.untagConfirm',
+    params: { title: todo.title },
+    confirmLabel: 'todoBoard.actions.untag',
+    destructive: true,
+  })
   if (!confirmed || pendingStatusTodoIds.value.has(todo.id)) return
 
   pendingStatusTodoIds.value.add(todo.id)
@@ -756,6 +815,16 @@ async function loadFriends() {
   }
 }
 
+async function loadMyProfilePhoto() {
+  try {
+    const response = await memberApi.getMyInfo()
+    currentMemberHasProfilePhoto.value = response.data.hasProfilePhoto ?? false
+    currentMemberProfilePhotoVersion.value = response.data.profilePhotoVersion ?? 0
+  } catch (error) {
+    console.error('Failed to load profile photo:', error)
+  }
+}
+
 function handleBackToList() {
   closeDetailModal()
 }
@@ -763,6 +832,7 @@ function handleBackToList() {
 onMounted(() => {
   loadBoard()
   loadFriends()
+  loadMyProfilePhoto()
 })
 
 onBeforeUnmount(() => {
@@ -800,6 +870,12 @@ onBeforeUnmount(() => {
       <p>{{ t('todoBoard.loading') }}</p>
     </div>
 
+    <ErrorState
+      v-else-if="loadError && !board"
+      :message="t('todoBoard.messages.loadFailed')"
+      @retry="loadBoard"
+    />
+
     <div
       v-else
       ref="boardScroller"
@@ -825,7 +901,7 @@ onBeforeUnmount(() => {
               class="kanban-card-wrapper"
               :class="{ 'kanban-card-wrapper--status-pending': pendingStatusTodoIds.has(todo.id) }"
             >
-              <KanbanCard :todo="todo" @click="openDetailModal(todo)" />
+              <KanbanCard :todo="todo" :current-member-id="currentMemberId" @click="openDetailModal(todo)" />
             </div>
             <button
               v-if="todoList.length > 0"
@@ -863,7 +939,7 @@ onBeforeUnmount(() => {
               class="kanban-card-wrapper"
               :class="{ 'kanban-card-wrapper--status-pending': pendingStatusTodoIds.has(todo.id) }"
             >
-              <KanbanCard :todo="todo" @click="openDetailModal(todo)" />
+              <KanbanCard :todo="todo" :current-member-id="currentMemberId" @click="openDetailModal(todo)" />
             </div>
             <button
               v-if="inProgressList.length > 0"
@@ -915,7 +991,7 @@ onBeforeUnmount(() => {
               class="kanban-card-wrapper"
               :class="{ 'kanban-card-wrapper--status-pending': pendingStatusTodoIds.has(todo.id) }"
             >
-              <KanbanCard :todo="todo" @click="openDetailModal(todo)" />
+              <KanbanCard :todo="todo" :current-member-id="currentMemberId" @click="openDetailModal(todo)" />
             </div>
             <button
               v-if="doneList.length > 0"
@@ -943,6 +1019,9 @@ onBeforeUnmount(() => {
       :is-open="isAddModalOpen"
       :initial-status="addModalInitialStatus"
       :friends="friends"
+      :current-member-id="currentMemberId"
+      :current-member-has-profile-photo="currentMemberHasProfilePhoto"
+      :current-member-profile-photo-version="currentMemberProfilePhotoVersion"
       @close="isAddModalOpen = false"
       @save="handleAddTodo"
     />
@@ -956,8 +1035,12 @@ onBeforeUnmount(() => {
       :can-change-status="true"
       :can-report="canReportSelectedTodo"
       :status-change-pending="selectedTodo ? pendingStatusTodoIds.has(selectedTodo.id) : false"
+      :current-member-id="currentMemberId"
+      :current-member-has-profile-photo="currentMemberHasProfilePhoto"
+      :current-member-profile-photo-version="currentMemberProfilePhotoVersion"
       @close="closeDetailModal"
       @update="handleUpdateTodo"
+      @assignment-toggle="handleAssignmentToggle"
       @status-change="handleSelectedTodoStatusChange"
       @delete="handleDeleteTodo"
       @untag-self="handleUntagSelf"
@@ -1065,7 +1148,10 @@ onBeforeUnmount(() => {
 }
 
 .todo-board-tab-label {
+  min-width: 0;
+  overflow: hidden;
   text-align: left;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 

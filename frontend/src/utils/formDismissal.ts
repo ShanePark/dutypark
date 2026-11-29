@@ -7,6 +7,7 @@ export interface TodoDismissalDraft {
   status: TodoStatus
   dueDate: string
   tagFriendIds: readonly number[]
+  assigneeIds: readonly number[]
 }
 
 export interface ScheduleDismissalDraft {
@@ -38,6 +39,7 @@ export function hasUnsavedTodoChanges(
     || initialDraft.status !== draft.status
     || initialDraft.dueDate !== draft.dueDate
     || !sameValuesAsSet(initialDraft.tagFriendIds, draft.tagFriendIds)
+    || !sameValuesAsSet(initialDraft.assigneeIds, draft.assigneeIds)
     || !sameSequence(initialAttachmentIds, attachmentIds)
     || hasAttachmentSession
 }

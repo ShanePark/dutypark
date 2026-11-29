@@ -1,0 +1,72 @@
+{
+  "header.actions.changeLanguage": {
+    "ko": "언어 변경",
+    "en": "Change language",
+    "web": ["header.actions.changeLanguage"]
+  },
+  "header.actions.languageUpdateFailed": {
+    "ko": "앱 언어 설정을 저장하지 못했습니다.",
+    "en": "Couldn't update the app language.",
+    "web": ["header.actions.languageUpdateFailed"]
+  },
+  "header.actions.login": {
+    "ko": "로그인",
+    "en": "Sign in",
+    "web": ["header.actions.login"]
+  },
+  "header.actions.switchToDarkMode": {
+    "ko": "다크 모드로 전환",
+    "en": "Switch to dark mode",
+    "web": ["header.actions.switchToDarkMode"]
+  },
+  "header.actions.switchToLightMode": {
+    "ko": "라이트 모드로 전환",
+    "en": "Switch to light mode",
+    "web": ["header.actions.switchToLightMode"]
+  },
+  "header.menu.admin": {
+    "ko": "관리",
+    "en": "Admin",
+    "web": ["header.menu.admin"]
+  },
+  "header.menu.friends": {
+    "ko": "친구 관리",
+    "en": "Manage friends",
+    "web": ["header.menu.friends"],
+    "ios": ["Social/social.title"]
+  },
+  "header.menu.guide": {
+    "ko": "이용 안내",
+    "en": "Guide",
+    "web": ["header.menu.guide"],
+    "ios": ["Localizable/root.menu.guide"]
+  },
+  "header.menu.myTeam": {
+    "ko": "내 팀",
+    "en": "My team",
+    "web": ["header.menu.myTeam"]
+  },
+  "header.menu.notifications": {
+    "ko": "알림",
+    "en": "Notifications",
+    "web": ["header.menu.notifications"]
+  },
+  "header.menu.settings": {
+    "ko": "설정",
+    "en": "Settings",
+    "web": ["header.menu.settings"],
+    "ios": ["Localizable/root.menu.settings"]
+  },
+  "header.menu.support": {
+    "ko": "문의·지원",
+    "en": "Support",
+    "web": ["header.menu.support"],
+    "ios": ["Localizable/root.menu.support"]
+  },
+  "header.menu.todo": {
+    "ko": "할 일",
+    "en": "To-do",
+    "web": ["footer.todo", "header.menu.todo"],
+    "ios": ["Localizable/tab.todo"]
+  }
+}

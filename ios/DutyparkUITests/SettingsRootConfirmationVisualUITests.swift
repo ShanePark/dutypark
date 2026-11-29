@@ -27,9 +27,9 @@ final class SettingsRootConfirmationVisualUITests: XCTestCase {
 
         assertCenteredConfirmation(
             in: app,
-            title: "기본 이미지로 변경",
-            message: "프로필 사진을 기본 이미지로 변경하시겠습니까?",
-            confirmTitle: "기본 이미지로 변경"
+            title: "기본 이미지로 변경할까요?",
+            message: "프로필 사진을 기본 이미지로 변경할까요?",
+            confirmTitle: "변경"
         )
         capture("parity-ios-profile-photo-delete-confirmation-after")
     }
@@ -56,7 +56,7 @@ final class SettingsRootConfirmationVisualUITests: XCTestCase {
 
         assertCenteredConfirmation(
             in: app,
-            title: "로그아웃",
+            title: "로그아웃할까요?",
             message: "정말 로그아웃 하시겠습니까?",
             confirmTitle: "로그아웃"
         )
