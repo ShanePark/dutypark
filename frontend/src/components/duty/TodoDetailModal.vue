@@ -63,6 +63,8 @@ interface Props {
   canChangeStatus?: boolean
   statusChangePending?: boolean
   currentMemberId?: number | null
+  currentMemberHasProfilePhoto?: boolean
+  currentMemberProfilePhotoVersion?: number
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -73,6 +75,8 @@ const props = withDefaults(defineProps<Props>(), {
   statusChangePending: false,
   friends: () => [],
   currentMemberId: null,
+  currentMemberHasProfilePhoto: false,
+  currentMemberProfilePhotoVersion: 0,
 })
 
 const emit = defineEmits<{
@@ -270,12 +274,21 @@ const taggedOwnerMembers = computed(() => {
 
 const assignedIds = computed(() => memberIdsOf(props.todo?.assignees))
 
+function selfCandidate(id: number, name: string): AssigneeCandidate {
+  return {
+    id,
+    name,
+    hasProfilePhoto: props.currentMemberHasProfilePhoto,
+    profilePhotoVersion: props.currentMemberProfilePhotoVersion,
+  }
+}
+
 // Everyone already on the todo: the owner first, then the tags in response order.
 const participantCandidates = computed<AssigneeCandidate[]>(() => {
   if (!props.todo) return []
   const owner: AssigneeCandidate[] = []
   if (!props.todo.isTagged) {
-    if (props.currentMemberId != null) owner.push({ id: props.currentMemberId, name: props.todo.owner })
+    if (props.currentMemberId != null) owner.push(selfCandidate(props.currentMemberId, props.todo.owner))
   } else if (props.todo.taggedByMember?.id != null) {
     owner.push({ ...props.todo.taggedByMember, id: props.todo.taggedByMember.id })
   }
@@ -293,7 +306,7 @@ const todoTagMembers = computed(() => {
 })
 
 const editAssigneeCandidates = computed<AssigneeCandidate[]>(() => {
-  const me: AssigneeCandidate[] = props.currentMemberId != null ? [{ id: props.currentMemberId, name: '' }] : []
+  const me: AssigneeCandidate[] = props.currentMemberId != null ? [selfCandidate(props.currentMemberId, '')] : []
   const friendIds = new Set(props.friends.map((friend) => friend.id))
   // Assignees who are no longer friends stay listed so they can still be removed.
   const formerFriends = (props.todo?.assignees ?? []).flatMap((assignee) => {

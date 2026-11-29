@@ -181,4 +181,12 @@ describe('TodoAddModal assignees', () => {
     expect(todoAddModal).toContain('assigneeIds: assigneeIds.value.length ? [...assigneeIds.value] : undefined')
     expect(todoAddModal).toContain('assigneeIds: assigneeIds.value,')
   })
+
+  it('gives the Me pill the signed-in member\'s profile photo', () => {
+    expect(todoAddModal).toContain('currentMemberHasProfilePhoto?: boolean')
+    expect(todoAddModal).toContain('currentMemberProfilePhotoVersion?: number')
+    expect(todoAddModal).toMatch(
+      /const assigneeCandidates[\s\S]*?id: props\.currentMemberId,[\s\S]*?hasProfilePhoto: props\.currentMemberHasProfilePhoto,[\s\S]*?profilePhotoVersion: props\.currentMemberProfilePhotoVersion/,
+    )
+  })
 })

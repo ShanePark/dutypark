@@ -46,6 +46,20 @@ const hiddenCount = computed(() => {
   return Math.max(props.members.length - visibleMembers.value.length, 0)
 })
 
+function assigneeLabel(member: DisplayTagMember) {
+  return `${member.name} · ${t('duty.todo.fields.assignees')}`
+}
+
+function chipTitle(member: DisplayTagMember) {
+  if (member.isAssignee) return assigneeLabel(member)
+  return member.isOwner ? t('duty.schedule.ownerLabel') : undefined
+}
+
+function chipAriaLabel(member: DisplayTagMember) {
+  if (member.isAssignee) return assigneeLabel(member)
+  return member.isOwner ? `${member.name}, ${t('duty.schedule.ownerLabel')}` : undefined
+}
+
 function handleChipClick(member: DisplayTagMember) {
   if (!props.interactive) {
     return
@@ -70,10 +84,10 @@ function handleChipClick(member: DisplayTagMember) {
         `member-tag-chip--${tone}`,
         `member-tag-chip--${density}`,
         interactive ? 'member-tag-chip--interactive' : 'member-tag-chip--static',
-        { 'member-tag-chip--owner': member.isOwner },
+        { 'member-tag-chip--owner': member.isOwner, 'member-tag-chip--assignee': member.isAssignee },
       ]"
-      :title="interactive ? buttonTitle : member.isOwner ? t('duty.schedule.ownerLabel') : undefined"
-      :aria-label="member.isOwner ? `${member.name}, ${t('duty.schedule.ownerLabel')}` : undefined"
+      :title="interactive ? buttonTitle : chipTitle(member)"
+      :aria-label="chipAriaLabel(member)"
       @click="handleChipClick(member)"
     >
       <ProfileAvatar
@@ -168,6 +182,13 @@ function handleChipClick(member: DisplayTagMember) {
 
 .member-tag-chip.member-tag-chip--owner {
   border-color: color-mix(in srgb, var(--dp-accent-border) 70%, var(--dp-text-secondary));
+}
+
+/* Filled like the primary button, so an assignee stands out from the accent tag chips. */
+.member-tag-chip.member-tag-chip--assignee {
+  border-color: var(--dp-accent);
+  background-color: var(--dp-accent);
+  color: var(--dp-text-on-dark);
 }
 
 .member-tag-chip--interactive:focus-visible {

@@ -4,10 +4,11 @@ import SwiftUI
 nonisolated struct TodoAssigneeCandidate: Identifiable, Equatable, Sendable {
     let id: MemberID
     let name: String
-    let hasProfilePhoto: Bool
+    /// `nil` when unknown, so the avatar still asks for a photo.
+    let hasProfilePhoto: Bool?
     let profilePhotoVersion: Int64
 
-    init(id: MemberID, name: String, hasProfilePhoto: Bool = false, profilePhotoVersion: Int64 = 0) {
+    init(id: MemberID, name: String, hasProfilePhoto: Bool? = false, profilePhotoVersion: Int64 = 0) {
         self.id = id
         self.name = name
         self.hasProfilePhoto = hasProfilePhoto
@@ -38,14 +39,18 @@ nonisolated struct TodoAssigneeCandidate: Identifiable, Equatable, Sendable {
 nonisolated enum TodoAssigneeCandidates {
     /// The detail view's candidates: the owner first, then the tagged members in tag order.
     /// The account stands for the owner of its own to-do; its name is replaced by "me".
-    static func participants(of todo: TodoDTO, accountID: MemberID?) -> [TodoAssigneeCandidate] {
+    static func participants(
+        of todo: TodoDTO,
+        accountID: MemberID?,
+        accountPhoto: DPAccountProfilePhoto? = nil
+    ) -> [TodoAssigneeCandidate] {
         var candidates: [TodoAssigneeCandidate] = []
         if todo.isTagged {
             if let owner = todo.taggedByMember.flatMap(TodoAssigneeCandidate.init) {
                 candidates.append(owner)
             }
         } else if let accountID {
-            candidates.append(TodoAssigneeCandidate(id: accountID, name: ""))
+            candidates.append(account(accountID, photo: accountPhoto, records: todo.assignees + todo.tags))
         }
         for tag in todo.tags {
             guard let candidate = TodoAssigneeCandidate(tag),
@@ -60,12 +65,13 @@ nonisolated enum TodoAssigneeCandidates {
     /// already assigned who are no longer friends, so saving keeps them.
     static func form(
         accountID: MemberID?,
+        accountPhoto: DPAccountProfilePhoto? = nil,
         friends: [FriendDTO],
         preservedAssignees: [MemberPreviewDTO]
     ) -> [TodoAssigneeCandidate] {
         var candidates: [TodoAssigneeCandidate] = []
         if let accountID {
-            candidates.append(TodoAssigneeCandidate(id: accountID, name: ""))
+            candidates.append(account(accountID, photo: accountPhoto, records: preservedAssignees))
         }
         let friendsByID = Dictionary(friends.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let ordered = DPFriendTagSelectionLogic.mergedItems(
@@ -84,6 +90,33 @@ nonisolated enum TodoAssigneeCandidates {
             candidates.append(candidate)
         }
         return candidates
+    }
+
+    /// The account's own pill, named "me" by the picker. The login carries no photo, so it
+    /// takes the account's profile, else the to-do's own record of the account; when
+    /// neither is known the photo stays unknown, so the avatar still asks for one.
+    private static func account(
+        _ accountID: MemberID,
+        photo: DPAccountProfilePhoto?,
+        records: [MemberPreviewDTO]
+    ) -> TodoAssigneeCandidate {
+        if let photo {
+            return TodoAssigneeCandidate(
+                id: accountID,
+                name: "",
+                hasProfilePhoto: photo.hasProfilePhoto,
+                profilePhotoVersion: photo.profilePhotoVersion
+            )
+        }
+        if let record = records.first(where: { $0.id == accountID }) {
+            return TodoAssigneeCandidate(
+                id: accountID,
+                name: "",
+                hasProfilePhoto: record.hasProfilePhoto,
+                profilePhotoVersion: record.profilePhotoVersion
+            )
+        }
+        return TodoAssigneeCandidate(id: accountID, name: "", hasProfilePhoto: nil)
     }
 }
 

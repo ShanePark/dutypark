@@ -144,6 +144,19 @@ final class DPProfileImageLoader: ObservableObject {
     }
 }
 
+/// The signed-in account's photo. The login payload carries no photo, so the root
+/// learns it from the account's own profile and hands it down to surfaces that draw
+/// the account among other members.
+nonisolated struct DPAccountProfilePhoto: Equatable, Sendable {
+    let hasProfilePhoto: Bool
+    let profilePhotoVersion: Int64
+}
+
+extension EnvironmentValues {
+    /// `nil` until the account's profile has loaded.
+    @Entry var dpAccountProfilePhoto: DPAccountProfilePhoto?
+}
+
 /// A profile image with one app-wide fallback. The fallback intentionally does
 /// not include a member initial: names remain text next to the avatar, while
 /// the generated silhouette keeps every profile surface visually consistent.

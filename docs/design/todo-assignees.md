@@ -26,7 +26,7 @@ Written 2026-11-29 against `dev` at `9a76f6b5`.
 | D4 | Existing data | Existing tags stay as plain tags. The migration only adds columns with `FALSE` defaults. There is no backfill. |
 | D5 | Who assigns | The **owner**, through the create or edit form, can assign or unassign themself and any friend. Assigning a friend who is not yet tagged tags them too. The **owner and tagged members**, through the detail view, can assign or unassign **any current participant**: the owner, themself, or any tagged member. The detail view never adds new people, because adding people is tagging and stays owner-only. A tagged member who is unassigned stays tagged. |
 | D6 | Leaving | There is no new leave action. The existing "leave" (untag self) deletes the tag row and with it the assignment. |
-| D7 | Board | Cards and the detail view show assignees separately from tags. There is **no** "내 담당" filter. |
+| D7 | Board | The detail view shows assignees separately from tags. Cards have no assignee row or label: their tag chips include assigned members, and those chips are highlighted (decided 2026-11-29, after a separate card row cut names to one character on narrow English cards). There is **no** "내 담당" filter. |
 | D8 | Notifications | New type `TODO_ASSIGNED`. Whenever an actor makes **another** member an assignee who was not assigned before, that member gets `TODO_ASSIGNED` with the actor as sender. This covers the owner through the form, the owner through the detail view, and a tagged member through the detail view (including assigning the owner). A member who gets `TODO_ASSIGNED` gets **no** `TODO_TAGGED` from the same request. Assigning yourself and unassigning anyone send nothing. |
 
 ### Decisions made while writing this plan (implementation-level, binding)
@@ -607,9 +607,10 @@ The footer is unchanged: untag-self, edit, delete and report keep their current 
 
 ### 6.8 `components/todo/KanbanCard.vue`
 
-- `assigneeMembers` (computed) maps `props.todo.assignees` with `toDisplayTagMember(a, \`kanban-assignee-${a.id ?? a.name}\`)`.
-- Template: if `assigneeMembers.length > 0`, render a small muted label `t('duty.todo.labels.assigneeShort')` followed by `<MemberTagChips :members="assigneeMembers" density="compact" align="end" :max-visible="2" tone="accent" />`. Otherwise keep today's owner/tags branch exactly.
-- Reuse `.kanban-card-tags` for the wrapper. Add a `.kanban-card-assignee-label` class (text-xs, muted token).
+Superseded on 2026-11-29 (see D7). The card has no assignee row or label.
+- Keep today's owner/tags branch. In the tags branch, the chips are the assignees other than the signed-in member first, then the remaining tags, deduped by id, with the same max of 2 visible and "+N".
+- Assigned chips are highlighted, and their accessible name includes `duty.todo.fields.assignees`. In the owner branch, the owner chip is highlighted when the owner is an assignee.
+- The signed-in member's own assignment shows only in the detail view.
 
 ### 6.9 i18n (exact keys and values)
 
@@ -617,7 +618,6 @@ The footer is unchanged: untag-self, edit, delete and report keep their current 
 |---|---|---|
 | `duty.todo.fields.assignees` | `담당자` | `Assignees` |
 | `duty.todo.labels.assignees` | `담당자` | `Assignees` |
-| `duty.todo.labels.assigneeShort` | `담당` | `Assignee` |
 | `duty.todo.labels.me` | `나` | `Me` |
 | `duty.todo.messages.assignFailed` | `담당자를 변경하지 못했습니다.` | `Failed to update assignees.` |
 | `apiErrors.todo.assignee.notParticipant` | §3.4 | §3.4 |
@@ -648,7 +648,7 @@ cd frontend && npm test
 ```
 
 **Browser check** (headless Playwright, `http://localhost:5173`, signed in as `test@duty.park` / `12345678`; never use demo or seed accounts; do not restart servers). Do every step in **ko and en**, in **light and dark**:
-1. Create a todo with 나 + one friend as assignees and another friend as a tag. Confirm that the card shows "담당" with the two assignee chips.
+1. Create a todo with 나 + one friend as assignees and another friend as a tag. Confirm that the card's tag chips show the assigned friend highlighted and the tagged friend plain.
 2. Open the detail view. The 담당자 pills show the owner (나) and both friends, with 나 and the first friend pressed. The 태그된 친구 row shows only the second friend.
 3. Toggle the second friend on, then off. The pill state follows each toggle without a toast, and the board order does not change.
 4. Edit mode: the assignee and tag lists are split correctly. Picking a tagged friend as an assignee removes them from the tag selector. Save and reopen to confirm.
@@ -800,9 +800,10 @@ struct TodoAssigneePicker: View {
 ### 7.7 Card: `TodoView.swift` (`TodoCard`)
 
 Where `let tags = TodoMemberTagAdapter.items(of: todo)` is used:
-- If `!todo.assignees.isEmpty`, render `Text(todoLocalized("todo.field.assigneeShort"))` (caption, muted), then `DPMemberTagChips(items: todo.assignees.compactMap(TodoMemberTagAdapter.assigneeItem), size: .compact, limit: 2)`.
-- Otherwise keep today's branch.
-- Add `static func assigneeItem(_ member: MemberPreviewDTO) -> DPMemberTagItem?` to `TodoMemberTagAdapter`, with `isAuthor: true` for the accent border.
+Superseded on 2026-11-29 (see D7 and §6.8). The rule is the same as on web:
+- There is no assignee row or label. Keep today's owner/tags branch.
+- In the tags branch, the chips are the assignees other than the account first, then the remaining tags, deduped by id, with today's visible limit and "+N".
+- Assigned chips are highlighted, and their accessibility label includes `todo.field.assignees`. In the owner branch, the owner chip is highlighted when the owner is an assignee.
 
 ### 7.8 Detail: `TodoModalViews.swift` (`TodoDetailModal`)
 
@@ -837,7 +838,6 @@ Where `let tags = TodoMemberTagAdapter.items(of: todo)` is used:
 | Key (table) | ko | en |
 |---|---|---|
 | `todo.field.assignees` (Todo) | `담당자` | `Assignees` |
-| `todo.field.assigneeShort` (Todo) | `담당` | `Assignee` |
 | `todo.field.me` (Todo) | `나` | `Me` |
 | `todo.error.assign` (Todo) | `담당자를 변경하지 못했습니다.` | `Failed to update assignees.` |
 | `todo.assignee.notParticipant` (Errors) | §3.4 | §3.4 |
@@ -865,7 +865,7 @@ Install the verified build on the `iPhone 13 mini` simulator (ios/README.md sign
 **Manual check on the simulator** (ko and en, light and dark), signed in to the local dev backend if the build points at it:
 - the create form 담당자 section;
 - the detail toggles;
-- the card label;
+- the highlighted assignee chips on the card;
 - the TODO_ASSIGNED notification text.
 
 ---

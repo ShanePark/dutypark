@@ -74,25 +74,66 @@ struct TodoMemberTagTests {
         #expect(TodoMemberTagAdapter.items(of: makeTodo(isTagged: false, owner: "나")).isEmpty)
     }
 
-    /// A card names its assignees, under a short label, in place of its tags.
+    /// A card keeps its tag chips: assigned friends, who leave the tags when assigned,
+    /// lead the list and stand out; the rest stay plain. The account's own assignment is
+    /// left to the detail.
     @Test
-    func cardShowsAssigneesWhenPresent() throws {
-        let assignees = [member(1, "김하나", hasProfilePhoto: true), member(nil, "이름만")]
+    func cardChipsLeadWithHighlightedAssigneesThenTags() {
+        let role = todoLocalized("todo.field.assignees")
+        let todo = makeTodo(
+            isTagged: false,
+            owner: "나",
+            tags: [member(6, "박재현"), member(5, "이동현")],
+            assignees: [member(42, "나"), member(5, "이동현", hasProfilePhoto: true), member(nil, "이름만")]
+        )
 
-        #expect(assignees.compactMap(TodoMemberTagAdapter.assigneeItem) == [
-            DPMemberTagItem(memberID: 1, name: "김하나", hasProfilePhoto: true, profilePhotoVersion: 4)
+        let items = TodoMemberTagAdapter.cardItems(of: todo, accountID: 42)
+        #expect(items == [
+            DPMemberTagItem(memberID: 5, name: "이동현", hasProfilePhoto: true, profilePhotoVersion: 4, highlightRole: role),
+            DPMemberTagItem(memberID: 6, name: "박재현"),
+        ])
+        #expect(DPMemberTagPresentation.accessibilityLabel(for: items[0]) == "이동현, \(role)")
+        #expect(DPMemberTagPresentation.accessibilityLabel(for: items[1]) == "박재현")
+
+        let unassigned = makeTodo(isTagged: false, owner: "나", tags: [member(6, "박재현")])
+        #expect(TodoMemberTagAdapter.cardItems(of: unassigned, accountID: 42) == TodoMemberTagAdapter.items(of: unassigned))
+        let onlyMe = makeTodo(isTagged: false, owner: "나", assignees: [member(42, "나")])
+        #expect(TodoMemberTagAdapter.cardItems(of: onlyMe, accountID: 42).isEmpty)
+    }
+
+    /// A to-do shared with you keeps its owner's chip, which stands out once the owner is assigned.
+    @Test
+    func cardOwnerChipStandsOutWhenTheOwnerIsAssigned() {
+        let role = todoLocalized("todo.field.assignees")
+        let owner = member(7, "박태호")
+        let assigned = makeTodo(
+            isTagged: true, owner: "박태호", taggedByMember: owner,
+            tags: [member(42, "나")], assignees: [owner, member(42, "나")]
+        )
+        #expect(TodoMemberTagAdapter.cardItems(of: assigned, accountID: 42) == [
+            DPMemberTagItem(memberID: 7, name: "박태호", highlightRole: role)
         ])
 
+        let notAssigned = makeTodo(
+            isTagged: true, owner: "박태호", taggedByMember: owner,
+            tags: [member(42, "나")], assignees: [member(42, "나")]
+        )
+        #expect(TodoMemberTagAdapter.cardItems(of: notAssigned, accountID: 42) == [DPMemberTagItem(memberID: 7, name: "박태호")])
+    }
+
+    /// The card has no assignee row or label of its own: its chips carry the assignees.
+    @Test
+    func cardDrawsItsChipsWithoutAnAssigneeRow() throws {
         let source = try source(of: "Dutypark/Features/Todo/TodoView.swift")
         let cardStart = try #require(source.range(of: "private struct TodoCard: View"))
         let cardEnd = try #require(
             source.range(of: "private struct TodoCardGestureModifier", range: cardStart.upperBound..<source.endIndex)
         )
         let card = String(source[cardStart.lowerBound..<cardEnd.lowerBound])
-        #expect(card.contains("if !todo.assignees.isEmpty"))
-        #expect(card.contains(#"todoLocalized("todo.field.assigneeShort")"#))
-        #expect(card.contains("todo.assignees.compactMap(TodoMemberTagAdapter.assigneeItem)"))
-        #expect(card.contains("TodoMemberTagAdapter.items(of: todo)"), "Without assignees the card keeps its tags")
+        #expect(card.contains("TodoMemberTagAdapter.cardItems(of: todo, accountID: accountID)"))
+        #expect(card.contains("DPMemberTagChips(items: tags, size: .compact, limit: 2)"))
+        #expect(!source.contains("TodoCardAssigneeRow"))
+        #expect(!source.contains("todo.field.assigneeShort"))
     }
 
     /// The detail lists everyone already on the to-do: its owner, then each tagged member.
@@ -137,6 +178,35 @@ struct TodoMemberTagTests {
         #expect(candidates.map(\.id) == [42, 2, 3, 9])
         #expect(candidates[1] == TodoAssigneeCandidate(id: 2, name: "나나", hasProfilePhoto: true, profilePhotoVersion: 5))
         #expect(TodoAssigneeCandidates.form(accountID: nil, friends: friends, preservedAssignees: []).map(\.id) == [2, 3])
+    }
+
+    /// The account's own pill wears the account's photo, as its card chip does: the
+    /// account's profile first, then the to-do's own record of the account, and when
+    /// neither is known the avatar still asks for a photo rather than assuming none.
+    @Test
+    func accountCandidateCarriesTheAccountsPhoto() {
+        let photo = DPAccountProfilePhoto(hasProfilePhoto: true, profilePhotoVersion: 7)
+        let me = TodoAssigneeCandidate(id: 42, name: "", hasProfilePhoto: true, profilePhotoVersion: 7)
+        let meFromRecord = TodoAssigneeCandidate(id: 42, name: "", hasProfilePhoto: true, profilePhotoVersion: 4)
+        let unknown = TodoAssigneeCandidate(id: 42, name: "", hasProfilePhoto: nil)
+
+        #expect(TodoAssigneeCandidates.form(accountID: 42, accountPhoto: photo, friends: [], preservedAssignees: []).first == me)
+        #expect(TodoAssigneeCandidates.form(
+            accountID: 42, friends: [], preservedAssignees: [member(42, "나", hasProfilePhoto: true)]
+        ).first == meFromRecord)
+        #expect(TodoAssigneeCandidates.form(accountID: 42, friends: [], preservedAssignees: []).first == unknown)
+        #expect(TodoAssigneeCandidates.form(
+            accountID: 42,
+            accountPhoto: DPAccountProfilePhoto(hasProfilePhoto: false, profilePhotoVersion: 9),
+            friends: [],
+            preservedAssignees: [member(42, "나", hasProfilePhoto: true)]
+        ).first == TodoAssigneeCandidate(id: 42, name: "", hasProfilePhoto: false, profilePhotoVersion: 9))
+
+        let owned = makeTodo(isTagged: false, owner: "나", tags: [member(1, "김하나")])
+        #expect(TodoAssigneeCandidates.participants(of: owned, accountID: 42, accountPhoto: photo).first == me)
+        #expect(TodoAssigneeCandidates.participants(of: owned, accountID: 42).first == unknown)
+        let assignedToMe = makeTodo(isTagged: false, owner: "나", assignees: [member(42, "나", hasProfilePhoto: true)])
+        #expect(TodoAssigneeCandidates.participants(of: assignedToMe, accountID: 42).first == meFromRecord)
     }
 
     /// Assigning a tagged friend also drops their tag; the visible tag selector reports

@@ -5,7 +5,7 @@ import Sortable from 'sortablejs'
 import type { MoveEvent, SortableEvent } from 'sortablejs'
 import { ListTodo, Clock, CheckCircle2, Plus, BrushCleaning } from '@lucide/vue'
 import { todoApi } from '@/api/todo'
-import { friendApi } from '@/api/member'
+import { friendApi, memberApi } from '@/api/member'
 import { reportApi } from '@/api/report'
 import { useSwal } from '@/composables/useSwal'
 import { useContentFilterStore } from '@/stores/contentFilter'
@@ -26,6 +26,9 @@ const { showSuccess, showError, confirmAction, toastSuccess } = useSwal()
 const contentFilterStore = useContentFilterStore()
 const authStore = useAuthStore()
 const currentMemberId = computed(() => authStore.user?.id ?? null)
+// The login state has no profile photo, so the Me pill in the assignee picker reads it from the member API.
+const currentMemberHasProfilePhoto = ref(false)
+const currentMemberProfilePhotoVersion = ref(0)
 const dragClickGuard = useDragClickGuard()
 
 const board = ref<TodoBoard | null>(null)
@@ -812,6 +815,16 @@ async function loadFriends() {
   }
 }
 
+async function loadMyProfilePhoto() {
+  try {
+    const response = await memberApi.getMyInfo()
+    currentMemberHasProfilePhoto.value = response.data.hasProfilePhoto ?? false
+    currentMemberProfilePhotoVersion.value = response.data.profilePhotoVersion ?? 0
+  } catch (error) {
+    console.error('Failed to load profile photo:', error)
+  }
+}
+
 function handleBackToList() {
   closeDetailModal()
 }
@@ -819,6 +832,7 @@ function handleBackToList() {
 onMounted(() => {
   loadBoard()
   loadFriends()
+  loadMyProfilePhoto()
 })
 
 onBeforeUnmount(() => {
@@ -887,7 +901,7 @@ onBeforeUnmount(() => {
               class="kanban-card-wrapper"
               :class="{ 'kanban-card-wrapper--status-pending': pendingStatusTodoIds.has(todo.id) }"
             >
-              <KanbanCard :todo="todo" @click="openDetailModal(todo)" />
+              <KanbanCard :todo="todo" :current-member-id="currentMemberId" @click="openDetailModal(todo)" />
             </div>
             <button
               v-if="todoList.length > 0"
@@ -925,7 +939,7 @@ onBeforeUnmount(() => {
               class="kanban-card-wrapper"
               :class="{ 'kanban-card-wrapper--status-pending': pendingStatusTodoIds.has(todo.id) }"
             >
-              <KanbanCard :todo="todo" @click="openDetailModal(todo)" />
+              <KanbanCard :todo="todo" :current-member-id="currentMemberId" @click="openDetailModal(todo)" />
             </div>
             <button
               v-if="inProgressList.length > 0"
@@ -977,7 +991,7 @@ onBeforeUnmount(() => {
               class="kanban-card-wrapper"
               :class="{ 'kanban-card-wrapper--status-pending': pendingStatusTodoIds.has(todo.id) }"
             >
-              <KanbanCard :todo="todo" @click="openDetailModal(todo)" />
+              <KanbanCard :todo="todo" :current-member-id="currentMemberId" @click="openDetailModal(todo)" />
             </div>
             <button
               v-if="doneList.length > 0"
@@ -1006,6 +1020,8 @@ onBeforeUnmount(() => {
       :initial-status="addModalInitialStatus"
       :friends="friends"
       :current-member-id="currentMemberId"
+      :current-member-has-profile-photo="currentMemberHasProfilePhoto"
+      :current-member-profile-photo-version="currentMemberProfilePhotoVersion"
       @close="isAddModalOpen = false"
       @save="handleAddTodo"
     />
@@ -1020,6 +1036,8 @@ onBeforeUnmount(() => {
       :can-report="canReportSelectedTodo"
       :status-change-pending="selectedTodo ? pendingStatusTodoIds.has(selectedTodo.id) : false"
       :current-member-id="currentMemberId"
+      :current-member-has-profile-photo="currentMemberHasProfilePhoto"
+      :current-member-profile-photo-version="currentMemberProfilePhotoVersion"
       @close="closeDetailModal"
       @update="handleUpdateTodo"
       @assignment-toggle="handleAssignmentToggle"

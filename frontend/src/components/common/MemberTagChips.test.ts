@@ -68,6 +68,13 @@ describe('member tag chip gloss', () => {
     expect(style).not.toContain('background-image: none')
   })
 
+  it('fills assignee chips like the primary button so they stand out from accent tag chips', () => {
+    const assignee = ruleFor('.member-tag-chip.member-tag-chip--assignee')
+    expect(assignee).toContain('border-color: var(--dp-accent);')
+    expect(assignee).toContain('background-color: var(--dp-accent);')
+    expect(assignee).toContain('color: var(--dp-text-on-dark);')
+  })
+
   it('keeps the inner highlight under the focus ring', () => {
     expect(ruleFor('.member-tag-chip--interactive:focus-visible')).toContain(
       'box-shadow: inset 0 1px 0 var(--dp-tag-chip-highlight), 0 0 0 3px var(--dp-accent-ring);',

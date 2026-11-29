@@ -1892,6 +1892,8 @@ async function showExcelUploadModal() {
       :can-change-status="isMyCalendar"
       :status-change-pending="selectedTodo ? pendingTodoStatusIds.has(selectedTodo.id) : false"
       :current-member-id="loggedInMemberId"
+      :current-member-has-profile-photo="isMyCalendar && memberHasProfilePhoto"
+      :current-member-profile-photo-version="isMyCalendar ? memberProfilePhotoVersion : 0"
       @close="isTodoDetailModalOpen = false"
       @update="handleTodoUpdate"
       @assignment-toggle="handleTodoAssignmentToggle"

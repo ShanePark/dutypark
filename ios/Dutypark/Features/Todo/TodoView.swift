@@ -532,6 +532,7 @@ struct TodoView: View {
                 TodoDragPreview(
                     todo: todo,
                     status: todo.status,
+                    accountID: authenticatedAccountID,
                     size: dragPreviewSize
                 )
                     .position(
@@ -1072,6 +1073,7 @@ struct TodoView: View {
                             ForEach(TodoStatus.boardStatuses, id: \.rawValue) { status in
                                 TodoKanbanColumn(
                                     status: status,
+                                    accountID: authenticatedAccountID,
                                     count: model.count(for: status),
                                     todos: displayedTodos(for: status),
                                     width: columnWidth,
@@ -1259,6 +1261,7 @@ struct TodoView: View {
 
 private struct TodoKanbanColumn: View {
     let status: TodoStatus
+    let accountID: MemberID?
     let count: Int
     let todos: [TodoDTO]
     let width: CGFloat
@@ -1355,6 +1358,7 @@ private struct TodoKanbanColumn: View {
                             TodoCard(
                                 todo: todo,
                                 status: status,
+                                accountID: accountID,
                                 isDragging: draggedTodoID == todo.uuid,
                                 isPressing: pressedTodoID == todo.uuid,
                                 canMoveUp: index > 0,
@@ -1442,6 +1446,7 @@ private struct TodoCard: View {
 
     let todo: TodoDTO
     let status: TodoStatus
+    let accountID: MemberID?
     let isDragging: Bool
     let isPressing: Bool
     let canMoveUp: Bool
@@ -1488,29 +1493,11 @@ private struct TodoCard: View {
                             .padding(.top, 6)
                     }
 
-                    // An assigned to-do names who carries it; otherwise it names its people.
-                    if !todo.assignees.isEmpty {
-                        HStack(spacing: DPSpacing.extraSmall) {
-                            Spacer(minLength: 0)
-                            Text(todoLocalized("todo.field.assigneeShort"))
-                                .font(DPTypography.caption)
-                                .foregroundStyle(DPColor.textMuted)
-                            DPMemberTagChips(
-                                items: todo.assignees.compactMap(TodoMemberTagAdapter.assigneeItem),
-                                size: .compact,
-                                limit: 2
-                            )
-                            .fixedSize(horizontal: false, vertical: true)
-                        }
-                        .frame(maxWidth: .infinity, alignment: .trailing)
-                        .padding(.top, DPSpacing.small)
-                    } else {
-                        let tags = TodoMemberTagAdapter.items(of: todo)
-                        if !tags.isEmpty {
-                            DPMemberTagChips(items: tags, size: .compact, limit: 2)
-                                .frame(maxWidth: .infinity, alignment: .trailing)
-                                .padding(.top, DPSpacing.small)
-                        }
+                    let tags = TodoMemberTagAdapter.cardItems(of: todo, accountID: accountID)
+                    if !tags.isEmpty {
+                        DPMemberTagChips(items: tags, size: .compact, limit: 2)
+                            .frame(maxWidth: .infinity, alignment: .trailing)
+                            .padding(.top, DPSpacing.small)
                     }
 
                     if let dueDate = todo.dueDate {
@@ -1771,12 +1758,14 @@ private struct TodoColumnDropZone: View {
 private struct TodoDragPreview: View {
     let todo: TodoDTO
     let status: TodoStatus
+    let accountID: MemberID?
     let size: CGSize
 
     var body: some View {
         TodoCard(
             todo: todo,
             status: status,
+            accountID: accountID,
             // This copy is the held card itself, so it is past the countdown the
             // ring shows: it is already dragging, and never pressing.
             isDragging: true,
@@ -2106,9 +2095,33 @@ nonisolated enum TodoMemberTagAdapter {
         return [DPMemberTagItem(taggedByMember)]
     }
 
-    /// Assignees are only ever members the server can name, so one without an id is dropped.
-    static func assigneeItem(_ member: MemberPreviewDTO) -> DPMemberTagItem? {
-        member.id == nil ? nil : DPMemberTagItem(member)
+    /// The card's chips: the same people as `items(of:)`, with assigned members standing
+    /// out. Assigned members lead the list, then the tags not already shown. The account's
+    /// own assignment is left to the detail.
+    static func cardItems(of todo: TodoDTO, accountID: MemberID?) -> [DPMemberTagItem] {
+        let role = todoLocalized("todo.field.assignees")
+        let assigneeIDs = Set(todo.assignees.compactMap(\.id))
+        func highlighted(_ item: DPMemberTagItem) -> DPMemberTagItem {
+            guard let id = item.memberID, assigneeIDs.contains(id) else { return item }
+            return DPMemberTagItem(
+                memberID: id,
+                name: item.name,
+                hasProfilePhoto: item.hasProfilePhoto,
+                profilePhotoVersion: item.profilePhotoVersion,
+                isAuthor: item.isAuthor,
+                highlightRole: role
+            )
+        }
+        guard !todo.isTagged else { return items(of: todo).map(highlighted) }
+
+        let assigned = todo.assignees
+            .filter { $0.id != nil && $0.id != accountID }
+            .map { highlighted(DPMemberTagItem($0)) }
+        let assignedIDs = Set(assigned.compactMap(\.memberID))
+        let tagged = todo.tags
+            .filter { $0.id.map { !assignedIDs.contains($0) } ?? true }
+            .map { DPMemberTagItem($0) }
+        return assigned + tagged
     }
 }
 
@@ -2161,6 +2174,7 @@ struct TodoFormSheet: View {
     @ObservedObject var model: TodoViewModel
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dpAccountProfilePhoto) private var accountPhoto
     @State private var draft: TodoDraft
     /// The dismissal baseline is pinned to the same snapshot that seeded `draft` and
     /// `attachmentModel`. Presenters rebuild `initialDraft` on every render, so reading it
@@ -2431,6 +2445,7 @@ struct TodoFormSheet: View {
     private var assigneeCandidates: [TodoAssigneeCandidate] {
         TodoAssigneeCandidates.form(
             accountID: accountID,
+            accountPhoto: accountPhoto,
             friends: friends,
             preservedAssignees: preservedAssignees
         )

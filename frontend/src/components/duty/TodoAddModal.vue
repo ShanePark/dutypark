@@ -22,12 +22,16 @@ interface Props {
   initialStatus?: TodoStatus
   friends?: TaggableFriend[]
   currentMemberId?: number | null
+  currentMemberHasProfilePhoto?: boolean
+  currentMemberProfilePhotoVersion?: number
 }
 
 const props = withDefaults(defineProps<Props>(), {
   initialStatus: 'TODO',
   friends: () => [],
   currentMemberId: null,
+  currentMemberHasProfilePhoto: false,
+  currentMemberProfilePhotoVersion: 0,
 })
 
 const emit = defineEmits<{
@@ -235,7 +239,14 @@ const selectedTagSummaries = computed(() => {
 })
 
 const assigneeCandidates = computed<AssigneeCandidate[]>(() => {
-  const me: AssigneeCandidate[] = props.currentMemberId != null ? [{ id: props.currentMemberId, name: '' }] : []
+  const me: AssigneeCandidate[] = props.currentMemberId != null
+    ? [{
+        id: props.currentMemberId,
+        name: '',
+        hasProfilePhoto: props.currentMemberHasProfilePhoto,
+        profilePhotoVersion: props.currentMemberProfilePhotoVersion,
+      }]
+    : []
   return [...me, ...sortTaggableFriends(props.friends, locale.value)]
 })
 

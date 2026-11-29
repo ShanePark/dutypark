@@ -183,6 +183,12 @@ describe('todo board mobile drag navigation', () => {
     expect(style).toContain('.kanban-empty-state-clickable:hover {')
   })
 
+  it('tells every card who is signed in so it can leave my own assignment off the chips', () => {
+    const cards = template.match(/<KanbanCard[^>]*>/g) ?? []
+    expect(cards).toHaveLength(3)
+    expect(cards.every(card => card.includes(':current-member-id="currentMemberId"'))).toBe(true)
+  })
+
   it('keeps status changes in the detail modal instead of repeating them on list cards', () => {
     expect(template).toContain('<KanbanCard')
     expect(template).not.toContain('@status-change="handleStatusChange(todo, $event)"')

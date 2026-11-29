@@ -295,4 +295,17 @@ describe('TodoDetailModal assignees', () => {
     expect(state.updates).toHaveLength(1)
     expect(state.updates[0]).toMatchObject({ assigneeIds: [1, 7, 8, 3], tagFriendIds: [] })
   })
+
+  it('gives the Me pill the signed-in member\'s profile photo in detail and edit mode', async () => {
+    const photo = { currentMemberHasProfilePhoto: true, currentMemberProfilePhotoVersion: 4 }
+    const ownedTodo: DetailTodo = { ...todo, tags: [{ id: 7, name: 'Kim' }], assignees: [] }
+    const detail = await mountDetail(false, { todo: ownedTodo, currentMemberId: 1, canChangeStatus: true, ...photo })
+    const detailPicker = findHostNode(detail.root, node => node.type === 'todo-assignee-picker')!
+    expect((detailPicker.props.candidates as unknown[])[0]).toMatchObject({ id: 1, hasProfilePhoto: true, profilePhotoVersion: 4 })
+
+    const edit = await mountDetail(true, { todo: ownedTodo, friends: [friend(7, 'Kim', 1)], currentMemberId: 1, ...photo })
+    const editPicker = findHostNode(edit.root, node => node.type === 'todo-assignee-picker')!
+    expect((editPicker.props.candidates as unknown[])[0]).toMatchObject({ id: 1, hasProfilePhoto: true, profilePhotoVersion: 4 })
+  })
 })
+

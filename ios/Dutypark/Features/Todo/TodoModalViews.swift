@@ -80,6 +80,7 @@ struct TodoDetailModal: View {
     @State private var dismissesAfterReportedBlock = false
     @State private var isChangingStatus = false
     @StateObject private var gallery: AttachmentGalleryModel
+    @Environment(\.dpAccountProfilePhoto) private var accountPhoto
 
     init(
         model: TodoViewModel,
@@ -376,7 +377,11 @@ struct TodoDetailModal: View {
             VStack(alignment: .leading, spacing: DPSpacing.small) {
                 peopleTitle(todoLocalized("todo.field.assignees"))
                 TodoAssigneePicker(
-                    candidates: TodoAssigneeCandidates.participants(of: currentTodo, accountID: accountID),
+                    candidates: TodoAssigneeCandidates.participants(
+                        of: currentTodo,
+                        accountID: accountID,
+                        accountPhoto: accountPhoto
+                    ),
                     selectedIDs: Set(currentTodo.assignees.compactMap(\.id)),
                     accountID: accountID,
                     disabled: statusChangeIsBlocked

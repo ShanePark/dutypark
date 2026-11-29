@@ -13,6 +13,9 @@ nonisolated struct DPMemberTagItem: Identifiable, Equatable, Sendable {
     let hasProfilePhoto: Bool
     let profilePhotoVersion: Int64
     let isAuthor: Bool
+    /// A role that sets this member apart among the others, such as a to-do's assignee:
+    /// the chip stands out and the role is spoken after the name. `nil` for a plain tag.
+    let highlightRole: String?
 
     /// Tags can arrive without a member id — a schedule remembers who tagged it by
     /// name once that account is gone — so identity falls back to the name.
@@ -23,13 +26,15 @@ nonisolated struct DPMemberTagItem: Identifiable, Equatable, Sendable {
         name: String,
         hasProfilePhoto: Bool = false,
         profilePhotoVersion: Int64 = 0,
-        isAuthor: Bool = false
+        isAuthor: Bool = false,
+        highlightRole: String? = nil
     ) {
         self.memberID = memberID
         self.name = name
         self.hasProfilePhoto = hasProfilePhoto
         self.profilePhotoVersion = profilePhotoVersion
         self.isAuthor = isAuthor
+        self.highlightRole = highlightRole
     }
 
     init(_ member: MemberDTO) {
@@ -130,10 +135,11 @@ nonisolated enum DPMemberTagPresentation {
     }
 
     static func accessibilityLabel(for item: DPMemberTagItem, locale: Locale? = nil) -> String {
-        guard item.isAuthor else { return item.name }
-        return AppLocalization.format(
-            "memberTag.author", table: "Localizable", arguments: [item.name], locale: locale
-        )
+        let name = item.isAuthor
+            ? AppLocalization.format("memberTag.author", table: "Localizable", arguments: [item.name], locale: locale)
+            : item.name
+        guard let role = item.highlightRole else { return name }
+        return "\(name), \(role)"
     }
 
     /// The photo the tag draws, versioned so a changed photo defeats the year-long
@@ -295,28 +301,41 @@ struct DPMemberTagChip: View {
             DPMemberAvatar(item: item, diameter: size.avatarDiameter)
 
             Text(DPMemberTagPresentation.displayName(item.name, limit: size.nameCharacterLimit))
-                .font(DPFont.light(size: size.fontSize, relativeTo: size.relativeTextStyle))
-                .foregroundStyle(DPMemberTagPalette.foreground(onCalendarFill: onCalendarFill))
+                .font(isHighlighted
+                    ? DPFont.bold(size: size.fontSize, relativeTo: size.relativeTextStyle)
+                    : DPFont.light(size: size.fontSize, relativeTo: size.relativeTextStyle))
+                .foregroundStyle(isHighlighted
+                    ? DPColor.textPrimary
+                    : DPMemberTagPalette.foreground(onCalendarFill: onCalendarFill))
                 .lineLimit(1)
         }
         .padding(.leading, size.verticalPadding)
         .padding(.trailing, size.horizontalPadding)
         .padding(.vertical, size.verticalPadding)
         .background {
-            DPMemberTagSurface(
-                onCalendarFill: onCalendarFill,
-                castsShadow: DPMemberTagPalette.castsShadow(size: size, onCalendarFill: onCalendarFill)
-            )
+            // A highlighted member wears the assignee picker's selected pill.
+            if isHighlighted {
+                Capsule().fill(DPColor.accentSoft)
+            } else {
+                DPMemberTagSurface(
+                    onCalendarFill: onCalendarFill,
+                    castsShadow: DPMemberTagPalette.castsShadow(size: size, onCalendarFill: onCalendarFill)
+                )
+            }
         }
         .overlay {
             Capsule().stroke(
-                DPMemberTagPalette.border(onCalendarFill: onCalendarFill, isAuthor: item.isAuthor && size == .regular),
+                isHighlighted
+                    ? DPColor.accentBorder
+                    : DPMemberTagPalette.border(onCalendarFill: onCalendarFill, isAuthor: item.isAuthor && size == .regular),
                 lineWidth: DPChrome.borderWidth
             )
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(DPMemberTagPresentation.accessibilityLabel(for: item))
     }
+
+    private var isHighlighted: Bool { item.highlightRole != nil }
 }
 
 /// Lays tags out in rows, wrapping onto the next one when a tag will not fit.

@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useI18n } from 'vue-i18n'
 import { Paperclip, CalendarCheck } from '@lucide/vue'
 import MemberTagChips from '@/components/common/MemberTagChips.vue'
 import { toDisplayTagMember } from '@/utils/tagMembers'
@@ -9,11 +8,12 @@ import type { Todo } from '@/types'
 
 interface Props {
   todo: Todo
+  currentMemberId?: number | null
 }
 
-const props = defineProps<Props>()
-
-const { t } = useI18n()
+const props = withDefaults(defineProps<Props>(), {
+  currentMemberId: null,
+})
 
 const emit = defineEmits<{
   (e: 'click'): void
@@ -24,22 +24,17 @@ const formattedDueDate = computed(() => {
   return formatDisplayDate(props.todo.dueDate)
 })
 
-const assigneeMembers = computed(() => {
-  return (props.todo.assignees ?? [])
-    .filter((assignee) => assignee.name)
-    .map((assignee) => toDisplayTagMember(assignee, `kanban-assignee-${assignee.id ?? assignee.name}`))
-})
+const assigneeIds = computed(() => new Set((props.todo.assignees ?? []).map((assignee) => assignee.id)))
 
 const ownerTagMembers = computed(() => {
   if (!props.todo.isTagged) return []
 
   if (props.todo.taggedByMember?.name) {
-    return [
-      toDisplayTagMember(
-        props.todo.taggedByMember,
-        `kanban-owner-${props.todo.taggedByMember.id ?? props.todo.id}`
-      ),
-    ]
+    const ownerId = props.todo.taggedByMember.id
+    return [{
+      ...toDisplayTagMember(props.todo.taggedByMember, `kanban-owner-${ownerId ?? props.todo.id}`),
+      isAssignee: ownerId != null && assigneeIds.value.has(ownerId),
+    }]
   }
 
   if (!props.todo.owner) {
@@ -55,11 +50,19 @@ const ownerTagMembers = computed(() => {
   }]
 })
 
+// Assignees lead and are deduped out of `tags`; my own assignment shows only in the detail view.
 const visibleTags = computed(() => {
   if (props.todo.isTagged) return []
-  return props.todo.tags
-    .filter((tag) => tag.name)
+  const assignees = (props.todo.assignees ?? [])
+    .filter((assignee) => assignee.name && assignee.id !== props.currentMemberId)
+    .map((assignee, index) => ({
+      ...toDisplayTagMember(assignee, `kanban-tag-${assignee.id ?? `${props.todo.id}-assignee-${index}`}`),
+      isAssignee: true,
+    }))
+  const tags = props.todo.tags
+    .filter((tag) => tag.name && (tag.id == null || !assigneeIds.value.has(tag.id)))
     .map((tag, index) => toDisplayTagMember(tag, `kanban-tag-${tag.id ?? `${props.todo.id}-${index}`}`))
+  return [...assignees, ...tags]
 })
 </script>
 
@@ -81,17 +84,7 @@ const visibleTags = computed(() => {
     >
       {{ todo.content }}
     </p>
-    <div v-if="assigneeMembers.length > 0" class="kanban-card-tags kanban-card-tags--assignees">
-      <span class="kanban-card-assignee-label">{{ t('duty.todo.labels.assigneeShort') }}</span>
-      <MemberTagChips
-        :members="assigneeMembers"
-        density="compact"
-        align="end"
-        :max-visible="2"
-        tone="accent"
-      />
-    </div>
-    <div v-else-if="ownerTagMembers.length > 0 || visibleTags.length > 0" class="kanban-card-tags">
+    <div v-if="ownerTagMembers.length > 0 || visibleTags.length > 0" class="kanban-card-tags">
       <MemberTagChips
         v-if="ownerTagMembers.length > 0"
         :members="ownerTagMembers"
@@ -176,19 +169,6 @@ const visibleTags = computed(() => {
 
 .kanban-card-tags {
   margin-top: 0.5rem;
-}
-
-.kanban-card-tags--assignees {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 0.375rem;
-}
-
-.kanban-card-assignee-label {
-  flex-shrink: 0;
-  font-size: 0.75rem;
-  color: var(--dp-text-muted);
 }
 
 .kanban-card-due-date {

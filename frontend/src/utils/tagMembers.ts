@@ -8,6 +8,7 @@ export interface TagMemberLike {
 export interface DisplayTagMember extends TagMemberLike {
   key: string
   isOwner?: boolean
+  isAssignee?: boolean
 }
 
 interface BuildDisplayTagMembersOptions {

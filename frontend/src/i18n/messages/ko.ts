@@ -1380,7 +1380,6 @@ export default {
         title: '제목',
       },
       labels: {
-        assigneeShort: '담당',
         assignees: '담당자',
         completed: '완료',
         loadingAttachments: '첨부파일을 불러오는 중…',

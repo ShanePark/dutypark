@@ -202,6 +202,9 @@ struct RootTabView: View {
             rootContent
         }
         .tint(DPColor.accent)
+        .environment(\.dpAccountProfilePhoto, hasProfilePhoto.map {
+            DPAccountProfilePhoto(hasProfilePhoto: $0, profilePhotoVersion: profilePhotoVersion)
+        })
     }
 
     private var rootContent: some View {

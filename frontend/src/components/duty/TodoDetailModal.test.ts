@@ -134,3 +134,17 @@ describe('TodoDetailModal assignment toggles in parents', () => {
     expect(dutyView).toContain('isAssignedToMe: apiTodo.isAssignedToMe ?? false')
   })
 })
+
+describe('TodoDetailModal Me pill photo in parents', () => {
+  it('passes the signed-in member\'s profile photo to both todo modals', () => {
+    expect(todoBoardView).toContain('memberApi.getMyInfo()')
+    for (const modal of ['TodoAddModal', 'TodoDetailModal']) {
+      expect(todoBoardView).toMatch(new RegExp(
+        `<${modal}[\\s\\S]*?:current-member-has-profile-photo="currentMemberHasProfilePhoto"[\\s\\S]*?:current-member-profile-photo-version="currentMemberProfilePhotoVersion"`,
+      ))
+    }
+    expect(dutyView).toMatch(
+      /<TodoDetailModal[\s\S]*?:current-member-has-profile-photo="isMyCalendar && memberHasProfilePhoto"[\s\S]*?:current-member-profile-photo-version="isMyCalendar \? memberProfilePhotoVersion : 0"/,
+    )
+  })
+})

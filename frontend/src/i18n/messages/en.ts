@@ -1380,7 +1380,6 @@ export default {
         title: 'Title',
       },
       labels: {
-        assigneeShort: 'Assignee',
         assignees: 'Assignees',
         completed: 'Completed',
         loadingAttachments: 'Loading attachments…',

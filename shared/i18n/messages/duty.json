@@ -564,12 +564,6 @@
     "en": "Title",
     "web": ["duty.todo.fields.title"]
   },
-  "duty.todo.labels.assigneeShort": {
-    "ko": "담당",
-    "en": "Assignee",
-    "web": ["duty.todo.labels.assigneeShort"],
-    "ios": ["Todo/todo.field.assigneeShort"]
-  },
   "duty.todo.labels.completed": {
     "ko": "완료",
     "en": "Completed",
