@@ -29,7 +29,7 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
-const { showError, toastSuccess, confirm } = useSwal()
+const { showError, toastSuccess, confirmAction } = useSwal()
 
 const displayPhotoUrl = ref<string | null>(null)
 const isUploading = ref(false)
@@ -127,10 +127,12 @@ async function deletePhoto() {
 }
 
 async function onCropDelete() {
-  const confirmed = await confirm(
-    t('profilePhoto.deleteConfirm'),
-    t('profilePhoto.deleteTitle'),
-  )
+  const confirmed = await confirmAction({
+    title: 'profilePhoto.deleteTitle',
+    message: 'profilePhoto.deleteConfirm',
+    confirmLabel: 'profilePhoto.deleteAction',
+    destructive: true,
+  })
   if (confirmed) {
     await deletePhoto()
   }

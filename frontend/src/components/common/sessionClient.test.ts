@@ -3,6 +3,7 @@ import { AppWindow, Globe } from '@lucide/vue'
 import en from '@/i18n/messages/en'
 import ko from '@/i18n/messages/ko'
 import {
+  formatSessionIp,
   isAppSession,
   sessionClientIcon,
   sessionClientLabelKey,
@@ -56,5 +57,36 @@ describe('session client presentation', () => {
   it.each([ko, en])('translates the app client labels', (messages) => {
     expect(messages.member.sessions.appLabel).toBeTruthy()
     expect(messages.member.sessions.iosApp).toBeTruthy()
+  })
+})
+
+describe('formatSessionIp (B6)', () => {
+  it.each([
+    ['127.0.0.1'],
+    ['127.0.1.1'],
+    ['::1'],
+    ['0:0:0:0:0:0:0:1'],
+    ['0000:0000:0000:0000:0000:0000:0000:0001'],
+    ['::ffff:127.0.0.1'],
+  ])('shows the loopback address %s as local', (ip) => {
+    expect(formatSessionIp(ip, t)).toBe('common.network.local')
+  })
+
+  it.each([
+    ['2001:0db8:0000:0000:0000:0000:0000:0001', '2001:db8::1'],
+    ['2001:db8:0:0:1:0:0:1', '2001:db8::1:0:0:1'],
+    ['fe80:0:0:0:1:2:3:4', 'fe80::1:2:3:4'],
+    ['2001:db8:0:1:1:1:1:1', '2001:db8:0:1:1:1:1:1'],
+    ['2001:DB8:0:0:0:0:0:0', '2001:db8::'],
+    ['0:0:0:0:0:0:0:0', '::'],
+  ])('compresses the IPv6 address %s', (ip, expected) => {
+    expect(formatSessionIp(ip, t)).toBe(expected)
+  })
+
+  it('leaves IPv4 addresses as they are and keeps the placeholder for missing ones', () => {
+    expect(formatSessionIp('192.168.0.10', t)).toBe('192.168.0.10')
+    expect(formatSessionIp('', t)).toBe('-')
+    expect(formatSessionIp(null, t)).toBe('-')
+    expect(formatSessionIp(undefined, t)).toBe('-')
   })
 })

@@ -133,3 +133,29 @@ describe('more page footer', () => {
     expect(moreView).toContain('.more-footer-link:focus-visible .more-footer-pill')
   })
 })
+
+describe('MoreView phone rows (W7)', () => {
+  const template = moreView.slice(moreView.indexOf('<template>'), moreView.indexOf('<footer'))
+
+  it('drops the card shadow on phones only', () => {
+    const sections = template.match(/<section\b[^>]*>/g) ?? []
+    expect(sections.length).toBeGreaterThan(2)
+    for (const section of sections) {
+      expect(section).toContain('shadow-sm')
+      expect(section).toContain('max-sm:shadow-none')
+    }
+  })
+
+  it('uses 16px labels and primary-colored icons in the menu rows on phones', () => {
+    const row = template.slice(template.indexOf('v-for="item in group"'))
+    expect(row).toMatch(/<component :is="item\.icon"[^>]*text-dp-text-secondary[^>]*max-sm:text-dp-text-primary/)
+    expect(row).toMatch(/<span class="[^"]*text-sm[^"]*max-sm:text-base[^"]*">\s*\{\{ t\(item\.labelKey\) \}\}/)
+    expect(template).toMatch(/<span class="[^"]*text-sm[^"]*max-sm:text-base[^"]*">\{\{ t\('member\.logout'\) \}\}/)
+  })
+
+  it('gives the profile row a 72px height and a 48px avatar on phones', () => {
+    const profileLink = template.match(/<router-link\s+:to="MORE_PROFILE_PATH"[^>]*>/)?.[0] ?? ''
+    expect(profileLink).toContain('max-sm:min-h-[72px]')
+    expect(template).toMatch(/<ProfileAvatar[^>]*class="max-sm:w-12 max-sm:h-12"/)
+  })
+})

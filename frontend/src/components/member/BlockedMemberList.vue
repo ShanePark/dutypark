@@ -2,7 +2,7 @@
 import { useI18n } from 'vue-i18n'
 import { Ban } from '@lucide/vue'
 import type { BlockedMember } from '@/types/block'
-import { formatDateNumeric } from '@/utils/date'
+import { formatDisplayDate } from '@/utils/date'
 import ProfileAvatar from '@/components/common/ProfileAvatar.vue'
 
 withDefaults(
@@ -73,7 +73,7 @@ const { t } = useI18n()
           <div class="flex-1 min-w-0">
             <p class="font-medium text-sm truncate text-dp-text-primary">{{ member.name }}</p>
             <p class="text-xs text-dp-text-secondary">
-              {{ t('friends.block.blockedAt', { date: formatDateNumeric(member.blockedAt) }) }}
+              {{ t('friends.block.blockedAt', { date: formatDisplayDate(member.blockedAt) }) }}
             </p>
           </div>
           <button

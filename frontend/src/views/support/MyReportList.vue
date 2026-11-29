@@ -25,7 +25,7 @@ const STATUS_ICONS = {
 } as const
 
 const { t, locale } = useI18n()
-const { confirm } = useSwal()
+const { confirmAction } = useSwal()
 
 const reports = ref<MyReport[]>([])
 const currentPage = ref(0)
@@ -77,11 +77,12 @@ function retry() {
 async function cancelReport(report: MyReport) {
   if (cancelingId.value) return
 
-  const confirmed = await confirm(
-    t('support.reports.cancel.confirmMessage'),
-    t('support.reports.cancel.confirmTitle'),
-    t('support.reports.cancel.confirmAction'),
-  )
+  const confirmed = await confirmAction({
+    title: 'support.reports.cancel.confirmTitle',
+    message: 'support.reports.cancel.confirmMessage',
+    confirmLabel: 'support.reports.cancel.confirmAction',
+    destructive: true,
+  })
   if (!confirmed) return
 
   cancelingId.value = report.id
@@ -159,7 +160,7 @@ onMounted(() => loadReports(0))
                 <span class="mt-2 block truncate text-base font-semibold text-dp-text-primary">
                   {{ report.reportedMemberName || t('report.scheduleVersionTarget') }}
                 </span>
-                <span class="mt-1 block truncate text-sm text-dp-text-secondary">
+                <span v-if="expandedId !== report.id" class="mt-1 block truncate text-sm text-dp-text-secondary">
                   {{ t(MY_REPORT_REASON_LABEL_KEYS[report.reason]) }}
                 </span>
                 <span class="mt-1.5 block text-xs text-dp-text-muted">

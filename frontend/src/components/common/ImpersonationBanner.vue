@@ -11,7 +11,7 @@ const authStore = useAuthStore()
 const route = useRoute()
 const router = useRouter()
 const { t } = useI18n()
-const { confirm, showError, showInfo } = useSwal()
+const { confirmAction, showError, showInfo } = useSwal()
 
 const restoring = ref(false)
 const now = ref(Date.now())
@@ -74,10 +74,10 @@ async function handleAutoRestore() {
 }
 
 async function handleRestore() {
-  const confirmed = await confirm(
-    t('impersonation.messages.restoreConfirmMessage'),
-    t('impersonation.messages.restoreConfirmTitle')
-  )
+  const confirmed = await confirmAction({
+    title: 'impersonation.messages.restoreConfirmTitle',
+    confirmLabel: 'impersonation.messages.restoreConfirmAction',
+  })
 
   if (!confirmed) return
 

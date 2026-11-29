@@ -16,7 +16,7 @@ import {
 } from '@/utils/dutyPatternForm'
 
 const { t } = useI18n()
-const { confirm, showError, toastSuccess } = useSwal()
+const { confirmAction, showError, toastSuccess } = useSwal()
 
 const weekdays = DUTY_PATTERN_WEEKDAYS
 
@@ -109,10 +109,11 @@ async function savePattern() {
     showError(t('member.dutyPattern.validation.dutyTypeRequired'))
     return
   }
-  if (!await confirm(
-    t('member.dutyPattern.messages.saveConfirm'),
-    hasPattern.value ? t('member.dutyPattern.actions.update') : t('member.dutyPattern.actions.save')
-  )) return
+  if (!await confirmAction({
+    title: 'member.dutyPattern.messages.saveTitle',
+    message: 'member.dutyPattern.messages.saveConfirm',
+    confirmLabel: 'common.actions.save',
+  })) return
 
   saving.value = true
   try {
@@ -139,10 +140,12 @@ async function savePattern() {
 
 async function removePattern() {
   if (!hasPattern.value) return
-  if (!await confirm(
-    t('member.dutyPattern.messages.deleteConfirm'),
-    t('member.dutyPattern.actions.delete')
-  )) return
+  if (!await confirmAction({
+    title: 'member.dutyPattern.messages.deleteTitle',
+    message: 'member.dutyPattern.messages.deleteConfirm',
+    confirmLabel: 'member.dutyPattern.messages.deleteAction',
+    destructive: true,
+  })) return
 
   saving.value = true
   try {
@@ -171,7 +174,7 @@ onMounted(loadPattern)
 </script>
 
 <template>
-  <section class="rounded-xl shadow-sm p-4 sm:p-6 mb-4 bg-dp-bg-card border border-dp-border-primary">
+  <section class="rounded-xl shadow-sm p-4 sm:p-6 mb-4 max-sm:rounded-lg max-sm:p-4 bg-dp-bg-card border border-dp-border-primary">
     <h2 class="text-lg font-semibold mb-4 flex items-center gap-2 text-dp-text-primary">
       <CalendarDays class="w-5 h-5 text-dp-text-secondary" />
       {{ t('member.dutyPattern.sectionTitle') }}
@@ -236,7 +239,7 @@ onMounted(loadPattern)
           </span>
           <span>{{ t('member.dutyPattern.effectiveFrom', { month: pattern.effectiveFrom }) }}</span>
         </div>
-        <span class="flex shrink-0 items-center gap-0.5 text-sm font-medium text-dp-accent">
+        <span class="flex shrink-0 items-center gap-0.5 whitespace-nowrap text-sm font-medium text-dp-accent">
           {{ t('member.dutyPattern.summary.edit') }}
           <ChevronRight class="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
         </span>

@@ -200,9 +200,24 @@ describe('MemberView name change', () => {
     triggerHost(saveButton(root), 'onClick')
     await flush()
 
-    expect(mocks.showError).toHaveBeenCalledExactlyOnceWith('member.profile.nameChange.failed')
+    // A5: a failed save stays inside the editor, right above its footer, instead of a separate alert.
+    const inlineError = findHostNode(root, (node) => node.props.role === 'alert')
+    expect(inlineError).not.toBeNull()
+    expect(hostText(inlineError!)).toContain('member.profile.nameChange.failed')
+    expect(mocks.showError).not.toHaveBeenCalled()
     expect(mocks.setUser).not.toHaveBeenCalled()
     expect(findHostNode(root, (node) => node.type === 'input' && node.props.id === 'member-name-input')).not.toBeNull()
+
+    type(input, 'Another')
+    await flush()
+    expect(findHostNode(root, (node) => node.props.role === 'alert')).toBeNull()
+  })
+
+  it('offers cancel rather than close next to the save button (A1)', async () => {
+    const root = await mountMember()
+    await openNameModal(root)
+    expect(button(root, (node) => hostText(node).trim() === 'common.actions.cancel')).not.toBeNull()
+    expect(button(root, (node) => hostText(node).trim() === 'common.actions.close')).toBeNull()
   })
 
   it('rejects a name blocked by the content filter without calling the API', async () => {

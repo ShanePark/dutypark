@@ -1,4 +1,5 @@
 import type { ReportReason, ReportStatus, ReportTargetType } from '@/types/report'
+import { formatDisplayDateTime } from '@/utils/date'
 
 /** Member-facing labels. The admin namespace stays separate: its wording is internal. */
 export const MY_REPORT_STATUS_LABEL_KEYS: Record<ReportStatus, string> = {
@@ -41,12 +42,5 @@ export function myReportStatusToneClass(status: ReportStatus): string {
 
 /** The server sends a `LocalDateTime`, so it is read in the reader's own time zone. */
 export function formatSupportDateTime(value: string, locale: string): string {
-  return new Intl.DateTimeFormat(locale, {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false,
-  }).format(new Date(value))
+  return formatDisplayDateTime(value, locale)
 }

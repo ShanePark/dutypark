@@ -49,10 +49,10 @@ onMounted(async () => {
   <div class="max-w-4xl mx-auto px-4 py-6">
     <PageHeader :title="t('more.title')" :icon="MoreHorizontal" />
 
-    <section class="mb-4 overflow-hidden rounded-xl border border-dp-border-primary bg-dp-bg-card shadow-sm">
+    <section class="mb-4 overflow-hidden rounded-xl border border-dp-border-primary bg-dp-bg-card shadow-sm max-sm:shadow-none">
       <router-link
         :to="MORE_PROFILE_PATH"
-        class="more-menu-item flex min-h-16 w-full items-center gap-3 px-4 py-3 transition-colors"
+        class="more-menu-item flex min-h-16 max-sm:min-h-[72px] w-full items-center gap-3 px-4 py-3 transition-colors"
       >
         <ProfileAvatar
           :member-id="profileMemberId"
@@ -60,9 +60,10 @@ onMounted(async () => {
           :has-profile-photo="profile?.hasProfilePhoto"
           :profile-photo-version="profile?.profilePhotoVersion"
           size="md"
+          class="max-sm:w-12 max-sm:h-12"
         />
         <span class="flex min-w-0 flex-1 flex-col">
-          <span class="truncate text-sm font-medium text-dp-text-primary">{{ profileName }}</span>
+          <span class="truncate text-sm max-sm:text-base font-medium text-dp-text-primary">{{ profileName }}</span>
           <span v-if="profileSubtitle" class="truncate text-xs text-dp-text-secondary">
             {{ profileSubtitle }}
           </span>
@@ -74,7 +75,7 @@ onMounted(async () => {
     <section
       v-for="(group, groupIndex) in menuGroups"
       :key="groupIndex"
-      class="mb-4 overflow-hidden rounded-xl border border-dp-border-primary bg-dp-bg-card shadow-sm"
+      class="mb-4 overflow-hidden rounded-xl border border-dp-border-primary bg-dp-bg-card shadow-sm max-sm:shadow-none"
     >
       <ul>
         <li
@@ -86,8 +87,8 @@ onMounted(async () => {
             :to="item.path"
             class="more-menu-item flex min-h-[56px] w-full items-center gap-3 px-4 py-3 transition-colors"
           >
-            <component :is="item.icon" class="h-5 w-5 shrink-0 text-dp-text-secondary" />
-            <span class="flex-1 truncate text-sm font-medium text-dp-text-primary">
+            <component :is="item.icon" class="h-5 w-5 shrink-0 text-dp-text-secondary max-sm:text-dp-text-primary" />
+            <span class="flex-1 truncate text-sm max-sm:text-base font-medium text-dp-text-primary">
               {{ t(item.labelKey) }}
             </span>
             <span
@@ -102,14 +103,14 @@ onMounted(async () => {
       </ul>
     </section>
 
-    <section class="overflow-hidden rounded-xl border border-dp-border-primary bg-dp-bg-card shadow-sm">
+    <section class="overflow-hidden rounded-xl border border-dp-border-primary bg-dp-bg-card shadow-sm max-sm:shadow-none">
       <button
         type="button"
         class="more-menu-item more-menu-item--danger flex min-h-[56px] w-full items-center gap-3 px-4 py-3 transition-colors cursor-pointer"
         @click="confirmAndLogout"
       >
         <LogOut class="h-5 w-5 shrink-0" />
-        <span class="flex-1 text-left text-sm font-medium">{{ t('member.logout') }}</span>
+        <span class="flex-1 text-left text-sm max-sm:text-base font-medium">{{ t('member.logout') }}</span>
       </button>
     </section>
 

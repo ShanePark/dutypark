@@ -1,0 +1,147 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { defineComponent, h, nextTick, reactive, ref } from 'vue'
+import { findHostNode, findHostNodes, hostText, mountHost, triggerHost, type HostNode } from '@/test/hostRenderer'
+import source from './NotificationListView.vue?raw'
+
+const mocks = vi.hoisted(() => ({
+  getNotifications: vi.fn(),
+  confirmAction: vi.fn(),
+  showInfo: vi.fn(),
+  toastError: vi.fn(),
+}))
+const store = reactive({ unreadCount: 0, fetchUnreadCount: vi.fn() })
+
+vi.mock('vue-i18n', async original => ({
+  ...await original<typeof import('vue-i18n')>(),
+  useI18n: () => ({ locale: ref('ko'), t: (key: string) => `t:${key}` }),
+}))
+vi.mock('vue-router', () => ({
+  useRoute: () => ({ query: {} }),
+  useRouter: () => ({ replace: vi.fn() }),
+}))
+vi.mock('@/api/notification', () => ({
+  notificationApi: {
+    getNotifications: mocks.getNotifications,
+    markAsRead: vi.fn(),
+    markAllAsRead: vi.fn(),
+    deleteAllRead: vi.fn(),
+    deleteNotification: vi.fn(),
+  },
+}))
+vi.mock('@/stores/notification', () => ({ useNotificationStore: () => store }))
+vi.mock('@/composables/useNotificationNavigation', () => ({
+  useNotificationNavigation: () => ({ navigateToNotification: vi.fn() }),
+}))
+vi.mock('@/composables/useSwal', () => ({
+  useSwal: () => ({
+    confirmAction: mocks.confirmAction,
+    showInfo: mocks.showInfo,
+    toastError: mocks.toastError,
+    toastSuccess: vi.fn(),
+  }),
+}))
+vi.mock('@/utils/notificationFormatter', () => ({
+  formatNotificationMessage: () => 'message',
+  getNotificationActor: () => null,
+}))
+vi.mock('@/utils/date', async original => ({
+  ...await original<typeof import('@/utils/date')>(),
+  formatDisplayDateTime: (value: string) => `display:${value}`,
+}))
+vi.mock('@/components/common/PageHeader.vue', () => ({
+  default: defineComponent({ setup: (_props, { slots }) => () => h('page-header', slots.default?.()) }),
+}))
+vi.mock('@/components/common/ProfileAvatar.vue', () => ({
+  default: defineComponent({ setup: () => () => null }),
+}))
+
+import NotificationListView from './NotificationListView.vue'
+
+function notification(id: string, isRead: boolean) {
+  return { id, type: 'FRIEND_REQUEST', actorId: 1, payload: {}, isRead, createdAt: '2026-11-29T10:00:00' }
+}
+
+function page(content: unknown[]) {
+  return { content, number: 0, totalPages: 1 }
+}
+
+const apps: ReturnType<typeof mountHost>['app'][] = []
+
+async function settle() {
+  for (let index = 0; index < 5; index++) {
+    await Promise.resolve()
+    await nextTick()
+  }
+}
+
+async function mount() {
+  const mounted = mountHost(NotificationListView)
+  apps.push(mounted.app)
+  await settle()
+  return mounted.root
+}
+
+function buttonsWith(root: HostNode, key: string) {
+  return findHostNodes(root, node => node.type === 'button' && hostText(node).includes(key))
+}
+
+beforeEach(() => {
+  vi.clearAllMocks()
+  store.unreadCount = 0
+})
+afterEach(() => { apps.splice(0).forEach(app => app.unmount()) })
+
+describe('notification list bulk actions (W7)', () => {
+  it('disables both bulk actions when there is nothing to act on', async () => {
+    mocks.getNotifications.mockResolvedValue(page([]))
+    const root = await mount()
+    const markAll = buttonsWith(root, 't:notifications.list.markAllAsReadShort')
+    const deleteRead = buttonsWith(root, 't:notifications.list.deleteReadShort')
+    expect(markAll.length).toBeGreaterThan(0)
+    expect(deleteRead.length).toBeGreaterThan(0)
+    for (const button of [...markAll, ...deleteRead]) expect(button.props.disabled).toBe(true)
+  })
+
+  it('enables only the action that has something to act on', async () => {
+    mocks.getNotifications.mockResolvedValue(page([notification('a', true)]))
+    const root = await mount()
+    for (const button of buttonsWith(root, 't:notifications.list.markAllAsReadShort')) expect(button.props.disabled).toBe(true)
+    for (const button of buttonsWith(root, 't:notifications.list.deleteReadShort')) expect(button.props.disabled).toBe(false)
+
+    store.unreadCount = 3
+    await settle()
+    for (const button of buttonsWith(root, 't:notifications.list.markAllAsReadShort')) expect(button.props.disabled).toBe(false)
+  })
+
+  it('places the phone bulk actions in the retention notice row', () => {
+    const row = source.slice(source.indexOf('notification-phone-actions'))
+    expect(source).toMatch(/class="[^"]*notification-phone-actions[^"]*m-only/)
+    expect(row.indexOf('retentionNotice')).toBeGreaterThan(-1)
+    expect(source).toMatch(/notification-action-btn m-hidden/)
+    expect(source).toMatch(/notification-delete-btn m-hidden/)
+  })
+})
+
+describe('notification list states and dates (W3/A7)', () => {
+  it('shows a retryable error instead of an empty list when loading fails', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    mocks.getNotifications.mockRejectedValueOnce(new Error('offline'))
+    const root = await mount()
+    const alert = findHostNode(root, node => node.props.role === 'alert')
+    expect(alert).not.toBeNull()
+    expect(hostText(root)).not.toContain('t:notifications.common.empty')
+
+    mocks.getNotifications.mockResolvedValueOnce(page([notification('a', false)]))
+    const retry = findHostNodes(alert!, node => node.type === 'button')[0]!
+    triggerHost(retry, 'onClick')
+    await settle()
+    expect(mocks.getNotifications).toHaveBeenCalledTimes(2)
+    expect(findHostNode(root, node => node.props.role === 'alert')).toBeNull()
+  })
+
+  it('formats the absolute date with the shared display format', async () => {
+    mocks.getNotifications.mockResolvedValue(page([notification('a', false)]))
+    const root = await mount()
+    expect(hostText(root)).toContain('display:2026-11-29T10:00:00')
+  })
+})

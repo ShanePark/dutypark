@@ -7,6 +7,7 @@ import { dashboardApi } from '@/api/dashboard'
 import { friendApi } from '@/api/member'
 import { useSwal } from '@/composables/useSwal'
 import { isLightColor } from '@/utils/color'
+import { formatDisplayDate, formatDisplayTime } from '@/utils/date'
 import type {
   DashboardMyDetail,
   DashboardFriendDetail,
@@ -30,7 +31,7 @@ import {
 const router = useRouter()
 const authStore = useAuthStore()
 const { t, locale } = useI18n()
-const { showWarning, confirm, toastSuccess } = useSwal()
+const { showWarning, confirmAction, toastSuccess } = useSwal()
 
 const myInfoLoading = ref(false)
 const friendInfoLoading = ref(false)
@@ -39,14 +40,7 @@ const friendInfoInitialized = ref(false)
 const myInfoError = ref<string | null>(null)
 const friendInfoError = ref<string | null>(null)
 
-const today = computed(() => {
-  return new Date().toLocaleDateString(locale.value, {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-    weekday: 'long',
-  })
-})
+const today = computed(() => formatDisplayDate(new Date(), locale.value))
 
 const myInfo = ref<DashboardMyDetail | null>(null)
 const friendInfo = ref<DashboardFriendInfo | null>(null)
@@ -307,10 +301,7 @@ function printScheduleTime(startDateTime: string) {
   if (date.getHours() === 0 && date.getMinutes() === 0) {
     return ''
   }
-  return date.toLocaleTimeString(locale.value, {
-    hour: '2-digit',
-    minute: '2-digit',
-  })
+  return formatDisplayTime(date)
 }
 
 function openSearchModal() {
@@ -358,10 +349,12 @@ async function search(keyword = searchKeyword.value, page = 0) {
 
 async function requestFriend(member: MemberPreviewDto) {
   if (!member.id) return
-  if (!await confirm(
-    t('dashboard.friendRequest.confirm', { name: member.name }),
-    t('dashboard.friendRequest.title'),
-  )) return
+  if (!await confirmAction({
+    title: 'dashboard.friendRequest.title',
+    message: 'dashboard.friendRequest.confirm',
+    params: { name: member.name },
+    confirmLabel: 'friends.messages.sendAction',
+  })) return
   try {
     await friendApi.sendFriendRequest(member.id)
     // Remove from search results to show it's been requested
