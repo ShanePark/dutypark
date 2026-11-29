@@ -7,11 +7,7 @@ const { get, post, patch, remove } = vi.hoisted(() => ({
   remove: vi.fn(),
 }))
 
-vi.mock('axios', () => ({
-  default: {
-    create: () => ({ get, post, patch, delete: remove }),
-  },
-}))
+vi.mock('./client', () => ({ adminApiClient: { get, post, patch, delete: remove } }))
 
 import { adminApi } from './admin'
 
@@ -39,19 +35,62 @@ describe('adminApi report management', () => {
     })
   })
 
-  it('patches the report status with an admin memo', () => {
-    adminApi.updateReportStatus('report-id', { status: 'RESOLVED', memo: 'deleted the schedule' })
+  it('filters the report list by the reported member', () => {
+    adminApi.getReports('ALL', 0, 10, 42)
 
-    expect(patch).toHaveBeenCalledWith('/reports/report-id/status', {
-      status: 'RESOLVED',
-      memo: 'deleted the schedule',
+    expect(get).toHaveBeenCalledWith('/reports', {
+      params: { status: undefined, page: 0, size: 10, reportedMemberId: 42 },
     })
   })
 
-  it('deletes the reported content through the target endpoint', () => {
-    adminApi.deleteReportTarget('report-id')
+  it('closes a report with actions through the resolve endpoint', () => {
+    adminApi.resolveReport('report-id', {
+      actions: ['DELETE_CONTENT'],
+      memo: 'deleted the schedule',
+      includeSameTargetOpen: true,
+      expectedScheduleVersion: 5,
+    })
 
-    expect(remove).toHaveBeenCalledWith('/reports/report-id/target')
+    expect(post).toHaveBeenCalledWith('/reports/report-id/resolve', {
+      actions: ['DELETE_CONTENT'],
+      memo: 'deleted the schedule',
+      includeSameTargetOpen: true,
+      expectedScheduleVersion: 5,
+    })
+  })
+
+  it('closes a report without action through the dismiss endpoint', () => {
+    adminApi.dismissReport('report-id', { reason: 'DUPLICATE', includeSameTargetOpen: false })
+
+    expect(post).toHaveBeenCalledWith('/reports/report-id/dismiss', {
+      reason: 'DUPLICATE',
+      includeSameTargetOpen: false,
+    })
+  })
+
+  it('changes a closed decision through the decision endpoint', () => {
+    adminApi.changeReportDecision('report-id', { status: 'DISMISSED', dismissReason: 'NOT_VIOLATION', reason: 'misread' })
+
+    expect(post).toHaveBeenCalledWith('/reports/report-id/decision', {
+      status: 'DISMISSED',
+      dismissReason: 'NOT_VIOLATION',
+      reason: 'misread',
+    })
+  })
+
+  it('saves only the internal memo', () => {
+    adminApi.updateReportMemo('report-id', '')
+
+    expect(patch).toHaveBeenCalledWith('/reports/report-id/memo', { memo: '' })
+  })
+
+  it('points the snapshot photo at the admin-only endpoint', () => {
+    expect(adminApi.reportSnapshotPhotoUrl('report-id')).toBe('/admin/api/reports/report-id/snapshot-photo')
+  })
+
+  it('no longer exposes the removed status and target endpoints', () => {
+    expect('updateReportStatus' in adminApi).toBe(false)
+    expect('deleteReportTarget' in adminApi).toBe(false)
   })
 })
 
@@ -79,16 +118,10 @@ describe('adminApi inquiry management', () => {
   })
 })
 
-describe('adminApi member suspension', () => {
-  it('suspends a member with POST on the suspension sub-resource', () => {
-    adminApi.suspendMember(7)
-
-    expect(post).toHaveBeenCalledWith('/members/7/suspension')
-  })
-
-  it('lifts a suspension with DELETE on the same sub-resource', () => {
-    adminApi.unsuspendMember(7)
-
-    expect(remove).toHaveBeenCalledWith('/members/7/suspension')
+describe('adminApi member management', () => {
+  it('leaves member management to the admin members client', () => {
+    for (const name of ['getMembers', 'getMemberDetail', 'getAllRefreshTokens', 'suspendMember', 'unsuspendMember']) {
+      expect(adminApi).not.toHaveProperty(name)
+    }
   })
 })

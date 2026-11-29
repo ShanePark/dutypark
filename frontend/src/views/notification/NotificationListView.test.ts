@@ -120,6 +120,10 @@ describe('notification list bulk actions (W7)', () => {
     expect(source).toMatch(/notification-action-btn m-hidden/)
     expect(source).toMatch(/notification-delete-btn m-hidden/)
   })
+
+  it('wraps titles at word boundaries in up to three lines on phones only', () => {
+    expect(source).toContain(": 'line-clamp-2 max-sm:line-clamp-3 max-sm:break-words max-sm:break-keep'")
+  })
 })
 
 describe('notification list states and dates (W3/A7)', () => {

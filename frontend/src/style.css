@@ -1987,18 +1987,6 @@ div.swal2-popup.swal2-toast.colored-toast-success .swal2-title::before {
     }
 }
 
-/* ====================================
-   Notification System Styles
-   ==================================== */
-
-/* Line clamp utility for notification content */
-.line-clamp-2 {
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-}
-
 /* Mobile web parity: phone-only overrides (docs/design/mobile-web-parity.md).
    Keep these two blocks last and unlayered: the component classes above are unlayered
    too and beat Tailwind utilities, so only a later unlayered rule can override them.

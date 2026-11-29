@@ -1,79 +1,30 @@
-import axios from 'axios'
+import { adminApiClient as adminClient } from './client'
 import type {
   PageResponse,
   SimpleTeam,
   TeamCreateDto,
   TeamDto,
   TeamNameCheckResult,
-  AdminMemberDto,
-  AdminMemberDetailDto,
-  RefreshTokenDto,
 } from '@/types'
 import type {
   AdminInquiryDto,
   AdminReportDetailDto,
   AdminReportSummaryDto,
+  ChangeReportDecisionRequest,
+  DismissReportRequest,
   InquiryStatusFilter,
   ReportStatusFilter,
+  ResolveReportRequest,
   UpdateInquiryStatusRequest,
-  UpdateReportStatusRequest,
 } from '@/types/adminModeration'
 
-// Separate axios instance for admin API (different base path)
-// Cookies are sent automatically via withCredentials
-const adminClient = axios.create({
-  baseURL: '/admin/api',
-  timeout: 30000,
-  headers: {
-    'Content-Type': 'application/json',
-  },
-  withCredentials: true,
-})
+/** Also the base of `adminClient`; used for URLs loaded outside axios. */
+const ADMIN_API_BASE = '/admin/api'
 
 /**
  * Admin API Client
  */
 export const adminApi = {
-  // ========== Member Management ==========
-
-  /**
-   * Get members with pagination
-   */
-  getMembers(keyword: string = '', page: number = 0, size: number = 10) {
-    return adminClient.get<PageResponse<AdminMemberDto>>('/members', {
-      params: { keyword: keyword || undefined, page, size },
-    })
-  },
-
-  /**
-   * Get detailed member stats for admin modal
-   */
-  getMemberDetail(memberId: number) {
-    return adminClient.get<AdminMemberDetailDto>(`/members/${memberId}`)
-  },
-
-  /**
-   * Get all refresh tokens (sessions)
-   */
-  getAllRefreshTokens() {
-    return adminClient.get<RefreshTokenDto[]>('/refresh-tokens')
-  },
-
-  /**
-   * Suspend a member: sign-in is refused and every existing session is revoked.
-   * Idempotent when the member is already suspended.
-   */
-  suspendMember(memberId: number) {
-    return adminClient.post(`/members/${memberId}/suspension`)
-  },
-
-  /**
-   * Lift a member suspension. Idempotent when the member is not suspended.
-   */
-  unsuspendMember(memberId: number) {
-    return adminClient.delete(`/members/${memberId}/suspension`)
-  },
-
   // ========== Team Management ==========
 
   /**
@@ -109,35 +60,66 @@ export const adminApi = {
   // ========== Report Management ==========
 
   /**
-   * Get content reports with pagination. `ALL` drops the status filter.
+   * Get content reports with pagination. `ALL` drops the status filter. The server orders
+   * every open report oldest first, then the closed ones newest first.
    */
-  getReports(status: ReportStatusFilter = 'OPEN', page: number = 0, size: number = 10) {
+  getReports(
+    status: ReportStatusFilter = 'OPEN',
+    page: number = 0,
+    size: number = 10,
+    reportedMemberId: number | null = null,
+  ) {
     return adminClient.get<PageResponse<AdminReportSummaryDto>>('/reports', {
-      params: { status: status === 'ALL' ? undefined : status, page, size },
+      params: {
+        status: status === 'ALL' ? undefined : status,
+        page,
+        size,
+        ...(reportedMemberId == null ? {} : { reportedMemberId }),
+      },
     })
   },
 
   /**
-   * Get a single report with its snapshot and moderation state
+   * Get a single report with its snapshot, same-target reports and history
    */
   getReport(reportId: string) {
     return adminClient.get<AdminReportDetailDto>(`/reports/${reportId}`)
   },
 
   /**
-   * Resolve or dismiss a report, optionally recording an admin memo.
-   * An omitted memo keeps the one already recorded; an empty memo clears it.
+   * 조치 후 종결: run the actions and close the report (and, by default, the other open
+   * reports on the same target) in one transaction.
    */
-  updateReportStatus(reportId: string, request: UpdateReportStatusRequest) {
-    return adminClient.patch<AdminReportDetailDto>(`/reports/${reportId}/status`, request)
+  resolveReport(reportId: string, request: ResolveReportRequest) {
+    return adminClient.post<AdminReportDetailDto>(`/reports/${reportId}/resolve`, request)
   },
 
   /**
-   * Delete the reported content. Member targets are not deletable.
+   * 조치 없이 종결
    */
-  deleteReportTarget(reportId: string, expectedCurrentVersion?: number) {
-    if (expectedCurrentVersion == null) return adminClient.delete<AdminReportDetailDto>(`/reports/${reportId}/target`)
-    return adminClient.delete<AdminReportDetailDto>(`/reports/${reportId}/target`, { params: { expectedCurrentVersion } })
+  dismissReport(reportId: string, request: DismissReportRequest) {
+    return adminClient.post<AdminReportDetailDto>(`/reports/${reportId}/dismiss`, request)
+  },
+
+  /**
+   * 결정 변경 on a closed report. Records history only; nothing already done is undone.
+   */
+  changeReportDecision(reportId: string, request: ChangeReportDecisionRequest) {
+    return adminClient.post<AdminReportDetailDto>(`/reports/${reportId}/decision`, request)
+  },
+
+  /**
+   * Save only the internal memo. A blank memo clears it.
+   */
+  updateReportMemo(reportId: string, memo: string) {
+    return adminClient.patch<AdminReportDetailDto>(`/reports/${reportId}/memo`, { memo })
+  },
+
+  /**
+   * The profile photo copied when the report was created. Not cacheable; fetch it with credentials.
+   */
+  reportSnapshotPhotoUrl(reportId: string) {
+    return `${ADMIN_API_BASE}/reports/${reportId}/snapshot-photo`
   },
 
   // ========== Inquiry Management ==========

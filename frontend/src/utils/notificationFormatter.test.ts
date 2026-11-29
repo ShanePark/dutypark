@@ -30,6 +30,10 @@ const templates: Record<string, string> = {
   'notifications.items.todoStatusDoneFallback.v1': '[{todoTitle}] TODO가 완료 처리되었습니다.',
   'notifications.items.inquiryAnswered.v1': '문의 [{subject}]에 답변이 등록되었습니다.',
   'notifications.items.inquiryAnsweredFallback.v1': '문의에 답변이 등록되었습니다.',
+  'notifications.items.reportReviewedResolved.v1': '신고하신 내용을 검토해 조치했습니다.',
+  'notifications.items.reportReviewedDismissed.v1': '검토했지만 조치할 사항을 찾지 못했습니다.',
+  'notifications.items.reportReviewedFallback.v1': '신고하신 내용을 검토했습니다.',
+  'notifications.items.profileNameReset.v1': '운영 정책에 따라 이름이 초기화되었습니다. 새 이름을 설정해 주세요.',
 }
 
 const t: NotificationTranslate = (key, params = {}) => {
@@ -76,6 +80,8 @@ const supportedTypes: NotificationDto['type'][] = [
   'TODO_STATUS_IN_PROGRESS',
   'TODO_STATUS_DONE',
   'INQUIRY_ANSWERED',
+  'REPORT_REVIEWED',
+  'PROFILE_NAME_RESET',
 ]
 
 describe('notificationFormatter', () => {
@@ -298,6 +304,37 @@ describe('notificationFormatter', () => {
     })
 
     expect(formatNotificationMessage(notification, t)).toBe('문의에 답변이 등록되었습니다.')
+  })
+
+  it.each([
+    ['RESOLVED', '신고하신 내용을 검토해 조치했습니다.'],
+    ['DISMISSED', '검토했지만 조치할 사항을 찾지 못했습니다.'],
+    ['SOMETHING_NEW', '신고하신 내용을 검토했습니다.'],
+    [undefined, '신고하신 내용을 검토했습니다.'],
+  ])('tells the reporter the %s outcome without naming any action', (outcome, message) => {
+    const notification = createNotification({
+      type: 'REPORT_REVIEWED',
+      referenceType: 'REPORT',
+      referenceId: '0f2b6d4c-2d5f-4f4c-9a53-9d0f2b6d4c2d',
+      actorId: null,
+      payload: { version: 1, outcome } as NotificationDto['payload'],
+    })
+
+    expect(formatNotificationMessage(notification, t)).toBe(message)
+    expect(getNotificationActor(notification)).toBeNull()
+  })
+
+  it('asks a member whose name was reset to pick a new one', () => {
+    const notification = createNotification({
+      type: 'PROFILE_NAME_RESET',
+      referenceType: 'PROFILE',
+      referenceId: '42',
+      actorId: null,
+      payload: { version: 1 },
+    })
+
+    expect(formatNotificationMessage(notification, t)).toBe('운영 정책에 따라 이름이 초기화되었습니다. 새 이름을 설정해 주세요.')
+    expect(getNotificationActor(notification)).toBeNull()
   })
 
   it('uses fallback copy when actor name is blank', () => {

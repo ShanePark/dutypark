@@ -1,817 +1,653 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import BaseModal from '@/components/common/BaseModal.vue'
+import { CalendarDays, ChevronRight, KeyRound, Loader2, ShieldBan, ShieldCheck, X } from '@lucide/vue'
+import type { AdminMemberDetail, AdminMemberRef } from '@/types/adminMembers'
+import type { MemberStatus } from '@/types'
+import { useEscapeKey } from '@/composables/useEscapeKey'
+import { useBodyScrollLock } from '@/composables/useBodyScrollLock'
 import ProfileAvatar from '@/components/common/ProfileAvatar.vue'
-import type { AdminMemberDetailDto, AdminMemberDto } from '@/types'
-import { getVisibilityIcon, getVisibilityLabel } from '@/utils/visibility'
+import MiddleEllipsis from '@/components/common/MiddleEllipsis.vue'
+import LoadingState from '@/components/common/LoadingState.vue'
+import ErrorState from '@/components/common/ErrorState.vue'
+import { getVisibilityLabel } from '@/utils/visibility'
+import { formatDisplayDateTime } from '@/utils/date'
 import { MEMBER_STATUS_LABEL_KEYS, memberStatusToneClass } from './adminModerationLabels'
-import { getCalendarDayDifference } from './adminMemberDetailRelativeTime'
 import {
-  Bell,
-  CalendarDays,
-  ChevronRight,
-  Eye,
-  Key,
-  ListTodo,
-  Loader2,
-  Shield,
-  Smartphone,
-  UserCog,
-  Users,
-  X,
-} from '@lucide/vue'
+  DELETION_JOB_STATUS_LABEL_KEYS,
+  formatMemberActivity,
+  memberActionAvailability,
+  memberJoinedLabel,
+  memberLoginMethodLabelKeys,
+  memberReportsLocation,
+} from './adminMemberPresentation'
+import AdminMemberSessions from './AdminMemberSessions.vue'
+import AdminMemberActionHistory from './AdminMemberActionHistory.vue'
 
 const props = withDefaults(defineProps<{
   open: boolean
-  member: AdminMemberDto | null
-  memberDetail: AdminMemberDetailDto | null
-  loading: boolean
-  loadError: string | null
+  /** The member being shown; known before the detail loads. */
+  member: AdminMemberRef | null
+  memberDetail: AdminMemberDetail | null
+  loading?: boolean
+  loadError?: string | null
   suspensionWorking?: boolean
+  currentAdminId?: number | null
+  /** Bumped by the parent after an action so sessions and history reload. */
+  refreshKey?: number
 }>(), {
+  loading: false,
+  loadError: null,
   suspensionWorking: false,
+  currentAdminId: null,
+  refreshKey: 0,
 })
 
 const emit = defineEmits<{
   close: []
   retry: []
   goToSchedule: [memberId: number]
-  changePassword: [member: AdminMemberDto]
-  suspend: [member: AdminMemberDto]
-  unsuspend: [member: AdminMemberDto]
+  changePassword: [member: AdminMemberRef]
+  suspend: [member: AdminMemberRef]
+  unsuspend: [member: AdminMemberRef]
+  openMember: [memberId: number]
+  sessionsChanged: []
 }>()
 
 const { t, locale } = useI18n()
-const effectiveMember = computed(() => props.memberDetail ?? props.member)
-const memberStatus = computed(() => props.memberDetail?.status ?? props.member?.status ?? null)
-const isSuspended = computed(() => memberStatus.value === 'SUSPENDED')
-const visibilityLabel = computed(() => {
-  locale.value
-  if (!props.memberDetail) return t('admin.memberDetail.loading')
-  return getVisibilityLabel(props.memberDetail.calendarVisibility)
-})
-const visibilityIcon = computed(() => {
-  if (!props.memberDetail) return Eye
-  return getVisibilityIcon(props.memberDetail.calendarVisibility)
-})
+const closeButton = ref<HTMLButtonElement | null>(null)
+let returnFocus: HTMLElement | null = null
 
-const roleBadges = computed(() => {
-  if (!props.memberDetail) return []
+const isOpen = computed(() => props.open)
+useBodyScrollLock(isOpen)
+useEscapeKey(isOpen, () => emit('close'))
 
-  const badges: Array<{ label: string; tone: string }> = []
-  if (props.memberDetail.serviceAdmin) badges.push({ label: t('admin.memberDetail.badges.serviceAdmin'), tone: 'accent' })
-  if (props.memberDetail.teamAdmin) badges.push({ label: t('admin.memberDetail.badges.teamLead'), tone: 'success' })
-  if (!props.memberDetail.teamAdmin && props.memberDetail.teamManager) badges.push({ label: t('admin.memberDetail.badges.teamManager'), tone: 'warning' })
-  if (props.memberDetail.auxiliaryAccount) badges.push({ label: t('admin.memberDetail.badges.auxiliaryAccount'), tone: 'muted' })
-  if (!badges.length) badges.push({ label: t('admin.memberDetail.badges.member'), tone: 'muted' })
-  return badges
-})
-
-const loginBadges = computed(() => {
-  if (!props.memberDetail) return []
-
-  const badges: string[] = []
-  if (props.memberDetail.hasPassword) badges.push(t('admin.memberDetail.badges.password'))
-  props.memberDetail.authProviders.forEach((provider) => {
-    if (provider === 'KAKAO') badges.push(t('admin.memberDetail.badges.kakao'))
-    else if (provider === 'NAVER') badges.push(t('admin.memberDetail.badges.naver'))
-    else badges.push(provider)
-  })
-  if (!badges.length) badges.push(t('admin.memberDetail.badges.noLoginMethods'))
-  return badges
-})
-
-const heroStats = computed(() => {
-  if (!props.memberDetail) return []
-
-  return [
-    {
-      label: t('admin.memberDetail.hero.totalSchedules'),
-      value: formatNumber(props.memberDetail.totalScheduleCount),
-      caption: t('admin.memberDetail.hero.totalSchedulesCaption', {
-        count: formatNumber(props.memberDetail.upcomingScheduleCount),
-      }),
-      icon: CalendarDays,
-    },
-    {
-      label: t('admin.memberDetail.hero.totalTodos'),
-      value: formatNumber(props.memberDetail.totalTodoCount),
-      caption: t('admin.memberDetail.hero.totalTodosCaption', {
-        count: formatNumber(props.memberDetail.inProgressTodoCount),
-      }),
-      icon: ListTodo,
-    },
-    {
-      label: t('admin.memberDetail.hero.activeSessions'),
-      value: formatNumber(props.memberDetail.activeSessionCount),
-      caption: t('admin.memberDetail.hero.activeSessionsCaption', {
-        count: formatNumber(props.memberDetail.pushEnabledSessionCount),
-      }),
-      icon: Smartphone,
-    },
-    {
-      label: t('admin.memberDetail.hero.unreadNotifications'),
-      value: formatNumber(props.memberDetail.unreadNotificationCount),
-      caption: t('admin.memberDetail.hero.unreadNotificationsCaption', {
-        count: formatNumber(props.memberDetail.totalNotificationCount),
-      }),
-      icon: Bell,
-    },
-    {
-      label: t('admin.memberDetail.hero.friends'),
-      value: formatNumber(props.memberDetail.friendCount),
-      caption: t('admin.memberDetail.hero.friendsCaption', {
-        count: formatNumber(props.memberDetail.familyCount),
-      }),
-      icon: Users,
-    },
-    {
-      label: t('admin.memberDetail.hero.managedAccounts'),
-      value: formatNumber(props.memberDetail.managedMemberCount),
-      caption: t('admin.memberDetail.hero.managedAccountsCaption', {
-        count: formatNumber(props.memberDetail.managerCount),
-      }),
-      icon: UserCog,
-    },
-  ]
-})
-
-const primaryInfoRows = computed(() => {
-  if (!props.memberDetail) return []
-
-  return [
-    {
-      label: t('admin.memberDetail.fields.joinedAt'),
-      value: formatDateLabel(props.memberDetail.createdDate),
-      inlineMeta: formatTimeLabel(props.memberDetail.createdDate),
-      inlineNote: formatSince(props.memberDetail.createdDate),
-      valueClass: 'member-detail-main-strong',
-    },
-    {
-      label: t('admin.memberDetail.fields.lastUpdated'),
-      value: formatDateLabel(props.memberDetail.lastModifiedDate),
-      inlineMeta: formatTimeLabel(props.memberDetail.lastModifiedDate),
-      inlineNote: formatSince(props.memberDetail.lastModifiedDate),
-      valueClass: 'member-detail-main-strong',
-    },
-    {
-      label: t('admin.memberDetail.fields.lastActive'),
-      value: props.memberDetail.lastActiveAt ? formatDateLabel(props.memberDetail.lastActiveAt) : t('admin.memberDetail.values.noActivity'),
-      inlineMeta: props.memberDetail.lastActiveAt ? formatTimeLabel(props.memberDetail.lastActiveAt) : null,
-      inlineNote: props.memberDetail.lastActiveAt ? formatSince(props.memberDetail.lastActiveAt) : null,
-      valueClass: props.memberDetail.lastActiveAt ? 'member-detail-main-strong' : 'member-detail-main-muted',
-    },
-    {
-      label: t('admin.memberDetail.fields.email'),
-      value: props.memberDetail.email || t('admin.memberDetail.values.noEmail'),
-      valueClass: props.memberDetail.email ? 'member-detail-main-break' : 'member-detail-main-muted',
-    },
-    {
-      label: t('admin.memberDetail.fields.team'),
-      value: props.memberDetail.teamName || t('admin.memberDetail.values.noTeam'),
-      valueClass: 'member-detail-main-strong',
-    },
-    {
-      label: t('admin.memberDetail.fields.visibility'),
-      value: visibilityLabel.value,
-      valueClass: 'member-detail-main-strong',
-    },
-  ]
-})
-
-const relationshipGroups = computed(() => {
-  if (!props.memberDetail) return []
-
-  return [
-    {
-      title: t('admin.memberDetail.relationships.managersOfMemberTitle'),
-      emptyText: t('admin.memberDetail.relationships.managersOfMemberEmpty'),
-      items: props.memberDetail.managerNames,
-      countText: t('admin.memberDetail.relationships.countText', {
-        count: formatNumber(props.memberDetail.managerCount),
-      }),
-    },
-    {
-      title: t('admin.memberDetail.relationships.managedByMemberTitle'),
-      emptyText: t('admin.memberDetail.relationships.managedByMemberEmpty'),
-      items: props.memberDetail.managedMemberNames,
-      countText: t('admin.memberDetail.relationships.countText', {
-        count: formatNumber(props.memberDetail.managedMemberCount),
-      }),
-    },
-  ]
-})
-
-const dDaySummary = computed(() => {
-  const dDays = props.memberDetail?.dDays ?? []
-  const privateCount = dDays.filter((dday) => dday.isPrivate).length
-
-  return {
-    total: dDays.length,
-    privateCount,
-    publicCount: dDays.length - privateCount,
+watch(isOpen, async (open) => {
+  if (open) {
+    returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    await nextTick()
+    closeButton.value?.focus()
+  } else {
+    returnFocus?.focus?.()
+    returnFocus = null
   }
 })
 
-function formatNumber(value: number) {
-  return new Intl.NumberFormat(locale.value).format(value)
-}
+const detail = computed(() => (props.memberDetail && props.memberDetail.id === props.member?.id ? props.memberDetail : null))
+const displayName = computed(() => detail.value?.name ?? props.member?.name ?? t('admin.memberDetail.titleFallback'))
+const memberStatus = computed<MemberStatus>(() => detail.value?.status ?? 'ACTIVE')
+const availability = computed(() => (detail.value ? memberActionAvailability(detail.value, props.currentAdminId) : null))
+const isSelf = computed(() => props.member !== null && props.member.id === props.currentAdminId)
 
-function formatDateLabel(value: string) {
-  const date = new Date(value)
-  return new Intl.DateTimeFormat(locale.value, {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  }).format(date)
-}
+const loginLabel = computed(() => (detail.value ? memberLoginMethodLabelKeys(detail.value).map(key => t(key)).join(', ') : ''))
 
-function formatTimeLabel(value: string) {
-  const date = new Date(value)
-  return new Intl.DateTimeFormat(locale.value, {
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false,
-  }).format(date)
-}
+const activityCounts = computed(() => {
+  const value = detail.value
+  if (!value) return []
+  return [
+    { key: 'schedules', label: t('admin.memberDetail.fields.schedules'), value: value.totalScheduleCount },
+    { key: 'todos', label: t('admin.memberDetail.fields.todos'), value: value.totalTodoCount },
+    { key: 'friends', label: t('admin.memberDetail.fields.friends'), value: value.friendCount },
+    { key: 'family', label: t('admin.memberDetail.fields.family'), value: value.familyCount },
+  ]
+})
 
-function formatSince(value: string) {
-  const diffDays = getCalendarDayDifference(value)
+const showDeletion = computed(() => Boolean(detail.value?.deletionRequestedAt || detail.value?.deletionJob))
 
-  if (diffDays === 0) return t('admin.memberDetail.relativeTime.today')
-  if (diffDays < 30) return t('admin.memberDetail.relativeTime.daysAgo', { count: diffDays })
-  if (diffDays < 365) return t('admin.memberDetail.relativeTime.monthsAgo', { count: Math.floor(diffDays / 30) })
-  return t('admin.memberDetail.relativeTime.yearsAgo', { count: Math.floor(diffDays / 365) })
-}
-
-function roleBadgeClass(tone: string) {
-  if (tone === 'accent') return 'bg-dp-accent-soft text-dp-accent'
-  if (tone === 'success') return 'bg-dp-success-soft text-dp-success'
-  if (tone === 'warning') return 'bg-dp-warning-soft text-dp-warning'
-  return 'bg-dp-bg-tertiary text-dp-text-secondary'
-}
-
-function goToSchedule() {
-  if (!effectiveMember.value?.id) return
-  emit('goToSchedule', effectiveMember.value.id)
-}
-
-function openPasswordModal() {
-  if (!props.member) return
-  emit('changePassword', props.member)
+function absolute(value: string | null): string | undefined {
+  return value ? formatDisplayDateTime(value, locale.value) : undefined
 }
 
 function toggleSuspension() {
-  if (!props.member) return
-  if (isSuspended.value) {
+  if (!props.member || props.suspensionWorking || !availability.value) return
+  if (availability.value.showUnsuspend) {
     emit('unsuspend', props.member)
-  } else {
+    return
+  }
+  if (availability.value.showSuspend && !availability.value.suspendBlockedKey) {
     emit('suspend', props.member)
   }
+}
+
+function changePassword() {
+  if (props.member) emit('changePassword', props.member)
+}
+
+function goToSchedule() {
+  if (props.member) emit('goToSchedule', props.member.id)
 }
 </script>
 
 <template>
-  <BaseModal
-    :is-open="open"
-    size="5xl"
-    height="default"
-    rounded
-    z-index="admin"
-    @close="emit('close')"
-  >
-        <div class="modal-header">
-          <div class="min-w-0">
-            <h2>{{ effectiveMember?.name ?? t('admin.memberDetail.titleFallback') }}</h2>
-            <p class="mt-1 text-xs sm:text-sm text-dp-text-secondary">{{ t('admin.memberDetail.subtitle') }}</p>
+  <Teleport to="body">
+    <Transition name="admin-drawer-fade">
+      <div v-if="open" class="admin-drawer-scrim" aria-hidden="true" @click="emit('close')" />
+    </Transition>
+    <Transition name="admin-drawer-slide">
+      <aside
+        v-if="open"
+        class="admin-drawer"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="admin-member-drawer-title"
+      >
+        <header class="admin-drawer-header">
+          <div class="flex items-start gap-3 min-w-0">
+            <ProfileAvatar
+              v-if="member"
+              :member-id="member.id"
+              :name="displayName"
+              :has-profile-photo="detail?.hasProfilePhoto ?? false"
+              :profile-photo-version="detail?.profilePhotoVersion ?? 0"
+              size="md"
+            />
+            <div class="min-w-0 flex-1">
+              <h2 id="admin-member-drawer-title" class="text-lg font-bold leading-tight truncate text-dp-text-primary">{{ displayName }}</h2>
+              <div class="mt-1 flex flex-wrap items-center gap-1.5 text-xs">
+                <span v-if="member" class="text-dp-text-muted tabular-nums">{{ t('admin.memberDetail.fields.id') }} {{ member.id }}</span>
+                <span
+                  v-if="detail"
+                  class="inline-flex items-center rounded-full px-2 py-0.5 font-bold"
+                  :class="memberStatusToneClass(memberStatus)"
+                >{{ t(MEMBER_STATUS_LABEL_KEYS[memberStatus]) }}</span>
+                <span v-if="isSelf" class="admin-drawer-badge">{{ t('admin.memberDetail.badges.self') }}</span>
+                <template v-if="detail">
+                  <span v-if="detail.serviceAdmin" class="admin-drawer-badge">{{ t('admin.memberDetail.badges.serviceAdmin') }}</span>
+                  <span v-if="detail.teamAdmin" class="admin-drawer-badge">{{ t('admin.memberDetail.badges.teamLead') }}</span>
+                  <span v-if="detail.teamManager" class="admin-drawer-badge">{{ t('admin.memberDetail.badges.teamManager') }}</span>
+                  <span v-if="detail.auxiliaryAccount" class="admin-drawer-badge">{{ t('admin.memberDetail.badges.auxiliaryAccount') }}</span>
+                </template>
+              </div>
+            </div>
           </div>
           <button
-            class="p-2 rounded-full hover-close-btn cursor-pointer text-dp-text-muted"
-            @click="emit('close')"
+            ref="closeButton"
+            type="button"
+            class="flex w-10 h-10 flex-shrink-0 items-center justify-center rounded-full cursor-pointer hover-close-btn focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-accent-ring"
             :aria-label="t('admin.memberDetail.closeAria')"
+            @click="emit('close')"
           >
-            <X class="w-5 h-5" />
+            <X class="w-5 h-5 text-dp-text-primary" aria-hidden="true" />
           </button>
-        </div>
+        </header>
 
-        <div class="member-detail-body modal-body p-4 sm:p-5">
-          <div v-if="loading" class="flex min-h-64 items-center justify-center">
-            <div class="flex items-center gap-3 text-dp-text-secondary">
-              <Loader2 class="w-5 h-5 animate-spin" />
-              <span>{{ t('admin.memberDetail.loadingMessage') }}</span>
-            </div>
-          </div>
+        <div class="admin-drawer-body">
+          <LoadingState v-if="loading && !detail" size="section" :label="t('admin.memberDetail.loadingMessage')" />
+          <ErrorState
+            v-else-if="loadError && !detail"
+            size="section"
+            :message="loadError"
+            :retry-label="t('admin.memberDetail.retry')"
+            @retry="emit('retry')"
+          />
+          <template v-else-if="detail">
+            <dl class="admin-drawer-contact">
+              <div>
+                <dt>{{ t('admin.memberDetail.fields.email') }}</dt>
+                <dd>
+                  <MiddleEllipsis v-if="detail.email" :text="detail.email" :tail-length="12" />
+                  <span v-else class="text-dp-text-muted">{{ t('admin.dashboard.values.noEmail') }}</span>
+                </dd>
+              </div>
+              <div>
+                <dt>{{ t('admin.memberDetail.fields.team') }}</dt>
+                <dd :class="{ 'text-dp-text-muted': !detail.teamName }">{{ detail.teamName ?? t('admin.dashboard.values.noTeam') }}</dd>
+              </div>
+            </dl>
 
-          <div v-else-if="loadError" class="member-section-card flex min-h-64 flex-col items-center justify-center gap-4 text-center">
-            <p class="max-w-md text-sm sm:text-base text-dp-text-secondary">
-              {{ loadError }}
-            </p>
-            <button
-              class="min-h-11 rounded-xl bg-dp-surface-strong px-4 py-2 text-sm font-semibold text-dp-text-on-dark transition hover:bg-dp-surface-strong-hover cursor-pointer"
-              @click="emit('retry')"
-            >
-              {{ t('admin.memberDetail.retry') }}
-            </button>
-          </div>
-
-          <div v-else-if="memberDetail" class="space-y-4">
-            <section class="member-section-card member-summary-card">
-              <div class="flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
-                <div class="flex items-start gap-4 min-w-0">
-                  <ProfileAvatar
-                    :member-id="effectiveMember?.id"
-                    :name="effectiveMember?.name"
-                    :has-profile-photo="effectiveMember?.hasProfilePhoto"
-                    :profile-photo-version="effectiveMember?.profilePhotoVersion"
-                    size="xl"
-                  />
-                  <div class="min-w-0">
-                    <div class="flex flex-wrap items-center gap-2">
-                      <h3 class="text-xl sm:text-2xl font-bold text-dp-text-primary truncate">
-                        {{ effectiveMember?.name ?? t('admin.memberDetail.titleFallback') }}
-                      </h3>
-                      <span class="member-inline-badge">ID {{ effectiveMember?.id ?? '-' }}</span>
-                      <span
-                        v-if="memberStatus"
-                        class="member-chip"
-                        :class="memberStatusToneClass(memberStatus)"
-                      >{{ t(MEMBER_STATUS_LABEL_KEYS[memberStatus]) }}</span>
-                    </div>
-                    <p class="mt-1 text-sm sm:text-base text-dp-text-secondary break-all">
-                      {{ effectiveMember?.email || t('admin.memberDetail.values.noEmail') }}
-                    </p>
-                    <p class="mt-1 text-sm text-dp-text-muted">
-                      {{ effectiveMember?.teamName || t('admin.memberDetail.values.noTeam') }}
-                    </p>
-                    <div class="mt-3 flex flex-wrap gap-2">
-                      <span
-                        v-for="badge in roleBadges"
-                        :key="badge.label"
-                        class="member-chip"
-                        :class="roleBadgeClass(badge.tone)"
-                      >
-                        {{ badge.label }}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="grid grid-cols-2 gap-2 xl:w-[18rem]">
-                  <button
-                    class="member-action-button member-action-button-primary"
-                    @click="goToSchedule"
-                  >
-                    <span class="inline-flex items-center gap-1.5">
-                      {{ t('admin.memberDetail.actions.viewSchedule') }}
-                      <ChevronRight class="member-action-button-icon w-4 h-4" />
-                    </span>
-                  </button>
-                  <button
-                    class="member-action-button member-action-button-warning"
-                    @click="openPasswordModal"
-                  >
-                    {{ t('admin.memberDetail.actions.changePassword') }}
-                  </button>
-                  <button
-                    class="member-action-button col-span-2"
-                    :class="isSuspended ? 'member-action-button-warning' : 'member-action-button-danger'"
-                    :disabled="suspensionWorking"
-                    @click="toggleSuspension"
-                  >
-                    {{ isSuspended
+            <section class="admin-drawer-actions" :aria-label="t('admin.memberDetail.actions.label')">
+              <div class="flex flex-wrap gap-2">
+                <button type="button" class="admin-drawer-action hover-interactive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-accent-ring" @click="goToSchedule">
+                  <CalendarDays class="w-4 h-4" aria-hidden="true" />
+                  {{ t('admin.memberDetail.actions.viewSchedule') }}
+                </button>
+                <button
+                  v-if="availability?.showChangePassword"
+                  type="button"
+                  class="admin-drawer-action hover-interactive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-accent-ring"
+                  @click="changePassword"
+                >
+                  <KeyRound class="w-4 h-4" aria-hidden="true" />
+                  {{ t('admin.memberDetail.actions.changePassword') }}
+                </button>
+              </div>
+              <div v-if="availability && (availability.showSuspend || availability.showUnsuspend)" class="admin-drawer-danger-zone">
+                <button
+                  type="button"
+                  class="admin-drawer-action focus-visible:outline-none focus-visible:ring-2"
+                  :class="availability.showUnsuspend
+                    ? 'admin-drawer-action--success focus-visible:ring-dp-accent-ring'
+                    : 'admin-drawer-action--danger focus-visible:ring-dp-danger'"
+                  :disabled="suspensionWorking || Boolean(!availability.showUnsuspend && availability.suspendBlockedKey)"
+                  :aria-describedby="!availability.showUnsuspend && availability.suspendBlockedKey ? 'admin-suspend-blocked' : undefined"
+                  @click="toggleSuspension"
+                >
+                  <Loader2 v-if="suspensionWorking" class="w-4 h-4 animate-spin" aria-hidden="true" />
+                  <ShieldCheck v-else-if="availability.showUnsuspend" class="w-4 h-4" aria-hidden="true" />
+                  <ShieldBan v-else class="w-4 h-4" aria-hidden="true" />
+                  {{ suspensionWorking
+                    ? t('admin.memberDetail.suspension.working')
+                    : availability.showUnsuspend
                       ? t('admin.memberDetail.suspension.unsuspend')
                       : t('admin.memberDetail.suspension.suspend') }}
-                  </button>
+                </button>
+                <p
+                  v-if="!availability.showUnsuspend && availability.suspendBlockedKey"
+                  id="admin-suspend-blocked"
+                  class="mt-1.5 text-xs text-dp-text-muted"
+                >{{ t(availability.suspendBlockedKey) }}</p>
+              </div>
+            </section>
+
+            <section class="admin-drawer-section" aria-labelledby="admin-member-overview-title">
+              <h3 id="admin-member-overview-title" class="admin-drawer-section-title mb-2">{{ t('admin.memberDetail.sections.overview') }}</h3>
+              <dl class="admin-drawer-fields">
+                <div>
+                  <dt>{{ t('admin.memberDetail.fields.loginMethods') }}</dt>
+                  <dd>{{ loginLabel }}</dd>
                 </div>
-              </div>
-
-              <div class="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
-                <article
-                  v-for="stat in heroStats"
-                  :key="stat.label"
-                  class="member-stat-card"
-                >
-                  <div class="flex items-start justify-between gap-2">
-                    <div>
-                      <p class="text-[11px] sm:text-xs font-medium leading-tight text-dp-text-muted">{{ stat.label }}</p>
-                      <p class="mt-1 text-base sm:text-xl font-bold text-dp-text-primary">{{ stat.value }}</p>
-                    </div>
-                    <component :is="stat.icon" class="h-4 w-4 sm:h-5 sm:w-5 text-dp-text-secondary" />
-                  </div>
-                  <p class="mt-2 hidden sm:block text-xs text-dp-text-secondary">{{ stat.caption }}</p>
-                </article>
-              </div>
-            </section>
-
-            <div class="grid gap-3 xl:grid-cols-[minmax(0,1.12fr)_minmax(0,0.88fr)]">
-            <section class="member-section-card">
-              <div class="flex items-center gap-2">
-                <Shield class="w-4 h-4 text-dp-text-secondary" />
-                <h3 class="text-base font-semibold text-dp-text-primary">{{ t('admin.memberDetail.sections.basicInfo') }}</h3>
-              </div>
-              <div class="mt-3 grid gap-2 sm:grid-cols-2">
-                <article
-                  v-for="row in primaryInfoRows"
-                  :key="row.label"
-                  class="member-detail-item"
-                >
-                  <p class="member-detail-label">{{ row.label }}</p>
-                  <div class="mt-1 flex flex-wrap items-center gap-2">
-                    <p class="member-detail-main" :class="row.valueClass">{{ row.value }}</p>
-                    <span v-if="row.inlineMeta" class="member-detail-inline-meta">{{ row.inlineMeta }}</span>
-                    <span v-if="row.inlineNote" class="member-detail-inline-note">{{ row.inlineNote }}</span>
-                  </div>
-                </article>
-              </div>
-            </section>
-
-            <section class="member-section-card">
-              <div class="flex items-center gap-2">
-                <Key class="w-4 h-4 text-dp-text-secondary" />
-                <h3 class="text-base font-semibold text-dp-text-primary">{{ t('admin.memberDetail.sections.accountStatus') }}</h3>
-              </div>
-              <div class="mt-3 space-y-3">
-                <div class="member-detail-item">
-                  <p class="member-detail-label">{{ t('admin.memberDetail.fields.loginMethods') }}</p>
-                  <div class="mt-2 flex flex-wrap gap-2">
-                    <span
-                      v-for="badge in loginBadges"
-                      :key="badge"
-                      class="member-chip bg-dp-bg-tertiary text-dp-text-primary"
-                    >
-                      {{ badge }}
-                    </span>
-                  </div>
+                <div>
+                  <dt>{{ t('admin.memberDetail.fields.joinedAt') }}</dt>
+                  <dd>{{ memberJoinedLabel(detail, t, locale) }}</dd>
                 </div>
-                <div class="grid grid-cols-2 gap-2">
-                  <article class="member-detail-item">
-                    <p class="member-detail-label">{{ t('admin.memberDetail.fields.visibility') }}</p>
-                    <div class="mt-1 flex items-center gap-2">
-                      <component :is="visibilityIcon" class="w-4 h-4 text-dp-text-secondary" />
-                      <span class="member-detail-main member-detail-main-strong">{{ visibilityLabel }}</span>
-                    </div>
-                  </article>
-                  <article class="member-detail-item">
-                    <p class="member-detail-label">{{ t('admin.memberDetail.fields.pushSessions') }}</p>
-                    <p class="mt-1 member-detail-main member-detail-main-strong">
-                      {{ t('admin.memberDetail.metrics.sessions', { count: formatNumber(memberDetail.pushEnabledSessionCount) }) }}
-                    </p>
-                  </article>
+                <div>
+                  <dt>{{ t('admin.memberDetail.fields.lastLogin') }}</dt>
+                  <dd :title="absolute(detail.lastLoginAt)" :class="{ 'text-dp-text-muted': !detail.lastLoginAt }">
+                    {{ formatMemberActivity(detail.lastLoginAt, t, locale) }}
+                  </dd>
                 </div>
-              </div>
+                <div>
+                  <dt>{{ t('admin.memberDetail.fields.lastActive') }}</dt>
+                  <dd :title="absolute(detail.lastActiveAt)" :class="{ 'text-dp-text-muted': !detail.lastActiveAt }">
+                    {{ formatMemberActivity(detail.lastActiveAt, t, locale) }}
+                  </dd>
+                </div>
+                <div>
+                  <dt>{{ t('admin.memberDetail.fields.visibility') }}</dt>
+                  <dd>{{ getVisibilityLabel(detail.calendarVisibility) }}</dd>
+                </div>
+              </dl>
             </section>
 
-            <section class="member-section-card xl:col-span-2">
-              <div class="flex items-center gap-2">
-                <CalendarDays class="w-4 h-4 text-dp-text-secondary" />
-                <h3 class="text-base font-semibold text-dp-text-primary">{{ t('admin.memberDetail.sections.summary') }}</h3>
-              </div>
-              <div class="mt-3 grid gap-2 lg:grid-cols-3">
-                <article class="member-mini-card">
-                  <p class="text-xs font-medium text-dp-text-muted">{{ t('admin.memberDetail.summaryCards.schedules') }}</p>
-                  <div class="mt-2 space-y-1.5 text-sm text-dp-text-primary">
-                    <div class="member-summary-row">
-                      <span>{{ t('admin.memberDetail.summaryCards.directCreated') }}</span>
-                      <strong>{{ formatNumber(memberDetail.totalScheduleCount) }}</strong>
-                    </div>
-                    <div class="member-summary-row">
-                      <span>{{ t('admin.memberDetail.summaryCards.upcoming') }}</span>
-                      <strong>{{ formatNumber(memberDetail.upcomingScheduleCount) }}</strong>
-                    </div>
-                    <div class="member-summary-row">
-                      <span>{{ t('admin.memberDetail.summaryCards.tagged') }}</span>
-                      <strong>{{ formatNumber(memberDetail.taggedScheduleCount) }}</strong>
-                    </div>
-                  </div>
-                </article>
-
-                <article class="member-mini-card">
-                  <p class="text-xs font-medium text-dp-text-muted">{{ t('admin.memberDetail.summaryCards.todo') }}</p>
-                  <div class="mt-2 space-y-1.5 text-sm text-dp-text-primary">
-                    <div class="member-summary-row">
-                      <span>{{ t('admin.memberDetail.summaryCards.pending') }}</span>
-                      <strong>{{ formatNumber(memberDetail.todoCount) }}</strong>
-                    </div>
-                    <div class="member-summary-row">
-                      <span>{{ t('admin.memberDetail.summaryCards.inProgress') }}</span>
-                      <strong>{{ formatNumber(memberDetail.inProgressTodoCount) }}</strong>
-                    </div>
-                    <div class="member-summary-row">
-                      <span>{{ t('admin.memberDetail.summaryCards.done') }}</span>
-                      <strong>{{ formatNumber(memberDetail.doneTodoCount) }}</strong>
-                    </div>
-                    <div class="member-summary-row">
-                      <span>{{ t('admin.memberDetail.summaryCards.overdue') }}</span>
-                      <strong class="text-dp-warning">{{ formatNumber(memberDetail.overdueTodoCount) }}</strong>
-                    </div>
-                    <div class="member-summary-row">
-                      <span>{{ t('admin.memberDetail.summaryCards.dueToday') }}</span>
-                      <strong>{{ formatNumber(memberDetail.dueTodayTodoCount) }}</strong>
-                    </div>
-                  </div>
-                </article>
-
-                <article class="member-mini-card">
-                  <div class="flex items-start justify-between gap-3">
-                    <div>
-                      <p class="text-xs font-medium text-dp-text-muted">{{ t('admin.memberDetail.summaryCards.dday') }}</p>
-                      <p class="mt-1 text-lg font-bold text-dp-text-primary">{{ t('admin.memberDetail.metrics.items', { count: formatNumber(dDaySummary.total) }) }}</p>
-                    </div>
-                    <span class="member-inline-badge">{{ t('admin.memberDetail.badges.adminViewOnly') }}</span>
-                  </div>
-                  <div class="mt-2 space-y-1.5 text-sm text-dp-text-primary">
-                    <div class="member-summary-row">
-                      <span>{{ t('admin.memberDetail.summaryCards.total') }}</span>
-                      <strong>{{ formatNumber(dDaySummary.total) }}</strong>
-                    </div>
-                    <div class="member-summary-row">
-                      <span>{{ t('admin.memberDetail.summaryCards.public') }}</span>
-                      <strong>{{ formatNumber(dDaySummary.publicCount) }}</strong>
-                    </div>
-                    <div class="member-summary-row">
-                      <span>{{ t('admin.memberDetail.summaryCards.private') }}</span>
-                      <strong>{{ formatNumber(dDaySummary.privateCount) }}</strong>
-                    </div>
-                  </div>
-                </article>
-              </div>
+            <section v-if="showDeletion" class="admin-drawer-section" aria-labelledby="admin-member-deletion-title">
+              <h3 id="admin-member-deletion-title" class="admin-drawer-section-title mb-2">{{ t('admin.memberDetail.sections.deletion') }}</h3>
+              <dl class="admin-drawer-fields">
+                <div v-if="detail.deletionRequestedAt">
+                  <dt>{{ t('admin.memberDetail.fields.deletionRequestedAt') }}</dt>
+                  <dd>{{ formatDisplayDateTime(detail.deletionRequestedAt, locale) }}</dd>
+                </div>
+                <div>
+                  <dt>{{ t('admin.memberDetail.fields.deletionJob') }}</dt>
+                  <dd v-if="detail.deletionJob" :class="{ 'text-dp-danger font-semibold': detail.deletionJob.status === 'FAILED' }">
+                    {{ t(DELETION_JOB_STATUS_LABEL_KEYS[detail.deletionJob.status]) }}
+                    <span class="font-normal text-dp-text-muted">· {{ t('admin.memberDetail.deletionJob.attempts', { count: detail.deletionJob.attemptCount }) }}</span>
+                  </dd>
+                  <dd v-else class="text-dp-text-muted">{{ t('admin.memberDetail.deletionJob.none') }}</dd>
+                </div>
+              </dl>
             </section>
 
-            <section class="member-section-card xl:col-span-2">
-              <div class="flex items-center gap-2">
-                <Users class="w-4 h-4 text-dp-text-secondary" />
-                <h3 class="text-base font-semibold text-dp-text-primary">{{ t('admin.memberDetail.sections.relationships') }}</h3>
-              </div>
-              <div class="mt-3 grid gap-2 sm:grid-cols-2">
-                <article class="member-mini-card">
-                  <p class="text-xs font-medium text-dp-text-muted">{{ t('admin.memberDetail.relationships.friendRequests') }}</p>
-                  <div class="mt-3 grid grid-cols-2 gap-3 text-sm">
-                    <div>
-                      <p class="text-dp-text-secondary">{{ t('admin.memberDetail.relationships.received') }}</p>
-                      <p class="mt-1 text-lg font-bold text-dp-text-primary">{{ formatNumber(memberDetail.pendingReceivedFriendRequestCount) }}</p>
-                    </div>
-                    <div>
-                      <p class="text-dp-text-secondary">{{ t('admin.memberDetail.relationships.sent') }}</p>
-                      <p class="mt-1 text-lg font-bold text-dp-text-primary">{{ formatNumber(memberDetail.pendingSentFriendRequestCount) }}</p>
-                    </div>
-                  </div>
-                </article>
-
-                <article class="member-mini-card">
-                  <p class="text-xs font-medium text-dp-text-muted">{{ t('admin.memberDetail.relationships.friendsFamily') }}</p>
-                  <div class="mt-3 grid grid-cols-2 gap-3 text-sm">
-                    <div>
-                      <p class="text-dp-text-secondary">{{ t('admin.memberDetail.relationships.friends') }}</p>
-                      <p class="mt-1 text-lg font-bold text-dp-text-primary">{{ formatNumber(memberDetail.friendCount) }}</p>
-                    </div>
-                    <div>
-                      <p class="text-dp-text-secondary">{{ t('admin.memberDetail.relationships.family') }}</p>
-                      <p class="mt-1 text-lg font-bold text-dp-text-primary">{{ formatNumber(memberDetail.familyCount) }}</p>
-                    </div>
-                  </div>
-                </article>
-
-                <article
-                  v-for="group in relationshipGroups"
-                  :key="group.title"
-                  class="member-mini-card"
-                >
-                  <div class="flex items-center justify-between gap-3">
-                    <p class="text-xs font-medium text-dp-text-muted">{{ group.title }}</p>
-                    <span class="text-xs text-dp-text-secondary">{{ group.countText }}</span>
-                  </div>
-                  <div v-if="group.items.length" class="mt-3 flex flex-wrap gap-2">
-                    <span
-                      v-for="name in group.items"
-                      :key="name"
-                      class="member-chip bg-dp-bg-tertiary text-dp-text-primary"
-                    >
-                      {{ name }}
-                    </span>
-                  </div>
-                  <p v-else class="mt-3 text-sm text-dp-text-secondary">{{ group.emptyText }}</p>
-                </article>
-              </div>
+            <section class="admin-drawer-section" aria-labelledby="admin-member-reports-title">
+              <h3 id="admin-member-reports-title" class="admin-drawer-section-title mb-2">{{ t('admin.memberDetail.sections.reports') }}</h3>
+              <RouterLink
+                v-if="detail.reportsAgainst.totalCount > 0"
+                :to="memberReportsLocation(detail.id)"
+                class="admin-drawer-link-row focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-accent-ring"
+              >
+                <span class="text-sm text-dp-text-primary">
+                  {{ t('admin.memberDetail.reports.summary', { total: detail.reportsAgainst.totalCount, open: detail.reportsAgainst.openCount }) }}
+                </span>
+                <span class="inline-flex items-center gap-0.5 text-sm font-semibold text-dp-accent">
+                  {{ t('admin.memberDetail.reports.viewAll') }}
+                  <ChevronRight class="w-4 h-4" aria-hidden="true" />
+                </span>
+              </RouterLink>
+              <p v-else class="text-sm text-dp-text-muted">{{ t('admin.memberDetail.reports.none') }}</p>
             </section>
-            </div>
-          </div>
+
+            <AdminMemberSessions
+              :member-id="detail.id"
+              :member-name="detail.name"
+              :refresh-key="refreshKey"
+              @changed="emit('sessionsChanged')"
+            />
+
+            <section class="admin-drawer-section" aria-labelledby="admin-member-activity-title">
+              <h3 id="admin-member-activity-title" class="admin-drawer-section-title mb-2">{{ t('admin.memberDetail.sections.activity') }}</h3>
+              <dl class="grid grid-cols-4 gap-2">
+                <div v-for="item in activityCounts" :key="item.key" class="admin-drawer-count">
+                  <dt>{{ item.label }}</dt>
+                  <dd>{{ item.value.toLocaleString() }}</dd>
+                </div>
+              </dl>
+            </section>
+
+            <section
+              v-if="detail.managers.length || detail.managedMembers.length"
+              class="admin-drawer-section"
+              aria-labelledby="admin-member-relationships-title"
+            >
+              <h3 id="admin-member-relationships-title" class="admin-drawer-section-title mb-2">{{ t('admin.memberDetail.sections.relationships') }}</h3>
+              <dl class="flex flex-col gap-3">
+                <div v-if="detail.managers.length">
+                  <dt class="text-xs text-dp-text-muted mb-1">{{ t('admin.memberDetail.fields.managers') }}</dt>
+                  <dd class="flex flex-wrap gap-1.5">
+                    <button
+                      v-for="person in detail.managers"
+                      :key="person.id"
+                      type="button"
+                      class="admin-drawer-chip focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-accent-ring"
+                      :aria-label="t('admin.dashboard.openMemberAria', { name: person.name })"
+                      @click="emit('openMember', person.id)"
+                    >{{ person.name }}</button>
+                  </dd>
+                </div>
+                <div v-if="detail.managedMembers.length">
+                  <dt class="text-xs text-dp-text-muted mb-1">{{ t('admin.memberDetail.fields.managedMembers') }}</dt>
+                  <dd class="flex flex-wrap gap-1.5">
+                    <button
+                      v-for="person in detail.managedMembers"
+                      :key="person.id"
+                      type="button"
+                      class="admin-drawer-chip focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-accent-ring"
+                      :aria-label="t('admin.dashboard.openMemberAria', { name: person.name })"
+                      @click="emit('openMember', person.id)"
+                    >{{ person.name }}</button>
+                  </dd>
+                </div>
+              </dl>
+            </section>
+
+            <AdminMemberActionHistory :member-id="detail.id" :refresh-key="refreshKey" />
+          </template>
         </div>
-  </BaseModal>
+      </aside>
+    </Transition>
+  </Teleport>
 </template>
 
 <style scoped>
-.member-detail-body {
-  min-height: 0;
-  max-height: min(calc(90dvh - 4.75rem), 46rem);
-  overflow-y: auto;
+.admin-drawer-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: var(--color-dp-overlay-scrim-soft);
 }
 
-.member-action-button {
-  min-height: 2.75rem;
-  border-radius: 0.85rem;
-  padding: 0.7rem 1rem;
-  font-size: 0.875rem;
-  font-weight: 700;
-  cursor: pointer;
+.admin-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 60;
+  display: flex;
+  width: min(32rem, 100%);
+  flex-direction: column;
+  border-left: 1px solid var(--color-dp-border-primary);
+  background: var(--color-dp-bg-modal);
+  box-shadow: -12px 0 32px rgb(0 0 0 / 0.14);
+}
+
+.admin-drawer-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1rem 1rem 0.75rem 1.25rem;
+  border-bottom: 1px solid var(--color-dp-border-secondary);
+}
+
+.admin-drawer-body {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 1.25rem 1.5rem;
+}
+
+.admin-drawer-badge {
   display: inline-flex;
   align-items: center;
+  border-radius: 9999px;
+  padding: 0.125rem 0.5rem;
+  font-weight: 600;
+  background: var(--color-dp-bg-tertiary);
+  color: var(--color-dp-text-secondary);
+}
+
+.admin-drawer-contact {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.25rem;
+  padding: 0.875rem 0;
+  font-size: 0.875rem;
+}
+
+.admin-drawer-contact > div {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  gap: 0.5rem;
+}
+
+.admin-drawer-contact dt,
+.admin-drawer-fields dt {
+  color: var(--color-dp-text-muted);
+}
+
+.admin-drawer-contact dd,
+.admin-drawer-fields dd {
+  min-width: 0;
+  color: var(--color-dp-text-primary);
+}
+
+.admin-drawer-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--color-dp-border-secondary);
+}
+
+.admin-drawer-danger-zone {
+  padding-top: 0.75rem;
+  border-top: 1px dashed var(--color-dp-border-secondary);
+}
+
+.admin-drawer-action {
+  display: inline-flex;
+  min-height: 2.5rem;
+  align-items: center;
   justify-content: center;
+  gap: 0.375rem;
+  padding: 0 0.875rem;
+  border-radius: 0.625rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  background: var(--color-dp-bg-tertiary);
+  color: var(--color-dp-text-primary);
+  cursor: pointer;
+  transition: background-color 0.12s ease;
 }
 
-.member-action-button-primary {
-  background-color: var(--dp-modal-header-bg);
-  color: var(--dp-text-on-dark);
-}
-
-.member-action-button-warning {
-  background-color: var(--dp-warning-bg);
-  color: var(--dp-warning);
-}
-
-.member-action-button-danger {
-  background-color: var(--dp-danger-bg);
-  color: var(--dp-danger);
-}
-
-.member-action-button:disabled {
+.admin-drawer-action:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
 
-.member-action-button-icon {
-  transition: transform 180ms ease;
+.admin-drawer-action--danger {
+  background: var(--color-dp-danger-soft);
+  color: var(--color-dp-danger);
 }
 
-.member-inline-badge {
-  border: 1px solid var(--dp-border-primary);
-  background-color: color-mix(in srgb, var(--dp-bg-tertiary) 92%, transparent);
-  color: var(--dp-text-secondary);
-  border-radius: 9999px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  padding: 0.3rem 0.7rem;
+.admin-drawer-action--danger:hover:not(:disabled) {
+  background: var(--color-dp-danger-soft-hover);
 }
 
-.member-stat-card,
-.member-section-card,
-.member-mini-card,
-.member-detail-item {
-  transition:
-    transform 180ms ease,
-    box-shadow 180ms ease,
-    border-color 180ms ease,
-    background-color 180ms ease,
-    color 180ms ease;
-  border: 1px solid var(--dp-border-primary);
-  background-color: color-mix(in srgb, var(--dp-bg-card) 94%, var(--dp-bg-secondary));
+.admin-drawer-action--success {
+  background: var(--color-dp-success-soft);
+  color: var(--color-dp-success);
 }
 
-.member-stat-card {
-  border-radius: 1rem;
-  padding: 0.85rem;
+.admin-drawer-action--success:hover:not(:disabled) {
+  background: var(--color-dp-success-soft-hover);
 }
 
-.member-section-card {
-  border-radius: 1.15rem;
-  padding: 0.9rem;
+.admin-drawer-body :deep(.admin-drawer-section) {
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--color-dp-border-secondary);
 }
 
-.member-summary-card {
-  background-color: color-mix(in srgb, var(--dp-bg-secondary) 88%, var(--dp-bg-card));
+.admin-drawer-body :deep(.admin-drawer-section:last-child) {
+  border-bottom: 0;
 }
 
-.member-mini-card {
-  border-radius: 1rem;
-  padding: 0.85rem;
-}
-
-.member-detail-item {
-  border-radius: 1rem;
-  padding: 0.78rem 0.85rem;
-}
-
-.member-detail-label {
-  font-size: 0.74rem;
-  line-height: 1rem;
-  font-weight: 600;
-  color: var(--dp-text-muted);
-}
-
-.member-detail-main {
-  font-size: 0.96rem;
-  line-height: 1.35;
-  color: var(--dp-text-primary);
-}
-
-.member-detail-main-strong {
+.admin-drawer-body :deep(.admin-drawer-section-title) {
+  font-size: 0.8125rem;
   font-weight: 700;
+  color: var(--color-dp-text-secondary);
 }
 
-.member-detail-main-muted {
-  font-weight: 600;
-  color: var(--dp-text-secondary);
-}
-
-.member-detail-main-break {
-  word-break: break-all;
-  font-weight: 700;
-}
-
-.member-detail-inline-meta {
+.admin-drawer-body :deep(.admin-drawer-link-button) {
   display: inline-flex;
   align-items: center;
-  border-radius: 9999px;
-  background-color: color-mix(in srgb, var(--dp-bg-tertiary) 92%, transparent);
-  color: var(--dp-text-secondary);
-  font-size: 0.72rem;
-  line-height: 0.95rem;
-  font-weight: 700;
-  padding: 0.18rem 0.5rem;
-}
-
-.member-detail-inline-note {
-  font-size: 0.77rem;
-  line-height: 1rem;
+  gap: 0.25rem;
+  padding: 0.375rem 0.625rem;
+  border-radius: 0.5rem;
+  font-size: 0.8125rem;
   font-weight: 600;
-  color: var(--dp-text-secondary);
+  color: var(--color-dp-accent);
+  cursor: pointer;
 }
 
-.member-chip {
-  border-radius: 9999px;
-  padding: 0.38rem 0.8rem;
-  font-size: 0.75rem;
-  font-weight: 700;
+.admin-drawer-body :deep(.admin-drawer-link-button:hover:not(:disabled)) {
+  background: var(--color-dp-accent-soft);
 }
 
-.member-summary-row {
+.admin-drawer-body :deep(.admin-drawer-link-button:disabled) {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.admin-drawer-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+}
+
+.admin-drawer-fields > div {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  gap: 0.5rem;
+}
+
+.admin-drawer-link-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
+  margin: 0 -0.5rem;
+  padding: 0.5rem;
+  border-radius: 0.625rem;
+  transition: background-color 0.12s ease;
 }
 
-@media (hover: hover) {
-  .member-action-button:hover,
-  .member-action-button:focus-visible {
-    box-shadow:
-      0 12px 24px color-mix(in srgb, var(--dp-overlay-scrim) 18%, transparent),
-      0 0 0 1px color-mix(in srgb, var(--dp-border-primary) 50%, transparent);
-    transform: translateY(-1px);
-  }
+.admin-drawer-link-row:hover {
+  background: var(--color-dp-bg-hover);
+}
 
-  .member-action-button-primary:hover,
-  .member-action-button-primary:focus-visible {
-    background-color: var(--dp-bg-footer);
-  }
+.admin-drawer-count {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.125rem;
+  padding: 0.5rem 0.25rem;
+  border-radius: 0.625rem;
+  background: var(--color-dp-bg-secondary);
+}
 
-  .member-action-button-warning:hover,
-  .member-action-button-warning:focus-visible {
-    background-color: color-mix(in srgb, var(--dp-warning-bg) 88%, var(--dp-accent-bg));
-  }
+.admin-drawer-count dt {
+  font-size: 0.72rem;
+  color: var(--color-dp-text-muted);
+}
 
-  .member-action-button:hover .member-action-button-icon,
-  .member-action-button:focus-visible .member-action-button-icon {
-    transform: translateX(3px);
-  }
+.admin-drawer-count dd {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-dp-text-primary);
+  font-variant-numeric: tabular-nums;
+}
 
-  .member-stat-card:hover,
-  .member-section-card:hover,
-  .member-mini-card:hover,
-  .member-detail-item:hover {
-    border-color: color-mix(in srgb, var(--dp-accent) 22%, var(--dp-border-primary));
-    background-color: color-mix(in srgb, var(--dp-bg-card) 92%, var(--dp-accent-bg));
+.admin-drawer-chip {
+  padding: 0.25rem 0.625rem;
+  border-radius: 9999px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  background: var(--color-dp-bg-tertiary);
+  color: var(--color-dp-text-primary);
+  cursor: pointer;
+}
+
+.admin-drawer-chip:hover {
+  background: var(--color-dp-accent-soft);
+  color: var(--color-dp-accent);
+}
+
+.admin-drawer-slide-enter-active,
+.admin-drawer-slide-leave-active {
+  transition: transform 0.22s ease;
+}
+
+.admin-drawer-slide-enter-from,
+.admin-drawer-slide-leave-to {
+  transform: translateX(100%);
+}
+
+.admin-drawer-fade-enter-active,
+.admin-drawer-fade-leave-active {
+  transition: opacity 0.22s ease;
+}
+
+.admin-drawer-fade-enter-from,
+.admin-drawer-fade-leave-to {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-drawer-slide-enter-active,
+  .admin-drawer-slide-leave-active,
+  .admin-drawer-fade-enter-active,
+  .admin-drawer-fade-leave-active {
+    transition: none;
   }
 }
 
-@media (min-width: 1024px) {
-  .member-detail-body {
-    max-height: min(calc(90dvh - 5rem), 48rem);
-  }
-}
-
-@media (max-width: 640px) {
-  .member-section-card {
-    border-radius: 1rem;
-    padding: 0.85rem;
+@media (max-width: 639px) {
+  .admin-drawer {
+    width: 100%;
+    border-left: 0;
+    box-shadow: none;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
   }
 
-  .member-detail-item,
-  .member-mini-card,
-  .member-stat-card {
-    padding: 0.8rem;
+  .admin-drawer-header {
+    padding-left: 1rem;
   }
 
-  .member-detail-main {
-    font-size: 0.93rem;
+  .admin-drawer-body {
+    padding: 0 1rem 1.5rem;
   }
 
-  .member-detail-inline-meta {
-    font-size: 0.72rem;
+  .admin-drawer-actions .admin-drawer-action {
+    flex: 1 1 auto;
   }
 
-  .member-detail-inline-note {
-    font-size: 0.74rem;
+  .admin-drawer-danger-zone .admin-drawer-action {
+    width: 100%;
+  }
+
+  .admin-drawer-fields > div {
+    grid-template-columns: 6rem minmax(0, 1fr);
   }
 }
 </style>

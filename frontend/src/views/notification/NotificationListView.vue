@@ -325,7 +325,7 @@ watch(
           <div class="flex-1 min-w-0">
             <div class="flex items-start justify-between gap-2">
               <p class="notification-list-item-title text-sm font-medium"
-                :class="notification.type === 'SCHEDULE_UPDATED' ? 'whitespace-normal break-words break-keep' : 'line-clamp-2'">
+                :class="notification.type === 'SCHEDULE_UPDATED' ? 'whitespace-normal break-words break-keep' : 'line-clamp-2 max-sm:line-clamp-3 max-sm:break-words max-sm:break-keep'">
                 <template v-if="notification.type === 'SCHEDULE_UPDATED'">
                   <span
                     v-for="(line, index) in getNotificationMessage(notification).split('\n')"

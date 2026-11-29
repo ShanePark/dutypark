@@ -155,4 +155,17 @@ export const notificationRenderersV1 = {
       ? t(messageKey('inquiryAnswered'), { subject })
       : t(messageKey('inquiryAnsweredFallback'))
   },
+  REPORT_REVIEWED: (
+    notification: NotificationDtoForTypeAndVersion<'REPORT_REVIEWED', 1>,
+    t: NotificationTranslate,
+  ) => {
+    const outcome = notification.payload.outcome
+    if (outcome === 'RESOLVED') return t(messageKey('reportReviewedResolved'))
+    if (outcome === 'DISMISSED') return t(messageKey('reportReviewedDismissed'))
+    return t(messageKey('reportReviewedFallback'))
+  },
+  PROFILE_NAME_RESET: (
+    _notification: NotificationDtoForTypeAndVersion<'PROFILE_NAME_RESET', 1>,
+    t: NotificationTranslate,
+  ) => t(messageKey('profileNameReset')),
 } as const

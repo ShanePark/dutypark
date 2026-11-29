@@ -22,6 +22,14 @@ describe('Calendar search highlight styles', () => {
   })
 })
 
+describe('line clamp utilities', () => {
+  // An unlayered .line-clamp-2 beats every layered utility, so the phone-only max-sm:line-clamp-3 on the
+  // notification list never applied. Tailwind already ships .line-clamp-2 with the same declarations.
+  it('leaves line-clamp-2 to Tailwind so responsive clamp variants can override it', () => {
+    expect(styles).not.toMatch(/^\.line-clamp-2\s*\{/m)
+  })
+})
+
 describe('member tag chip gloss tokens', () => {
   function themeBlock(header: string) {
     const start = styles.indexOf(`\n${header} {`)

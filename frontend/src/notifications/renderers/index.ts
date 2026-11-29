@@ -45,4 +45,10 @@ export const notificationRendererRegistry: NotificationRendererRegistry = {
   INQUIRY_ANSWERED: {
     1: rendererV1<'INQUIRY_ANSWERED'>(notificationRenderersV1.INQUIRY_ANSWERED),
   },
+  REPORT_REVIEWED: {
+    1: rendererV1<'REPORT_REVIEWED'>(notificationRenderersV1.REPORT_REVIEWED),
+  },
+  PROFILE_NAME_RESET: {
+    1: rendererV1<'PROFILE_NAME_RESET'>(notificationRenderersV1.PROFILE_NAME_RESET),
+  },
 }

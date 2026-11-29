@@ -55,6 +55,14 @@ describe('useNotificationNavigation', () => {
       .toBe('/support?tab=history')
   })
 
+  it('opens my reports for a reviewed report and my info for a name reset', () => {
+    const { getNavigationPath } = useNotificationNavigation()
+
+    expect(getNavigationPath(notificationWith('REPORT', 'a7d0f1c2-1111-2222-3333-444455556666')))
+      .toBe('/support?tab=reports')
+    expect(getNavigationPath(notificationWith('PROFILE', '7'))).toBe('/member')
+  })
+
   it('keeps routing the existing reference types', () => {
     const { getNavigationPath } = useNotificationNavigation()
 

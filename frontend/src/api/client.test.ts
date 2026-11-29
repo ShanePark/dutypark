@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import axios, { type AxiosAdapter, type InternalAxiosRequestConfig } from 'axios'
 import apiClient, {
+  adminApiClient,
   resetRefreshState,
   setAuthFailureHandler,
   setImpersonationHandlers,
@@ -196,5 +197,58 @@ describe('api client session recovery', () => {
     await expect(apiClient.get('/todos')).resolves.toMatchObject({ status: 200 })
 
     expect(refresh).toHaveBeenCalledTimes(2)
+  })
+
+  describe('admin API client', () => {
+    const originalAdminAdapter = adminApiClient.defaults.adapter
+    const ok = (config: InternalAxiosRequestConfig) => ({ data: {}, status: 200, statusText: 'OK', headers: {}, config })
+
+    afterEach(() => {
+      adminApiClient.defaults.adapter = originalAdminAdapter
+    })
+
+    it('talks to the admin API base path with cookies', () => {
+      expect(adminApiClient.defaults.baseURL).toBe('/admin/api')
+      expect(adminApiClient.defaults.withCredentials).toBe(true)
+    })
+
+    it('refreshes an expired session and replays the admin request once', async () => {
+      const authFailure = vi.fn()
+      setAuthFailureHandler(authFailure)
+      const refresh = vi.spyOn(axios, 'post').mockResolvedValue({ data: {} })
+      let attempt = 0
+      const adapter = vi.fn(async (config: InternalAxiosRequestConfig) => {
+        if (++attempt === 1) throw unauthorized(config)
+        return ok(config)
+      }) as AxiosAdapter
+      adminApiClient.defaults.adapter = adapter
+
+      await expect(adminApiClient.get('/members')).resolves.toMatchObject({ status: 200 })
+
+      expect(refresh).toHaveBeenCalledExactlyOnceWith('/api/auth/refresh', {}, { withCredentials: true })
+      expect(adapter).toHaveBeenCalledTimes(2)
+      expect(authFailure).not.toHaveBeenCalled()
+    })
+
+    it('shares one refresh with the main client when both expire together', async () => {
+      const refresh = vi.spyOn(axios, 'post').mockResolvedValue({ data: {} })
+      const attempts = new Map<string, number>()
+      const adapter = vi.fn(async (config: InternalAxiosRequestConfig) => {
+        const key = `${config.baseURL}${config.url}`
+        const attempt = (attempts.get(key) ?? 0) + 1
+        attempts.set(key, attempt)
+        if (attempt === 1) throw unauthorized(config)
+        return ok(config)
+      }) as AxiosAdapter
+      apiClient.defaults.adapter = adapter
+      adminApiClient.defaults.adapter = adapter
+
+      await expect(Promise.all([apiClient.get('/notifications/count'), adminApiClient.get('/reports')]))
+        .resolves.toHaveLength(2)
+
+      expect(refresh).toHaveBeenCalledTimes(1)
+      expect(attempts.get('/admin/api/reports')).toBe(2)
+      expect(attempts.get('/api/notifications/count')).toBe(2)
+    })
   })
 })
