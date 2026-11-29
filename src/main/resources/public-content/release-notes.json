@@ -40,6 +40,14 @@
         }
       },
       "entries": {
+        "pr-451": {
+          "title": "할 일 상세 화면의 담당자 표시 정리",
+          "summary": "할 일 상세 화면에서 담당자를 보기만 하고, 바꾸는 것은 수정 화면에서 합니다.",
+          "changes": [
+            "할 일 상세 화면에는 지정된 담당자만 표시됩니다. 담당자는 작성자가 수정 화면에서 바꿀 수 있습니다.",
+            "상세 화면의 담당자 칸에서는 체크 표시를 빼고, 태그된 친구 칸과 할 일 카드에서만 담당자를 체크 표시로 구분합니다."
+          ]
+        },
         "pr-449": {
           "title": "할 일 담당자 지정과 웹·iOS 화면 통일",
           "summary": "할 일에 담당자를 정할 수 있고, 모바일 웹이 iOS 앱과 같은 모습과 문구로 바뀌었습니다.",
@@ -2533,6 +2541,14 @@
         }
       },
       "entries": {
+        "pr-451": {
+          "title": "Read-only assignees in the to-do detail",
+          "summary": "The to-do detail now only shows assignees; you change them in the edit form.",
+          "changes": [
+            "The to-do detail lists only the assigned members. The author changes assignees in the edit form.",
+            "The detail's Assignees row drops the check badge; the badge still marks assignees in the tagged friends row and on to-do cards."
+          ]
+        },
         "pr-449": {
           "title": "To-do assignees and matching web and iPhone screens",
           "summary": "To-dos can now have assignees, and the mobile web matches the iPhone app in layout and wording.",
@@ -4989,6 +5005,18 @@
     }
   },
   "items": [
+    {
+      "id": "pr-451",
+      "version": "2026.11.30",
+      "date": "2026-11-30",
+      "pr": 451,
+      "url": "https://github.com/ShanePark/dutypark/pull/451",
+      "category": "improvement",
+      "areas": [
+        "todo",
+        "ui"
+      ]
+    },
     {
       "id": "pr-449",
       "version": "2026.11.28.05",
