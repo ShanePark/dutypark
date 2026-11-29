@@ -44,7 +44,9 @@ function closeDropdown() {
     emit('toggle', false)
   }
 
-  if (markAll) {
+  // An admin acting as a managed account is only looking, so closing must not
+  // consume the member's unread notifications.
+  if (markAll && !authStore.isImpersonating) {
     void notificationStore.markAllAsRead()
   }
 }

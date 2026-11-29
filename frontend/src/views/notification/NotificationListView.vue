@@ -12,14 +12,11 @@ import { useNotificationStore } from '@/stores/notification'
 import { useNotificationNavigation } from '@/composables/useNotificationNavigation'
 import { useSwal } from '@/composables/useSwal'
 import type { NotificationDto, Page } from '@/types'
-import ProfileAvatar from '@/components/common/ProfileAvatar.vue'
+import NotificationAvatar from '@/components/common/NotificationAvatar.vue'
 import LoadingState from '@/components/common/LoadingState.vue'
 import ErrorState from '@/components/common/ErrorState.vue'
 import { formatDisplayDateTime } from '@/utils/date'
-import {
-  formatNotificationMessage,
-  getNotificationActor,
-} from '@/utils/notificationFormatter'
+import { formatNotificationMessage } from '@/utils/notificationFormatter'
 
 dayjs.extend(relativeTime)
 
@@ -130,16 +127,6 @@ function formatDate(dateString: string): string {
 
 function getNotificationMessage(notification: NotificationDto): string {
   return formatNotificationMessage(notification, t)
-}
-
-function getAvatarProps(notification: NotificationDto) {
-  const actor = getNotificationActor(notification)
-  return {
-    memberId: notification.actorId,
-    name: actor?.name ?? '',
-    hasProfilePhoto: actor?.hasProfilePhoto ?? false,
-    profilePhotoVersion: actor?.profilePhotoVersion ?? 0,
-  }
 }
 
 async function handleNotificationClick(notification: NotificationDto) {
@@ -313,8 +300,8 @@ watch(
           @click="handleNotificationClick(notification)"
         >
           <div class="notification-avatar-wrap relative flex-shrink-0">
-            <ProfileAvatar
-              v-bind="getAvatarProps(notification)"
+            <NotificationAvatar
+              :notification="notification"
               size="md"
             />
             <span

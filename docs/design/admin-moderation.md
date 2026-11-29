@@ -48,6 +48,12 @@ All selected actions run in one transaction together with the close.
 - The specific actions are not disclosed.
 - On phones, the web notification list shows up to three lines. Long user-entered titles or names may still be cut off (decided 2026-11-29).
 - Follow the `INQUIRY_ANSWERED` precedent for the notification type, the payload and both clients' renderers.
+- **System icons (decided 2026-11-29).** Notifications with no actor show a type-specific icon in a tinted circle on web and iOS, instead of the default profile silhouette:
+  - `REPORT_REVIEWED`: a shield, tinted green.
+  - `PROFILE_NAME_RESET`: a person with a pencil, tinted amber.
+  - `INQUIRY_ANSWERED`: a chat bubble, tinted blue.
+  - Web uses lucide icons and iOS uses SF Symbols. Notifications from members keep their profile avatar.
+- **Read on close while acting as a managed account (decided 2026-11-29).** While the admin is acting as a managed account, closing the notification dropdown does not mark its notifications read, on web and iOS. Tapping a notification still marks that one read, and the explicit "전체 읽음" button still marks all read. In the member's own session, closing still marks all read.
 
 ### R5. Duplicate reports
 - The list stays one row per report.

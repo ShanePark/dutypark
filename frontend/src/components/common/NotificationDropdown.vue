@@ -10,11 +10,8 @@ import { useNotificationStore } from '@/stores/notification'
 import { useAuthStore } from '@/stores/auth'
 import { useNotificationNavigation } from '@/composables/useNotificationNavigation'
 import type { NotificationDto } from '@/types'
-import ProfileAvatar from '@/components/common/ProfileAvatar.vue'
-import {
-  formatNotificationMessage,
-  getNotificationActor,
-} from '@/utils/notificationFormatter'
+import NotificationAvatar from '@/components/common/NotificationAvatar.vue'
+import { formatNotificationMessage } from '@/utils/notificationFormatter'
 
 dayjs.extend(relativeTime)
 
@@ -54,16 +51,6 @@ function formatTimeAgo(dateString: string): string {
 
 function getNotificationMessage(notification: NotificationDto): string {
   return formatNotificationMessage(notification, t)
-}
-
-function getAvatarProps(notification: NotificationDto) {
-  const actor = getNotificationActor(notification)
-  return {
-    memberId: notification.actorId,
-    name: actor?.name ?? '',
-    hasProfilePhoto: actor?.hasProfilePhoto ?? false,
-    profilePhotoVersion: actor?.profilePhotoVersion ?? 0,
-  }
 }
 
 async function handleNotificationClick(notification: NotificationDto) {
@@ -161,8 +148,8 @@ function handleOverlayClick() {
             @click="handleNotificationClick(notification)"
           >
             <div class="relative">
-              <ProfileAvatar
-                v-bind="getAvatarProps(notification)"
+              <NotificationAvatar
+                :notification="notification"
                 size="sm"
               />
               <span
