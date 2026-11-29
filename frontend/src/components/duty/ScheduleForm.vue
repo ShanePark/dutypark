@@ -207,7 +207,10 @@ defineExpose({
     </div>
 
     <!-- Start and end share one grid so their date and time controls line up in columns. -->
-    <div class="schedule-form__datetime">
+    <div
+      class="schedule-form__datetime"
+      :class="{ 'schedule-form__datetime--locked-start': !isEditMode }"
+    >
       <label class="schedule-form__label text-sm text-dp-text-secondary">{{ t('duty.schedule.fields.startDateTime') }}</label>
       <!-- A new schedule belongs to the day that opened the modal, so its start date is fixed.
            It stays the same date control, only read-only, so both rows render alike. -->
@@ -542,10 +545,36 @@ input.schedule-form__input,
     --schedule-form-control-pad-y: 0.625rem;
     --schedule-form-control-line: 1.40625rem;
     --schedule-form-time-clear-width: 1.5rem;
+    container: schedule-form / inline-size;
   }
 
   .schedule-form__label {
     font-size: 0.8125rem;
+  }
+
+  /* iOS DPDateField's ViewThatFits: the locked start keeps its lock icon, which costs the date
+     the last few pixels it needs beside the time on the narrowest phones (about 318px of form for
+     the whole "2026.11.24 (화)"). Below that the time drops under the date, as the Latin layout
+     always does, rather than clipping the date. An editable start drops its calendar icon instead
+     and still fits, so the edit form keeps its single row. */
+  @container schedule-form (max-width: 20rem) {
+    .schedule-form__datetime--locked-start {
+      grid-template-columns: var(--schedule-form-label-width) minmax(0, 1fr);
+    }
+
+    .schedule-form__datetime--locked-start > .schedule-form__label {
+      grid-column: 1;
+    }
+
+    .schedule-form__datetime--locked-start :deep(.schedule-form__date),
+    .schedule-form__datetime--locked-start .schedule-form__time-slot {
+      grid-column: 2;
+    }
+
+    /* An end with no time to offer yet renders nothing; on its own row it would still cost a gap. */
+    .schedule-form__datetime--locked-start .schedule-form__time-slot:empty {
+      display: none;
+    }
   }
 
   /* A two-character Korean label leaves just enough of a phone row for both native controls once

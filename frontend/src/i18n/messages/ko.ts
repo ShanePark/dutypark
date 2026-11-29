@@ -336,9 +336,9 @@ export default {
       or: '또는',
     },
     unsavedChanges: {
-      title: '변경사항을 버릴까요?',
-      message: '저장하지 않은 변경사항이 사라집니다.',
-      discard: '변경사항 버리기',
+      title: '변경 사항을 버릴까요?',
+      message: '저장하지 않은 변경 사항이 사라집니다.',
+      discard: '변경 사항 버리기',
     },
     navigation: {
       back: '뒤로',
@@ -350,8 +350,8 @@ export default {
       previousMonth: '이전 월',
       nextMonth: '다음 월',
       yearLabel: '{year}년',
-      thisMonth: '이번달 ({date})',
-      goToThisMonth: '이번달',
+      thisMonth: '이번 달 ({date})',
+      goToThisMonth: '이번 달',
       pickerTitle: '연월 선택',
       currentMonthShort: '이번 달',
     },
