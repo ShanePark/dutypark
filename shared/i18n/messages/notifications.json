@@ -85,94 +85,6 @@
     "en": "OK",
     "ios": ["Notifications/notifications.common.ok"]
   },
-  "Notifications/notifications.items.scheduleUpdated": {
-    "ko": "{arg1}님이 일정을 수정했습니다.",
-    "en": "{arg1} updated a schedule.",
-    "ios": ["Notifications/notifications.items.scheduleUpdated"],
-    "iosArgs": ["arg1"]
-  },
-  "Notifications/notifications.items.scheduleUpdatedDescription": {
-    "ko": "{arg1}님이 일정의 본문을 변경했습니다",
-    "en": "{arg1} changed the schedule description",
-    "ios": ["Notifications/notifications.items.scheduleUpdatedDescription"],
-    "iosArgs": ["arg1"]
-  },
-  "Notifications/notifications.items.scheduleUpdatedDescriptionFallback": {
-    "ko": "일정의 본문이 변경되었습니다",
-    "en": "The schedule description changed",
-    "ios": ["Notifications/notifications.items.scheduleUpdatedDescriptionFallback"]
-  },
-  "Notifications/notifications.items.scheduleUpdatedDescriptionTime": {
-    "ko": "{arg1}님이 일정의 본문·날짜·시간을 변경했습니다",
-    "en": "{arg1} changed the schedule description, date and time",
-    "ios": ["Notifications/notifications.items.scheduleUpdatedDescriptionTime"],
-    "iosArgs": ["arg1"]
-  },
-  "Notifications/notifications.items.scheduleUpdatedDescriptionTimeFallback": {
-    "ko": "일정의 본문·날짜·시간이 변경되었습니다",
-    "en": "The schedule description, date and time changed",
-    "ios": ["Notifications/notifications.items.scheduleUpdatedDescriptionTimeFallback"]
-  },
-  "Notifications/notifications.items.scheduleUpdatedFallback": {
-    "ko": "일정이 수정되었습니다",
-    "en": "A schedule was updated",
-    "ios": ["Notifications/notifications.items.scheduleUpdatedFallback"]
-  },
-  "Notifications/notifications.items.scheduleUpdatedTime": {
-    "ko": "{arg1}님이 일정의 날짜·시간을 변경했습니다",
-    "en": "{arg1} changed the schedule date and time",
-    "ios": ["Notifications/notifications.items.scheduleUpdatedTime"],
-    "iosArgs": ["arg1"]
-  },
-  "Notifications/notifications.items.scheduleUpdatedTimeFallback": {
-    "ko": "일정의 날짜·시간이 변경되었습니다",
-    "en": "The schedule date and time changed",
-    "ios": ["Notifications/notifications.items.scheduleUpdatedTimeFallback"]
-  },
-  "Notifications/notifications.items.scheduleUpdatedTitle": {
-    "ko": "{arg1}님이 일정의 제목을 변경했습니다",
-    "en": "{arg1} changed the schedule title",
-    "ios": ["Notifications/notifications.items.scheduleUpdatedTitle"],
-    "iosArgs": ["arg1"]
-  },
-  "Notifications/notifications.items.scheduleUpdatedTitleDescription": {
-    "ko": "{arg1}님이 일정의 제목·본문을 변경했습니다",
-    "en": "{arg1} changed the schedule title and description",
-    "ios": ["Notifications/notifications.items.scheduleUpdatedTitleDescription"],
-    "iosArgs": ["arg1"]
-  },
-  "Notifications/notifications.items.scheduleUpdatedTitleDescriptionFallback": {
-    "ko": "일정의 제목·본문이 변경되었습니다",
-    "en": "The schedule title and description changed",
-    "ios": ["Notifications/notifications.items.scheduleUpdatedTitleDescriptionFallback"]
-  },
-  "Notifications/notifications.items.scheduleUpdatedTitleDescriptionTime": {
-    "ko": "{arg1}님이 일정의 제목·본문·날짜·시간을 변경했습니다",
-    "en": "{arg1} changed the schedule title, description, date and time",
-    "ios": ["Notifications/notifications.items.scheduleUpdatedTitleDescriptionTime"],
-    "iosArgs": ["arg1"]
-  },
-  "Notifications/notifications.items.scheduleUpdatedTitleDescriptionTimeFallback": {
-    "ko": "일정의 제목·본문·날짜·시간이 변경되었습니다",
-    "en": "The schedule title, description, date and time changed",
-    "ios": ["Notifications/notifications.items.scheduleUpdatedTitleDescriptionTimeFallback"]
-  },
-  "Notifications/notifications.items.scheduleUpdatedTitleFallback": {
-    "ko": "일정의 제목이 변경되었습니다",
-    "en": "The schedule title changed",
-    "ios": ["Notifications/notifications.items.scheduleUpdatedTitleFallback"]
-  },
-  "Notifications/notifications.items.scheduleUpdatedTitleTime": {
-    "ko": "{arg1}님이 일정의 제목·날짜·시간을 변경했습니다",
-    "en": "{arg1} changed the schedule title, date and time",
-    "ios": ["Notifications/notifications.items.scheduleUpdatedTitleTime"],
-    "iosArgs": ["arg1"]
-  },
-  "Notifications/notifications.items.scheduleUpdatedTitleTimeFallback": {
-    "ko": "일정의 제목·날짜·시간이 변경되었습니다",
-    "en": "The schedule title, date and time changed",
-    "ios": ["Notifications/notifications.items.scheduleUpdatedTitleTimeFallback"]
-  },
   "Notifications/notifications.list.deleteConfirmMessage": {
     "ko": "삭제한 알림은 되돌릴 수 없습니다.",
     "en": "Deleted notifications can't be restored.",
@@ -387,7 +299,7 @@
     "web": ["notifications.items.someone"]
   },
   "notifications.items.todoAssigned.v1": {
-    "ko": "{actorName}님이 \"{todoTitle}\" TODO의 담당자로 지정했습니다.",
+    "ko": "{actorName}님이 회원님을 \"{todoTitle}\" 할 일의 담당자로 지정했습니다.",
     "en": "{actorName} assigned you to the to-do \"{todoTitle}\".",
     "web": ["notifications.items.todoAssigned.v1"],
     "ios": ["Localizable/notifications.items.todoAssigned", "Notifications/notifications.items.todoAssigned"],
@@ -395,14 +307,14 @@
     "iosPositional": false
   },
   "notifications.items.todoAssignedFallback.v1": {
-    "ko": "\"{todoTitle}\" TODO의 담당자로 지정되었습니다.",
+    "ko": "회원님이 \"{todoTitle}\" 할 일의 담당자로 지정되었습니다.",
     "en": "You were assigned to the to-do \"{todoTitle}\".",
     "web": ["notifications.items.todoAssignedFallback.v1"],
     "ios": ["Localizable/notifications.items.todoAssignedFallback", "Notifications/notifications.items.todoAssignedFallback"],
     "iosArgs": ["todoTitle"]
   },
   "notifications.items.todoStatusDone.v1": {
-    "ko": "{actorName}님이 \"{todoTitle}\" TODO를 완료 처리했습니다.",
+    "ko": "{actorName}님이 \"{todoTitle}\" 할 일을 완료 처리했습니다.",
     "en": "{actorName} marked the to-do \"{todoTitle}\" as done.",
     "web": ["notifications.items.todoStatusDone.v1"],
     "ios": ["Localizable/notifications.items.todoStatusDone", "Notifications/notifications.items.todoStatusDone"],
@@ -410,14 +322,14 @@
     "iosPositional": false
   },
   "notifications.items.todoStatusDoneFallback.v1": {
-    "ko": "\"{todoTitle}\" TODO가 완료 처리되었습니다.",
+    "ko": "\"{todoTitle}\" 할 일이 완료 처리되었습니다.",
     "en": "The to-do \"{todoTitle}\" was marked as done.",
     "web": ["notifications.items.todoStatusDoneFallback.v1"],
     "ios": ["Localizable/notifications.items.todoStatusDoneFallback", "Notifications/notifications.items.todoStatusDoneFallback"],
     "iosArgs": ["todoTitle"]
   },
   "notifications.items.todoStatusInProgress.v1": {
-    "ko": "{actorName}님이 \"{todoTitle}\" TODO를 진행 중으로 변경했습니다.",
+    "ko": "{actorName}님이 \"{todoTitle}\" 할 일을 진행 중으로 변경했습니다.",
     "en": "{actorName} moved the to-do \"{todoTitle}\" to In progress.",
     "web": ["notifications.items.todoStatusInProgress.v1"],
     "ios": ["Localizable/notifications.items.todoStatusInProgress", "Notifications/notifications.items.todoStatusInProgress"],
@@ -425,14 +337,14 @@
     "iosPositional": false
   },
   "notifications.items.todoStatusInProgressFallback.v1": {
-    "ko": "\"{todoTitle}\" TODO가 진행 중으로 변경되었습니다.",
+    "ko": "\"{todoTitle}\" 할 일이 진행 중으로 변경되었습니다.",
     "en": "The to-do \"{todoTitle}\" was moved to In progress.",
     "web": ["notifications.items.todoStatusInProgressFallback.v1"],
     "ios": ["Localizable/notifications.items.todoStatusInProgressFallback", "Notifications/notifications.items.todoStatusInProgressFallback"],
     "iosArgs": ["todoTitle"]
   },
   "notifications.items.todoStatusTodo.v1": {
-    "ko": "{actorName}님이 \"{todoTitle}\" TODO를 할 일로 변경했습니다.",
+    "ko": "{actorName}님이 \"{todoTitle}\" 할 일을 할 일 상태로 변경했습니다.",
     "en": "{actorName} moved the to-do \"{todoTitle}\" to To-do.",
     "web": ["notifications.items.todoStatusTodo.v1"],
     "ios": ["Localizable/notifications.items.todoStatusTodo", "Notifications/notifications.items.todoStatusTodo"],
@@ -440,14 +352,14 @@
     "iosPositional": false
   },
   "notifications.items.todoStatusTodoFallback.v1": {
-    "ko": "\"{todoTitle}\" TODO가 할 일로 변경되었습니다.",
+    "ko": "\"{todoTitle}\" 할 일이 할 일 상태로 변경되었습니다.",
     "en": "The to-do \"{todoTitle}\" was moved to To-do.",
     "web": ["notifications.items.todoStatusTodoFallback.v1"],
     "ios": ["Localizable/notifications.items.todoStatusTodoFallback", "Notifications/notifications.items.todoStatusTodoFallback"],
     "iosArgs": ["todoTitle"]
   },
   "notifications.items.todoTagged.v1": {
-    "ko": "{actorName}님의 \"{todoTitle}\" TODO에 태그되었습니다.",
+    "ko": "{actorName}님의 \"{todoTitle}\" 할 일에 태그되었습니다.",
     "en": "{actorName} tagged you in the to-do \"{todoTitle}\".",
     "web": ["notifications.items.todoTagged.v1"],
     "ios": ["Localizable/notifications.items.todoTagged", "Notifications/notifications.items.todoTagged"],
@@ -455,7 +367,7 @@
     "iosPositional": false
   },
   "notifications.items.todoTaggedFallback.v1": {
-    "ko": "\"{todoTitle}\" TODO에 태그되었습니다.",
+    "ko": "\"{todoTitle}\" 할 일에 태그되었습니다.",
     "en": "You were tagged in the to-do \"{todoTitle}\".",
     "web": ["notifications.items.todoTaggedFallback.v1"],
     "ios": ["Localizable/notifications.items.todoTaggedFallback", "Notifications/notifications.items.todoTaggedFallback"],

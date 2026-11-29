@@ -931,7 +931,6 @@ export default {
         tags: '태그',
         visibility: '공개 범위',
       },
-      scheduleVersionTarget: '일정 버전 신고',
       self: '자신의 콘텐츠는 신고할 수 없습니다.',
       target: {
         notDeletable: '회원 신고는 삭제할 콘텐츠가 없습니다.',
@@ -1371,6 +1370,7 @@ export default {
         save: '저장',
       },
       fields: {
+        assignee: '담당자',
         assignees: '담당자',
         attachments: '첨부파일',
         content: '내용',
@@ -1395,7 +1395,7 @@ export default {
         deleteConfirm: '"{title}" 할 일을 삭제할까요? 삭제된 할 일은 복구할 수 없습니다.',
         deleteFailed: '할 일을 삭제하지 못했습니다.',
         deleteTitle: '할 일을 삭제할까요?',
-        reopenFailed: '할 일을 다시 여는데 실패했습니다.',
+        reopenFailed: '할 일을 다시 여는 데 실패했습니다.',
         statusChangeFailed: '상태 변경에 실패했습니다.',
         statusChanged: '할 일 상태가 변경되었습니다.',
         untagConfirm: '"{title}" 할 일에서 내 태그를 해제할까요? 내 목록에서만 제거됩니다.',
@@ -1649,7 +1649,7 @@ export default {
     messages: {
       restoreConfirmAction: '돌아가기',
       restoreConfirmTitle: '원래 계정으로 돌아갈까요?',
-      restoreFailed: '원래 계정으로 복귀하는데 실패했습니다.',
+      restoreFailed: '원래 계정으로 복귀하는 데 실패했습니다.',
       sessionExpiredLogin: '세션이 만료되었습니다. 다시 로그인해 주세요.',
       sessionExpiredRestore: '세션이 만료되어 원래 계정으로 돌아갑니다.',
     },
@@ -1794,8 +1794,8 @@ export default {
       },
       retentionNotice: '문의·신고 원문과 처리 기록, 그 기록에 포함된 이름 및 콘텐츠 snapshot은 계정 연결 해제 후에도 운영·분쟁 대응 또는 법령상 필요한 범위에서 제한적으로 보관될 수 있습니다. 해당 목적이 달성되면 삭제하거나 익명화합니다.',
       scope: {
-        access: '삭제를 요청하면 즉시 계정에 접근할 수 없게 됩니다.',
-        async: '계정과 관련 파일은 비동기로 삭제되며 처리에 시간이 걸릴 수 있습니다.',
+        access: '삭제를 요청하면 즉시 계정에 접근할 수 없게 되고 모든 활성 세션이 종료됩니다.',
+        async: '일정, 할 일, 첨부파일과 저장 파일은 백그라운드에서 안전하게 삭제되며 시간이 걸릴 수 있습니다.',
         auxiliary: '다음 보조 계정도 함께 삭제됩니다:',
         message: '계정을 삭제하면 어떻게 처리되는지 확인해 주세요.',
         title: '계속하기 전에',
@@ -2220,34 +2220,34 @@ export default {
       },
       someone: '누군가',
       todoAssigned: {
-        v1: '{actorName}님이 "{todoTitle}" TODO의 담당자로 지정했습니다.',
+        v1: '{actorName}님이 회원님을 "{todoTitle}" 할 일의 담당자로 지정했습니다.',
       },
       todoAssignedFallback: {
-        v1: '"{todoTitle}" TODO의 담당자로 지정되었습니다.',
+        v1: '회원님이 "{todoTitle}" 할 일의 담당자로 지정되었습니다.',
       },
       todoStatusDone: {
-        v1: '{actorName}님이 "{todoTitle}" TODO를 완료 처리했습니다.',
+        v1: '{actorName}님이 "{todoTitle}" 할 일을 완료 처리했습니다.',
       },
       todoStatusDoneFallback: {
-        v1: '"{todoTitle}" TODO가 완료 처리되었습니다.',
+        v1: '"{todoTitle}" 할 일이 완료 처리되었습니다.',
       },
       todoStatusInProgress: {
-        v1: '{actorName}님이 "{todoTitle}" TODO를 진행 중으로 변경했습니다.',
+        v1: '{actorName}님이 "{todoTitle}" 할 일을 진행 중으로 변경했습니다.',
       },
       todoStatusInProgressFallback: {
-        v1: '"{todoTitle}" TODO가 진행 중으로 변경되었습니다.',
+        v1: '"{todoTitle}" 할 일이 진행 중으로 변경되었습니다.',
       },
       todoStatusTodo: {
-        v1: '{actorName}님이 "{todoTitle}" TODO를 할 일로 변경했습니다.',
+        v1: '{actorName}님이 "{todoTitle}" 할 일을 할 일 상태로 변경했습니다.',
       },
       todoStatusTodoFallback: {
-        v1: '"{todoTitle}" TODO가 할 일로 변경되었습니다.',
+        v1: '"{todoTitle}" 할 일이 할 일 상태로 변경되었습니다.',
       },
       todoTagged: {
-        v1: '{actorName}님의 "{todoTitle}" TODO에 태그되었습니다.',
+        v1: '{actorName}님의 "{todoTitle}" 할 일에 태그되었습니다.',
       },
       todoTaggedFallback: {
-        v1: '"{todoTitle}" TODO에 태그되었습니다.',
+        v1: '"{todoTitle}" 할 일에 태그되었습니다.',
       },
     },
     list: {
@@ -2410,11 +2410,11 @@ export default {
     },
     guide: {
       appealDescription: '계정이 이용 정지된 경우에도 아래 문의 양식으로 이의를 제기할 수 있습니다.',
-      blockDescription: '친구 관리 화면의 친구 카드 ⋯ 메뉴 또는 상대방 달력의 ⋯ 메뉴에서 차단할 수 있습니다. 차단하면 친구 관계가 해제되고 서로의 달력·검색·친구 요청·알림이 차단됩니다. 같은 팀의 근무표는 계속 표시됩니다. 차단한 사용자는 친구 관리 화면에서 해제할 수 있습니다.',
+      blockDescription: '친구 관리 화면에서 친구 카드 오른쪽의 관리 버튼을 누르거나, 상대방 달력 왼쪽 위의 프로필 사진이나 이름을 눌러 차단할 수 있습니다. 차단하면 친구 관계가 해제되고 서로의 달력·검색·친구 요청·알림이 차단됩니다. 같은 팀의 근무표는 계속 표시됩니다. 차단한 사용자는 친구 관리 화면에서 해제할 수 있습니다.',
       blockTitle: '차단하기',
       handlingDescription: '접수된 신고는 24시간 이내에 확인하고 콘텐츠 삭제, 계정 이용 정지 등 필요한 조치를 합니다.',
       handlingTitle: '처리 기준',
-      reportDescription: '다른 회원의 달력에서 오른쪽 위 ⋯ 메뉴를 눌러 사용자를 신고할 수 있고, 일정과 할 일은 각 항목의 신고 버튼으로 신고할 수 있습니다. 신고하려면 로그인이 필요합니다.',
+      reportDescription: '다른 회원의 달력에서 왼쪽 위의 프로필 사진이나 이름을 눌러 사용자를 신고할 수 있고, 일정과 할 일은 각 항목의 신고 버튼으로 신고할 수 있습니다. 신고하려면 로그인이 필요합니다.',
       reportTitle: '신고하기',
       termsLink: '이용약관 보기',
       title: '신고와 차단',
@@ -2467,6 +2467,7 @@ export default {
       reasonLabel: '신고 사유',
       reportedAt: '접수일',
       retry: '다시 시도',
+      scheduleVersionTarget: '일정 버전 신고',
       status: {
         canceled: '철회됨',
         dismissed: '조치 없음',

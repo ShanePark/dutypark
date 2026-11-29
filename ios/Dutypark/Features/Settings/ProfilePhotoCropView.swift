@@ -13,18 +13,15 @@ nonisolated enum ProfilePhotoProcessingPolicy {
     static let maxUploadBytes = 1 * 1_024 * 1_024
 
     static func tooLargeMessage(maxBytes: Int) -> String {
-        let size = "\(maxBytes / (1_024 * 1_024)) MB"
-        if AppLocalization.locale.identifier.lowercased().hasPrefix("ko") {
-            return "사진이 너무 큽니다. \(size) 이하의 사진을 선택해 주세요."
-        }
-        return "This photo is too large. Choose a photo no larger than \(size)."
+        AppLocalization.format(
+            "settings.photo.tooLarge",
+            table: "Settings",
+            arguments: [maxBytes / (1_024 * 1_024)]
+        )
     }
 
     static var inputSizeUnavailableMessage: String {
-        if AppLocalization.locale.identifier.lowercased().hasPrefix("ko") {
-            return "사진 크기를 확인하지 못했습니다. 다른 사진을 선택해 주세요."
-        }
-        return "The photo size could not be verified. Choose another photo."
+        SettingsLocalization.string("settings.photo.sizeUnavailable")
     }
 }
 

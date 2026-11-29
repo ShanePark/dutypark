@@ -44,6 +44,12 @@
     "en": "Change status",
     "ios": ["Todo/todo.action.status"]
   },
+  "Todo/todo.chip.accessibilityLabel": {
+    "ko": "{name}, {role}",
+    "en": "{name}, {role}",
+    "ios": ["Todo/todo.chip.accessibilityLabel"],
+    "iosArgs": ["name", "role"]
+  },
   "Todo/todo.confirm.clearCompletedAction": {
     "ko": "정리",
     "en": "Clear",
@@ -180,8 +186,8 @@
     "ios": ["Todo/todo.label.shared"]
   },
   "Todo/todo.loading": {
-    "ko": "할 일을 불러오는 중",
-    "en": "Loading to-dos",
+    "ko": "할 일을 불러오는 중…",
+    "en": "Loading to-dos…",
     "ios": ["Todo/todo.loading"]
   },
   "Todo/todo.offline.cached": {

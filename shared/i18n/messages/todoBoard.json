@@ -176,7 +176,7 @@
   },
   "todoBoard.statusShort.inProgress": {
     "ko": "진행 중",
-    "en": "In progress",
+    "en": "Doing",
     "web": ["todoBoard.statusShort.inProgress"],
     "ios": ["Todo/todo.statusShort.inProgress"]
   },

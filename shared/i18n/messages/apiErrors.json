@@ -19,7 +19,7 @@
   },
   "apiErrors.attachment.session.auth.required": {
     "ko": "임시 업로드 세션 첨부파일에 접근하려면 로그인이 필요합니다.",
-    "en": "Login is required to access session attachments.",
+    "en": "Sign-in is required to access session attachments.",
     "web": ["apiErrors.attachment.session.auth.required"],
     "ios": ["Errors/attachment.session.auth.required"]
   },
@@ -61,7 +61,7 @@
   },
   "apiErrors.attachment.todo.auth.required": {
     "ko": "이 할 일 첨부파일에 접근하려면 로그인이 필요합니다.",
-    "en": "Login is required to access this to-do attachment.",
+    "en": "Sign-in is required to access this to-do attachment.",
     "web": ["apiErrors.attachment.todo.auth.required"],
     "ios": ["Errors/attachment.todo.auth.required"]
   },
@@ -133,7 +133,7 @@
   },
   "apiErrors.auth.login.rateLimited": {
     "ko": "로그인 시도 횟수를 초과했습니다. 잠시 후 다시 시도해 주세요.",
-    "en": "Too many login attempts. Please try again later.",
+    "en": "Too many sign-in attempts. Please try again later.",
     "web": ["apiErrors.auth.login.rateLimited"],
     "ios": ["Errors/auth.login.rateLimited"]
   },
@@ -191,7 +191,7 @@
   },
   "apiErrors.auth.required": {
     "ko": "로그인이 필요합니다.",
-    "en": "Login is required.",
+    "en": "Sign-in is required.",
     "web": ["apiErrors.auth.required"],
     "ios": ["Errors/auth.required"]
   },
@@ -594,11 +594,6 @@
     "ko": "공개 범위",
     "en": "Visibility",
     "web": ["apiErrors.report.evidenceFields.visibility"]
-  },
-  "apiErrors.report.scheduleVersionTarget": {
-    "ko": "일정 버전 신고",
-    "en": "Schedule version report",
-    "web": ["apiErrors.report.scheduleVersionTarget"]
   },
   "apiErrors.report.self": {
     "ko": "자신의 콘텐츠는 신고할 수 없습니다.",

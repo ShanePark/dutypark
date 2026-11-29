@@ -16,7 +16,7 @@
   },
   "Settings/settings.account.title": {
     "ko": "회원정보 관리",
-    "en": "Account Management",
+    "en": "Account management",
     "ios": ["Settings/settings.account.title"]
   },
   "Settings/settings.accountDeletion.accepted.confirm": {
@@ -340,18 +340,18 @@
     "ios": ["Settings/settings.language.title"]
   },
   "Settings/settings.loading": {
-    "ko": "설정을 불러오는 중",
-    "en": "Loading settings",
+    "ko": "설정을 불러오는 중…",
+    "en": "Loading settings…",
     "ios": ["Settings/settings.loading"]
   },
   "Settings/settings.logout": {
     "ko": "로그아웃",
-    "en": "Log out",
+    "en": "Sign out",
     "ios": ["Settings/settings.logout"]
   },
   "Settings/settings.logout.confirmTitle": {
     "ko": "로그아웃할까요?",
-    "en": "Log out?",
+    "en": "Sign out?",
     "ios": ["Settings/settings.logout.confirmTitle"]
   },
   "Settings/settings.managed.description": {
@@ -403,7 +403,7 @@
   },
   "Settings/settings.manager.title": {
     "ko": "관리 권한 위임",
-    "en": "Delegated Management",
+    "en": "Delegated management",
     "ios": ["Settings/settings.manager.title"]
   },
   "Settings/settings.manager.unassigned": {
@@ -506,10 +506,21 @@
     "en": "Photo library",
     "ios": ["Settings/settings.photo.library"]
   },
+  "Settings/settings.photo.sizeUnavailable": {
+    "ko": "사진 크기를 확인하지 못했습니다. 다른 사진을 선택해 주세요.",
+    "en": "Couldn't verify the photo size. Choose another photo.",
+    "ios": ["Settings/settings.photo.sizeUnavailable"]
+  },
   "Settings/settings.photo.take": {
     "ko": "사진 찍기",
     "en": "Take photo",
     "ios": ["Settings/settings.photo.take"]
+  },
+  "Settings/settings.photo.tooLarge": {
+    "ko": "사진이 너무 큽니다. {megabytes} MB 이하의 사진을 선택해 주세요.",
+    "en": "This photo is too large. Choose a photo no larger than {megabytes} MB.",
+    "ios": ["Settings/settings.photo.tooLarge"],
+    "iosArgs": ["megabytes:lld"]
   },
   "Settings/settings.photo.uploaded": {
     "ko": "프로필 사진을 변경했습니다.",
@@ -558,7 +569,7 @@
   },
   "Settings/settings.push.title": {
     "ko": "푸시 알림 설정",
-    "en": "Push Notifications",
+    "en": "Push notifications",
     "ios": ["Settings/settings.push.title"]
   },
   "Settings/settings.push.toggle": {
@@ -679,7 +690,7 @@
   },
   "Settings/settings.social.title": {
     "ko": "소셜 계정 연결",
-    "en": "Social Sign-in",
+    "en": "Connected accounts",
     "ios": ["Settings/settings.social.title"]
   },
   "Settings/settings.social.unlinkConfirmAction": {

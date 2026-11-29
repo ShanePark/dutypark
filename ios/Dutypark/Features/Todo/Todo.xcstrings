@@ -273,6 +273,22 @@
         }
       }
     },
+    "todo.chip.accessibilityLabel" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@"
+          }
+        }
+      }
+    },
     "todo.confirm.clearCompletedAction" : {
       "localizations" : {
         "en" : {
@@ -753,6 +769,22 @@
         }
       }
     },
+    "todo.field.assignee" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assignee"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "담당자"
+          }
+        }
+      }
+    },
     "todo.field.assignees" : {
       "localizations" : {
         "en" : {
@@ -966,13 +998,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Loading to-dos"
+            "value" : "Loading to-dos…"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "할 일을 불러오는 중"
+            "value" : "할 일을 불러오는 중…"
           }
         }
       }
@@ -1094,7 +1126,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In progress"
+            "value" : "Doing"
           }
         },
         "ko" : {

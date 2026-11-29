@@ -11,7 +11,7 @@ struct AuthLocalizationTests {
         )
         #expect(
             errorCopy("auth.oauth.mobile.callback.invalid", locale: .english)
-                == "The social login response is invalid. Please try again."
+                == "The social sign-in response is invalid. Please try again."
         )
         #expect(
             errorCopy("auth.apple.credential.invalid", locale: .korean)
@@ -79,7 +79,7 @@ struct AuthLocalizationTests {
         )
         #expect(
             LoginErrorMessage.text(key: "auth.login.error.unknown", status: 400, locale: .english)
-                == "Couldn't log in. Please try again shortly. (error 400)"
+                == "Couldn't sign in. Please try again shortly. (error 400)"
         )
     }
 

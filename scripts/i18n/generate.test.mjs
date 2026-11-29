@@ -84,6 +84,27 @@ test('validates entries', () => {
   assert.match(parent.join(), /also the parent/)
 })
 
+test('rejects vue-i18n linked-message syntax and a stray closing brace', () => {
+  assert.match(errorsOf({ ko: '가', en: 'mail me@example.com', web: ['a'] }).join(), /raw "@"/)
+  assert.match(errorsOf({ ko: '@:other.key', en: 'A', web: ['a'] }).join(), /raw "@"/)
+  assert.match(errorsOf({ ko: '가', en: 'a @ b', ios: ['Team/k'] }).join(), /raw "@"/)
+  assert.deepEqual(errorsOf({ ko: "you{'@'}x", en: "you{'@'}x", web: ['a'] }), [])
+  assert.match(errorsOf({ ko: '가 }', en: 'A', web: ['a'] }).join(), /stray "\}"/)
+  assert.throws(() => tokenize('a } b'), /stray "\}"/)
+})
+
+test('requires exactly one integer argument for iOS plural entries', () => {
+  const plural = { ko: '{count}명', en: '{count} person | {count} people', ios: ['Team/k'] }
+  assert.deepEqual(errorsOf({ ...plural, iosArgs: ['count:lld'] }), [])
+  assert.match(errorsOf({ ...plural, iosArgs: ['count'] }).join(), /plural .*one integer argument/)
+  assert.match(
+    errorsOf({ ko: '{name} {count}명', en: '{name}: {count} item | {name}: {count} items', ios: ['Team/k'], iosArgs: ['name', 'count:lld'] }).join(),
+    /plural .*one integer argument/,
+  )
+  assert.match(errorsOf({ ...plural, en: '{count:@} person | {count} people', iosArgs: ['count:lld'] }).join(), /plural .*one integer argument/)
+  assert.deepEqual(errorsOf({ ko: '가', en: 'a | b', web: ['a'] }), [], 'web-only plurals are not checked')
+})
+
 test('generates, then --check passes until a generated file drifts', () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'i18n-'))
   fs.mkdirSync(path.join(root, 'shared/i18n/messages'), { recursive: true })

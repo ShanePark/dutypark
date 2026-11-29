@@ -167,12 +167,7 @@ function isMessage(messages: unknown, key: string): boolean {
 }
 
 /** Literal keys known to be missing, per source. Only for defects tracked elsewhere; fix rather than add. */
-const KNOWN_MISSING_KEYS: Record<string, { reason: string; keys: string[] }> = {
-  '/src/views/support/MyReportList.vue': {
-    reason: 'TODO(i18n): no such message; the shared copy is apiErrors.report.scheduleVersionTarget',
-    keys: ['report.scheduleVersionTarget'],
-  },
-}
+const KNOWN_MISSING_KEYS: Record<string, { reason: string; keys: string[] }> = {}
 
 // ---------------------------------------------------------------- Hangul
 

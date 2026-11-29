@@ -151,6 +151,94 @@
     "ios": ["Localizable/memberTag.author"],
     "iosArgs": ["arg1"]
   },
+  "Localizable/notifications.items.scheduleUpdated": {
+    "ko": "{arg1}님이 일정을 수정했습니다.",
+    "en": "{arg1} updated a schedule.",
+    "ios": ["Localizable/notifications.items.scheduleUpdated", "Notifications/notifications.items.scheduleUpdated"],
+    "iosArgs": ["arg1"]
+  },
+  "Localizable/notifications.items.scheduleUpdatedDescription": {
+    "ko": "{arg1}님이 일정의 본문을 변경했습니다.",
+    "en": "{arg1} changed the schedule description.",
+    "ios": ["Localizable/notifications.items.scheduleUpdatedDescription", "Notifications/notifications.items.scheduleUpdatedDescription"],
+    "iosArgs": ["arg1"]
+  },
+  "Localizable/notifications.items.scheduleUpdatedDescriptionFallback": {
+    "ko": "일정의 본문이 변경되었습니다.",
+    "en": "The schedule description changed.",
+    "ios": ["Localizable/notifications.items.scheduleUpdatedDescriptionFallback", "Notifications/notifications.items.scheduleUpdatedDescriptionFallback"]
+  },
+  "Localizable/notifications.items.scheduleUpdatedDescriptionTime": {
+    "ko": "{arg1}님이 일정의 본문·날짜·시간을 변경했습니다.",
+    "en": "{arg1} changed the schedule description, date and time.",
+    "ios": ["Localizable/notifications.items.scheduleUpdatedDescriptionTime", "Notifications/notifications.items.scheduleUpdatedDescriptionTime"],
+    "iosArgs": ["arg1"]
+  },
+  "Localizable/notifications.items.scheduleUpdatedDescriptionTimeFallback": {
+    "ko": "일정의 본문·날짜·시간이 변경되었습니다.",
+    "en": "The schedule description, date and time changed.",
+    "ios": ["Localizable/notifications.items.scheduleUpdatedDescriptionTimeFallback", "Notifications/notifications.items.scheduleUpdatedDescriptionTimeFallback"]
+  },
+  "Localizable/notifications.items.scheduleUpdatedFallback": {
+    "ko": "일정이 수정되었습니다.",
+    "en": "A schedule was updated.",
+    "ios": ["Localizable/notifications.items.scheduleUpdatedFallback", "Notifications/notifications.items.scheduleUpdatedFallback"]
+  },
+  "Localizable/notifications.items.scheduleUpdatedTime": {
+    "ko": "{arg1}님이 일정의 날짜·시간을 변경했습니다.",
+    "en": "{arg1} changed the schedule date and time.",
+    "ios": ["Localizable/notifications.items.scheduleUpdatedTime", "Notifications/notifications.items.scheduleUpdatedTime"],
+    "iosArgs": ["arg1"]
+  },
+  "Localizable/notifications.items.scheduleUpdatedTimeFallback": {
+    "ko": "일정의 날짜·시간이 변경되었습니다.",
+    "en": "The schedule date and time changed.",
+    "ios": ["Localizable/notifications.items.scheduleUpdatedTimeFallback", "Notifications/notifications.items.scheduleUpdatedTimeFallback"]
+  },
+  "Localizable/notifications.items.scheduleUpdatedTitle": {
+    "ko": "{arg1}님이 일정의 제목을 변경했습니다.",
+    "en": "{arg1} changed the schedule title.",
+    "ios": ["Localizable/notifications.items.scheduleUpdatedTitle", "Notifications/notifications.items.scheduleUpdatedTitle"],
+    "iosArgs": ["arg1"]
+  },
+  "Localizable/notifications.items.scheduleUpdatedTitleDescription": {
+    "ko": "{arg1}님이 일정의 제목·본문을 변경했습니다.",
+    "en": "{arg1} changed the schedule title and description.",
+    "ios": ["Localizable/notifications.items.scheduleUpdatedTitleDescription", "Notifications/notifications.items.scheduleUpdatedTitleDescription"],
+    "iosArgs": ["arg1"]
+  },
+  "Localizable/notifications.items.scheduleUpdatedTitleDescriptionFallback": {
+    "ko": "일정의 제목·본문이 변경되었습니다.",
+    "en": "The schedule title and description changed.",
+    "ios": ["Localizable/notifications.items.scheduleUpdatedTitleDescriptionFallback", "Notifications/notifications.items.scheduleUpdatedTitleDescriptionFallback"]
+  },
+  "Localizable/notifications.items.scheduleUpdatedTitleDescriptionTime": {
+    "ko": "{arg1}님이 일정의 제목·본문·날짜·시간을 변경했습니다.",
+    "en": "{arg1} changed the schedule title, description, date and time.",
+    "ios": ["Localizable/notifications.items.scheduleUpdatedTitleDescriptionTime", "Notifications/notifications.items.scheduleUpdatedTitleDescriptionTime"],
+    "iosArgs": ["arg1"]
+  },
+  "Localizable/notifications.items.scheduleUpdatedTitleDescriptionTimeFallback": {
+    "ko": "일정의 제목·본문·날짜·시간이 변경되었습니다.",
+    "en": "The schedule title, description, date and time changed.",
+    "ios": ["Localizable/notifications.items.scheduleUpdatedTitleDescriptionTimeFallback", "Notifications/notifications.items.scheduleUpdatedTitleDescriptionTimeFallback"]
+  },
+  "Localizable/notifications.items.scheduleUpdatedTitleFallback": {
+    "ko": "일정의 제목이 변경되었습니다.",
+    "en": "The schedule title changed.",
+    "ios": ["Localizable/notifications.items.scheduleUpdatedTitleFallback", "Notifications/notifications.items.scheduleUpdatedTitleFallback"]
+  },
+  "Localizable/notifications.items.scheduleUpdatedTitleTime": {
+    "ko": "{arg1}님이 일정의 제목·날짜·시간을 변경했습니다.",
+    "en": "{arg1} changed the schedule title, date and time.",
+    "ios": ["Localizable/notifications.items.scheduleUpdatedTitleTime", "Notifications/notifications.items.scheduleUpdatedTitleTime"],
+    "iosArgs": ["arg1"]
+  },
+  "Localizable/notifications.items.scheduleUpdatedTitleTimeFallback": {
+    "ko": "일정의 제목·날짜·시간이 변경되었습니다.",
+    "en": "The schedule title, date and time changed.",
+    "ios": ["Localizable/notifications.items.scheduleUpdatedTitleTimeFallback", "Notifications/notifications.items.scheduleUpdatedTitleTimeFallback"]
+  },
   "Localizable/root.menu.myInfo": {
     "ko": "내 정보",
     "en": "My info",

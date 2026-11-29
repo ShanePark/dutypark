@@ -185,7 +185,7 @@ describe('logout, notifications and other confirmations', () => {
       message: '이 기기에서 로그아웃되며, 다시 사용하려면 로그인해야 합니다.',
     })
     expect(en.member.logoutDialog).toMatchObject({
-      title: 'Log out?',
+      title: 'Sign out?',
       message: "You'll be signed out on this device and need to sign in again.",
     })
   })

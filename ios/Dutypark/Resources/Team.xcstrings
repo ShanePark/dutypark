@@ -3190,7 +3190,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enter a schedule title"
+            "value" : "Schedule title"
           }
         },
         "ko" : {
@@ -3302,7 +3302,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enter a schedule title"
+            "value" : "Schedule title"
           }
         },
         "ko" : {

@@ -422,7 +422,7 @@
   },
   "duty.schedule.placeholders.title": {
     "ko": "일정 제목을 입력하세요",
-    "en": "Enter a schedule title",
+    "en": "Schedule title",
     "web": ["duty.schedule.placeholders.title", "team.view.schedule.modal.contentPlaceholder"],
     "ios": ["Calendar/calendar.schedule.content.placeholder", "Team/team.view.schedule.form.contentPlaceholder", "Team/team.view.schedule.modal.contentPlaceholder"]
   },
@@ -528,6 +528,12 @@
     "en": "Save",
     "web": ["duty.todo.actions.save"]
   },
+  "duty.todo.fields.assignee": {
+    "ko": "담당자",
+    "en": "Assignee",
+    "web": ["duty.todo.fields.assignee"],
+    "ios": ["Todo/todo.field.assignee"]
+  },
   "duty.todo.fields.assignees": {
     "ko": "담당자",
     "en": "Assignees",
@@ -625,7 +631,7 @@
     "ios": ["Todo/todo.error.delete"]
   },
   "duty.todo.messages.reopenFailed": {
-    "ko": "할 일을 다시 여는데 실패했습니다.",
+    "ko": "할 일을 다시 여는 데 실패했습니다.",
     "en": "Couldn't reopen the to-do.",
     "web": ["duty.todo.messages.reopenFailed"]
   },
@@ -769,7 +775,7 @@
   },
   "duty.view.changeDutyFailed": {
     "ko": "근무 변경에 실패했습니다.",
-    "en": "Couldn't update duty.",
+    "en": "Couldn't update the duty.",
     "web": ["duty.view.changeDutyFailed"]
   },
   "duty.view.goToTeam": {

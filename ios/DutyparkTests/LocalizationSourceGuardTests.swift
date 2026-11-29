@@ -22,10 +22,6 @@ struct LocalizationSourceGuardTests {
         ),
         "Components/DPCalendarSpanRibbon.swift": (
             "hidden sample text that reserves the title's minimum width", ["가나"]
-        ),
-        "Features/Settings/ProfilePhotoCropView.swift": (
-            "TODO(i18n): photo size errors are hard-coded per language; move them to the Settings table",
-            ["사진이", "너무", "큽니다", "이하의", "사진을", "선택해", "주세요", "사진", "크기를", "확인하지", "못했습니다", "다른"]
         )
     ]
 

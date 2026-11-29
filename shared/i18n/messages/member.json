@@ -18,7 +18,7 @@
   },
   "member.account.sectionTitle": {
     "ko": "회원정보 관리",
-    "en": "Account Management",
+    "en": "Account management",
     "web": ["member.account.sectionTitle"]
   },
   "member.accountDeletion.back": {
@@ -316,14 +316,14 @@
     "ios": ["Settings/settings.accountDeletion.retentionNotice"]
   },
   "member.accountDeletion.scope.access": {
-    "ko": "삭제를 요청하면 즉시 계정에 접근할 수 없게 됩니다.",
-    "en": "You will lose access immediately after requesting deletion.",
+    "ko": "삭제를 요청하면 즉시 계정에 접근할 수 없게 되고 모든 활성 세션이 종료됩니다.",
+    "en": "As soon as you request deletion, you lose access to your account and every active session ends.",
     "web": ["member.accountDeletion.scope.access"],
     "ios": ["Settings/settings.accountDeletion.scope.access"]
   },
   "member.accountDeletion.scope.async": {
-    "ko": "계정과 관련 파일은 비동기로 삭제되며 처리에 시간이 걸릴 수 있습니다.",
-    "en": "Your account and related files will be deleted asynchronously. This may take some time.",
+    "ko": "일정, 할 일, 첨부파일과 저장 파일은 백그라운드에서 안전하게 삭제되며 시간이 걸릴 수 있습니다.",
+    "en": "Schedules, to-dos, attachments, and stored files are removed safely in the background and may take some time.",
     "web": ["member.accountDeletion.scope.async"],
     "ios": ["Settings/settings.accountDeletion.scope.async"]
   },
@@ -833,7 +833,7 @@
   },
   "member.language.sectionTitle": {
     "ko": "앱 언어 설정",
-    "en": "App Language",
+    "en": "App language",
     "web": ["member.language.sectionTitle"]
   },
   "member.language.updateFailed": {
@@ -843,12 +843,12 @@
   },
   "member.logout": {
     "ko": "로그아웃",
-    "en": "Log out",
+    "en": "Sign out",
     "web": ["member.logout"]
   },
   "member.logoutDialog.confirmAction": {
     "ko": "로그아웃",
-    "en": "Log out",
+    "en": "Sign out",
     "web": ["member.logoutDialog.confirmAction"]
   },
   "member.logoutDialog.message": {
@@ -859,7 +859,7 @@
   },
   "member.logoutDialog.title": {
     "ko": "로그아웃할까요?",
-    "en": "Log out?",
+    "en": "Sign out?",
     "web": ["member.logoutDialog.title"]
   },
   "member.manager.addAuxiliary": {
@@ -928,7 +928,7 @@
   },
   "member.manager.sectionTitle": {
     "ko": "관리 권한 위임",
-    "en": "Delegated Management",
+    "en": "Delegated management",
     "web": ["member.manager.sectionTitle"]
   },
   "member.manager.unassignAction": {
@@ -1146,7 +1146,7 @@
   },
   "member.push.sectionTitle": {
     "ko": "푸시 알림 설정",
-    "en": "Push Notifications",
+    "en": "Push notifications",
     "web": ["member.push.sectionTitle"]
   },
   "member.push.toggleDescription": {
@@ -1308,7 +1308,7 @@
   },
   "member.sso.alreadyLinkedMessage": {
     "ko": "이미 다른 Dutypark 계정에 연결된 {provider} 계정입니다. 다른 {provider} 계정으로 다시 시도해 주세요.",
-    "en": "This {provider} account is already linked to another Dutypark account. Please try again with a different {provider} account.",
+    "en": "This {provider} account is already connected to another Dutypark account. Please try again with a different {provider} account.",
     "web": ["member.sso.alreadyLinkedMessage"]
   },
   "member.sso.alreadyLinkedTitle": {
@@ -1369,7 +1369,7 @@
   },
   "member.sso.linkSuccess": {
     "ko": "{provider} 계정이 연결되었습니다.",
-    "en": "Your {provider} account has been linked.",
+    "en": "Your {provider} account has been connected.",
     "web": ["member.sso.linkSuccess"]
   },
   "member.sso.prompts.appleMessage": {
@@ -1419,12 +1419,12 @@
   },
   "member.sso.sectionTitle": {
     "ko": "소셜 계정 연결",
-    "en": "Social Sign-in",
+    "en": "Connected accounts",
     "web": ["member.sso.sectionTitle"]
   },
   "member.sso.startFailed": {
     "ko": "소셜 계정 연결을 시작하지 못했습니다.",
-    "en": "Couldn't start social account linking.",
+    "en": "Couldn't start connecting the social account.",
     "web": ["member.sso.startFailed"]
   },
   "member.sso.unlink.action": {
@@ -1667,7 +1667,7 @@
   },
   "member.visibility.sectionTitle": {
     "ko": "시간표 공개 설정",
-    "en": "Calendar Visibility",
+    "en": "Calendar visibility",
     "web": ["member.visibility.sectionTitle"],
     "ios": ["Settings/settings.visibility.title"]
   },

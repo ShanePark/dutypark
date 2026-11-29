@@ -6,7 +6,7 @@
   },
   "aiScheduleConsent.confirmTitle": {
     "ko": "AI 시간 자동 인식에 동의할까요?",
-    "en": "Agree to AI time recognition?",
+    "en": "Allow AI to detect times?",
     "web": ["aiScheduleConsent.confirmTitle", "apiErrors.aiScheduleConsent.confirmTitle"],
     "ios": ["Settings/settings.aiConsent.confirmTitle"]
   },

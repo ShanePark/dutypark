@@ -2150,7 +2150,7 @@
   },
   "admin.teamList.memberCount": {
     "ko": "{count}명",
-    "en": "{count} members",
+    "en": "{count} member | {count} members",
     "web": ["admin.teamList.memberCount"]
   },
   "admin.teamList.messages.createFailed": {

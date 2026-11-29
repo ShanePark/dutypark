@@ -11,7 +11,7 @@
   },
   "header.actions.login": {
     "ko": "로그인",
-    "en": "Log in",
+    "en": "Sign in",
     "web": ["header.actions.login"]
   },
   "header.actions.switchToDarkMode": {

@@ -50,8 +50,8 @@
     "ios": ["Support/support.guest.entry"]
   },
   "Support/support.guide.block.description": {
-    "ko": "친구 카드의 ⋯ 메뉴 또는 상대방 달력의 ⋯ 메뉴에서 차단할 수 있습니다. 차단하면 친구 관계가 해제되고 서로의 달력·검색·요청·알림이 차단됩니다. 같은 팀 근무표는 계속 표시됩니다.",
-    "en": "Block from the ⋯ menu on a friend card, or from the ⋯ menu on the member's calendar. Blocking removes the friendship and hides both calendars, search results, requests and notifications from each other. Duty rosters of the same team stay visible.",
+    "ko": "친구 카드 오른쪽의 관리 버튼을 누르거나, 상대방 달력 왼쪽 위의 프로필 사진이나 이름을 눌러 차단할 수 있습니다. 차단하면 친구 관계가 해제되고 서로의 달력·검색·요청·알림이 차단됩니다. 같은 팀 근무표는 계속 표시됩니다.",
+    "en": "Block from the manage button on the right of a friend card, or tap the member's photo or name at the top left of their calendar. Blocking removes the friendship and hides both calendars, search results, requests and notifications from each other. Duty rosters of the same team stay visible.",
     "ios": ["Support/support.guide.block.description"]
   },
   "Support/support.guide.block.title": {
@@ -70,8 +70,8 @@
     "ios": ["Support/support.guide.policy.title"]
   },
   "Support/support.guide.report.description": {
-    "ko": "상대방 달력 우측 상단 ⋯ 메뉴에서 '사용자 신고'를 선택하거나, 일정과 할 일의 신고 버튼으로 접수할 수 있습니다.",
-    "en": "Open the member's calendar and choose \"Report user\" from the ⋯ menu at the top right, or use the report action on a schedule row or a to-do.",
+    "ko": "상대방 달력 왼쪽 위의 프로필 사진이나 이름을 눌러 '사용자 신고'를 선택하거나, 일정과 할 일의 신고 버튼으로 접수할 수 있습니다.",
+    "en": "Open the member's calendar, tap their photo or name at the top left and choose \"Report user\", or use the report action on a schedule row or a to-do.",
     "ios": ["Support/support.guide.report.description"]
   },
   "Support/support.guide.report.title": {
@@ -138,11 +138,6 @@
     "ko": "신고 사유",
     "en": "Reason",
     "ios": ["Support/support.reports.reason"]
-  },
-  "Support/support.reports.scheduleVersion": {
-    "ko": "일정 버전 신고",
-    "en": "Schedule version report",
-    "ios": ["Support/support.reports.scheduleVersion"]
   },
   "Support/support.reports.target": {
     "ko": "신고 대상",
@@ -268,8 +263,8 @@
     "web": ["support.guide.appealDescription"]
   },
   "support.guide.blockDescription": {
-    "ko": "친구 관리 화면의 친구 카드 ⋯ 메뉴 또는 상대방 달력의 ⋯ 메뉴에서 차단할 수 있습니다. 차단하면 친구 관계가 해제되고 서로의 달력·검색·친구 요청·알림이 차단됩니다. 같은 팀의 근무표는 계속 표시됩니다. 차단한 사용자는 친구 관리 화면에서 해제할 수 있습니다.",
-    "en": "Block someone from the ⋯ menu on a friend card in Friends, or from the ⋯ menu on their calendar. Blocking removes the friendship and hides both calendars from each other, along with search, friend requests and notifications. Duty rosters shared with the same team stay visible. You can unblock from the Friends page.",
+    "ko": "친구 관리 화면에서 친구 카드 오른쪽의 관리 버튼을 누르거나, 상대방 달력 왼쪽 위의 프로필 사진이나 이름을 눌러 차단할 수 있습니다. 차단하면 친구 관계가 해제되고 서로의 달력·검색·친구 요청·알림이 차단됩니다. 같은 팀의 근무표는 계속 표시됩니다. 차단한 사용자는 친구 관리 화면에서 해제할 수 있습니다.",
+    "en": "Block someone from the manage button on the right of a friend card in Manage friends, or select their photo or name at the top left of their calendar. Blocking removes the friendship and hides both calendars from each other, along with search, friend requests and notifications. Duty rosters shared with the same team stay visible. You can unblock them in Manage friends.",
     "web": ["support.guide.blockDescription"]
   },
   "support.guide.blockTitle": {
@@ -288,8 +283,8 @@
     "web": ["support.guide.handlingTitle"]
   },
   "support.guide.reportDescription": {
-    "ko": "다른 회원의 달력에서 오른쪽 위 ⋯ 메뉴를 눌러 사용자를 신고할 수 있고, 일정과 할 일은 각 항목의 신고 버튼으로 신고할 수 있습니다. 신고하려면 로그인이 필요합니다.",
-    "en": "Open another member's calendar and use the ⋯ menu at the top right to report the user, or use the report button on an individual schedule or to-do. Reporting requires you to be signed in.",
+    "ko": "다른 회원의 달력에서 왼쪽 위의 프로필 사진이나 이름을 눌러 사용자를 신고할 수 있고, 일정과 할 일은 각 항목의 신고 버튼으로 신고할 수 있습니다. 신고하려면 로그인이 필요합니다.",
+    "en": "Open another member's calendar and select their photo or name at the top left to report the user, or use the report button on an individual schedule or to-do. Reporting requires you to be signed in.",
     "web": ["support.guide.reportDescription"]
   },
   "support.guide.reportTitle": {
@@ -527,6 +522,12 @@
     "en": "Try again",
     "web": ["support.reports.retry"],
     "ios": ["Support/support.reports.retry"]
+  },
+  "support.reports.scheduleVersionTarget": {
+    "ko": "일정 버전 신고",
+    "en": "Schedule version report",
+    "web": ["support.reports.scheduleVersionTarget"],
+    "ios": ["Support/support.reports.scheduleVersion"]
   },
   "support.reports.status.canceled": {
     "ko": "철회됨",

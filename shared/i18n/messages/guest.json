@@ -172,7 +172,7 @@
   },
   "Guest/guest.login.short": {
     "ko": "로그인",
-    "en": "Log in",
+    "en": "Sign in",
     "ios": ["Guest/guest.login.short"]
   },
   "Guest/guest.ok": {

@@ -822,7 +822,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Log in / Sign up"
+            "value" : "Sign in / Sign up"
           }
         },
         "ko" : {
@@ -838,7 +838,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Log in"
+            "value" : "Sign in"
           }
         },
         "ko" : {

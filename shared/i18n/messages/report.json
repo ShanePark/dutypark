@@ -11,7 +11,7 @@
   },
   "Report/report.field.detail.placeholder": {
     "ko": "어떤 점이 문제인지 알려 주세요.",
-    "en": "Tell us what is wrong with this content.",
+    "en": "Tell us what's wrong.",
     "ios": ["Report/report.field.detail.placeholder"]
   },
   "Report/report.field.detail.required": {
@@ -88,7 +88,7 @@
   },
   "report.login.confirm": {
     "ko": "로그인",
-    "en": "Log in",
+    "en": "Sign in",
     "web": ["report.login.confirm"]
   },
   "report.login.message": {
@@ -99,7 +99,7 @@
   },
   "report.login.title": {
     "ko": "로그인할까요?",
-    "en": "Log in?",
+    "en": "Sign in?",
     "web": ["report.login.title"]
   },
   "report.messages.submitFailed": {

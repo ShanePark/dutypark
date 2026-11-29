@@ -17,7 +17,7 @@
   },
   "intro.cta.login": {
     "ko": "로그인 / 회원가입",
-    "en": "Log in / Sign up",
+    "en": "Sign in / Sign up",
     "web": ["intro.cta.login"],
     "ios": ["Guest/guest.login"]
   },

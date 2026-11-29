@@ -1,7 +1,7 @@
 {
   "OAuth/auth.oauth.divider": {
     "ko": "소셜 로그인",
-    "en": "Social login",
+    "en": "Social sign-in",
     "ios": ["OAuth/auth.oauth.divider"]
   },
   "OAuth/auth.oauth.error": {

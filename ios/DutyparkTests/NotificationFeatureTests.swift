@@ -91,7 +91,7 @@ struct NotificationFeatureTests {
         #expect(NotificationRoute(notification: notification) == .todo(todoID))
         #expect(
             NotificationPresentation.message(for: notification, locale: Locale(identifier: "ko"))
-                == "김하나님이 \"Task\" TODO의 담당자로 지정했습니다."
+                == "김하나님이 회원님을 \"Task\" 할 일의 담당자로 지정했습니다."
         )
         #expect(
             NotificationPresentation.message(for: notification, locale: Locale(identifier: "en"))
@@ -108,7 +108,7 @@ struct NotificationFeatureTests {
 
         #expect(
             NotificationPresentation.message(for: notification, locale: Locale(identifier: "ko"))
-                == "\"Task\" TODO의 담당자로 지정되었습니다."
+                == "회원님이 \"Task\" 할 일의 담당자로 지정되었습니다."
         )
         #expect(
             NotificationPresentation.message(for: notification, locale: Locale(identifier: "en"))

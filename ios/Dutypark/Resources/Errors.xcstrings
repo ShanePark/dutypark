@@ -70,7 +70,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Login is required to access session attachments."
+            "value" : "Sign-in is required to access session attachments."
           }
         },
         "ko" : {
@@ -182,7 +182,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Login is required to access this to-do attachment."
+            "value" : "Sign-in is required to access this to-do attachment."
           }
         },
         "ko" : {
@@ -390,7 +390,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Too many login attempts. Please try again later."
+            "value" : "Too many sign-in attempts. Please try again later."
           }
         },
         "ko" : {
@@ -406,7 +406,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Couldn't start social login. Please try again."
+            "value" : "Couldn't start social sign-in. Please try again."
           }
         },
         "ko" : {
@@ -422,7 +422,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The social login response is invalid. Please try again."
+            "value" : "The social sign-in response is invalid. Please try again."
           }
         },
         "ko" : {
@@ -438,7 +438,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The social login callback address is not allowed."
+            "value" : "The social sign-in callback address is not allowed."
           }
         },
         "ko" : {
@@ -454,7 +454,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The social login code is invalid or expired. Please start again."
+            "value" : "The social sign-in code is invalid or expired. Please start again."
           }
         },
         "ko" : {
@@ -470,7 +470,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The social login response is missing a required token. Please try again."
+            "value" : "The social sign-in response is missing a required token. Please try again."
           }
         },
         "ko" : {
@@ -486,7 +486,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The social login response contains an unexpected token. Please try again."
+            "value" : "The social sign-in response contains an unexpected token. Please try again."
           }
         },
         "ko" : {
@@ -502,7 +502,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The social login response is missing a required refresh token. Please try again."
+            "value" : "The social sign-in response is missing a required refresh token. Please try again."
           }
         },
         "ko" : {
@@ -518,7 +518,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The social login response contains an unexpected refresh token. Please try again."
+            "value" : "The social sign-in response contains an unexpected refresh token. Please try again."
           }
         },
         "ko" : {
@@ -534,7 +534,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The social login response is too large. Please try again."
+            "value" : "The social sign-in response is too large. Please try again."
           }
         },
         "ko" : {
@@ -550,7 +550,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Couldn't complete the social login security check. Please start again."
+            "value" : "Couldn't complete the social sign-in security check. Please start again."
           }
         },
         "ko" : {
@@ -566,7 +566,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The social login provider couldn't complete authentication. Please try again."
+            "value" : "The social sign-in provider couldn't complete authentication. Please try again."
           }
         },
         "ko" : {
@@ -582,7 +582,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This social login provider is not supported."
+            "value" : "This social sign-in provider is not supported."
           }
         },
         "ko" : {
@@ -598,7 +598,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choose a social login provider."
+            "value" : "Choose a social sign-in provider."
           }
         },
         "ko" : {
@@ -614,7 +614,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This social login provider is temporarily unavailable. Please try again later."
+            "value" : "This social sign-in provider is temporarily unavailable. Please try again later."
           }
         },
         "ko" : {
@@ -630,7 +630,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This social login request is not supported."
+            "value" : "This social sign-in request is not supported."
           }
         },
         "ko" : {
@@ -646,7 +646,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The social login session is invalid or expired. Please start again."
+            "value" : "The social sign-in session is invalid or expired. Please start again."
           }
         },
         "ko" : {
@@ -806,7 +806,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Login is required."
+            "value" : "Sign-in is required."
           }
         },
         "ko" : {
@@ -1670,7 +1670,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The social login provider couldn't complete authentication. Please try again."
+            "value" : "The social sign-in provider couldn't complete authentication. Please try again."
           }
         },
         "ko" : {

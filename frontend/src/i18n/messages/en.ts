@@ -574,7 +574,7 @@ export default {
     },
     teamList: {
       empty: 'No teams found',
-      memberCount: '{count} members',
+      memberCount: '{count} member | {count} members',
       messages: {
         createFailed: "Couldn't create the team.",
         createSuccess: 'The team has been created.',
@@ -611,7 +611,7 @@ export default {
   },
   aiScheduleConsent: {
     confirmDescription: 'Schedule dates and content text will be sent to an external AI processing service to extract times. Member and team IDs are not sent.',
-    confirmTitle: 'Agree to AI time recognition?',
+    confirmTitle: 'Allow AI to detect times?',
     consentAcknowledgement: 'I have reviewed and agree to the policy and data transfer details above.',
     consentAction: 'Agree and turn on',
     consentSaving: 'Saving consent…',
@@ -648,7 +648,7 @@ export default {
   apiErrors: {
     aiScheduleConsent: {
       confirmDescription: 'Schedule dates and content text will be sent to an external AI processing service to extract times. Member and team IDs are not sent.',
-      confirmTitle: 'Agree to AI time recognition?',
+      confirmTitle: 'Allow AI to detect times?',
       consentAcknowledgement: 'I have reviewed and agree to the policy and data transfer details above.',
       consentAction: 'Agree and turn on',
       consentSaving: 'Saving consent…',
@@ -694,7 +694,7 @@ export default {
       },
       session: {
         auth: {
-          required: 'Login is required to access session attachments.',
+          required: 'Sign-in is required to access session attachments.',
         },
         contextMismatch: 'The upload session does not match the target context.',
         forbidden: 'You do not have permission to access this upload session.',
@@ -711,7 +711,7 @@ export default {
           forbidden: 'You do not have permission to view this to-do attachment.',
         },
         auth: {
-          required: 'Login is required to access this to-do attachment.',
+          required: 'Sign-in is required to access this to-do attachment.',
         },
         write: {
           forbidden: 'You do not have permission to modify this to-do attachment.',
@@ -740,7 +740,7 @@ export default {
       },
       login: {
         failed: 'Email or password is incorrect.',
-        rateLimited: 'Too many login attempts. Please try again later.',
+        rateLimited: 'Too many sign-in attempts. Please try again later.',
       },
       oauth: {
         callbackUrl: {
@@ -765,7 +765,7 @@ export default {
           forbidden: 'You do not have permission to delete this refresh token.',
         },
       },
-      required: 'Login is required.',
+      required: 'Sign-in is required.',
       restore: {
         failed: "Couldn't restore the original account.",
         notImpersonating: 'You are not currently impersonating another account.',
@@ -931,7 +931,6 @@ export default {
         tags: 'Tags',
         visibility: 'Visibility',
       },
-      scheduleVersionTarget: 'Schedule version report',
       self: 'You cannot report your own content.',
       target: {
         notDeletable: 'A member report has no content to delete.',
@@ -1029,13 +1028,13 @@ export default {
       emailLabel: 'Email',
       emailPlaceholder: 'Email address',
       error: {
-        generic: "Couldn't log in.",
+        generic: "Couldn't sign in.",
         lastAttempt: 'Warning: this is your last attempt.',
-        locked: 'Login has been temporarily blocked. Please try again later.',
+        locked: 'Sign-in has been temporarily blocked. Please try again later.',
         network: "Couldn't reach the server. Check your network connection and try again.",
         remainingAttempts: 'Remaining attempts: {count}',
         server: 'The server is temporarily unavailable. Please try again shortly. (error {status})',
-        unknown: "Couldn't log in. Please try again shortly. (error {status})",
+        unknown: "Couldn't sign in. Please try again shortly. (error {status})",
       },
       passwordLabel: 'Password',
       passwordPlaceholder: 'Password',
@@ -1045,13 +1044,13 @@ export default {
         kakao: 'Continue with Kakao',
         naver: 'Continue with Naver',
       },
-      submit: 'Log in',
-      submitting: 'Logging in…',
-      subtitle: 'Log in to get started',
+      submit: 'Sign in',
+      submitting: 'Signing in…',
+      subtitle: 'Sign in to get started',
     },
     oauthCallback: {
       authFailed: "Couldn't verify your sign-in.",
-      backToLogin: 'Go to the login page',
+      backToLogin: 'Go to the sign-in page',
       loading: 'Completing sign-in…',
       missingAuthInfo: 'Did not receive authentication information.',
       missingSignupInfo: 'Did not receive sign-up information.',
@@ -1339,7 +1338,7 @@ export default {
       ownerLabel: 'Author',
       placeholders: {
         description: 'Add details',
-        title: 'Enter a schedule title',
+        title: 'Schedule title',
       },
       time: {
         add: 'Add time',
@@ -1371,6 +1370,7 @@ export default {
         save: 'Save',
       },
       fields: {
+        assignee: 'Assignee',
         assignees: 'Assignees',
         attachments: 'Attachments',
         content: 'Details',
@@ -1436,7 +1436,7 @@ export default {
       title: 'Remove your tag?',
     },
     view: {
-      changeDutyFailed: "Couldn't update duty.",
+      changeDutyFailed: "Couldn't update the duty.",
       goToTeam: 'Go to Team',
       loadDataFailed: "Couldn't load calendar data.",
       loadDutiesFailed: "Couldn't load duties.",
@@ -1603,7 +1603,7 @@ export default {
     actions: {
       changeLanguage: 'Change language',
       languageUpdateFailed: "Couldn't update the app language.",
-      login: 'Log in',
+      login: 'Sign in',
       switchToDarkMode: 'Switch to dark mode',
       switchToLightMode: 'Switch to light mode',
     },
@@ -1659,7 +1659,7 @@ export default {
       descriptionLine1: 'Your schedule is more than just work.',
       descriptionLine2: 'Start right now with KakaoTalk.',
       guide: 'Explore features first',
-      login: 'Log in / Sign up',
+      login: 'Sign in / Sign up',
       title: 'Stay connected with the people you care about',
     },
     features: {
@@ -1723,7 +1723,7 @@ export default {
       changePassword: 'Change password',
       deleteAccount: 'Delete account',
       deleteInfo: 'Please contact the administrator to delete your account.',
-      sectionTitle: 'Account Management',
+      sectionTitle: 'Account management',
     },
     accountDeletion: {
       back: 'Back',
@@ -1794,8 +1794,8 @@ export default {
       },
       retentionNotice: 'Original inquiry/report content, handling records, and any names or content snapshots included in those records may be retained in a limited scope after the account is disconnected when needed for operations, dispute handling, or legal obligations. They are deleted or anonymized once those purposes are fulfilled.',
       scope: {
-        access: 'You will lose access immediately after requesting deletion.',
-        async: 'Your account and related files will be deleted asynchronously. This may take some time.',
+        access: 'As soon as you request deletion, you lose access to your account and every active session ends.',
+        async: 'Schedules, to-dos, attachments, and stored files are removed safely in the background and may take some time.',
         auxiliary: 'The following auxiliary accounts will also be deleted:',
         message: 'Review what happens when your account is deleted.',
         title: 'Before you continue',
@@ -1929,14 +1929,14 @@ export default {
           title: '한국어',
         },
       },
-      sectionTitle: 'App Language',
+      sectionTitle: 'App language',
       updateFailed: "Couldn't update the app language.",
     },
-    logout: 'Log out',
+    logout: 'Sign out',
     logoutDialog: {
-      confirmAction: 'Log out',
+      confirmAction: 'Sign out',
       message: "You'll be signed out on this device and need to sign in again.",
-      title: 'Log out?',
+      title: 'Sign out?',
     },
     manager: {
       addAuxiliary: 'Add auxiliary account',
@@ -1951,7 +1951,7 @@ export default {
       info: 'Only family members can be added as managers.',
       login: 'Sign in',
       managedAccountsTitle: 'Accounts I manage',
-      sectionTitle: 'Delegated Management',
+      sectionTitle: 'Delegated management',
       unassignAction: 'Remove',
       unassignConfirm: '{name} will no longer manage your account.',
       unassignFailed: "Couldn't remove manager access.",
@@ -2005,7 +2005,7 @@ export default {
         enabled: 'Notifications have been enabled.',
         updateFailed: "Couldn't update notification settings.",
       },
-      sectionTitle: 'Push Notifications',
+      sectionTitle: 'Push notifications',
       toggleDescription: 'Get notified on this device when something new happens.',
       toggleLabel: 'Receive push notifications',
     },
@@ -2038,7 +2038,7 @@ export default {
       viewAll: 'View all ({count})',
     },
     sso: {
-      alreadyLinkedMessage: 'This {provider} account is already linked to another Dutypark account. Please try again with a different {provider} account.',
+      alreadyLinkedMessage: 'This {provider} account is already connected to another Dutypark account. Please try again with a different {provider} account.',
       alreadyLinkedTitle: "Couldn't connect the social account",
       apple: {
         invalidCredential: "Couldn't verify the Apple authorization response. Please try again.",
@@ -2052,7 +2052,7 @@ export default {
       connect: 'Connect',
       connected: 'Connected',
       connecting: 'Connecting…',
-      linkSuccess: 'Your {provider} account has been linked.',
+      linkSuccess: 'Your {provider} account has been connected.',
       prompts: {
         appleMessage: 'Connect your Apple account for easier sign-in. An Apple authorization window will open.',
         appleTitle: 'Connect Apple account',
@@ -2066,8 +2066,8 @@ export default {
         kakao: 'Kakao',
         naver: 'Naver',
       },
-      sectionTitle: 'Social Sign-in',
-      startFailed: "Couldn't start social account linking.",
+      sectionTitle: 'Connected accounts',
+      startFailed: "Couldn't start connecting the social account.",
       unlink: {
         action: 'Disconnect',
         appleAuthorizationDescription: 'When you disconnect Apple, Dutypark first revokes its Apple authorization and then deletes the local connection. If revocation fails, both the Apple authorization and Dutypark connection remain active.',
@@ -2135,7 +2135,7 @@ export default {
           label: 'Everyone',
         },
       },
-      sectionTitle: 'Calendar Visibility',
+      sectionTitle: 'Calendar visibility',
       updateFailed: "Couldn't update the visibility setting.",
     },
   },
@@ -2348,9 +2348,9 @@ export default {
       title: 'Block this user?',
     },
     login: {
-      confirm: 'Log in',
+      confirm: 'Sign in',
       message: 'You need to sign in to report.',
-      title: 'Log in?',
+      title: 'Sign in?',
     },
     messages: {
       submitFailed: "Couldn't submit the report.",
@@ -2410,11 +2410,11 @@ export default {
     },
     guide: {
       appealDescription: 'If your account has been suspended, you can appeal with the form below.',
-      blockDescription: 'Block someone from the ⋯ menu on a friend card in Friends, or from the ⋯ menu on their calendar. Blocking removes the friendship and hides both calendars from each other, along with search, friend requests and notifications. Duty rosters shared with the same team stay visible. You can unblock from the Friends page.',
+      blockDescription: 'Block someone from the manage button on the right of a friend card in Manage friends, or select their photo or name at the top left of their calendar. Blocking removes the friendship and hides both calendars from each other, along with search, friend requests and notifications. Duty rosters shared with the same team stay visible. You can unblock them in Manage friends.',
       blockTitle: 'Block',
       handlingDescription: 'We review every report within 24 hours and take action such as deleting the content or suspending the account.',
       handlingTitle: 'How we handle reports',
-      reportDescription: "Open another member's calendar and use the ⋯ menu at the top right to report the user, or use the report button on an individual schedule or to-do. Reporting requires you to be signed in.",
+      reportDescription: "Open another member's calendar and select their photo or name at the top left to report the user, or use the report button on an individual schedule or to-do. Reporting requires you to be signed in.",
       reportTitle: 'Report',
       termsLink: 'Read the terms of service',
       title: 'Reporting and blocking',
@@ -2467,6 +2467,7 @@ export default {
       reasonLabel: 'Reason',
       reportedAt: 'Filed',
       retry: 'Try again',
+      scheduleVersionTarget: 'Schedule version report',
       status: {
         canceled: 'Withdrawn',
         dismissed: 'No action',
@@ -2725,7 +2726,7 @@ export default {
         empty: 'There are no team schedules for this day.',
         modal: {
           contentLabel: 'Title (required)',
-          contentPlaceholder: 'Enter a schedule title',
+          contentPlaceholder: 'Schedule title',
           descriptionLabel: 'Details (optional)',
           descriptionPlaceholder: 'Enter schedule details',
           endDate: 'End date',
@@ -2784,7 +2785,7 @@ export default {
     },
     statusShort: {
       done: 'Done',
-      inProgress: 'In progress',
+      inProgress: 'Doing',
       todo: 'To-do',
     },
     statusTabsAriaLabel: 'To-do status',

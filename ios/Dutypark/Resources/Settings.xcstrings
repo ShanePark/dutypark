@@ -70,7 +70,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Account Management"
+            "value" : "Account management"
           }
         },
         "ko" : {
@@ -950,13 +950,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You will lose access immediately after requesting deletion."
+            "value" : "As soon as you request deletion, you lose access to your account and every active session ends."
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "삭제를 요청하면 즉시 계정에 접근할 수 없게 됩니다."
+            "value" : "삭제를 요청하면 즉시 계정에 접근할 수 없게 되고 모든 활성 세션이 종료됩니다."
           }
         }
       }
@@ -966,13 +966,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your account and related files will be deleted asynchronously. This may take some time."
+            "value" : "Schedules, to-dos, attachments, and stored files are removed safely in the background and may take some time."
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "계정과 관련 파일은 비동기로 삭제되며 처리에 시간이 걸릴 수 있습니다."
+            "value" : "일정, 할 일, 첨부파일과 저장 파일은 백그라운드에서 안전하게 삭제되며 시간이 걸릴 수 있습니다."
           }
         }
       }
@@ -1382,7 +1382,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Agree to AI time recognition?"
+            "value" : "Allow AI to detect times?"
           }
         },
         "ko" : {
@@ -1894,13 +1894,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Loading settings"
+            "value" : "Loading settings…"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "설정을 불러오는 중"
+            "value" : "설정을 불러오는 중…"
           }
         }
       }
@@ -1910,7 +1910,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Log out"
+            "value" : "Sign out"
           }
         },
         "ko" : {
@@ -1942,7 +1942,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Log out?"
+            "value" : "Sign out?"
           }
         },
         "ko" : {
@@ -2182,7 +2182,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Delegated Management"
+            "value" : "Delegated management"
           }
         },
         "ko" : {
@@ -2897,6 +2897,22 @@
         }
       }
     },
+    "settings.photo.sizeUnavailable" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't verify the photo size. Choose another photo."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사진 크기를 확인하지 못했습니다. 다른 사진을 선택해 주세요."
+          }
+        }
+      }
+    },
     "settings.photo.take" : {
       "localizations" : {
         "en" : {
@@ -2909,6 +2925,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "사진 찍기"
+          }
+        }
+      }
+    },
+    "settings.photo.tooLarge" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This photo is too large. Choose a photo no larger than %lld MB."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사진이 너무 큽니다. %lld MB 이하의 사진을 선택해 주세요."
           }
         }
       }
@@ -3158,7 +3190,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Push Notifications"
+            "value" : "Push notifications"
           }
         },
         "ko" : {
@@ -3766,7 +3798,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Social Sign-in"
+            "value" : "Connected accounts"
           }
         },
         "ko" : {
@@ -4374,7 +4406,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Calendar Visibility"
+            "value" : "Calendar visibility"
           }
         },
         "ko" : {
