@@ -215,7 +215,7 @@ struct SupportView: View {
                             if model.content.isEmpty {
                                 Text(verbatim: SupportLocalization.text("support.form.content.placeholder"))
                                     .font(DPTypography.body)
-                                    .foregroundStyle(DPColor.textMuted)
+                                    .foregroundStyle(DPColor.textPlaceholder)
                                     .padding(.leading, DPChrome.inputHorizontalPadding + 4)
                                     .padding(.top, DPChrome.inputVerticalPadding + 7)
                                     .allowsHitTesting(false)

@@ -2418,7 +2418,7 @@ struct TodoFormSheet: View {
                         if draft.content.isEmpty {
                             Text(todoLocalized("todo.field.content"))
                                 .font(DPTypography.body)
-                                .foregroundStyle(DPColor.textMuted)
+                                .foregroundStyle(DPColor.textPlaceholder)
                                 .padding(.leading, DPChrome.inputHorizontalPadding + 4)
                                 .padding(.top, DPChrome.inputVerticalPadding + 7)
                                 .allowsHitTesting(false)

@@ -141,7 +141,7 @@ struct ReportSheet: View {
                         if model.detail.isEmpty {
                             Text(verbatim: ReportLocalization.text("report.field.detail.placeholder"))
                                 .font(DPTypography.body)
-                                .foregroundStyle(DPColor.textMuted)
+                                .foregroundStyle(DPColor.textPlaceholder)
                                 .padding(.leading, DPChrome.inputHorizontalPadding + 4)
                                 .padding(.top, DPChrome.inputVerticalPadding + 7)
                                 .allowsHitTesting(false)

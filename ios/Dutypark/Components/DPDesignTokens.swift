@@ -39,6 +39,9 @@ nonisolated enum DPColor {
         lightHighContrast: 0x374151,
         darkHighContrast: 0xD1D5DB
     )
+    /// The prompt colour SwiftUI gives a `TextField`. A `TextEditor` has no prompt, so its
+    /// overlaid placeholder uses this to read as a hint rather than as entered text.
+    static let textPlaceholder = Color(uiColor: .placeholderText)
     static let textOnDark = fixed(0xFFFFFF)
     static let textOnDarkMuted = fixed(0xFFFFFF, opacity: 0.70)
     static let textOnLight = fixed(0x1F2937)
