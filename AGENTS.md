@@ -23,6 +23,17 @@ The source code, tests, and task-specific documentation are the source of truth 
 
 - Every web and iOS UI string lives in `shared/i18n/messages/*.json` (format: `shared/i18n/README.md`). Edit strings only there, then run `npm run i18n` in `frontend/`.
 - `frontend/src/i18n/messages/ko.ts`, `en.ts` and every iOS `.xcstrings` catalog are generated. Never edit them by hand, including in Xcode's String Catalog editor; CI fails when they differ from `shared/i18n`.
+- To add or change a string:
+  1. Edit one entry with `ko`, `en`, and the `web` paths and/or `ios` `Table/key` names that use it. When web and iOS show the same text, reuse one entry for both.
+  2. Run `npm run i18n` in `frontend/`.
+  3. Commit the JSON together with the regenerated files.
+  - A new iOS table also needs an entry in `shared/i18n/catalogs.json`.
+- Never hard-code user-facing text in `.vue`, `.ts` or `.swift` sources, and never reference a key the catalogs do not define.
+- When you remove the last use of a key, delete its entry.
+- Follow the copy style in `docs/design/shared-i18n.md`: English writes "To-do", and errors read "Couldn't …" with a straight apostrophe.
+- Run `npm run i18n:check` before committing message changes.
+- `frontend/src/i18n/sourceGuards.test.ts` and `ios/DutyparkTests/LocalizationSourceGuardTests.swift` fail on literal keys the catalogs lack and on Hangul in source code. Fix the source instead of extending their allowlists; allowlist only text that is not UI copy, with a reason.
+- Older design docs that mention editing `.xcstrings` or `ko.ts`/`en.ts` predate this rule; follow this rule instead.
 
 ### Local Development
 
