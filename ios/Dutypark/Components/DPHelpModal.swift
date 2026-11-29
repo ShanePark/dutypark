@@ -7,9 +7,7 @@ import SwiftUI
 /// two help panels can never drift apart in header, spacing or scroll behaviour.
 struct DPHelpModal<Content: View>: View {
     let title: String
-    let closeLabel: String
     let maximumHeight: CGFloat
-    var closeAccessibilityIdentifier: String?
     let dismiss: () -> Void
     @ViewBuilder let content: () -> Content
 
@@ -31,41 +29,15 @@ struct DPHelpModal<Content: View>: View {
     }
 
     private var header: some View {
-        HStack(spacing: DPSpacing.small) {
-            Image(systemName: DPHelpChrome.systemImage)
-                .font(.system(size: DPHelpChrome.iconSize, weight: .semibold))
-                .foregroundStyle(DPColor.accent)
-                .accessibilityHidden(true)
+        DPModalHeader(onClose: dismiss) {
+            HStack(spacing: DPSpacing.small) {
+                Image(systemName: DPHelpChrome.systemImage)
+                    .font(.system(size: DPHelpChrome.iconSize, weight: .semibold))
+                    .foregroundStyle(DPColor.accent)
+                    .accessibilityHidden(true)
 
-            Text(verbatim: title)
-                .font(DPTypography.heading)
-                .foregroundStyle(DPColor.textPrimary)
-
-            Spacer(minLength: DPSpacing.small)
-
-            closeButton
-        }
-        .padding(.leading, DPSpacing.medium)
-        .padding(.trailing, DPSpacing.small)
-        .padding(.vertical, DPSpacing.small)
-        .background(DPColor.backgroundTertiary)
-    }
-
-    @ViewBuilder
-    private var closeButton: some View {
-        let button = Button(action: dismiss) {
-            Image(systemName: "xmark")
-                .font(.system(size: 17, weight: .semibold))
-                .frame(width: DPSize.minimumTouchTarget, height: DPSize.minimumTouchTarget)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(closeLabel)
-
-        if let closeAccessibilityIdentifier {
-            button.accessibilityIdentifier(closeAccessibilityIdentifier)
-        } else {
-            button
+                Text(verbatim: title)
+            }
         }
     }
 }

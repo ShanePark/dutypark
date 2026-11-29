@@ -517,6 +517,33 @@ struct DPDateFieldTests {
         #expect(empty == height, "An accessory with nothing to show leaves no band behind")
     }
 
+    /// Beside the date only when both fit at their own widths. On an iPhone 13 mini in English
+    /// the schedule form leaves 219 points for the row, and a date, a time and its clear button
+    /// need about 280: squeezed into one line the accessory collapsed into a narrow pillar that
+    /// overlapped the fields around it, or the date was cut off. Neither may happen, so the
+    /// accessory drops under the date instead, at full size.
+    @Test
+    func anAccessoryThatDoesNotFitBesideTheDateMovesUnderItInsteadOfBeingSqueezed() {
+        let height = CalendarVisualLogic.scheduleDateRowHeight
+        let narrowRow: CGFloat = 219
+        let small = fittingSize(
+            of: field(rowHeight: height) { Color.clear.frame(width: 40, height: height) },
+            proposedWidth: narrowRow
+        ).height
+        let wide = fittingSize(
+            of: field(rowHeight: height) { Color.clear.frame(width: 125, height: height) },
+            proposedWidth: narrowRow
+        ).height
+        let empty = fittingSize(
+            of: field(rowHeight: height) { EmptyView() },
+            proposedWidth: narrowRow
+        ).height
+
+        #expect(small == height, "A small accessory still shares the row")
+        #expect(wide == height * 2 + DPDateFieldLayout.contentSpacing, "A wide one sits under the date")
+        #expect(empty == height, "Nothing to show leaves no band")
+    }
+
     /// The label column a form row hangs off narrows what is left for the row's control, and
     /// seven columns feel that narrowing seven times over: confined to the column, a cell was 37
     /// points wide in Korean and 29 in English, on a grid whose cells are 36 points tall. The

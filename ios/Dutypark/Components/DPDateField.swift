@@ -534,13 +534,18 @@ struct DPDateField<Accessory: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: DPSpacing.small) {
-            HStack(spacing: DPSpacing.small) {
-                if isReadOnly {
-                    lockedRow
-                } else {
-                    trigger
+            // The accessory sits beside the date when both fit at their own widths, and drops
+            // under it when they do not (an iPhone 13 mini in English): squeezing either one
+            // cut the date off or collapsed the accessory into a pillar over the next field.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: DPSpacing.small) {
+                    fieldRow
+                    accessory
                 }
-                accessory
+                VStack(alignment: .leading, spacing: DPSpacing.small) {
+                    fieldRow
+                    accessory
+                }
             }
             if isExpanded, !isReadOnly {
                 calendar
@@ -568,6 +573,15 @@ struct DPDateField<Accessory: View>: View {
     }
 
     // MARK: - The collapsed row
+
+    @ViewBuilder
+    private var fieldRow: some View {
+        if isReadOnly {
+            lockedRow
+        } else {
+            trigger
+        }
+    }
 
     /// Both states of the row draw this one box, so "same size, same radius, same font" holds by
     /// construction and only colour, edge and glyph are left to say which state it is in.

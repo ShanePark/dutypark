@@ -52,16 +52,15 @@ struct DPYearMonthPicker: View {
                 yearStepper
                 monthGrid
 
+                // `DPPrimaryButtonStyle` already ticks on press, so the no-op case
+                // needs no extra feedback.
                 Button {
-                    if isCurrentMonthAlreadySelected {
-                        DPHapticCenter.shared.emit(.routine)
-                    }
                     onCurrentMonth()
                 } label: {
                     currentMonthTitle
                         .frame(maxWidth: .infinity, minHeight: DPSize.minimumTouchTarget)
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(DPPrimaryButtonStyle())
             }
             .padding(DPSpacing.medium)
             .navigationTitle(title)
@@ -133,10 +132,6 @@ struct DPYearMonthPicker: View {
         }
     }
 
-    private var isCurrentMonthAlreadySelected: Bool {
-        let components = CalendarDateSupport.calendar.dateComponents([.year, .month], from: Date())
-        return selectedYear == components.year && selectedMonth == components.month
-    }
 }
 
 nonisolated enum DPYearMonthPickerLocalization {

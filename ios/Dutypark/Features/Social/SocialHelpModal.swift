@@ -21,9 +21,7 @@ struct SocialHelpModal: View {
     var body: some View {
         DPHelpModal(
             title: social("social.help.title"),
-            closeLabel: social("social.action.close"),
             maximumHeight: maximumHeight,
-            closeAccessibilityIdentifier: "social.help.close",
             dismiss: dismiss
         ) {
             // The blocks are one procedure, so they are numbered.
