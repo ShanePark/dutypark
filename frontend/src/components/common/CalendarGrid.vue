@@ -247,9 +247,15 @@ function getSpanInk(day: CalendarDay): string {
 
 // Offsets inside a band are in band coordinates, where one day plus its gutter
 // is (band width + insets + gap) / days, so they land on the grid's own gutters.
-function getSpanGutterOffset(n: number, days: number, gapShare: string): string {
+// Today's card overhangs its cell on inner sides (getDayLiftStyle), so the
+// boundaries beside it move out by that share of a cell to the card's edge.
+function getSpanGutterOffset(firstIndex: number, n: number, days: number, gapShare: string): string {
   const day = `(100% + var(--calendar-span-start) + var(--calendar-span-end) + var(--calendar-gap)) / ${days}`
-  return `calc(${n} * ${day} - var(--calendar-span-start) - ${gapShare})`
+  const overhang = `var(--calendar-lift-overhang) * (${day} - var(--calendar-gap))`
+  const after = visibleDays.value[firstIndex + n]
+  const before = visibleDays.value[firstIndex + n - 1]
+  const toCard = after && isToday(after) ? ` - ${overhang}` : before && isToday(before) ? ` + ${overhang}` : ''
+  return `calc(${n} * ${day} - var(--calendar-span-start) - ${gapShare}${toCard})`
 }
 
 // The band is opaque: each day's stretch is the glass over that day's tile, and
@@ -264,7 +270,7 @@ function getSpanStyle(firstIndex: number, segment: CalendarSpanSegment<TSpan>): 
   inks.forEach((ink, n) => { perDay[`--calendar-span-ink-${n}`] = ink })
   glasses.forEach((glass, n) => { perDay[`--calendar-span-glass-${n}`] = glass })
   covered.forEach((day, n) => { perDay[`--calendar-span-gutter-glass-${n}`] = getSpanGlass(day, 'var(--calendar-gutter)') })
-  const seam = (n: number) => getSpanGutterOffset(n, days, 'var(--calendar-gap) / 2')
+  const seam = (n: number) => getSpanGutterOffset(firstIndex, n, days, 'var(--calendar-gap) / 2')
   const gradient = (colors: string[]) => `linear-gradient(to right, ${colors.map((color, n) =>
     `${color} ${n === 0 ? '0' : seam(n)} ${n === colors.length - 1 ? '100%' : seam(n + 1)}`).join(', ')})`
   return {
@@ -298,9 +304,9 @@ function getSpanCardEnds(firstIndex: number, segment: CalendarSpanSegment<TSpan>
 
 // The divider over the gutter before covered day n is a box, not a gradient
 // stop, so it snaps to device pixels exactly like the gutter it covers.
-function getSpanDividerStyle(n: number, days: number): Record<string, string> {
+function getSpanDividerStyle(firstIndex: number, n: number, days: number): Record<string, string> {
   return {
-    left: getSpanGutterOffset(n, days, 'var(--calendar-gap)'),
+    left: getSpanGutterOffset(firstIndex, n, days, 'var(--calendar-gap)'),
     '--calendar-span-before-ink': `var(--calendar-span-ink-${n - 1})`,
     '--calendar-span-before-glass': `var(--calendar-span-glass-${n - 1})`,
     '--calendar-span-after-ink': `var(--calendar-span-ink-${n})`,
@@ -446,7 +452,7 @@ function handleDayClick(day: CalendarDay, index: number) {
                 v-for="n in lane.segment.days - 1"
                 :key="n"
                 class="calendar-span__divider"
-                :style="getSpanDividerStyle(n, lane.segment.days)"
+                :style="getSpanDividerStyle(idx, n, lane.segment.days)"
                 aria-hidden="true"
               />
               <slot name="span" :segment="lane.segment" />
@@ -490,8 +496,10 @@ function handleDayClick(day: CalendarDay, index: number) {
   --calendar-today-halo: #fff;
   /* Today's card grows 1.5% on inner sides (a 1.03 card), which keeps it clear of
      the next row's date on a phone; on a grid edge it sits 1.5px in, so its 1.5px
-     halo lands flush on the clipped edge and corners. */
-  --calendar-lift-grow: -1.5%;
+     halo lands flush on the clipped edge and corners. The overhang is a number so
+     the bands can size today's stretch to the card (getSpanGutterOffset). */
+  --calendar-lift-overhang: 0.015;
+  --calendar-lift-grow: calc(var(--calendar-lift-overhang) * -100%);
   --calendar-lift-edge: 1.5px;
   /* Phones use the 1pt iOS gutter. */
   --calendar-gap: 1px;
@@ -977,7 +985,7 @@ function handleDayClick(day: CalendarDay, index: number) {
 @media (min-width: 640px) {
   .calendar-grid {
     /* Larger tiles take the fuller 1.07 lift. */
-    --calendar-lift-grow: -3.5%;
+    --calendar-lift-overhang: 0.035;
     --calendar-gap: 2px;
     --calendar-pad-x: 8px;
 

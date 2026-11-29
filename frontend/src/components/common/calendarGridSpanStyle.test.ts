@@ -271,13 +271,16 @@ describe('today lifted card', () => {
 
   // Inner sides grow 1.5% on phones (a 1.03 card, clear of the next date) and 3.5%
   // from 640px (a 1.07 card); on a grid edge the card sits 1.5px in, so its 1.5px
-  // halo lands flush on the grid's clipped edge and corners.
+  // halo lands flush on the grid's clipped edge and corners. The overhang is a
+  // plain number so the bands can size today's stretch to the card.
   it('grows inner sides and sets the halo flush on the grid edges', () => {
     const grid = ruleBody(baseBlock, '.calendar-grid')
-    expect(grid).toContain('--calendar-lift-grow: -1.5%')
+    expect(grid).toContain('--calendar-lift-overhang: 0.015')
+    expect(grid).toContain('--calendar-lift-grow: calc(var(--calendar-lift-overhang) * -100%)')
     expect(grid).toContain('--calendar-lift-edge: 1.5px')
     const desktopGrid = ruleBody(desktopBlock, '.calendar-grid')
-    expect(desktopGrid).toContain('--calendar-lift-grow: -3.5%')
+    expect(desktopGrid).toContain('--calendar-lift-overhang: 0.035')
+    expect(desktopGrid).not.toContain('--calendar-lift-grow')
     expect(desktopGrid).not.toContain('--calendar-lift-edge')
   })
 

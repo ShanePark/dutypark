@@ -222,9 +222,10 @@ describe('CalendarGrid multi-day ribbons', () => {
 
   // Resolves a band offset as the browser would, for a band whose first cell
   // starts at 0 in a grid of equal fractional tracks.
-  function resolve(expr: string, band: { width: number; start: number; end: number; gap: number }) {
+  function resolve(expr: string, band: { width: number; start: number; end: number; gap: number; share?: number }) {
     const js = expr
       .replaceAll('calc(', '(')
+      .replaceAll('var(--calendar-lift-overhang)', String(band.share ?? NaN))
       .replaceAll('100%', String(band.width))
       .replaceAll('var(--calendar-span-start)', String(band.start))
       .replaceAll('var(--calendar-span-end)', String(band.end))
@@ -243,6 +244,65 @@ describe('CalendarGrid multi-day ribbons', () => {
       const gutterLeft = n * track + (n - 1) * gap
       expect(start + resolve(gutter(days, n), band)).toBeCloseTo(gutterLeft, 9)
       expect(start + resolve(seam(days)(n), band)).toBeCloseTo(gutterLeft + gap / 2, 9)
+    }
+  })
+
+  // Today's card overhangs its cell on inner sides by a share of the cell
+  // (--calendar-lift-overhang), so a band's boundaries beside today move out to
+  // the card's edge: the divider sits just outside the card and the seams follow
+  // it, so today's stretch of the band is as wide as the card above and below it.
+  const cell = (days: number) => `(${step(days)} - var(--calendar-gap))`
+  const atCard = (days: number, n: number, gapShare: string, shift: -1 | 1) =>
+    `calc(${n} * ${step(days)} - var(--calendar-span-start) - ${gapShare} ${shift < 0 ? '-' : '+'} var(--calendar-lift-overhang) * ${cell(days)})`
+  it.each([
+    { name: 'band through an inner today', today: 11, first: 9, days: 3, isStart: true, isEnd: true, shifts: [-1, 1] },
+    { name: 'band starting on an inner today', today: 11, first: 10, days: 3, isStart: true, isEnd: true, shifts: [1, 0] },
+    { name: 'band ending on an inner today', today: 11, first: 8, days: 3, isStart: true, isEnd: true, shifts: [0, -1] },
+    { name: 'band continued from a left-column today', today: 8, first: 7, days: 3, isStart: false, isEnd: true, shifts: [1, 0] },
+    { name: 'band continuing onto a right-column today', today: 28, first: 25, days: 3, isStart: true, isEnd: false, shifts: [0, -1] },
+    { name: 'band off today', today: 18, first: 8, days: 3, isStart: true, isEnd: true, shifts: [0, 0] },
+  ] as const)('moves the band boundaries beside today to its card edge ($name)', async ({ today, first, days, isStart, isEnd, shifts }) => {
+    const lanes = Array.from({ length: 35 }, (_, index) => index >= first && index < first + days
+      ? [{ segment: { item: 'trip', days, isStart, isEnd }, isFirstDay: index === first }]
+      : [])
+    const mounted = mountHost(createHostWrapper(() => h(CalendarGrid, {
+      days: novemberDays({ month: 11, day: today }), currentYear: 2026, currentMonth: 11, spanLanes: lanes,
+    })))
+    await nextTick()
+    const band = findHostNodes(mounted.root, node => hasClass(node, 'calendar-span'))[0]!
+    const boundary = (n: number, gapShare: string) => {
+      const shift = shifts[n - 1]!
+      return shift === 0 ? `calc(${n} * ${step(days)} - var(--calendar-span-start) - ${gapShare})` : atCard(days, n, gapShare, shift)
+    }
+    expect(dividers(band).map(divider => (divider.props.style as Record<string, string>).left))
+      .toEqual([1, 2].map(n => boundary(n, 'var(--calendar-gap)')))
+    const at = (n: number) => boundary(n, 'var(--calendar-gap) / 2')
+    const stops = (color: string) => `linear-gradient(to right, ${color} 0 ${at(1)}, ${color} ${at(1)} ${at(2)}, ${color} ${at(2)} 100%)`
+    const empty = 'color-mix(in srgb, var(--calendar-span-empty-tint) var(--calendar-span-empty-glass), var(--dp-calendar-cell-bg))'
+    expect(band.props.style).toMatchObject({
+      '--calendar-span-fill': stops(empty),
+      '--calendar-span-outline': stops(outline('var(--dp-text-primary)')),
+    })
+  })
+
+  it.each([
+    { track: 50.42, gap: 1, share: 0.015, start: 0, end: 2, days: 3 },
+    { track: 121.14, gap: 2, share: 0.035, start: 4, end: 0, days: 4 },
+    // A band continued from a left-column today starts at the card's pulled-in edge.
+    { track: 121.14, gap: 2, share: 0.035, start: 1.5, end: 4, days: 2 },
+  ])('lines the boundaries beside today up with its card edge ($days days over $track px tracks)', ({ track, gap, share, start, end, days }) => {
+    const band = { width: days * track + (days - 1) * gap - start - end, start, end, gap, share }
+    for (let today = 0; today < days; today++) {
+      const cardLeft = today * (track + gap) - share * track
+      const cardRight = today * (track + gap) + track + share * track
+      if (today > 0) {
+        expect(start + resolve(atCard(days, today, 'var(--calendar-gap)', -1), band)).toBeCloseTo(cardLeft - gap, 9)
+        expect(start + resolve(atCard(days, today, 'var(--calendar-gap) / 2', -1), band)).toBeCloseTo(cardLeft - gap / 2, 9)
+      }
+      if (today < days - 1) {
+        expect(start + resolve(atCard(days, today + 1, 'var(--calendar-gap)', 1), band)).toBeCloseTo(cardRight, 9)
+        expect(start + resolve(atCard(days, today + 1, 'var(--calendar-gap) / 2', 1), band)).toBeCloseTo(cardRight + gap / 2, 9)
+      }
     }
   })
 
