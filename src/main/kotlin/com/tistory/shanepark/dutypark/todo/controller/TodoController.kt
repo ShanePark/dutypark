@@ -65,6 +65,7 @@ class TodoController(
             status = todoRequest.status,
             dueDate = todoRequest.dueDate,
             tagFriendIds = todoRequest.tagFriendIds.orEmpty(),
+            assigneeIds = todoRequest.assigneeIds.orEmpty(),
             attachmentSessionId = todoRequest.attachmentSessionId,
             orderedAttachmentIds = todoRequest.orderedAttachmentIds,
         )
@@ -84,6 +85,7 @@ class TodoController(
             status = todoRequest.status,
             dueDate = todoRequest.dueDate,
             tagFriendIds = todoRequest.tagFriendIds,
+            assigneeIds = todoRequest.assigneeIds,
             attachmentSessionId = todoRequest.attachmentSessionId,
             orderedAttachmentIds = todoRequest.orderedAttachmentIds
         )
@@ -113,6 +115,24 @@ class TodoController(
         @PathVariable id: UUID
     ) {
         todoService.untagSelf(loginMember, id)
+    }
+
+    @PutMapping("/{id}/assignees/{memberId}")
+    fun assign(
+        @Login loginMember: LoginMember,
+        @PathVariable id: UUID,
+        @PathVariable memberId: Long
+    ): TodoResponse {
+        return todoService.assign(loginMember, id, memberId)
+    }
+
+    @DeleteMapping("/{id}/assignees/{memberId}")
+    fun unassign(
+        @Login loginMember: LoginMember,
+        @PathVariable id: UUID,
+        @PathVariable memberId: Long
+    ): TodoResponse {
+        return todoService.unassign(loginMember, id, memberId)
     }
 
     @PatchMapping("/position")

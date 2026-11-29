@@ -8,6 +8,7 @@ import com.tistory.shanepark.dutypark.notification.domain.payload.InquiryAnswere
 import com.tistory.shanepark.dutypark.notification.domain.payload.ReportReviewedPayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.ScheduleTaggedPayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.ScheduleUpdatedPayload
+import com.tistory.shanepark.dutypark.notification.domain.payload.TodoAssignedPayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.TodoStatusDonePayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.TodoStatusInProgressPayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.TodoStatusTodoPayload
@@ -228,6 +229,11 @@ class ApnsPushService @Autowired constructor(
                 actor,
                 (notificationPayload as? TodoTaggedPayload)?.todoTitle.orEmpty(),
                 "todoTagged",
+            )
+            NotificationType.TODO_ASSIGNED -> titledAlert(
+                actor,
+                (notificationPayload as? TodoAssignedPayload)?.todoTitle.orEmpty(),
+                "todoAssigned",
             )
             NotificationType.TODO_STATUS_TODO -> titledAlert(
                 actor,

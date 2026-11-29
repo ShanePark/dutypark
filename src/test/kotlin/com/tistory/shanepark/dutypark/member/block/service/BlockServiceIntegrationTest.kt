@@ -304,6 +304,29 @@ class BlockServiceIntegrationTest : DutyparkIntegrationTest() {
     }
 
     @Test
+    fun `block removes todo assignment with tags`() {
+        val blocker = TestData.member
+        val blocked = TestData.member2
+        makeThemFriend(blocker, blocked)
+        val blockerTodo = saveTodoTagging(blocker, blocked)
+        val blockedTodo = saveTodoTagging(blocked, blocker)
+        blockerTodo.setAssigned(blocked, true)
+        blockedTodo.setAssigned(blocker, true)
+        todoRepository.saveAllAndFlush(listOf(blockerTodo, blockedTodo))
+        flushAndClear()
+
+        blockService.block(blocker.id!!, blocked.id!!)
+        flushAndClear()
+
+        val reloadedBlockerTodo = todoRepository.findById(blockerTodo.id).orElseThrow()
+        val reloadedBlockedTodo = todoRepository.findById(blockedTodo.id).orElseThrow()
+        assertThat(reloadedBlockerTodo.tags).isEmpty()
+        assertThat(reloadedBlockerTodo.assignedMembers()).isEmpty()
+        assertThat(reloadedBlockedTodo.tags).isEmpty()
+        assertThat(reloadedBlockedTodo.assignedMembers()).isEmpty()
+    }
+
+    @Test
     fun `blocked member can no longer change the status of the blocker todo`() {
         val blocker = TestData.member
         val blocked = TestData.member2

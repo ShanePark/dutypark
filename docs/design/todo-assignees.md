@@ -897,15 +897,15 @@ Install the verified build on the `iPhone 13 mini` simulator (ios/README.md sign
 
 ### 9.1 Backend (WP-B)
 - [ ] The migration `V2.2.62__todo_assignees.sql` (or the next free version) is created and applies on dev MySQL.
-- [ ] `Todo.ownerAssigned`, `TodoTag.assigned`, `isAssigned`, `assignedMembers`, `setAssigned`.
-- [ ] `TodoRequest.assigneeIds`, `TodoResponse.assignees` / `isAssignedToMe`. `tags` still includes assignees.
-- [ ] `addTodo` and `editTodo` follow the §3.1 matrix exactly. The duplicate-create shortcut is unchanged.
-- [ ] `addTagToTodo(notifyTagged)`, `syncTodoTags(suppressTaggedFor)`, `applyAssignees`, `ensureTagged`, `verifyParticipant`, `assign` / `unassign`.
-- [ ] Assignment never changes position or tag order.
-- [ ] `TODO_ASSIGNED`: enum, event, payload, codec, listener, APNs. Every hit of the grep in §5.6 is covered.
-- [ ] Audit events `todo.assigned` and `todo.unassigned`.
-- [ ] REST Docs fields, `todos/assign` and `todos/unassign` snippets, and the `index.adoc` sections.
-- [ ] All §5.1 tests exist, failed first, and now pass. `TodoReadQueryIntegrationTest` is green. Full `./gradlew test` is green.
+- [x] `Todo.ownerAssigned`, `TodoTag.assigned`, `isAssigned`, `assignedMembers`, `setAssigned`.
+- [x] `TodoRequest.assigneeIds`, `TodoResponse.assignees` / `isAssignedToMe`. `tags` still includes assignees.
+- [x] `addTodo` and `editTodo` follow the §3.1 matrix exactly. The duplicate-create shortcut is unchanged.
+- [x] `addTagToTodo(notifyTagged)`, `syncTodoTags(suppressTaggedFor)`, `applyAssignees`, `ensureTagged`, `verifyParticipant`, `assign` / `unassign`.
+- [x] Assignment never changes position or tag order.
+- [x] `TODO_ASSIGNED`: enum, event, payload, codec, listener, APNs. Every hit of the grep in §5.6 is covered.
+- [x] Audit events `todo.assigned` and `todo.unassigned`.
+- [x] REST Docs fields, `todos/assign` and `todos/unassign` snippets, and the `index.adoc` sections.
+- [x] All §5.1 tests exist, failed first, and now pass. `TodoReadQueryIntegrationTest` is green. Full `./gradlew test` is green.
 
 ### 9.2 Web (WP-W)
 - [ ] Types, API `assign` / `unassign`, notification types and payloads.

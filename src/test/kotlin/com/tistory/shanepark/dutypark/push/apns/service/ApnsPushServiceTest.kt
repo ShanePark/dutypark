@@ -13,6 +13,7 @@ import com.tistory.shanepark.dutypark.notification.domain.payload.ProfileNameRes
 import com.tistory.shanepark.dutypark.notification.domain.payload.ReportReviewedPayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.NotificationActorSnapshot
 import com.tistory.shanepark.dutypark.notification.domain.payload.ScheduleUpdatedPayload
+import com.tistory.shanepark.dutypark.notification.domain.payload.TodoAssignedPayload
 import com.tistory.shanepark.dutypark.notification.dto.NotificationDto
 import com.tistory.shanepark.dutypark.push.apns.domain.entity.ApnsInstallation
 import com.tistory.shanepark.dutypark.push.apns.domain.repository.ApnsInstallationRepository
@@ -352,6 +353,48 @@ class ApnsPushServiceTest {
             .isEqualTo("notifications.items.reportReviewedFallback")
         assertThat(locKey(service, NotificationType.PROFILE_NAME_RESET, ProfileNameResetPayload()))
             .isEqualTo("notifications.items.profileNameReset")
+    }
+
+    @Test
+    fun `TODO_ASSIGNED uses todoAssigned loc key and args`() {
+        val service = disabledService()
+        val payload = TodoAssignedPayload(
+            actor = NotificationActorSnapshot("Shane", false, 0),
+            todoTitle = "보고서 정리",
+        )
+
+        assertThat(alertOf(service, NotificationType.TODO_ASSIGNED, payload))
+            .isEqualTo("notifications.items.todoAssigned" to listOf("Shane", "보고서 정리"))
+    }
+
+    @Test
+    fun `TODO_ASSIGNED without actor uses todoAssignedFallback loc key`() {
+        val service = disabledService()
+        val payload = TodoAssignedPayload(
+            actor = NotificationActorSnapshot("  ", false, 0),
+            todoTitle = "보고서 정리",
+        )
+
+        assertThat(alertOf(service, NotificationType.TODO_ASSIGNED, payload))
+            .isEqualTo("notifications.items.todoAssignedFallback" to listOf("보고서 정리"))
+    }
+
+    private fun alertOf(service: ApnsPushService, type: NotificationType, payload: NotificationPayload): Pair<String?, Any?> {
+        val notification = NotificationDto(
+            id = UUID.randomUUID(),
+            type = type,
+            referenceType = null,
+            referenceId = null,
+            actorId = null,
+            payload = payload,
+            isRead = false,
+            createdAt = LocalDateTime.now(),
+        )
+        val result = service.buildPayload(PushNotificationPayload(type = type, notification = notification))
+
+        @Suppress("UNCHECKED_CAST")
+        val alert = (result["aps"] as Map<String, Any>)["alert"] as Map<String, Any>
+        return alert["loc-key"] as String? to alert["loc-args"]
     }
 
     private fun locKey(service: ApnsPushService, type: NotificationType, payload: NotificationPayload): String? {

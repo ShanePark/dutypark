@@ -46,6 +46,13 @@ data class TodoTaggedEvent(
     val todoTitle: String
 )
 
+data class TodoAssignedEvent(
+    val todoId: UUID,
+    val actorId: Long,
+    val assignedMemberId: Long,
+    val todoTitle: String
+)
+
 data class TodoStatusChangedEvent(
     val todoId: UUID,
     val actorId: Long,

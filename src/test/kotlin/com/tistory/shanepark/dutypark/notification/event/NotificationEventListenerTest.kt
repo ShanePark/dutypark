@@ -22,6 +22,7 @@ import com.tistory.shanepark.dutypark.notification.domain.payload.ScheduleTagged
 import com.tistory.shanepark.dutypark.notification.domain.payload.TodoStatusDonePayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.TodoStatusInProgressPayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.TodoStatusTodoPayload
+import com.tistory.shanepark.dutypark.notification.domain.payload.TodoAssignedPayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.TodoTaggedPayload
 import com.tistory.shanepark.dutypark.notification.domain.repository.NotificationRepository
 import com.tistory.shanepark.dutypark.notification.dto.NotificationDto
@@ -265,6 +266,55 @@ class NotificationEventListenerTest {
         val payloadCaptor = argumentCaptor<PushNotificationPayload>()
         verify(webPushService).sendToMember(eq(member.id!!), payloadCaptor.capture())
         assertThat(payloadCaptor.firstValue.type).isEqualTo(NotificationType.TODO_TAGGED)
+        assertThat(payloadCaptor.firstValue.url).isEqualTo("/todo")
+        assertThat(payloadCaptor.firstValue.unreadCount).isEqualTo(2)
+        assertThat(payloadCaptor.firstValue.notification).isEqualTo(NotificationDto.of(notification, payload))
+    }
+
+    @Test
+    fun `handleTodoAssigned uses todo payload and todo url`() {
+        val member = memberWithId(1L, "receiver")
+        val actor = memberWithId(2L, "assigner")
+        val todoId = UUID.randomUUID()
+        val payload = TodoAssignedPayload(
+            actor = actorSnapshot(actor),
+            todoTitle = "보고서 정리",
+        )
+        val notification = notificationWith(
+            member = member,
+            type = NotificationType.TODO_ASSIGNED,
+            referenceType = NotificationReferenceType.TODO,
+            referenceId = todoId.toString(),
+            actorId = actor.id,
+            payload = payload,
+        )
+
+        whenever(memberRepository.findById(actor.id!!)).thenReturn(Optional.of(actor))
+        whenever(
+            notificationService.createNotification(
+                member.id!!,
+                NotificationType.TODO_ASSIGNED,
+                actor.id,
+                NotificationReferenceType.TODO,
+                todoId.toString(),
+                payload,
+            )
+        ).thenReturn(notification)
+        whenever(notificationRepository.countByMemberIdAndIsReadFalse(member.id!!)).thenReturn(2)
+
+        listener.handleTodoAssigned(TodoAssignedEvent(todoId, actor.id!!, member.id!!, "보고서 정리"))
+
+        verify(notificationService).createNotification(
+            member.id!!,
+            NotificationType.TODO_ASSIGNED,
+            actor.id,
+            NotificationReferenceType.TODO,
+            todoId.toString(),
+            payload,
+        )
+        val payloadCaptor = argumentCaptor<PushNotificationPayload>()
+        verify(webPushService).sendToMember(eq(member.id!!), payloadCaptor.capture())
+        assertThat(payloadCaptor.firstValue.type).isEqualTo(NotificationType.TODO_ASSIGNED)
         assertThat(payloadCaptor.firstValue.url).isEqualTo("/todo")
         assertThat(payloadCaptor.firstValue.unreadCount).isEqualTo(2)
         assertThat(payloadCaptor.firstValue.notification).isEqualTo(NotificationDto.of(notification, payload))

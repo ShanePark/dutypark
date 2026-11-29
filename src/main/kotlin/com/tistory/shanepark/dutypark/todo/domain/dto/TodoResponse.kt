@@ -22,6 +22,8 @@ data class TodoResponse(
     val owner: String,
     val taggedByMember: MemberPreviewDto? = null,
     val tags: List<MemberPreviewDto> = listOf(),
+    val assignees: List<MemberPreviewDto> = listOf(),
+    val isAssignedToMe: Boolean = false,
     val hasAttachments: Boolean = false
 ) {
 
@@ -51,6 +53,8 @@ data class TodoResponse(
                 owner = todoEntity.member.name,
                 taggedByMember = todoEntity.member.takeIf { isTagged }?.toMemberPreviewDto(),
                 tags = todoEntity.tags.map { it.member.toMemberPreviewDto() },
+                assignees = todoEntity.assignedMembers().map { it.toMemberPreviewDto() },
+                isAssignedToMe = todoEntity.isAssigned(viewer),
                 hasAttachments = hasAttachments
             )
         }

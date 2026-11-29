@@ -7,6 +7,7 @@ import com.tistory.shanepark.dutypark.notification.domain.payload.NotificationAc
 import com.tistory.shanepark.dutypark.notification.domain.payload.ProfileNameResetPayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.ReportReviewedPayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.ScheduleTaggedPayload
+import com.tistory.shanepark.dutypark.notification.domain.payload.TodoAssignedPayload
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import tools.jackson.module.kotlin.jacksonMapperBuilder
@@ -57,6 +58,23 @@ class NotificationPayloadCodecTest {
 
         val json = codec.serialize(payload)
         val decoded = codec.safeDeserialize(NotificationType.SCHEDULE_TAGGED, payload.version, json)
+
+        assertThat(decoded).isEqualTo(NotificationPayloadDecodeResult.Success(payload))
+    }
+
+    @Test
+    fun `round-trips todo assigned payload`() {
+        val payload = TodoAssignedPayload(
+            actor = NotificationActorSnapshot(
+                name = "Shane",
+                hasProfilePhoto = true,
+                profilePhotoVersion = 3,
+            ),
+            todoTitle = "보고서 정리",
+        )
+
+        val json = codec.serialize(payload)
+        val decoded = codec.safeDeserialize(NotificationType.TODO_ASSIGNED, payload.version, json)
 
         assertThat(decoded).isEqualTo(NotificationPayloadDecodeResult.Success(payload))
     }

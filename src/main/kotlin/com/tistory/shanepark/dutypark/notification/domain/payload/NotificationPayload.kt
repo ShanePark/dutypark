@@ -57,6 +57,12 @@ data class TodoTaggedPayload(
     val todoTitle: String,
 ) : ActorNotificationPayload
 
+data class TodoAssignedPayload(
+    override val version: Int = 1,
+    override val actor: NotificationActorSnapshot,
+    val todoTitle: String,
+) : ActorNotificationPayload
+
 data class TodoStatusTodoPayload(
     override val version: Int = 1,
     override val actor: NotificationActorSnapshot,

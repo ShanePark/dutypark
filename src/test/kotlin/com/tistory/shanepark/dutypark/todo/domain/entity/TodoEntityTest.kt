@@ -1,11 +1,14 @@
 package com.tistory.shanepark.dutypark.todo.domain.entity
 
+import com.tistory.shanepark.dutypark.common.exceptions.BadRequestException
 import com.tistory.shanepark.dutypark.member.domain.entity.Member
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
+import org.springframework.test.util.ReflectionTestUtils
 import java.time.LocalDate
 import java.time.LocalDateTime
 
@@ -341,6 +344,87 @@ class TodoEntityTest {
 
             assertNotNull(firstCompletedDate)
             assertNotNull(secondCompletedDate)
+        }
+    }
+
+    @Nested
+    @DisplayName("Assignee Tests")
+    inner class AssigneeTests {
+
+        private fun memberWithId(id: Long, name: String = "member$id"): Member =
+            Member(name = name, password = "password").also { ReflectionTestUtils.setField(it, "id", id) }
+
+        @Test
+        fun `setAssigned on owner toggles ownerAssigned`() {
+            val owner = memberWithId(1L)
+            val todo = Todo(owner, "Title", "Content", 0)
+
+            assertTrue(todo.setAssigned(owner, true))
+            assertTrue(todo.ownerAssigned)
+            assertTrue(todo.isAssigned(owner))
+            assertFalse(todo.setAssigned(owner, true))
+
+            assertTrue(todo.setAssigned(owner, false))
+            assertFalse(todo.ownerAssigned)
+            assertFalse(todo.isAssigned(owner))
+            assertFalse(todo.setAssigned(owner, false))
+        }
+
+        @Test
+        fun `setAssigned on tagged member toggles tag flag`() {
+            val owner = memberWithId(1L)
+            val friend = memberWithId(2L)
+            val todo = Todo(owner, "Title", "Content", 0)
+            todo.addTag(friend)
+
+            assertTrue(todo.setAssigned(friend, true))
+            assertTrue(todo.tags.single().assigned)
+            assertTrue(todo.isAssigned(friend))
+            assertFalse(todo.ownerAssigned)
+            assertFalse(todo.setAssigned(friend, true))
+
+            assertTrue(todo.setAssigned(friend, false))
+            assertFalse(todo.tags.single().assigned)
+            assertFalse(todo.isAssigned(friend))
+            assertEquals(listOf(2L), todo.tags.mapNotNull { it.member.id })
+        }
+
+        @Test
+        fun `setAssigned on non participant throws notParticipant`() {
+            val owner = memberWithId(1L)
+            val stranger = memberWithId(3L)
+            val todo = Todo(owner, "Title", "Content", 0)
+
+            val exception = assertThrows<BadRequestException> { todo.setAssigned(stranger, true) }
+
+            assertEquals("todo.assignee.notParticipant", exception.message)
+            assertFalse(todo.isAssigned(stranger))
+        }
+
+        @Test
+        fun `assignedMembers orders owner first then tags by id`() {
+            val owner = memberWithId(1L)
+            val first = memberWithId(2L)
+            val second = memberWithId(3L)
+            val unsaved = memberWithId(4L)
+            val plainTag = memberWithId(5L)
+            val todo = Todo(owner, "Title", "Content", 0)
+            todo.addTag(unsaved)
+            todo.addTag(second)
+            todo.addTag(plainTag)
+            todo.addTag(first)
+            ReflectionTestUtils.setField(todo.tags[1], "id", 20L)
+            ReflectionTestUtils.setField(todo.tags[2], "id", 15L)
+            ReflectionTestUtils.setField(todo.tags[3], "id", 10L)
+            todo.setAssigned(unsaved, true)
+            todo.setAssigned(second, true)
+            todo.setAssigned(first, true)
+
+            assertEquals(listOf(2L, 3L, 4L), todo.assignedMembers().map { it.id })
+
+            todo.setAssigned(owner, true)
+
+            assertEquals(listOf(1L, 2L, 3L, 4L), todo.assignedMembers().map { it.id })
         }
     }
 }

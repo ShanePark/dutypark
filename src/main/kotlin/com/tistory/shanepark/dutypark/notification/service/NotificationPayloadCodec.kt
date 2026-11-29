@@ -14,6 +14,7 @@ import com.tistory.shanepark.dutypark.notification.domain.payload.ScheduleUpdate
 import com.tistory.shanepark.dutypark.notification.domain.payload.TodoStatusDonePayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.TodoStatusInProgressPayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.TodoStatusTodoPayload
+import com.tistory.shanepark.dutypark.notification.domain.payload.TodoAssignedPayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.TodoTaggedPayload
 import org.springframework.stereotype.Component
 import tools.jackson.databind.ObjectMapper
@@ -78,6 +79,7 @@ class NotificationPayloadCodec(
                 NotificationType.SCHEDULE_TAGGED -> ScheduleTaggedPayload::class.java
                 NotificationType.SCHEDULE_UPDATED -> ScheduleUpdatedPayload::class.java
                 NotificationType.TODO_TAGGED -> TodoTaggedPayload::class.java
+                NotificationType.TODO_ASSIGNED -> TodoAssignedPayload::class.java
                 NotificationType.TODO_STATUS_TODO -> TodoStatusTodoPayload::class.java
                 NotificationType.TODO_STATUS_IN_PROGRESS -> TodoStatusInProgressPayload::class.java
                 NotificationType.TODO_STATUS_DONE -> TodoStatusDonePayload::class.java

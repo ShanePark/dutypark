@@ -21,6 +21,7 @@ import com.tistory.shanepark.dutypark.notification.domain.payload.ScheduleTagged
 import com.tistory.shanepark.dutypark.notification.domain.payload.TodoStatusDonePayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.TodoStatusInProgressPayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.TodoStatusTodoPayload
+import com.tistory.shanepark.dutypark.notification.domain.payload.TodoAssignedPayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.TodoTaggedPayload
 import com.tistory.shanepark.dutypark.notification.domain.repository.NotificationRepository
 import com.tistory.shanepark.dutypark.notification.dto.NotificationDto
@@ -175,6 +176,26 @@ class NotificationEventListener(
         ) {
             TodoTaggedPayload(
                 actor = actorSnapshot(event.ownerId),
+                todoTitle = event.todoTitle,
+            )
+        }
+    }
+
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    @Async("notificationExecutor")
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    fun handleTodoAssigned(event: TodoAssignedEvent) {
+        processNotificationEvent(
+            eventName = "todo_assigned",
+            eventId = event.todoId,
+            memberId = event.assignedMemberId,
+            type = NotificationType.TODO_ASSIGNED,
+            actorId = event.actorId,
+            referenceType = NotificationReferenceType.TODO,
+            referenceId = event.todoId.toString(),
+        ) {
+            TodoAssignedPayload(
+                actor = actorSnapshot(event.actorId),
                 todoTitle = event.todoTitle,
             )
         }
