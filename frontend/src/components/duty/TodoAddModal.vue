@@ -7,6 +7,8 @@ import FileUploader from '@/components/common/FileUploader.vue'
 import CharacterCounter from '@/components/common/CharacterCounter.vue'
 import DatePickerField from '@/components/common/DatePickerField.vue'
 import FriendTagSelector from '@/components/common/FriendTagSelector.vue'
+import { sortTaggableFriends } from '@/components/common/friendTagSelection'
+import TodoAssigneePicker, { type AssigneeCandidate } from '@/components/todo/TodoAssigneePicker.vue'
 import SaveShortcutHint from '@/components/common/SaveShortcutHint.vue'
 import { useEscapeKey } from '@/composables/useEscapeKey'
 import { useSaveShortcut } from '@/composables/useSaveShortcut'
@@ -19,11 +21,13 @@ interface Props {
   isOpen: boolean
   initialStatus?: TodoStatus
   friends?: TaggableFriend[]
+  currentMemberId?: number | null
 }
 
 const props = withDefaults(defineProps<Props>(), {
   initialStatus: 'TODO',
   friends: () => [],
+  currentMemberId: null,
 })
 
 const emit = defineEmits<{
@@ -34,6 +38,7 @@ const emit = defineEmits<{
     status: TodoStatus
     dueDate?: string
     tagFriendIds?: number[]
+    assigneeIds?: number[]
     attachmentSessionId?: string
     orderedAttachmentIds?: string[]
   }): void
@@ -44,6 +49,7 @@ const content = ref('')
 const status = ref<TodoStatus>('TODO')
 const dueDate = ref('')
 const tagFriendIds = ref<number[]>([])
+const assigneeIds = ref<number[]>([])
 const attachments = ref<NormalizedAttachment[]>([])
 const sessionId = ref<string | null>(null)
 const isUploading = ref(false)
@@ -56,7 +62,7 @@ let desktopMediaQuery: MediaQueryList | null = null
 
 const { showWarning, showError, confirmAction } = useSwal()
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 const isTitleMissing = computed(() => !title.value.trim())
 const titleFields = useTouchedFields<'title'>()
@@ -68,6 +74,7 @@ function emptyDraft(initialStatus: TodoStatus): TodoDismissalDraft {
     status: initialStatus,
     dueDate: '',
     tagFriendIds: [],
+    assigneeIds: [],
   }
 }
 
@@ -83,6 +90,7 @@ function hasUnsavedChanges() {
       status: status.value,
       dueDate: dueDate.value,
       tagFriendIds: tagFriendIds.value,
+      assigneeIds: assigneeIds.value,
     },
     [],
     attachments.value.map((attachment) => attachment.id),
@@ -226,6 +234,20 @@ const selectedTagSummaries = computed(() => {
   })
 })
 
+const assigneeCandidates = computed<AssigneeCandidate[]>(() => {
+  const me: AssigneeCandidate[] = props.currentMemberId != null ? [{ id: props.currentMemberId, name: '' }] : []
+  return [...me, ...sortTaggableFriends(props.friends, locale.value)]
+})
+
+// An assignee is already shared with the todo, so the tag selector offers only the rest.
+const tagCandidateFriends = computed(() => {
+  return props.friends.filter((friend) => !assigneeIds.value.includes(friend.id))
+})
+
+watch(assigneeIds, (ids) => {
+  tagFriendIds.value = tagFriendIds.value.filter((id) => !ids.includes(id))
+})
+
 function handleDesktopMediaChange(event: MediaQueryListEvent) {
   isDesktop.value = event.matches
   if (event.matches) {
@@ -263,6 +285,7 @@ watch(
       status.value = props.initialStatus
       dueDate.value = ''
       tagFriendIds.value = []
+      assigneeIds.value = []
       attachments.value = []
       sessionId.value = null
       isUploading.value = false
@@ -286,6 +309,7 @@ async function handleClose() {
     status.value = 'TODO'
     dueDate.value = ''
     tagFriendIds.value = []
+    assigneeIds.value = []
     attachments.value = []
     sessionId.value = null
     isUploading.value = false
@@ -313,6 +337,7 @@ function handleSave() {
     status: status.value,
     dueDate: dueDate.value || undefined,
     tagFriendIds: tagFriendIds.value.length ? [...tagFriendIds.value] : undefined,
+    assigneeIds: assigneeIds.value.length ? [...assigneeIds.value] : undefined,
     attachmentSessionId: sessionId.value || undefined,
     orderedAttachmentIds: orderedAttachmentIds.length > 0 ? orderedAttachmentIds : undefined,
   })
@@ -326,6 +351,7 @@ function handleSave() {
   status.value = 'TODO'
   dueDate.value = ''
   tagFriendIds.value = []
+  assigneeIds.value = []
   attachments.value = []
   sessionId.value = null
   isUploading.value = false
@@ -514,11 +540,20 @@ function onUploadError(message: string) {
             />
           </div>
 
-          <div v-if="props.friends.length > 0" class="todo-add-modal-side-section">
+          <div v-if="assigneeCandidates.length > 0" class="todo-add-modal-side-section">
+            <label class="form-label">{{ t('duty.todo.fields.assignees') }}</label>
+            <TodoAssigneePicker
+              v-model="assigneeIds"
+              :candidates="assigneeCandidates"
+              :current-member-id="props.currentMemberId"
+            />
+          </div>
+
+          <div v-if="tagCandidateFriends.length > 0 || tagFriendIds.length > 0" class="todo-add-modal-side-section">
             <label class="form-label">{{ t('duty.todo.fields.friendTag') }}</label>
             <FriendTagSelector
               v-model="tagFriendIds"
-              :friends="props.friends"
+              :friends="tagCandidateFriends"
               :selected-summaries="selectedTagSummaries"
               :always-expanded="isDesktop"
               appearance="flat"

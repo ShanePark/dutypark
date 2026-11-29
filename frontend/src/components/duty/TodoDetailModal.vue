@@ -24,6 +24,8 @@ import SaveShortcutHint from '@/components/common/SaveShortcutHint.vue'
 import MemberTagChips from '@/components/common/MemberTagChips.vue'
 import CopyTextButton from '@/components/common/CopyTextButton.vue'
 import TodoStatusPicker from '@/components/todo/TodoStatusPicker.vue'
+import TodoAssigneePicker, { type AssigneeCandidate } from '@/components/todo/TodoAssigneePicker.vue'
+import { sortTaggableFriends } from '@/components/common/friendTagSelection'
 import { attachmentApi } from '@/api/attachment'
 import { useSwal } from '@/composables/useSwal'
 import { useSaveShortcut } from '@/composables/useSaveShortcut'
@@ -36,7 +38,7 @@ import type { NormalizedAttachment, TaggableFriend, Todo as TodoDto, TodoStatus 
 type TodoDetailItem = Omit<TodoDto, 'attachments'>
 
 const { showWarning, showError, confirmAction } = useSwal()
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 function getStatusLabel(status: string): string {
   switch (status) {
@@ -60,6 +62,7 @@ interface Props {
   canReport?: boolean
   canChangeStatus?: boolean
   statusChangePending?: boolean
+  currentMemberId?: number | null
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -69,6 +72,7 @@ const props = withDefaults(defineProps<Props>(), {
   canChangeStatus: false,
   statusChangePending: false,
   friends: () => [],
+  currentMemberId: null,
 })
 
 const emit = defineEmits<{
@@ -80,6 +84,7 @@ const emit = defineEmits<{
     status: TodoStatus
     dueDate?: string | null
     tagFriendIds?: number[]
+    assigneeIds?: number[]
     attachmentSessionId?: string
     orderedAttachmentIds?: string[]
   }): void
@@ -88,6 +93,7 @@ const emit = defineEmits<{
   (e: 'status-change', status: TodoStatus): void
   (e: 'report', todo: Pick<TodoDetailItem, 'id' | 'title'>): void
   (e: 'backToList'): void
+  (e: 'assignment-toggle', payload: { todoId: string; memberId: number; assigned: boolean }): void
 }>()
 
 const isEditMode = ref(false)
@@ -98,6 +104,7 @@ const editTitle = ref('')
 const editContent = ref('')
 const editDueDate = ref('')
 const editTagFriendIds = ref<number[]>([])
+const editAssigneeIds = ref<number[]>([])
 const editAttachments = ref<NormalizedAttachment[]>([])
 const sessionId = ref<string | null>(null)
 const isUploading = ref(false)
@@ -109,16 +116,36 @@ let isHandlingClose = false
 
 useSaveShortcut(saveButtonRef)
 
+function memberIdsOf(members: TodoDetailItem['tags'] | undefined): number[] {
+  return (members ?? []).flatMap((member) => member.id == null ? [] : [member.id])
+}
+
+// Tags include every assignee, so the editor shows assignees once and the remaining tags separately.
+function splitPeople(todo: TodoDetailItem) {
+  const assigneeIds = memberIdsOf(todo.assignees)
+  return {
+    assigneeIds,
+    tagFriendIds: memberIdsOf(todo.tags).filter((id) => !assigneeIds.includes(id)),
+  }
+}
+
+function resetEditPeople(todo: TodoDetailItem) {
+  const people = splitPeople(todo)
+  editAssigneeIds.value = people.assigneeIds
+  editTagFriendIds.value = people.tagFriendIds
+}
+
 function hasUnsavedEditChanges() {
   if (!props.todo || !isEditMode.value) return false
-  const initialTagFriendIds = props.todo.tags.flatMap((tag) => tag.id == null ? [] : [tag.id])
+  const initialPeople = splitPeople(props.todo)
   return hasUnsavedTodoChanges(
     {
       title: props.todo.title,
       content: props.todo.content,
       status: props.todo.status,
       dueDate: props.todo.dueDate || '',
-      tagFriendIds: initialTagFriendIds,
+      tagFriendIds: initialPeople.tagFriendIds,
+      assigneeIds: initialPeople.assigneeIds,
     },
     {
       title: editTitle.value,
@@ -126,6 +153,7 @@ function hasUnsavedEditChanges() {
       status: props.todo.status,
       dueDate: editDueDate.value,
       tagFriendIds: editTagFriendIds.value,
+      assigneeIds: editAssigneeIds.value,
     },
     viewAttachments.value.map((attachment) => attachment.id),
     editAttachments.value.map((attachment) => attachment.id),
@@ -163,7 +191,7 @@ watch(
       editTitle.value = props.todo.title
       editContent.value = props.todo.content
       editDueDate.value = props.todo.dueDate || ''
-      editTagFriendIds.value = props.todo.tags.flatMap((tag) => tag.id == null ? [] : [tag.id])
+      resetEditPeople(props.todo)
       sessionId.value = null
       isUploading.value = false
       isEditFromDetail.value = false
@@ -190,7 +218,7 @@ watch(
       editTitle.value = newTodo.title
       editContent.value = newTodo.content
       editDueDate.value = newTodo.dueDate || ''
-      editTagFriendIds.value = newTodo.tags.flatMap((tag) => tag.id == null ? [] : [tag.id])
+      resetEditPeople(newTodo)
       await loadAttachments()
     }
   },
@@ -240,14 +268,53 @@ const taggedOwnerMembers = computed(() => {
   }]
 })
 
+const assignedIds = computed(() => memberIdsOf(props.todo?.assignees))
+
+// Everyone already on the todo: the owner first, then the tags in response order.
+const participantCandidates = computed<AssigneeCandidate[]>(() => {
+  if (!props.todo) return []
+  const owner: AssigneeCandidate[] = []
+  if (!props.todo.isTagged) {
+    if (props.currentMemberId != null) owner.push({ id: props.currentMemberId, name: props.todo.owner })
+  } else if (props.todo.taggedByMember?.id != null) {
+    owner.push({ ...props.todo.taggedByMember, id: props.todo.taggedByMember.id })
+  }
+  const tags = props.todo.tags.flatMap((tag) => tag.id == null ? [] : [{ ...tag, id: tag.id }])
+  return [...owner, ...tags]
+})
+
 const todoTagMembers = computed(() => {
   if (!props.todo) return []
   const todoId = props.todo.id
 
   return props.todo.tags
-    .filter((tag) => tag.name)
+    .filter((tag) => tag.name && (tag.id == null || !assignedIds.value.includes(tag.id)))
     .map((tag, index) => toDisplayTagMember(tag, `todo-tag-${tag.id ?? `${todoId}-${index}`}`))
 })
+
+const editAssigneeCandidates = computed<AssigneeCandidate[]>(() => {
+  const me: AssigneeCandidate[] = props.currentMemberId != null ? [{ id: props.currentMemberId, name: '' }] : []
+  const friendIds = new Set(props.friends.map((friend) => friend.id))
+  // Assignees who are no longer friends stay listed so they can still be removed.
+  const formerFriends = (props.todo?.assignees ?? []).flatMap((assignee) => {
+    if (assignee.id == null || assignee.id === props.currentMemberId || friendIds.has(assignee.id)) return []
+    return [{ ...assignee, id: assignee.id }]
+  })
+  return [...me, ...sortTaggableFriends(props.friends, locale.value), ...formerFriends]
+})
+
+const editTagCandidateFriends = computed(() => {
+  return props.friends.filter((friend) => !editAssigneeIds.value.includes(friend.id))
+})
+
+watch(editAssigneeIds, (ids) => {
+  editTagFriendIds.value = editTagFriendIds.value.filter((id) => !ids.includes(id))
+})
+
+function handleAssigneeToggle(payload: { memberId: number; assigned: boolean }) {
+  if (!props.todo) return
+  emit('assignment-toggle', { todoId: props.todo.id, ...payload })
+}
 
 function enterEditMode() {
   if (!props.todo || props.todo.isTagged || props.statusChangePending) return
@@ -257,7 +324,7 @@ function enterEditMode() {
   editTitle.value = props.todo.title
   editContent.value = props.todo.content
   editDueDate.value = props.todo.dueDate || ''
-  editTagFriendIds.value = props.todo.tags.flatMap((tag) => tag.id == null ? [] : [tag.id])
+  resetEditPeople(props.todo)
   editAttachments.value = [...viewAttachments.value]
   sessionId.value = null
   isUploading.value = false
@@ -276,7 +343,7 @@ async function cancelEdit() {
       editTitle.value = props.todo.title
       editContent.value = props.todo.content
       editDueDate.value = props.todo.dueDate || ''
-      editTagFriendIds.value = props.todo.tags.flatMap((tag) => tag.id == null ? [] : [tag.id])
+      resetEditPeople(props.todo)
       editAttachments.value = [...viewAttachments.value]
     }
     sessionId.value = null
@@ -306,6 +373,7 @@ function saveEdit() {
     status: props.todo.status,
     dueDate: editDueDate.value || null,
     tagFriendIds: [...editTagFriendIds.value],
+    assigneeIds: [...editAssigneeIds.value],
     attachmentSessionId: sessionId.value || undefined,
     orderedAttachmentIds: orderedAttachmentIds,
   })
@@ -426,7 +494,18 @@ function onUploadError(message: string) {
             </div>
           </div>
 
-          <div v-else-if="todoTagMembers.length > 0" class="space-y-2">
+          <div v-if="participantCandidates.length > 0" class="space-y-2">
+            <div class="text-xs font-semibold text-dp-text-muted">{{ t('duty.todo.labels.assignees') }}</div>
+            <TodoAssigneePicker
+              :candidates="participantCandidates"
+              :selected-ids="assignedIds"
+              :current-member-id="props.currentMemberId"
+              :disabled="!props.canChangeStatus || props.statusChangePending"
+              @toggle="handleAssigneeToggle"
+            />
+          </div>
+
+          <div v-if="todoTagMembers.length > 0" class="space-y-2">
             <div class="text-xs font-semibold text-dp-text-muted">{{ t('duty.todo.labels.taggedFriends') }}</div>
             <MemberTagChips :members="todoTagMembers" density="compact" />
           </div>
@@ -482,11 +561,20 @@ function onUploadError(message: string) {
             />
           </div>
 
-          <div v-if="props.friends.length > 0">
+          <div v-if="editAssigneeCandidates.length > 0">
+            <label class="form-label">{{ t('duty.todo.fields.assignees') }}</label>
+            <TodoAssigneePicker
+              v-model="editAssigneeIds"
+              :candidates="editAssigneeCandidates"
+              :current-member-id="props.currentMemberId"
+            />
+          </div>
+
+          <div v-if="editTagCandidateFriends.length > 0 || editTagFriendIds.length > 0">
             <label class="block text-sm font-medium mb-2 text-dp-text-secondary">{{ t('duty.todo.fields.friendTag') }}</label>
             <FriendTagSelector
               v-model="editTagFriendIds"
-              :friends="props.friends"
+              :friends="editTagCandidateFriends"
               :selected-summaries="selectedTagSummaries"
             />
           </div>

@@ -908,14 +908,14 @@ Install the verified build on the `iPhone 13 mini` simulator (ios/README.md sign
 - [x] All §5.1 tests exist, failed first, and now pass. `TodoReadQueryIntegrationTest` is green. Full `./gradlew test` is green.
 
 ### 9.2 Web (WP-W)
-- [ ] Types, API `assign` / `unassign`, notification types and payloads.
-- [ ] `TodoAssigneePicker.vue` (v-model and toggle modes, me label, aria-pressed, disabled).
-- [ ] Add modal: the assignee section before tags, disjoint lists, `assigneeIds` in the save emit, dirty check.
-- [ ] Detail modal: edit split and save `assigneeIds`; the view-mode 담당자 toggles over participants; the 태그된 친구 row excludes assignees.
-- [ ] Board and DutyView: `currentMemberId` passed down, toggle handlers, error via `resolveApiErrorMessage`, `mapToLocalTodo` copies the new fields.
-- [ ] KanbanCard assignee branch.
-- [ ] i18n keys from §6.9 in ko and en. Renderer and registry entries.
-- [ ] `npx vitest` focused, `npm run type-check`, `npm run build`, and `npm test` are all green.
+- [x] Types, API `assign` / `unassign`, notification types and payloads.
+- [x] `TodoAssigneePicker.vue` (v-model and toggle modes, me label, aria-pressed, disabled).
+- [x] Add modal: the assignee section before tags, disjoint lists, `assigneeIds` in the save emit, dirty check.
+- [x] Detail modal: edit split and save `assigneeIds`; the view-mode 담당자 toggles over participants; the 태그된 친구 row excludes assignees.
+- [x] Board and DutyView: `currentMemberId` passed down, toggle handlers, error via `resolveApiErrorMessage`, `mapToLocalTodo` copies the new fields.
+- [x] KanbanCard assignee branch.
+- [x] i18n keys from §6.9 in ko and en. Renderer and registry entries.
+- [x] `npx vitest` focused, `npm run type-check`, `npm run build`, and `npm test` are all green.
 - [ ] The browser check (§6.11) is done in ko/en and light/dark. Exactly what was checked is recorded.
 
 ### 9.3 iOS (WP-I)

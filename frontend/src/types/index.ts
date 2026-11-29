@@ -84,6 +84,8 @@ export interface Todo {
   owner: string
   taggedByMember?: TodoTagMember | null
   tags: TodoTagMember[]
+  assignees: TodoTagMember[]
+  isAssignedToMe: boolean
   // Frontend-only computed fields (for backward compatibility with existing components)
   hasAttachments?: boolean
   attachments?: Attachment[]
@@ -122,6 +124,7 @@ export interface TodoCreateRequest {
   status?: TodoStatus
   dueDate?: string
   tagFriendIds?: number[]
+  assigneeIds?: number[]
   attachmentSessionId?: string
   orderedAttachmentIds?: string[]
 }
@@ -132,6 +135,7 @@ export interface TodoUpdateRequest {
   status?: TodoStatus
   dueDate?: string | null
   tagFriendIds?: number[]
+  assigneeIds?: number[]
   attachmentSessionId?: string
   orderedAttachmentIds?: string[]
 }
@@ -625,6 +629,7 @@ export type NotificationType =
   | 'SCHEDULE_TAGGED'
   | 'SCHEDULE_UPDATED'
   | 'TODO_TAGGED'
+  | 'TODO_ASSIGNED'
   | 'TODO_STATUS_TODO'
   | 'TODO_STATUS_IN_PROGRESS'
   | 'TODO_STATUS_DONE'
@@ -675,6 +680,10 @@ export interface TodoTaggedPayloadV1 extends ActorNotificationPayloadV1 {
   todoTitle: string
 }
 
+export interface TodoAssignedPayloadV1 extends ActorNotificationPayloadV1 {
+  todoTitle: string
+}
+
 export interface TodoStatusTodoPayloadV1 extends ActorNotificationPayloadV1 {
   todoTitle: string
 }
@@ -708,6 +717,7 @@ export interface NotificationPayloadByTypeV1 {
   SCHEDULE_TAGGED: ScheduleTaggedPayloadV1
   SCHEDULE_UPDATED: ScheduleUpdatedPayloadV1
   TODO_TAGGED: TodoTaggedPayloadV1
+  TODO_ASSIGNED: TodoAssignedPayloadV1
   TODO_STATUS_TODO: TodoStatusTodoPayloadV1
   TODO_STATUS_IN_PROGRESS: TodoStatusInProgressPayloadV1
   TODO_STATUS_DONE: TodoStatusDonePayloadV1
@@ -724,6 +734,7 @@ export interface NotificationPayloadByTypeV0 {
   SCHEDULE_TAGGED: UnknownNotificationPayloadV0
   SCHEDULE_UPDATED: UnknownNotificationPayloadV0
   TODO_TAGGED: UnknownNotificationPayloadV0
+  TODO_ASSIGNED: UnknownNotificationPayloadV0
   TODO_STATUS_TODO: UnknownNotificationPayloadV0
   TODO_STATUS_IN_PROGRESS: UnknownNotificationPayloadV0
   TODO_STATUS_DONE: UnknownNotificationPayloadV0

@@ -22,6 +22,8 @@ const templates: Record<string, string> = {
   'notifications.items.scheduleTaggedFallback.v1': '[{scheduleTitle}] 일정에 태그되었습니다.',
   'notifications.items.todoTagged.v1': '{actorName}님의 [{todoTitle}] TODO에 태그되었습니다.',
   'notifications.items.todoTaggedFallback.v1': '[{todoTitle}] TODO에 태그되었습니다.',
+  'notifications.items.todoAssigned.v1': '{actorName}님이 [{todoTitle}] TODO의 담당자로 지정했습니다.',
+  'notifications.items.todoAssignedFallback.v1': '[{todoTitle}] TODO의 담당자로 지정되었습니다.',
   'notifications.items.todoStatusTodo.v1': '{actorName}님이 [{todoTitle}] TODO를 할 일로 변경했습니다.',
   'notifications.items.todoStatusTodoFallback.v1': '[{todoTitle}] TODO가 할 일로 변경되었습니다.',
   'notifications.items.todoStatusInProgress.v1': '{actorName}님이 [{todoTitle}] TODO를 진행 중으로 변경했습니다.',
@@ -76,6 +78,7 @@ const supportedTypes: NotificationDto['type'][] = [
   'FAMILY_REQUEST_ACCEPTED',
   'SCHEDULE_TAGGED',
   'TODO_TAGGED',
+  'TODO_ASSIGNED',
   'TODO_STATUS_TODO',
   'TODO_STATUS_IN_PROGRESS',
   'TODO_STATUS_DONE',
@@ -133,6 +136,20 @@ describe('notificationFormatter', () => {
     })
 
     expect(formatNotificationMessage(notification, t)).toBe('[보고서 정리] TODO가 완료 처리되었습니다.')
+  })
+
+  it('uses fallback copy for an assignment without an actor name', () => {
+    const notification = createNotification({
+      type: 'TODO_ASSIGNED',
+      referenceType: 'TODO',
+      payload: {
+        version: 1,
+        actor: { name: null, hasProfilePhoto: false, profilePhotoVersion: 0 },
+        todoTitle: '보고서 정리',
+      },
+    })
+
+    expect(formatNotificationMessage(notification, t)).toBe('[보고서 정리] TODO의 담당자로 지정되었습니다.')
   })
 
   it('returns actor snapshot data for avatar rendering', () => {
@@ -220,6 +237,22 @@ describe('notificationFormatter', () => {
           },
         }),
         expected: 'Shane님의 [보고서 정리] TODO에 태그되었습니다.',
+      },
+      {
+        notification: createNotification({
+          type: 'TODO_ASSIGNED',
+          referenceType: 'TODO',
+          payload: {
+            version: 1,
+            actor: {
+              name: 'Shane',
+              hasProfilePhoto: false,
+              profilePhotoVersion: 0,
+            },
+            todoTitle: '보고서 정리',
+          },
+        }),
+        expected: 'Shane님이 [보고서 정리] TODO의 담당자로 지정했습니다.',
       },
       {
         notification: createNotification({

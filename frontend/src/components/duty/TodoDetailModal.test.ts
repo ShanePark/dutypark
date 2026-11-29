@@ -119,3 +119,18 @@ describe('TodoDetailModal due date field', () => {
     expect(todoDetailModal).not.toContain('type="date"')
   })
 })
+
+describe('TodoDetailModal assignment toggles in parents', () => {
+  it('passes the signed-in member and handles toggles through the assignee API', () => {
+    for (const view of [dutyView, todoBoardView]) {
+      expect(view).toMatch(/<TodoDetailModal[\s\S]*?:current-member-id="[^"]+"[\s\S]*?@assignment-toggle="[^"]+"/)
+      expect(view).toContain('await todoApi.assign(todoId, memberId)')
+      expect(view).toContain('await todoApi.unassign(todoId, memberId)')
+      expect(view).toContain("fallbackKey: 'duty.todo.messages.assignFailed'")
+      expect(view).toContain('assigneeIds: data.assigneeIds')
+    }
+    expect(todoBoardView).toMatch(/<TodoAddModal[\s\S]*?:current-member-id="currentMemberId"/)
+    expect(dutyView).toContain('assignees: apiTodo.assignees ?? []')
+    expect(dutyView).toContain('isAssignedToMe: apiTodo.isAssignedToMe ?? false')
+  })
+})

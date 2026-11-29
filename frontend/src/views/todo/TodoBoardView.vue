@@ -9,6 +9,7 @@ import { friendApi } from '@/api/member'
 import { reportApi } from '@/api/report'
 import { useSwal } from '@/composables/useSwal'
 import { useContentFilterStore } from '@/stores/contentFilter'
+import { useAuthStore } from '@/stores/auth'
 import { useDragClickGuard } from '@/composables/useDragClickGuard'
 import { resolveApiErrorMessage } from '@/utils/resolveApiError'
 import KanbanColumn from '@/components/todo/KanbanColumn.vue'
@@ -23,6 +24,8 @@ import type { ReportSubmission, ReportTarget } from '@/types/report'
 const { t } = useI18n()
 const { showSuccess, showError, confirmAction, toastSuccess } = useSwal()
 const contentFilterStore = useContentFilterStore()
+const authStore = useAuthStore()
+const currentMemberId = computed(() => authStore.user?.id ?? null)
 const dragClickGuard = useDragClickGuard()
 
 const board = ref<TodoBoard | null>(null)
@@ -570,6 +573,7 @@ async function handleAddTodo(data: {
   status: TodoStatus
   dueDate?: string
   tagFriendIds?: number[]
+  assigneeIds?: number[]
   attachmentSessionId?: string
   orderedAttachmentIds?: string[]
 }) {
@@ -585,6 +589,7 @@ async function handleAddTodo(data: {
       status: data.status,
       dueDate: data.dueDate,
       tagFriendIds: data.tagFriendIds,
+      assigneeIds: data.assigneeIds,
       attachmentSessionId: data.attachmentSessionId,
       orderedAttachmentIds: data.orderedAttachmentIds,
     })
@@ -604,6 +609,7 @@ async function handleUpdateTodo(data: {
   status: TodoStatus
   dueDate?: string | null
   tagFriendIds?: number[]
+  assigneeIds?: number[]
   attachmentSessionId?: string
   orderedAttachmentIds?: string[]
 }) {
@@ -621,6 +627,7 @@ async function handleUpdateTodo(data: {
       status: data.status,
       dueDate: data.dueDate,
       tagFriendIds: data.tagFriendIds,
+      assigneeIds: data.assigneeIds,
       attachmentSessionId: data.attachmentSessionId,
       orderedAttachmentIds: data.orderedAttachmentIds,
     })
@@ -638,6 +645,37 @@ async function handleUpdateTodo(data: {
     showError(t('todoBoard.messages.updateFailed'))
   } finally {
     pendingStatusTodoIds.value.delete(data.id)
+  }
+}
+
+async function handleAssignmentToggle({ todoId, memberId, assigned }: {
+  todoId: string
+  memberId: number
+  assigned: boolean
+}) {
+  if (pendingStatusTodoIds.value.has(todoId)) return
+
+  pendingStatusTodoIds.value.add(todoId)
+  try {
+    const updatedTodo = assigned
+      ? await todoApi.assign(todoId, memberId)
+      : await todoApi.unassign(todoId, memberId)
+    if (selectedTodo.value?.id === todoId) {
+      selectedTodo.value = updatedTodo
+    }
+    await loadBoard()
+    if (selectedTodo.value?.id === todoId && board.value) {
+      const allTodos = [...board.value.todo, ...board.value.inProgress, ...board.value.done]
+      const refreshedTodo = allTodos.find(t => t.id === todoId)
+      if (refreshedTodo) {
+        selectedTodo.value = refreshedTodo
+      }
+    }
+  } catch (error) {
+    console.error('Failed to change todo assignees:', error)
+    showError(resolveApiErrorMessage(error, { fallbackKey: 'duty.todo.messages.assignFailed' }, t))
+  } finally {
+    pendingStatusTodoIds.value.delete(todoId)
   }
 }
 
@@ -967,6 +1005,7 @@ onBeforeUnmount(() => {
       :is-open="isAddModalOpen"
       :initial-status="addModalInitialStatus"
       :friends="friends"
+      :current-member-id="currentMemberId"
       @close="isAddModalOpen = false"
       @save="handleAddTodo"
     />
@@ -980,8 +1019,10 @@ onBeforeUnmount(() => {
       :can-change-status="true"
       :can-report="canReportSelectedTodo"
       :status-change-pending="selectedTodo ? pendingStatusTodoIds.has(selectedTodo.id) : false"
+      :current-member-id="currentMemberId"
       @close="closeDetailModal"
       @update="handleUpdateTodo"
+      @assignment-toggle="handleAssignmentToggle"
       @status-change="handleSelectedTodoStatusChange"
       @delete="handleDeleteTodo"
       @untag-self="handleUntagSelf"

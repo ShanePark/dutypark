@@ -28,6 +28,7 @@ describe('getNotificationSystemIcon', () => {
       'SCHEDULE_TAGGED',
       'SCHEDULE_UPDATED',
       'TODO_TAGGED',
+      'TODO_ASSIGNED',
       'TODO_STATUS_TODO',
       'TODO_STATUS_IN_PROGRESS',
       'TODO_STATUS_DONE',

@@ -24,3 +24,16 @@ describe('KanbanCard due date', () => {
     expect(kanbanCard).not.toContain('formatDateNumeric')
   })
 })
+
+describe('KanbanCard assignees', () => {
+  it('shows assignees from todo.assignees with a short label before falling back to owner and tags', () => {
+    expect(kanbanCard).toContain('props.todo.assignees')
+    expect(kanbanCard).toContain('kanban-assignee-')
+    expect(kanbanCard).toMatch(/v-if="assigneeMembers\.length > 0"[\s\S]*?t\('duty\.todo\.labels\.assigneeShort'\)[\s\S]*?<MemberTagChips[\s\S]*?:members="assigneeMembers"/)
+    expect(kanbanCard).toContain('kanban-card-assignee-label')
+    const assigneeIndex = kanbanCard.indexOf(':members="assigneeMembers"')
+    const ownerIndex = kanbanCard.indexOf(':members="ownerTagMembers"')
+    expect(assigneeIndex).toBeGreaterThan(-1)
+    expect(assigneeIndex).toBeLessThan(ownerIndex)
+  })
+})

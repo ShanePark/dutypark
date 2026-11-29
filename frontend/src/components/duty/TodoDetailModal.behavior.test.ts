@@ -1,13 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick, reactive } from 'vue'
-import { createHostWrapper, findHostNode, hostText, mountHost, triggerHost, type HostNode } from '@/test/hostRenderer'
+import { createHostWrapper, findHostNode, findHostNodes, hostText, mountHost, triggerHost, type HostNode } from '@/test/hostRenderer'
 
 const mocks = vi.hoisted(() => ({
   confirmAction: vi.fn(),
   listAttachments: vi.fn(),
 }))
 vi.mock('@/i18n', () => ({ translateGlobal: (key: string) => key, getCurrentLocale: () => 'ko' }))
-vi.mock('vue-i18n', () => ({ useI18n: () => ({ t: (key: string) => key }) }))
+vi.mock('vue-i18n', () => ({ useI18n: () => ({ t: (key: string) => key, locale: { value: 'ko' } }) }))
 vi.mock('@/composables/useSwal', () => ({
   useSwal: () => ({ showWarning: vi.fn(), showError: vi.fn(), confirmAction: mocks.confirmAction }),
 }))
@@ -31,13 +31,26 @@ for (const path of [
   '@/components/common/AttachmentGrid.vue',
   '@/components/common/CharacterCounter.vue',
   '@/components/common/DatePickerField.vue',
-  '@/components/common/FriendTagSelector.vue',
   '@/components/common/SaveShortcutHint.vue',
-  '@/components/common/MemberTagChips.vue',
   '@/components/common/CopyTextButton.vue',
   '@/components/todo/TodoStatusPicker.vue',
 ]) {
   vi.doMock(path, () => ({ default: defineComponent({ setup: () => () => null }) }))
+}
+// These render their props onto a host node so the tests can read what the modal passes down.
+for (const [path, tag] of [
+  ['@/components/common/FriendTagSelector.vue', 'friend-tag-selector'],
+  ['@/components/common/MemberTagChips.vue', 'member-tag-chips'],
+  ['@/components/todo/TodoAssigneePicker.vue', 'todo-assignee-picker'],
+] as const) {
+  vi.doMock(path, () => ({
+    default: defineComponent({
+      inheritAttrs: false,
+      setup: (_props, { attrs }) => () => h(tag, Object.fromEntries(
+        Object.entries(attrs).map(([key, value]) => [key.replace(/-(\w)/g, (_, c: string) => c.toUpperCase()), value]),
+      )),
+    }),
+  }))
 }
 
 vi.doMock('@/components/common/FileUploader.vue', () => ({
@@ -55,6 +68,13 @@ const todo = {
   id: 't1', title: 'Write report', content: '', status: 'TODO' as const, position: 0,
   createdDate: '2026-01-11T10:02:00', dueDate: '2026-04-08', completedDate: null,
   isOverdue: false, hasAttachments: false, isTagged: false, tags: [], owner: 'Me',
+  assignees: [], isAssignedToMe: false,
+}
+
+type DetailTodo = Omit<typeof todo, 'tags' | 'assignees'> & {
+  tags: Array<{ id: number | null; name: string }>
+  assignees: Array<{ id: number | null; name: string }>
+  taggedByMember?: { id: number | null; name: string } | null
 }
 
 const apps: Array<ReturnType<typeof mountHost>['app']> = []
@@ -64,13 +84,15 @@ async function settle() {
   for (let i = 0; i < 10; i++) await Promise.resolve()
   await nextTick()
 }
-async function mountDetail(startInEditMode = false) {
-  const state = reactive({ isOpen: false, closed: 0 })
+async function mountDetail(startInEditMode = false, extraProps: Record<string, unknown> = {}) {
+  const state = reactive({ isOpen: false, closed: 0, updates: [] as Array<Record<string, unknown>> })
   const mounted = mountHost(createHostWrapper(() => h(TodoDetailModal, {
     isOpen: state.isOpen,
     todo,
     startInEditMode,
     onClose: () => { state.closed += 1; state.isOpen = false },
+    onUpdate: (data: Record<string, unknown>) => { state.updates.push(data) },
+    ...extraProps,
   })))
   apps.push(mounted.app)
   state.isOpen = true
@@ -174,5 +196,103 @@ describe('TodoDetailModal editing from the detail view', () => {
     }))
     expect(state.closed).toBe(0)
     expect(titleInput(root)).not.toBeNull()
+  })
+})
+
+const friend = (id: number, name: string, displayOrder: number) => ({
+  id, name, teamId: null, team: null, isFamily: false, displayOrder,
+})
+const ids = (members: unknown) => (members as Array<{ id: number | null }>).map(member => member.id)
+
+describe('TodoDetailModal assignees', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mocks.listAttachments.mockResolvedValue([])
+    mocks.confirmAction.mockResolvedValue(true)
+  })
+
+  it('owner viewer sees assignee picker with participants', async () => {
+    const ownedTodo: DetailTodo = {
+      ...todo,
+      tags: [{ id: 7, name: 'Kim' }, { id: 3, name: 'Lee' }],
+      assignees: [{ id: 1, name: 'Me' }, { id: 7, name: 'Kim' }],
+      isAssignedToMe: true,
+    }
+    const { root } = await mountDetail(false, { todo: ownedTodo, currentMemberId: 1, canChangeStatus: true })
+
+    const picker = findHostNode(root, node => node.type === 'todo-assignee-picker')!
+    expect(hostText(root)).toContain('duty.todo.labels.assignees')
+    expect(ids(picker.props.candidates)).toEqual([1, 7, 3])
+    expect(picker.props.selectedIds).toEqual([1, 7])
+    expect(picker.props.modelValue).toBeUndefined()
+    expect(picker.props.currentMemberId).toBe(1)
+    expect(picker.props.disabled).toBe(false)
+
+    const chips = findHostNodes(root, node => node.type === 'member-tag-chips')
+    expect(chips.map(chip => ids(chip.props.members))).toEqual([[3]])
+    expect(hostText(root)).toContain('duty.todo.labels.taggedFriends')
+  })
+
+  it('tagged viewer sees owner and other tags as participants', async () => {
+    const taggedTodo: DetailTodo = {
+      ...todo,
+      isTagged: true,
+      owner: 'Owner',
+      taggedByMember: { id: 9, name: 'Owner' },
+      tags: [{ id: 1, name: 'Me' }, { id: 3, name: 'Lee' }, { id: 4, name: 'Park' }],
+      assignees: [{ id: 9, name: 'Owner' }, { id: 3, name: 'Lee' }],
+    }
+    const { root } = await mountDetail(false, { todo: taggedTodo, currentMemberId: 1, canChangeStatus: false })
+
+    const picker = findHostNode(root, node => node.type === 'todo-assignee-picker')!
+    expect(ids(picker.props.candidates)).toEqual([9, 1, 3, 4])
+    expect(picker.props.selectedIds).toEqual([9, 3])
+    expect(picker.props.disabled).toBe(true)
+
+    const chips = findHostNodes(root, node => node.type === 'member-tag-chips')
+    expect(chips.map(chip => ids(chip.props.members))).toEqual([[9], [1, 4]])
+  })
+
+  it('forwards picker toggles as assignment-toggle with the todo id', async () => {
+    const toggles: unknown[] = []
+    const ownedTodo: DetailTodo = { ...todo, tags: [{ id: 7, name: 'Kim' }], assignees: [] }
+    const { root } = await mountDetail(false, {
+      todo: ownedTodo,
+      currentMemberId: 1,
+      canChangeStatus: true,
+      onAssignmentToggle: (payload: unknown) => toggles.push(payload),
+    })
+    const picker = findHostNode(root, node => node.type === 'todo-assignee-picker')!
+    triggerHost(picker, 'onToggle', { memberId: 7, assigned: true })
+    expect(toggles).toEqual([{ todoId: 't1', memberId: 7, assigned: true }])
+    expect(findHostNodes(root, node => node.type === 'member-tag-chips').map(chip => ids(chip.props.members))).toEqual([[7]])
+  })
+
+  it('edit mode splits tags and assignees', async () => {
+    const ownedTodo: DetailTodo = {
+      ...todo,
+      tags: [{ id: 7, name: 'Kim' }, { id: 3, name: 'Lee' }, { id: 8, name: 'Gone' }],
+      assignees: [{ id: 1, name: 'Me' }, { id: 7, name: 'Kim' }, { id: 8, name: 'Gone' }],
+    }
+    const friends = [friend(3, 'Lee', 2), friend(7, 'Kim', 1), friend(5, 'Choi', 3)]
+    const { root, state } = await mountDetail(true, { todo: ownedTodo, friends, currentMemberId: 1 })
+
+    const picker = findHostNode(root, node => node.type === 'todo-assignee-picker')!
+    expect(picker.props.modelValue).toEqual([1, 7, 8])
+    expect(ids(picker.props.candidates)).toEqual([1, 7, 3, 5, 8])
+    const tagSelector = findHostNode(root, node => node.type === 'friend-tag-selector')!
+    expect(tagSelector.props.modelValue).toEqual([3])
+    expect(ids(tagSelector.props.friends)).toEqual([3, 5])
+
+    triggerHost(picker, 'onUpdate:modelValue', [1, 7, 8, 3])
+    await settle()
+    const updatedSelector = findHostNode(root, node => node.type === 'friend-tag-selector')!
+    expect(updatedSelector.props.modelValue).toEqual([])
+    expect(ids(updatedSelector.props.friends)).toEqual([5])
+
+    triggerHost(buttonWithText(root, 'duty.todo.actions.save')!, 'onClick')
+    await settle()
+    expect(state.updates).toHaveLength(1)
+    expect(state.updates[0]).toMatchObject({ assigneeIds: [1, 7, 8, 3], tagFriendIds: [] })
   })
 })

@@ -80,6 +80,7 @@ const isMyCalendar = computed(() => {
   const loggedInUserId = authStore.user?.id
   return loggedInUserId !== undefined && loggedInUserId === memberId.value
 })
+const loggedInMemberId = computed(() => authStore.user?.id ?? null)
 const amIManager = ref(false)
 const isLoggedIn = computed(() => authStore.isLoggedIn)
 
@@ -184,6 +185,8 @@ function mapToLocalTodo(apiTodo: TodoDto): LocalTodo {
     owner: apiTodo.owner,
     taggedByMember: apiTodo.taggedByMember ?? null,
     tags: apiTodo.tags,
+    assignees: apiTodo.assignees ?? [],
+    isAssignedToMe: apiTodo.isAssignedToMe ?? false,
     hasAttachments: apiTodo.hasAttachments ?? false,
     attachments: [],
   }
@@ -1126,6 +1129,7 @@ async function handleTodoUpdate(data: {
   status: TodoStatus
   dueDate?: string | null
   tagFriendIds?: number[]
+  assigneeIds?: number[]
   attachmentSessionId?: string
   orderedAttachmentIds?: string[]
 }) {
@@ -1143,6 +1147,7 @@ async function handleTodoUpdate(data: {
       status: data.status,
       dueDate: data.dueDate,
       tagFriendIds: data.tagFriendIds,
+      assigneeIds: data.assigneeIds,
       attachmentSessionId: data.attachmentSessionId,
       orderedAttachmentIds: data.orderedAttachmentIds,
     })
@@ -1152,6 +1157,26 @@ async function handleTodoUpdate(data: {
     showError(t('duty.todo.messages.updateFailed'))
   } finally {
     pendingTodoStatusIds.value.delete(data.id)
+  }
+}
+
+async function handleTodoAssignmentToggle({ todoId, memberId, assigned }: {
+  todoId: string
+  memberId: number
+  assigned: boolean
+}) {
+  if (pendingTodoStatusIds.value.has(todoId)) return
+  pendingTodoStatusIds.value.add(todoId)
+  try {
+    const updatedTodo = assigned
+      ? await todoApi.assign(todoId, memberId)
+      : await todoApi.unassign(todoId, memberId)
+    applyTodoUpdate(updatedTodo)
+  } catch (error) {
+    console.error('Failed to change todo assignees:', error)
+    showError(resolveApiErrorMessage(error, { fallbackKey: 'duty.todo.messages.assignFailed' }, t))
+  } finally {
+    pendingTodoStatusIds.value.delete(todoId)
   }
 }
 
@@ -1866,8 +1891,10 @@ async function showExcelUploadModal() {
       :can-report="canReportSelectedTodo"
       :can-change-status="isMyCalendar"
       :status-change-pending="selectedTodo ? pendingTodoStatusIds.has(selectedTodo.id) : false"
+      :current-member-id="loggedInMemberId"
       @close="isTodoDetailModalOpen = false"
       @update="handleTodoUpdate"
+      @assignment-toggle="handleTodoAssignmentToggle"
       @status-change="handleTodoStatusChange"
       @delete="handleTodoDelete"
       @untag-self="handleTodoUntagSelf"

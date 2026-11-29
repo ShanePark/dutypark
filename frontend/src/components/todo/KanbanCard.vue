@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { Paperclip, CalendarCheck } from '@lucide/vue'
 import MemberTagChips from '@/components/common/MemberTagChips.vue'
 import { toDisplayTagMember } from '@/utils/tagMembers'
@@ -12,6 +13,8 @@ interface Props {
 
 const props = defineProps<Props>()
 
+const { t } = useI18n()
+
 const emit = defineEmits<{
   (e: 'click'): void
 }>()
@@ -19,6 +22,12 @@ const emit = defineEmits<{
 const formattedDueDate = computed(() => {
   if (!props.todo.dueDate) return null
   return formatDisplayDate(props.todo.dueDate)
+})
+
+const assigneeMembers = computed(() => {
+  return (props.todo.assignees ?? [])
+    .filter((assignee) => assignee.name)
+    .map((assignee) => toDisplayTagMember(assignee, `kanban-assignee-${assignee.id ?? assignee.name}`))
 })
 
 const ownerTagMembers = computed(() => {
@@ -72,7 +81,17 @@ const visibleTags = computed(() => {
     >
       {{ todo.content }}
     </p>
-    <div v-if="ownerTagMembers.length > 0 || visibleTags.length > 0" class="kanban-card-tags">
+    <div v-if="assigneeMembers.length > 0" class="kanban-card-tags kanban-card-tags--assignees">
+      <span class="kanban-card-assignee-label">{{ t('duty.todo.labels.assigneeShort') }}</span>
+      <MemberTagChips
+        :members="assigneeMembers"
+        density="compact"
+        align="end"
+        :max-visible="2"
+        tone="accent"
+      />
+    </div>
+    <div v-else-if="ownerTagMembers.length > 0 || visibleTags.length > 0" class="kanban-card-tags">
       <MemberTagChips
         v-if="ownerTagMembers.length > 0"
         :members="ownerTagMembers"
@@ -157,6 +176,19 @@ const visibleTags = computed(() => {
 
 .kanban-card-tags {
   margin-top: 0.5rem;
+}
+
+.kanban-card-tags--assignees {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.375rem;
+}
+
+.kanban-card-assignee-label {
+  flex-shrink: 0;
+  font-size: 0.75rem;
+  color: var(--dp-text-muted);
 }
 
 .kanban-card-due-date {

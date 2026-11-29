@@ -104,6 +104,20 @@ export const notificationRenderersV1 = {
         todoTitle: notification.payload.todoTitle,
       })
   },
+  TODO_ASSIGNED: (
+    notification: NotificationDtoForTypeAndVersion<'TODO_ASSIGNED', 1>,
+    t: NotificationTranslate,
+  ) => {
+    const actorName = resolveActorName(notification)
+    return actorName
+      ? t(messageKey('todoAssigned'), {
+        actorName,
+        todoTitle: notification.payload.todoTitle,
+      })
+      : t(messageKey('todoAssignedFallback'), {
+        todoTitle: notification.payload.todoTitle,
+      })
+  },
   TODO_STATUS_TODO: (
     notification: NotificationDtoForTypeAndVersion<'TODO_STATUS_TODO', 1>,
     t: NotificationTranslate,

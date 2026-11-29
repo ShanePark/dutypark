@@ -166,3 +166,19 @@ describe('TodoAddModal form behaviour', () => {
     expect(footer).toMatch(/class="m-btn m-btn-primary [^"]*bg-dp-accent/)
   })
 })
+
+describe('TodoAddModal assignees', () => {
+  it('places the assignee picker before the friend tag selector', () => {
+    const pickerIndex = todoAddModal.indexOf('<TodoAssigneePicker')
+    const tagIndex = todoAddModal.indexOf('<FriendTagSelector')
+    expect(pickerIndex).toBeGreaterThan(-1)
+    expect(pickerIndex).toBeLessThan(tagIndex)
+    expect(todoAddModal).toContain("t('duty.todo.fields.assignees')")
+    expect(todoAddModal).toContain(':friends="tagCandidateFriends"')
+  })
+
+  it('emits assigneeIds on save and tracks them in the dirty check', () => {
+    expect(todoAddModal).toContain('assigneeIds: assigneeIds.value.length ? [...assigneeIds.value] : undefined')
+    expect(todoAddModal).toContain('assigneeIds: assigneeIds.value,')
+  })
+})
