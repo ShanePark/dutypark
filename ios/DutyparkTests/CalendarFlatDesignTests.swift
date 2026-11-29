@@ -258,7 +258,7 @@ struct CalendarFlatDesignTests {
     /// page colour, so no fill colour is reserved for it.
     @Test
     func todayIsALiftedCard() {
-        #expect(DPCalendarTodayLift.scale == 1.07)
+        #expect(DPCalendarTodayLift.scale == 1.03)
         #expect(DPCalendarTodayLift.cornerRadius == 8)
         #expect(DPCalendarTodayLift.shadowOpacity == 0.35)
         #expect(DPCalendarTodayLift.shadowRadius == 10)
@@ -268,32 +268,92 @@ struct CalendarFlatDesignTests {
         #expect(rgba(DPCalendarTodayLift.haloColor, .dark) == rgba(hex: 0x111827))
     }
 
-    /// A card on the grid's edge grows inward and stands in by its halo, so the halo sits
-    /// flush on the edge and the grid's clip never cuts it.
+    /// A card on the grid's edge stands in by its halo, so the halo sits flush on the edge
+    /// and the grid's clip never cuts it. The content, scaled like any today's, is centred
+    /// on that narrower card: scaled about the quarter point and moved half the inset.
     @Test
     func theLiftGrowsInwardFromTheGridEdges() {
         func placement(_ column: Int, first: Bool = false, last: Bool = false) -> DPCalendarTodayLift.Placement {
             DPCalendarTodayLift.placement(column: column, isFirstRow: first, isLastRow: last)
         }
         let inset = DPCalendarTodayLift.edgeInset
+        let half = inset / 2
         #expect(inset == DPCalendarTodayLift.haloWidth)
         #expect(placement(3) == .init(anchor: .center, shift: .zero))
-        #expect(placement(0) == .init(anchor: .leading, shift: CGSize(width: inset, height: 0)))
-        #expect(placement(6) == .init(anchor: .trailing, shift: CGSize(width: -inset, height: 0)))
-        #expect(placement(3, first: true) == .init(anchor: .top, shift: CGSize(width: 0, height: inset)))
-        #expect(placement(3, last: true) == .init(anchor: .bottom, shift: CGSize(width: 0, height: -inset)))
-        #expect(placement(0, last: true) == .init(anchor: .bottomLeading, shift: CGSize(width: inset, height: -inset)))
-        #expect(placement(6, first: true) == .init(anchor: .topTrailing, shift: CGSize(width: -inset, height: inset)))
+        #expect(placement(0) == .init(anchor: UnitPoint(x: 0.25, y: 0.5), shift: CGSize(width: half, height: 0)))
+        #expect(placement(6) == .init(anchor: UnitPoint(x: 0.75, y: 0.5), shift: CGSize(width: -half, height: 0)))
+        #expect(placement(3, first: true) == .init(anchor: UnitPoint(x: 0.5, y: 0.25), shift: CGSize(width: 0, height: half)))
+        #expect(placement(3, last: true) == .init(anchor: UnitPoint(x: 0.5, y: 0.75), shift: CGSize(width: 0, height: -half)))
+        #expect(placement(0, last: true) == .init(anchor: UnitPoint(x: 0.25, y: 0.75), shift: CGSize(width: half, height: -half)))
+        #expect(placement(6, first: true) == .init(anchor: UnitPoint(x: 0.75, y: 0.25), shift: CGSize(width: -half, height: half)))
 
         let tile = CGRect(x: 10, y: 20, width: 100, height: 50)
-        #expect(
-            DPCalendarTodayLift.liftedFrame(tile, placement: placement(0, first: true))
-                == CGRect(x: 10 + inset, y: 20 + inset, width: 107, height: 53.5)
-        )
+        let corner = DPCalendarTodayLift.liftedFrame(tile, placement: placement(0, first: true))
+        expect(corner, near: CGRect(x: 10 + inset, y: 20 + inset, width: 101.5 - inset, height: 50.75 - inset))
         let centred = DPCalendarTodayLift.liftedFrame(tile, placement: placement(3))
-        #expect(abs(centred.midX - tile.midX) < 0.0001)
-        #expect(abs(centred.midY - tile.midY) < 0.0001)
-        #expect(abs(centred.width - 107) < 0.0001)
+        expect(centred, near: CGRect(x: 8.5, y: 19.25, width: 103, height: 51.5))
+
+        // The card is drawn inside the lifted tile, so the lift lands it on `liftedFrame`, and
+        // the content is centred on it.
+        for column in [0, 3, 6] {
+            for (first, last) in [(false, false), (true, false), (false, true)] {
+                let lift = placement(column, first: first, last: last)
+                let card = DPCalendarTodayLift.liftedFrame(tile, placement: lift)
+                let drawn = DPCalendarTodayLift.unlifted(card, in: tile, placement: lift)
+                expect(lifted(drawn, in: tile, by: lift), near: card)
+                let content = lifted(tile, in: tile, by: lift)
+                #expect(abs(content.width - tile.width * DPCalendarTodayLift.scale) < 0.0001)
+                #expect(abs(content.midX - card.midX) < 0.0001, "column \(column) content is centred")
+                #expect(abs(content.midY - card.midY) < 0.0001, "first \(first), last \(last) content is centred")
+            }
+        }
+    }
+
+    /// Where `rect` in the unlifted tile at `frame` is drawn once the tile is lifted.
+    private func lifted(_ rect: CGRect, in frame: CGRect, by lift: DPCalendarTodayLift.Placement) -> CGRect {
+        let scale = DPCalendarTodayLift.scale
+        let pivot = CGPoint(x: frame.minX + frame.width * lift.anchor.x, y: frame.minY + frame.height * lift.anchor.y)
+        return CGRect(
+            x: pivot.x + (rect.minX - pivot.x) * scale + lift.shift.width,
+            y: pivot.y + (rect.minY - pivot.y) * scale + lift.shift.height,
+            width: rect.width * scale,
+            height: rect.height * scale
+        )
+    }
+
+    private func expect(_ rect: CGRect, near expected: CGRect, sourceLocation: SourceLocation = #_sourceLocation) {
+        let tolerance: CGFloat = 0.0001
+        let close = abs(rect.minX - expected.minX) < tolerance && abs(rect.minY - expected.minY) < tolerance
+            && abs(rect.width - expected.width) < tolerance && abs(rect.height - expected.height) < tolerance
+        #expect(close, "\(rect) is not \(expected)", sourceLocation: sourceLocation)
+    }
+
+    /// A card on a grid edge grows each inner side exactly as far as a mid-grid card does,
+    /// half the lift's growth, so it covers no more of a neighbour's date; each edge side
+    /// stands in by its halo, which then sits flush on the edge.
+    @Test
+    func anEdgeCardGrowsItsInnerSidesLikeAMidGridCard() {
+        let tile = CGRect(x: 10, y: 20, width: 52.4, height: 64)
+        let halo = DPCalendarTodayLift.haloWidth
+        let grow = (DPCalendarTodayLift.scale - 1) / 2
+        let tolerance: CGFloat = 0.0001
+        for column in [0, 3, 6] {
+            for (first, last) in [(false, false), (true, false), (false, true)] {
+                let card = DPCalendarTodayLift.liftedFrame(
+                    tile,
+                    placement: DPCalendarTodayLift.placement(column: column, isFirstRow: first, isLastRow: last)
+                )
+                let at = "column \(column), first \(first), last \(last): \(card)"
+                let leading = column == 0 ? -halo : grow * tile.width
+                let trailing = column == 6 ? -halo : grow * tile.width
+                let top = first ? -halo : grow * tile.height
+                let bottom = last ? -halo : grow * tile.height
+                #expect(abs((tile.minX - card.minX) - leading) < tolerance, "\(at) leading side")
+                #expect(abs((card.maxX - tile.maxX) - trailing) < tolerance, "\(at) trailing side")
+                #expect(abs((tile.minY - card.minY) - top) < tolerance, "\(at) top side")
+                #expect(abs((card.maxY - tile.maxY) - bottom) < tolerance, "\(at) bottom side")
+            }
+        }
     }
 
     /// Wherever today falls in a month grid, its card, halo and rounded corners stay inside
@@ -328,7 +388,6 @@ struct CalendarFlatDesignTests {
                     if column == 6 { #expect(abs(ring.maxX - grid.maxX) < tolerance, "\(at) is flush on the trailing edge") }
                     if row == 0 { #expect(abs(ring.minY - grid.minY) < tolerance, "\(at) is flush on the top edge") }
                     if row == rows - 1 { #expect(abs(ring.maxY - grid.maxY) < tolerance, "\(at) is flush on the bottom edge") }
-                    #expect(abs(card.width - width * DPCalendarTodayLift.scale) < 0.0001)
                     if column > 0 { #expect(card.minX < tile.minX, "\(at) grows toward the previous day") }
                     if column < 6 { #expect(card.maxX > tile.maxX, "\(at) grows toward the next day") }
                     if row > 0 { #expect(card.minY < tile.minY, "\(at) grows toward the week above") }

@@ -1558,6 +1558,8 @@ final class CalendarViewModel: ObservableObject {
         guard isQuickDutyEditing != enabled else { return }
         isQuickDutyEditing = enabled
         quickDutyDay = enabled ? (days.first(where: { $0.cell.date == highlightedDate && $0.cell.isCurrentMonth }) ?? days.first(where: \.cell.isCurrentMonth)) : nil
+        // The focused day is where the next duty lands, so it is ringed from the start.
+        if let quickDutyDay { highlightedDate = quickDutyDay.cell.date }
         if emitFeedback { emit(.selection) }
     }
 
@@ -2648,6 +2650,7 @@ final class CalendarViewModel: ObservableObject {
             quickDutyDay = days.first {
                 $0.cell.isCurrentMonth && $0.cell.day == clampedDay
             } ?? days.first(where: \.cell.isCurrentMonth)
+            if let quickDutyDay { highlightedDate = quickDutyDay.cell.date }
         } else {
             quickDutyDay = quickDutyDay.flatMap { selected in days.first { $0.id == selected.id } }
         }

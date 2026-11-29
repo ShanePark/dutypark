@@ -36,7 +36,10 @@ nonisolated enum ReportSubmissionPolicy {
 @MainActor
 final class ReportViewModel: ObservableObject {
     @Published var reason: ReportReason = .spam
-    @Published var detail = ""
+    /// A submit failure stays inline until the next attempt or edit.
+    @Published var detail = "" {
+        didSet { if detail != oldValue { errorMessage = nil } }
+    }
     @Published var alsoBlock = false
     @Published private(set) var isSubmitting = false
     @Published private(set) var didSubmit = false
@@ -88,12 +91,14 @@ final class ReportViewModel: ObservableObject {
     func selectReason(_ reason: ReportReason) {
         guard self.reason != reason else { return }
         self.reason = reason
+        errorMessage = nil
         hapticCenter.emit(.selection)
     }
 
     func setAlsoBlock(_ isEnabled: Bool) {
         guard allowsCombinedBlock, alsoBlock != isEnabled else { return }
         alsoBlock = isEnabled
+        errorMessage = nil
         hapticCenter.emit(.selection)
     }
 

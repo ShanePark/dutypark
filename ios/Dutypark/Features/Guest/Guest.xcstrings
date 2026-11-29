@@ -33,6 +33,22 @@
         }
       }
     },
+    "guest.cancel": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "취소"
+          }
+        }
+      }
+    },
     "guest.retry": {
       "localizations": {
         "en": {
@@ -162,13 +178,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Share schedules with family and friends. No more asking, “What are you doing today?”"
+            "value": "Share schedules with family and friends. No more asking, \"What are you doing today?\""
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "가족, 친구와 서로의 일정을 공유하세요. “오늘 뭐 해?” 더 이상 물어볼 필요 없어요."
+            "value": "가족, 친구와 서로의 일정을 공유하세요. \"오늘 뭐 해?\" 더 이상 물어볼 필요 없어요."
           }
         }
       }
@@ -248,7 +264,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "할일 관리"
+            "value": "할 일 관리"
           }
         }
       }

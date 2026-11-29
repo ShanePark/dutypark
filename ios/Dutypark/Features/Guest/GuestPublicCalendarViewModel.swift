@@ -113,14 +113,16 @@ final class GuestPublicCalendarViewModel: ObservableObject {
         }
     }
 
-    func goToToday() async {
+    /// `emitFeedback: false` is for callers whose button style already ticks on press,
+    /// such as the month picker's "This month", so one tap gives one haptic.
+    func goToToday(emitFeedback: Bool = true) async {
         let parts = CalendarDateSupport.calendar.dateComponents([.year, .month], from: Date())
         let nextYear = parts.year ?? year
         let nextMonth = parts.month ?? month
         let didChange = year != nextYear || month != nextMonth
         year = nextYear
         month = nextMonth
-        if didChange {
+        if didChange && emitFeedback {
             haptics.emit(.routine)
         }
         await load()

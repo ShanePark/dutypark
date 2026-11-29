@@ -65,42 +65,16 @@ struct ReportSheet: View {
         } message: {
             Text(verbatim: ReportLocalization.text("report.success.message"))
         }
-        .alert(
-            ReportLocalization.text("report.error.title"),
-            isPresented: Binding(
-                get: { model.errorMessage != nil },
-                set: { if !$0 { model.errorMessage = nil } }
-            )
-        ) {
-            Button(ReportLocalization.text("report.ok"), role: .cancel) { model.errorMessage = nil }
-        } message: {
-            Text(verbatim: model.errorMessage ?? "")
-        }
     }
 
     private var header: some View {
-        HStack(spacing: DPSpacing.small) {
-            Text(verbatim: ReportLocalization.text("report.title"))
-                .font(DPTypography.heading)
-                .foregroundStyle(DPColor.textPrimary)
-            Spacer(minLength: 0)
-            // The authorized `dismiss` closure comes from `DPModalOverlay`, which owns
-            // the routine haptic for an immediate modal dismissal.
-            Button(action: dismiss) {
-                Image(systemName: "xmark")
-                    .font(.system(size: 17, weight: .semibold))
-                    .foregroundStyle(DPColor.textPrimary)
-                    .frame(width: DPSize.minimumTouchTarget, height: DPSize.minimumTouchTarget)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .disabled(model.isSubmitting)
-            .accessibilityLabel(ReportLocalization.text("report.action.cancel"))
-            .accessibilityIdentifier("report.cancel")
-        }
-        .padding(.leading, DPSpacing.medium)
-        .padding(.trailing, DPSpacing.small)
-        .padding(.vertical, DPSpacing.small)
+        // The authorized `dismiss` closure comes from `DPModalOverlay`, which owns
+        // the routine haptic for an immediate modal dismissal.
+        DPModalHeader(
+            Text(verbatim: ReportLocalization.text("report.title")),
+            isCloseDisabled: model.isSubmitting,
+            onClose: dismiss
+        )
     }
 
     private var form: some View {
@@ -115,21 +89,40 @@ struct ReportSheet: View {
                 .accessibilityIdentifier("report.target")
 
             ReportFormSection(title: ReportLocalization.text("report.field.reason")) {
-                Picker(selection: Binding(
-                    get: { model.reason },
-                    set: { model.selectReason($0) }
-                )) {
-                    ForEach(ReportReason.allCases) { reason in
-                        Text(verbatim: ReportLocalization.text(reason.titleKey))
-                            .tag(reason)
+                // The form picker label the app uses elsewhere: the value in the text colour and
+                // an up-down chevron, rather than the system's tinted menu label.
+                Menu {
+                    Picker(selection: Binding(
+                        get: { model.reason },
+                        set: { model.selectReason($0) }
+                    )) {
+                        ForEach(ReportReason.allCases) { reason in
+                            Text(verbatim: ReportLocalization.text(reason.titleKey))
+                                .tag(reason)
+                        }
+                    } label: {
+                        Text(verbatim: ReportLocalization.text("report.field.reason"))
                     }
                 } label: {
-                    Text(verbatim: ReportLocalization.text("report.field.reason"))
+                    HStack(spacing: DPSpacing.small) {
+                        Text(verbatim: ReportLocalization.text(model.reason.titleKey))
+                            .font(DPTypography.body)
+                            .foregroundStyle(DPColor.textPrimary)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                        Spacer(minLength: 0)
+                        Image(systemName: "chevron.up.chevron.down")
+                            .font(.system(size: DPSize.iconSmall, weight: .semibold))
+                            .foregroundStyle(DPColor.textMuted)
+                            .accessibilityHidden(true)
+                    }
+                    .frame(maxWidth: .infinity, minHeight: DPSize.minimumTouchTarget, alignment: .leading)
+                    .dpInputChrome()
+                    .contentShape(Rectangle())
                 }
-                .pickerStyle(.menu)
-                .tint(DPColor.accent)
-                .frame(maxWidth: .infinity, minHeight: DPSize.minimumTouchTarget, alignment: .leading)
-                .dpInputChrome()
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text(verbatim: ReportLocalization.text("report.field.reason")))
+                .accessibilityValue(Text(verbatim: ReportLocalization.text(model.reason.titleKey)))
                 .accessibilityIdentifier("report.reason")
             }
 
@@ -193,6 +186,17 @@ struct ReportSheet: View {
     }
 
     private var footer: some View {
+        VStack(spacing: DPSpacing.small) {
+            if let errorMessage = model.errorMessage {
+                DPInlineErrorMessage(errorMessage)
+            }
+            footerButtons
+        }
+        .padding(DPSpacing.compact)
+        .safeAreaPadding(.bottom, DPSpacing.extraSmall)
+    }
+
+    private var footerButtons: some View {
         HStack(spacing: DPSpacing.small) {
             Button(action: dismiss) {
                 Text(verbatim: ReportLocalization.text("report.action.cancel"))
@@ -215,8 +219,6 @@ struct ReportSheet: View {
             .disabled(!model.canSubmit)
             .accessibilityIdentifier("report.submit")
         }
-        .padding(DPSpacing.compact)
-        .safeAreaPadding(.bottom, DPSpacing.extraSmall)
     }
 
     private func submit() {

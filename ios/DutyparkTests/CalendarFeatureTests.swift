@@ -29,17 +29,31 @@ final class CalendarFeatureTests: XCTestCase {
     }
 
     func testSearchResultDateOmitsMidnightPlaceholderButKeepsExplicitTime() {
+        // A7: the display format, without seconds; 2026-08-22 is a Saturday.
         XCTAssertEqual(
             CalendarVisualLogic.searchResultDateText(
-                LocalDateTimeValue(rawValue: "2026-08-22T00:00:00")
+                LocalDateTimeValue(rawValue: "2026-08-22T00:00:00"),
+                locale: Locale(identifier: "ko")
             ),
-            "2026-08-22"
+            "2026.08.22 (토)"
         )
         XCTAssertEqual(
             CalendarVisualLogic.searchResultDateText(
-                LocalDateTimeValue(rawValue: "2026-08-22T09:30:00")
+                LocalDateTimeValue(rawValue: "2026-08-22T09:30:15"),
+                locale: Locale(identifier: "ko")
             ),
-            "2026-08-22 09:30:00"
+            "2026.08.22 (토) 09:30"
+        )
+        XCTAssertEqual(
+            CalendarVisualLogic.searchResultDateText(
+                LocalDateTimeValue(rawValue: "2026-10-21T09:00:00"),
+                locale: Locale(identifier: "en")
+            ),
+            "2026.10.21 (Wed) 09:00"
+        )
+        XCTAssertEqual(
+            CalendarVisualLogic.searchResultDateText(LocalDateTimeValue(rawValue: "not a date")),
+            "not a date"
         )
     }
 
@@ -586,10 +600,13 @@ final class CalendarFeatureTests: XCTestCase {
         )
 
         XCTAssertTrue(dayCell.contains("DPCalendarDayTile("), "The month cell should be drawn by the shared flat tile")
+        // Round 2 (53): quick duty editing still lifts today, like the month view, and its
+        // focus ring then follows the lifted card instead of today vanishing.
         XCTAssertTrue(
-            dayCell.contains("private var showsToday: Bool { isToday && !hidesDetails }"),
-            "Quick duty editing keeps its own selection indicator without the today strip"
+            dayCell.contains("isToday: isToday,"),
+            "Today keeps its lifted card in quick duty editing as well"
         )
+        XCTAssertFalse(dayCell.contains("isToday && !hidesDetails"))
         XCTAssertTrue(
             dayCell.contains("highlighted && hidesDetails ? DPColor.accent : nil"),
             "Only quick duty focus keeps a persistent border, in accent"
@@ -614,7 +631,7 @@ final class CalendarFeatureTests: XCTestCase {
         XCTAssertTrue(tile.contains("DPCalendarTodayLift"), "Today is marked by the lifted card")
         XCTAssertFalse(tile.contains("DPCalendarTodayStrip"), "Today's red date strip is gone")
         XCTAssertTrue(
-            dayCell.contains("CalendarDateSpotlightTarget(bounds: $0, lift: showsToday ? liftPlacement : nil)"),
+            dayCell.contains("CalendarDateSpotlightTarget(bounds: $0, lift: isToday ? liftPlacement : nil)"),
             "A spotlit today reports its lift so the spotlight hole follows the lifted card"
         )
         XCTAssertFalse(tile.contains("DPCalendarTodayRing"), "Today no longer draws a ring")
@@ -718,7 +735,11 @@ final class CalendarFeatureTests: XCTestCase {
         // Whose calendar it is no longer decides whether there is a way back: opening
         // your own calendar from a team shift grid or from Admin pushes it too.
         XCTAssertFalse(calendarSource.contains("if let onBack, !model.isMyCalendar"))
-        XCTAssertFalse(calendarSource.contains("onBack"))
+        // `DPModalHeader(onBack:)` in the Day detail modal is unrelated; what must not come
+        // back is the screen-level back closure the pushed calendar replaced.
+        for staleWiring in ["private let onBack", "self.onBack = onBack", "Button(action: onBack)"] {
+            XCTAssertFalse(calendarSource.contains(staleWiring), "CalendarView still has: \(staleWiring)")
+        }
         XCTAssertFalse(
             calendarSource.contains("dpSwipeBackGesture"),
             "The stopgap swipe recognizer is replaced by the real interactive pop"
@@ -1032,28 +1053,52 @@ final class CalendarFeatureTests: XCTestCase {
         XCTAssertFalse(CalendarDestructiveActionPolicy.canBegin(isWorking: true))
     }
 
-    func testDDayEditorDeleteUsesOnlyTheCentralConfirmationRoute() {
-        XCTAssertEqual(
-            CalendarDDayEditorDeleteRoutingPolicy.route(
-                hasExistingDDay: true,
-                hasCentralConfirmationHandler: true
-            ),
-            .centralConfirmation
+    func testDDayEditorHasNoDeleteOfItsOwn() throws {
+        // B1: delete lives only in the D-Day detail footer.
+        let source = try String(
+            contentsOf: URL(fileURLWithPath: #filePath)
+                .deletingLastPathComponent()
+                .deletingLastPathComponent()
+                .appending(path: "Dutypark/Features/Calendar/CalendarView.swift"),
+            encoding: .utf8
         )
-        XCTAssertEqual(
-            CalendarDDayEditorDeleteRoutingPolicy.route(
-                hasExistingDDay: true,
-                hasCentralConfirmationHandler: false
-            ),
-            .unavailable
+        let start = try XCTUnwrap(source.range(of: "private struct DDayEditorView: View"))
+        let end = try XCTUnwrap(source.range(of: "nonisolated enum DDayEditorDismissalPolicy", range: start.upperBound..<source.endIndex))
+        let editor = String(source[start.lowerBound..<end.lowerBound])
+
+        XCTAssertFalse(editor.contains("calendar.delete"))
+        XCTAssertFalse(editor.contains("onDeleteRequest"))
+        XCTAssertFalse(editor.contains("DPDestructiveButtonStyle"))
+        XCTAssertFalse(source.contains("CalendarDDayEditorDeleteRoutingPolicy"))
+
+        // Delete stays reachable from the detail.
+        let detail = try XCTUnwrap(source.range(of: "private struct DDayDetailModal: View"))
+        let detailStart = try XCTUnwrap(source.range(of: "private var footerActions: some View {", range: detail.upperBound..<source.endIndex))
+        let detailEnd = try XCTUnwrap(source.range(of: "private func detailField(", range: detailStart.upperBound..<source.endIndex))
+        let detailFooter = String(source[detailStart.lowerBound..<detailEnd.lowerBound])
+        XCTAssertTrue(detailFooter.contains("Button(action: delete)"))
+        // Round 2: the detail's delete only opens a confirmation, so it is not a final
+        // action and takes the destructive outline rather than a red fill.
+        XCTAssertTrue(detailFooter.contains(".buttonStyle(DPDestructiveOutlineButtonStyle())"))
+        XCTAssertFalse(detailFooter.contains("DPDestructiveButtonStyle()"))
+    }
+
+    func testDDayEditorKeepsTheNameInViewWhileTheDateCalendarIsOpen() throws {
+        let source = try String(
+            contentsOf: URL(fileURLWithPath: #filePath)
+                .deletingLastPathComponent()
+                .deletingLastPathComponent()
+                .appending(path: "Dutypark/Features/Calendar/CalendarView.swift"),
+            encoding: .utf8
         )
-        XCTAssertEqual(
-            CalendarDDayEditorDeleteRoutingPolicy.route(
-                hasExistingDDay: false,
-                hasCentralConfirmationHandler: true
-            ),
-            .unavailable
-        )
+        let start = try XCTUnwrap(source.range(of: "private struct DDayEditorView: View"))
+        let end = try XCTUnwrap(source.range(of: "nonisolated enum DDayEditorDismissalPolicy", range: start.upperBound..<source.endIndex))
+        let editor = String(source[start.lowerBound..<end.lowerBound])
+
+        // The open calendar anchors the scroll at the name, not the date, so the name stays on screen.
+        XCTAssertTrue(editor.contains("scrollTarget: isDateCalendarOpen ? Field.title : focusedField"))
+        // The day steps step aside while the calendar is open, which leaves room for the name.
+        XCTAssertTrue(editor.contains("if !isDateCalendarOpen {\n                dayStepButtons\n            }"))
     }
 
     func testDDayDeleteSuccessAuthorizesThenYieldsBeforeDismissingPresentation() async {
@@ -1558,7 +1603,10 @@ final class CalendarFeatureTests: XCTestCase {
         let handler = try Self.declaration(named: "private func handleOutsideDismissRequest()", in: editor)
         XCTAssertTrue(handler.contains("ScheduleEditorDismissalPolicy.outsideRequest("))
         let actions = try Self.declaration(named: "private var editorActions: some View", in: editor)
-        XCTAssertTrue(actions.contains("requestDismissal()"), "The close button still leaves the editor")
+        XCTAssertTrue(
+            actions.contains("requestDismissal(.returnToList)"),
+            "The footer cancel still leaves the editor, back to the schedule list"
+        )
     }
 
     /// "종료 날짜 선정할 때, 시작 날짜보다 이전은 절대 눌리면 안되지." The end date control is
@@ -3914,6 +3962,30 @@ final class CalendarDateFlashTests: XCTestCase {
 
         XCTAssertEqual(model.highlightedDate, focused.cell.date)
         XCTAssertEqual(model.quickDutyDay?.cell.date, focused.cell.date)
+    }
+
+    func testEnteringQuickDutyEditingRingsTheDayItWillWrite() async throws {
+        let model = makeModel(clock: CalendarDateFlashClock(), repository: CalendarRepositoryMock(teamID: 7))
+        await model.load()
+        XCTAssertNil(model.highlightedDate)
+
+        model.setQuickDutyEditing(true, emitFeedback: false)
+
+        // The focused day is the one the next duty is written to, so it carries the ring
+        // from the start rather than only after the first tap.
+        let focused = try XCTUnwrap(model.quickDutyDay)
+        XCTAssertEqual(model.highlightedDate, focused.cell.date)
+    }
+
+    func testChangingMonthWhileQuickDutyEditingMovesTheRingWithTheFocus() async throws {
+        let model = makeModel(clock: CalendarDateFlashClock(), repository: CalendarRepositoryMock(teamID: 7))
+        await model.load()
+        model.setQuickDutyEditing(true, emitFeedback: false)
+
+        _ = await model.changeMonth(by: 1)
+
+        let focused = try XCTUnwrap(model.quickDutyDay)
+        XCTAssertEqual(model.highlightedDate, focused.cell.date)
     }
 
     func testSearchResultIsSpotlitOnlyOnceTheSearchHasClosed() async throws {
