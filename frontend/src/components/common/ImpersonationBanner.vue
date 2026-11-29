@@ -101,9 +101,13 @@ async function handleRestore() {
     <div class="flex items-center gap-2 min-w-0">
       <AlertTriangle class="w-4 h-4 flex-shrink-0 text-dp-warning" />
       <span class="text-xs sm:text-sm text-dp-warning truncate">
-        <span class="font-semibold">{{ authStore.user?.name }}</span>
-        <span class="hidden sm:inline"> {{ t('impersonation.banner.activeAsFull') }}</span>
-        <span class="sm:hidden"> {{ t('impersonation.banner.activeAsShort') }}</span>
+        <!-- The name sits inside the sentence: a leading space in its own span is stripped by the template compiler. -->
+        <i18n-t keypath="impersonation.banner.activeAsFull" tag="span" class="hidden sm:inline" scope="global">
+          <template #name><span class="font-semibold">{{ authStore.user?.name }}</span></template>
+        </i18n-t>
+        <i18n-t keypath="impersonation.banner.activeAsShort" tag="span" class="sm:hidden" scope="global">
+          <template #name><span class="font-semibold">{{ authStore.user?.name }}</span></template>
+        </i18n-t>
       </span>
       <span
         v-if="remainingTimeText"

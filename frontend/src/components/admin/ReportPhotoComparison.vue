@@ -64,7 +64,7 @@ const snapshotFallback = computed(() => {
     <div class="mt-3 grid grid-cols-2 gap-3">
       <figure class="min-w-0 rounded-xl border border-dp-border-primary p-3">
         <figcaption class="text-xs font-semibold text-dp-text-muted">{{ t('admin.reports.detail.photo.snapshot') }}</figcaption>
-        <div class="mt-2 flex aspect-square w-full max-w-40 items-center justify-center overflow-hidden rounded-xl bg-dp-bg-tertiary">
+        <div class="mt-2 flex aspect-square w-full max-w-40 items-center justify-center overflow-hidden rounded-xl border-2 border-dp-border-primary bg-dp-bg-tertiary">
           <img
             v-if="snapshotUrl"
             :src="snapshotUrl"

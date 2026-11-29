@@ -7,6 +7,7 @@ import {
   buildResolveRequest,
   decisionTargetStatus,
   formatElapsedMinutes,
+  formatReportElapsed,
   hasDestructiveAction,
   isReportConflict,
   isReportOverdue,
@@ -200,6 +201,19 @@ describe('elapsed time', () => {
     expect(formatElapsedMinutes(150, t)).toBe('admin.reports.elapsed.hours:{"hours":2}')
     expect(formatElapsedMinutes(1530, t)).toBe('admin.reports.elapsed.daysHours:{"days":1,"hours":1}')
     expect(formatElapsedMinutes(2880, t)).toBe('admin.reports.elapsed.days:{"days":2}')
+  })
+
+  it('words the wait of an open report and the handling time of a closed one', () => {
+    expect(formatReportElapsed({ status: 'OPEN', elapsedMinutes: 45 }, t))
+      .toBe('admin.reports.row.waiting:{"elapsed":"admin.reports.elapsed.minutes:{\\"minutes\\":45}"}')
+    expect(formatReportElapsed({ status: 'DISMISSED', elapsedMinutes: 150 }, t))
+      .toBe('admin.reports.row.handledIn:{"elapsed":"admin.reports.elapsed.hours:{\\"hours\\":2}"}')
+  })
+
+  it('has its own phrasing for less than a minute instead of "방금 대기"', () => {
+    expect(formatReportElapsed({ status: 'OPEN', elapsedMinutes: 0 }, t)).toBe('admin.reports.row.waitingJustNow:{}')
+    expect(formatReportElapsed({ status: 'RESOLVED', elapsedMinutes: 0.5 }, t)).toBe('admin.reports.row.handledJustNow:{}')
+    expect(formatReportElapsed({ status: 'CANCELED', elapsedMinutes: 0 }, t)).toBe('admin.reports.row.handledJustNow:{}')
   })
 
   it('flags open reports past the 24-hour promise', () => {

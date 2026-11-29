@@ -644,8 +644,8 @@ export default {
       restoreFailed: 'Failed to return to the original account.',
     },
     banner: {
-      activeAsFull: 'Currently acting as this account',
-      activeAsShort: 'Account',
+      activeAsFull: 'Acting as {name}',
+      activeAsShort: 'As {name}',
       restore: 'Return to original account',
       restoreShort: 'Return',
     },
@@ -2270,8 +2270,10 @@ export default {
         reportedMember: 'Reported: {name}',
         reporter: 'Reported by {name}',
         waiting: 'Waiting {elapsed}',
+        waitingJustNow: 'Just reported',
         overdue: 'Over 24h',
         handledIn: 'Closed after {elapsed}',
+        handledJustNow: 'Closed right away',
       },
       empty: {
         open: 'No reports are waiting',
@@ -2609,8 +2611,8 @@ export default {
       },
       statusDescription: {
         open: 'We have received your report and will review it within 24 hours.',
-        resolved: 'We reviewed the report and took the action it called for.',
-        dismissed: 'We reviewed the report but found nothing to act on.',
+        resolved: 'We reviewed your report and took action.',
+        dismissed: 'We reviewed your report but found nothing to act on.',
         canceled: 'You withdrew this report, so we are no longer reviewing it.',
       },
       cancel: {

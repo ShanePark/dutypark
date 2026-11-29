@@ -63,7 +63,7 @@ describe('AdminReportListView', () => {
   })
 
   it('shows how long each report has waited', () => {
-    expect(reportListView).toContain('formatElapsedMinutes(report.elapsedMinutes, t)')
+    expect(reportListView).toContain('formatReportElapsed(report, t)')
     expect(reportListView).toContain('isReportOverdue(report)')
   })
 

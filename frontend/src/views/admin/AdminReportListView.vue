@@ -33,7 +33,7 @@ import {
   reportStatusToneClass,
 } from '@/components/admin/adminModerationLabels'
 import {
-  formatElapsedMinutes,
+  formatReportElapsed,
   isReportConflict,
   isReportOverdue,
   reportActionErrorKey,
@@ -433,9 +433,7 @@ onMounted(() => {
                     class="text-xs font-semibold whitespace-nowrap"
                     :class="isReportOverdue(report) ? 'text-dp-danger' : 'text-dp-text-secondary'"
                   >
-                    {{ report.status === 'OPEN'
-                      ? t('admin.reports.row.waiting', { elapsed: formatElapsedMinutes(report.elapsedMinutes, t) })
-                      : t('admin.reports.row.handledIn', { elapsed: formatElapsedMinutes(report.elapsedMinutes, t) }) }}
+                    {{ formatReportElapsed(report, t) }}
                   </span>
                   <ChevronRight class="w-4 h-4" aria-hidden="true" />
                 </div>

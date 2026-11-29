@@ -18,6 +18,19 @@ function stringLeaves(value: unknown, path: string): Array<[string, string]> {
 }
 
 describe('admin moderation translations', () => {
+  it('words a wait or handling time under a minute naturally', () => {
+    expect(ko.admin.reports.row.waitingJustNow).toBe('방금 접수')
+    expect(ko.admin.reports.row.handledJustNow).toBe('접수 직후 종결')
+    expect(en.admin.reports.row.waitingJustNow).toBe('Just reported')
+    expect(en.admin.reports.row.handledJustNow).toBe('Closed right away')
+  })
+
+  it('calls the photo action 프로필 사진 제거 everywhere in admin copy', () => {
+    const leaves = stringLeaves(ko.admin, 'admin').filter(([, value]) => value.includes('프로필 사진'))
+    expect(leaves.length).toBeGreaterThan(0)
+    for (const [path, value] of leaves) expect(value, path).not.toContain('프로필 사진 삭제')
+  })
+
   it.each(locales)('defines the report queue copy in %s', (_locale, messages) => {
     const reports = messages.admin.reports
     expect(reports.count).toContain('{filter}')

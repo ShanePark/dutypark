@@ -35,7 +35,7 @@ import {
   buildDismissRequest,
   buildResolveRequest,
   decisionTargetStatus,
-  formatElapsedMinutes,
+  formatReportElapsed,
   hasDestructiveAction,
   isReportOverdue,
   parseReportSnapshot,
@@ -276,7 +276,7 @@ function historySummary(entry: AdminActionLogDto): string[] {
               <dd class="mt-1 text-sm font-bold text-dp-text-primary">
                 {{ formatDateTime(report.createdAt) }}
                 <span v-if="report.status === 'OPEN'" class="ml-1 text-xs font-semibold text-dp-text-muted">
-                  {{ t('admin.reports.row.waiting', { elapsed: formatElapsedMinutes(report.elapsedMinutes, t) }) }}
+                  {{ formatReportElapsed(report, t) }}
                 </span>
               </dd>
             </div>

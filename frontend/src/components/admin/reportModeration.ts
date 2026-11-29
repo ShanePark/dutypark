@@ -199,6 +199,14 @@ export function formatElapsedMinutes(minutes: number, t: Translate): string {
     : t('admin.reports.elapsed.daysHours', { days, hours })
 }
 
+/** "N 대기" while open, "N 만에 종결" once closed; under a minute gets its own phrase, as "방금 대기" reads wrong. */
+export function formatReportElapsed(report: { status: ReportStatus; elapsedMinutes: number }, t: Translate): string {
+  const open = report.status === 'OPEN'
+  if (report.elapsedMinutes < 1) return t(open ? 'admin.reports.row.waitingJustNow' : 'admin.reports.row.handledJustNow')
+  const elapsed = formatElapsedMinutes(report.elapsedMinutes, t)
+  return open ? t('admin.reports.row.waiting', { elapsed }) : t('admin.reports.row.handledIn', { elapsed })
+}
+
 export function isReportOverdue(report: { status: ReportStatus; elapsedMinutes: number }): boolean {
   return report.status === 'OPEN' && report.elapsedMinutes >= REPORT_OVERDUE_MINUTES
 }

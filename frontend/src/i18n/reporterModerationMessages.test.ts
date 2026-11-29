@@ -12,6 +12,13 @@ describe('reporter-side moderation copy', () => {
     expect(en.support.reports.cancel.action).toBe('Withdraw report')
   })
 
+  it.each([['ko', ko], ['en', en]] as const)('words the %s closed-report results like the review notifications', (_locale, messages) => {
+    const items = messages.notifications.items
+    expect(messages.support.reports.statusDescription.resolved).toBe(items.reportReviewedResolved.v1)
+    expect(messages.support.reports.statusDescription.dismissed).toBe(items.reportReviewedDismissed.v1)
+    expect(messages.support.reports.privacyNotice).toBeTruthy()
+  })
+
   it('does not claim a terms breach was ruled out for every dismissal', () => {
     expect(ko.support.reports.statusDescription.dismissed).not.toContain('이용약관')
     expect(en.support.reports.statusDescription.dismissed).not.toContain('terms of service')
