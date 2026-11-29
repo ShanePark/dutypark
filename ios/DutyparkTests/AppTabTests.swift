@@ -40,7 +40,7 @@ struct AppTabTests {
         )
         #expect(
             AppTab.allCases.map { title(for: $0, locale: .english) }
-                == ["Home", "Calendar", "Todo", "Team", "More"]
+                == ["Home", "Calendar", "To-do", "Team", "More"]
         )
         // The tab bar reads the same entry for whichever language iOS resolved.
         #expect(AppTab.home.localizedTitle == title(for: .home, locale: nil))
