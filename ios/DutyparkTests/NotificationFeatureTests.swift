@@ -317,6 +317,27 @@ struct NotificationFeatureTests {
         }
     }
 
+    /// Notices with no member behind them show a type icon instead of the default
+    /// profile silhouette, so they never read as if a member had sent them.
+    @Test
+    func actorlessNoticesUseATypeSpecificSystemIcon() {
+        #expect(NotificationPresentation.systemIcon(for: .reportReviewed)
+            == NotificationSystemIcon(systemName: "checkmark.shield.fill", tint: .success))
+        #expect(NotificationPresentation.systemIcon(for: .profileNameReset)
+            == NotificationSystemIcon(systemName: "person.text.rectangle.fill", tint: .warning))
+        #expect(NotificationPresentation.systemIcon(for: .inquiryAnswered)
+            == NotificationSystemIcon(systemName: "bubble.left.fill", tint: .accent))
+    }
+
+    @Test(arguments: [
+        NotificationType.friendRequestReceived, .friendRequestAccepted, .familyRequestReceived,
+        .familyRequestAccepted, .scheduleTagged, .scheduleUpdated, .todoTagged, .todoStatusTodo,
+        .todoStatusInProgress, .todoStatusDone, .unknown("FUTURE_TYPE"),
+    ])
+    func memberNoticesKeepTheirProfileAvatar(type: NotificationType) {
+        #expect(NotificationPresentation.systemIcon(for: type) == nil)
+    }
+
     @Test
     func notificationMessageTextTakesItsLineLimitFromThePresentationRule() throws {
         let root = URL(fileURLWithPath: #filePath)

@@ -602,12 +602,16 @@ private struct NotificationActorAvatar: View {
     let notification: NotificationDTO
 
     var body: some View {
-        DPProfileAvatar(
-            memberID: notification.actorId,
-            hasProfilePhoto: notification.payload.actor?.hasProfilePhoto,
-            profilePhotoVersion: notification.payload.actor?.profilePhotoVersion ?? 0,
-            size: 40
-        )
+        if let icon = NotificationPresentation.systemIcon(for: notification.type) {
+            NotificationSystemIconView(icon: icon, size: 40)
+        } else {
+            DPProfileAvatar(
+                memberID: notification.actorId,
+                hasProfilePhoto: notification.payload.actor?.hasProfilePhoto,
+                profilePhotoVersion: notification.payload.actor?.profilePhotoVersion ?? 0,
+                size: 40
+            )
+        }
     }
 }
 

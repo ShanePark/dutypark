@@ -78,7 +78,7 @@ struct RootLifecycleTests {
         policy.prepareForOpen()
         policy.finishLoading(didLoad: true, isPresented: true, hasUnread: true)
 
-        let shouldMarkAllAsRead = policy.consumeClose()
+        let shouldMarkAllAsRead = policy.consumeClose(isActingAsManagedAccount: false)
         #expect(shouldMarkAllAsRead)
     }
 
@@ -99,7 +99,7 @@ struct RootLifecycleTests {
             hasUnread: input.hasUnread
         )
 
-        let shouldMarkAllAsRead = policy.consumeClose()
+        let shouldMarkAllAsRead = policy.consumeClose(isActingAsManagedAccount: false)
         #expect(!shouldMarkAllAsRead)
     }
 
@@ -109,14 +109,28 @@ struct RootLifecycleTests {
         policy.prepareForOpen()
         policy.finishLoading(didLoad: true, isPresented: true, hasUnread: true)
 
-        let firstCloseShouldMarkAllAsRead = policy.consumeClose()
-        let repeatedCloseShouldMarkAllAsRead = policy.consumeClose()
+        let firstCloseShouldMarkAllAsRead = policy.consumeClose(isActingAsManagedAccount: false)
+        let repeatedCloseShouldMarkAllAsRead = policy.consumeClose(isActingAsManagedAccount: false)
         #expect(firstCloseShouldMarkAllAsRead)
         #expect(!repeatedCloseShouldMarkAllAsRead)
 
         policy.prepareForOpen()
-        let reopenedCloseShouldMarkAllAsRead = policy.consumeClose()
+        let reopenedCloseShouldMarkAllAsRead = policy.consumeClose(isActingAsManagedAccount: false)
         #expect(!reopenedCloseShouldMarkAllAsRead)
+    }
+
+    /// While an admin acts as a managed account, merely closing the dropdown must not
+    /// clear that member's unread notifications; the flag is still consumed.
+    @Test
+    func notificationDropdownDoesNotMarkAllReadOnCloseWhileActingAsAManagedAccount() {
+        var policy = RootNotificationDropdownReadPolicy()
+        policy.prepareForOpen()
+        policy.finishLoading(didLoad: true, isPresented: true, hasUnread: true)
+
+        let actingAsCloseShouldMarkAllAsRead = policy.consumeClose(isActingAsManagedAccount: true)
+        let laterOwnSessionCloseShouldMarkAllAsRead = policy.consumeClose(isActingAsManagedAccount: false)
+        #expect(!actingAsCloseShouldMarkAllAsRead)
+        #expect(!laterOwnSessionCloseShouldMarkAllAsRead)
     }
 
     @Test

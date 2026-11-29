@@ -114,9 +114,11 @@ struct RootNotificationDropdownReadPolicy {
         shouldMarkAllAsReadOnClose = didLoad && isPresented && hasUnread
     }
 
-    mutating func consumeClose() -> Bool {
+    /// An admin acting as a managed account only looks at that member's notifications,
+    /// so closing must leave them unread; tapping one or "mark all read" still reads them.
+    mutating func consumeClose(isActingAsManagedAccount: Bool) -> Bool {
         defer { shouldMarkAllAsReadOnClose = false }
-        return shouldMarkAllAsReadOnClose
+        return shouldMarkAllAsReadOnClose && !isActingAsManagedAccount
     }
 }
 
@@ -833,7 +835,9 @@ struct RootTabView: View {
 
     private func closeNotificationDropdown(emitHaptic: Bool) {
         let wasPresented = showsNotifications
-        let shouldMarkAllAsRead = notificationDropdownReadPolicy.consumeClose()
+        let shouldMarkAllAsRead = notificationDropdownReadPolicy.consumeClose(
+            isActingAsManagedAccount: authenticatedMember?.isImpersonating == true
+        )
         showsNotifications = false
         if wasPresented, emitHaptic {
             DPHapticCenter.shared.emit(RootHapticPolicy.notificationDropdownFeedback)
@@ -1600,6 +1604,14 @@ private struct NotificationDropdownActorAvatar: View {
     @State private var image: UIImage?
 
     var body: some View {
+        if let icon = NotificationPresentation.systemIcon(for: notification.type) {
+            NotificationSystemIconView(icon: icon, size: 36)
+        } else {
+            actorAvatar
+        }
+    }
+
+    private var actorAvatar: some View {
         Circle()
             .fill(DPColor.backgroundTertiary)
             .frame(width: 36, height: 36)

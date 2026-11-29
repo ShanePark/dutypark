@@ -329,6 +329,19 @@ nonisolated enum NotificationPresentation {
         }
     }
 
+    /// Notices sent by the service rather than a member show a type icon in place of the
+    /// profile silhouette, which would otherwise make them look member-sent.
+    static func systemIcon(for type: NotificationType) -> NotificationSystemIcon? {
+        switch type {
+        case .reportReviewed: NotificationSystemIcon(systemName: "checkmark.shield.fill", tint: .success)
+        // SF Symbols has no person-with-pencil glyph; the name card stands for the
+        // profile name that was reset.
+        case .profileNameReset: NotificationSystemIcon(systemName: "person.text.rectangle.fill", tint: .warning)
+        case .inquiryAnswered: NotificationSystemIcon(systemName: "bubble.left.fill", tint: .accent)
+        default: nil
+        }
+    }
+
     /// Matches the locale-specific absolute timestamp shown beside relative time on the web list.
     static func absoluteDate(
         _ date: Date,
@@ -380,6 +393,51 @@ nonisolated enum NotificationPresentation {
 
     private static func localized(_ key: String, locale: Locale) -> String {
         AppLocalization.string(key, table: "Notifications", locale: locale)
+    }
+}
+
+nonisolated struct NotificationSystemIcon: Equatable, Sendable {
+    enum Tint: Equatable, Sendable {
+        case success
+        case warning
+        case accent
+    }
+
+    let systemName: String
+    let tint: Tint
+}
+
+/// Takes the avatar's place and size; the row text already says what the notice is.
+struct NotificationSystemIconView: View {
+    let icon: NotificationSystemIcon
+    let size: CGFloat
+
+    var body: some View {
+        Circle()
+            .fill(background)
+            .frame(width: size, height: size)
+            .overlay {
+                Image(systemName: icon.systemName)
+                    .font(.system(size: size * 0.45, weight: .semibold))
+                    .foregroundStyle(foreground)
+            }
+            .accessibilityHidden(true)
+    }
+
+    private var foreground: Color {
+        switch icon.tint {
+        case .success: DPColor.success
+        case .warning: DPColor.warning
+        case .accent: DPColor.accent
+        }
+    }
+
+    private var background: Color {
+        switch icon.tint {
+        case .success: DPColor.successSoft
+        case .warning: DPColor.warningSoft
+        case .accent: DPColor.accentSoft
+        }
     }
 }
 
