@@ -993,6 +993,9 @@ export default {
       },
     },
     todo: {
+      assignee: {
+        notParticipant: 'Only people on this to-do can be assigned.',
+      },
       reorder: {
         orderedIds: {
           required: 'The reordered to-do ID list is required.',
@@ -1368,6 +1371,7 @@ export default {
         save: 'Save',
       },
       fields: {
+        assignees: 'Assignees',
         attachments: 'Attachments',
         content: 'Details',
         dueDate: 'Due date',
@@ -1376,14 +1380,18 @@ export default {
         title: 'Title',
       },
       labels: {
+        assigneeShort: 'Assignee',
+        assignees: 'Assignees',
         completed: 'Completed',
         loadingAttachments: 'Loading attachments…',
+        me: 'Me',
         overdue: 'Overdue',
         owner: 'Owner',
         taggedFriends: 'Tagged friends',
         taggedTodo: 'Tagged to-do',
       },
       messages: {
+        assignFailed: "Couldn't update assignees.",
         completeFailed: "Couldn't complete the to-do.",
         deleteConfirm: 'Delete the to-do "{title}"? Deleted to-dos cannot be restored.',
         deleteFailed: "Couldn't delete the to-do.",
@@ -2212,6 +2220,12 @@ export default {
         v1: '{actorName} changed the schedule {fields}.',
       },
       someone: 'Someone',
+      todoAssigned: {
+        v1: '{actorName} assigned you to the to-do "{todoTitle}".',
+      },
+      todoAssignedFallback: {
+        v1: 'You were assigned to the to-do "{todoTitle}".',
+      },
       todoStatusDone: {
         v1: '{actorName} marked the to-do "{todoTitle}" as done.',
       },

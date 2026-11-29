@@ -386,6 +386,21 @@
     "en": "Someone",
     "web": ["notifications.items.someone"]
   },
+  "notifications.items.todoAssigned.v1": {
+    "ko": "{actorName}님이 \"{todoTitle}\" TODO의 담당자로 지정했습니다.",
+    "en": "{actorName} assigned you to the to-do \"{todoTitle}\".",
+    "web": ["notifications.items.todoAssigned.v1"],
+    "ios": ["Localizable/notifications.items.todoAssigned", "Notifications/notifications.items.todoAssigned"],
+    "iosArgs": ["actorName", "todoTitle"],
+    "iosPositional": false
+  },
+  "notifications.items.todoAssignedFallback.v1": {
+    "ko": "\"{todoTitle}\" TODO의 담당자로 지정되었습니다.",
+    "en": "You were assigned to the to-do \"{todoTitle}\".",
+    "web": ["notifications.items.todoAssignedFallback.v1"],
+    "ios": ["Localizable/notifications.items.todoAssignedFallback", "Notifications/notifications.items.todoAssignedFallback"],
+    "iosArgs": ["todoTitle"]
+  },
   "notifications.items.todoStatusDone.v1": {
     "ko": "{actorName}님이 \"{todoTitle}\" TODO를 완료 처리했습니다.",
     "en": "{actorName} marked the to-do \"{todoTitle}\" as done.",

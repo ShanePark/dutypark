@@ -1985,6 +1985,22 @@
         }
       }
     },
+    "todo.assignee.notParticipant" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only people on this to-do can be assigned."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 할 일에 참여 중인 사람만 담당자로 지정할 수 있습니다."
+          }
+        }
+      }
+    },
     "todo.reorder.orderedIds.required" : {
       "localizations" : {
         "en" : {

@@ -993,6 +993,9 @@ export default {
       },
     },
     todo: {
+      assignee: {
+        notParticipant: '이 할 일에 참여 중인 사람만 담당자로 지정할 수 있습니다.',
+      },
       reorder: {
         orderedIds: {
           required: '같은 상태에서 순서를 바꾸려면 정렬된 할 일 ID 목록이 필요합니다.',
@@ -1368,6 +1371,7 @@ export default {
         save: '저장',
       },
       fields: {
+        assignees: '담당자',
         attachments: '첨부파일',
         content: '내용',
         dueDate: '마감일',
@@ -1376,14 +1380,18 @@ export default {
         title: '제목',
       },
       labels: {
+        assigneeShort: '담당',
+        assignees: '담당자',
         completed: '완료',
         loadingAttachments: '첨부파일을 불러오는 중…',
+        me: '나',
         overdue: '기한 초과',
         owner: '작성자',
         taggedFriends: '태그된 친구',
         taggedTodo: '태그된 할 일',
       },
       messages: {
+        assignFailed: '담당자를 변경하지 못했습니다.',
         completeFailed: '할 일 완료 처리에 실패했습니다.',
         deleteConfirm: '"{title}" 할 일을 삭제할까요? 삭제된 할 일은 복구할 수 없습니다.',
         deleteFailed: '할 일을 삭제하지 못했습니다.',
@@ -2212,6 +2220,12 @@ export default {
         v1: '{actorName}님이 일정의 {fields}을 변경했습니다.',
       },
       someone: '누군가',
+      todoAssigned: {
+        v1: '{actorName}님이 "{todoTitle}" TODO의 담당자로 지정했습니다.',
+      },
+      todoAssignedFallback: {
+        v1: '"{todoTitle}" TODO의 담당자로 지정되었습니다.',
+      },
       todoStatusDone: {
         v1: '{actorName}님이 "{todoTitle}" TODO를 완료 처리했습니다.',
       },

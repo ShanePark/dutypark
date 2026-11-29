@@ -1073,6 +1073,38 @@
         }
       }
     },
+    "notifications.items.todoAssigned" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ assigned you to the to-do \"%@\"."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@님이 \"%@\" TODO의 담당자로 지정했습니다."
+          }
+        }
+      }
+    },
+    "notifications.items.todoAssignedFallback" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You were assigned to the to-do \"%@\"."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "\"%@\" TODO의 담당자로 지정되었습니다."
+          }
+        }
+      }
+    },
     "notifications.items.todoStatusDone" : {
       "localizations" : {
         "en" : {

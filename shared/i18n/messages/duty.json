@@ -528,6 +528,12 @@
     "en": "Save",
     "web": ["duty.todo.actions.save"]
   },
+  "duty.todo.fields.assignees": {
+    "ko": "담당자",
+    "en": "Assignees",
+    "web": ["duty.todo.fields.assignees", "duty.todo.labels.assignees"],
+    "ios": ["Todo/todo.field.assignees"]
+  },
   "duty.todo.fields.attachments": {
     "ko": "첨부파일",
     "en": "Attachments",
@@ -558,6 +564,12 @@
     "en": "Title",
     "web": ["duty.todo.fields.title"]
   },
+  "duty.todo.labels.assigneeShort": {
+    "ko": "담당",
+    "en": "Assignee",
+    "web": ["duty.todo.labels.assigneeShort"],
+    "ios": ["Todo/todo.field.assigneeShort"]
+  },
   "duty.todo.labels.completed": {
     "ko": "완료",
     "en": "Completed",
@@ -568,6 +580,12 @@
     "en": "Loading attachments…",
     "web": ["duty.todo.labels.loadingAttachments"],
     "ios": ["Attachments/attachment.loading"]
+  },
+  "duty.todo.labels.me": {
+    "ko": "나",
+    "en": "Me",
+    "web": ["duty.todo.labels.me"],
+    "ios": ["Todo/todo.field.me"]
   },
   "duty.todo.labels.overdue": {
     "ko": "기한 초과",
@@ -589,6 +607,12 @@
     "ko": "태그된 할 일",
     "en": "Tagged to-do",
     "web": ["duty.todo.labels.taggedTodo"]
+  },
+  "duty.todo.messages.assignFailed": {
+    "ko": "담당자를 변경하지 못했습니다.",
+    "en": "Couldn't update assignees.",
+    "web": ["duty.todo.messages.assignFailed"],
+    "ios": ["Todo/todo.error.assign"]
   },
   "duty.todo.messages.completeFailed": {
     "ko": "할 일 완료 처리에 실패했습니다.",

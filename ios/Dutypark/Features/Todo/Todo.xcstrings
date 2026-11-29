@@ -497,6 +497,22 @@
         }
       }
     },
+    "todo.error.assign" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't update assignees."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "담당자를 변경하지 못했습니다."
+          }
+        }
+      }
+    },
     "todo.error.attachments" : {
       "localizations" : {
         "en" : {
@@ -737,6 +753,38 @@
         }
       }
     },
+    "todo.field.assigneeShort" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assignee"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "담당"
+          }
+        }
+      }
+    },
+    "todo.field.assignees" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assignees"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "담당자"
+          }
+        }
+      }
+    },
     "todo.field.content" : {
       "localizations" : {
         "en" : {
@@ -765,6 +813,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "마감일"
+          }
+        }
+      }
+    },
+    "todo.field.me" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Me"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "나"
           }
         }
       }
