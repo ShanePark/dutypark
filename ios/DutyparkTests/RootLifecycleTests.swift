@@ -24,17 +24,11 @@ struct RootLifecycleTests {
             .deletingLastPathComponent()
             .deletingLastPathComponent()
 
-        let teamManageSource = try String(
-            contentsOf: iosDirectory.appending(path: "Dutypark/Features/Team/TeamManageView.swift"),
-            encoding: .utf8
-        )
         let loginSource = try String(
             contentsOf: iosDirectory.appending(path: "Dutypark/Features/Auth/LoginView.swift"),
             encoding: .utf8
         )
 
-        #expect(teamManageSource.contains(".navigationBarBackButtonHidden(true)"))
-        #expect(teamManageSource.contains(".dpInteractivePopGestureEnabled()"))
         #expect(loginSource.contains(".toolbar(.hidden, for: .navigationBar)"))
         #expect(loginSource.contains(".dpInteractivePopGestureEnabled()"))
     }

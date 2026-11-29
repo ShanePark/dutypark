@@ -25,7 +25,7 @@ struct NotificationFeatureTests {
         #expect(allRead.id == .allRead)
         #expect(allRead.titleKey == "notifications.list.deleteAllReadTitle")
         #expect(allRead.messageKey == "notifications.list.deleteAllReadConfirm")
-        #expect(allRead.confirmTitleKey == "notifications.list.deleteRead")
+        #expect(allRead.confirmTitleKey == "notifications.common.delete")
     }
 
     @Test
@@ -124,11 +124,11 @@ struct NotificationFeatureTests {
 
         #expect(
             NotificationPresentation.message(for: titled, locale: Locale(identifier: "ko"))
-                == "문의 [Reporting a user]에 답변이 등록되었습니다."
+                == "문의 \"Reporting a user\"에 답변이 등록되었습니다."
         )
         #expect(
             NotificationPresentation.message(for: titled, locale: Locale(identifier: "en"))
-                == "Your inquiry [Reporting a user] has been answered."
+                == "Your inquiry \"Reporting a user\" has been answered."
         )
         for withoutSubject in [blank, missing] {
             #expect(
@@ -385,9 +385,51 @@ struct NotificationFeatureTests {
         let date = try #require(ISO8601DateFormatter().date(from: "2026-08-12T09:51:00Z"))
         let utc = try #require(TimeZone(secondsFromGMT: 0))
 
-        #expect(NotificationPresentation.absoluteDate(date, locale: Locale(identifier: "en"), timeZone: utc) == "Aug 12, 2026 09:51")
-        #expect(NotificationPresentation.absoluteDate(date, locale: Locale(identifier: "ko"), timeZone: utc) == "2026.08.12 09:51")
-        #expect(NotificationPresentation.absoluteDate(date, locale: Locale(identifier: "fr-FR"), timeZone: utc) == "Aug 12, 2026 09:51")
+        #expect(NotificationPresentation.absoluteDate(date, locale: Locale(identifier: "en"), timeZone: utc) == "2026.08.12 (Wed) 09:51")
+        #expect(NotificationPresentation.absoluteDate(date, locale: Locale(identifier: "ko"), timeZone: utc) == "2026.08.12 (수) 09:51")
+        #expect(NotificationPresentation.absoluteDate(date, locale: Locale(identifier: "fr-FR"), timeZone: utc) == "2026.08.12 (Wed) 09:51")
+    }
+
+    @Test
+    func bulkActionsAreDisabledWhenThereIsNothingToChange() {
+        #expect(!NotificationBulkActionPolicy.canMarkAllAsRead(unreadCount: 0, hasLoadedUnread: false))
+        #expect(NotificationBulkActionPolicy.canMarkAllAsRead(unreadCount: 3, hasLoadedUnread: false))
+        #expect(NotificationBulkActionPolicy.canMarkAllAsRead(unreadCount: 0, hasLoadedUnread: true))
+
+        #expect(!NotificationBulkActionPolicy.canDeleteRead(hasLoadedRead: false, hasMore: false))
+        #expect(NotificationBulkActionPolicy.canDeleteRead(hasLoadedRead: true, hasMore: false))
+        #expect(NotificationBulkActionPolicy.canDeleteRead(hasLoadedRead: false, hasMore: true))
+    }
+
+    @Test
+    func listAndHomeDropdownShareTheUnreadIndicatorAndBulkPolicy() throws {
+        let iosDirectory = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+        let listSource = try String(
+            contentsOf: iosDirectory.appending(path: "Dutypark/Features/Notifications/NotificationCenterView.swift"),
+            encoding: .utf8
+        )
+        let rootSource = try String(
+            contentsOf: iosDirectory.appending(path: "Dutypark/App/RootTabView.swift"),
+            encoding: .utf8
+        )
+        let rowStart = try #require(listSource.range(of: "private struct NotificationRow: View"))
+        let listRow = String(listSource[rowStart.lowerBound...])
+            .components(separatedBy: "nonisolated enum NotificationCenterTargetLocator").first ?? ""
+        let dropdownStart = try #require(rootSource.range(of: "private struct NotificationDropdownRow"))
+        let dropdownRow = String(rootSource[dropdownStart.lowerBound...])
+            .components(separatedBy: "nonisolated struct NotificationDropdownActorPhotoRequest").first ?? ""
+
+        for row in [listRow, dropdownRow] {
+            #expect(row.contains("NotificationUnreadDot()"))
+            #expect(row.contains("NotificationRowBackground(isRead: notification.isRead)"))
+            #expect(!row.contains("Circle()"))
+        }
+        #expect(listSource.contains(".disabled(!canMarkAllAsRead)"))
+        #expect(listSource.contains(".disabled(!canDeleteRead)"))
+        #expect(rootSource.contains(".disabled(!canMarkAllAsRead)"))
+        #expect(rootSource.contains("NotificationBulkActionPolicy.canMarkAllAsRead("))
     }
 
     @Test

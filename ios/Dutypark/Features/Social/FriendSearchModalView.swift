@@ -21,8 +21,6 @@ struct FriendSearchModalView: View {
             modalHeader
         } content: {
             modalBody
-        } footer: {
-            modalFooter
         }
         .onDisappear { viewModel.clearSearch() }
         .alert(
@@ -39,39 +37,7 @@ struct FriendSearchModalView: View {
     }
 
     private var modalHeader: some View {
-        HStack(spacing: DPSpacing.compact) {
-            Image(systemName: "person.badge.plus")
-                .font(.system(size: 18, weight: .semibold))
-                .foregroundStyle(DPColor.textOnDark)
-                .frame(width: 40, height: 40)
-                .background {
-                    LinearGradient(
-                        colors: [DPColor.accent, DPColor.accentHover],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
-                }
-                .clipShape(RoundedRectangle(cornerRadius: DPRadius.large, style: .continuous))
-
-            Text(social("social.search.title"))
-                .font(DPFont.bold(size: 18, relativeTo: .headline))
-                .foregroundStyle(DPColor.textPrimary)
-                .lineLimit(1)
-
-            Spacer()
-
-            Button { onDismiss() } label: {
-                Image(systemName: "xmark")
-                    .font(.system(size: 17, weight: .semibold))
-                    .foregroundStyle(DPColor.textMuted)
-                    .frame(width: DPSize.minimumTouchTarget, height: DPSize.minimumTouchTarget)
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(social("social.action.close"))
-        }
-        .padding(.horizontal, DPSpacing.medium)
-        .padding(.vertical, DPSpacing.compact)
-        .background(DPColor.backgroundTertiary)
+        DPModalHeader(Text(social("social.search.title")), onClose: onDismiss)
     }
 
     private var modalBody: some View {
@@ -122,26 +88,22 @@ struct FriendSearchModalView: View {
             .clipShape(RoundedRectangle(cornerRadius: DPRadius.large, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: DPRadius.large, style: .continuous)
-                    .stroke(DPColor.borderInput, lineWidth: 1)
+                    .stroke(DPColor.borderInput, lineWidth: DPChrome.borderWidth)
             }
 
+            // Same primary submit as the calendar search; the style owns the disabled look.
             Button { search() } label: {
-                Image(systemName: "magnifyingglass")
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(DPColor.textOnDark)
-                    .frame(width: 48, height: 48)
-                    .background {
-                        LinearGradient(
-                            colors: [DPColor.surfaceStrong, DPColor.surfaceStrongAlt],
-                            startPoint: .leading,
-                            endPoint: .trailing
-                        )
+                Group {
+                    if viewModel.isSearching {
+                        ProgressView().controlSize(.small)
+                    } else {
+                        Image(systemName: "magnifyingglass")
                     }
-                    .clipShape(RoundedRectangle(cornerRadius: DPRadius.large, style: .continuous))
+                }
+                .frame(width: DPSize.minimumTouchTarget, height: DPSize.minimumTouchTarget)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(DPPrimaryButtonStyle())
             .disabled(keyword.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || viewModel.isSearching)
-            .opacity(keyword.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? 0.5 : 1)
         }
         .id(Field.keyword)
     }
@@ -165,16 +127,21 @@ struct FriendSearchModalView: View {
                             }
                         }
                         Spacer(minLength: DPSpacing.small)
-                        Button(social("social.action.sendRequest")) {
+                        Button {
                             DPHapticCenter.shared.emit(.selection)
                             onSelectCandidate(member)
+                        } label: {
+                            Text(social("social.action.sendRequest"))
+                                .font(DPFont.light(size: 14, relativeTo: .subheadline))
+                                .foregroundStyle(DPColor.textOnDark)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.8)
+                                .padding(.horizontal, DPSpacing.compact)
+                                .frame(minHeight: DPSize.minimumTouchTarget)
+                                .background(DPColor.success)
+                                .clipShape(RoundedRectangle(cornerRadius: DPRadius.large, style: .continuous))
                         }
-                        .font(DPFont.light(size: 14, relativeTo: .subheadline))
-                        .foregroundStyle(DPColor.textOnDark)
-                        .padding(.horizontal, DPSpacing.compact)
-                        .frame(minHeight: DPSize.minimumTouchTarget)
-                        .background(DPColor.success)
-                        .clipShape(RoundedRectangle(cornerRadius: DPRadius.large, style: .continuous))
+                        .buttonStyle(SocialCompactActionButtonStyle())
                     }
                     .padding(DPSpacing.medium)
                     .background(DPColor.backgroundSecondary)
@@ -233,25 +200,12 @@ struct FriendSearchModalView: View {
                 .clipShape(RoundedRectangle(cornerRadius: DPRadius.large, style: .continuous))
                 .overlay {
                     RoundedRectangle(cornerRadius: DPRadius.large, style: .continuous)
-                        .stroke(DPColor.borderPrimary, lineWidth: 1)
+                        .stroke(DPColor.borderPrimary, lineWidth: DPChrome.borderWidth)
                 }
         }
         .buttonStyle(.plain)
         .disabled(disabled)
         .opacity(disabled ? 0.5 : 1)
-    }
-
-    private var modalFooter: some View {
-        HStack(spacing: DPSpacing.small) {
-            Button {
-                onDismiss()
-            } label: {
-                Text(verbatim: social("social.action.close"))
-                    .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(DPSecondaryButtonStyle())
-        }
-        .padding(DPSpacing.compact)
     }
 
     private func search() {

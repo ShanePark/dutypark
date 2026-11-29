@@ -68,9 +68,9 @@ struct ScheduleUpdateNotificationTests {
     func inlineDescriptionIncludesActualChangedTextAndDirectRoute() throws {
         let notification = try inlineNotification(before: "기존 ㄴㄴㄴ 본문", after: "기존 ㅇㅇㅇ 본문")
         #expect(NotificationPresentation.message(for: notification, locale: Locale(identifier: "ko")) ==
-                "박세현님이 일정을 수정했습니다.\n‘ㄴㄴㄴ’ → ‘ㅇㅇㅇ’")
+                "박세현님이 일정을 수정했습니다.\n\"ㄴㄴㄴ\" → \"ㅇㅇㅇ\"")
         #expect(NotificationPresentation.message(for: notification, locale: Locale(identifier: "ko"), accessibilityLabels: true)
-            .contains("본문 ‘ㄴㄴㄴ’ → ‘ㅇㅇㅇ’"))
+            .contains("본문 \"ㄴㄴㄴ\" → \"ㅇㅇㅇ\""))
         #expect(NotificationRoute(notification: notification) == .taggedSchedule(UUID(uuidString: notification.referenceId!)!))
     }
 
@@ -81,7 +81,7 @@ struct ScheduleUpdateNotificationTests {
         """.utf8)
         let notification = try JSONDecoder().decode(NotificationDTO.self, from: data)
         let message = NotificationPresentation.message(for: notification, locale: Locale(identifier: "en"))
-        #expect(message == "Park renamed the ‘Old’ schedule to ‘New’.\n‘OLD’ → ‘NEW’\n14:00–15:00 → 16:00–17:00")
+        #expect(message == "Park renamed the \"Old\" schedule to \"New\".\n\"OLD\" → \"NEW\"\n14:00–15:00 → 16:00–17:00")
         #expect(!message.contains("a OLD b"))
     }
 
@@ -103,7 +103,7 @@ struct ScheduleUpdateNotificationTests {
     func disjointBodyChangesShareOneCompactFieldClause() throws {
         let notification = try inlineNotification(before: "가나다 SAME 라마바", after: "사아자 SAME 차카타")
         let message = NotificationPresentation.message(for: notification, locale: Locale(identifier: "ko"))
-        #expect(message == "박세현님이 일정을 수정했습니다.\n‘가나다 … 라마바’ → ‘사아자 … 차카타’")
+        #expect(message == "박세현님이 일정을 수정했습니다.\n\"가나다 … 라마바\" → \"사아자 … 차카타\"")
         #expect(!message.contains("SAME"))
     }
 
@@ -118,7 +118,7 @@ struct ScheduleUpdateNotificationTests {
     func pinnedScheduleTitleAppearsOnlyWhenTitleUnchanged() throws {
         let notification = try inlineNotification(before: "온라인", after: "대면", scheduleTitle: "알림 확인 · 일정 확정")
         #expect(NotificationPresentation.message(for: notification, locale: Locale(identifier: "ko")) ==
-            "박세현님이 ‘알림 확인 · 일정 확정’ 일정을 수정했습니다.\n‘온라인’ → ‘대면’")
+            "박세현님이 \"알림 확인 · 일정 확정\" 일정을 수정했습니다.\n\"온라인\" → \"대면\"")
     }
 
     @Test
@@ -155,7 +155,7 @@ struct ScheduleUpdateNotificationTests {
             let notification = try JSONDecoder().decode(NotificationDTO.self, from: JSONSerialization.data(withJSONObject: object))
             let shownTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
             #expect(NotificationPresentation.message(for: notification, locale: Locale(identifier: "ko")) ==
-                    "박세현님이 ‘자료 검토’ 일정을 ‘\(shownTitle)’\(particle) 변경했습니다.")
+                    "박세현님이 \"자료 검토\" 일정을 \"\(shownTitle)\"\(particle) 변경했습니다.")
         }
     }
 

@@ -22,7 +22,7 @@
     "auth.oauth.error" : {
       "localizations" : {
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Social login failed. Please try again." } },
-        "ko" : { "stringUnit" : { "state" : "translated", "value" : "소셜 로그인에 실패했습니다. 다시 시도해주세요." } }
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "소셜 로그인에 실패했습니다. 다시 시도해 주세요." } }
       }
     },
     "auth.oauth.apple" : {
@@ -58,13 +58,7 @@
     "auth.oauth.signup.discard.action" : {
       "localizations" : {
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Discard" } },
-        "ko" : { "stringUnit" : { "state" : "translated", "value" : "나가기" } }
-      }
-    },
-    "auth.oauth.signup.discard.continue" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Keep editing" } },
-        "ko" : { "stringUnit" : { "state" : "translated", "value" : "계속 작성" } }
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "버리기" } }
       }
     },
     "auth.oauth.signup.discard.message" : {
@@ -76,7 +70,7 @@
     "auth.oauth.signup.discard.title" : {
       "localizations" : {
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Discard signup?" } },
-        "ko" : { "stringUnit" : { "state" : "translated", "value" : "회원가입을 취소할까요?" } }
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "회원가입 내용을 버릴까요?" } }
       }
     },
     "auth.oauth.signup.error" : {
@@ -100,13 +94,13 @@
     "auth.oauth.signup.name.help" : {
       "localizations" : {
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Enter 1–20 characters." } },
-        "ko" : { "stringUnit" : { "state" : "translated", "value" : "1자 이상 20자 이하로 입력해주세요." } }
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "1자 이상 20자 이하로 입력해 주세요." } }
       }
     },
     "auth.oauth.signup.name.placeholder" : {
       "localizations" : {
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Your name" } },
-        "ko" : { "stringUnit" : { "state" : "translated", "value" : "이름을 입력해주세요" } }
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "이름을 입력해 주세요" } }
       }
     },
     "auth.oauth.signup.policyError" : {

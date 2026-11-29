@@ -486,32 +486,7 @@ struct AttachmentPicker: View {
             }
             .accessibilityIdentifier("attachment.source.files")
         } label: {
-            HStack(spacing: DPSpacing.compact) {
-                Image(systemName: "paperclip")
-                    .font(.system(size: DPSize.icon, weight: .semibold))
-                    .foregroundStyle(DPColor.accent)
-                    .frame(width: 32, height: 32)
-                    .background(DPColor.accentSoft)
-                    .clipShape(Circle())
-
-                Text(AttachmentLocalization.text("attachment.action.add"))
-                    .font(DPTypography.bodyMedium)
-                    .foregroundStyle(DPColor.textPrimary)
-
-                Spacer(minLength: DPSpacing.small)
-
-                Image(systemName: "chevron.down")
-                    .font(.system(size: DPSize.iconSmall, weight: .semibold))
-                    .foregroundStyle(DPColor.textMuted)
-            }
-            .padding(.horizontal, DPSpacing.compact)
-            .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
-            .background(DPColor.backgroundCard)
-            .clipShape(RoundedRectangle(cornerRadius: DPRadius.standard))
-            .overlay {
-                RoundedRectangle(cornerRadius: DPRadius.standard)
-                    .stroke(DPColor.borderPrimary, lineWidth: DPChrome.borderWidth)
-            }
+            DPAttachmentAddButtonLabel(title: AttachmentLocalization.text("attachment.action.add"))
         }
         .disabled(model.isBusy)
         .accessibilityIdentifier("attachment.add")

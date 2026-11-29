@@ -3,11 +3,35 @@ import Testing
 @testable import Dutypark
 
 struct TodoLocalizationParityTests {
-    @Test
-    func inProgressShortTitleMatchesResponsiveWebExactly() {
+    @Test @MainActor
+    func todoDatesUseTheSharedDisplayFormatInsteadOfRawAPIStrings() {
+        #expect(TodoDisplayDate.dueDate(DateOnly(rawValue: "2026-08-20"), locale: .korean) == "2026.08.20 (목)")
+        #expect(TodoDisplayDate.dueDate(DateOnly(rawValue: "2026-08-20"), locale: .english) == "2026.08.20 (Thu)")
+        #expect(
+            TodoDisplayDate.timestamp(LocalDateTimeValue(rawValue: "2026-08-12T09:51:00"), locale: .korean)
+                == "2026.08.12 (수) 09:51"
+        )
+        #expect(
+            TodoDisplayDate.timestamp(LocalDateTimeValue(rawValue: "2026-08-12T09:51:00.123456"), locale: .english)
+                == "2026.08.12 (Wed) 09:51"
+        )
+    }
+
+    @Test @MainActor
+    func statusNamesMatchEverywhere() {
         #expect(TodoStatus.inProgress.shortTitleKey == "todo.statusShort.inProgress")
-        #expect(todoLocalized(TodoStatus.inProgress.shortTitleKey, locale: Locale(identifier: "ko")) == "진행중")
-        #expect(todoLocalized(TodoStatus.inProgress.shortTitleKey, locale: Locale(identifier: "en")) == "Doing")
+        let expected: [(TodoStatus, String, String)] = [
+            (.todo, "할 일", "To do"),
+            (.inProgress, "진행 중", "In progress"),
+            (.done, "완료", "Done"),
+        ]
+        for (status, ko, en) in expected {
+            #expect(todoLocalized(status.shortTitleKey, locale: Locale(identifier: "ko")) == ko)
+            #expect(todoLocalized(status.shortTitleKey, locale: Locale(identifier: "en")) == en)
+            #expect(todoLocalized(status.titleKey, locale: Locale(identifier: "ko")) == ko)
+            #expect(todoLocalized(status.titleKey, locale: Locale(identifier: "en")) == en)
+        }
+        #expect(todoLocalized("todo.form.createTitle", locale: Locale(identifier: "ko")) == "할 일 추가")
     }
 
     @Test

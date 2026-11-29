@@ -272,7 +272,7 @@ struct HomeView: View {
     private func myDashboardContent(_ dashboard: DashboardMyDetailDTO) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Label {
-                Text(Date.now, format: .dateTime.year().month(.wide).day().weekday(.wide))
+                Text(verbatim: DPDisplayDateFormat.date(Date.now))
                     .font(DPTypography.bodyMedium)
                     .foregroundStyle(DPColor.textPrimary)
             } icon: {

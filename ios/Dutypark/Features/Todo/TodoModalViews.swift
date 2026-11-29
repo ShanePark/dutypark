@@ -42,7 +42,7 @@ enum TodoDestructiveConfirmation: Equatable, Identifiable {
     var actionKey: String {
         switch self {
         case .delete: "todo.action.delete"
-        case .leaveTag: "todo.action.leaveTag"
+        case .leaveTag: "todo.confirm.leaveAction"
         }
     }
 }
@@ -125,7 +125,8 @@ struct TodoDetailModal: View {
                     sessionGeneration: sessionGeneration,
                     isSaving: model.isSaving,
                     maximumHeight: maximumHeight,
-                    dismissAction: {
+                    dismissAction: dismiss,
+                    backAction: {
                         model.emitHaptic(.routine)
                         showingEdit = false
                     },
@@ -282,40 +283,12 @@ struct TodoDetailModal: View {
     }
 
     private var header: some View {
-        HStack(alignment: .top, spacing: DPSpacing.small) {
-            VStack(alignment: .leading, spacing: 6) {
-                Text(todo.title)
-                    .font(DPTypography.heading)
-                    .foregroundStyle(DPColor.textPrimary)
-                    .multilineTextAlignment(.leading)
-                    .lineLimit(2)
-
-                HStack(spacing: DPSpacing.small) {
-                    Label(
-                        todo.createdDate.rawValue.replacingOccurrences(of: "T", with: " "),
-                        systemImage: "clock"
-                    )
-                    .lineLimit(1)
-                }
-                .font(DPTypography.caption)
-                .foregroundStyle(DPColor.textMuted)
-            }
-
-            Spacer(minLength: 0)
-
-            Button(action: dismiss) {
-                Image(systemName: "xmark")
-                    .font(.system(size: 17, weight: .semibold))
-                    .foregroundStyle(DPColor.textPrimary)
-                    .frame(width: DPSize.minimumTouchTarget, height: DPSize.minimumTouchTarget)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(todoLocalized("common.close"))
+        DPModalHeader(Text(todo.title), onClose: dismiss) {
+            Label(TodoDisplayDate.timestamp(todo.createdDate), systemImage: "clock")
+            .lineLimit(1)
+            .font(DPTypography.caption)
+            .foregroundStyle(DPColor.textMuted)
         }
-        .padding(.leading, DPSpacing.medium)
-        .padding(.trailing, DPSpacing.small)
-        .padding(.vertical, DPSpacing.compact)
     }
 
     private var currentTodo: TodoDTO {
@@ -382,7 +355,7 @@ struct TodoDetailModal: View {
         VStack(alignment: .leading, spacing: DPSpacing.medium) {
             if let dueDate = todo.dueDate {
                 Label {
-                    Text(todoLocalized("todo.field.dueDate") + ": " + dueDate.rawValue)
+                    Text(todoLocalized("todo.field.dueDate") + ": " + TodoDisplayDate.dueDate(dueDate))
                 } icon: {
                     Image(systemName: "calendar")
                 }
@@ -414,13 +387,9 @@ struct TodoDetailModal: View {
             // `AttachmentGallery` performs its own remote list request in its
             // task. Cached Calendar details are read-only offline, so do not
             // mount the gallery until the model is bound to an online session.
+            // The gallery labels itself with the attachment count; no second heading.
             if todo.hasAttachments, model.canPerformOnlineMutations {
-                VStack(alignment: .leading, spacing: DPSpacing.small) {
-                    Text(todoLocalized("todo.label.attachments"))
-                        .font(DPFont.bold(size: 12, relativeTo: .caption))
-                        .foregroundStyle(DPColor.textMuted)
-                    AttachmentGallery(model: gallery)
-                }
+                AttachmentGallery(model: gallery)
             }
         }
         .padding(DPSpacing.medium)
@@ -451,10 +420,9 @@ struct TodoDetailModal: View {
     private var secondaryActions: some View {
         HStack(spacing: DPSpacing.small) {
             if currentTodo.isTagged {
-                TodoModalBorderedAction(
+                TodoModalDestructiveAction(
                     title: todoLocalized("todo.action.leaveTag"),
                     systemImage: "xmark",
-                    color: DPColor.danger,
                     action: { confirmation = .leaveTag }
                 )
                 .accessibilityIdentifier("todo.detail.leaveTag")
@@ -477,10 +445,9 @@ struct TodoDetailModal: View {
                         || (currentTodo.hasAttachments && model.attachmentsByTodoID[currentTodo.uuid] == nil)
                 )
 
-                TodoModalBorderedAction(
+                TodoModalDestructiveAction(
                     title: todoLocalized("todo.action.delete"),
                     systemImage: "trash",
-                    color: DPColor.danger,
                     action: { confirmation = .delete }
                 )
                 .disabled(statusChangeIsBlocked)
@@ -553,7 +520,7 @@ private struct TodoModalFooterActionLabel: View {
         .clipShape(RoundedRectangle(cornerRadius: DPRadius.standard))
         .overlay(
             RoundedRectangle(cornerRadius: DPRadius.standard)
-                .stroke(color.opacity(0.55), lineWidth: 1)
+                .stroke(color.opacity(0.55), lineWidth: DPChrome.borderWidth)
         )
         .opacity(isEnabled ? 1 : DPChrome.disabledOpacity)
     }
@@ -576,6 +543,25 @@ private struct TodoModalBorderedAction: View {
             )
         }
         .buttonStyle(.plain)
+    }
+}
+
+/// Delete and untag only open a confirmation, so they are outlined like the D-Day detail's
+/// Delete; the red fill belongs to that confirmation's final action. The style emits the
+/// `.warning` press feedback, so the action adds none.
+private struct TodoModalDestructiveAction: View {
+    let title: String
+    let systemImage: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Label(title, systemImage: systemImage)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(DPDestructiveOutlineButtonStyle())
     }
 }
 

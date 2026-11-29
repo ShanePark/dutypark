@@ -35,10 +35,7 @@ nonisolated enum NotificationDeletionConfirmation: Equatable, Identifiable, Send
     }
 
     var confirmTitleKey: String {
-        switch self {
-        case .notification: "notifications.common.delete"
-        case .allRead: "notifications.list.deleteRead"
-        }
+        "notifications.common.delete"
     }
 }
 
@@ -204,6 +201,7 @@ struct NotificationCenterView: View {
                 ) {
                     Task { await markAllAsRead() }
                 }
+                .disabled(!canMarkAllAsRead)
 
                 NotificationHeaderActionButton(
                     title: notificationLocalized("notifications.list.deleteReadShort"),
@@ -211,12 +209,13 @@ struct NotificationCenterView: View {
                     isDestructive: true,
                     accessibilityIdentifier: "notifications.deleteRead"
                 ) {
-                    if store.notifications.contains(where: \.isRead) {
+                    if canDeleteRead {
                         requestDelete(.allRead)
                     } else {
                         showInformation("notifications.list.noReadNotifications")
                     }
                 }
+                .disabled(!canDeleteRead)
             }
             .layoutPriority(1)
         }
@@ -233,18 +232,12 @@ struct NotificationCenterView: View {
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, DPSpacing.extraLarge)
             } else if store.loadFailed && store.notifications.isEmpty {
-                VStack(spacing: DPSpacing.compact) {
-                    Text(notificationLocalized("notifications.messages.loadFailed"))
-                        .font(DPTypography.label)
-                        .foregroundStyle(DPColor.textMuted)
-
-                    Button(notificationLocalized("notifications.common.retry")) {
-                        Task { await store.refresh() }
-                    }
-                    .buttonStyle(DPSecondaryButtonStyle())
-                }
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, DPSpacing.extraLarge)
+                DPErrorState(
+                    title: LocalizedStringKey(notificationLocalized("notifications.messages.loadFailed")),
+                    retryTitle: LocalizedStringKey(notificationLocalized("notifications.common.retry")),
+                    retryAction: { Task { await store.refresh() } }
+                )
+                .padding(.vertical, DPSpacing.medium)
             } else if store.notifications.isEmpty {
                 VStack(spacing: DPSpacing.medium) {
                     Image(systemName: "bell")
@@ -315,8 +308,22 @@ struct NotificationCenterView: View {
         _ = await onOpen(route)
     }
 
+    private var canMarkAllAsRead: Bool {
+        NotificationBulkActionPolicy.canMarkAllAsRead(
+            unreadCount: store.unreadCount,
+            hasLoadedUnread: store.notifications.contains { !$0.isRead }
+        )
+    }
+
+    private var canDeleteRead: Bool {
+        NotificationBulkActionPolicy.canDeleteRead(
+            hasLoadedRead: store.notifications.contains(where: \.isRead),
+            hasMore: store.hasMore
+        )
+    }
+
     private func markAllAsRead() async {
-        guard store.notifications.contains(where: { !$0.isRead }) else {
+        guard canMarkAllAsRead else {
             showInformation("notifications.list.noUnreadNotifications")
             return
         }
@@ -371,11 +378,7 @@ private struct NotificationRow: View {
                     ZStack(alignment: .topTrailing) {
                         NotificationActorAvatar(notification: notification)
                         if !notification.isRead {
-                            Circle()
-                                .fill(DPColor.accent)
-                                .frame(width: 12, height: 12)
-                                .overlay(Circle().stroke(DPColor.backgroundCard, lineWidth: 2))
-                                .offset(x: 2, y: -2)
+                            NotificationUnreadDot()
                         }
                     }
                     .accessibilityHidden(true)
@@ -406,20 +409,12 @@ private struct NotificationRow: View {
             .padding(.horizontal, DPSpacing.medium)
             .padding(.vertical, DPSpacing.compact)
             .background {
-                ZStack(alignment: .leading) {
-                    DPColor.backgroundCard
-                    if !notification.isRead {
-                        DPColor.accentSoft.opacity(0.45)
-                        Rectangle()
-                            .fill(DPColor.accent)
-                            .frame(width: 4)
-                    }
-                }
+                NotificationRowBackground(isRead: notification.isRead)
             }
             .overlay {
                 if isHighlighted {
                     RoundedRectangle(cornerRadius: DPRadius.standard)
-                        .stroke(DPColor.accent, lineWidth: 2)
+                        .stroke(DPColor.accent, lineWidth: DPChrome.focusRingWidth)
                 }
             }
             .contentShape(Rectangle())
@@ -532,6 +527,45 @@ private struct NotificationRowSwipeSnap: ScrollTargetBehavior {
 
     func updateTarget(_ target: inout ScrollTarget, context: TargetContext) {
         target.rect.origin.x = target.rect.minX > actionWidth / 2 ? actionWidth : 0
+    }
+}
+
+/// Bulk actions stay disabled while there is nothing for them to change. Read rows past the
+/// loaded pages still count, because the server deletes every read notification.
+nonisolated enum NotificationBulkActionPolicy {
+    static func canMarkAllAsRead(unreadCount: Int, hasLoadedUnread: Bool) -> Bool {
+        unreadCount > 0 || hasLoadedUnread
+    }
+
+    static func canDeleteRead(hasLoadedRead: Bool, hasMore: Bool) -> Bool {
+        hasLoadedRead || hasMore
+    }
+}
+
+/// The notification list and the Home dropdown mark unread rows the same way.
+struct NotificationUnreadDot: View {
+    var body: some View {
+        Circle()
+            .fill(DPColor.accent)
+            .frame(width: 12, height: 12)
+            .overlay(Circle().stroke(DPColor.backgroundCard, lineWidth: DPChrome.focusRingWidth))
+            .offset(x: 2, y: -2)
+    }
+}
+
+struct NotificationRowBackground: View {
+    let isRead: Bool
+
+    var body: some View {
+        ZStack(alignment: .leading) {
+            DPColor.backgroundCard
+            if !isRead {
+                DPColor.accentSoft.opacity(0.45)
+                Rectangle()
+                    .fill(DPColor.accent)
+                    .frame(width: 4)
+            }
+        }
     }
 }
 

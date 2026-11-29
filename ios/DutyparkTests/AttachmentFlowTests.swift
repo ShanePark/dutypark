@@ -442,7 +442,12 @@ struct AttachmentFlowTests {
         )
 
         let url = try #require(await model.previewFile(for: pending))
-        #expect(url.deletingLastPathComponent().standardizedFileURL == directory.standardizedFileURL)
+        // Each download sits in its own attachment-id folder inside the purgeable store.
+        #expect(
+            url.deletingLastPathComponent().deletingLastPathComponent().standardizedFileURL
+                == directory.standardizedFileURL
+        )
+        #expect(url.lastPathComponent == "photo.jpg")
         #expect(try Data(contentsOf: url) == Data([0x01, 0x02]))
         #expect(haptics.event?.kind == .routine)
         #expect(haptics.event?.id == 1)

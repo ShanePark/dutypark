@@ -26,6 +26,27 @@ struct AttachmentTemporaryFileStoreTests {
         #expect(!FileManager.default.fileExists(atPath: directory.path))
     }
 
+    /// Quick Look titles the preview with the file name, so the file keeps the original
+    /// name; the attachment id goes into a per-attachment folder instead of the name.
+    @Test
+    func downloadedFileKeepsTheOriginalNameAndRemovalLeavesNoFolder() throws {
+        let directory = try temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let store = AttachmentTemporaryFileStore(directoryURL: directory)
+        let attachmentID = UUID()
+
+        let url = try store.write(Data("a".utf8), for: attachmentID, filename: "교대표 확인.pdf")
+
+        #expect(url.lastPathComponent == "교대표 확인.pdf")
+        #expect(url.deletingLastPathComponent().lastPathComponent == attachmentID.uuidString)
+
+        store.remove(url)
+
+        #expect(!FileManager.default.fileExists(atPath: url.path))
+        #expect(!FileManager.default.fileExists(atPath: url.deletingLastPathComponent().path))
+        #expect(FileManager.default.fileExists(atPath: directory.path))
+    }
+
     @Test
     func sessionPurgeAlsoRemovesDownloadedPrivateFiles() async throws {
         let offlineRoot = try temporaryDirectory()

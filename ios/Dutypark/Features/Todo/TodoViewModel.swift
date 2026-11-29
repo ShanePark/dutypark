@@ -1719,6 +1719,30 @@ enum TodoDateFormatter {
     }
 }
 
+/// Read-only Todo dates in the app's shared display format. Values the server sent in
+/// an unexpected shape are shown as they arrived rather than hidden.
+enum TodoDisplayDate {
+    static func dueDate(_ value: DateOnly, locale: Locale = AppLocalization.locale) -> String {
+        guard let date = TodoDateFormatter.date(from: value.rawValue) else { return value.rawValue }
+        return DPDisplayDateFormat.date(date, locale: locale)
+    }
+
+    /// The server sends a `LocalDateTime`, so it is read in the device time zone.
+    static func timestamp(_ value: LocalDateTimeValue, locale: Locale = AppLocalization.locale) -> String {
+        let parser = DateFormatter()
+        parser.calendar = Calendar(identifier: .gregorian)
+        parser.locale = Locale(identifier: "en_US_POSIX")
+        parser.timeZone = .current
+        parser.dateFormat = value.rawValue.contains(".")
+            ? "yyyy-MM-dd'T'HH:mm:ss.SSSSSS"
+            : "yyyy-MM-dd'T'HH:mm:ss"
+        guard let date = parser.date(from: value.rawValue) else {
+            return value.rawValue.replacingOccurrences(of: "T", with: " ")
+        }
+        return DPDisplayDateFormat.dateTime(date, locale: locale)
+    }
+}
+
 extension TodoDTO {
     nonisolated var uuid: TodoID {
         guard let uuid = UUID(uuidString: id) else {

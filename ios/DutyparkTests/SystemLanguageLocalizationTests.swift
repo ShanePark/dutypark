@@ -83,7 +83,7 @@ struct SystemLanguageLocalizationTests {
 
     @Test
     func loginAttemptWarningsAreTranslatedInEverySupportedLanguage() {
-        #expect(LoginAttemptMessage.text(remainingAttempts: 0, locale: .korean) == "로그인이 차단되었습니다. 잠시 후 다시 시도해주세요.")
+        #expect(LoginAttemptMessage.text(remainingAttempts: 0, locale: .korean) == "로그인이 차단되었습니다. 잠시 후 다시 시도해 주세요.")
         #expect(
             LoginAttemptMessage.text(remainingAttempts: 0, locale: .english)
                 == "Login has been temporarily blocked. Please try again later."

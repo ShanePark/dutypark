@@ -57,22 +57,24 @@ enum SocialConfirmation: Identifiable {
 
     var confirmKey: String {
         switch self {
-        case .reject: "social.action.reject"
-        case .cancel: "social.action.cancel"
-        case .removeFamily: "social.action.removeFamily"
-        case .removeFriend: "social.action.removeFriend"
-        case .block: "social.action.block"
-        case .unblock: "social.action.unblock"
-        case .sendFamily: "social.action.sendRequest"
+        case .reject: "social.confirm.reject.action"
+        case .cancel: "social.confirm.cancel.action"
+        case .removeFamily: "social.confirm.removeFamily.action"
+        case .removeFriend: "social.confirm.removeFriend.action"
+        case .block: "social.confirm.block.action"
+        case .unblock: "social.confirm.unblock.action"
+        case .sendFamily: "social.confirm.sendFamily.action"
         }
     }
 
     /// Undoing a block and sending a family request both need a confirmation, but neither
     /// takes anything away, so only the removing actions get the destructive styling.
+    /// Removing a family tag keeps the friendship; its trigger is the amber caution action,
+    /// not a red one, so the confirmation is not styled as destructive either (web parity).
     var isDestructive: Bool {
         switch self {
-        case .reject, .cancel, .removeFamily, .removeFriend, .block: true
-        case .unblock, .sendFamily: false
+        case .reject, .cancel, .removeFriend, .block: true
+        case .removeFamily, .unblock, .sendFamily: false
         }
     }
 }

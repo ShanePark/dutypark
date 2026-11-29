@@ -364,7 +364,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "상대방 달력 우측 상단 ⋯ 메뉴에서 '사용자 신고'를 선택하거나, 일정과 할일의 신고 버튼으로 접수할 수 있습니다."
+            "value" : "상대방 달력 우측 상단 ⋯ 메뉴에서 '사용자 신고'를 선택하거나, 일정과 할 일의 신고 버튼으로 접수할 수 있습니다."
           }
         }
       }
@@ -652,7 +652,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "신고 취소"
+            "value" : "철회"
           }
         }
       }
@@ -668,7 +668,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "취소하면 검토가 중단되고 목록에는 취소됨으로 남습니다. 차단은 그대로 유지되며 친구관리의 차단한 사용자 목록에서 관리할 수 있습니다."
+            "value" : "철회하면 검토가 중단되고 목록에는 취소됨으로 남습니다. 차단은 그대로 유지되며 친구관리의 차단한 사용자 목록에서 관리할 수 있습니다."
           }
         }
       }
@@ -684,7 +684,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "신고를 취소할까요?"
+            "value" : "신고를 철회할까요?"
           }
         }
       }
@@ -737,18 +737,18 @@
         }
       }
     },
-    "support.reports.cancel.keep" : {
+    "support.reports.cancel.dismiss" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keep report"
+            "value" : "Cancel"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "그대로 두기"
+            "value" : "취소"
           }
         }
       }
@@ -886,7 +886,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To protect the other member’s privacy, we do not share what action was taken."
+            "value" : "To protect the other member's privacy, we do not share what action was taken."
           }
         },
         "ko" : {

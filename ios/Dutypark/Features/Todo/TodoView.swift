@@ -627,7 +627,7 @@ struct TodoView: View {
                 DPConfirmationCopy(
                     title: todoLocalized("todo.confirm.clearCompletedTitle"),
                     message: todoLocalized("todo.confirm.clearCompletedMessage"),
-                    confirmTitle: todoLocalized("todo.action.clearCompleted"),
+                    confirmTitle: todoLocalized("todo.confirm.clearCompletedAction"),
                     cancelTitle: todoLocalized("common.cancel"),
                     isDestructive: true
                 )
@@ -949,38 +949,23 @@ struct TodoView: View {
                 Button {
                     selectStatus(status)
                 } label: {
-                    HStack(spacing: 5) {
-                        Image(systemName: status.systemImage)
-                            .font(.system(size: 15, weight: .semibold))
-                        Text(todoLocalized(status.shortTitleKey))
-                            .font(DPFont.bold(size: 12, relativeTo: .caption))
-                            .lineLimit(1)
-                        Spacer(minLength: 0)
-                        Text(verbatim: "\(model.count(for: status))")
-                            .font(DPFont.bold(size: 11, relativeTo: .caption2))
-                            .foregroundStyle(model.selectedStatus == status ? DPColor.textOnDark : DPColor.textMuted)
-                            .padding(.horizontal, 6)
-                            .padding(.vertical, 2)
-                            .background(
-                                Capsule().fill(model.selectedStatus == status ? status.color : DPColor.backgroundTertiary)
-                            )
-                    }
-                    .padding(.horizontal, 9)
-                    .frame(maxWidth: .infinity, minHeight: DPSize.minimumTouchTarget)
-                    .foregroundStyle(status.color)
-                    .background(
-                        RoundedRectangle(cornerRadius: DPRadius.large)
-                            .fill(DPColor.backgroundCard)
-                    )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: DPRadius.large)
-                            .stroke(
-                                dragTargetStatus == status
-                                    ? DPColor.accent
-                                    : (model.selectedStatus == status ? status.color : DPColor.borderPrimary),
-                                lineWidth: dragTargetStatus == status || model.selectedStatus == status ? 2 : 1
-                            )
-                    )
+                    statusChipContent(status)
+                        .padding(.horizontal, 9)
+                        .frame(maxWidth: .infinity, minHeight: DPSize.minimumTouchTarget)
+                        .foregroundStyle(status.color)
+                        .background(
+                            RoundedRectangle(cornerRadius: DPRadius.large)
+                                .fill(DPColor.backgroundCard)
+                        )
+                        .overlay(
+                            RoundedRectangle(cornerRadius: DPRadius.large)
+                                .stroke(
+                                    dragTargetStatus == status
+                                        ? DPColor.accent
+                                        : (model.selectedStatus == status ? status.color : DPColor.borderPrimary),
+                                    lineWidth: dragTargetStatus == status || model.selectedStatus == status ? 2 : 1
+                                )
+                        )
                 }
                 .buttonStyle(.plain)
                 .background {
@@ -1002,6 +987,48 @@ struct TodoView: View {
         .padding(.top, DPSpacing.small)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("todo.statusSelector")
+    }
+
+    /// The widest layout that keeps the whole label: icon, label and count; then label and
+    /// count; then a slightly smaller label. The chip colour still names the status.
+    private func statusChipContent(_ status: TodoStatus) -> some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 5) {
+                Image(systemName: status.systemImage)
+                    .font(.system(size: 15, weight: .semibold))
+                statusChipLabel(status)
+                Spacer(minLength: 0)
+                statusChipCount(status)
+            }
+            HStack(spacing: 4) {
+                statusChipLabel(status)
+                Spacer(minLength: 0)
+                statusChipCount(status)
+            }
+            HStack(spacing: 4) {
+                statusChipLabel(status)
+                    .minimumScaleFactor(0.8)
+                Spacer(minLength: 0)
+                statusChipCount(status)
+            }
+        }
+    }
+
+    private func statusChipLabel(_ status: TodoStatus) -> some View {
+        Text(todoLocalized(status.shortTitleKey))
+            .font(DPFont.bold(size: 12, relativeTo: .caption))
+            .lineLimit(1)
+    }
+
+    private func statusChipCount(_ status: TodoStatus) -> some View {
+        Text(verbatim: "\(model.count(for: status))")
+            .font(DPFont.bold(size: 11, relativeTo: .caption2))
+            .foregroundStyle(model.selectedStatus == status ? DPColor.textOnDark : DPColor.textMuted)
+            .padding(.horizontal, 6)
+            .padding(.vertical, 2)
+            .background(
+                Capsule().fill(model.selectedStatus == status ? status.color : DPColor.backgroundTertiary)
+            )
     }
 
     @ViewBuilder
@@ -1455,7 +1482,8 @@ private struct TodoCard: View {
                     }
 
                     if let dueDate = todo.dueDate {
-                        Label(dueDate.rawValue, systemImage: "calendar.badge.checkmark")
+                        Label(TodoDisplayDate.dueDate(dueDate), systemImage: "calendar.badge.checkmark")
+                            .lineLimit(1)
                             .font(DPFont.light(size: 12, relativeTo: .caption))
                             .foregroundStyle(todo.isOverdue ? DPColor.danger : DPColor.textSecondary)
                             .padding(.horizontal, 10)
@@ -1664,7 +1692,7 @@ private struct TodoColumnAddCard: View {
                 .clipShape(RoundedRectangle(cornerRadius: DPRadius.large))
                 .overlay(
                     RoundedRectangle(cornerRadius: DPRadius.large)
-                        .stroke(DPColor.accent.opacity(0.25), style: StrokeStyle(lineWidth: 1, dash: [5]))
+                        .stroke(DPColor.accent.opacity(0.25), style: StrokeStyle(lineWidth: DPChrome.borderWidth, dash: [5]))
                 )
         }
         .buttonStyle(.plain)
@@ -2079,6 +2107,9 @@ struct TodoFormSheet: View {
     let isSaving: Bool
     let maximumHeight: CGFloat?
     let dismissAction: (() -> Void)?
+    /// Set when the form is nested in another modal (edit from the detail): `<`, the
+    /// footer cancel and outside requests return there, while X runs `dismissAction`.
+    let backAction: (() -> Void)?
     let savedDismissAction: (() -> Void)?
     let dismissRequest: Int
     let onBusyChange: (Bool) -> Void
@@ -2099,7 +2130,11 @@ struct TodoFormSheet: View {
     @State private var showsDiscardConfirmation = false
     @State private var isDiscarding = false
     @State private var dismissFormAfterDiscard = false
+    @State private var pendingExit: TodoFormExit = .back
     @State private var isSubmitting = false
+    @State private var saveFailureKey: String?
+    @State private var isTitleEdited = false
+    @State private var isTitleTouched = false
     @StateObject private var attachmentModel: AttachmentPickerModel
     /// Keep the authentication context from the presentation that created the
     /// attachment session. SwiftUI may render this form again after the
@@ -2125,6 +2160,7 @@ struct TodoFormSheet: View {
         isSaving: Bool,
         maximumHeight: CGFloat? = nil,
         dismissAction: (() -> Void)? = nil,
+        backAction: (() -> Void)? = nil,
         savedDismissAction: (() -> Void)? = nil,
         dismissRequest: Int = 0,
         onBusyChange: @escaping (Bool) -> Void = { _ in },
@@ -2139,6 +2175,7 @@ struct TodoFormSheet: View {
         self.isSaving = isSaving
         self.maximumHeight = maximumHeight
         self.dismissAction = dismissAction
+        self.backAction = backAction
         self.savedDismissAction = savedDismissAction
         self.dismissRequest = dismissRequest
         self.onBusyChange = onBusyChange
@@ -2187,7 +2224,8 @@ struct TodoFormSheet: View {
         }
         .interactiveDismissDisabled(isOperationallyBusy || isDirty)
         .onChange(of: isBusy) { _, value in onBusyChange(value) }
-        .onChange(of: dismissRequest) { _, _ in requestDismissal() }
+        .onChange(of: dismissRequest) { _, _ in requestDismissal(.back) }
+        .onChange(of: draft) { _, _ in saveFailureKey = nil }
         .onAppear { onBusyChange(isBusy) }
         .onDisappear {
             guard !showsDiscardConfirmation else { return }
@@ -2228,27 +2266,13 @@ struct TodoFormSheet: View {
     }
 
     private var formHeader: some View {
-        HStack(spacing: DPSpacing.small) {
-            Text(todoLocalized(titleKey))
-                .font(DPTypography.heading)
-                .foregroundStyle(DPColor.textPrimary)
-            Spacer()
-            Button {
-                requestDismissal()
-            } label: {
-                Image(systemName: "xmark")
-                    .font(.system(size: 17, weight: .semibold))
-                    .foregroundStyle(DPColor.textPrimary)
-                    .frame(width: DPSize.minimumTouchTarget, height: DPSize.minimumTouchTarget)
-            }
-            .buttonStyle(.plain)
-            .disabled(isOperationallyBusy)
-            .accessibilityLabel(todoLocalized("common.cancel"))
-            .accessibilityIdentifier("todo.form.cancel")
-        }
-        .padding(.leading, DPSpacing.medium)
-        .padding(.trailing, DPSpacing.small)
-        .padding(.vertical, DPSpacing.small)
+        DPModalHeader(
+            Text(todoLocalized(titleKey)),
+            onBack: backAction == nil ? nil : { requestDismissal(.back) },
+            isBackDisabled: isOperationallyBusy,
+            isCloseDisabled: isOperationallyBusy,
+            onClose: { requestDismissal(.close) }
+        )
     }
 
     private var formContent: some View {
@@ -2369,8 +2393,15 @@ struct TodoFormSheet: View {
                 .accessibilityIdentifier("todo.form.title")
                 .dpInputChrome(
                     isFocused: focusedField == .title,
-                    isInvalid: draft.title.count > 50
+                    isInvalid: isTitleTouched && draft.title.count > 50
                 )
+                .onChange(of: draft.title) { _, title in
+                    isTitleEdited = true
+                    if title.isEmpty { isTitleTouched = true }
+                }
+                .onChange(of: focusedField) { previous, _ in
+                    if previous == .title, isTitleEdited { isTitleTouched = true }
+                }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -2463,15 +2494,27 @@ struct TodoFormSheet: View {
     }
 
     private var formFooter: some View {
+        VStack(alignment: .leading, spacing: DPSpacing.small) {
+            if let saveFailureKey {
+                DPInlineErrorMessage(todoLocalized(saveFailureKey))
+            }
+            formFooterButtons
+        }
+        .padding(DPSpacing.compact)
+        .safeAreaPadding(.bottom, DPSpacing.extraSmall)
+    }
+
+    private var formFooterButtons: some View {
         HStack(spacing: DPSpacing.small) {
             Button {
-                requestDismissal()
+                requestDismissal(.back)
             } label: {
-                Text(todoLocalized("common.close"))
+                Text(todoLocalized("common.cancel"))
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(DPOutlineButtonStyle())
             .disabled(isOperationallyBusy)
+            .accessibilityIdentifier("todo.form.cancel")
 
             Button {
                 submit()
@@ -2482,15 +2525,14 @@ struct TodoFormSheet: View {
             .buttonStyle(DPPrimaryButtonStyle())
             .disabled(!draft.canSave || isOperationallyBusy)
         }
-        .padding(DPSpacing.compact)
-        .safeAreaPadding(.bottom, DPSpacing.extraSmall)
     }
 
-    private func requestDismissal() {
+    private func requestDismissal(_ exit: TodoFormExit) {
         switch TodoFormDismissalPolicy.action(isDirty: isDirty, isBusy: isOperationallyBusy) {
         case .dismiss:
-            dismissForm(saved: false)
+            dismissForm(saved: false, exit: exit)
         case .confirmDiscard:
+            pendingExit = exit
             showsDiscardConfirmation = true
         case .ignore:
             break
@@ -2524,7 +2566,7 @@ struct TodoFormSheet: View {
         onBusyChange(isBusy)
         Task {
             await Task.yield()
-            dismissForm(saved: false)
+            dismissForm(saved: false, exit: pendingExit)
         }
     }
 
@@ -2535,6 +2577,7 @@ struct TodoFormSheet: View {
             isBusy: isOperationallyBusy
         ) else { return }
         isSubmitting = true
+        saveFailureKey = nil
         onBusyChange(true)
         Task {
             guard let attachments = await attachmentModel.resultForSave() else {
@@ -2551,6 +2594,11 @@ struct TodoFormSheet: View {
                 await Task.yield()
                 dismissForm(saved: true)
             } else {
+                // A save failure stays inline in this form's footer with the input
+                // intact. Taking the key in the same main-actor turn that set it keeps
+                // the alert presenters bound to `errorKey` from showing it too.
+                saveFailureKey = model.errorKey
+                model.errorKey = nil
                 isSubmitting = false
                 onBusyChange(isBusy)
             }
@@ -2581,9 +2629,11 @@ struct TodoFormSheet: View {
         isSubmitting || isSaving || attachmentModel.isBusy
     }
 
-    private func dismissForm(saved: Bool) {
+    private func dismissForm(saved: Bool, exit: TodoFormExit = .close) {
         if saved, let savedDismissAction {
             savedDismissAction()
+        } else if !saved, exit == .back, let backAction {
+            backAction()
         } else if !saved, let dismissAction {
             dismissAction()
         } else {
@@ -2591,6 +2641,9 @@ struct TodoFormSheet: View {
         }
     }
 }
+
+/// `.back` is `<`, the footer cancel and outside requests; `.close` is the header X.
+private enum TodoFormExit { case back, close }
 
 private enum TodoFormField: Hashable {
     case title

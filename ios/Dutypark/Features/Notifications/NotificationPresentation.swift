@@ -307,21 +307,7 @@ nonisolated enum NotificationPresentation {
         locale: Locale = AppLocalization.locale,
         timeZone: TimeZone = .current
     ) -> String {
-        let supportedLocale = AppLocalization.supportedLocale(
-            languageCode: locale.identifier,
-            preferredLanguages: []
-        )
-        let formatter = DateFormatter()
-        formatter.calendar = Calendar(identifier: .gregorian)
-        formatter.locale = supportedLocale
-        formatter.timeZone = timeZone
-
-        if supportedLocale.identifier == "ko" {
-            formatter.dateFormat = "yyyy.MM.dd HH:mm"
-        } else {
-            formatter.dateFormat = "MMM d, yyyy HH:mm"
-        }
-        return formatter.string(from: date)
+        DPDisplayDateFormat.dateTime(date, locale: locale, timeZone: timeZone)
     }
 
     private static func actorMessage(

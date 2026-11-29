@@ -32,37 +32,37 @@
       "en" : { "stringUnit" : { "state" : "translated", "value" : "Your family request was accepted." } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "가족 요청이 수락되었습니다." } }
     } },
     "notifications.items.scheduleTagged" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "%@ tagged you in [%@]." } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "%@님의 [%@] 일정에 태그되었습니다." } }
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "%@ tagged you in \"%@\"." } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "%@님의 \"%@\" 일정에 태그되었습니다." } }
     } },
     "notifications.items.scheduleTaggedFallback" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "You were tagged in [%@]." } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "[%@] 일정에 태그되었습니다." } }
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "You were tagged in \"%@\"." } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "\"%@\" 일정에 태그되었습니다." } }
     } },
     "notifications.items.todoTagged" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "%@ tagged you in TODO [%@]." } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "%@님의 [%@] TODO에 태그되었습니다." } }
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "%@ tagged you in TODO \"%@\"." } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "%@님의 \"%@\" TODO에 태그되었습니다." } }
     } },
     "notifications.items.todoTaggedFallback" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "You were tagged in TODO [%@]." } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "[%@] TODO에 태그되었습니다." } }
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "You were tagged in TODO \"%@\"." } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "\"%@\" TODO에 태그되었습니다." } }
     } },
     "notifications.items.todoStatusTodo" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "%@ moved TODO [%@] to To-do." } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "%@님이 [%@] TODO를 할 일로 변경했습니다." } }
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "%@ moved TODO \"%@\" to To-do." } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "%@님이 \"%@\" TODO를 할 일로 변경했습니다." } }
     } },
     "notifications.items.todoStatusTodoFallback" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "TODO [%@] was moved to To-do." } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "[%@] TODO가 할 일로 변경되었습니다." } }
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "TODO \"%@\" was moved to To-do." } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "\"%@\" TODO가 할 일로 변경되었습니다." } }
     } },
     "notifications.items.todoStatusInProgress" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "%@ moved TODO [%@] to In progress." } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "%@님이 [%@] TODO를 진행중으로 변경했습니다." } }
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "%@ moved TODO \"%@\" to In progress." } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "%@님이 \"%@\" TODO를 진행 중으로 변경했습니다." } }
     } },
     "notifications.items.todoStatusInProgressFallback" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "TODO [%@] was moved to In progress." } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "[%@] TODO가 진행중으로 변경되었습니다." } }
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "TODO \"%@\" was moved to In progress." } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "\"%@\" TODO가 진행 중으로 변경되었습니다." } }
     } },
     "notifications.items.todoStatusDone" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "%@ marked TODO [%@] as done." } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "%@님이 [%@] TODO를 완료 처리했습니다." } }
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "%@ marked TODO \"%@\" as done." } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "%@님이 \"%@\" TODO를 완료 처리했습니다." } }
     } },
     "notifications.items.todoStatusDoneFallback" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "TODO [%@] was marked as done." } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "[%@] TODO가 완료 처리되었습니다." } }
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "TODO \"%@\" was marked as done." } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "\"%@\" TODO가 완료 처리되었습니다." } }
     } },
     "notifications.items.inquiryAnswered" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "Your inquiry [%@] has been answered." } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "문의 [%@]에 답변이 등록되었습니다." } }
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "Your inquiry \"%@\" has been answered." } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "문의 \"%@\"에 답변이 등록되었습니다." } }
     } },
     "notifications.items.inquiryAnsweredFallback" : { "localizations" : {
       "en" : { "stringUnit" : { "state" : "translated", "value" : "Your inquiry has been answered." } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "문의에 답변이 등록되었습니다." } }
@@ -100,31 +100,31 @@
     "auth.login.error.invalidCredentials" : {
       "localizations" : {
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Login failed. Check your email and password." } },
-        "ko" : { "stringUnit" : { "state" : "translated", "value" : "로그인에 실패했습니다. 이메일과 비밀번호를 확인해주세요." } }
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "로그인에 실패했습니다. 이메일과 비밀번호를 확인해 주세요." } }
       }
     },
     "auth.login.error.rateLimited" : {
       "localizations" : {
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Login has been temporarily blocked. Please try again later." } },
-        "ko" : { "stringUnit" : { "state" : "translated", "value" : "로그인이 차단되었습니다. 잠시 후 다시 시도해주세요." } }
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "로그인이 차단되었습니다. 잠시 후 다시 시도해 주세요." } }
       }
     },
     "auth.login.error.network" : {
       "localizations" : {
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Unable to reach the server. Check your network connection and try again." } },
-        "ko" : { "stringUnit" : { "state" : "translated", "value" : "서버에 연결할 수 없습니다. 네트워크 상태를 확인한 뒤 다시 시도해주세요." } }
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "서버에 연결할 수 없습니다. 네트워크 상태를 확인한 뒤 다시 시도해 주세요." } }
       }
     },
     "auth.login.error.server" : {
       "localizations" : {
         "en" : { "stringUnit" : { "state" : "translated", "value" : "The server is temporarily unavailable. Please try again shortly. (error %lld)" } },
-        "ko" : { "stringUnit" : { "state" : "translated", "value" : "서버에 일시적인 문제가 발생했습니다. 잠시 후 다시 시도해주세요. (오류 %lld)" } }
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "서버에 일시적인 문제가 발생했습니다. 잠시 후 다시 시도해 주세요. (오류 %lld)" } }
       }
     },
     "auth.login.error.unknown" : {
       "localizations" : {
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Failed to log in. Please try again shortly. (error %lld)" } },
-        "ko" : { "stringUnit" : { "state" : "translated", "value" : "로그인에 실패했습니다. 잠시 후 다시 시도해주세요. (오류 %lld)" } }
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "로그인에 실패했습니다. 잠시 후 다시 시도해 주세요. (오류 %lld)" } }
       }
     },
     "auth.login.passwordLabel" : {
@@ -171,23 +171,23 @@
     } },
     "root.offline.syncing" : { "localizations" : {
       "en" : { "stringUnit" : { "state" : "translated", "value" : "Syncing saved changes…" } },
-      "ko" : { "stringUnit" : { "state" : "translated", "value" : "저장된 변경사항을 동기화하는 중입니다…" } }
+      "ko" : { "stringUnit" : { "state" : "translated", "value" : "저장된 변경 사항을 동기화하는 중입니다…" } }
     } },
     "root.offline.pending" : { "localizations" : {
       "en" : { "stringUnit" : { "state" : "translated", "value" : "%d changes waiting to sync" } },
-      "ko" : { "stringUnit" : { "state" : "translated", "value" : "동기화 대기 중인 변경사항 %d개" } }
+      "ko" : { "stringUnit" : { "state" : "translated", "value" : "동기화 대기 중인 변경 사항 %d개" } }
     } },
     "root.offline.failures" : { "localizations" : {
       "en" : { "stringUnit" : { "state" : "translated", "value" : "%d changes need attention" } },
-      "ko" : { "stringUnit" : { "state" : "translated", "value" : "확인이 필요한 변경사항 %d개" } }
+      "ko" : { "stringUnit" : { "state" : "translated", "value" : "확인이 필요한 변경 사항 %d개" } }
     } },
     "root.offline.retryFailures" : { "localizations" : {
       "en" : { "stringUnit" : { "state" : "translated", "value" : "Retry failed changes" } },
-      "ko" : { "stringUnit" : { "state" : "translated", "value" : "실패한 변경사항 다시 시도" } }
+      "ko" : { "stringUnit" : { "state" : "translated", "value" : "실패한 변경 사항 다시 시도" } }
     } },
     "root.offline.onlineOnly.message" : { "localizations" : {
       "en" : { "stringUnit" : { "state" : "translated", "value" : "Reconnect to use this section. Your saved calendar and Todo data remain available offline." } },
-      "ko" : { "stringUnit" : { "state" : "translated", "value" : "이 기능을 사용하려면 인터넷에 연결해주세요. 저장된 일정과 할 일은 오프라인에서도 확인할 수 있습니다." } }
+      "ko" : { "stringUnit" : { "state" : "translated", "value" : "이 기능을 사용하려면 인터넷에 연결해 주세요. 저장된 일정과 할 일은 오프라인에서도 확인할 수 있습니다." } }
     } },
     "root.offline.onlineOnly.home.title" : { "localizations" : {
       "en" : { "stringUnit" : { "state" : "translated", "value" : "Home is unavailable offline" } },
@@ -215,7 +215,7 @@
     } },
     "auth.logout.serverWarning.message" : { "localizations" : {
       "en" : { "stringUnit" : { "state" : "translated", "value" : "Dutypark could not confirm that the server session ended. On another signed-in device, open Settings > Sessions to end the remaining session." } },
-      "ko" : { "stringUnit" : { "state" : "translated", "value" : "서버 세션 종료를 확인하지 못했습니다. 로그인된 다른 기기에서 설정 > 세션을 열어 남아 있는 세션을 종료해주세요." } }
+      "ko" : { "stringUnit" : { "state" : "translated", "value" : "서버 세션 종료를 확인하지 못했습니다. 로그인된 다른 기기에서 설정 > 세션을 열어 남아 있는 세션을 종료해 주세요." } }
     } },
     "auth.logout.serverWarning.ok" : { "localizations" : {
       "en" : { "stringUnit" : { "state" : "translated", "value" : "OK" } },
@@ -227,7 +227,7 @@
     } },
     "auth.transition.failure.message" : { "localizations" : {
       "en" : { "stringUnit" : { "state" : "translated", "value" : "We could not switch accounts, so you were signed out for your security. Please sign in again and try once more." } },
-      "ko" : { "stringUnit" : { "state" : "translated", "value" : "계정을 전환하지 못해 보안을 위해 로그아웃했습니다. 다시 로그인한 후 한 번 더 시도해주세요." } }
+      "ko" : { "stringUnit" : { "state" : "translated", "value" : "계정을 전환하지 못해 보안을 위해 로그아웃했습니다. 다시 로그인한 후 한 번 더 시도해 주세요." } }
     } },
     "auth.transition.failure.ok" : { "localizations" : {
       "en" : { "stringUnit" : { "state" : "translated", "value" : "OK" } },
@@ -284,6 +284,14 @@
     "common.retry" : { "localizations" : {
       "en" : { "stringUnit" : { "state" : "translated", "value" : "Try again" } },
       "ko" : { "stringUnit" : { "state" : "translated", "value" : "다시 시도" } }
+    } },
+    "common.modal.close" : { "localizations" : {
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "Close" } },
+      "ko" : { "stringUnit" : { "state" : "translated", "value" : "닫기" } }
+    } },
+    "common.modal.back" : { "localizations" : {
+      "en" : { "stringUnit" : { "state" : "translated", "value" : "Back" } },
+      "ko" : { "stringUnit" : { "state" : "translated", "value" : "뒤로" } }
     } },
     "link.unsupported.message" : { "localizations" : {
       "en" : { "stringUnit" : { "state" : "translated", "value" : "This link does not point to a page available in the app." } },
@@ -451,7 +459,7 @@
     } },
     "auth.login.error.locked" : { "localizations" : {
       "en" : { "stringUnit" : { "state" : "translated", "value" : "Login has been temporarily blocked. Please try again later." } },
-      "ko" : { "stringUnit" : { "state" : "translated", "value" : "로그인이 차단되었습니다. 잠시 후 다시 시도해주세요." } }
+      "ko" : { "stringUnit" : { "state" : "translated", "value" : "로그인이 차단되었습니다. 잠시 후 다시 시도해 주세요." } }
     } },
     "auth.login.error.lastAttempt" : { "localizations" : {
       "en" : { "stringUnit" : { "state" : "translated", "value" : "Warning: this is your last attempt." } },
@@ -472,7 +480,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "할일"
+            "value" : "할 일"
           }
         }
       }

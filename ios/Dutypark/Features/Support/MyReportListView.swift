@@ -22,7 +22,7 @@ struct MyReportListView: View {
                     title: SupportLocalization.text("support.reports.cancel.confirmTitle"),
                     message: SupportLocalization.text("support.reports.cancel.confirmMessage"),
                     confirmTitle: SupportLocalization.text("support.reports.cancel.confirmAction"),
-                    cancelTitle: SupportLocalization.text("support.reports.cancel.keep"),
+                    cancelTitle: SupportLocalization.text("support.reports.cancel.dismiss"),
                     isDestructive: true
                 )
             },
@@ -58,22 +58,12 @@ struct MyReportListView: View {
                 .padding(.vertical, DPSpacing.extraLarge)
                 .accessibilityIdentifier("support.reports.loading")
         } else if model.reportLoadFailed && model.reports.isEmpty {
-            VStack(spacing: DPSpacing.compact) {
-                Text(verbatim: SupportLocalization.text("support.reports.loadFailed"))
-                    .font(DPTypography.label)
-                    .foregroundStyle(DPColor.textMuted)
-                    .multilineTextAlignment(.center)
-
-                Button {
-                    Task { await model.loadReports() }
-                } label: {
-                    Text(verbatim: SupportLocalization.text("support.reports.retry"))
-                }
-                .buttonStyle(DPSecondaryButtonStyle())
-                .accessibilityIdentifier("support.reports.retry")
-            }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, DPSpacing.extraLarge)
+            DPErrorState(
+                title: LocalizedStringKey(SupportLocalization.text("support.reports.loadFailed")),
+                retryTitle: LocalizedStringKey(SupportLocalization.text("support.reports.retry")),
+                retryAction: { Task { await model.loadReports() } }
+            )
+            .padding(.vertical, DPSpacing.medium)
             .padding(.horizontal, DPSpacing.medium)
         } else if model.reports.isEmpty {
             VStack(spacing: DPSpacing.compact) {
@@ -170,9 +160,12 @@ struct MyReportListView: View {
                                 .foregroundStyle(DPColor.textMuted)
                         }
 
-                        Text(verbatim: MyReportPresentation.reasonText(report.reason))
-                            .font(DPTypography.caption)
-                            .foregroundStyle(DPColor.textSecondary)
+                        // Expanded, the labelled "Reason" row below shows it instead.
+                        if !isExpanded {
+                            Text(verbatim: MyReportPresentation.reasonText(report.reason))
+                                .font(DPTypography.caption)
+                                .foregroundStyle(DPColor.textSecondary)
+                        }
                     }
 
                     Spacer(minLength: 0)

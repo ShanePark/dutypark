@@ -5,6 +5,7 @@ struct SocialView: View {
     @State private var isSearchPresented = false
     @State private var isHelpPresented = false
     @State private var candidate: SearchCandidate?
+    @State private var confirmedCandidate: SearchCandidate?
     @State private var confirmation: SocialConfirmation?
     @State private var isPerformingConfirmation = false
     @State private var actionCandidate: ActionCandidate?
@@ -123,21 +124,35 @@ struct SocialView: View {
                     onSelectCandidate: { candidate = SearchCandidate(member: $0) },
                     onDismiss: { dismissModalWithHaptic(dismiss) }
                 )
-                .alert(item: $candidate) { candidate in
-                    Alert(
-                        title: Text(social("social.confirm.sendFriend.title")),
-                        message: Text(socialFormat("social.confirm.sendFriend.message", candidate.member.name)),
-                        primaryButton: .default(Text(social("social.action.sendRequest"))) {
-                            Task {
-                                await viewModel.sendFriendRequest(to: candidate.member)
-                                if viewModel.errorKey == nil {
-                                    dismissModalAfterOutcome(dismiss)
-                                }
+                .dpConfirmation(
+                    item: $candidate,
+                    copy: { candidate in
+                        DPConfirmationCopy(
+                            title: social("social.confirm.sendFriend.title"),
+                            message: socialFormat("social.confirm.sendFriend.message", candidate.member.name),
+                            confirmTitle: social("social.confirm.sendFriend.action"),
+                            cancelTitle: social("social.action.cancelDialog")
+                        )
+                    },
+                    finishDismissal: {
+                        let confirmed = confirmedCandidate
+                        confirmedCandidate = nil
+                        candidate = nil
+                        // Sent only once the panel is gone, so a failure alert can be
+                        // presented by the search modal underneath it.
+                        guard let confirmed else { return }
+                        Task {
+                            await viewModel.sendFriendRequest(to: confirmed.member)
+                            if viewModel.errorKey == nil {
+                                dismissModalAfterOutcome(dismiss)
                             }
-                        },
-                        secondaryButton: .cancel(Text(social("social.action.cancelDialog")))
-                    )
-                }
+                        }
+                    },
+                    confirm: { candidate, confirmationDismiss in
+                        confirmedCandidate = candidate
+                        confirmationDismiss()
+                    }
+                )
             }
         }
         .fullScreenCover(item: $confirmation) { confirmation in
@@ -266,7 +281,7 @@ struct SocialView: View {
         .clipShape(RoundedRectangle(cornerRadius: DPRadius.extraLarge, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: DPRadius.extraLarge, style: .continuous)
-                .stroke(DPColor.borderPrimary, lineWidth: 1)
+                .stroke(DPColor.borderPrimary, lineWidth: DPChrome.borderWidth)
         }
         .shadow(color: Color.black.opacity(0.05), radius: 2, y: 1)
     }
@@ -304,7 +319,7 @@ struct SocialView: View {
             .clipShape(RoundedRectangle(cornerRadius: DPRadius.extraLarge, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: DPRadius.extraLarge, style: .continuous)
-                    .stroke(DPColor.borderPrimary, lineWidth: 1)
+                    .stroke(DPColor.borderPrimary, lineWidth: DPChrome.borderWidth)
             }
         }
     }
@@ -351,7 +366,7 @@ struct SocialView: View {
         .clipShape(RoundedRectangle(cornerRadius: DPRadius.large, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: DPRadius.large, style: .continuous)
-                .stroke(DPColor.accentBorder, lineWidth: 1)
+                .stroke(DPColor.accentBorder, lineWidth: DPChrome.borderWidth)
         }
     }
 
@@ -380,7 +395,7 @@ struct SocialView: View {
         .clipShape(RoundedRectangle(cornerRadius: DPRadius.large, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: DPRadius.large, style: .continuous)
-                .stroke(DPColor.warningBorder, lineWidth: 1)
+                .stroke(DPColor.warningBorder, lineWidth: DPChrome.borderWidth)
         }
     }
 
@@ -424,11 +439,13 @@ struct SocialView: View {
                 .overlay {
                     if let border {
                         RoundedRectangle(cornerRadius: DPRadius.standard, style: .continuous)
-                            .stroke(border, lineWidth: 1)
+                            .stroke(border, lineWidth: DPChrome.borderWidth)
                     }
                 }
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(SocialCompactActionButtonStyle())
     }
 
     private var displayedFriends: [DashboardFriendDetailDTO] {
@@ -1040,4 +1057,16 @@ func social(_ key: String) -> String {
 
 func socialFormat(_ key: String, _ arguments: CVarArg...) -> String {
     AppLocalization.format(key, table: "Social", arguments: arguments)
+}
+
+/// The compact request/search action buttons draw their own colours, so the style
+/// only adds the shared pressed and disabled dimming that `.plain` lacks.
+struct SocialCompactActionButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .opacity(configuration.isPressed ? 0.8 : 1)
+            .opacity(isEnabled ? 1 : DPChrome.disabledOpacity)
+    }
 }

@@ -352,6 +352,31 @@ struct TodoViewModelTests {
         #expect(modalSource.contains("model.move(currentTodo, to: destination)"))
     }
 
+    /// At 375pt each of the three chips is about 109pt wide, too narrow for the icon plus
+    /// "In progress": the chip drops the icon first and only then shrinks the label, so the
+    /// whole label stays visible in Korean and English.
+    @Test
+    func statusChipsKeepTheWholeLabelAtCompactWidth() throws {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+        let boardSource = try String(
+            contentsOf: root.appending(path: "Dutypark/Features/Todo/TodoView.swift"),
+            encoding: .utf8
+        )
+        let start = try #require(boardSource.range(of: "private func statusChipContent("))
+        let end = try #require(
+            boardSource.range(of: "@ViewBuilder\n    private var content: some View", range: start.upperBound..<boardSource.endIndex)
+        )
+        let chip = String(boardSource[start.lowerBound..<end.lowerBound])
+
+        #expect(chip.contains("ViewThatFits(in: .horizontal)"))
+        #expect(chip.components(separatedBy: "Image(systemName: status.systemImage)").count == 2,
+                "only the widest layout shows the icon")
+        #expect(chip.contains(".minimumScaleFactor(0.8)"))
+        #expect(boardSource.contains("statusChipContent(status)"))
+    }
+
     @Test
     func todoDetailFooterOwnActionsIncludeStatusEditAndDelete() throws {
         let root = URL(fileURLWithPath: #filePath)
@@ -528,7 +553,7 @@ struct TodoViewModelTests {
         let addCard = String(source[viewStart.lowerBound..<viewEnd.lowerBound])
         #expect(addCard.contains(".frame(maxWidth: .infinity, minHeight: isCompact ? DPSize.minimumTouchTarget : 112)"))
         #expect(addCard.contains("DPColor.backgroundCard.opacity(0.6)"))
-        #expect(addCard.contains("DPColor.accent.opacity(0.25), style: StrokeStyle(lineWidth: 1, dash: [5])"))
+        #expect(addCard.contains("DPColor.accent.opacity(0.25), style: StrokeStyle(lineWidth: DPChrome.borderWidth, dash: [5])"))
         #expect(addCard.contains("RoundedRectangle(cornerRadius: DPRadius.large)"))
         #expect(addCard.contains("HStack(spacing: 6)"))
         #expect(addCard.components(separatedBy: #"todoLocalized("todo.action.add")"#).count == 3)
@@ -1075,7 +1100,7 @@ struct TodoViewModelTests {
         #expect(TodoDestructiveConfirmation.delete.actionKey == "todo.action.delete")
         #expect(TodoDestructiveConfirmation.leaveTag.titleKey == "todo.confirm.leaveTitle")
         #expect(TodoDestructiveConfirmation.leaveTag.messageKey == "todo.confirm.leaveMessage")
-        #expect(TodoDestructiveConfirmation.leaveTag.actionKey == "todo.action.leaveTag")
+        #expect(TodoDestructiveConfirmation.leaveTag.actionKey == "todo.confirm.leaveAction")
     }
 
     @Test(arguments: [

@@ -14,13 +14,6 @@ nonisolated struct MyInfoAccountActionVisibility {
     }
 }
 
-/// Lets a long email wrap after the `@` instead of mid-domain on narrow screens.
-nonisolated enum MyInfoEmailDisplay {
-    static func wrappable(_ email: String) -> String {
-        email.replacingOccurrences(of: "@", with: "@\u{200B}")
-    }
-}
-
 /// Account-owned settings: the member profile, the duty pattern, the calendar visibility
 /// and AI time parsing consent stored on the account, managers and managed accounts,
 /// sessions, linked social logins and the account actions. Preferences that are not tied
@@ -76,17 +69,11 @@ struct MyInfoView: View {
                 ProgressView(SettingsLocalization.string("settings.loading"))
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if model.member == nil {
-                ContentUnavailableView {
-                    Label(
-                        SettingsLocalization.string("settings.error.load"),
-                        systemImage: "exclamationmark.triangle"
-                    )
-                } actions: {
-                    Button(SettingsLocalization.string("settings.action.retry")) {
-                        Task { await model.load(.myInfo, snapshotScope: snapshotScope) }
-                    }
-                    .buttonStyle(.borderedProminent)
-                }
+                DPErrorState(
+                    title: LocalizedStringKey(SettingsLocalization.string("settings.error.load")),
+                    retryTitle: LocalizedStringKey(SettingsLocalization.string("settings.action.retry")),
+                    retryAction: { Task { await model.load(.myInfo, snapshotScope: snapshotScope) } }
+                )
             } else {
                 ScrollView {
                     LazyVStack(spacing: DPSpacing.medium) {
@@ -395,7 +382,8 @@ struct MyInfoView: View {
 
                     if hasVisibleProfilePhoto {
                         Divider()
-                        Button {
+                        Button(role: .destructive) {
+                            DPHapticCenter.shared.emit(.warning)
                             confirmation = .deleteProfilePhoto
                         } label: {
                             Label(
@@ -445,7 +433,7 @@ struct MyInfoView: View {
                     }
                     memberInfoRow("building.2", "settings.profile.team", model.member?.team ?? "-")
                     if let email = model.member?.email {
-                        memberInfoRow("envelope", "settings.profile.email", MyInfoEmailDisplay.wrappable(email))
+                        memberInfoRow("envelope", "settings.profile.email", email, isIdentifier: true)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -748,7 +736,7 @@ struct MyInfoView: View {
                         confirmation = .switchManagedAccount(id: id, name: member.name)
                     } label: {
                         Image(systemName: "rectangle.portrait.and.arrow.right")
-                            .frame(width: 44, height: 44)
+                            .frame(width: DPSize.minimumTouchTarget, height: DPSize.minimumTouchTarget)
                             .background(DPColor.accentSoft, in: RoundedRectangle(cornerRadius: DPRadius.standard))
                     }
                     .buttonStyle(.plain)
@@ -802,15 +790,39 @@ struct MyInfoView: View {
                     .foregroundStyle(DPColor.textMuted)
                     .frame(maxWidth: .infinity, minHeight: 72)
             } else {
-                // Lazy so a long session list only builds the cards on screen.
-                LazyVStack(alignment: .leading, spacing: DPSpacing.medium) {
-                    ForEach(model.sessions) { token in
+                VStack(alignment: .leading, spacing: DPSpacing.medium) {
+                    ForEach(SettingsSessionListPolicy.preview(model.sessions)) { token in
                         SettingsSessionCard(token: token) {
                             withoutPresentationAnimation {
                                 confirmation = .session(.session(token))
                             }
                         }
                     }
+                }
+
+                if SettingsSessionListPolicy.showsViewAll(model.sessions) {
+                    NavigationLink {
+                        SettingsSessionListView(model: model)
+                    } label: {
+                        HStack(spacing: DPSpacing.small) {
+                            Text(verbatim: SettingsSessionListPolicy.viewAllTitle(totalCount: model.sessions.count))
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.8)
+                            Spacer(minLength: 0)
+                            Image(systemName: "chevron.right")
+                                .font(.system(size: 13, weight: .semibold))
+                                .foregroundStyle(DPColor.textMuted)
+                        }
+                        .font(DPTypography.bodyMedium)
+                        .foregroundStyle(DPColor.accent)
+                        .frame(minHeight: DPSize.minimumTouchTarget)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .simultaneousGesture(TapGesture().onEnded {
+                        DPHapticCenter.shared.emit(.routine)
+                    })
+                    .accessibilityIdentifier("settings.sessions.viewAll")
                 }
             }
         }
@@ -850,29 +862,37 @@ struct MyInfoView: View {
 
     private var accountSection: some View {
         SettingsCard(title: "settings.account.title", icon: "lock") {
-            HStack(spacing: DPSpacing.compact) {
-            if accountActionVisibility.showsPasswordChange {
-                Button {
-                    guard accountActionVisibility.showsPasswordChange else { return }
-                    DPHapticCenter.shared.emit(.routine)
-                    withoutPresentationAnimation { showPassword = true }
-                } label: {
-                    Label(SettingsLocalization.string("settings.password.change"), systemImage: "lock.rotation")
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(AccentSoftButtonStyle())
-            }
-            Button {
-                guard accountActionVisibility.showsAccountControls else { return }
-                withoutPresentationAnimation { showAccountDeletion = true }
-            } label: {
-                Label(SettingsLocalization.string("settings.account.delete"), systemImage: "person.crop.circle.badge.xmark")
-                    .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(DangerSoftButtonStyle())
-            .accessibilityIdentifier("settings.account.delete")
+            // Side by side when both labels fit whole; otherwise stacked, so neither
+            // "Change password" nor "Delete account" is truncated at 375pt.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: DPSpacing.compact) { accountButtons }
+                VStack(spacing: DPSpacing.compact) { accountButtons }
             }
         }
+    }
+
+    @ViewBuilder
+    private var accountButtons: some View {
+        if accountActionVisibility.showsPasswordChange {
+            Button {
+                guard accountActionVisibility.showsPasswordChange else { return }
+                DPHapticCenter.shared.emit(.routine)
+                withoutPresentationAnimation { showPassword = true }
+            } label: {
+                Label(SettingsLocalization.string("settings.password.change"), systemImage: "lock.rotation")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(AccentSoftButtonStyle())
+        }
+        Button {
+            guard accountActionVisibility.showsAccountControls else { return }
+            withoutPresentationAnimation { showAccountDeletion = true }
+        } label: {
+            Label(SettingsLocalization.string("settings.account.delete"), systemImage: "person.crop.circle.badge.xmark")
+                .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(DangerSoftButtonStyle())
+        .accessibilityIdentifier("settings.account.delete")
     }
 
     /// Keys the re-entry snapshot to the signed-in session, so logout, account switches and
@@ -932,7 +952,14 @@ struct MyInfoView: View {
         Binding(get: { photoToCrop != nil }, set: { if !$0 { photoToCrop = nil } })
     }
 
-    private func memberInfoRow(_ icon: String, _ labelKey: String, _ value: String) -> some View {
+    /// Identifiers such as the email stay on one line, shrink slightly and truncate in the
+    /// middle only when still too long; other values wrap so they stay fully readable.
+    private func memberInfoRow(
+        _ icon: String,
+        _ labelKey: String,
+        _ value: String,
+        isIdentifier: Bool = false
+    ) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: DPSpacing.small) {
             Image(systemName: icon)
                 .frame(width: DPSize.iconSmall)
@@ -941,10 +968,13 @@ struct MyInfoView: View {
                 .font(DPTypography.supporting)
                 .foregroundStyle(DPColor.textSecondary)
                 .frame(width: 48, alignment: .leading)
-            Text(value)
+            Text(verbatim: value)
                 .font(DPTypography.bodyMedium)
                 .foregroundStyle(DPColor.textPrimary)
-                .fixedSize(horizontal: false, vertical: true)
+                .lineLimit(isIdentifier ? 1 : nil)
+                .minimumScaleFactor(isIdentifier ? 0.8 : 1)
+                .truncationMode(.middle)
+                .fixedSize(horizontal: false, vertical: !isIdentifier)
         }
     }
 
@@ -1218,6 +1248,93 @@ private struct ProfileCameraPicker: UIViewControllerRepresentable {
     }
 }
 
+/// Every session, pushed from My info. It owns its confirmation and notice because a
+/// presentation attached to the covered My info screen cannot appear above this one.
+private struct SettingsSessionListView: View {
+    @ObservedObject var model: SettingsViewModel
+    @State private var confirmation: SettingsSessionConfirmation?
+    @State private var confirmationAction = SettingsDestructiveActionGate()
+    @State private var noticeKey: String?
+
+    var body: some View {
+        ScrollView {
+            // Lazy so a long session list only builds the cards on screen.
+            LazyVStack(alignment: .leading, spacing: DPSpacing.medium) {
+                if model.sessions.isEmpty {
+                    SettingsLocalization.text("settings.sessions.empty")
+                        .font(DPTypography.supporting)
+                        .foregroundStyle(DPColor.textMuted)
+                        .frame(maxWidth: .infinity, minHeight: 72)
+                }
+                ForEach(model.sessions) { token in
+                    SettingsSessionCard(token: token) {
+                        confirmation = .session(token)
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .dpCard(padding: DPSpacing.large)
+            .padding(.horizontal, DPSpacing.medium)
+            .padding(.top, DPSpacing.large)
+            .padding(.bottom, DPSpacing.extraLarge)
+        }
+        .background(DPColor.backgroundSecondary)
+        .navigationTitle(SettingsLocalization.string("settings.sessions.title"))
+        .navigationBarTitleDisplayMode(.inline)
+        .dpConfirmation(
+            item: $confirmation,
+            copy: { requested in
+                DPConfirmationCopy(
+                    title: SettingsLocalization.string(requested.titleKey),
+                    message: requested.message,
+                    confirmTitle: SettingsLocalization.string("settings.sessions.revokeConfirmAction"),
+                    cancelTitle: SettingsLocalization.string("settings.action.cancel"),
+                    isDestructive: true
+                )
+            },
+            isWorking: isWorking,
+            canDismiss: !isWorking
+        ) { requested, dismiss in
+            revoke(requested, dismiss: dismiss)
+        }
+        .alert(SettingsLocalization.string("settings.notice.title"), isPresented: noticeBinding) {
+            Button(SettingsLocalization.string("settings.action.confirm")) { noticeKey = nil }
+        } message: {
+            if let noticeKey {
+                SettingsLocalization.text(noticeKey)
+            }
+        }
+        .disabled(isWorking)
+    }
+
+    private var isWorking: Bool {
+        confirmationAction.isWorking || model.isWorking
+    }
+
+    private var noticeBinding: Binding<Bool> {
+        Binding(
+            get: { noticeKey != nil },
+            set: { if !$0 { noticeKey = nil } }
+        )
+    }
+
+    private func revoke(_ requested: SettingsSessionConfirmation, dismiss: @escaping DPConfirmationDismiss) {
+        guard case .session(let token) = requested,
+              SettingsSessionPolicy.canRevoke(token),
+              confirmationAction.start()
+        else { return }
+        Task {
+            _ = await model.revokeSession(id: token.id)
+            // Take the notice in the same main-actor turn so My info's alert, bound to the
+            // same model, never presents it a second time behind this screen.
+            noticeKey = model.noticeKey
+            model.clearNotice()
+            confirmationAction.finish()
+            dismiss()
+        }
+    }
+}
+
 private struct SettingsSessionCard: View {
     let token: SettingsRefreshToken
     let requestRevoke: () -> Void
@@ -1235,6 +1352,8 @@ private struct SettingsSessionCard: View {
                     )
                     .font(DPTypography.caption)
                     .foregroundStyle(DPColor.textMuted)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
                 }
                 Spacer(minLength: DPSpacing.small)
                 if !SettingsSessionPolicy.canRevoke(token) {
@@ -1262,7 +1381,7 @@ private struct SettingsSessionCard: View {
             SettingsSessionMetadataRow(
                 labelKey: "settings.sessions.ipLabel",
                 icon: "globe",
-                value: SettingsSessionClientPresentation.nonempty(token.remoteAddr)
+                value: SettingsSessionAddressPresentation.display(token.remoteAddr)
             )
             SettingsSessionMetadataRow(
                 labelKey: "settings.sessions.deviceLabel",
@@ -1312,6 +1431,8 @@ private struct SettingsSessionMetadataRow: View {
 }
 
 private struct DashedSettingsButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(DPTypography.supporting)
@@ -1324,6 +1445,20 @@ private struct DashedSettingsButtonStyle: ButtonStyle {
                 RoundedRectangle(cornerRadius: DPRadius.standard)
                     .stroke(DPColor.borderPrimary, style: StrokeStyle(lineWidth: 2, dash: [6, 4]))
             }
+            .opacity(isEnabled ? 1 : DPChrome.disabledOpacity)
+    }
+}
+
+nonisolated enum DutyPatternDisplay {
+    /// `effectiveFrom` is an API `LocalDate`; it is shown in the shared display format.
+    static func effectiveFrom(_ value: DateOnly, locale: Locale = AppLocalization.locale) -> String {
+        let parser = DateFormatter()
+        parser.calendar = Calendar(identifier: .gregorian)
+        parser.locale = Locale(identifier: "en_US_POSIX")
+        parser.timeZone = .current
+        parser.dateFormat = "yyyy-MM-dd"
+        guard let date = parser.date(from: value.rawValue) else { return value.rawValue }
+        return DPDisplayDateFormat.date(date, locale: locale)
     }
 }
 
@@ -1356,7 +1491,7 @@ private struct DutyPatternSummary: View {
                                 Circle()
                                     .fill(duty.map { Color(settingsHex: $0.color) } ?? .clear)
                                     .frame(width: 10, height: 10)
-                                    .overlay(Circle().stroke(DPColor.borderSecondary, style: duty == nil ? StrokeStyle(lineWidth: 1, dash: [2]) : StrokeStyle(lineWidth: 1)))
+                                    .overlay(Circle().stroke(DPColor.borderSecondary, style: duty == nil ? StrokeStyle(lineWidth: DPChrome.borderWidth, dash: [2]) : StrokeStyle(lineWidth: DPChrome.borderWidth)))
                                 Text(duty?.name ?? CalendarLocalization.text("calendar.off"))
                                     .font(DPFont.light(size: 10, relativeTo: .caption2))
                                     .foregroundStyle(duty == nil ? DPColor.textMuted : DPColor.textSecondary)
@@ -1373,17 +1508,23 @@ private struct DutyPatternSummary: View {
                         if details.holidayOff {
                             Text(CalendarLocalization.text("calendar.pattern.holidayOff"))
                                 .font(DPTypography.caption)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.8)
+                                .fixedSize(horizontal: true, vertical: false)
                                 .padding(.horizontal, DPSpacing.small)
                                 .padding(.vertical, DPSpacing.extraSmall)
                                 .background(DPColor.backgroundTertiary, in: Capsule())
                         }
-                        Text("\(CalendarLocalization.text("calendar.pattern.effectiveFrom")) \(details.effectiveFrom.rawValue)")
+                        Text("\(CalendarLocalization.text("calendar.pattern.effectiveFrom")) \(DutyPatternDisplay.effectiveFrom(details.effectiveFrom))")
                             .font(DPTypography.caption)
                             .foregroundStyle(DPColor.textMuted)
+                            .layoutPriority(1)
                         Spacer()
                         SettingsLocalization.text("settings.pattern.edit")
                             .font(DPTypography.supporting)
                             .foregroundStyle(DPColor.accent)
+                            .lineLimit(1)
+                            .fixedSize()
                         Image(systemName: "chevron.right")
                             .font(.system(size: 12, weight: .semibold))
                             .foregroundStyle(DPColor.accent)
@@ -1573,10 +1714,10 @@ private struct DutyPatternSettingsModal: View {
                 Button {
                     dismiss()
                 } label: {
-                    SettingsLocalization.text("settings.action.close")
+                    SettingsLocalization.text("settings.action.cancel")
                         .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(DPSecondaryButtonStyle())
+                .buttonStyle(DPOutlineButtonStyle())
                 Button {
                     confirmation = .save
                 } label: {
@@ -1605,7 +1746,7 @@ private struct DutyPatternSettingsModal: View {
                     message: SettingsLocalization.string(requestedAction.messageKey),
                     confirmTitle: requestedAction == .save
                         ? SettingsLocalization.string("settings.action.save")
-                        : CalendarLocalization.text("calendar.pattern.delete"),
+                        : SettingsLocalization.string("settings.pattern.deleteConfirmAction"),
                     cancelTitle: SettingsLocalization.string("settings.action.cancel"),
                     isDestructive: requestedAction.isDestructive,
                     isWorking: model.isWorking,
@@ -1642,6 +1783,8 @@ private struct DutyPatternSettingsModal: View {
                     Text(CalendarLocalization.text("calendar.pattern.holidayOff"))
                         .font(DPTypography.body)
                         .foregroundStyle(DPColor.textPrimary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                     Spacer()
                     SettingsSwitch(isOn: holidayOff)
                 }
@@ -1656,7 +1799,7 @@ private struct DutyPatternSettingsModal: View {
             .accessibilityAddTraits(.isButton)
 
             if let details = model.dutyPattern?.pattern {
-                Text("\(CalendarLocalization.text("calendar.pattern.effectiveFrom")) \(details.effectiveFrom.rawValue)")
+                Text("\(CalendarLocalization.text("calendar.pattern.effectiveFrom")) \(DutyPatternDisplay.effectiveFrom(details.effectiveFrom))")
                     .font(DPTypography.supporting)
                     .foregroundStyle(DPColor.textMuted)
             }
@@ -1881,9 +2024,12 @@ private struct PasswordChangeView: View {
     @State private var currentPassword = ""
     @State private var newPassword = ""
     @State private var confirmation = ""
+    @State private var editedFields: Set<Field> = []
+    @State private var touchedFields: Set<Field> = []
+    @State private var failureKey: String?
     @FocusState private var focusedField: Field?
 
-    private enum Field { case current, new, confirmation }
+    private typealias Field = PasswordChangeValidation.Field
 
     var body: some View {
         DPModalPanel(maximumPanelHeight: maximumHeight, scrollTarget: focusedField) {
@@ -1895,12 +2041,12 @@ private struct PasswordChangeView: View {
         } content: {
             bodyContent
         } footer: {
-            SettingsModalActions {
+            SettingsModalActions(errorMessage: failureKey.map { SettingsLocalization.string($0) }) {
                 Button(action: dismiss) {
-                    SettingsLocalization.text("settings.action.close")
+                    SettingsLocalization.text("settings.action.cancel")
                         .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(DPSecondaryButtonStyle())
+                .buttonStyle(DPOutlineButtonStyle())
                 .disabled(model.isWorking)
                 Button(action: changePassword) {
                     SettingsLocalization.text("settings.action.save")
@@ -1910,6 +2056,9 @@ private struct PasswordChangeView: View {
                 .disabled(validationKey != nil || model.isWorking)
             }
         }
+        .onChange(of: focusedField) { previous, _ in
+            if let previous, editedFields.contains(previous) { touchedFields.insert(previous) }
+        }
     }
 
     private var bodyContent: some View {
@@ -1917,8 +2066,8 @@ private struct PasswordChangeView: View {
             passwordField("settings.password.current", text: $currentPassword, field: .current, contentType: .password)
             passwordField("settings.password.new", text: $newPassword, field: .new, contentType: .newPassword)
             passwordField("settings.password.confirm", text: $confirmation, field: .confirmation, contentType: .newPassword)
-            if let validationKey {
-                SettingsLocalization.text(validationKey)
+            if let visibleIssue {
+                SettingsLocalization.text(visibleIssue.key)
                     .font(DPTypography.supporting)
                     .foregroundStyle(DPColor.danger)
             }
@@ -1927,6 +2076,8 @@ private struct PasswordChangeView: View {
     }
 
     private func changePassword() {
+        guard validationKey == nil, !model.isWorking else { return }
+        failureKey = nil
         Task {
             do {
                 try await model.changePassword(
@@ -1935,7 +2086,12 @@ private struct PasswordChangeView: View {
                     newPassword: newPassword
                 )
                 await completion()
-            } catch {}
+            } catch {
+                // The failure stays inside the modal; clearing the notice keeps the
+                // screen-level alert from repeating it after the modal closes.
+                failureKey = model.noticeKey ?? "settings.password.failed"
+                model.clearNotice()
+            }
         }
     }
 
@@ -1952,17 +2108,60 @@ private struct PasswordChangeView: View {
             SecureField(SettingsLocalization.string(titleKey), text: text)
                 .textContentType(contentType)
                 .focused($focusedField, equals: field)
-                .dpInputChrome(isFocused: focusedField == field)
+                .dpInputChrome(isFocused: focusedField == field, isInvalid: visibleIssue?.field == field)
+                .onChange(of: text.wrappedValue) { _, value in
+                    // Leaving an edited field marks it touched (see `body`); so does clearing it.
+                    editedFields.insert(field)
+                    if value.isEmpty { touchedFields.insert(field) }
+                    failureKey = nil
+                }
         }
         .id(field)
     }
 
-    private var validationKey: String? {
-        if currentPassword.isEmpty { return "settings.password.currentRequired" }
-        if !(8...20).contains(newPassword.count) { return "settings.password.length" }
-        if currentPassword == newPassword { return "settings.password.same" }
-        if newPassword != confirmation { return "settings.password.mismatch" }
-        return nil
+    private var issues: [PasswordChangeValidation.Issue] {
+        PasswordChangeValidation.issues(
+            currentPassword: currentPassword,
+            newPassword: newPassword,
+            confirmation: confirmation
+        )
+    }
+
+    private var validationKey: String? { issues.first?.key }
+
+    private var visibleIssue: PasswordChangeValidation.Issue? {
+        PasswordChangeValidation.visibleIssue(in: issues, touched: touchedFields)
+    }
+}
+
+/// Password rules, in the order they are reported. A rule's message stays hidden
+/// until the field it belongs to has been touched: edited and then left, or cleared.
+nonisolated enum PasswordChangeValidation {
+    enum Field: Hashable { case current, new, confirmation }
+
+    struct Issue: Equatable {
+        let key: String
+        let field: Field
+    }
+
+    static func issues(currentPassword: String, newPassword: String, confirmation: String) -> [Issue] {
+        var issues: [Issue] = []
+        if currentPassword.isEmpty {
+            issues.append(Issue(key: "settings.password.currentRequired", field: .current))
+        }
+        if !(8...20).contains(newPassword.count) {
+            issues.append(Issue(key: "settings.password.length", field: .new))
+        } else if currentPassword == newPassword {
+            issues.append(Issue(key: "settings.password.same", field: .new))
+        }
+        if newPassword != confirmation {
+            issues.append(Issue(key: "settings.password.mismatch", field: .confirmation))
+        }
+        return issues
+    }
+
+    static func visibleIssue(in issues: [Issue], touched: Set<Field>) -> Issue? {
+        issues.first { touched.contains($0.field) }
     }
 }
 
@@ -2002,12 +2201,12 @@ private struct ProfileNameChangeModal: View {
         } content: {
             bodyContent
         } footer: {
-            SettingsModalActions {
+            SettingsModalActions(errorMessage: errorMessage) {
                 Button(action: dismiss) {
-                    SettingsLocalization.text("settings.action.close")
+                    SettingsLocalization.text("settings.action.cancel")
                         .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(DPSecondaryButtonStyle())
+                .buttonStyle(DPOutlineButtonStyle())
                 .disabled(model.isWorking)
                 Button(action: submit) {
                     SettingsLocalization.text("settings.action.save")
@@ -2018,6 +2217,18 @@ private struct ProfileNameChangeModal: View {
                 .accessibilityIdentifier("settings.name.save")
             }
         }
+        .onDisappear(perform: clearError)
+    }
+
+    private var errorMessage: String? {
+        guard model.noticeIsError, let key = model.noticeKey else { return nil }
+        return SettingsLocalization.string(key)
+    }
+
+    // A failure belongs to this modal only, so the screen-level notice alert must
+    // not repeat it once the modal closes.
+    private func clearError() {
+        if model.noticeIsError { model.clearNotice() }
     }
 
     private var trimmedName: String {
@@ -2038,6 +2249,7 @@ private struct ProfileNameChangeModal: View {
                 .foregroundStyle(DPColor.textPrimary)
             TextField(SettingsLocalization.string("settings.profile.name"), text: $name)
                 .onChange(of: name) { _, value in
+                    clearError()
                     if !SsoSignupNamePolicy.fits(value) {
                         name = SsoSignupNamePolicy.truncated(value)
                     }
@@ -2051,11 +2263,6 @@ private struct ProfileNameChangeModal: View {
                 .font(DPTypography.caption)
                 .foregroundStyle(DPColor.textMuted)
                 .frame(maxWidth: .infinity, alignment: .trailing)
-            if model.noticeIsError, let key = model.noticeKey {
-                SettingsLocalization.text(key)
-                    .font(DPTypography.supporting)
-                    .foregroundStyle(DPColor.danger)
-            }
         }
         .padding(DPSpacing.large)
     }
@@ -2063,6 +2270,7 @@ private struct ProfileNameChangeModal: View {
     private func submit() {
         guard canSave else { return }
         focused = false
+        clearError()
         let name = trimmedName
         Task {
             await save(name)
@@ -2089,12 +2297,12 @@ private struct AuxiliaryAccountModal: View {
         } content: {
             bodyContent
         } footer: {
-            SettingsModalActions {
+            SettingsModalActions(errorMessage: errorMessage) {
                 Button(action: dismiss) {
-                    SettingsLocalization.text("settings.action.close")
+                    SettingsLocalization.text("settings.action.cancel")
                         .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(DPSecondaryButtonStyle())
+                .buttonStyle(DPOutlineButtonStyle())
                 .disabled(model.isWorking)
                 Button(action: createAccount) {
                     SettingsLocalization.text("settings.action.create")
@@ -2104,6 +2312,16 @@ private struct AuxiliaryAccountModal: View {
                 .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || model.isWorking)
             }
         }
+        .onDisappear(perform: clearError)
+    }
+
+    private var errorMessage: String? {
+        guard model.noticeIsError, let key = model.noticeKey else { return nil }
+        return SettingsLocalization.string(key)
+    }
+
+    private func clearError() {
+        if model.noticeIsError { model.clearNotice() }
     }
 
     private var bodyContent: some View {
@@ -2116,6 +2334,7 @@ private struct AuxiliaryAccountModal: View {
                 .foregroundStyle(DPColor.textPrimary)
             TextField(SettingsLocalization.string("settings.auxiliary.name"), text: $name)
                 .onChange(of: name) { _, value in
+                    clearError()
                     if !SsoSignupNamePolicy.fits(value) {
                         name = SsoSignupNamePolicy.truncated(value)
                     }
@@ -2135,6 +2354,7 @@ private struct AuxiliaryAccountModal: View {
     private func createAccount() {
         let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedName.isEmpty, !model.isWorking else { return }
+        clearError()
         Task {
             await model.createAuxiliaryAccount(name: trimmedName)
             if !model.noticeIsError { dismiss() }

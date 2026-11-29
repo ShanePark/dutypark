@@ -110,7 +110,6 @@ final class OAuthSignupPresentationTests: XCTestCase {
             "auth.oauth.close",
             "auth.oauth.apple",
             "auth.oauth.signup.discard.action",
-            "auth.oauth.signup.discard.continue",
             "auth.oauth.signup.discard.message",
             "auth.oauth.signup.discard.title",
             "auth.oauth.signup.privacy",

@@ -464,8 +464,8 @@ struct SupportFeatureTests {
     func historyDatesUseTheSelectedLocale() {
         let value = LocalDateTimeValue(rawValue: "2026-08-12T09:51:51.163702")
 
-        #expect(MyInquiryPresentation.date(value, locale: Locale(identifier: "ko")) == "2026.08.12")
-        #expect(MyInquiryPresentation.date(value, locale: Locale(identifier: "en")) == "Aug 12, 2026")
+        #expect(MyInquiryPresentation.date(value, locale: Locale(identifier: "ko")) == "2026.08.12 (수)")
+        #expect(MyInquiryPresentation.date(value, locale: Locale(identifier: "en")) == "2026.08.12 (Wed)")
     }
 
     @Test
@@ -799,6 +799,25 @@ struct SupportFeatureTests {
         #expect(updated.status == .canceled)
     }
 
+    /// The collapsed row previews the reason; once expanded, the labelled "Reason" row
+    /// shows it, so it appears only once.
+    @Test
+    func anExpandedReportShowsItsReasonOnce() throws {
+        let source = try String(
+            contentsOf: URL(fileURLWithPath: #filePath)
+                .deletingLastPathComponent()
+                .deletingLastPathComponent()
+                .appending(path: "Dutypark/Features/Support/MyReportListView.swift"),
+            encoding: .utf8
+        )
+        let preview = try #require(
+            source.range(of: "if !isExpanded {\n                            Text(verbatim: MyReportPresentation.reasonText(report.reason))")
+        )
+        #expect(!preview.isEmpty)
+        #expect(source.components(separatedBy: "MyReportPresentation.reasonText(report.reason)").count == 3)
+        #expect(source.contains("label: \"support.reports.reason\""))
+    }
+
     @Test
     func theSupportCatalogIsFullyTranslated() throws {
         let catalogURL = URL(fileURLWithPath: #filePath)
@@ -864,7 +883,7 @@ struct SupportFeatureTests {
                 "support.reports.cancel.confirmTitle",
                 "support.reports.cancel.confirmMessage",
                 "support.reports.cancel.confirmAction",
-                "support.reports.cancel.keep",
+                "support.reports.cancel.dismiss",
                 "support.reports.cancel.errorTitle",
                 "support.reports.cancel.error",
                 "support.reports.cancel.error.notOpen",

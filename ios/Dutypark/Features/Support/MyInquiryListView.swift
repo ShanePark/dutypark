@@ -26,22 +26,12 @@ struct MyInquiryListView: View {
                 .padding(.vertical, DPSpacing.extraLarge)
                 .accessibilityIdentifier("support.history.loading")
         } else if model.inquiryLoadFailed && model.inquiries.isEmpty {
-            VStack(spacing: DPSpacing.compact) {
-                Text(verbatim: SupportLocalization.text("support.history.loadFailed"))
-                    .font(DPTypography.label)
-                    .foregroundStyle(DPColor.textMuted)
-                    .multilineTextAlignment(.center)
-
-                Button {
-                    Task { await model.loadInquiries() }
-                } label: {
-                    Text(verbatim: SupportLocalization.text("support.history.retry"))
-                }
-                .buttonStyle(DPSecondaryButtonStyle())
-                .accessibilityIdentifier("support.history.retry")
-            }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, DPSpacing.extraLarge)
+            DPErrorState(
+                title: LocalizedStringKey(SupportLocalization.text("support.history.loadFailed")),
+                retryTitle: LocalizedStringKey(SupportLocalization.text("support.history.retry")),
+                retryAction: { Task { await model.loadInquiries() } }
+            )
+            .padding(.vertical, DPSpacing.medium)
             .padding(.horizontal, DPSpacing.medium)
         } else if model.inquiries.isEmpty {
             VStack(spacing: DPSpacing.compact) {

@@ -474,17 +474,7 @@ nonisolated enum MyInquiryPresentation {
             ? "yyyy-MM-dd'T'HH:mm:ss.SSSSSS"
             : "yyyy-MM-dd'T'HH:mm:ss"
         guard let date = parser.date(from: value.rawValue) else { return value.rawValue }
-
-        let supportedLocale = AppLocalization.supportedLocale(
-            languageCode: locale.identifier,
-            preferredLanguages: []
-        )
-        let formatter = DateFormatter()
-        formatter.calendar = Calendar(identifier: .gregorian)
-        formatter.locale = supportedLocale
-        formatter.timeZone = .current
-        formatter.dateFormat = supportedLocale.identifier == "ko" ? "yyyy.MM.dd" : "MMM d, yyyy"
-        return formatter.string(from: date)
+        return DPDisplayDateFormat.date(date, locale: locale)
     }
 }
 

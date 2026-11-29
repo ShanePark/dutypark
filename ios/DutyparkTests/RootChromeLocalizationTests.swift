@@ -15,7 +15,7 @@ struct RootChromeLocalizationTests {
         #expect(RootChromeLocalization.localizable("root.menu.settings", locale: korean) == "설정")
         #expect(RootChromeLocalization.notifications("notifications.title", locale: korean) == "알림")
         #expect(RootChromeLocalization.notifications("notifications.common.close", locale: korean) == "알림 닫기")
-        #expect(RootChromeLocalization.notifications("notifications.common.loading", locale: korean) == "불러오는 중...")
+        #expect(RootChromeLocalization.notifications("notifications.common.loading", locale: korean) == "불러오는 중…")
         #expect(RootChromeLocalization.notifications("notifications.common.empty", locale: korean) == "알림이 없습니다")
         #expect(RootChromeLocalization.notifications("notifications.dropdown.viewAll", locale: korean) == "전체보기")
     }

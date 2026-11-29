@@ -23,6 +23,7 @@ struct AppRootView: View {
     @Environment(\.scenePhase) private var scenePhase
     @StateObject private var push = APNsRegistrationManager.shared
     @StateObject private var offlineSyncCoordinator = OfflineSyncCoordinator.shared
+    @State private var continuesPushPermissionRequest = false
 
     var body: some View {
         Group {
@@ -73,17 +74,26 @@ struct AppRootView: View {
         } message: {
             Text("auth.logout.serverWarning.message")
         }
-        .alert(
-            SettingsLocalization.string("settings.push.permissionTitle"),
-            isPresented: $push.showsPermissionPreprompt
-        ) {
-            Button(SettingsLocalization.string("settings.action.cancel"), role: .cancel) {}
-            Button(SettingsLocalization.string("settings.push.continue")) {
+        .dpConfirmation(
+            isPresented: $push.showsPermissionPreprompt,
+            copy: DPConfirmationCopy(
+                title: SettingsLocalization.string("settings.push.permissionTitle"),
+                message: SettingsLocalization.string("settings.push.permissionMessage"),
+                confirmTitle: SettingsLocalization.string("settings.push.continue"),
+                cancelTitle: SettingsLocalization.string("settings.action.cancel")
+            ),
+            finishDismissal: {
+                push.showsPermissionPreprompt = false
+                guard continuesPushPermissionRequest else { return }
+                continuesPushPermissionRequest = false
+                // The system permission prompt follows once the panel has left.
                 Task { await push.continuePermissionRequest() }
+            },
+            confirm: { dismiss in
+                continuesPushPermissionRequest = true
+                dismiss()
             }
-        } message: {
-            SettingsLocalization.text("settings.push.permissionMessage")
-        }
+        )
     }
 
     @ViewBuilder

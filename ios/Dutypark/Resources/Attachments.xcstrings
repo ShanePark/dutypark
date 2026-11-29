@@ -85,7 +85,7 @@
     } },
     "attachment.error.cameraPermissionDenied" : { "localizations" : {
       "en" : { "stringUnit" : { "state" : "translated", "value" : "Allow camera access in Settings to take a photo." } },
-      "ko" : { "stringUnit" : { "state" : "translated", "value" : "사진을 촬영하려면 설정에서 카메라 접근 권한을 허용해주세요." } }
+      "ko" : { "stringUnit" : { "state" : "translated", "value" : "사진을 촬영하려면 설정에서 카메라 접근 권한을 허용해 주세요." } }
     } },
     "attachment.error.cameraUnavailable" : { "localizations" : {
       "en" : { "stringUnit" : { "state" : "translated", "value" : "Camera is not available on this device." } },
@@ -125,7 +125,7 @@
     } },
     "attachment.error.tooLarge" : { "localizations" : {
       "en" : { "stringUnit" : { "state" : "translated", "value" : "Please choose a file smaller than 10 MB." } },
-      "ko" : { "stringUnit" : { "state" : "translated", "value" : "10MB 미만의 파일을 선택해주세요." } }
+      "ko" : { "stringUnit" : { "state" : "translated", "value" : "10MB 미만의 파일을 선택해 주세요." } }
     } },
     "attachment.error.unreadable" : { "localizations" : {
       "en" : { "stringUnit" : { "state" : "translated", "value" : "The selected file could not be read." } },

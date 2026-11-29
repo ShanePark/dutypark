@@ -1316,9 +1316,8 @@ private struct ImpersonationBanner: View {
                 Button(RootChromeLocalization.settings("settings.managed.restore")) {
                     Task { await session.restoreOriginalAccount() }
                 }
-                .font(DPFont.bold(size: 12, relativeTo: .caption))
-                .buttonStyle(.bordered)
-                .tint(DPColor.warningHover)
+                .buttonStyle(DPOutlineButtonStyle())
+                .lineLimit(1)
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 6)
@@ -1355,8 +1354,11 @@ private struct NotificationDropdown: View {
         Array(store.notifications.prefix(10))
     }
 
-    private var hasUnreadDisplayedNotifications: Bool {
-        displayedNotifications.contains { !$0.isRead }
+    private var canMarkAllAsRead: Bool {
+        NotificationBulkActionPolicy.canMarkAllAsRead(
+            unreadCount: store.unreadCount,
+            hasLoadedUnread: store.notifications.contains { !$0.isRead }
+        )
     }
 
     var body: some View {
@@ -1377,7 +1379,7 @@ private struct NotificationDropdown: View {
                 ) {
                     Task { try? await store.markAllAsRead() }
                 }
-                .disabled(!hasUnreadDisplayedNotifications)
+                .disabled(!canMarkAllAsRead)
             }
             .padding(.horizontal, DPSpacing.medium)
             .frame(minHeight: DPSize.minimumTouchTarget)
@@ -1514,11 +1516,7 @@ private struct NotificationDropdownRow: View {
                     NotificationDropdownActorAvatar(notification: notification)
 
                     if !notification.isRead {
-                        Circle()
-                            .fill(DPColor.accent)
-                            .frame(width: 10, height: 10)
-                            .overlay(Circle().stroke(DPColor.backgroundCard, lineWidth: 2))
-                            .offset(x: 2, y: -2)
+                        NotificationUnreadDot()
                     }
                 }
 
@@ -1541,7 +1539,7 @@ private struct NotificationDropdownRow: View {
             .padding(.horizontal, DPSpacing.medium)
             .padding(.vertical, DPSpacing.compact)
             .frame(minHeight: 60)
-            .background(notification.isRead ? DPColor.backgroundCard : DPColor.backgroundTertiary)
+            .background { NotificationRowBackground(isRead: notification.isRead) }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

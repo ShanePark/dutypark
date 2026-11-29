@@ -36,7 +36,7 @@ struct AppTabTests {
     func localizedTitlesAreTranslatedInEverySupportedLanguage() {
         #expect(
             AppTab.allCases.map { title(for: $0, locale: .korean) }
-                == ["홈", "달력", "할일", "팀", "더보기"]
+                == ["홈", "달력", "할 일", "팀", "더보기"]
         )
         #expect(
             AppTab.allCases.map { title(for: $0, locale: .english) }

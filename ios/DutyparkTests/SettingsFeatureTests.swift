@@ -164,6 +164,8 @@ struct SettingsFeatureTests {
             "settings.sessions.empty",
             "settings.sessions.justNow",
             "settings.sessions.ipLabel",
+            "settings.sessions.ipLocal",
+            "settings.sessions.viewAll",
             "settings.sessions.deviceLabel",
             "settings.sessions.browserLabel",
             "settings.sessions.appLabel",
@@ -206,16 +208,10 @@ struct SettingsFeatureTests {
         #expect(!model.noticeIsError)
     }
 
-    /// A long email must stay fully readable on narrow screens, so it may break right
-    /// after the `@` instead of mid-domain.
+    /// A8: identifiers such as the email stay on one line and truncate in the middle,
+    /// while other basic-info values keep wrapping.
     @Test
-    func myInfoEmailCanWrapRightAfterTheAtSign() {
-        #expect(MyInfoEmailDisplay.wrappable("test@duty.park") == "test@\u{200B}duty.park")
-        #expect(MyInfoEmailDisplay.wrappable("no-at-sign") == "no-at-sign")
-    }
-
-    @Test
-    func myInfoBasicInfoValuesWrapInsteadOfTruncating() throws {
+    func myInfoEmailStaysOnOneLineWhileOtherValuesWrap() throws {
         let root = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent()
             .deletingLastPathComponent()
@@ -229,10 +225,41 @@ struct SettingsFeatureTests {
         )
         let row = source[start.upperBound..<end.lowerBound]
 
-        #expect(!row.contains(".lineLimit(1)"), "A one-line value truncates a long email")
-        #expect(row.contains(".fixedSize(horizontal: false, vertical: true)"))
+        #expect(row.contains(".lineLimit(isIdentifier ? 1 : nil)"))
+        #expect(row.contains(".truncationMode(.middle)"))
+        #expect(
+            row.contains(".minimumScaleFactor(isIdentifier ? 0.8 : 1)"),
+            "A short email shrinks slightly before it is ever middle-truncated"
+        )
+        #expect(row.contains(".fixedSize(horizontal: false, vertical: !isIdentifier)"))
         #expect(row.contains("HStack(alignment: .firstTextBaseline"), "Labels stay on the value's first line")
-        #expect(source.contains("MyInfoEmailDisplay.wrappable(email)"))
+        #expect(source.contains(#"memberInfoRow("envelope", "settings.profile.email", email, isIdentifier: true)"#))
+        #expect(!source.contains("MyInfoEmailDisplay"))
+    }
+
+    /// At 375pt the pattern "Edit" link stays on one line, and the account buttons stack
+    /// instead of truncating "Change password" when they do not fit side by side.
+    @Test
+    func myInfoActionLabelsStayWholeAtCompactWidth() throws {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+        let source = try String(
+            contentsOf: root.appending(path: "Dutypark/Features/Settings/MyInfoView.swift"),
+            encoding: .utf8
+        )
+        let editStart = try #require(source.range(of: #"SettingsLocalization.text("settings.pattern.edit")"#))
+        let edit = source[editStart.upperBound...].prefix(400)
+        #expect(edit.contains(".lineLimit(1)"))
+        #expect(edit.contains(".fixedSize()"))
+
+        let accountStart = try #require(source.range(of: "private var accountSection: some View"))
+        let accountEnd = try #require(
+            source.range(of: "private var snapshotScope", range: accountStart.upperBound..<source.endIndex)
+        )
+        let account = source[accountStart.upperBound..<accountEnd.lowerBound]
+        #expect(account.contains("ViewThatFits(in: .horizontal)"))
+        #expect(account.contains("VStack(spacing: DPSpacing.compact)"))
     }
 
     @Test
@@ -400,11 +427,16 @@ struct SettingsFeatureTests {
     @Test
     func sessionConfirmationsExplainTheAffectedScope() {
         let individual = SettingsSessionConfirmation.session(sessionToken(id: 9))
-        #expect(individual.titleKey == "settings.sessions.revokeTitle")
+        #expect(individual.titleKey == "settings.sessions.revokeConfirmTitle")
         #expect(individual.message.contains("Apple iOS Device"))
         #expect(individual.message.contains("Dutypark"))
-        #expect(individual.message.contains("127.0.0.1"))
+        #expect(individual.message.contains(SettingsLocalization.string("settings.sessions.ipLocal")))
+        #expect(!individual.message.contains("127.0.0.1"))
         #expect(!individual.message.contains("{device}"))
+        let remote = SettingsSessionConfirmation.session(
+            sessionToken(id: 10, remoteAddr: "2001:0db8:0000:0000:0000:0000:0000:0001")
+        )
+        #expect(remote.message.contains("(2001:db8::1)"))
 
         let allOthers = SettingsSessionConfirmation.otherSessions(count: 3)
         #expect(allOthers.titleKey == "settings.sessions.revokeOthersTitle")
@@ -418,6 +450,68 @@ struct SettingsFeatureTests {
             SettingsLocalization.string("settings.sessions.revokeOthersMessage", locale: .english)
                 .contains("keeping your current session")
         )
+    }
+
+    @Test
+    func passwordValidationOnlyShowsIssuesForTouchedFields() {
+        let issues = PasswordChangeValidation.issues(currentPassword: "", newPassword: "short", confirmation: "")
+        #expect(issues.map(\.field) == [.current, .new, .confirmation])
+        #expect(PasswordChangeValidation.visibleIssue(in: issues, touched: []) == nil)
+        #expect(PasswordChangeValidation.visibleIssue(in: issues, touched: [.new])?.key == "settings.password.length")
+        #expect(
+            PasswordChangeValidation.visibleIssue(in: issues, touched: [.confirmation, .current])?.key
+                == "settings.password.currentRequired"
+        )
+
+        let same = PasswordChangeValidation.issues(currentPassword: "abcd1234", newPassword: "abcd1234", confirmation: "abcd1234")
+        #expect(same == [.init(key: "settings.password.same", field: .new)])
+        #expect(PasswordChangeValidation.issues(currentPassword: "old12345", newPassword: "new12345", confirmation: "new12345").isEmpty)
+    }
+
+    @Test
+    func dutyPatternEffectiveDateUsesTheSharedDisplayFormat() {
+        #expect(DutyPatternDisplay.effectiveFrom(DateOnly(rawValue: "2026-08-01"), locale: .korean) == "2026.08.01 (토)")
+        #expect(DutyPatternDisplay.effectiveFrom(DateOnly(rawValue: "2026-08-01"), locale: .english) == "2026.08.01 (Sat)")
+        #expect(DutyPatternDisplay.effectiveFrom(DateOnly(rawValue: "invalid"), locale: .english) == "invalid")
+    }
+
+    @Test
+    func sessionPreviewKeepsTheCurrentDevicePlusTheFiveMostRecentOthers() {
+        let current = sessionToken(id: 1, isCurrent: true)
+        let others = (2...8).map { id in
+            sessionToken(id: Int64(id), lastUsed: "2026-08-\(String(format: "%02d", 20 - id))T10:00:00Z")
+        }
+        let sorted = SettingsSessionFormatter.sorted(others.reversed() + [current])
+
+        #expect(SettingsSessionListPolicy.preview(sorted).map(\.id) == [1, 2, 3, 4, 5, 6])
+        #expect(SettingsSessionListPolicy.showsViewAll(sorted))
+
+        let six = Array(sorted.prefix(6))
+        #expect(SettingsSessionListPolicy.preview(six).map(\.id) == six.map(\.id))
+        #expect(!SettingsSessionListPolicy.showsViewAll(six))
+        #expect(!SettingsSessionListPolicy.showsViewAll([]))
+
+        #expect(SettingsSessionListPolicy.viewAllTitle(totalCount: 8, locale: .korean) == "모두 보기 (8)")
+        #expect(SettingsSessionListPolicy.viewAllTitle(totalCount: 8, locale: .english) == "View all (8)")
+    }
+
+    @Test
+    func sessionAddressesAreCompressedAndLoopbackReadsAsLocal() {
+        for locale in [Locale.korean, .english] {
+            let local = SettingsLocalization.string("settings.sessions.ipLocal", locale: locale)
+            for loopback in ["::1", "0:0:0:0:0:0:0:1", "127.0.0.1", "127.0.1.5", " ::1 ", "::ffff:127.0.0.1"] {
+                #expect(SettingsSessionAddressPresentation.display(loopback, locale: locale) == local)
+            }
+        }
+        #expect(SettingsLocalization.string("settings.sessions.ipLocal", locale: .korean) == "로컬")
+        #expect(SettingsLocalization.string("settings.sessions.ipLocal", locale: .english) == "Local")
+
+        #expect(SettingsSessionAddressPresentation.display("2001:0DB8:0000:0000:0000:ff00:0042:8329") == "2001:db8::ff00:42:8329")
+        #expect(SettingsSessionAddressPresentation.display("fe80:0:0:0:0:0:0:1") == "fe80::1")
+        #expect(SettingsSessionAddressPresentation.display("203.0.113.7") == "203.0.113.7")
+        #expect(SettingsSessionAddressPresentation.display("not-an-ip") == "not-an-ip")
+        #expect(SettingsSessionAddressPresentation.display(nil) == "-")
+        #expect(SettingsSessionAddressPresentation.display("  ") == "-")
     }
 
     @Test
@@ -442,7 +536,7 @@ struct SettingsFeatureTests {
     @Test
     func consequentialSettingsActionsUseCentralConfirmationContent() {
         let photo = SettingsConfirmation.deleteProfilePhoto
-        #expect(photo.titleKey == "settings.photo.delete")
+        #expect(photo.titleKey == "settings.photo.deleteConfirmTitle")
         #expect(photo.message == SettingsLocalization.string("settings.photo.deleteConfirm"))
         #expect(
             SettingsLocalization.string("settings.photo.delete", locale: .korean)
@@ -452,11 +546,11 @@ struct SettingsFeatureTests {
             SettingsLocalization.string("settings.photo.delete", locale: .english)
                 == "Use default image"
         )
-        #expect(photo.confirmTitleKey == "settings.photo.delete")
+        #expect(photo.confirmTitleKey == "settings.photo.deleteConfirmAction")
         #expect(photo.isDestructive)
         #expect(
             SettingsLocalization.string("settings.photo.deleteConfirm", locale: .korean)
-                == "프로필 사진을 기본 이미지로 변경하시겠습니까?"
+                == "프로필 사진을 기본 이미지로 변경할까요?"
         )
         #expect(
             SettingsLocalization.string("settings.photo.deleteConfirm", locale: .english)
@@ -486,7 +580,7 @@ struct SettingsFeatureTests {
 
         let managedAccount = SettingsConfirmation.switchManagedAccount(id: 9, name: "Mina")
         #expect(managedAccount.message.contains("Mina"))
-        #expect(managedAccount.confirmTitleKey == "settings.managed.switch")
+        #expect(managedAccount.confirmTitleKey == "settings.managed.switchAction")
         #expect(!managedAccount.isDestructive)
 
         let sessions = SettingsConfirmation.session(.otherSessions(count: 2))
@@ -1255,7 +1349,8 @@ struct SettingsFeatureTests {
         id: Int64,
         lastUsed: String? = "2026-08-12T10:00:00Z",
         isCurrent: Bool = false,
-        clientType: SessionClientType? = nil
+        clientType: SessionClientType? = nil,
+        remoteAddr: String? = "127.0.0.1"
     ) -> SettingsRefreshToken {
         SettingsRefreshToken(
             memberName: "Test",
@@ -1263,7 +1358,7 @@ struct SettingsFeatureTests {
             validUntil: "2026-09-01T10:00:00Z",
             createdDate: "2026-08-01T10:00:00Z",
             lastUsed: lastUsed,
-            remoteAddr: "127.0.0.1",
+            remoteAddr: remoteAddr,
             id: id,
             userAgent: .init(os: "iOS", browser: "Dutypark", device: "Apple iOS Device"),
             isCurrentLogin: isCurrent,
