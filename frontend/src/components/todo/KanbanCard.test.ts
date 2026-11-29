@@ -16,3 +16,11 @@ describe('KanbanCard', () => {
     expect(kanbanCard).toContain('kanban-card-attachment-icon')
   })
 })
+
+describe('KanbanCard due date', () => {
+  it('shows the due date in the shared display format', () => {
+    expect(kanbanCard).toContain("import { formatDisplayDate } from '@/utils/date'")
+    expect(kanbanCard).toContain('formatDisplayDate(props.todo.dueDate)')
+    expect(kanbanCard).not.toContain('formatDateNumeric')
+  })
+})

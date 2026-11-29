@@ -12,6 +12,7 @@ import { useEscapeKey } from '@/composables/useEscapeKey'
 import { useSaveShortcut } from '@/composables/useSaveShortcut'
 import type { NormalizedAttachment, TaggableFriend, TodoStatus } from '@/types'
 import { useSwal } from '@/composables/useSwal'
+import { useTouchedFields } from '@/composables/useTouchedFields'
 import { hasUnsavedTodoChanges, type TodoDismissalDraft } from '@/utils/formDismissal'
 
 interface Props {
@@ -53,11 +54,12 @@ const isDesktop = ref(
 )
 let desktopMediaQuery: MediaQueryList | null = null
 
-const { showWarning, showError, confirm } = useSwal()
+const { showWarning, showError, confirmAction } = useSwal()
 
 const { t } = useI18n()
 
 const isTitleMissing = computed(() => !title.value.trim())
+const titleFields = useTouchedFields<'title'>()
 
 function emptyDraft(initialStatus: TodoStatus): TodoDismissalDraft {
   return {
@@ -89,13 +91,13 @@ function hasUnsavedChanges() {
 }
 
 async function confirmDiscardChanges() {
-  return confirm(
-    t('common.unsavedChanges.message'),
-    t('common.unsavedChanges.title'),
-    t('common.unsavedChanges.discard'),
-    t('common.actions.cancel'),
-    { animation: false },
-  )
+  return confirmAction({
+    title: 'common.unsavedChanges.title',
+    message: 'common.unsavedChanges.message',
+    confirmLabel: 'common.unsavedChanges.discard',
+    destructive: true,
+    animation: false,
+  })
 }
 
 const statusOptions = computed<Array<{ value: TodoStatus; label: string; icon: typeof ListTodo; colorClass: string }>>(() => [
@@ -264,6 +266,7 @@ watch(
       attachments.value = []
       sessionId.value = null
       isUploading.value = false
+      titleFields.reset()
     } else {
       closeStatusMenu()
     }
@@ -391,7 +394,8 @@ function onUploadError(message: string) {
                 maxlength="50"
                 class="form-control"
                 :placeholder="t('duty.todo.placeholders.title')"
-                :aria-invalid="isTitleMissing"
+                :aria-invalid="titleFields.showInvalid('title', isTitleMissing)"
+                @blur="titleFields.touch('title')"
               />
             </div>
 
@@ -541,20 +545,21 @@ function onUploadError(message: string) {
     <!-- Footer (sticky at bottom) -->
     <div class="todo-add-modal-footer modal-actions-compact modal-actions-end modal-footer-safe">
       <button
+        type="button"
         @click="handleClose"
-        class="flex-1 sm:flex-none px-4 py-2 rounded-lg transition btn-outline cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
+        class="m-btn m-btn-outline flex-1 sm:flex-none px-4 py-2 rounded-lg transition btn-outline cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
         :disabled="isUploading"
       >
-        {{ t('common.actions.close') }}
+        <span>{{ t('common.actions.cancel') }}</span>
       </button>
       <button
         ref="saveButtonRef"
         @click="handleSave"
         :disabled="isTitleMissing || isUploading"
         aria-keyshortcuts="Control+Enter Meta+Enter"
-        class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 whitespace-nowrap px-4 py-2 bg-dp-accent text-dp-text-on-dark rounded-lg hover:bg-dp-accent-hover transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+        class="m-btn m-btn-primary flex-1 sm:flex-none inline-flex items-center justify-center gap-2 whitespace-nowrap px-4 py-2 bg-dp-accent text-dp-text-on-dark rounded-lg hover:bg-dp-accent-hover transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
       >
-        {{ isUploading ? t('duty.common.uploading') : t('duty.todo.actions.save') }}
+        <span>{{ isUploading ? t('duty.common.uploading') : t('duty.todo.actions.save') }}</span>
         <SaveShortcutHint />
       </button>
     </div>

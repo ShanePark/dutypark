@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { Paperclip, CalendarCheck } from '@lucide/vue'
 import MemberTagChips from '@/components/common/MemberTagChips.vue'
 import { toDisplayTagMember } from '@/utils/tagMembers'
-import { formatDateNumeric } from '@/utils/date'
+import { formatDisplayDate } from '@/utils/date'
 import type { Todo } from '@/types'
 
 interface Props {
@@ -18,7 +18,7 @@ const emit = defineEmits<{
 
 const formattedDueDate = computed(() => {
   if (!props.todo.dueDate) return null
-  return formatDateNumeric(props.todo.dueDate)
+  return formatDisplayDate(props.todo.dueDate)
 })
 
 const ownerTagMembers = computed(() => {

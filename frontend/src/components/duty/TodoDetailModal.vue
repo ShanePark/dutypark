@@ -10,6 +10,7 @@ import {
   Calendar,
   Clock,
   CheckCircle2,
+  ChevronLeft,
 } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 import BaseModal from '@/components/common/BaseModal.vue'
@@ -27,13 +28,14 @@ import { attachmentApi } from '@/api/attachment'
 import { useSwal } from '@/composables/useSwal'
 import { useSaveShortcut } from '@/composables/useSaveShortcut'
 import { hasUnsavedTodoChanges } from '@/utils/formDismissal'
-import { formatDateKorean } from '@/utils/date'
+import { formatDisplayDate, formatDisplayDateTime } from '@/utils/date'
+import { useTouchedFields } from '@/composables/useTouchedFields'
 import { toDisplayTagMember } from '@/utils/tagMembers'
 import type { NormalizedAttachment, TaggableFriend, Todo as TodoDto, TodoStatus } from '@/types'
 
 type TodoDetailItem = Omit<TodoDto, 'attachments'>
 
-const { showWarning, showError, confirm } = useSwal()
+const { showWarning, showError, confirmAction } = useSwal()
 const { t } = useI18n()
 
 function getStatusLabel(status: string): string {
@@ -89,6 +91,9 @@ const emit = defineEmits<{
 }>()
 
 const isEditMode = ref(false)
+// Only an editor pushed from the detail view has a detail to go back to.
+const isEditFromDetail = ref(false)
+const editFields = useTouchedFields<'title'>()
 const editTitle = ref('')
 const editContent = ref('')
 const editDueDate = ref('')
@@ -129,13 +134,13 @@ function hasUnsavedEditChanges() {
 }
 
 async function confirmDiscardChanges() {
-  return confirm(
-    t('common.unsavedChanges.message'),
-    t('common.unsavedChanges.title'),
-    t('common.unsavedChanges.discard'),
-    t('common.actions.cancel'),
-    { animation: false },
-  )
+  return confirmAction({
+    title: 'common.unsavedChanges.title',
+    message: 'common.unsavedChanges.message',
+    confirmLabel: 'common.unsavedChanges.discard',
+    destructive: true,
+    animation: false,
+  })
 }
 
 const selectedTagSummaries = computed(() => {
@@ -146,6 +151,7 @@ const selectedTagSummaries = computed(() => {
 })
 
 const isEditTitleMissing = computed(() => !editTitle.value.trim())
+const showEditTitleInvalid = computed(() => editFields.showInvalid('title', isEditTitleMissing.value))
 const isEditSaveDisabled = computed(() => {
   return isEditTitleMissing.value || isUploading.value || props.statusChangePending
 })
@@ -160,6 +166,8 @@ watch(
       editTagFriendIds.value = props.todo.tags.flatMap((tag) => tag.id == null ? [] : [tag.id])
       sessionId.value = null
       isUploading.value = false
+      isEditFromDetail.value = false
+      editFields.reset()
 
       // Load attachments from API
       await loadAttachments()
@@ -244,6 +252,8 @@ const todoTagMembers = computed(() => {
 function enterEditMode() {
   if (!props.todo || props.todo.isTagged || props.statusChangePending) return
   isEditMode.value = true
+  isEditFromDetail.value = true
+  editFields.reset()
   editTitle.value = props.todo.title
   editContent.value = props.todo.content
   editDueDate.value = props.todo.dueDate || ''
@@ -261,6 +271,7 @@ async function cancelEdit() {
 
     await fileUploaderRef.value?.discardSession()
     isEditMode.value = false
+    isEditFromDetail.value = false
     if (props.todo) {
       editTitle.value = props.todo.title
       editContent.value = props.todo.content
@@ -304,6 +315,7 @@ function saveEdit() {
     fileUploaderRef.value.cleanup()
   }
   isEditMode.value = false
+  isEditFromDetail.value = false
   sessionId.value = null
   isUploading.value = false
 }
@@ -318,6 +330,7 @@ async function handleClose() {
       await fileUploaderRef.value?.discardSession()
     }
     isEditMode.value = false
+    isEditFromDetail.value = false
     sessionId.value = null
     isUploading.value = false
     emit('close')
@@ -357,6 +370,17 @@ function onUploadError(message: string) {
   >
     <template v-if="todo">
       <div class="modal-header">
+        <button
+          v-if="isEditMode && isEditFromDetail"
+          type="button"
+          class="modal-back-btn m-only"
+          :aria-label="t('common.navigation.back')"
+          :title="t('common.navigation.back')"
+          :disabled="isUploading"
+          @click="cancelEdit"
+        >
+          <ChevronLeft class="w-6 h-6" aria-hidden="true" />
+        </button>
         <div class="min-w-0 flex-1">
           <div class="flex flex-wrap items-center gap-2">
             <h2 id="todo-detail-modal-title" class="truncate">{{ todo.title }}</h2>
@@ -364,7 +388,7 @@ function onUploadError(message: string) {
           <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
             <span class="inline-flex items-center gap-1 text-xs text-dp-text-muted">
               <Clock class="w-3.5 h-3.5 flex-shrink-0" />
-              {{ formatDateKorean(todo.createdDate) }}
+              {{ formatDisplayDateTime(todo.createdDate) }}
             </span>
           </div>
         </div>
@@ -389,7 +413,7 @@ function onUploadError(message: string) {
               :class="todo.isOverdue ? 'text-dp-danger font-medium' : ''"
               :style="!todo.isOverdue ? { color: 'var(--dp-text-secondary)' } : undefined"
             >
-              {{ t('duty.todo.fields.dueDate') }}: {{ formatDateKorean(todo.dueDate) }}
+              {{ t('duty.todo.fields.dueDate') }}: {{ formatDisplayDate(todo.dueDate) }}
               <span v-if="todo.isOverdue" class="text-dp-danger">({{ t('duty.todo.labels.overdue') }})</span>
             </span>
           </div>
@@ -433,7 +457,8 @@ function onUploadError(message: string) {
               type="text"
               maxlength="50"
               class="form-control"
-              :aria-invalid="isEditTitleMissing"
+              :aria-invalid="showEditTitleInvalid"
+              @blur="editFields.touch('title')"
             />
           </div>
 
@@ -530,7 +555,7 @@ function onUploadError(message: string) {
                   <CheckCircle2 v-if="todo.status === 'DONE'" class="h-4 w-4 flex-shrink-0" />
                   {{ getStatusLabel(todo.status) }}
                   <template v-if="todo.status === 'DONE' && todo.completedDate">
-                    ({{ formatDateKorean(todo.completedDate) }})
+                    ({{ formatDisplayDate(todo.completedDate) }})
                   </template>
                 </span>
 
@@ -594,20 +619,21 @@ function onUploadError(message: string) {
         </template>
         <template v-else>
           <button
+            type="button"
             @click="cancelEdit"
             :disabled="isUploading"
-            class="flex-1 sm:flex-none px-4 py-2 rounded-lg transition btn-outline cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
+            class="m-btn m-btn-outline flex-1 sm:flex-none px-4 py-2 rounded-lg transition btn-outline cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {{ t('common.actions.close') }}
+            <span>{{ t('common.actions.cancel') }}</span>
           </button>
           <button
             ref="saveButtonRef"
             @click="saveEdit"
             :disabled="isEditSaveDisabled"
             aria-keyshortcuts="Control+Enter Meta+Enter"
-            class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 whitespace-nowrap px-4 py-2 bg-dp-accent text-dp-text-on-dark rounded-lg hover:bg-dp-accent-hover transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+            class="m-btn m-btn-primary flex-1 sm:flex-none inline-flex items-center justify-center gap-2 whitespace-nowrap px-4 py-2 bg-dp-accent text-dp-text-on-dark rounded-lg hover:bg-dp-accent-hover transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
           >
-            {{ isUploading ? t('duty.common.uploading') : t('duty.todo.actions.save') }}
+            <span>{{ isUploading ? t('duty.common.uploading') : t('duty.todo.actions.save') }}</span>
             <SaveShortcutHint />
           </button>
         </template>

@@ -16,17 +16,19 @@ import KanbanCard from '@/components/todo/KanbanCard.vue'
 import TodoAddModal from '@/components/duty/TodoAddModal.vue'
 import TodoDetailModal from '@/components/duty/TodoDetailModal.vue'
 import ReportModal from '@/components/common/ReportModal.vue'
+import ErrorState from '@/components/common/ErrorState.vue'
 import type { TaggableFriend, Todo, TodoBoard, TodoStatus } from '@/types'
 import type { ReportSubmission, ReportTarget } from '@/types/report'
 
 const { t } = useI18n()
-const { showSuccess, showError, confirm, confirmDelete, toastSuccess } = useSwal()
+const { showSuccess, showError, confirmAction, toastSuccess } = useSwal()
 const contentFilterStore = useContentFilterStore()
 const dragClickGuard = useDragClickGuard()
 
 const board = ref<TodoBoard | null>(null)
 const boardScroller = ref<HTMLElement | null>(null)
 const isLoading = ref(false)
+const loadError = ref(false)
 const isAddModalOpen = ref(false)
 const addModalInitialStatus = ref<TodoStatus>('TODO')
 const isDetailModalOpen = ref(false)
@@ -75,6 +77,7 @@ function getStatusCount(status: TodoStatus): number {
 
 async function loadBoard() {
   isLoading.value = true
+  loadError.value = false
   try {
     board.value = await todoApi.getBoard()
     await nextTick()
@@ -88,7 +91,12 @@ async function loadBoard() {
     }, 50)
   } catch (error) {
     console.error('Failed to load board:', error)
-    showError(t('todoBoard.messages.loadFailed'))
+    // Without a board there is nothing to keep showing, so offer a retry instead of empty columns.
+    if (!board.value) {
+      loadError.value = true
+    } else {
+      showError(t('todoBoard.messages.loadFailed'))
+    }
   } finally {
     isLoading.value = false
   }
@@ -635,7 +643,13 @@ async function handleUpdateTodo(data: {
 
 async function handleDeleteTodo(todo: Pick<Todo, 'id' | 'title'>) {
   if (pendingStatusTodoIds.value.has(todo.id)) return
-  const confirmed = await confirmDelete(t('todoBoard.messages.deleteConfirm', { title: todo.title }))
+  const confirmed = await confirmAction({
+    title: 'todoBoard.messages.deleteTitle',
+    message: 'todoBoard.messages.deleteConfirm',
+    params: { title: todo.title },
+    confirmLabel: 'common.actions.delete',
+    destructive: true,
+  })
   if (!confirmed || pendingStatusTodoIds.value.has(todo.id)) return
 
   pendingStatusTodoIds.value.add(todo.id)
@@ -663,11 +677,12 @@ async function handleDeleteCompletedTodos() {
 
   isClearingCompleted.value = true
   try {
-    const confirmed = await confirmDelete(
-      t('todoBoard.messages.deleteCompletedConfirm'),
-      t('todoBoard.messages.deleteCompletedTitle'),
-      t('todoBoard.actions.clearCompleted'),
-    )
+    const confirmed = await confirmAction({
+      title: 'todoBoard.messages.deleteCompletedTitle',
+      message: 'todoBoard.messages.deleteCompletedConfirm',
+      confirmLabel: 'todoBoard.actions.clear',
+      destructive: true,
+    })
     if (!confirmed) return
 
     await todoApi.deleteCompletedTodos(completedTodoIds)
@@ -683,10 +698,13 @@ async function handleDeleteCompletedTodos() {
 
 async function handleUntagSelf(todo: Pick<Todo, 'id' | 'title'>) {
   if (pendingStatusTodoIds.value.has(todo.id)) return
-  const confirmed = await confirm(
-    t('todoBoard.messages.untagConfirm', { title: todo.title }),
-    t('todoBoard.messages.untagTitle'),
-  )
+  const confirmed = await confirmAction({
+    title: 'todoBoard.messages.untagTitle',
+    message: 'todoBoard.messages.untagConfirm',
+    params: { title: todo.title },
+    confirmLabel: 'todoBoard.actions.untag',
+    destructive: true,
+  })
   if (!confirmed || pendingStatusTodoIds.value.has(todo.id)) return
 
   pendingStatusTodoIds.value.add(todo.id)
@@ -799,6 +817,12 @@ onBeforeUnmount(() => {
       <div class="todo-board-spinner"></div>
       <p>{{ t('todoBoard.loading') }}</p>
     </div>
+
+    <ErrorState
+      v-else-if="loadError && !board"
+      :message="t('todoBoard.messages.loadFailed')"
+      @retry="loadBoard"
+    />
 
     <div
       v-else
@@ -1065,7 +1089,10 @@ onBeforeUnmount(() => {
 }
 
 .todo-board-tab-label {
+  min-width: 0;
+  overflow: hidden;
   text-align: left;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 

@@ -9,6 +9,7 @@ import { teamApi } from '@/api/team'
 import MemberSearchModal from '@/components/team/MemberSearchModal.vue'
 import BatchUploadModal from '@/components/team/BatchUploadModal.vue'
 import DutyTypeModal from '@/components/team/DutyTypeModal.vue'
+import PageHeader from '@/components/common/PageHeader.vue'
 import adminApi from '@/api/admin'
 import { resolveApiErrorMessage } from '@/utils/resolveApiError'
 import {
@@ -37,13 +38,15 @@ import {
   Eye,
   EyeOff,
   UserCog,
+  UserMinus,
+  RotateCcw,
 } from '@lucide/vue'
 
 const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
 const { t } = useI18n()
-const { showError, toastSuccess, confirmDelete, confirm } = useSwal()
+const { showError, toastSuccess, confirmAction } = useSwal()
 const { goBack } = useNavigateBack()
 const teamId = Number(route.params.teamId)
 
@@ -111,7 +114,13 @@ function closeMemberSearchModal() {
 
 async function removeMember(memberId: number) {
   const member = team.value?.members.find(m => m.id === memberId)
-  if (!await confirmDelete(t('team.manage.messages.removeMemberConfirm', { name: member?.name }))) return
+  if (!await confirmAction({
+    title: 'team.manage.confirm.removeMember.title',
+    message: 'team.manage.messages.removeMemberConfirm',
+    params: { name: member?.name ?? '' },
+    confirmLabel: 'team.manage.actions.removeMember',
+    destructive: true,
+  })) return
 
   saving.value = true
   try {
@@ -127,7 +136,12 @@ async function removeMember(memberId: number) {
 }
 
 async function assignManager(member: TeamMemberDto) {
-  if (!await confirm(t('team.manage.messages.assignManagerConfirm', { name: member.name }))) return
+  if (!await confirmAction({
+    title: 'team.manage.confirm.assignManager.title',
+    message: 'team.manage.messages.assignManagerConfirm',
+    params: { name: member.name },
+    confirmLabel: 'team.manage.confirm.assignManager.action',
+  })) return
 
   saving.value = true
   try {
@@ -143,7 +157,12 @@ async function assignManager(member: TeamMemberDto) {
 }
 
 async function unAssignManager(member: TeamMemberDto) {
-  if (!await confirm(t('team.manage.messages.unassignManagerConfirm', { name: member.name }))) return
+  if (!await confirmAction({
+    title: 'team.manage.confirm.revokeManager.title',
+    message: 'team.manage.messages.unassignManagerConfirm',
+    params: { name: member.name },
+    confirmLabel: 'team.manage.confirm.revokeManager.action',
+  })) return
 
   saving.value = true
   try {
@@ -160,15 +179,19 @@ async function unAssignManager(member: TeamMemberDto) {
 
 async function changeAdmin(member?: TeamMemberDto) {
   const message = member
-    ? t(
-        canAssignFirstAdmin.value
-          ? 'team.manage.messages.assignAdminConfirm'
-          : 'team.manage.messages.changeAdminConfirm',
-        { name: member.name },
-      )
-    : t('team.manage.messages.resetAdminConfirm', { name: team.value?.adminName })
+    ? canAssignFirstAdmin.value
+      ? 'team.manage.messages.assignAdminConfirm'
+      : 'team.manage.messages.changeAdminConfirm'
+    : 'team.manage.messages.resetAdminConfirm'
+  const kind = member ? (canAssignFirstAdmin.value ? 'assignAdmin' : 'transferAdmin') : 'resetAdmin'
 
-  if (!await confirm(message)) return
+  if (!await confirmAction({
+    title: `team.manage.confirm.${kind}.title`,
+    message,
+    params: { name: member?.name ?? team.value?.adminName ?? '' },
+    confirmLabel: `team.manage.confirm.${kind}.action`,
+    destructive: !member,
+  })) return
 
   saving.value = true
   try {
@@ -230,7 +253,12 @@ async function updateDutyTypeVisibility(dutyType: DutyTypeDto) {
     ? 'team.manage.messages.hideDutyTypeConfirm'
     : 'team.manage.messages.restoreDutyTypeConfirm'
   try {
-    if (!await confirm(t(messageKey, { name: dutyType.name }))) return
+    if (!await confirmAction({
+      title: nextHidden ? 'team.manage.confirm.hideDutyType.title' : 'team.manage.confirm.restoreDutyType.title',
+      message: messageKey,
+      params: { name: dutyType.name },
+      confirmLabel: nextHidden ? 'team.manage.actions.hideDutyType' : 'team.manage.actions.restoreDutyType',
+    })) return
     await teamApi.updateDutyTypeVisibility(teamId, dutyType.id, nextHidden)
     toastSuccess(t(nextHidden
       ? 'team.manage.messages.hideDutyTypeSuccess'
@@ -299,10 +327,13 @@ function closeBatchUploadModal() {
 }
 
 async function removeTeam() {
-  const confirmed = await confirmDelete(
-    t('team.manage.messages.deleteTeamConfirm', { name: team.value?.name }),
-    t('team.manage.actions.deleteTeam')
-  )
+  const confirmed = await confirmAction({
+    title: 'team.manage.confirm.deleteTeam.title',
+    message: 'team.manage.messages.deleteTeamConfirm',
+    params: { name: team.value?.name ?? '' },
+    confirmLabel: 'common.actions.delete',
+    destructive: true,
+  })
   if (!confirmed) return
 
   try {
@@ -324,12 +355,28 @@ onMounted(() => {
 
 <template>
   <div class="max-w-4xl mx-auto px-2 sm:px-4 py-4">
+    <PageHeader
+      phone-only
+      show-back
+      back-fallback="/team"
+      :title="team ? t('team.manage.title', { name: team.name }) : t('team.view.actions.manage')"
+    >
+      <button
+        v-if="isAppAdmin && teamLoaded && !hasMember"
+        type="button"
+        @click="removeTeam"
+        class="m-btn m-btn-danger-text inline-flex min-h-11 items-center justify-center rounded-lg px-2 text-sm font-semibold cursor-pointer"
+      >
+        <span>{{ t('team.manage.actions.deleteTeam') }}</span>
+      </button>
+    </PageHeader>
+
     <div v-if="loading" class="flex items-center justify-center py-20">
       <Loader2 class="w-8 h-8 animate-spin text-dp-accent" />
     </div>
 
     <template v-else-if="team">
-      <div class="font-bold text-xl py-3 rounded-t-lg flex items-center justify-between px-4" :style="{ backgroundColor: 'var(--dp-modal-header-bg)', color: 'var(--dp-text-on-dark)' }">
+      <div class="m-hidden font-bold text-xl py-3 rounded-t-lg flex items-center justify-between px-4" :style="{ backgroundColor: 'var(--dp-modal-header-bg)', color: 'var(--dp-text-on-dark)' }">
         <button
           type="button"
           @click="goBack('/team')"
@@ -350,7 +397,7 @@ onMounted(() => {
         <span v-else class="w-16"></span>
       </div>
 
-    <div class="border rounded-b-lg overflow-hidden mb-4 bg-dp-bg-card border-dp-border-primary">
+    <div class="border rounded-b-lg max-sm:rounded-lg overflow-hidden mb-4 bg-dp-bg-card border-dp-border-primary">
       <div class="sm:hidden divide-y divide-dp-border-primary">
         <div class="px-4 py-3">
           <p class="text-xs font-medium text-dp-text-muted">
@@ -373,7 +420,7 @@ onMounted(() => {
               @click="changeAdmin()"
               class="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-dp-danger-border bg-dp-danger-soft px-2.5 py-2 text-sm font-medium text-dp-danger transition-colors hover:bg-dp-danger-soft-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-accent-ring cursor-pointer"
             >
-              <Trash2 class="w-3 h-3" />
+              <RotateCcw class="w-3.5 h-3.5" />
               {{ t('team.manage.actions.cancelAdmin') }}
             </button>
           </div>
@@ -478,15 +525,15 @@ onMounted(() => {
     </div>
 
     <div class="border rounded-lg overflow-hidden mb-4 bg-dp-bg-card border-dp-border-primary">
-      <div class="text-dp-text-on-dark px-4 py-3 flex flex-wrap items-center justify-between gap-2 bg-dp-surface-strong">
-        <h3 class="font-bold">{{ t('team.manage.fields.members') }}</h3>
+      <div class="text-dp-text-on-dark px-4 py-3 flex flex-wrap items-center justify-between gap-2 bg-dp-surface-strong max-sm:flex-nowrap max-sm:bg-transparent max-sm:text-dp-text-primary max-sm:border-b max-sm:border-dp-border-primary">
+        <h3 class="font-bold max-sm:min-w-0 max-sm:truncate">{{ t('team.manage.fields.members') }}</h3>
         <button
           type="button"
           @click="openMemberSearchModal"
-          class="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg bg-dp-accent px-3 text-sm font-semibold text-dp-text-on-dark shadow-sm transition-colors hover:bg-dp-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-accent-ring cursor-pointer"
+          class="m-btn m-btn-primary inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg bg-dp-accent px-3 text-sm font-semibold text-dp-text-on-dark shadow-sm transition-colors hover:bg-dp-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-accent-ring cursor-pointer"
         >
-          <UserPlus class="w-4 h-4" />
-          {{ t('team.manage.actions.addMember') }}
+          <UserPlus class="w-4 h-4 flex-shrink-0" />
+          <span>{{ t('team.manage.actions.addMember') }}</span>
         </button>
       </div>
 
@@ -577,15 +624,18 @@ onMounted(() => {
             <div class="flex items-center gap-2">
               <span class="text-sm text-dp-text-muted">{{ index + 1 }}</span>
               <span class="font-medium text-dp-text-primary">{{ member.name }}</span>
-              <Check v-if="member.isManager" class="w-4 h-4 text-dp-success" />
+              <span
+                v-if="member.isManager"
+                class="inline-flex items-center rounded-full border border-dp-accent-border bg-dp-accent-soft px-2 py-0.5 text-xs font-medium text-dp-accent"
+              >{{ t('team.manage.fields.manager') }}</span>
             </div>
             <button
               v-if="!member.isAdmin"
               type="button"
               @click="removeMember(member.id)"
-              class="inline-flex min-h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-dp-danger-border bg-dp-danger-soft px-2.5 py-2 text-xs font-medium text-dp-danger transition-colors hover:bg-dp-danger-soft-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-accent-ring"
+              class="inline-flex min-h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 text-sm font-medium text-dp-danger transition-colors hover:bg-dp-danger-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-accent-ring cursor-pointer"
             >
-              <Trash2 class="w-3 h-3" />
+              <UserMinus class="w-4 h-4" />
               {{ t('team.manage.actions.removeMember') }}
             </button>
           </div>
@@ -637,16 +687,16 @@ onMounted(() => {
     </div>
 
     <div class="border rounded-lg overflow-hidden bg-dp-bg-card border-dp-border-primary">
-      <div class="text-dp-text-on-dark px-4 py-3 flex items-center justify-between bg-dp-surface-strong">
-        <h3 class="font-bold">{{ t('team.manage.fields.dutyTypes') }}</h3>
+      <div class="text-dp-text-on-dark px-4 py-3 flex items-center justify-between bg-dp-surface-strong max-sm:bg-transparent max-sm:text-dp-text-primary max-sm:border-b max-sm:border-dp-border-primary">
+        <h3 class="font-bold max-sm:min-w-0 max-sm:truncate">{{ t('team.manage.fields.dutyTypes') }}</h3>
         <button
           type="button"
           @click="openAddDutyTypeModal"
           :disabled="saving"
-          class="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg bg-dp-accent px-3 text-sm font-semibold text-dp-text-on-dark shadow-sm transition-colors hover:bg-dp-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-accent-ring cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
+          class="m-btn m-btn-primary inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg bg-dp-accent px-3 text-sm font-semibold text-dp-text-on-dark shadow-sm transition-colors hover:bg-dp-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-accent-ring cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
         >
-          <Plus class="w-4 h-4" />
-          {{ t('team.manage.actions.addDutyType') }}
+          <Plus class="w-4 h-4 flex-shrink-0" />
+          <span>{{ t('team.manage.actions.addDutyType') }}</span>
         </button>
       </div>
 

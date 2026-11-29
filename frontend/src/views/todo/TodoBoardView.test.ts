@@ -312,15 +312,58 @@ describe('todo board mobile drag navigation', () => {
     expect(handler).toContain('const completedTodos = doneList.value')
     expect(handler).toContain('const completedTodoIds = completedTodos.map((todo) => todo.id)')
     expect(handler).toMatch(/completedTodoIds\.length === 0[\s\S]*?return/)
-    expect(handler).toContain('await confirmDelete(')
+    expect(handler).toContain('await confirmAction(')
     expect(handler).toContain('todoApi.deleteCompletedTodos(completedTodoIds)')
     expect(handler).not.toContain('ownedCount')
     expect(handler).not.toContain('taggedCount')
     expect(handler).not.toContain('deletedCount')
     expect(handler).not.toContain('untaggedCount')
-    expect(handler.indexOf('const completedTodoIds')).toBeLessThan(handler.indexOf('await confirmDelete('))
-    expect(handler.indexOf('await confirmDelete(')).toBeLessThan(handler.indexOf('todoApi.deleteCompletedTodos('))
+    expect(handler.indexOf('const completedTodoIds')).toBeLessThan(handler.indexOf('await confirmAction('))
+    expect(handler.indexOf('await confirmAction(')).toBeLessThan(handler.indexOf('todoApi.deleteCompletedTodos('))
     expect(handler).toContain('isClearingCompleted.value = true')
     expect(handler).toContain('finally')
+  })
+
+  it('asks each confirmation as a question with a short action verb', () => {
+    expect(script).not.toMatch(/\bconfirmDelete\(/)
+    expect(script).not.toMatch(/[^.\w]confirm\(/)
+    for (const [handlerName, title, confirmLabel] of [
+      ['handleDeleteTodo', 'todoBoard.messages.deleteTitle', 'common.actions.delete'],
+      ['handleDeleteCompletedTodos', 'todoBoard.messages.deleteCompletedTitle', 'todoBoard.actions.clear'],
+      ['handleUntagSelf', 'todoBoard.messages.untagTitle', 'todoBoard.actions.untag'],
+    ] as const) {
+      const start = script.indexOf(`async function ${handlerName}`)
+      const handler = script.slice(start, script.indexOf('\nasync function ', start + 1))
+      expect(handler).toContain('await confirmAction({')
+      expect(handler).toContain(`title: '${title}'`)
+      expect(handler).toContain(`confirmLabel: '${confirmLabel}'`)
+      expect(handler).toContain('destructive: true')
+    }
+    expect(ko.todoBoard.messages.deleteTitle).toBe('할 일을 삭제할까요?')
+    expect(ko.todoBoard.messages.untagTitle).toBe('태그를 제거할까요?')
+    expect(ko.todoBoard.messages.deleteConfirm).toBe('"{title}" 할 일을 삭제합니다.')
+    expect(ko.todoBoard.messages.untagConfirm).toBe('"{title}" 할 일이 내 보드에서 제거됩니다.')
+    expect(en.todoBoard.messages.deleteTitle).toBe('Delete this to-do?')
+    expect(en.todoBoard.messages.untagTitle).toBe('Remove the tag?')
+  })
+
+  it('uses the spaced status wording and keeps the phone status chips on one line', () => {
+    expect(ko.todoBoard.status).toEqual({ todo: '할 일', inProgress: '진행 중', done: '완료' })
+    expect(ko.todoBoard.statusShort).toEqual({ todo: '할 일', inProgress: '진행 중', done: '완료' })
+    expect(ko.todoBoard.statusTabsAriaLabel).toBe('할 일 상태')
+    expect(ko.todoBoard.loading).toBe('로딩 중…')
+    expect(JSON.stringify(ko.todoBoard)).not.toMatch(/할일|진행중|\.\.\.|하시겠습니까|[“”]/)
+    expect(JSON.stringify(en.todoBoard)).not.toMatch(/\.\.\.|[“”]/)
+    const labelRule = style.match(/\.todo-board-tab-label \{[^}]*\}/)?.[0] ?? ''
+    expect(labelRule).toContain('min-width: 0')
+    expect(labelRule).toContain('text-overflow: ellipsis')
+    expect(labelRule).toContain('overflow: hidden')
+  })
+
+  it('shows a retryable error state instead of an empty board when the first load fails', () => {
+    expect(script).toContain("import ErrorState from '@/components/common/ErrorState.vue'")
+    expect(script).toContain('const loadError = ref(false)')
+    expect(script).toMatch(/async function loadBoard[\s\S]*?if \(!board\.value\) \{\s*loadError\.value = true/)
+    expect(template).toMatch(/<ErrorState\s+v-else-if="loadError && !board"[\s\S]*?@retry="loadBoard"/)
   })
 })

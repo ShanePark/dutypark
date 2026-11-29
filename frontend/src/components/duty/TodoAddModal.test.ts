@@ -143,3 +143,26 @@ describe('TodoAddModal two-column layout', () => {
     expect(todoAddModal).toContain('orderedAttachmentIds')
   })
 })
+
+describe('TodoAddModal form behaviour', () => {
+  const footer = todoAddModal.slice(todoAddModal.indexOf('class="todo-add-modal-footer'))
+
+  it('asks before discarding a draft with the shared question', () => {
+    expect(todoAddModal).not.toMatch(/[^.\w]confirm\(/)
+    expect(todoAddModal).toMatch(/confirmAction\(\{\s*title: 'common\.unsavedChanges\.title',\s*message: 'common\.unsavedChanges\.message',\s*confirmLabel: 'common\.unsavedChanges\.discard',\s*destructive: true,/)
+  })
+
+  it('marks a missing title only after the field is touched', () => {
+    expect(todoAddModal).toContain("const titleFields = useTouchedFields<'title'>()")
+    expect(todoAddModal).toContain(":aria-invalid=\"titleFields.showInvalid('title', isTitleMissing)\"")
+    expect(todoAddModal).toContain("@blur=\"titleFields.touch('title')\"")
+    expect(todoAddModal).toMatch(/if \(open\) \{[\s\S]*?titleFields\.reset\(\)/)
+  })
+
+  it('pairs cancel with the accent primary save', () => {
+    expect(footer).toContain("{{ t('common.actions.cancel') }}")
+    expect(footer).not.toContain("t('common.actions.close')")
+    expect(footer).toMatch(/@click="handleClose"\s*class="m-btn m-btn-outline /)
+    expect(footer).toMatch(/class="m-btn m-btn-primary [^"]*bg-dp-accent/)
+  })
+})

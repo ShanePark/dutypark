@@ -82,4 +82,32 @@ describe('team management service-admin access', () => {
       "showError(resolveApiErrorMessage(error, { fallbackKey: 'team.manage.messages.removeMemberFailed' }, t))",
     )
   })
+
+  it('asks every management confirmation as a question with a short verb', () => {
+    expect(teamManageView).not.toMatch(/\bconfirm\(/)
+    expect(teamManageView).not.toContain('confirmDelete(')
+    for (const kind of ['removeMember', 'assignManager', 'revokeManager', 'hideDutyType', 'restoreDutyType', 'deleteTeam']) {
+      expect(teamManageView).toContain(`team.manage.confirm.${kind}.title`)
+    }
+    expect(teamManageView).toContain("const kind = member ? (canAssignFirstAdmin.value ? 'assignAdmin' : 'transferAdmin') : 'resetAdmin'")
+    expect(teamManageView).toContain('title: `team.manage.confirm.${kind}.title`')
+  })
+
+  it('uses the phone sub-page title bar and standard phone sections', () => {
+    expect(teamManageView).toMatch(/<PageHeader\s+phone-only\s+show-back\s+back-fallback="\/team"/)
+    expect(teamManageView).toContain('class="m-hidden font-bold text-xl py-3 rounded-t-lg')
+    expect(teamManageView.match(/bg-dp-surface-strong (?:max-sm:\S+ )*max-sm:bg-transparent/g)).toHaveLength(2)
+  })
+
+  it('marks managers with a badge and keeps phone member removal light', () => {
+    const phoneList = teamManageView.slice(
+      teamManageView.indexOf('<div v-if="hasMember" class="sm:hidden'),
+      teamManageView.indexOf("t('team.manage.labels.noMembers')"),
+    )
+    expect(phoneList).toMatch(/v-if="member\.isManager"[\s\S]*?bg-dp-accent-soft[\s\S]*?t\('team\.manage\.fields\.manager'\)/)
+    expect(phoneList).not.toContain('<Check ')
+    const removeButton = phoneList.slice(phoneList.indexOf('@click="removeMember(member.id)"'))
+    expect(removeButton).toMatch(/^[^>]*text-dp-danger[^>]*>\s*<UserMinus/)
+    expect(removeButton.slice(0, removeButton.indexOf('>'))).not.toMatch(/(^|\s)(bg-dp-danger-soft|border-dp-danger-border)(\s|")/)
+  })
 })

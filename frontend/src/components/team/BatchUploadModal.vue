@@ -2,6 +2,8 @@
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import BaseModal from '@/components/common/BaseModal.vue'
+import InlineErrorMessage from '@/components/common/InlineErrorMessage.vue'
+import { useTouchedFields } from '@/composables/useTouchedFields'
 import { useSwal } from '@/composables/useSwal'
 import { teamApi } from '@/api/team'
 import { resolveApiCodeMessage, resolveApiErrorMessage } from '@/utils/resolveApiError'
@@ -18,7 +20,7 @@ const emit = defineEmits<{
   'update:saving': [boolean]
 }>()
 
-const { showWarning, showError, toastSuccess } = useSwal()
+const { showWarning, toastSuccess } = useSwal()
 const { t } = useI18n()
 
 const batchForm = ref({
@@ -37,6 +39,10 @@ const isPeriodInvalid = computed(() => {
     year < currentYear || year > maxYear || month < 1 || month > 12
 })
 const isUploadDisabled = computed(() => props.saving || isFileMissing.value || isPeriodInvalid.value)
+const batchFields = useTouchedFields<'file' | 'period'>()
+const showFileInvalid = computed(() => batchFields.showInvalid('file', isFileMissing.value))
+const showPeriodInvalid = computed(() => batchFields.showInvalid('period', isPeriodInvalid.value))
+const uploadError = ref<string | null>(null)
 
 watch(() => props.isOpen, (open) => {
   if (!open) return
@@ -45,9 +51,14 @@ watch(() => props.isOpen, (open) => {
     year: new Date().getFullYear(),
     month: new Date().getMonth() + 1,
   }
+  batchFields.reset()
+  uploadError.value = null
 })
 
+watch(batchForm, () => { uploadError.value = null }, { deep: true, flush: 'sync' })
+
 function close() {
+  if (props.saving) return
   emit('close')
 }
 
@@ -68,6 +79,7 @@ async function uploadBatch() {
     return
   }
 
+  uploadError.value = null
   emit('update:saving', true)
   try {
     const result = await teamApi.uploadDutyBatch(
@@ -78,14 +90,14 @@ async function uploadBatch() {
     )
     if (result.data.result) {
       toastSuccess(t('team.batchUpload.success'))
-      close()
+      // Bypasses the saving guard in close(): the parent's saving prop is still true here.
+      emit('close')
     } else {
-      showError(resolveApiCodeMessage(result.data, { fallbackKey: 'team.batchUpload.failed' }, t))
+      uploadError.value = resolveApiCodeMessage(result.data, { fallbackKey: 'team.batchUpload.failed' }, t)
     }
   } catch (error: any) {
     console.error('Failed to upload batch:', error)
-    const message = resolveApiErrorMessage(error, { fallbackKey: 'team.batchUpload.failed' }, t)
-    showError(message)
+    uploadError.value = resolveApiErrorMessage(error, { fallbackKey: 'team.batchUpload.failed' }, t)
   } finally {
     emit('update:saving', false)
   }
@@ -97,12 +109,16 @@ async function uploadBatch() {
     :is-open="isOpen"
     size="md"
     height="fit"
+    :close-on-backdrop="!saving"
+    :close-on-escape="!saving"
     @close="close"
   >
     <div class="modal-header">
       <h2>{{ t('team.batchUpload.title') }}</h2>
       <button
+        type="button"
         @click="close"
+        :disabled="saving"
         class="p-1.5 rounded-full hover-close-btn cursor-pointer"
         :aria-label="t('common.actions.close')"
       >
@@ -119,8 +135,9 @@ async function uploadBatch() {
           type="file"
           accept=".xlsx"
           @change="handleFileChange"
+          @blur="batchFields.touch('file')"
           class="form-control"
-          :aria-invalid="isFileMissing"
+          :aria-invalid="showFileInvalid"
         />
       </div>
 
@@ -135,7 +152,8 @@ async function uploadBatch() {
             :min="currentYear"
             :max="maxYear"
             class="form-control"
-            :aria-invalid="isPeriodInvalid"
+            :aria-invalid="showPeriodInvalid"
+            @blur="batchFields.touch('period')"
           />
         </div>
         <div>
@@ -148,26 +166,32 @@ async function uploadBatch() {
             min="1"
             max="12"
             class="form-control"
-            :aria-invalid="isPeriodInvalid"
+            :aria-invalid="showPeriodInvalid"
+            @blur="batchFields.touch('period')"
           />
         </div>
       </div>
     </div>
 
+    <InlineErrorMessage :message="uploadError" />
+
     <div class="modal-actions modal-actions-end modal-footer-safe">
       <button
+        type="button"
         @click="close"
-        class="flex-1 sm:flex-none px-4 py-2 rounded-lg font-medium hover-interactive cursor-pointer bg-dp-bg-tertiary text-dp-text-secondary"
+        :disabled="saving"
+        class="m-btn m-btn-outline flex-1 sm:flex-none px-4 py-2 rounded-lg font-medium hover-interactive cursor-pointer bg-dp-bg-tertiary text-dp-text-secondary disabled:opacity-50 disabled:cursor-not-allowed"
       >
-        {{ t('common.actions.close') }}
+        <span>{{ t('common.actions.cancel') }}</span>
       </button>
       <button
+        type="button"
         @click="uploadBatch"
         :disabled="isUploadDisabled"
-        class="flex-1 sm:flex-none px-4 py-2 bg-dp-accent text-dp-text-on-dark rounded-lg font-medium hover:bg-dp-accent-hover transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer"
+        class="m-btn m-btn-primary flex-1 sm:flex-none px-4 py-2 bg-dp-accent text-dp-text-on-dark rounded-lg font-medium hover:bg-dp-accent-hover transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer"
       >
         <Loader2 v-if="saving" class="w-4 h-4 animate-spin" />
-        {{ t('common.actions.upload') }}
+        <span>{{ t('common.actions.upload') }}</span>
       </button>
     </div>
   </BaseModal>
