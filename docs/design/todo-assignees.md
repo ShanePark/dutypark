@@ -919,13 +919,13 @@ Install the verified build on the `iPhone 13 mini` simulator (ios/README.md sign
 - [ ] The browser check (§6.11) is done in ko/en and light/dark. Exactly what was checked is recorded.
 
 ### 9.3 iOS (WP-I)
-- [ ] `TodoDTO` tolerant decoding and the memberwise init with defaults. The old fixture still decodes.
-- [ ] `TodoRequest.assigneeIds`. The offline guards and request rebuilders updated in all four places.
-- [ ] Repository `assign` / `unassign` and every test double.
-- [ ] `TodoDraft.assigneeIDs` split and request. `setAssignment` via `performMutation`.
-- [ ] `TodoAssigneePicker`. The form section with feedback. Card assignees. The detail block reads `currentTodo`.
-- [ ] `TODO_ASSIGNED` model and presentation. The catalog keys from §4.3 and §7.11, with both notification catalogs equal.
-- [ ] The build is green and the focused tests are green.
+- [x] `TodoDTO` tolerant decoding and the memberwise init with defaults. The old fixture still decodes.
+- [x] `TodoRequest.assigneeIds`. The offline guards and request rebuilders updated in all four places.
+- [x] Repository `assign` / `unassign` and every test double.
+- [x] `TodoDraft.assigneeIDs` split and request. `setAssignment` via `performMutation`.
+- [x] `TodoAssigneePicker`. The form section with feedback. Card assignees. The detail block reads `currentTodo`.
+- [x] `TODO_ASSIGNED` model and presentation. The catalog keys from §4.3 and §7.11, with both notification catalogs equal.
+- [x] The build is green and the focused tests are green.
 - [ ] (Main agent) The full `DutyparkTests` run once and is green. Installed on `iPhone 13 mini` and on the physical iPhone, or the exact blocker is reported.
 
 ### 9.4 Completion report must state

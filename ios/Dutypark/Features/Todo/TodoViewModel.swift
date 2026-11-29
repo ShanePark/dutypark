@@ -916,6 +916,15 @@ final class TodoViewModel: ObservableObject {
         }
     }
 
+    func setAssignment(_ todo: TodoDTO, memberID: MemberID, assigned: Bool) async -> Bool {
+        guard ensureOnlineMutationAllowed() else { return false }
+        return await performMutation(errorKey: "todo.error.assign", expectedTodoID: todo.uuid) {
+            assigned
+                ? try await repository.assign(id: todo.uuid, memberID: memberID)
+                : try await repository.unassign(id: todo.uuid, memberID: memberID)
+        }
+    }
+
     @discardableResult
     func clearCompleted(todoIDs: [TodoID]) async -> TodoCompletedCleanupResponse? {
         guard !todoIDs.isEmpty, !isSaving else { return nil }
@@ -1642,7 +1651,9 @@ private extension TodoDTO {
             owner: owner,
             taggedByMember: taggedByMember,
             tags: tags,
-            hasAttachments: hasAttachments
+            hasAttachments: hasAttachments,
+            assignees: assignees,
+            isAssignedToMe: isAssignedToMe
         )
     }
 }
@@ -1654,6 +1665,7 @@ struct TodoDraft: Equatable {
     var hasDueDate = false
     var dueDate = Date()
     var taggedFriendIDs: Set<MemberID> = []
+    var assigneeIDs: Set<MemberID> = []
     var attachmentSessionId: UUID?
     var orderedAttachmentIDs: [AttachmentID] = []
 
@@ -1665,7 +1677,9 @@ struct TodoDraft: Equatable {
         title = todo.title
         content = todo.content
         status = todo.status
-        taggedFriendIDs = Set(todo.tags.compactMap(\.id))
+        // The server lists assignees among the tags; the form keeps them apart.
+        assigneeIDs = Set(todo.assignees.compactMap(\.id))
+        taggedFriendIDs = Set(todo.tags.compactMap(\.id)).subtracting(assigneeIDs)
         if let dueDate = todo.dueDate, let date = TodoDateFormatter.date(from: dueDate.rawValue) {
             hasDueDate = true
             self.dueDate = date
@@ -1693,7 +1707,8 @@ struct TodoDraft: Equatable {
             content: content.trimmingCharacters(in: .whitespacesAndNewlines),
             status: status,
             dueDate: hasDueDate ? DateOnly(rawValue: TodoDateFormatter.string(from: dueDate)) : nil,
-            tagFriendIds: taggedFriendIDs.sorted(),
+            tagFriendIds: taggedFriendIDs.subtracting(assigneeIDs).sorted(),
+            assigneeIds: assigneeIDs.sorted(),
             attachmentSessionId: attachmentSessionId,
             orderedAttachmentIds: orderedAttachmentIDs
         )
@@ -1772,6 +1787,7 @@ extension TodoDTO {
 private extension TodoRequest {
     var supportsOfflineCreate: Bool {
         tagFriendIds?.isEmpty != false
+            && assigneeIds?.isEmpty != false
             && attachmentSessionId == nil
             && orderedAttachmentIds.isEmpty
     }

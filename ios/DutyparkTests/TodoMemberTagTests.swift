@@ -74,6 +74,87 @@ struct TodoMemberTagTests {
         #expect(TodoMemberTagAdapter.items(of: makeTodo(isTagged: false, owner: "나")).isEmpty)
     }
 
+    /// A card names its assignees, under a short label, in place of its tags.
+    @Test
+    func cardShowsAssigneesWhenPresent() throws {
+        let assignees = [member(1, "김하나", hasProfilePhoto: true), member(nil, "이름만")]
+
+        #expect(assignees.compactMap(TodoMemberTagAdapter.assigneeItem) == [
+            DPMemberTagItem(memberID: 1, name: "김하나", hasProfilePhoto: true, profilePhotoVersion: 4)
+        ])
+
+        let source = try source(of: "Dutypark/Features/Todo/TodoView.swift")
+        let cardStart = try #require(source.range(of: "private struct TodoCard: View"))
+        let cardEnd = try #require(
+            source.range(of: "private struct TodoCardGestureModifier", range: cardStart.upperBound..<source.endIndex)
+        )
+        let card = String(source[cardStart.lowerBound..<cardEnd.lowerBound])
+        #expect(card.contains("if !todo.assignees.isEmpty"))
+        #expect(card.contains(#"todoLocalized("todo.field.assigneeShort")"#))
+        #expect(card.contains("todo.assignees.compactMap(TodoMemberTagAdapter.assigneeItem)"))
+        #expect(card.contains("TodoMemberTagAdapter.items(of: todo)"), "Without assignees the card keeps its tags")
+    }
+
+    /// The detail lists everyone already on the to-do: its owner, then each tagged member.
+    @Test
+    func detailParticipantsListOwnerThenTags() {
+        let owned = makeTodo(
+            isTagged: false,
+            owner: "나",
+            tags: [member(1, "김하나"), member(nil, "이름만"), member(2, "이두리")]
+        )
+        #expect(TodoAssigneeCandidates.participants(of: owned, accountID: 42).map(\.id) == [42, 1, 2])
+        #expect(TodoAssigneeCandidates.participants(of: owned, accountID: nil).map(\.id) == [1, 2])
+
+        let shared = makeTodo(
+            isTagged: true,
+            owner: "박태호",
+            taggedByMember: member(7, "박태호", hasProfilePhoto: true),
+            tags: [member(42, "나"), member(3, "최셋")]
+        )
+        let participants = TodoAssigneeCandidates.participants(of: shared, accountID: 42)
+        #expect(participants.map(\.id) == [7, 42, 3])
+        #expect(participants.first == TodoAssigneeCandidate(id: 7, name: "박태호", hasProfilePhoto: true, profilePhotoVersion: 4))
+
+        let ownerless = makeTodo(isTagged: true, owner: "박태호", taggedByMember: nil, tags: [member(42, "나")])
+        #expect(TodoAssigneeCandidates.participants(of: ownerless, accountID: 42).map(\.id) == [42])
+    }
+
+    /// The form offers the account first, then friends in friend order, then assignees
+    /// who are no longer friends so saving keeps them.
+    @Test
+    func formCandidatesListAccountFriendsThenFormerFriends() {
+        let friends = [
+            FriendDTO(id: 3, name: "다", teamId: nil, team: nil, hasProfilePhoto: false, profilePhotoVersion: 0, isFamily: false, displayOrder: 2),
+            FriendDTO(id: 2, name: "나나", teamId: nil, team: nil, hasProfilePhoto: true, profilePhotoVersion: 5, isFamily: false, displayOrder: 1),
+        ]
+        let candidates = TodoAssigneeCandidates.form(
+            accountID: 42,
+            friends: friends,
+            preservedAssignees: [member(2, "나나"), member(42, "나"), member(9, "옛친구"), member(nil, "이름만")]
+        )
+
+        #expect(candidates.map(\.id) == [42, 2, 3, 9])
+        #expect(candidates[1] == TodoAssigneeCandidate(id: 2, name: "나나", hasProfilePhoto: true, profilePhotoVersion: 5))
+        #expect(TodoAssigneeCandidates.form(accountID: nil, friends: friends, preservedAssignees: []).map(\.id) == [2, 3])
+    }
+
+    /// Assigning a tagged friend also drops their tag; the visible tag selector reports
+    /// that change, so the picker stays silent and the toggle produces one event.
+    @Test
+    func formAssigneeFeedbackFiresOncePerToggle() {
+        func state(_ assignees: Set<MemberID>, _ tags: Set<MemberID>, selector: Bool = true) -> TodoAssigneeFeedbackState {
+            TodoAssigneeFeedbackState(assigneeIDs: assignees, taggedFriendIDs: tags, showsTagSelector: selector)
+        }
+
+        #expect(TodoAssigneeFeedback.feedback(isEnabled: true, previous: state([], [1]), current: state([2], [1])) == .selection)
+        #expect(TodoAssigneeFeedback.feedback(isEnabled: true, previous: state([2], [1]), current: state([], [1])) == DPButtonFeedback.routineImpact)
+        #expect(TodoAssigneeFeedback.feedback(isEnabled: true, previous: state([], [1]), current: state([1], [])) == nil)
+        #expect(TodoAssigneeFeedback.feedback(isEnabled: true, previous: state([], [1]), current: state([1], [], selector: false)) == .selection)
+        #expect(TodoAssigneeFeedback.feedback(isEnabled: false, previous: state([], []), current: state([2], [])) == nil)
+        #expect(TodoAssigneeFeedback.feedback(isEnabled: true, previous: state([2], [1]), current: state([2], [])) == nil)
+    }
+
     @Test
     func theMoreControlIsTranslatedInBothLanguages() {
         #expect(todoLocalized("todo.action.more", locale: Locale(identifier: "ko")) == "더보기")
@@ -146,7 +227,8 @@ struct TodoMemberTagTests {
         isTagged: Bool,
         owner: String,
         taggedByMember: MemberPreviewDTO? = nil,
-        tags: [MemberPreviewDTO] = []
+        tags: [MemberPreviewDTO] = [],
+        assignees: [MemberPreviewDTO] = []
     ) -> TodoDTO {
         TodoDTO(
             id: UUID().uuidString,
@@ -162,7 +244,20 @@ struct TodoMemberTagTests {
             owner: owner,
             taggedByMember: taggedByMember,
             tags: tags,
-            hasAttachments: false
+            hasAttachments: false,
+            assignees: assignees,
+            isAssignedToMe: false
+        )
+    }
+
+    private func member(_ id: MemberID?, _ name: String, hasProfilePhoto: Bool = false) -> MemberPreviewDTO {
+        MemberPreviewDTO(
+            id: id,
+            name: name,
+            teamId: nil,
+            team: nil,
+            hasProfilePhoto: hasProfilePhoto,
+            profilePhotoVersion: hasProfilePhoto ? 4 : 0
         )
     }
 }

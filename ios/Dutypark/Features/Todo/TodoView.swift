@@ -1488,11 +1488,29 @@ private struct TodoCard: View {
                             .padding(.top, 6)
                     }
 
-                    let tags = TodoMemberTagAdapter.items(of: todo)
-                    if !tags.isEmpty {
-                        DPMemberTagChips(items: tags, size: .compact, limit: 2)
-                            .frame(maxWidth: .infinity, alignment: .trailing)
-                            .padding(.top, DPSpacing.small)
+                    // An assigned to-do names who carries it; otherwise it names its people.
+                    if !todo.assignees.isEmpty {
+                        HStack(spacing: DPSpacing.extraSmall) {
+                            Spacer(minLength: 0)
+                            Text(todoLocalized("todo.field.assigneeShort"))
+                                .font(DPTypography.caption)
+                                .foregroundStyle(DPColor.textMuted)
+                            DPMemberTagChips(
+                                items: todo.assignees.compactMap(TodoMemberTagAdapter.assigneeItem),
+                                size: .compact,
+                                limit: 2
+                            )
+                            .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                        .padding(.top, DPSpacing.small)
+                    } else {
+                        let tags = TodoMemberTagAdapter.items(of: todo)
+                        if !tags.isEmpty {
+                            DPMemberTagChips(items: tags, size: .compact, limit: 2)
+                                .frame(maxWidth: .infinity, alignment: .trailing)
+                                .padding(.top, DPSpacing.small)
+                        }
                     }
 
                     if let dueDate = todo.dueDate {
@@ -2087,6 +2105,11 @@ nonisolated enum TodoMemberTagAdapter {
         }
         return [DPMemberTagItem(taggedByMember)]
     }
+
+    /// Assignees are only ever members the server can name, so one without an id is dropped.
+    static func assigneeItem(_ member: MemberPreviewDTO) -> DPMemberTagItem? {
+        member.id == nil ? nil : DPMemberTagItem(member)
+    }
 }
 
 
@@ -2120,6 +2143,7 @@ struct TodoFormSheet: View {
     let titleKey: String
     let friends: [FriendDTO]
     let preservedTags: [MemberPreviewDTO]
+    let preservedAssignees: [MemberPreviewDTO]
     let accountID: MemberID?
     let sessionGeneration: UInt64?
     let isSaving: Bool
@@ -2173,6 +2197,7 @@ struct TodoFormSheet: View {
         targetTodoID: String?,
         existingAttachments: [AttachmentDTO],
         preservedTags: [MemberPreviewDTO] = [],
+        preservedAssignees: [MemberPreviewDTO] = [],
         accountID: MemberID? = nil,
         sessionGeneration: UInt64? = nil,
         isSaving: Bool,
@@ -2187,6 +2212,7 @@ struct TodoFormSheet: View {
         self.titleKey = titleKey
         self.friends = friends
         self.preservedTags = preservedTags
+        self.preservedAssignees = preservedAssignees
         self.accountID = accountID
         self.sessionGeneration = sessionGeneration
         self.model = model
@@ -2358,11 +2384,33 @@ struct TodoFormSheet: View {
             }
             .id(TodoFormField.dueDate)
 
-            if !friends.isEmpty || !preservedTags.isEmpty {
+            if !assigneeCandidates.isEmpty {
+                TodoFormSection(title: todoLocalized("todo.field.assignees")) {
+                    TodoAssigneePicker(
+                        candidates: assigneeCandidates,
+                        selectedIDs: draft.assigneeIDs,
+                        accountID: accountID,
+                        disabled: isBusy
+                    ) { id, assigned in
+                        if assigned {
+                            draft.assigneeIDs.insert(id)
+                            // An assignee is tagged by being assigned.
+                            draft.taggedFriendIDs.remove(id)
+                        } else {
+                            draft.assigneeIDs.remove(id)
+                        }
+                    }
+                }
+                .sensoryFeedback(trigger: assigneeFeedbackState) { previous, current in
+                    TodoAssigneeFeedback.feedback(isEnabled: !isBusy, previous: previous, current: current)
+                }
+            }
+
+            if showsTagSelector {
                 TodoFormSection(title: todoLocalized("todo.field.tags")) {
                     DPFriendTagSelector(
-                        items: friends.map(TodoFriendTagAdapter.item),
-                        preservedItems: preservedTags.compactMap(TodoFriendTagAdapter.item),
+                        items: tagSelectorItems,
+                        preservedItems: tagSelectorPreservedItems,
                         selection: $draft.taggedFriendIDs,
                         disabled: isBusy,
                         isSearchFocused: $isTagSearchFocused,
@@ -2378,6 +2426,37 @@ struct TodoFormSheet: View {
         }
         .padding(.horizontal, DPSpacing.medium)
         .padding(.vertical, DPSpacing.compact)
+    }
+
+    private var assigneeCandidates: [TodoAssigneeCandidate] {
+        TodoAssigneeCandidates.form(
+            accountID: accountID,
+            friends: friends,
+            preservedAssignees: preservedAssignees
+        )
+    }
+
+    /// Assignees are tagged already, so the tag selector leaves them out.
+    private var tagSelectorItems: [DPFriendTagItem] {
+        friends.filter { !draft.assigneeIDs.contains($0.id) }.map(TodoFriendTagAdapter.item)
+    }
+
+    private var tagSelectorPreservedItems: [DPFriendTagItem] {
+        preservedTags
+            .compactMap(TodoFriendTagAdapter.item)
+            .filter { !draft.assigneeIDs.contains($0.id) }
+    }
+
+    private var showsTagSelector: Bool {
+        !tagSelectorItems.isEmpty || !tagSelectorPreservedItems.isEmpty
+    }
+
+    private var assigneeFeedbackState: TodoAssigneeFeedbackState {
+        TodoAssigneeFeedbackState(
+            assigneeIDs: draft.assigneeIDs,
+            taggedFriendIDs: draft.taggedFriendIDs,
+            showsTagSelector: showsTagSelector
+        )
     }
 
     private var titleField: some View {

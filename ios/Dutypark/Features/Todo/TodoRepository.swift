@@ -12,6 +12,8 @@ nonisolated protocol TodoRepository: Sendable {
     func changeStatus(id: TodoID, request: TodoStatusChangeRequest) async throws -> TodoDTO
     func updatePositions(_ request: TodoPositionUpdateRequest) async throws
     func leaveTag(id: TodoID) async throws
+    func assign(id: TodoID, memberID: MemberID) async throws -> TodoDTO
+    func unassign(id: TodoID, memberID: MemberID) async throws -> TodoDTO
     func clearCompleted(todoIDs: [TodoID]) async throws -> TodoCompletedCleanupResponse
 }
 
@@ -70,6 +72,14 @@ nonisolated struct TodoAPIRepository: TodoRepository {
 
     func leaveTag(id: TodoID) async throws {
         try await client.data("todos/\(id.uuidString)/tags", method: .delete)
+    }
+
+    func assign(id: TodoID, memberID: MemberID) async throws -> TodoDTO {
+        try await client.request("todos/\(id.uuidString)/assignees/\(memberID)", method: .put)
+    }
+
+    func unassign(id: TodoID, memberID: MemberID) async throws -> TodoDTO {
+        try await client.request("todos/\(id.uuidString)/assignees/\(memberID)", method: .delete)
     }
 
     func clearCompleted(todoIDs: [TodoID]) async throws -> TodoCompletedCleanupResponse {

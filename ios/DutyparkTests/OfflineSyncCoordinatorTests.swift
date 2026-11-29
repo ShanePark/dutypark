@@ -46,6 +46,41 @@ final class OfflineSyncCoordinatorTests: XCTestCase {
         XCTAssertNotNil(coordinator.state(for: 42).lastSyncAt)
     }
 
+    func testNormalizedTodoRequestKeepsAssigneeIds() async throws {
+        let outbox = SyncOutboxFake()
+        let transport = SyncTransportFake()
+        let coordinator = OfflineSyncCoordinator(
+            outbox: outbox,
+            transport: transport,
+            now: { Date(timeIntervalSince1970: 100) },
+            networkStatusProvider: { .satisfied }
+        )
+        defer { coordinator.cancelAll() }
+        let request = TodoRequest(
+            title: "Offline todo",
+            content: "",
+            status: .todo,
+            dueDate: nil,
+            tagFriendIds: [],
+            assigneeIds: [],
+            attachmentSessionId: nil,
+            orderedAttachmentIds: []
+        )
+        _ = try await outbox.enqueueTodoCreate(
+            accountID: 42,
+            request: request,
+            operationID: UUID(),
+            now: Date(timeIntervalSince1970: 1)
+        )
+
+        await coordinator.synchronize(accountID: 42)
+
+        let sentRequests = await transport.todoRequests
+        let sent = try XCTUnwrap(sentRequests.first)
+        XCTAssertEqual(sent.assigneeIds, [])
+        XCTAssertEqual(sent, request)
+    }
+
     func testDuplicateScheduleResponseReconcilesWithoutFeedbackOrRetry() async throws {
         let outbox = SyncOutboxFake()
         let transport = SyncTransportFake(scheduleCreated: false)

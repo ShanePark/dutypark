@@ -312,6 +312,8 @@ private actor TodoFlowRepository: TodoRepository {
 
     func updatePositions(_ request: TodoPositionUpdateRequest) async throws {}
     func leaveTag(id: TodoID) async throws { _ = remove(id: id) }
+    func assign(id: TodoID, memberID: MemberID) async throws -> TodoDTO { throw CocoaError(.featureUnsupported) }
+    func unassign(id: TodoID, memberID: MemberID) async throws -> TodoDTO { throw CocoaError(.featureUnsupported) }
     func clearCompleted(todoIDs: [TodoID]) async throws -> TodoCompletedCleanupResponse {
         for todoID in todoIDs { _ = remove(id: todoID) }
         return TodoCompletedCleanupResponse(

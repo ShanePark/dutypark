@@ -70,6 +70,71 @@ struct TodoDraftDirtyStateTests {
         #expect(isDirty(initial: initial, draft: tags))
     }
 
+    @Test
+    func assigneeChangesMakeDraftDirty() {
+        let initial = TodoDraft(status: .inProgress)
+        var draft = initial
+        draft.assigneeIDs = [42]
+
+        #expect(isDirty(initial: initial, draft: draft))
+
+        draft.assigneeIDs = []
+        #expect(!isDirty(initial: initial, draft: draft))
+    }
+
+    /// `tags` still lists assignees for older clients, so the form reads them apart:
+    /// an assignee is not also a plain tag.
+    @Test
+    func draftFromTodoSplitsTagsAndAssignees() {
+        let todo = makeTodo(
+            tags: [member(1), member(2), member(3)],
+            assignees: [member(42), member(2)]
+        )
+
+        let draft = TodoDraft(todo: todo)
+
+        #expect(draft.assigneeIDs == [42, 2])
+        #expect(draft.taggedFriendIDs == [1, 3])
+    }
+
+    @Test
+    func requestSendsDisjointTagAndAssigneeIDs() {
+        var draft = TodoDraft()
+        draft.title = "Shared"
+        draft.taggedFriendIDs = [3, 2, 1]
+        draft.assigneeIDs = [42, 2]
+
+        let request = draft.request()
+
+        #expect(request.tagFriendIds == [1, 3])
+        #expect(request.assigneeIds == [2, 42])
+    }
+
+    private func member(_ id: MemberID) -> MemberPreviewDTO {
+        MemberPreviewDTO(id: id, name: "Member \(id)", teamId: nil, team: nil, hasProfilePhoto: false, profilePhotoVersion: 0)
+    }
+
+    private func makeTodo(tags: [MemberPreviewDTO], assignees: [MemberPreviewDTO]) -> TodoDTO {
+        TodoDTO(
+            id: UUID().uuidString,
+            title: "Shared",
+            content: "",
+            position: 0,
+            status: .todo,
+            createdDate: LocalDateTimeValue(rawValue: "2026-11-29T10:00:00"),
+            completedDate: nil,
+            dueDate: nil,
+            isOverdue: false,
+            isTagged: false,
+            owner: "Me",
+            taggedByMember: nil,
+            tags: tags,
+            hasAttachments: false,
+            assignees: assignees,
+            isAssignedToMe: true
+        )
+    }
+
     private func isDirty(initial: TodoDraft, draft: TodoDraft) -> Bool {
         TodoFormDismissalPolicy.isDirty(
             initialDraft: initial,

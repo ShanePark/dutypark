@@ -121,6 +121,7 @@ struct TodoDetailModal: View {
                     targetTodoID: todo.id,
                     existingAttachments: model.attachmentsByTodoID[currentTodo.uuid, default: []],
                     preservedTags: currentTodo.tags,
+                    preservedAssignees: currentTodo.assignees,
                     accountID: accountID,
                     sessionGeneration: sessionGeneration,
                     isSaving: model.isSaving,
@@ -363,15 +364,32 @@ struct TodoDetailModal: View {
                 .foregroundStyle(todo.isOverdue ? DPColor.danger : DPColor.textSecondary)
             }
 
-            if todo.isTagged || !todo.tags.isEmpty {
-                VStack(alignment: .leading, spacing: DPSpacing.small) {
-                    Text(todoLocalized(todo.isTagged ? "todo.field.owner" : "todo.field.tags"))
-                        .font(DPFont.bold(size: 12, relativeTo: .caption))
-                        .foregroundStyle(DPColor.textMuted)
-                    TodoModalFlowLayout(spacing: DPSpacing.small) {
-                        ForEach(TodoMemberTagAdapter.items(of: todo)) { item in
-                            DPMemberTagChip(item: item, size: .regular)
-                        }
+            // Read the board's copy so an assignment toggle shows at once.
+            if currentTodo.isTagged {
+                peopleRow(title: todoLocalized("todo.field.owner")) {
+                    ForEach(TodoMemberTagAdapter.items(of: currentTodo)) { item in
+                        DPMemberTagChip(item: item, size: .regular)
+                    }
+                }
+            }
+
+            VStack(alignment: .leading, spacing: DPSpacing.small) {
+                peopleTitle(todoLocalized("todo.field.assignees"))
+                TodoAssigneePicker(
+                    candidates: TodoAssigneeCandidates.participants(of: currentTodo, accountID: accountID),
+                    selectedIDs: Set(currentTodo.assignees.compactMap(\.id)),
+                    accountID: accountID,
+                    disabled: statusChangeIsBlocked
+                ) { memberID, assigned in
+                    setAssignment(memberID: memberID, assigned: assigned)
+                }
+            }
+
+            let unassignedTags = unassignedTagItems
+            if !unassignedTags.isEmpty {
+                peopleRow(title: todoLocalized("todo.field.tags")) {
+                    ForEach(unassignedTags) { item in
+                        DPMemberTagChip(item: item, size: .regular)
                     }
                 }
             }
@@ -394,6 +412,41 @@ struct TodoDetailModal: View {
         }
         .padding(DPSpacing.medium)
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var unassignedTagItems: [DPMemberTagItem] {
+        let assigneeIDs = Set(currentTodo.assignees.compactMap(\.id))
+        return currentTodo.tags
+            .filter { tag in tag.id.map { !assigneeIDs.contains($0) } ?? true }
+            .map { DPMemberTagItem($0) }
+    }
+
+    private func peopleTitle(_ title: String) -> some View {
+        Text(title)
+            .font(DPFont.bold(size: 12, relativeTo: .caption))
+            .foregroundStyle(DPColor.textMuted)
+    }
+
+    private func peopleRow<Content: View>(
+        title: String,
+        @ViewBuilder content: () -> Content
+    ) -> some View {
+        VStack(alignment: .leading, spacing: DPSpacing.small) {
+            peopleTitle(title)
+            TodoModalFlowLayout(spacing: DPSpacing.small) {
+                content()
+            }
+        }
+    }
+
+    /// The view model reports the outcome haptic once the server has answered.
+    private func setAssignment(memberID: MemberID, assigned: Bool) {
+        let target = currentTodo
+        Task {
+            if await model.setAssignment(target, memberID: memberID, assigned: assigned) {
+                await onTodoChanged()
+            }
+        }
     }
 
     private var footer: some View {

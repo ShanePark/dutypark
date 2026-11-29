@@ -254,6 +254,7 @@ actor OfflineOutboxStore {
         guard accountID > 0 else { throw OfflineOutboxStoreError.accountMismatch }
         return try withOpenAccount(accountID) {
             guard request.tagFriendIds?.isEmpty != false,
+                  request.assigneeIds?.isEmpty != false,
                   request.attachmentSessionId == nil,
                   request.orderedAttachmentIds.isEmpty
             else { throw OfflineOutboxStoreError.unsupportedTodoPayload }
@@ -532,6 +533,7 @@ actor OfflineOutboxStore {
             )
         case .todoCreate(let request):
             guard request.tagFriendIds?.isEmpty != false,
+                  request.assigneeIds?.isEmpty != false,
                   request.attachmentSessionId == nil,
                   request.orderedAttachmentIds.isEmpty
             else { return nil }
@@ -578,6 +580,7 @@ actor OfflineOutboxStore {
             status: request.status,
             dueDate: request.dueDate,
             tagFriendIds: request.tagFriendIds,
+            assigneeIds: request.assigneeIds,
             attachmentSessionId: request.attachmentSessionId,
             orderedAttachmentIds: request.orderedAttachmentIds
         )

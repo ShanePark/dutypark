@@ -124,6 +124,14 @@ nonisolated enum NotificationPresentation {
                 fallbackKey: "notifications.items.todoTaggedFallback",
                 locale: locale
             )
+        case .todoAssigned:
+            return titledMessage(
+                actor: actor,
+                title: notification.payload.todoTitle ?? "",
+                key: "notifications.items.todoAssigned",
+                fallbackKey: "notifications.items.todoAssignedFallback",
+                locale: locale
+            )
         case .todoStatusTodo:
             return titledMessage(
                 actor: actor,

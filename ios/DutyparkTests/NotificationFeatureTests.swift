@@ -79,6 +79,44 @@ struct NotificationFeatureTests {
     }
 
     @Test
+    func todoAssignedUsesAssignedTemplate() throws {
+        let todoID = UUID(uuidString: "60fd4faf-ecda-48d4-a128-362791a599e7")!
+        let notification = try decodeTodoAssignedNotification(
+            actor: #"{"name": "김하나", "hasProfilePhoto": true, "profilePhotoVersion": 3}"#,
+            referenceID: todoID.uuidString
+        )
+
+        #expect(notification.type == .todoAssigned)
+        #expect(notification.type.rawValue == "TODO_ASSIGNED")
+        #expect(NotificationRoute(notification: notification) == .todo(todoID))
+        #expect(
+            NotificationPresentation.message(for: notification, locale: Locale(identifier: "ko"))
+                == "김하나님이 \"Task\" TODO의 담당자로 지정했습니다."
+        )
+        #expect(
+            NotificationPresentation.message(for: notification, locale: Locale(identifier: "en"))
+                == "김하나 assigned you to the to-do \"Task\"."
+        )
+    }
+
+    @Test
+    func todoAssignedWithoutAnActorUsesFallbackTemplate() throws {
+        let notification = try decodeTodoAssignedNotification(
+            actor: "null",
+            referenceID: "60fd4faf-ecda-48d4-a128-362791a599e7"
+        )
+
+        #expect(
+            NotificationPresentation.message(for: notification, locale: Locale(identifier: "ko"))
+                == "\"Task\" TODO의 담당자로 지정되었습니다."
+        )
+        #expect(
+            NotificationPresentation.message(for: notification, locale: Locale(identifier: "en"))
+                == "You were assigned to the to-do \"Task\"."
+        )
+    }
+
+    @Test
     func keepsTodoRouteAvailableWhenLegacyReferenceIsMissing() throws {
         let notification = try decodeNotification(
             type: "TODO_STATUS_DONE",
@@ -230,7 +268,9 @@ struct NotificationFeatureTests {
                 "notifications.items.reportReviewedResolved",
                 "notifications.items.reportReviewedDismissed",
                 "notifications.items.reportReviewedFallback",
-                "notifications.items.profileNameReset"
+                "notifications.items.profileNameReset",
+                "notifications.items.todoAssigned",
+                "notifications.items.todoAssignedFallback"
             ] {
                 let values = ["Localizable", "Notifications"].map {
                     bundle.localizedString(forKey: key, value: key, table: $0)
@@ -331,7 +371,7 @@ struct NotificationFeatureTests {
 
     @Test(arguments: [
         NotificationType.friendRequestReceived, .friendRequestAccepted, .familyRequestReceived,
-        .familyRequestAccepted, .scheduleTagged, .scheduleUpdated, .todoTagged, .todoStatusTodo,
+        .familyRequestAccepted, .scheduleTagged, .scheduleUpdated, .todoTagged, .todoAssigned, .todoStatusTodo,
         .todoStatusInProgress, .todoStatusDone, .unknown("FUTURE_TYPE"),
     ])
     func memberNoticesKeepTheirProfileAvatar(type: NotificationType) {
@@ -1376,6 +1416,24 @@ struct NotificationFeatureTests {
                   "payload": {"version": 1, \(subjectJSON)},
                   "isRead": false,
                   "createdAt": "2026-08-12T09:51:51.163702"
+                }
+                """.utf8)
+        )
+    }
+
+    private func decodeTodoAssignedNotification(actor: String, referenceID: String) throws -> NotificationDTO {
+        try JSONDecoder().decode(
+            NotificationDTO.self,
+            from: Data("""
+                {
+                  "id": "ae71ee7d-3af9-4936-a6e8-75b9c0d37822",
+                  "type": "TODO_ASSIGNED",
+                  "referenceType": "TODO",
+                  "referenceId": "\(referenceID)",
+                  "actorId": 11,
+                  "payload": {"version": 1, "actor": \(actor), "todoTitle": "Task"},
+                  "isRead": false,
+                  "createdAt": "2026-11-29T09:51:51.163702"
                 }
                 """.utf8)
         )

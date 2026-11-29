@@ -396,6 +396,50 @@ struct TodoOfflineTests {
     }
 
     @Test
+    func offlineCreateWithAssigneesIsUnsupported() async {
+        let original = makeOfflineBoard(todo: [makeOfflineTodo(title: "Existing")])
+        let outbox = TodoOfflineOutboxFake()
+        let haptics = DPHapticCenter()
+        let model = TodoViewModel(
+            repository: TodoOfflineRepository(createError: .transport),
+            hapticCenter: haptics,
+            cache: TodoOfflineCacheFake(account: makeOfflineAccount(), board: original),
+            outbox: outbox
+        )
+        await model.load(accountID: 42, availability: .offline)
+        var draft = TodoDraft()
+        draft.title = "Assigned to myself"
+        draft.assigneeIDs = [42]
+
+        #expect(!(await model.create(draft: draft, accountID: 42)))
+        #expect(model.board == original)
+        #expect(await outbox.entries(accountID: 42).isEmpty)
+        #expect(model.errorKey == "todo.error.offlineUnsupported")
+        #expect(haptics.event?.kind == .warning)
+    }
+
+    @Test
+    func offlineCreateWithoutAssigneesStillQueues() async throws {
+        let outbox = TodoOfflineOutboxFake()
+        let model = TodoViewModel(
+            repository: TodoOfflineRepository(createError: .transport),
+            cache: TodoOfflineCacheFake(account: makeOfflineAccount(), board: makeOfflineBoard()),
+            outbox: outbox
+        )
+        await model.load(accountID: 42, availability: .offline)
+        var draft = TodoDraft()
+        draft.title = "Nobody assigned"
+
+        #expect(await model.create(draft: draft, accountID: 42))
+        let entry = try #require(await outbox.entries(accountID: 42).first)
+        guard case .todoCreate(let request) = entry.payload else {
+            Issue.record("Expected a queued to-do create")
+            return
+        }
+        #expect(request.assigneeIds?.isEmpty != false)
+    }
+
+    @Test
     func onlineBoardAndFriendsAreWrittenToAccountCache() async {
         let board = makeOfflineBoard(todo: [makeOfflineTodo(title: "Fresh task")])
         let friends = [makeOfflineFriend(id: 9, name: "Fresh friend")]
@@ -631,6 +675,14 @@ private actor TodoOfflineRepository: TodoRepository {
         throw APIError.transport
     }
     func leaveTag(id: TodoID) async throws {
+        mutationCallCount += 1
+        throw APIError.transport
+    }
+    func assign(id: TodoID, memberID: MemberID) async throws -> TodoDTO {
+        mutationCallCount += 1
+        throw APIError.transport
+    }
+    func unassign(id: TodoID, memberID: MemberID) async throws -> TodoDTO {
         mutationCallCount += 1
         throw APIError.transport
     }

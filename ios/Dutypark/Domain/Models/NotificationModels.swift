@@ -8,6 +8,7 @@ nonisolated enum NotificationType: Codable, Hashable, Sendable {
     case scheduleTagged
     case scheduleUpdated
     case todoTagged
+    case todoAssigned
     case todoStatusTodo
     case todoStatusInProgress
     case todoStatusDone
@@ -25,6 +26,7 @@ nonisolated enum NotificationType: Codable, Hashable, Sendable {
         case .scheduleTagged: "SCHEDULE_TAGGED"
         case .scheduleUpdated: "SCHEDULE_UPDATED"
         case .todoTagged: "TODO_TAGGED"
+        case .todoAssigned: "TODO_ASSIGNED"
         case .todoStatusTodo: "TODO_STATUS_TODO"
         case .todoStatusInProgress: "TODO_STATUS_IN_PROGRESS"
         case .todoStatusDone: "TODO_STATUS_DONE"
@@ -45,6 +47,7 @@ nonisolated enum NotificationType: Codable, Hashable, Sendable {
         case "SCHEDULE_TAGGED": .scheduleTagged
         case "SCHEDULE_UPDATED": .scheduleUpdated
         case "TODO_TAGGED": .todoTagged
+        case "TODO_ASSIGNED": .todoAssigned
         case "TODO_STATUS_TODO": .todoStatusTodo
         case "TODO_STATUS_IN_PROGRESS": .todoStatusInProgress
         case "TODO_STATUS_DONE": .todoStatusDone
