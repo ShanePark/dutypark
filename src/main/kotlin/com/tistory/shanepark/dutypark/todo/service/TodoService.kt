@@ -436,26 +436,6 @@ class TodoService(
             mapOf("taggedMemberId" to member.id, "reason" to "self_removed"))
     }
 
-    fun assign(loginMember: LoginMember, id: UUID, memberId: Long): TodoResponse =
-        setAssignment(loginMember, id, memberId, true)
-
-    fun unassign(loginMember: LoginMember, id: UUID, memberId: Long): TodoResponse =
-        setAssignment(loginMember, id, memberId, false)
-
-    // Assignment flips a flag only. It never touches position or tagOrder, so the card
-    // stays where every participant put it on their board.
-    private fun setAssignment(loginMember: LoginMember, id: UUID, memberId: Long, assigned: Boolean): TodoResponse {
-        val todo = findTodoForTagUpdate(id)
-        val member = findMember(loginMember)
-        verifyParticipant(todo, member, loginMember, if (assigned) "assign" else "unassign")
-        val target = memberRepository.findById(memberId).orElseThrow { IllegalArgumentException("Member not found") }
-        if (todo.setAssigned(target, assigned)) {
-            auditAssignment(todo, target, assigned, loginMember.toAuditActor())
-            if (assigned && target.id != member.id) publishTodoAssignedEvent(todo, member, target)
-        }
-        return toResponse(todo, member)
-    }
-
     private fun verifyOwnership(todoEntity: Todo, member: Member, loginMember: LoginMember, operation: String) {
         if (todoEntity.member.id != member.id) {
             log.warn(
@@ -497,24 +477,6 @@ class TodoService(
             ),
         )
         throw IllegalArgumentException("Todo status change is not allowed")
-    }
-
-    private fun verifyParticipant(todoEntity: Todo, member: Member, loginMember: LoginMember, operation: String) {
-        if (isOwner(todoEntity, member) || isTaggedMember(todoEntity, member)) {
-            return
-        }
-        log.warn(
-            "Todo assignment denied {}",
-            auditContext(
-                mapOf(
-                    "actor" to loginMember.toAuditActor(),
-                    "todoId" to todoEntity.id,
-                    "ownerId" to todoEntity.member.id,
-                    "operation" to operation,
-                )
-            ),
-        )
-        throw IllegalArgumentException("Todo assignment is not allowed")
     }
 
     private fun isOwner(todoEntity: Todo, member: Member): Boolean {

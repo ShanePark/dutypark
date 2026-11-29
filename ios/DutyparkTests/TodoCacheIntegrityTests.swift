@@ -61,8 +61,6 @@ private actor TodoCacheIntegrityRepository: TodoRepository {
     }
     func updatePositions(_ request: TodoPositionUpdateRequest) async throws { throw boardError }
     func leaveTag(id: TodoID) async throws { throw boardError }
-    func assign(id: TodoID, memberID: MemberID) async throws -> TodoDTO { throw boardError }
-    func unassign(id: TodoID, memberID: MemberID) async throws -> TodoDTO { throw boardError }
     func clearCompleted(todoIDs: [TodoID]) async throws -> TodoCompletedCleanupResponse { throw boardError }
 }
 

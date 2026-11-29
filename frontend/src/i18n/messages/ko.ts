@@ -1391,7 +1391,6 @@ export default {
         taggedTodo: '태그된 할 일',
       },
       messages: {
-        assignFailed: '담당자를 변경하지 못했습니다.',
         completeFailed: '할 일 완료 처리에 실패했습니다.',
         deleteConfirm: '"{title}" 할 일을 삭제할까요? 삭제된 할 일은 복구할 수 없습니다.',
         deleteFailed: '할 일을 삭제하지 못했습니다.',

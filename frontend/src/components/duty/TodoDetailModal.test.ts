@@ -122,15 +122,17 @@ describe('TodoDetailModal due date field', () => {
   })
 })
 
-describe('TodoDetailModal assignment toggles in parents', () => {
-  it('passes the signed-in member and handles toggles through the assignee API', () => {
+describe('TodoDetailModal assignees in parents', () => {
+  it('passes the signed-in member and changes assignees only through the edit form', () => {
     for (const view of [dutyView, todoBoardView]) {
-      expect(view).toMatch(/<TodoDetailModal[\s\S]*?:current-member-id="[^"]+"[\s\S]*?@assignment-toggle="[^"]+"/)
-      expect(view).toContain('await todoApi.assign(todoId, memberId)')
-      expect(view).toContain('await todoApi.unassign(todoId, memberId)')
-      expect(view).toContain("fallbackKey: 'duty.todo.messages.assignFailed'")
+      expect(view).toMatch(/<TodoDetailModal[\s\S]*?:current-member-id="[^"]+"/)
+      expect(view).not.toContain('@assignment-toggle')
+      expect(view).not.toContain('todoApi.assign(')
+      expect(view).not.toContain('todoApi.unassign(')
+      expect(view).not.toContain('duty.todo.messages.assignFailed')
       expect(view).toContain('assigneeIds: data.assigneeIds')
     }
+    expect(todoDetailModal).not.toContain('assignment-toggle')
     expect(todoBoardView).toMatch(/<TodoAddModal[\s\S]*?:current-member-id="currentMemberId"/)
     expect(dutyView).toContain('assignees: apiTodo.assignees ?? []')
     expect(dutyView).toContain('isAssignedToMe: apiTodo.isAssignedToMe ?? false')

@@ -916,15 +916,6 @@ final class TodoViewModel: ObservableObject {
         }
     }
 
-    func setAssignment(_ todo: TodoDTO, memberID: MemberID, assigned: Bool) async -> Bool {
-        guard ensureOnlineMutationAllowed() else { return false }
-        return await performMutation(errorKey: "todo.error.assign", expectedTodoID: todo.uuid) {
-            assigned
-                ? try await repository.assign(id: todo.uuid, memberID: memberID)
-                : try await repository.unassign(id: todo.uuid, memberID: memberID)
-        }
-    }
-
     @discardableResult
     func clearCompleted(todoIDs: [TodoID]) async -> TodoCompletedCleanupResponse? {
         guard !todoIDs.isEmpty, !isSaving else { return nil }

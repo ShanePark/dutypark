@@ -48,16 +48,6 @@ export const todoApi = {
     await apiClient.delete(`/todos/${id}/tags`)
   },
 
-  assign: async (id: string, memberId: number): Promise<Todo> => {
-    const response = await apiClient.put<Todo>(`/todos/${id}/assignees/${memberId}`)
-    return response.data
-  },
-
-  unassign: async (id: string, memberId: number): Promise<Todo> => {
-    const response = await apiClient.delete<Todo>(`/todos/${id}/assignees/${memberId}`)
-    return response.data
-  },
-
   updatePositions: async (request: TodoPositionUpdateRequest): Promise<void> => {
     await apiClient.patch('/todos/positions', request)
   },

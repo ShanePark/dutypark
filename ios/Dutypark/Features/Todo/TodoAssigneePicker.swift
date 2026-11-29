@@ -36,31 +36,8 @@ nonisolated struct TodoAssigneeCandidate: Identifiable, Equatable, Sendable {
 }
 
 /// Only the to-do's participants — its owner and its tagged members — can be assigned.
+/// Only the owner assigns, through the create and edit form; the detail is read-only.
 nonisolated enum TodoAssigneeCandidates {
-    /// The detail view's candidates: the owner first, then the tagged members in tag order.
-    /// The account stands for the owner of its own to-do; its name is replaced by "me".
-    static func participants(
-        of todo: TodoDTO,
-        accountID: MemberID?,
-        accountPhoto: DPAccountProfilePhoto? = nil
-    ) -> [TodoAssigneeCandidate] {
-        var candidates: [TodoAssigneeCandidate] = []
-        if todo.isTagged {
-            if let owner = todo.taggedByMember.flatMap(TodoAssigneeCandidate.init) {
-                candidates.append(owner)
-            }
-        } else if let accountID {
-            candidates.append(account(accountID, photo: accountPhoto, records: todo.assignees + todo.tags))
-        }
-        for tag in todo.tags {
-            guard let candidate = TodoAssigneeCandidate(tag),
-                  !candidates.contains(where: { $0.id == candidate.id })
-            else { continue }
-            candidates.append(candidate)
-        }
-        return candidates
-    }
-
     /// The form's candidates. Friends are tagged first, so only the account and the tagged
     /// members are offered, in tag order: the to-do's own tags as it lists them, then newly
     /// tagged friends in friend order.
@@ -159,9 +136,8 @@ nonisolated struct TodoAssigneeFeedbackState: Equatable, Sendable {
     let showsTagSelector: Bool
 }
 
-/// Toggleable pills, one per candidate. The picker only reports toggles; the caller
-/// owns the state and the haptics, since the form and the detail complete at different
-/// times.
+/// Toggleable pills, one per candidate, used by the create and edit form. The picker only
+/// reports toggles; the form owns the selection and the haptics.
 struct TodoAssigneePicker: View {
     let candidates: [TodoAssigneeCandidate]
     let selectedIDs: Set<MemberID>

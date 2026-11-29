@@ -209,6 +209,7 @@ const friend = (id: number, name: string, displayOrder: number) => ({
   id, name, teamId: null, team: null, isFamily: false, displayOrder,
 })
 const ids = (members: unknown) => (members as Array<{ id: number | null }>).map(member => member.id)
+const names = (members: unknown) => (members as Array<{ name: string }>).map(member => member.name)
 
 describe('TodoDetailModal assignees', () => {
   beforeEach(() => {
@@ -217,7 +218,9 @@ describe('TodoDetailModal assignees', () => {
     mocks.confirmAction.mockResolvedValue(true)
   })
 
-  it('owner viewer sees assignee picker with participants', async () => {
+  // The detail only shows who is assigned; the owner changes assignees in the edit form.
+  // The row title already says they are assignees, so its chips carry no check badge.
+  it('shows only the actual assignees as unbadged chips, the viewer as Me', async () => {
     const ownedTodo: DetailTodo = {
       ...todo,
       tags: [{ id: 7, name: 'Kim' }, { id: 3, name: 'Lee' }],
@@ -226,33 +229,31 @@ describe('TodoDetailModal assignees', () => {
     }
     const { root } = await mountDetail(false, { todo: ownedTodo, currentMemberId: 1, canChangeStatus: true })
 
-    const picker = findHostNode(root, node => node.type === 'todo-assignee-picker')!
+    expect(findHostNode(root, node => node.type === 'todo-assignee-picker')).toBeNull()
     expect(hostText(root)).toContain('duty.todo.labels.assignees')
-    expect(ids(picker.props.candidates)).toEqual([1, 7, 3])
-    expect(picker.props.selectedIds).toEqual([1, 7])
-    expect(picker.props.modelValue).toBeUndefined()
-    expect(picker.props.currentMemberId).toBe(1)
-    expect(picker.props.disabled).toBe(false)
+    const [assigneeChips, tagChips] = findHostNodes(root, node => node.type === 'member-tag-chips')
+    expect(ids(assigneeChips!.props.members)).toEqual([1, 7])
+    expect(names(assigneeChips!.props.members)).toEqual(['duty.todo.labels.me', 'Kim'])
+    expect(assigneeFlags(assigneeChips!)).toEqual([false, false])
+    expect(assigneeChips!.props.tone).toBeUndefined()
 
     // An assignee stays among the tagged friends, wearing the check badge.
-    const chips = findHostNodes(root, node => node.type === 'member-tag-chips')
-    expect(chips.map(chip => ids(chip.props.members))).toEqual([[7, 3]])
-    expect(assigneeFlags(chips[0]!)).toEqual([true, false])
+    expect(ids(tagChips!.props.members)).toEqual([7, 3])
+    expect(assigneeFlags(tagChips!)).toEqual([true, false])
     expect(hostText(root)).toContain('duty.todo.labels.taggedFriends')
   })
 
-  it('labels the assignee pills with their heading as one group', async () => {
+  it('hides the assignee row when nobody is assigned', async () => {
     const ownedTodo: DetailTodo = { ...todo, tags: [{ id: 7, name: 'Kim' }], assignees: [] }
     const { root } = await mountDetail(false, { todo: ownedTodo, currentMemberId: 1, canChangeStatus: true })
-    const picker = findHostNode(root, node => node.type === 'todo-assignee-picker')!
-    const headingId = picker.props.ariaLabelledby as string
-    expect(headingId).toBeTruthy()
-    const heading = findHostNode(root, node => node.props.id === headingId)!
-    expect(hostText(heading).trim()).toBe('duty.todo.labels.assignees')
+
+    expect(hostText(root)).not.toContain('duty.todo.labels.assignees')
+    const chips = findHostNodes(root, node => node.type === 'member-tag-chips')
+    expect(chips.map(chip => ids(chip.props.members))).toEqual([[7]])
+    expect(assigneeFlags(chips[0]!)).toEqual([false])
   })
 
-  // Tagged friends are read-only chips, so they wear the neutral tone instead of the
-  // accent fill that a selected assignee pill right above them uses.
+  // Tagged friends wear the neutral tone so they read apart from the assignee chips above.
   it('shows tagged friends as neutral chips and badges the owner chip when the owner is assigned', async () => {
     const taggedTodo: DetailTodo = {
       ...todo,
@@ -263,50 +264,35 @@ describe('TodoDetailModal assignees', () => {
       assignees: [{ id: 9, name: 'Owner' }],
     }
     const { root } = await mountDetail(false, { todo: taggedTodo, currentMemberId: 1 })
-    const [ownerChips, tagChips] = findHostNodes(root, node => node.type === 'member-tag-chips')
+    const [ownerChips, assigneeChips, tagChips] = findHostNodes(root, node => node.type === 'member-tag-chips')
     expect(ownerChips!.props.tone).toBeUndefined()
-    expect((ownerChips!.props.members as Array<{ isAssignee?: boolean }>).map(member => member.isAssignee)).toEqual([true])
+    expect(assigneeFlags(ownerChips!)).toEqual([true])
+    expect(ids(assigneeChips!.props.members)).toEqual([9])
     expect(tagChips!.props.tone).toBe('neutral')
 
     const unassigned = await mountDetail(false, { todo: { ...taggedTodo, assignees: [] }, currentMemberId: 1 })
-    const [owner] = findHostNodes(unassigned.root, node => node.type === 'member-tag-chips')
-    expect((owner!.props.members as Array<{ isAssignee?: boolean }>).map(member => member.isAssignee)).toEqual([false])
+    const unassignedChips = findHostNodes(unassigned.root, node => node.type === 'member-tag-chips')
+    expect(unassignedChips).toHaveLength(2)
+    expect(assigneeFlags(unassignedChips[0]!)).toEqual([false])
   })
 
-  it('tagged viewer sees owner and other tags as participants', async () => {
+  it('tagged viewer sees the assignees, the viewer as Me, and every tag', async () => {
     const taggedTodo: DetailTodo = {
       ...todo,
       isTagged: true,
       owner: 'Owner',
       taggedByMember: { id: 9, name: 'Owner' },
       tags: [{ id: 1, name: 'Me' }, { id: 3, name: 'Lee' }, { id: 4, name: 'Park' }],
-      assignees: [{ id: 9, name: 'Owner' }, { id: 3, name: 'Lee' }],
+      assignees: [{ id: 9, name: 'Owner' }, { id: 1, name: 'Me' }, { id: 3, name: 'Lee' }],
     }
     const { root } = await mountDetail(false, { todo: taggedTodo, currentMemberId: 1, canChangeStatus: false })
 
-    const picker = findHostNode(root, node => node.type === 'todo-assignee-picker')!
-    expect(ids(picker.props.candidates)).toEqual([9, 1, 3, 4])
-    expect(picker.props.selectedIds).toEqual([9, 3])
-    expect(picker.props.disabled).toBe(true)
-
+    expect(findHostNode(root, node => node.type === 'todo-assignee-picker')).toBeNull()
     const chips = findHostNodes(root, node => node.type === 'member-tag-chips')
-    expect(chips.map(chip => ids(chip.props.members))).toEqual([[9], [1, 3, 4]])
-    expect(assigneeFlags(chips[1]!)).toEqual([false, true, false])
-  })
-
-  it('forwards picker toggles as assignment-toggle with the todo id', async () => {
-    const toggles: unknown[] = []
-    const ownedTodo: DetailTodo = { ...todo, tags: [{ id: 7, name: 'Kim' }], assignees: [] }
-    const { root } = await mountDetail(false, {
-      todo: ownedTodo,
-      currentMemberId: 1,
-      canChangeStatus: true,
-      onAssignmentToggle: (payload: unknown) => toggles.push(payload),
-    })
-    const picker = findHostNode(root, node => node.type === 'todo-assignee-picker')!
-    triggerHost(picker, 'onToggle', { memberId: 7, assigned: true })
-    expect(toggles).toEqual([{ todoId: 't1', memberId: 7, assigned: true }])
-    expect(findHostNodes(root, node => node.type === 'member-tag-chips').map(chip => ids(chip.props.members))).toEqual([[7]])
+    expect(chips.map(chip => ids(chip.props.members))).toEqual([[9], [9, 1, 3], [1, 3, 4]])
+    expect(names(chips[1]!.props.members)).toEqual(['Owner', 'duty.todo.labels.me', 'Lee'])
+    expect(assigneeFlags(chips[1]!)).toEqual([false, false, false])
+    expect(assigneeFlags(chips[2]!)).toEqual([true, true, false])
   })
 
   it('edit mode offers the owner then the tags, in tag order, as assignees', async () => {
@@ -367,13 +353,9 @@ describe('TodoDetailModal assignees', () => {
     expect(order).toEqual(['friend-tag-selector', 'todo-assignee-picker'])
   })
 
-  it('gives the Me pill the signed-in member\'s profile photo in detail and edit mode', async () => {
+  it('gives the Me pill the signed-in member\'s profile photo in edit mode', async () => {
     const photo = { currentMemberHasProfilePhoto: true, currentMemberProfilePhotoVersion: 4 }
     const ownedTodo: DetailTodo = { ...todo, tags: [{ id: 7, name: 'Kim' }], assignees: [] }
-    const detail = await mountDetail(false, { todo: ownedTodo, currentMemberId: 1, canChangeStatus: true, ...photo })
-    const detailPicker = findHostNode(detail.root, node => node.type === 'todo-assignee-picker')!
-    expect((detailPicker.props.candidates as unknown[])[0]).toMatchObject({ id: 1, hasProfilePhoto: true, profilePhotoVersion: 4 })
-
     const edit = await mountDetail(true, { todo: ownedTodo, friends: [friend(7, 'Kim', 1)], currentMemberId: 1, ...photo })
     const editPicker = findHostNode(edit.root, node => node.type === 'todo-assignee-picker')!
     expect((editPicker.props.candidates as unknown[])[0]).toMatchObject({ id: 1, hasProfilePhoto: true, profilePhotoVersion: 4 })

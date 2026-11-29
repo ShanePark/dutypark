@@ -678,14 +678,6 @@ private actor TodoOfflineRepository: TodoRepository {
         mutationCallCount += 1
         throw APIError.transport
     }
-    func assign(id: TodoID, memberID: MemberID) async throws -> TodoDTO {
-        mutationCallCount += 1
-        throw APIError.transport
-    }
-    func unassign(id: TodoID, memberID: MemberID) async throws -> TodoDTO {
-        mutationCallCount += 1
-        throw APIError.transport
-    }
     func clearCompleted(todoIDs: [TodoID]) async throws -> TodoCompletedCleanupResponse {
         mutationCallCount += 1
         throw APIError.transport

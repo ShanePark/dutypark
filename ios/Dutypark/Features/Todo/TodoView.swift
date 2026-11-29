@@ -2138,6 +2138,20 @@ nonisolated enum TodoMemberTagAdapter {
         return items(of: todo).map { highlighted($0, in: todo) }
     }
 
+    /// The detail's assignee row: only the assigned members, the account named "me". The row
+    /// title already says they are assignees, so the chips go without the badge.
+    static func detailAssigneeItems(of todo: TodoDTO, accountID: MemberID?) -> [DPMemberTagItem] {
+        todo.assignees.map { assignee in
+            guard let accountID, assignee.id == accountID else { return DPMemberTagItem(assignee) }
+            return DPMemberTagItem(
+                memberID: accountID,
+                name: todoLocalized("todo.field.me"),
+                hasProfilePhoto: assignee.hasProfilePhoto,
+                profilePhotoVersion: assignee.profilePhotoVersion
+            )
+        }
+    }
+
     /// The detail's tag row: every tagged member, assignees included and badged.
     static func detailTagItems(of todo: TodoDTO) -> [DPMemberTagItem] {
         todo.tags.map { highlighted(DPMemberTagItem($0), in: todo) }

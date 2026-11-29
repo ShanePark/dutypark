@@ -1680,48 +1680,6 @@ struct TodoViewModelTests {
     }
 
     @Test
-    func setAssignmentPatchesReturnedTodoAndEmitsSuccessAfterRepository() async {
-        let friend = MemberPreviewDTO(id: 7, name: "Friend", teamId: nil, team: nil, hasProfilePhoto: false, profilePhotoVersion: 0)
-        let todo = makeTodo(tags: [friend])
-        let assigned = makeTodo(id: todo.uuid, tags: [friend], assignees: [friend])
-        let repository = FakeTodoRepository(board: makeBoard(todo: [todo]), assignmentResponse: assigned)
-        let haptics = DPHapticCenter()
-        let model = TodoViewModel(repository: repository, hapticCenter: haptics)
-        await model.load()
-        #expect(haptics.event == nil)
-
-        let succeeded = await model.setAssignment(todo, memberID: 7, assigned: true)
-
-        #expect(succeeded)
-        #expect(await repository.assignmentCalls == [FakeAssignmentCall(id: todo.uuid, memberID: 7, assigned: true)])
-        #expect(model.todos(for: .todo).first?.assignees == [friend])
-        #expect(haptics.event?.kind == .success)
-
-        let unassigned = await model.setAssignment(assigned, memberID: 7, assigned: false)
-
-        #expect(unassigned)
-        #expect(await repository.assignmentCalls.last == FakeAssignmentCall(id: todo.uuid, memberID: 7, assigned: false))
-    }
-
-    @Test
-    func setAssignmentFailureSetsErrorKeyAndEmitsError() async {
-        let todo = makeTodo()
-        let original = makeBoard(todo: [todo])
-        let repository = FakeTodoRepository(board: original, shouldFailAssignment: true)
-        let haptics = DPHapticCenter()
-        let model = TodoViewModel(repository: repository, hapticCenter: haptics)
-        await model.load()
-
-        let succeeded = await model.setAssignment(todo, memberID: 7, assigned: true)
-
-        #expect(!succeeded)
-        #expect(await repository.assignmentCalls.count == 1)
-        #expect(model.board == original)
-        #expect(model.errorKey == "todo.error.assign")
-        #expect(haptics.event?.kind == .error)
-    }
-
-    @Test
     func statusMoveKeepsAssignees() async {
         let friend = MemberPreviewDTO(id: 7, name: "Friend", teamId: nil, team: nil, hasProfilePhoto: false, profilePhotoVersion: 0)
         let todo = makeTodo(tags: [friend], assignees: [friend])
@@ -1733,22 +1691,6 @@ struct TodoViewModelTests {
 
         #expect(moved)
         #expect(model.todos(for: .inProgress).first?.assignees == [friend])
-    }
-
-    @Test
-    func setAssignmentOfflineIsRejectedWithWarning() async {
-        let todo = makeTodo()
-        let repository = FakeTodoRepository(board: makeBoard(todo: [todo]))
-        let haptics = DPHapticCenter()
-        let model = TodoViewModel(repository: repository, hapticCenter: haptics)
-        model.configureSession(accountID: 42, availability: .offline)
-
-        let succeeded = await model.setAssignment(todo, memberID: 7, assigned: true)
-
-        #expect(!succeeded)
-        #expect(await repository.assignmentCalls.isEmpty)
-        #expect(model.errorKey == "todo.error.offlineReadOnly")
-        #expect(haptics.event?.kind == .warning)
     }
 
     @Test
@@ -1787,9 +1729,6 @@ private actor FakeTodoRepository: TodoRepository {
     var fetchBoardCount = 0
     let shouldFailPositionUpdate: Bool
     let shouldFailAttachmentFetch: Bool
-    let assignmentResponse: TodoDTO?
-    let shouldFailAssignment: Bool
-    var assignmentCalls: [FakeAssignmentCall] = []
 
     init(
         board: TodoBoardDTO,
@@ -1800,13 +1739,9 @@ private actor FakeTodoRepository: TodoRepository {
         updateResponse: TodoDTO? = nil,
         statusResponse: TodoDTO? = nil,
         cleanupResponse: TodoCompletedCleanupResponse? = nil,
-        postCleanupBoard: TodoBoardDTO? = nil,
-        assignmentResponse: TodoDTO? = nil,
-        shouldFailAssignment: Bool = false
+        postCleanupBoard: TodoBoardDTO? = nil
     ) {
         self.board = board
-        self.assignmentResponse = assignmentResponse
-        self.shouldFailAssignment = shouldFailAssignment
         self.attachments = attachments
         self.createResponse = createResponse
         self.updateResponse = updateResponse
@@ -1864,20 +1799,6 @@ private actor FakeTodoRepository: TodoRepository {
 
     func leaveTag(id: TodoID) async throws {}
 
-    func assign(id: TodoID, memberID: MemberID) async throws -> TodoDTO {
-        try recordAssignment(id: id, memberID: memberID, assigned: true)
-    }
-
-    func unassign(id: TodoID, memberID: MemberID) async throws -> TodoDTO {
-        try recordAssignment(id: id, memberID: memberID, assigned: false)
-    }
-
-    private func recordAssignment(id: TodoID, memberID: MemberID, assigned: Bool) throws -> TodoDTO {
-        assignmentCalls.append(FakeAssignmentCall(id: id, memberID: memberID, assigned: assigned))
-        if shouldFailAssignment { throw CocoaError(.fileWriteUnknown) }
-        return try assignmentResponse ?? todo(id: id)
-    }
-
     func clearCompleted(todoIDs: [TodoID]) async throws -> TodoCompletedCleanupResponse {
         completedCleanupIDs = todoIDs
         guard let cleanupResponse else { throw CocoaError(.fileNoSuchFile) }
@@ -1895,12 +1816,6 @@ private actor FakeTodoRepository: TodoRepository {
         }
         return todo
     }
-}
-
-private struct FakeAssignmentCall: Equatable, Sendable {
-    let id: TodoID
-    let memberID: MemberID
-    let assigned: Bool
 }
 
 private actor TodoMutationCacheSpy: OfflineCacheProviding {

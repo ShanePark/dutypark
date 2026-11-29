@@ -96,7 +96,6 @@ const emit = defineEmits<{
   (e: 'status-change', status: TodoStatus): void
   (e: 'report', todo: Pick<TodoDetailItem, 'id' | 'title'>): void
   (e: 'backToList'): void
-  (e: 'assignment-toggle', payload: { todoId: string; memberId: number; assigned: boolean }): void
 }>()
 
 const isEditMode = ref(false)
@@ -212,7 +211,7 @@ watch(
 )
 
 // The to-do and attachment state the loaded list belongs to. A board update replaces the
-// whole to-do on every assignee toggle or status change; reloading then would make the
+// whole to-do on every status change; reloading then would make the
 // attachments flicker, so only a different to-do or attachment state triggers a reload.
 let loadedAttachmentKey: string | null = null
 // The to-do a save emits does not carry its attachments, so an edit that changed them
@@ -296,17 +295,17 @@ function selfCandidate(id: number, name: string): AssigneeCandidate {
   }
 }
 
-// Everyone already on the todo: the owner first, then the tags in response order.
-const participantCandidates = computed<AssigneeCandidate[]>(() => {
+// Read-only: only the owner changes assignees, through the edit form. The viewer's chip reads "Me".
+// The row title already says they are assignees, so the chips go without the check badge.
+const assigneeMembers = computed(() => {
   if (!props.todo) return []
-  const owner: AssigneeCandidate[] = []
-  if (!props.todo.isTagged) {
-    if (props.currentMemberId != null) owner.push(selfCandidate(props.currentMemberId, props.todo.owner))
-  } else if (props.todo.taggedByMember?.id != null) {
-    owner.push({ ...props.todo.taggedByMember, id: props.todo.taggedByMember.id })
-  }
-  const tags = props.todo.tags.flatMap((tag) => tag.id == null ? [] : [{ ...tag, id: tag.id }])
-  return [...owner, ...tags]
+  const todoId = props.todo.id
+  return props.todo.assignees
+    .filter((assignee) => assignee.name)
+    .map((assignee, index) => ({
+      ...toDisplayTagMember(assignee, `todo-assignee-${assignee.id ?? `${todoId}-${index}`}`),
+      ...(assignee.id != null && assignee.id === props.currentMemberId ? { name: t('duty.todo.labels.me') } : {}),
+    }))
 })
 
 const todoTagMembers = computed(() => {
@@ -342,11 +341,6 @@ watch(editTagFriendIds, (ids, previousIds) => {
   if (untagged.length === 0) return
   editAssigneeIds.value = editAssigneeIds.value.filter((id) => !untagged.includes(id))
 })
-
-function handleAssigneeToggle(payload: { memberId: number; assigned: boolean }) {
-  if (!props.todo) return
-  emit('assignment-toggle', { todoId: props.todo.id, ...payload })
-}
 
 function enterEditMode() {
   if (!props.todo || props.todo.isTagged || props.statusChangePending) return
@@ -529,21 +523,14 @@ function onUploadError(message: string) {
             </div>
           </div>
 
-          <div v-if="participantCandidates.length > 0" class="space-y-2">
-            <div id="todo-detail-assignees-label" class="text-xs font-semibold text-dp-text-muted">{{ t('duty.todo.labels.assignees') }}</div>
-            <TodoAssigneePicker
-              aria-labelledby="todo-detail-assignees-label"
-              :candidates="participantCandidates"
-              :selected-ids="assignedIds"
-              :current-member-id="props.currentMemberId"
-              :disabled="!props.canChangeStatus || props.statusChangePending"
-              @toggle="handleAssigneeToggle"
-            />
+          <div v-if="assigneeMembers.length > 0" class="space-y-2">
+            <div class="text-xs font-semibold text-dp-text-muted">{{ t('duty.todo.labels.assignees') }}</div>
+            <MemberTagChips :members="assigneeMembers" density="compact" />
           </div>
 
           <div v-if="todoTagMembers.length > 0" class="space-y-2">
             <div class="text-xs font-semibold text-dp-text-muted">{{ t('duty.todo.labels.taggedFriends') }}</div>
-            <!-- Neutral, so these read-only chips don't look like the selected assignee pills above. -->
+            <!-- Neutral, so the tags read apart from the accent assignee chips above. -->
             <MemberTagChips :members="todoTagMembers" density="compact" tone="neutral" />
           </div>
 

@@ -30,25 +30,9 @@ describe('todo bulk cleanup API contract', () => {
 })
 
 describe('todo assignee API contract', () => {
-  beforeEach(() => {
-    vi.clearAllMocks()
-  })
-
-  it('assign uses PUT assignees path and returns todo', async () => {
-    const todo = { id: 'todo-1', assignees: [{ id: 7, name: 'Kim' }], isAssignedToMe: false }
-    vi.mocked(apiClient.put).mockResolvedValue({ data: todo })
-
-    await expect(todoApi.assign('todo-1', 7)).resolves.toEqual(todo)
-
-    expect(apiClient.put).toHaveBeenCalledWith('/todos/todo-1/assignees/7')
-  })
-
-  it('unassign uses DELETE', async () => {
-    const todo = { id: 'todo-1', assignees: [], isAssignedToMe: false }
-    vi.mocked(apiClient.delete).mockResolvedValue({ data: todo })
-
-    await expect(todoApi.unassign('todo-1', 7)).resolves.toEqual(todo)
-
-    expect(apiClient.delete).toHaveBeenCalledWith('/todos/todo-1/assignees/7')
+  // Assignees change only through the owner's create and edit form.
+  it('has no inline assign or unassign calls', () => {
+    expect(todoApi).not.toHaveProperty('assign')
+    expect(todoApi).not.toHaveProperty('unassign')
   })
 })

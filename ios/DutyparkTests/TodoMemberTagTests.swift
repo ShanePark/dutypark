@@ -282,29 +282,42 @@ struct TodoMemberTagTests {
         #expect(!source.contains("todo.field.assigneeShort"))
     }
 
-    /// The detail lists everyone already on the to-do: its owner, then each tagged member.
+    /// The detail's assignee row is read-only: only the members actually assigned, the
+    /// account named "me". The row title already says they are assignees, so no chip is
+    /// badged. Nobody assigned, no row. Only the owner changes assignees, through the edit
+    /// form, so the detail mounts no picker and makes no assignment call.
     @Test
-    func detailParticipantsListOwnerThenTags() {
+    func detailAssigneeRowShowsOnlyTheAssigneesUnbadged() throws {
+        let me = todoLocalized("todo.field.me")
         let owned = makeTodo(
             isTagged: false,
             owner: "나",
-            tags: [member(1, "김하나"), member(nil, "이름만"), member(2, "이두리")]
+            tags: [member(1, "김하나"), member(2, "이두리")],
+            assignees: [member(42, "박재현", hasProfilePhoto: true), member(2, "이두리")]
         )
-        #expect(TodoAssigneeCandidates.participants(of: owned, accountID: 42).map(\.id) == [42, 1, 2])
-        #expect(TodoAssigneeCandidates.participants(of: owned, accountID: nil).map(\.id) == [1, 2])
+        #expect(TodoMemberTagAdapter.detailAssigneeItems(of: owned, accountID: 42) == [
+            DPMemberTagItem(memberID: 42, name: me, hasProfilePhoto: true, profilePhotoVersion: 4),
+            DPMemberTagItem(memberID: 2, name: "이두리"),
+        ])
 
         let shared = makeTodo(
             isTagged: true,
             owner: "박태호",
-            taggedByMember: member(7, "박태호", hasProfilePhoto: true),
-            tags: [member(42, "나"), member(3, "최셋")]
+            taggedByMember: member(7, "박태호"),
+            tags: [member(42, "나"), member(3, "최셋")],
+            assignees: [member(7, "박태호"), member(42, "나")]
         )
-        let participants = TodoAssigneeCandidates.participants(of: shared, accountID: 42)
-        #expect(participants.map(\.id) == [7, 42, 3])
-        #expect(participants.first == TodoAssigneeCandidate(id: 7, name: "박태호", hasProfilePhoto: true, profilePhotoVersion: 4))
+        #expect(TodoMemberTagAdapter.detailAssigneeItems(of: shared, accountID: 42).map(\.memberID) == [7, 42])
+        #expect(TodoMemberTagAdapter.detailAssigneeItems(of: shared, accountID: 42).map(\.name) == ["박태호", me])
+        #expect(TodoMemberTagAdapter.detailAssigneeItems(of: shared, accountID: 42).allSatisfy { $0.highlightRole == nil })
 
-        let ownerless = makeTodo(isTagged: true, owner: "박태호", taggedByMember: nil, tags: [member(42, "나")])
-        #expect(TodoAssigneeCandidates.participants(of: ownerless, accountID: 42).map(\.id) == [42])
+        let unassigned = makeTodo(isTagged: false, owner: "나", tags: [member(1, "김하나")])
+        #expect(TodoMemberTagAdapter.detailAssigneeItems(of: unassigned, accountID: 42).isEmpty)
+
+        let detail = try source(of: "Dutypark/Features/Todo/TodoModalViews.swift")
+        #expect(detail.contains("TodoMemberTagAdapter.detailAssigneeItems(of: currentTodo, accountID: accountID)"))
+        #expect(!detail.contains("TodoAssigneePicker("))
+        #expect(!detail.contains("setAssignment"))
     }
 
     /// Friends are tagged first, so the form offers the account and then only the tagged
@@ -373,11 +386,6 @@ struct TodoMemberTagTests {
             preservedAssignees: [member(42, "나", hasProfilePhoto: true)]
         ).first == TodoAssigneeCandidate(id: 42, name: "", hasProfilePhoto: false, profilePhotoVersion: 9))
 
-        let owned = makeTodo(isTagged: false, owner: "나", tags: [member(1, "김하나")])
-        #expect(TodoAssigneeCandidates.participants(of: owned, accountID: 42, accountPhoto: photo).first == me)
-        #expect(TodoAssigneeCandidates.participants(of: owned, accountID: 42).first == unknown)
-        let assignedToMe = makeTodo(isTagged: false, owner: "나", assignees: [member(42, "나", hasProfilePhoto: true)])
-        #expect(TodoAssigneeCandidates.participants(of: assignedToMe, accountID: 42).first == meFromRecord)
     }
 
     /// Untagging an assigned friend also drops their assignment; the visible tag selector

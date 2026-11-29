@@ -256,14 +256,6 @@ operation::todos/untag-friend[]
 
 operation::todos/untag-self[]
 
-=== ASSIGN
-
-operation::todos/assign[]
-
-=== UNASSIGN
-
-operation::todos/unassign[]
-
 === UPDATE-POSITION
 
 operation::todos/update-position[]

@@ -1391,7 +1391,6 @@ export default {
         taggedTodo: 'Tagged to-do',
       },
       messages: {
-        assignFailed: "Couldn't update assignees.",
         completeFailed: "Couldn't complete the to-do.",
         deleteConfirm: 'Delete the to-do "{title}"? Deleted to-dos cannot be restored.',
         deleteFailed: "Couldn't delete the to-do.",

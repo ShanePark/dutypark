@@ -1,7 +1,6 @@
 package com.tistory.shanepark.dutypark.todo.controller
 
 import com.tistory.shanepark.dutypark.RestDocsTest
-import com.tistory.shanepark.dutypark.member.domain.entity.Member
 import com.tistory.shanepark.dutypark.todo.domain.entity.Todo
 import com.tistory.shanepark.dutypark.todo.domain.entity.TodoStatus
 import com.tistory.shanepark.dutypark.todo.repository.TodoRepository
@@ -18,6 +17,7 @@ import org.springframework.restdocs.request.RequestDocumentation.parameterWithNa
 import org.springframework.restdocs.request.RequestDocumentation.pathParameters
 import org.springframework.restdocs.request.RequestDocumentation.queryParameters
 import org.springframework.test.web.servlet.result.MockMvcResultHandlers
+import org.springframework.test.web.servlet.result.MockMvcResultMatchers.content
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
 import java.time.LocalDate
@@ -561,8 +561,9 @@ class TodoControllerTest : RestDocsTest() {
             .andExpect(jsonPath("$.code").value("todo.tag.notFriend"))
     }
 
+    // Only the owner's create and edit form changes assignees; the detail view no longer toggles them.
     @Test
-    fun `assign and unassign endpoints`() {
+    fun `inline assignee endpoints are gone and leave the assignment unchanged`() {
         val owner = TestData.member
         val friend = TestData.member2
         makeThemFriend(owner, friend)
@@ -573,7 +574,10 @@ class TodoControllerTest : RestDocsTest() {
                 title = "Assigned Todo",
                 content = "Content",
                 position = 0
-            ).apply { addTag(friend) }
+            ).apply {
+                addTag(friend)
+                ownerAssigned = true
+            }
         )
         em.flush()
         em.clear()
@@ -581,111 +585,22 @@ class TodoControllerTest : RestDocsTest() {
         mockMvc.perform(
             RestDocumentationRequestBuilders.put("/api/todos/{id}/assignees/{memberId}", todo.id, friend.id!!)
                 .accept(MediaType.APPLICATION_JSON)
-                .contentType(MediaType.APPLICATION_JSON)
                 .withAuth(owner)
         )
-            .andExpect(status().isOk)
-            .andExpect(jsonPath("$.assignees.length()").value(1))
-            .andExpect(jsonPath("$.assignees[0].id").value(friend.id!!))
-            .andExpect(jsonPath("$.isAssignedToMe").value(false))
-            .andExpect(jsonPath("$.tags[0].id").value(friend.id!!))
-            .andDo(
-                document(
-                    "todos/assign",
-                    pathParameters(
-                        parameterWithName("id").description("Todo ID"),
-                        parameterWithName("memberId").description("담당자로 지정할 참여자(작성자 또는 태그된 멤버) ID")
-                    ),
-                    responseFields(*todoResponseFields())
-                )
-            )
+            .andExpect(content().string(""))
 
         mockMvc.perform(
-            RestDocumentationRequestBuilders.put("/api/todos/{id}/assignees/{memberId}", todo.id, friend.id!!)
+            RestDocumentationRequestBuilders.delete("/api/todos/{id}/assignees/{memberId}", todo.id, owner.id!!)
                 .accept(MediaType.APPLICATION_JSON)
-                .contentType(MediaType.APPLICATION_JSON)
                 .withAuth(friend)
         )
-            .andExpect(status().isOk)
-            .andExpect(jsonPath("$.isAssignedToMe").value(true))
-
-        mockMvc.perform(
-            RestDocumentationRequestBuilders.delete("/api/todos/{id}/assignees/{memberId}", todo.id, friend.id!!)
-                .accept(MediaType.APPLICATION_JSON)
-                .contentType(MediaType.APPLICATION_JSON)
-                .withAuth(friend)
-        )
-            .andExpect(status().isOk)
-            .andExpect(jsonPath("$.assignees.length()").value(0))
-            .andExpect(jsonPath("$.isAssignedToMe").value(false))
-            .andExpect(jsonPath("$.tags[0].id").value(friend.id!!))
-            .andDo(
-                document(
-                    "todos/unassign",
-                    pathParameters(
-                        parameterWithName("id").description("Todo ID"),
-                        parameterWithName("memberId").description("담당자에서 해제할 참여자(작성자 또는 태그된 멤버) ID")
-                    ),
-                    responseFields(*todoResponseFields())
-                )
-            )
+            .andExpect(content().string(""))
 
         em.flush()
         em.clear()
         val refreshed = todoRepository.findById(todo.id).orElseThrow()
-        assertThat(refreshed.tags.map { it.member.id }).containsExactly(friend.id)
         assertThat(refreshed.tags.single().assigned).isFalse()
-    }
-
-    @Test
-    fun `assign by stranger returns 400`() {
-        val owner = TestData.member
-        val friend = TestData.member2
-        val stranger = memberRepository.save(Member("stranger", "stranger@duty.park", "password"))
-        makeThemFriend(owner, friend)
-
-        val todo = todoRepository.save(
-            Todo(
-                member = owner,
-                title = "Assigned Todo",
-                content = "Content",
-                position = 0
-            ).apply { addTag(friend) }
-        )
-
-        mockMvc.perform(
-            RestDocumentationRequestBuilders.put("/api/todos/{id}/assignees/{memberId}", todo.id, friend.id!!)
-                .accept(MediaType.APPLICATION_JSON)
-                .contentType(MediaType.APPLICATION_JSON)
-                .withAuth(stranger)
-        )
-            .andExpect(status().isBadRequest)
-            .andExpect(jsonPath("$.code").value("common.badRequest"))
-    }
-
-    @Test
-    fun `assign non participant returns 400 todo assignee notParticipant`() {
-        val owner = TestData.member
-        val friend = TestData.member2
-        makeThemFriend(owner, friend)
-
-        val todo = todoRepository.save(
-            Todo(
-                member = owner,
-                title = "Assigned Todo",
-                content = "Content",
-                position = 0
-            )
-        )
-
-        mockMvc.perform(
-            RestDocumentationRequestBuilders.put("/api/todos/{id}/assignees/{memberId}", todo.id, friend.id!!)
-                .accept(MediaType.APPLICATION_JSON)
-                .contentType(MediaType.APPLICATION_JSON)
-                .withAuth(owner)
-        )
-            .andExpect(status().isBadRequest)
-            .andExpect(jsonPath("$.code").value("todo.assignee.notParticipant"))
+        assertThat(refreshed.ownerAssigned).isTrue()
     }
 
     @Test
