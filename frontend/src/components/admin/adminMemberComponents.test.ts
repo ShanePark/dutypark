@@ -7,11 +7,13 @@ import AdminMemberPagination from './AdminMemberPagination.vue'
 import AdminMemberStats from './AdminMemberStats.vue'
 import AdminMemberTable from './AdminMemberTable.vue'
 import AdminMemberSessions from './AdminMemberSessions.vue'
+import AdminMemberActionHistory from './AdminMemberActionHistory.vue'
 
 const api = vi.hoisted(() => ({
   getSessions: vi.fn(),
   endSession: vi.fn(),
   endAllSessions: vi.fn(),
+  getActions: vi.fn(),
 }))
 const swal = vi.hoisted(() => ({
   confirmAction: vi.fn(),
@@ -32,6 +34,12 @@ vi.mock('@/components/common/ProfileAvatar.vue', () => ({ default: { render: () 
 
 function mount(component: unknown, props: Record<string, unknown>) {
   return mountHost(createHostWrapper(() => h(component as never, props))).root
+}
+
+function deferred<T>() {
+  let resolve!: (value: T) => void
+  const promise = new Promise<T>(done => { resolve = done })
+  return { promise, resolve }
 }
 
 function buttons(root: HostNode) {
@@ -228,5 +236,144 @@ describe('AdminMemberSessions', () => {
     await flush()
     expect(api.endAllSessions).toHaveBeenCalledWith(42)
     expect(swal.toastSuccess).toHaveBeenCalledWith('admin.dashboard.messages.endAllSuccess:{"name":"홍길동","count":2}')
+  })
+
+  function mountWithParentRefresh() {
+    const refreshKey = ref(0)
+    const root = mountHost(createHostWrapper(() => h(AdminMemberSessions, {
+      memberId: 42,
+      memberName: '홍길동',
+      refreshKey: refreshKey.value,
+      // Like AdminDashboardView: a change bumps the refresh key.
+      onChanged: () => { refreshKey.value += 1 },
+    }))).root
+    return { root, refreshKey }
+  }
+
+  it('reloads once after ending a session', async () => {
+    api.getSessions.mockResolvedValue(page([session(7)], 1))
+    api.endSession.mockResolvedValue({})
+    swal.confirmAction.mockResolvedValueOnce(true)
+    const { root } = mountWithParentRefresh()
+    await flush()
+    expect(api.getSessions).toHaveBeenCalledTimes(1)
+
+    triggerHost(findHostNode(findHostNode(root, node => node.type === 'li')!, node => node.type === 'button')!, 'onClick')
+    await flush()
+    expect(api.endSession).toHaveBeenCalledWith(42, 7)
+    expect(api.getSessions).toHaveBeenCalledTimes(2)
+  })
+
+  it('reloads once after ending every session', async () => {
+    api.getSessions.mockResolvedValue(page([session(1), session(2)], 2))
+    api.endAllSessions.mockResolvedValue({ data: { deletedCount: 2 } })
+    swal.confirmAction.mockResolvedValueOnce(true)
+    const { root } = mountWithParentRefresh()
+    await flush()
+    triggerHost(buttons(root).find(button => hostText(button).includes('admin.memberDetail.actions.endAllSessions'))!, 'onClick')
+    await flush()
+    expect(api.getSessions).toHaveBeenCalledTimes(2)
+  })
+
+  async function expandedSessions() {
+    api.getSessions.mockResolvedValue(page([1, 2, 3, 4, 5].map(id => session(id)), 30, 6))
+    const mounted = mountWithParentRefresh()
+    await flush()
+    api.getSessions.mockResolvedValue(page(Array.from({ length: 20 }, (_, index) => session(index + 1)), 30, 2))
+    triggerHost(buttons(mounted.root).find(button => hostText(button).includes('admin.memberDetail.sessions.viewAll'))!, 'onClick')
+    await flush()
+    return mounted
+  }
+
+  function loadMoreButton(root: HostNode) {
+    return buttons(root).find(button => hostText(button).includes('admin.memberDetail.sessions.loadMore'))
+  }
+
+  it('clears the load-more spinner when a reload replaces the page in flight', async () => {
+    const { root, refreshKey } = await expandedSessions()
+    const more = deferred<ReturnType<typeof page>>()
+    api.getSessions.mockReturnValueOnce(more.promise)
+    triggerHost(loadMoreButton(root)!, 'onClick')
+    await flush()
+    expect(loadMoreButton(root)!.props.disabled).toBe(true)
+
+    api.getSessions.mockResolvedValue(page(Array.from({ length: 20 }, (_, index) => session(index + 1)), 30, 2))
+    refreshKey.value += 1
+    await flush()
+    more.resolve(page([], 30, 2))
+    await flush()
+    expect(loadMoreButton(root)!.props.disabled).toBe(false)
+  })
+
+  it('does not load more while a reload is in flight', async () => {
+    const { root, refreshKey } = await expandedSessions()
+    const reload = deferred<ReturnType<typeof page>>()
+    api.getSessions.mockReturnValueOnce(reload.promise)
+    refreshKey.value += 1
+    await flush()
+    const calls = api.getSessions.mock.calls.length
+    triggerHost(loadMoreButton(root)!, 'onClick')
+    await flush()
+    expect(api.getSessions).toHaveBeenCalledTimes(calls)
+
+    reload.resolve(page(Array.from({ length: 20 }, (_, index) => session(index + 1)), 30, 2))
+    await flush()
+    expect(findHostNode(root, node => node.type === 'ul')!.props['aria-busy']).toBe(false)
+  })
+})
+
+describe('AdminMemberActionHistory', () => {
+  function log(id: number) {
+    return { id, action: 'SUSPEND', reason: null, reportId: null, actor: { id: 1, name: '관리자' }, createdAt: '2026-11-28T00:00:00' }
+  }
+
+  function page(content: ReturnType<typeof log>[], totalPages: number) {
+    return { data: { content, totalElements: content.length * totalPages, totalPages, number: 0, size: 20 } }
+  }
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
+
+  function loadMoreButton(root: HostNode) {
+    return buttons(root).find(button => hostText(button).includes('admin.memberDetail.history.loadMore'))
+  }
+
+  it('clears the load-more spinner when a reload replaces the page in flight', async () => {
+    api.getActions.mockResolvedValue(page([log(1), log(2)], 3))
+    const refreshKey = ref(0)
+    const root = mountHost(createHostWrapper(() => h(AdminMemberActionHistory, { memberId: 42, refreshKey: refreshKey.value }))).root
+    await flush()
+
+    const more = deferred<ReturnType<typeof page>>()
+    api.getActions.mockReturnValueOnce(more.promise)
+    triggerHost(loadMoreButton(root)!, 'onClick')
+    await flush()
+    expect(loadMoreButton(root)!.props.disabled).toBe(true)
+
+    refreshKey.value += 1
+    await flush()
+    more.resolve(page([log(3)], 3))
+    await flush()
+    expect(loadMoreButton(root)!.props.disabled).toBe(false)
+  })
+
+  it('does not load more while a reload is in flight', async () => {
+    api.getActions.mockResolvedValue(page([log(1), log(2)], 3))
+    const refreshKey = ref(0)
+    const root = mountHost(createHostWrapper(() => h(AdminMemberActionHistory, { memberId: 42, refreshKey: refreshKey.value }))).root
+    await flush()
+
+    const reload = deferred<ReturnType<typeof page>>()
+    api.getActions.mockReturnValueOnce(reload.promise)
+    refreshKey.value += 1
+    await flush()
+    triggerHost(loadMoreButton(root)!, 'onClick')
+    await flush()
+    expect(api.getActions).toHaveBeenCalledTimes(2)
+
+    reload.resolve(page([log(1), log(2)], 3))
+    await flush()
+    expect(findHostNode(root, node => node.type === 'ol')!.props['aria-busy']).toBe(false)
   })
 })

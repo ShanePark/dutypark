@@ -77,8 +77,10 @@ async function fetchMembers() {
   try {
     const { data } = await adminMembersApi.getMembers(toMemberListParams(state), abort.signal)
     if (!listTracker.isLatest(requestId)) return
-    if (data.totalPages > 0 && state.page >= data.totalPages) {
-      navigate({ ...state, page: lastValidPage(state.page, data.totalPages) })
+    const validPage = lastValidPage(state.page, data.totalPages)
+    if (validPage !== state.page) {
+      // The list watcher fetches the corrected page.
+      navigate({ ...state, page: validPage })
       return
     }
     members.value = data.content

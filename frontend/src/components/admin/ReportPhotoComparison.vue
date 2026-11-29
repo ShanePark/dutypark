@@ -3,7 +3,6 @@ import { computed, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import ProfileAvatar from '@/components/common/ProfileAvatar.vue'
 import { adminApi } from '@/api/admin'
-import { fetchAuthenticatedImage } from '@/api/attachment'
 import { formatDisplayDate } from '@/utils/date'
 import type { AdminReportDetailDto } from '@/types/adminModeration'
 
@@ -22,20 +21,21 @@ function releaseSnapshot() {
   snapshotUrl.value = null
 }
 
-// The endpoint is admin-only and `no-store`, so it is fetched with credentials into a blob URL.
+// The endpoint is admin-only and `no-store`, so it is loaded through the admin client
+// (which refreshes an expired session) into a blob URL.
 async function loadSnapshot() {
   const requestId = ++photoRequestId
   releaseSnapshot()
   snapshotFailed.value = false
   if (!props.report.snapshotPhotoAvailable) return
 
-  const blobUrl = await fetchAuthenticatedImage(adminApi.reportSnapshotPhotoUrl(props.report.id))
-  if (requestId !== photoRequestId) {
-    if (blobUrl) URL.revokeObjectURL(blobUrl)
-    return
+  try {
+    const { data } = await adminApi.getReportSnapshotPhoto(props.report.id)
+    if (requestId !== photoRequestId) return
+    snapshotUrl.value = URL.createObjectURL(data)
+  } catch {
+    if (requestId === photoRequestId) snapshotFailed.value = true
   }
-  if (blobUrl) snapshotUrl.value = blobUrl
-  else snapshotFailed.value = true
 }
 
 watch(() => [props.report.id, props.report.snapshotPhotoAvailable], loadSnapshot, { immediate: true })

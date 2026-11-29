@@ -39,7 +39,7 @@ const mocks = vi.hoisted(() => ({
     getMemberById: vi.fn(),
   },
   friendApi: { getFriends: vi.fn() },
-  todoApi: { getBoard: vi.fn() },
+  todoApi: { getBoard: vi.fn(), assign: vi.fn(), unassign: vi.fn() },
   dutyApi: {
     getCalendar: vi.fn(),
     getDuties: vi.fn(),
@@ -222,11 +222,22 @@ vi.mock('@/components/duty/DayDetailModal.vue', () => ({
       return () => h('div', { 'data-test': 'day-detail', 'data-open': props.isOpen }, [
         h('button', { 'data-test': 'create-schedule', onClick: () => emit('create-schedule', { ...scheduleData, complete: mocks.scheduleComplete }) }),
         h('button', { 'data-test': 'edit-schedule', onClick: () => emit('edit-schedule', { ...scheduleData, id: 'existing-id', complete: mocks.scheduleComplete }) }),
+        h('button', { 'data-test': 'edit-schedule-without-id', onClick: () => emit('edit-schedule', { ...scheduleData, complete: mocks.scheduleComplete }) }),
       ])
     },
   }),
 }))
-vi.mock('@/components/duty/TodoDetailModal.vue', () => emptyStub)
+vi.mock('@/components/duty/TodoDetailModal.vue', () => ({
+  default: defineComponent({
+    emits: ['assignment-toggle'],
+    setup(_props, { emit }) {
+      return () => h('button', {
+        'data-test': 'assign-todo-b',
+        onClick: () => emit('assignment-toggle', { todoId: 'todo-b', memberId: 2, assigned: true }),
+      })
+    },
+  }),
+}))
 vi.mock('@/components/duty/SearchResultModal.vue', () => ({
   default: defineComponent({
     props: { isOpen: Boolean, query: String, results: Array, pageInfo: Object },
@@ -332,6 +343,7 @@ vi.mock('@/components/duty/DutyCalendarContent.vue', () => ({
       holidays: Array,
       otherDuties: Array,
       highlightDay: Object,
+      todosDueByDays: Array,
     },
     emits: ['day-click', 'batch-duty-change'],
     setup(props, { slots, emit }) {
@@ -347,6 +359,7 @@ vi.mock('@/components/duty/DutyCalendarContent.vue', () => ({
         'data-holidays': JSON.stringify(props.holidays),
         'data-comparison': JSON.stringify(props.otherDuties),
         'data-highlight-day': JSON.stringify(props.highlightDay ?? null),
+        'data-todos': JSON.stringify(props.todosDueByDays),
       }, [
         h('button', { 'data-test': 'open-calendar-day', onClick: () => {
           const day = (props.days as Array<{ year: number; month: number; day: number }>)
@@ -1260,6 +1273,53 @@ describe('DutyView schedule save outcomes', () => {
     await flush()
     expect(mocks.scheduleComplete).toHaveBeenCalledWith(false, message)
     expect(mocks.showError).not.toHaveBeenCalled()
+    closeMounted(mounted)
+  })
+})
+
+describe('DutyView schedule save guards', () => {
+  it('releases the editor when there is no member to create the schedule for', async () => {
+    const mounted = await mountDutyView()
+    mocks.route.params.id = 'not-a-member'
+    await flush()
+    triggerHost(nodeByDataTest(mounted.root, 'create-schedule'), 'onClick')
+    await flush()
+    expect(mocks.scheduleApi.saveSchedule).not.toHaveBeenCalled()
+    expect(mocks.scheduleComplete).toHaveBeenCalledWith(false, 'duty.schedule.messages.createFailed')
+    closeMounted(mounted)
+  })
+
+  it('releases the editor when the edited schedule has no id', async () => {
+    const mounted = await mountDutyView()
+    triggerHost(nodeByDataTest(mounted.root, 'edit-schedule-without-id'), 'onClick')
+    await flush()
+    expect(mocks.scheduleApi.saveSchedule).not.toHaveBeenCalled()
+    expect(mocks.scheduleComplete).toHaveBeenCalledWith(false, 'duty.schedule.messages.updateFailed')
+    closeMounted(mounted)
+  })
+})
+
+describe('DutyView todo assignment', () => {
+  it('keeps the todo in place when its assignees change', async () => {
+    const today = new Date()
+    const dueDate = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-15`
+    const todo = (id: string, title: string) => ({
+      id, title, content: '', status: 'TODO', position: 0, dueDate,
+      createdDate: '2026-11-01T00:00:00', completedDate: null, isOverdue: false,
+      tags: [], assignees: [], isAssignedToMe: false, hasAttachments: false,
+    })
+    mocks.dutyApi.getCalendar.mockImplementation((y: number, m: number) => Promise.resolve(makeCalendarDays(y, m)))
+    mocks.todoApi.getBoard.mockResolvedValue({ todo: [todo('todo-a', 'A'), todo('todo-b', 'B')], inProgress: [] })
+    mocks.todoApi.assign.mockResolvedValue({ ...todo('todo-b', 'B'), assignees: [{ id: 2, name: 'Friend' }] })
+    const mounted = await mountDutyView()
+    const titles = () => (JSON.parse(String(nodeByDataTest(mounted.root, 'duty-calendar-content').props['data-todos'])) as Array<Array<{ title: string }>>)
+      .flat().map(item => item.title)
+    expect(titles()).toEqual(['A', 'B'])
+
+    triggerHost(nodeByDataTest(mounted.root, 'assign-todo-b'), 'onClick')
+    await flush()
+    expect(mocks.todoApi.assign).toHaveBeenCalledWith('todo-b', 2)
+    expect(titles()).toEqual(['A', 'B'])
     closeMounted(mounted)
   })
 })

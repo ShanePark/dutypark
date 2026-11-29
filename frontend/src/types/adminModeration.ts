@@ -115,7 +115,7 @@ export interface AdminReportDetailDto extends AdminReportSummaryDto {
   adminMemo: string | null
   resolvedByName: string | null
   resolvedById: number | null
-  /** True only while the snapshot file exists; fetch it from `reportSnapshotPhotoUrl`. */
+  /** True only while the snapshot file exists; load it with `adminApi.getReportSnapshotPhoto`. */
   snapshotPhotoAvailable: boolean
   snapshotPhotoPurgedAt: string | null
   /** Other reports on the same target, newest first. */

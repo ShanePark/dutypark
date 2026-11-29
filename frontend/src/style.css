@@ -1694,10 +1694,17 @@ body:not(.swal2-toast-shown) .swal2-container {
     @apply text-dp-accent;
 }
 
-/* Toast container z-index */
+/* Toast container z-index. Toasts start below the app header (h-12, sm:h-14) so they never cover the bell. */
 .swal2-container.swal2-top-end {
     z-index: 99999 !important;
     padding: 1rem !important;
+    padding-top: 3.5rem !important;
+}
+
+@media (min-width: 640px) {
+    .swal2-container.swal2-top-end {
+        padding-top: 4rem !important;
+    }
 }
 
 /* Reset SweetAlert2 default toast backgrounds */
@@ -2137,9 +2144,11 @@ div.swal2-popup.swal2-toast.colored-toast-success .swal2-title::before {
         margin: 0;
         /* Every button carries the cancel outline's 1px border so the equal halves stay equal. */
         border: 1px solid transparent;
-        overflow: hidden;
-        white-space: nowrap;
-        text-overflow: ellipsis;
+        padding-inline: 0.75rem;
+        /* A label too long for its half wraps between words instead of being cut off. */
+        white-space: normal;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
     }
 
     .swal2-popup:not(.swal2-toast) .swal2-actions .swal2-cancel {

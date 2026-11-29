@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { X, ChevronLeft, ChevronRight, Calendar, Paperclip, Loader2 } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 import BaseModal from '@/components/common/BaseModal.vue'
@@ -45,9 +45,15 @@ watch(() => props.query, (newQuery) => {
   localQuery.value = newQuery
 })
 
-watch(() => props.isOpen, (isOpen) => {
-  if (isOpen) {
-    localQuery.value = props.query
+const queryInput = ref<HTMLInputElement | null>(null)
+
+watch(() => props.isOpen, async (isOpen) => {
+  if (!isOpen) return
+  localQuery.value = props.query
+  // Opened without a query (the phone search button), the next thing to do is type one.
+  if (!props.query) {
+    await nextTick()
+    queryInput.value?.focus()
   }
 })
 
@@ -99,6 +105,7 @@ const pagesToShow = computed(() => {
       <form @submit.prevent="handleSearch" class="flex gap-2">
         <div class="flex-1">
           <input
+            ref="queryInput"
             v-model="localQuery"
             type="text"
             :placeholder="t('duty.search.placeholder')"

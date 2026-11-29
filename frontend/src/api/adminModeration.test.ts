@@ -84,8 +84,10 @@ describe('adminApi report management', () => {
     expect(patch).toHaveBeenCalledWith('/reports/report-id/memo', { memo: '' })
   })
 
-  it('points the snapshot photo at the admin-only endpoint', () => {
-    expect(adminApi.reportSnapshotPhotoUrl('report-id')).toBe('/admin/api/reports/report-id/snapshot-photo')
+  it('loads the snapshot photo as a blob through the admin client, which refreshes an expired session', () => {
+    adminApi.getReportSnapshotPhoto('report-id')
+
+    expect(get).toHaveBeenCalledWith('/reports/report-id/snapshot-photo', { responseType: 'blob' })
   })
 
   it('no longer exposes the removed status and target endpoints', () => {

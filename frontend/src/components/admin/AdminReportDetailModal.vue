@@ -40,6 +40,7 @@ import {
   isReportOverdue,
   parseReportSnapshot,
   reportActionOptions,
+  reportTargetRoute,
   toggleReportAction,
 } from './reportModeration'
 import { ChevronRight, X } from '@lucide/vue'
@@ -104,6 +105,7 @@ watch(
 const isOpenReport = computed(() => props.report?.status === 'OPEN')
 const isMemberTarget = computed(() => props.report?.targetType === 'MEMBER')
 const reportedMember = computed(() => props.report?.reportedMember ?? null)
+const hasTargetLink = computed(() => (props.report ? reportTargetRoute(props.report) !== null : false))
 const sameTargetOpenCount = computed(() => props.report?.sameTargetOpenCount ?? 0)
 const closesSameTarget = computed(() => includeSameTargetOpen.value && sameTargetOpenCount.value > 0)
 
@@ -284,7 +286,7 @@ function historySummary(entry: AdminActionLogDto): string[] {
               <dt class="text-xs font-semibold text-dp-text-muted">{{ t('admin.reports.detail.fields.target') }}</dt>
               <dd class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
                 <button
-                  v-if="reportedMember"
+                  v-if="hasTargetLink"
                   type="button"
                   class="inline-flex min-h-8 items-center gap-1 text-sm font-bold text-dp-accent hover:underline cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-accent-ring rounded"
                   @click="emit('openTarget')"

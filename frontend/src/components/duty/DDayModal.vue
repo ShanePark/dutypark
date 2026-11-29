@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { X, Plus, Minus, RotateCcw, Lock, Unlock, Loader2 } from '@lucide/vue'
+import { X, RotateCcw, Lock, Unlock, Loader2 } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 import BaseModal from '@/components/common/BaseModal.vue'
 import CharacterCounter from '@/components/common/CharacterCounter.vue'
@@ -170,27 +170,25 @@ function handleClose() {
         />
       </div>
 
-      <div class="flex justify-center gap-2">
+      <div class="flex flex-wrap justify-center gap-1.5 sm:gap-2">
         <button
           @click="addDays(-7)"
           :disabled="isSubmitting"
-          class="date-adjust-btn flex items-center justify-center gap-1 px-3 py-1.5 text-xs rounded"
+          class="date-adjust-btn flex items-center justify-center gap-1 whitespace-nowrap px-1.5 py-1.5 text-xs rounded sm:px-3"
         >
-          <Minus class="w-3 h-3" />
           {{ t('duty.ddayModal.quick.minusWeek') }}
         </button>
         <button
           @click="addDays(-1)"
           :disabled="isSubmitting"
-          class="date-adjust-btn flex items-center justify-center gap-1 px-3 py-1.5 text-xs rounded"
+          class="date-adjust-btn flex items-center justify-center gap-1 whitespace-nowrap px-1.5 py-1.5 text-xs rounded sm:px-3"
         >
-          <Minus class="w-3 h-3" />
           {{ t('duty.ddayModal.quick.minusDay') }}
         </button>
         <button
           @click="resetToToday"
           :disabled="isSubmitting"
-          class="date-adjust-btn date-adjust-btn--today flex items-center justify-center gap-1 px-3 py-1.5 text-xs rounded"
+          class="date-adjust-btn date-adjust-btn--today flex items-center justify-center gap-1 whitespace-nowrap px-1.5 py-1.5 text-xs rounded sm:px-3"
         >
           <RotateCcw class="w-3 h-3" />
           {{ t('duty.ddayModal.quick.today') }}
@@ -198,17 +196,15 @@ function handleClose() {
         <button
           @click="addDays(1)"
           :disabled="isSubmitting"
-          class="date-adjust-btn flex items-center justify-center gap-1 px-3 py-1.5 text-xs rounded"
+          class="date-adjust-btn flex items-center justify-center gap-1 whitespace-nowrap px-1.5 py-1.5 text-xs rounded sm:px-3"
         >
-          <Plus class="w-3 h-3" />
           {{ t('duty.ddayModal.quick.plusDay') }}
         </button>
         <button
           @click="addDays(7)"
           :disabled="isSubmitting"
-          class="date-adjust-btn flex items-center justify-center gap-1 px-3 py-1.5 text-xs rounded"
+          class="date-adjust-btn flex items-center justify-center gap-1 whitespace-nowrap px-1.5 py-1.5 text-xs rounded sm:px-3"
         >
-          <Plus class="w-3 h-3" />
           {{ t('duty.ddayModal.quick.plusWeek') }}
         </button>
       </div>
@@ -279,6 +275,12 @@ function handleClose() {
 .date-adjust-btn:active {
   transform: scale(0.92);
   box-shadow: inset 0 1px 3px color-mix(in srgb, var(--dp-overlay-scrim) 30%, transparent);
+}
+
+/* The dark accent fill is close to the modal surface, so the outline is what sets Today apart. */
+.date-adjust-btn--today,
+.date-adjust-btn--today:hover {
+  border-color: var(--dp-accent-border);
 }
 
 .date-adjust-btn--today {

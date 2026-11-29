@@ -38,6 +38,7 @@ import {
   isReportOverdue,
   reportActionErrorKey,
   reportSnapshotPreview,
+  reportTargetRoute,
 } from '@/components/admin/reportModeration'
 import type {
   AdminReportDetailDto,
@@ -203,15 +204,18 @@ function actionErrorMessage(error: unknown, fallbackKey: string) {
 }
 
 async function runReportAction(
+  reportId: string,
   request: () => Promise<AxiosResponse<AdminReportDetailDto>>,
   successKey: string,
   fallbackKey = 'admin.reports.messages.actionFailed',
 ) {
+  // The panel may close or switch reports while this runs; only the same report takes the result.
+  const isStillSelected = () => selectedReportId.value === reportId
   isWorking.value = true
   actionError.value = null
   try {
     const res = await request()
-    selectedReport.value = res.data
+    if (isStillSelected()) selectedReport.value = res.data
     toastSuccess(t(successKey))
     await refreshAfterChange()
   } catch (error) {
@@ -219,9 +223,9 @@ async function runReportAction(
     const message = actionErrorMessage(error, fallbackKey)
     if (isReportConflict(error)) {
       // The server moved past what is on screen: show the latest state under the explanation.
-      actionError.value = t('admin.reports.errors.conflictRefreshed', { message })
-      await Promise.all([fetchSelectedReport(selectedReportId.value, true), refreshAfterChange()])
-    } else {
+      if (isStillSelected()) actionError.value = t('admin.reports.errors.conflictRefreshed', { message })
+      await Promise.all([isStillSelected() ? fetchSelectedReport(reportId, true) : null, refreshAfterChange()])
+    } else if (isStillSelected()) {
       actionError.value = message
     }
   } finally {
@@ -247,7 +251,7 @@ async function handleResolve(request: ResolveReportRequest) {
   })
   if (!confirmed) return
 
-  await runReportAction(() => adminApi.resolveReport(reportId, request), 'admin.reports.messages.resolveSuccess')
+  await runReportAction(reportId, () => adminApi.resolveReport(reportId, request), 'admin.reports.messages.resolveSuccess')
 }
 
 async function handleDismiss(request: DismissReportRequest) {
@@ -266,7 +270,7 @@ async function handleDismiss(request: DismissReportRequest) {
   })
   if (!confirmed) return
 
-  await runReportAction(() => adminApi.dismissReport(reportId, request), 'admin.reports.messages.dismissSuccess')
+  await runReportAction(reportId, () => adminApi.dismissReport(reportId, request), 'admin.reports.messages.dismissSuccess')
 }
 
 async function handleChangeDecision(request: ChangeReportDecisionRequest) {
@@ -283,7 +287,7 @@ async function handleChangeDecision(request: ChangeReportDecisionRequest) {
   })
   if (!confirmed) return
 
-  await runReportAction(() => adminApi.changeReportDecision(reportId, request), 'admin.reports.messages.decisionSuccess')
+  await runReportAction(reportId, () => adminApi.changeReportDecision(reportId, request), 'admin.reports.messages.decisionSuccess')
 }
 
 async function handleSaveMemo(memo: string) {
@@ -295,26 +299,23 @@ async function handleSaveMemo(memo: string) {
   actionError.value = null
   try {
     const res = await adminApi.updateReportMemo(reportId, memo.trim())
-    selectedReport.value = res.data
+    if (selectedReportId.value === reportId) selectedReport.value = res.data
     toastSuccess(t('admin.reports.messages.memoSaved'))
   } catch (error) {
     console.error('Failed to save report memo:', error)
-    actionError.value = actionErrorMessage(error, 'admin.reports.messages.memoFailed')
+    if (selectedReportId.value === reportId) {
+      actionError.value = actionErrorMessage(error, 'admin.reports.messages.memoFailed')
+    }
   } finally {
     isWorking.value = false
   }
 }
 
 async function handleOpenTarget() {
-  const report = selectedReport.value
-  const memberId = report?.reportedMember?.id
-  if (!report || memberId == null) return
+  const target = selectedReport.value ? reportTargetRoute(selectedReport.value) : null
+  if (!target) return
   closeReportDetail()
-  if (report.targetType === 'MEMBER') {
-    await router.push({ name: 'admin', query: { member: String(memberId) } })
-  } else {
-    await router.push({ name: 'duty', params: { id: String(memberId) } })
-  }
+  await router.push(target)
 }
 
 watch(() => route.query, () => {

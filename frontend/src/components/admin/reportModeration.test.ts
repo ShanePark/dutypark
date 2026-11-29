@@ -15,6 +15,7 @@ import {
   reportSnapshotPreview,
   reportActionErrorKey,
   reportActionOptions,
+  reportTargetRoute,
   toggleReportAction,
 } from './reportModeration'
 
@@ -356,5 +357,23 @@ describe('reportSnapshotPreview', () => {
     ['내용: 메모'],
   ])('falls back to the raw text for %j', (preview) => {
     expect(reportSnapshotPreview(preview)).toBe(preview)
+  })
+})
+
+describe('reportTargetRoute', () => {
+  it('opens a member target in member management', () => {
+    expect(reportTargetRoute(report({ targetType: 'MEMBER' }))).toEqual({ name: 'admin', query: { member: '42' } })
+  })
+
+  it('opens a schedule target on the member calendar', () => {
+    expect(reportTargetRoute(report({ targetType: 'SCHEDULE' }))).toEqual({ name: 'duty', params: { id: '42' } })
+  })
+
+  it('offers no link for a to-do, which only its owner\'s board and calendar show', () => {
+    expect(reportTargetRoute(report({ targetType: 'TODO' }))).toBeNull()
+  })
+
+  it('offers no link once the member is gone', () => {
+    expect(reportTargetRoute(report({ targetType: 'SCHEDULE', reportedMember: null }))).toBeNull()
   })
 })

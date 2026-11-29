@@ -194,10 +194,14 @@ function mapToLocalTodo(apiTodo: TodoDto): LocalTodo {
 
 function applyTodoUpdate(apiTodo: TodoDto) {
   const localTodo = mapToLocalTodo(apiTodo)
+  const index = todos.value.findIndex((t) => t.id === apiTodo.id)
 
-  todos.value = todos.value.filter((t) => t.id !== apiTodo.id)
-
-  if (apiTodo.status !== 'DONE') {
+  if (apiTodo.status === 'DONE') {
+    if (index >= 0) todos.value.splice(index, 1)
+  } else if (index >= 0) {
+    // Replace in place so an edit or assignee change keeps the list order.
+    todos.value.splice(index, 1, localTodo)
+  } else {
     todos.value.unshift(localTodo)
   }
 
@@ -1441,7 +1445,10 @@ interface ScheduleSaveData {
 }
 
 async function handleCreateSchedule(data: ScheduleSaveData) {
-  if (!memberId.value) return
+  if (!memberId.value) {
+    data.complete?.(false, t('duty.schedule.messages.createFailed'))
+    return
+  }
 
   try {
     const result = await scheduleApi.saveSchedule({
@@ -1470,7 +1477,10 @@ async function handleCreateSchedule(data: ScheduleSaveData) {
 }
 
 async function handleEditSchedule(data: ScheduleSaveData) {
-  if (!memberId.value || !data.id) return
+  if (!memberId.value || !data.id) {
+    data.complete?.(false, t('duty.schedule.messages.updateFailed'))
+    return
+  }
 
   try {
     await scheduleApi.saveSchedule({

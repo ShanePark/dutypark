@@ -63,6 +63,10 @@ describe('TodoAddModal two-column layout', () => {
     expect(todoAddModal).toContain('.todo-add-modal-side-column::-webkit-scrollbar')
   })
 
+  it('fades the scrolling side rail at its lower edge instead of cutting a line in half', () => {
+    expect(todoAddModal).toMatch(/@media \(min-width: 640px\) \{[\s\S]*?\.todo-add-modal-side-column \{[\s\S]*?padding-bottom: 1\.5rem;[\s\S]*?mask-image: linear-gradient\(to bottom, #000 calc\(100% - 1\.5rem\), transparent\);/)
+  })
+
   it('keeps desktop geometry stable and constrains the inline selector to the side rail', () => {
     const desktopMedia = todoAddModal.slice(todoAddModal.indexOf('@media (min-width: 640px)'))
 

@@ -17,7 +17,7 @@ const PAGE_SIZE = 20
 const props = defineProps<{
   memberId: number
   memberName: string
-  /** Bumped by the parent when something else may have ended sessions. */
+  /** Bumped by the parent whenever sessions may have ended, including after this component emits `changed`. */
   refreshKey: number
 }>()
 
@@ -45,6 +45,8 @@ const hasEndableSessions = computed(() => sessions.value.some(session => !sessio
 async function load() {
   const requestId = tracker.start()
   loading.value = true
+  // A reload replaces any page still in flight, which will now be ignored.
+  loadingMore.value = false
   loadError.value = false
   try {
     const size = expanded.value ? PAGE_SIZE : RECENT_COUNT
@@ -62,6 +64,7 @@ async function load() {
 }
 
 async function loadMore() {
+  if (loading.value || loadingMore.value) return
   const requestId = tracker.start()
   loadingMore.value = true
   try {
@@ -112,7 +115,6 @@ async function endSession(session: AdminMemberSession) {
   try {
     await adminMembersApi.endSession(props.memberId, session.id)
     toastSuccess(t('admin.dashboard.messages.revokeSessionSuccess', { name: props.memberName }))
-    await load()
     emit('changed')
   } catch (error) {
     showError(memberActionErrorMessage(error, 'admin.dashboard.messages.revokeSessionFailed', t))
@@ -135,7 +137,6 @@ async function endAll() {
   try {
     const { data } = await adminMembersApi.endAllSessions(props.memberId)
     toastSuccess(t('admin.dashboard.messages.endAllSuccess', { name: props.memberName, count: data.deletedCount }))
-    await load()
     emit('changed')
   } catch (error) {
     showError(memberActionErrorMessage(error, 'admin.dashboard.messages.endAllFailed', t))

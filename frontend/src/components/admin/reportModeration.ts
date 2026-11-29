@@ -1,3 +1,4 @@
+import type { RouteLocationRaw } from 'vue-router'
 import { extractApiError } from '@/utils/resolveApiError'
 import type {
   AdminReportDetailDto,
@@ -49,6 +50,21 @@ export function reportActionOptions(report: ReportActionTarget): ReportActionOpt
   }
 
   return options
+}
+
+/** Where the target link goes, or null when no page can show the target to an admin. */
+export function reportTargetRoute(report: Pick<AdminReportDetailDto, 'targetType' | 'reportedMember'>): RouteLocationRaw | null {
+  const memberId = report.reportedMember?.id
+  if (memberId == null) return null
+  switch (report.targetType) {
+    case 'MEMBER':
+      return { name: 'admin', query: { member: String(memberId) } }
+    case 'SCHEDULE':
+      return { name: 'duty', params: { id: String(memberId) } }
+    case 'TODO':
+      // A member's to-dos show only on their own board and calendar.
+      return null
+  }
 }
 
 export function hasDestructiveAction(actions: readonly ReportAction[]): boolean {

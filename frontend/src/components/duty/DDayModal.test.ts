@@ -4,6 +4,7 @@ import ddayModalSource from './DDayModal.vue?raw'
 import {
   createHostWrapper,
   findHostNode,
+  findHostNodes,
   hostText,
   mountHost,
   triggerHost,
@@ -84,8 +85,6 @@ vi.mock('@lucide/vue', async () => {
   mocks.icon = icon
   return {
     X: icon,
-    Plus: icon,
-    Minus: icon,
     RotateCcw: icon,
     Lock: icon,
     Unlock: icon,
@@ -261,6 +260,28 @@ describe('DDayModal validation and errors (A5)', () => {
     expect(ddayModalSource).toContain("import ToggleSwitch from '@/components/common/ToggleSwitch.vue'")
     expect(ddayModalSource).toMatch(/<ToggleSwitch[^>]*class="m-only"/)
     expect(ddayModalSource).toMatch(/class="m-hidden relative inline-flex h-6 w-11/)
+  })
+
+  it('shows each quick-date sign once, in the label', async () => {
+    const mounted = mountDday()
+    await flush()
+
+    const quickButtons = findHostNodes(mounted.root, (node) =>
+      node.type === 'button' && String(node.props.class ?? '').includes('date-adjust-btn')
+    )
+    expect(quickButtons.map((button) => hostText(button).trim())).toEqual([
+      'duty.ddayModal.quick.minusWeek',
+      'duty.ddayModal.quick.minusDay',
+      'duty.ddayModal.quick.today',
+      'duty.ddayModal.quick.plusDay',
+      'duty.ddayModal.quick.plusWeek',
+    ])
+    const iconCounts = quickButtons.map((button) => button.children.filter((child) => child.type === 'span').length)
+    expect(iconCounts).toEqual([0, 0, 1, 0, 0])
+  })
+
+  it('outlines the Today chip so it stands out on the dark surface', () => {
+    expect(ddayModalSource).toMatch(/\.date-adjust-btn--today,\s*\.date-adjust-btn--today:hover \{\s*border-color: var\(--dp-accent-border\);/)
   })
 
   it('never offers a delete action in the editor (B1)', () => {

@@ -18,9 +18,6 @@ import type {
   UpdateInquiryStatusRequest,
 } from '@/types/adminModeration'
 
-/** Also the base of `adminClient`; used for URLs loaded outside axios. */
-const ADMIN_API_BASE = '/admin/api'
-
 /**
  * Admin API Client
  */
@@ -116,10 +113,10 @@ export const adminApi = {
   },
 
   /**
-   * The profile photo copied when the report was created. Not cacheable; fetch it with credentials.
+   * The profile photo copied when the report was created. Not cacheable, so it is loaded as a blob.
    */
-  reportSnapshotPhotoUrl(reportId: string) {
-    return `${ADMIN_API_BASE}/reports/${reportId}/snapshot-photo`
+  getReportSnapshotPhoto(reportId: string) {
+    return adminClient.get<Blob>(`/reports/${reportId}/snapshot-photo`, { responseType: 'blob' })
   },
 
   // ========== Inquiry Management ==========

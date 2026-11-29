@@ -14,4 +14,9 @@ describe('SearchResultModal', () => {
     expect(searchResultModalSource.match(/duty\.search\.emptyQuery/g)).toHaveLength(1)
     expect(messages.duty.search.placeholder).not.toBe(messages.duty.search.emptyQuery)
   })
+
+  it('focuses the query field when opened without a query', () => {
+    expect(searchResultModalSource).toContain('ref="queryInput"')
+    expect(searchResultModalSource).toMatch(/if \(!props\.query\) \{\s*await nextTick\(\)\s*queryInput\.value\?\.focus\(\)/)
+  })
 })

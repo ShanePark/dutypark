@@ -32,6 +32,8 @@ const tracker = createLatestRequestTracker()
 async function load() {
   const requestId = tracker.start()
   loading.value = true
+  // A reload replaces any page still in flight, which will now be ignored.
+  loadingMore.value = false
   loadError.value = false
   loadMoreError.value = false
   try {
@@ -48,6 +50,7 @@ async function load() {
 }
 
 async function loadMore() {
+  if (loading.value || loadingMore.value) return
   const requestId = tracker.start()
   loadingMore.value = true
   loadMoreError.value = false

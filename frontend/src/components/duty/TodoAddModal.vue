@@ -859,6 +859,11 @@ function onUploadError(message: string) {
     border-left: 1px solid var(--dp-border-primary);
     padding-left: 1.25rem;
     gap: 0.5rem;
+    /* The rail scrolls inside a fixed-height modal. Fading its lower edge shows that more
+       follows instead of cutting a line in half; the padding lets the last item scroll clear. */
+    padding-bottom: 1.5rem;
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 1.5rem), transparent);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 1.5rem), transparent);
   }
 
   .todo-add-modal-side-column::-webkit-scrollbar {

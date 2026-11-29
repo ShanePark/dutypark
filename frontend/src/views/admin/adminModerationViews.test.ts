@@ -122,9 +122,9 @@ describe('AdminReportListView', () => {
     expect(reportListView).toContain('lastValidPage(requested.page, res.data.totalPages)')
   })
 
-  it('links a member target to member management and content to the calendar', () => {
-    expect(reportListView).toContain("router.push({ name: 'admin', query: { member: String(memberId) } })")
-    expect(reportListView).toContain("router.push({ name: 'duty', params: { id: String(memberId) } })")
+  it('opens the target where reportTargetRoute points, and offers the link only when it points somewhere', () => {
+    expect(functionBody(reportListView, 'handleOpenTarget')).toContain('reportTargetRoute(selectedReport.value)')
+    expect(reportDetailModal).toContain('v-if="hasTargetLink"')
   })
 })
 

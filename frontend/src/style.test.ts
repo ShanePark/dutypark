@@ -177,6 +177,13 @@ describe('mobile web parity phone block', () => {
       expect(button).toContain('min-height: 44px')
     })
 
+    it('wraps a label too long for its half instead of cutting it off', () => {
+      const button = declarationsFor(`${confirm} .swal2-actions button`)
+      expect(button).toContain('white-space: normal')
+      expect(button).toContain('word-break: keep-all')
+      expect(button).not.toContain('text-overflow: ellipsis')
+    })
+
     it('leads with an outlined cancel', () => {
       const cancel = declarationsFor(`${confirm} .swal2-actions .swal2-cancel`)
       expect(cancel).toContain('order: -1')
