@@ -20,13 +20,15 @@ Written 2026-11-29 against `dev` at `9a76f6b5`.
 
 | # | Topic | Decision |
 |---|---|---|
-| D1 | Model | An assignee is a stronger kind of tag. Every assignee other than the owner is also a tag row (`todo_tags`). Visibility, per-viewer board order, block cleanup and status notifications therefore keep working through tags unchanged. The form has two fields, **담당자** and **태그**. Picking someone as an assignee shares the todo with them, so they don't also need to be picked as a tag. |
+| D1 | Model | An assignee is a stronger kind of tag. Every assignee other than the owner is also a tag row (`todo_tags`). Visibility, per-viewer board order, block cleanup and status notifications therefore keep working through tags unchanged. The form has two fields, **태그** then **담당자** (D9): friends are tagged first and assigned from the tags. |
 | D2 | Permissions | Assignees and tags have **identical permissions**: view, change status, complete, reopen and leave, exactly as tags today. They differ only in display and notifications. |
 | D3 | Count | **Multiple** assignees, and the owner can be one of them. |
 | D4 | Existing data | Existing tags stay as plain tags. The migration only adds columns with `FALSE` defaults. There is no backfill. |
-| D5 | Who assigns | The **owner**, through the create or edit form, can assign or unassign themself and any friend. Assigning a friend who is not yet tagged tags them too. The **owner and tagged members**, through the detail view, can assign or unassign **any current participant**: the owner, themself, or any tagged member. The detail view never adds new people, because adding people is tagging and stays owner-only. A tagged member who is unassigned stays tagged. |
+| D5 | Who assigns | The **owner**, through the create or edit form, can assign or unassign themself and any **tagged** friend (D9). The **owner and tagged members**, through the detail view, can assign or unassign **any current participant**: the owner, themself, or any tagged member. The detail view never adds new people, because adding people is tagging and stays owner-only. A tagged member who is unassigned stays tagged. |
 | D6 | Leaving | There is no new leave action. The existing "leave" (untag self) deletes the tag row and with it the assignment. |
 | D7 | Board | The detail view shows assignees separately from tags. Cards have no assignee row or label: their tag chips include assigned members (decided 2026-11-29, after a separate card row cut names to one character on narrow English cards). An assigned chip is the normal tag chip plus a small accent check badge at its top-right corner (decided 2026-11-30; this replaces a solid accent fill whose white text reached only 3.7:1 contrast). There is **no** "내 담당" filter. |
+| D9 | Tag-first form | Decided 2026-11-30; this replaces the earlier form, which offered every friend as an assignee and kept tags and assignees as disjoint lists. In the create and edit forms the tag section comes **before** the assignee section, so the flow reads top to bottom: tag, then assign. The assignee candidates are exactly the to-do's owner (the "나 / Me" pill when the viewer is the owner) followed by the currently tagged members, in tag order. A friend who is not tagged is not offered. Assigning someone keeps them tagged, so the form's tag list includes every assignee other than the owner. **Untagging a member also unassigns them; unassigning keeps the tag.** With nothing tagged, the owner is still offered, so self-assignment stays possible, and while friends exist but none is tagged a hint reads `친구를 태그하면 담당자로 지정할 수 있습니다.` / `Tag friends to assign them.` (`duty.todo.labels.assigneeTagHint`, iOS `Todo/todo.field.assigneeTagHint`). The detail view's toggles already offered only participants (D5) and are unchanged. The backend is unchanged: a member tagged and assigned in the same save still gets only `TODO_ASSIGNED` (§4.2). |
+| D10 | Tagged people stay listed | Decided 2026-11-30. An assignee is still a tag, so every chip list that shows tags keeps them, badged with the check (D7). They are never removed or deduped out of the tags, whoever is viewing. **Card on a to-do tagged to you:** the author chip leads, with the author styling (web `isOwner`, iOS `isAuthor`) and the badge when the author is assigned. The other tagged people follow, the same as the owner's card: the assignees first, then the remaining tags, each person once, with the same 2 visible and "+N". You are left out of the card (your own assignment shows only in the detail view). **Detail:** the "태그된 친구" row lists every tag, the viewer included, and badges the assignees. The backend already sends every tag to a tagged viewer (`TodoResponse.from` maps `todo.tags` without a viewer filter), and nothing in this document hides them (D5), so it is unchanged. |
 | D8 | Notifications | New type `TODO_ASSIGNED`. Whenever an actor makes **another** member an assignee who was not assigned before, that member gets `TODO_ASSIGNED` with the actor as sender. This covers the owner through the form, the owner through the detail view, and a tagged member through the detail view (including assigning the owner). A member who gets `TODO_ASSIGNED` gets **no** `TODO_TAGGED` from the same request. Assigning yourself and unassigning anyone send nothing. |
 
 ### Decisions made while writing this plan (implementation-level, binding)
@@ -527,18 +529,20 @@ emits: {
 - New prop `currentMemberId?: number | null`, default `null`.
 - State: `const assigneeIds = ref<number[]>([])`. Add it to `emptyDraft()`, the open-watcher reset, `handleClose` and the post-save reset, everywhere `tagFriendIds` is reset.
 - `hasUnsavedChanges()` passes `assigneeIds: assigneeIds.value`.
-- `assigneeCandidates` (computed):
-  - `[{ id: currentMemberId, name: '' }]` when `currentMemberId != null`, followed by `sortTaggableFriends(props.friends)` mapped to candidates. Import from `components/common/friendTagSelection.ts`.
-- `tagCandidateFriends` (computed) is `props.friends.filter(f => !assigneeIds.value.includes(f.id))`. Pass it to `FriendTagSelector :friends`.
-- `watch(assigneeIds, ids => { tagFriendIds.value = tagFriendIds.value.filter(id => !ids.includes(id)) })` keeps the two lists disjoint.
-- Template: insert immediately **before** the friend-tag section, using the same wrapper class:
+Superseded on 2026-11-30 by D9 (tag-first). The current rule:
+- `assigneeCandidates` (computed): `[{ id: currentMemberId, name: '' }]` when `currentMemberId != null`, followed by the tagged friends in `tagFriendIds` order (the order they were tagged).
+- `FriendTagSelector :friends` gets every friend. Assigning does not touch `tagFriendIds`.
+- `watch(tagFriendIds, (ids, previous) => …)` removes from `assigneeIds` every id that was just untagged. Unassigning never changes the tags.
+- Template: the friend-tag section (`v-if="friends.length > 0 || tagFriendIds.length > 0"`) comes **before** the assignee section, both with the same wrapper class:
   ```html
   <div v-if="assigneeCandidates.length > 0" class="todo-add-modal-side-section">
     <label class="form-label">{{ t('duty.todo.fields.assignees') }}</label>
     <TodoAssigneePicker v-model="assigneeIds" :candidates="assigneeCandidates" :current-member-id="props.currentMemberId" />
+    <p v-if="showsAssigneeTagHint" class="mt-1 text-xs text-dp-text-muted">{{ t('duty.todo.labels.assigneeTagHint') }}</p>
   </div>
   ```
-  The friend-tag section condition becomes `v-if="tagCandidateFriends.length > 0 || tagFriendIds.length > 0"`.
+  `showsAssigneeTagHint` is `friends.length > 0 && tagFriendIds.length === 0`.
+- Save emit sends every tag in `tagFriendIds` (assignees included) and `assigneeIds`.
 - Save emit adds `assigneeIds: assigneeIds.value.length ? [...assigneeIds.value] : undefined`.
 
 ### 6.6 `TodoDetailModal.vue`
@@ -553,22 +557,22 @@ emits: {
   ```ts
   const assigneeIdsOf = (todo) => todo.assignees.flatMap(a => a.id == null ? [] : [a.id])
   editAssigneeIds.value = assigneeIdsOf(props.todo)
-  editTagFriendIds.value = props.todo.tags.flatMap(t => t.id == null ? [] : [t.id]).filter(id => !editAssigneeIds.value.includes(id))
+  editTagFriendIds.value = props.todo.tags.flatMap(t => t.id == null ? [] : [t.id])
   ```
-  Extract this into one local function so the five sites stay identical.
+  Extract this into one local function so the five sites stay identical. (D9: the tags keep every assignee; before 2026-11-30 the editor removed assignees from the tag list.)
 - `hasUnsavedEditChanges` passes `assigneeIds` to both drafts.
 - `saveEdit` emits `assigneeIds: [...editAssigneeIds.value]` (always sent, like `tagFriendIds`).
 
-**Edit-mode UI** (owner only, the existing `!isTagged` gating):
-- Insert above the existing friend-tag selector block:
+**Edit-mode UI** (owner only, the existing `!isTagged` gating). Superseded on 2026-11-30 by D9; the current rule:
+- The friend-tag selector (every friend) comes first, then the assignee section with the same hint as the add modal:
   ```html
-  <div>
+  <div v-if="editAssigneeCandidates.length > 0">
     <label class="form-label">{{ t('duty.todo.fields.assignees') }}</label>
     <TodoAssigneePicker v-model="editAssigneeIds" :candidates="editAssigneeCandidates" :current-member-id="props.currentMemberId" />
   </div>
   ```
-- `editAssigneeCandidates`: me (`currentMemberId`), then `sortTaggableFriends(props.friends)`, then any `props.todo.assignees` that are not the owner and not in `friends` (unfriended but still assigned), appended last so they can be removed.
-- The friend-tag selector gets `friends` filtered by `!editAssigneeIds.includes(id)`. Add the same disjoint `watch` as the add modal.
+- `editAssigneeCandidates`: me (`currentMemberId`), then the members in `editTagFriendIds` order: the to-do's tags as the response lists them, then newly tagged friends in the order they were tagged. A tag that is no longer a friend is named from `props.todo.tags`, so it stays assignable while it is tagged.
+- The same untag watch as the add modal removes untagged members from `editAssigneeIds`.
 
 **View-mode people block** (replace the current owner/tags block):
 1. When `isTaggedTodo`: the existing "작성자" row (`taggedOwnerMembers`) stays as is.
@@ -580,7 +584,7 @@ emits: {
      - then `todo.tags` in response order, skipping null ids.
    - `assignedIds` = `todo.assignees` ids.
    - When `currentMemberId` is null and the viewer is the owner, omit the owner pill.
-3. A "태그된 친구" row (`t('duty.todo.labels.taggedFriends')`): `MemberTagChips` of `todo.tags` whose id is not in `assignedIds`. Hide it when that list is empty. Tagged viewers now also see the other tags; this is intended (D5).
+3. A "태그된 친구" row (`t('duty.todo.labels.taggedFriends')`): `MemberTagChips` of **every** `todo.tags` entry, with `isAssignee` set for the ids in `assignedIds` (D10; before 2026-11-30 this row left the assignees out, so an assigned member vanished from it). Hide it when the list is empty. Tagged viewers also see the other tags; this is intended (D5).
 
 The footer is unchanged: untag-self, edit, delete and report keep their current gating.
 
@@ -608,12 +612,12 @@ The footer is unchanged: untag-self, edit, delete and report keep their current 
 ### 6.8 `components/todo/KanbanCard.vue`
 
 Superseded on 2026-11-29 (see D7). The card has no assignee row or label.
-- Keep today's owner/tags branch. In the tags branch, the chips are the assignees other than the signed-in member first, then the remaining tags, deduped by id, with the same max of 2 visible and "+N".
+- One chip list (D10): on a to-do tagged to the viewer, the author first (`isOwner`, badged when assigned); then the assignees other than the signed-in member and the author; then the remaining tags without the signed-in member; each person once, with a max of 2 visible and "+N". Before 2026-11-30 a tagged viewer's card showed only the author.
 - An assigned chip keeps the normal tag chip look and gets a check badge (`MemberTagChips.vue`, `.member-tag-chip--assignee::after`):
   - a 14px circle in `--dp-accent`, at `top: -5px; right: -1px`, with a 2px `--dp-bg-card` ring (`box-shadow`) and `pointer-events: none`;
   - a white lucide check (`M20 6 9 17l-5-5`, stroke 3.5, round caps and joins) at 9×9.
   It must not be clipped and must not touch the avatar or the next chip.
-- Its accessible name is `{name}, {duty.todo.fields.assignee}` (singular, "담당자" / "Assignee"), with the same ", " joining as the owner label. In the owner branch, the owner chip gets the badge when the owner is an assignee.
+- Its accessible name is `{name}, {duty.todo.fields.assignee}` (singular, "담당자" / "Assignee"), with the same ", " joining as the owner label. The author chip gets the badge when the author is an assignee.
 - In the detail view, the "태그된 친구" chips use `tone="neutral"` so that they do not read like the selected assignee pills. In the tagged branch, the owner chip keeps the accent tone and gets the badge when the owner is an assignee.
 - The signed-in member's own assignment shows only in the detail view.
 
@@ -747,10 +751,12 @@ func unassign(id: TodoID, memberID: MemberID) async throws -> TodoDTO {
 - Add `var assigneeIDs: Set<MemberID> = []`.
 - `init(todo:)`:
   ```swift
+  taggedFriendIDs = Set(todo.tags.compactMap(\.id))
   assigneeIDs = Set(todo.assignees.compactMap(\.id))
-  taggedFriendIDs = Set(todo.tags.compactMap(\.id)).subtracting(assigneeIDs)
   ```
-- `request()`: `tagFriendIds: taggedFriendIDs.subtracting(assigneeIDs).sorted(), assigneeIds: assigneeIDs.sorted()`.
+- `taggedFriendIDs` has a `didSet` that removes from `assigneeIDs` every id that was just untagged (D9).
+- `request()`: `tagFriendIds: taggedFriendIDs.sorted(), assigneeIds: assigneeIDs.sorted()`.
+- Before 2026-11-30 the draft kept assignees out of `taggedFriendIDs`; D9 replaced that.
 
 `supportsOfflineCreate` adds `&& assigneeIds?.isEmpty != false`.
 
@@ -798,30 +804,33 @@ struct TodoAssigneePicker: View {
   .sensoryFeedback(trigger: draft.assigneeIDs) { old, new in DPFriendTagFeedback.feedback(isEnabled: !isBusy, previous: old, current: new) }
   ```
   Reuse the existing tag-selector feedback rule. Check its exact signature in `DPFriendTagSelector.swift` / `DPButtonStyles.swift`.
-- `assigneeCandidates`: the account itself (`accountID`, name `""`) first when `accountID != nil`, then `friends` in the existing `friendOrder` sort, then `preservedAssignees` that are not the account and not in `friends`.
-- Tags section: `items: friends.filter { !draft.assigneeIDs.contains($0.id) }.map(...)` and `preservedItems: preservedTags.filter { tag in tag.id.map { !draft.assigneeIDs.contains($0) } ?? true }...`. The section's visibility condition becomes "has any item or a preserved item after filtering".
+- Superseded on 2026-11-30 by D9. The current rule:
+  - The tags section comes **before** the assignee section. It lists every friend and every preserved tag; assigning does not change `draft.taggedFriendIDs`.
+  - `assigneeCandidates` is `TodoAssigneeCandidates.form(accountID:accountPhoto:taggedIDs:friends:preservedTags:preservedAssignees:)`: the account first, then the tagged members in tag order. A Set holds no order, so iOS tag order is the to-do's tags as it lists them (`preservedTags`), then newly tagged friends in friend order. `preservedAssignees` only supplies the account's photo record.
+  - Under the picker, while the tag selector is shown and nothing is tagged, a caption shows `todo.field.assigneeTagHint`.
+  - Haptics are unchanged: the picker's section keeps `TodoAssigneeFeedback`, which stays silent when the tags changed too (untagging an assignee), since the tag selector reports that change itself.
 - Add `case assignees` to `TodoFormField` only if a scroll target is needed. It is not required.
 
 ### 7.7 Card: `TodoView.swift` (`TodoCard`)
 
 Where `let tags = TodoMemberTagAdapter.items(of: todo)` is used:
 Superseded on 2026-11-29 (see D7 and §6.8). The rule is the same as on web:
-- There is no assignee row or label. Keep today's owner/tags branch.
-- In the tags branch, the chips are the assignees other than the account first, then the remaining tags, deduped by id, with today's visible limit and "+N".
+- There is no assignee row or label.
+- `TodoMemberTagAdapter.cardItems` (D10): on a to-do tagged to the account, the author first (`isAuthor`, badged when assigned); then the assignees other than the account and the author; then the remaining tags without the account; each person once, with today's visible limit (2) and "+N".
 - An assigned chip keeps the plain chip look and gets the same check badge as web (`DPMemberTagChip`, `DPMemberTagBadge`): a 14pt `DPColor.accent` circle, a white bold `checkmark` at 8pt, and a 2pt `DPColor.backgroundCard` ring. It is an overlay offset to the top-right (5pt above, 1pt past the trailing edge), so it does not move the chip's contents. The compact card chip is only 20pt tall, so a badged chip pads its trailing edge to `DPMemberTagBadge.nameClearance` (15pt: the badge and ring's reach into the chip) instead of 5pt, and the badge never covers the end of the name. The web chip is taller, so its name clears the badge without extra padding. The author border rule is unchanged.
-- Its accessibility label is `todo.chip.accessibilityLabel` ("%1$@, %2$@") with the singular `todo.field.assignee` as the role. In the owner branch, the owner chip gets the badge when the owner is an assignee.
+- Its accessibility label is `todo.chip.accessibilityLabel` ("%1$@, %2$@") with the singular `todo.field.assignee` as the role. The author chip gets the badge when the author is an assignee.
 
 ### 7.8 Detail: `TodoModalViews.swift` (`TodoDetailModal`)
 
 - **Fix first:** the people block in `detailBody` must read `currentTodo`, not the `todo` snapshot, so that toggles show up immediately.
 - Replace the owner/tags block with:
-  1. When `currentTodo.isTagged`: the existing "작성자" row (`todo.field.owner` + the owner chip from `TodoMemberTagAdapter`).
+  1. When `currentTodo.isTagged`: the existing "작성자" row (`todo.field.owner` + `TodoMemberTagAdapter.detailAuthorItems(of: currentTodo)`, which badges the author when assigned, as on web).
   2. The "담당자" row (`todo.field.assignees`), always shown: a `TodoAssigneePicker` with `participantCandidates`, `selectedIDs = Set(currentTodo.assignees.compactMap(\.id))`, `accountID`, `disabled: statusChangeIsBlocked`.
      - `onToggle` starts `Task { _ = await model.setAssignment(currentTodo, memberID: id, assigned: assigned) }`. On success, also call `await onTodoChanged()`. That matches the calendar refresh, which is a no-op on the board.
      - `participantCandidates`:
        - the owner first: for the owner viewer, `accountID` (skipped if nil); otherwise `currentTodo.taggedByMember`, skipped if its id is nil;
        - then `currentTodo.tags` in order, skipping nil ids.
-  3. The "태그된 친구" row (`todo.field.tags`): chips for `currentTodo.tags` that are not in the assignees. Hide it when the list is empty.
+  3. The "태그된 친구" row (`todo.field.tags`): `TodoMemberTagAdapter.detailTagItems(of: currentTodo)`, every tag with the assignees badged (D10; before 2026-11-30 it left the assignees out). Hide it when the list is empty.
 - **Do not** put `model.emitHaptic(` anywhere between `private var secondaryActions` and `private var reportMenu`. The `TodoMemberTagTests` source check forbids it, and this plan adds nothing there.
 - The edit form (`TodoFormSheet` call) passes `preservedTags: currentTodo.tags` (unchanged) and `preservedAssignees: currentTodo.assignees`.
 
@@ -916,7 +925,7 @@ Install the verified build on the `iPhone 13 mini` simulator (ios/README.md sign
 ### 9.2 Web (WP-W)
 - [x] Types, API `assign` / `unassign`, notification types and payloads.
 - [x] `TodoAssigneePicker.vue` (v-model and toggle modes, me label, aria-pressed, disabled).
-- [x] Add modal: the assignee section before tags, disjoint lists, `assigneeIds` in the save emit, dirty check.
+- [x] Add modal: the assignee section before tags, disjoint lists, `assigneeIds` in the save emit, dirty check. (Superseded by D9: tags first, candidates are the owner and the tagged friends, untag removes the assignment.)
 - [x] Detail modal: edit split and save `assigneeIds`; the view-mode 담당자 toggles over participants; the 태그된 친구 row excludes assignees.
 - [x] Board and DutyView: `currentMemberId` passed down, toggle handlers, error via `resolveApiErrorMessage`, `mapToLocalTodo` copies the new fields.
 - [x] KanbanCard assignee branch.

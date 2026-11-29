@@ -114,6 +114,9 @@ function editButton(root: HostNode) {
 function titleInput(root: HostNode) {
   return findHostNode(root, node => node.type === 'input' && node.props.type === 'text')!
 }
+function assigneeFlags(chips: HostNode) {
+  return (chips.props.members as Array<{ isAssignee?: boolean }>).map(member => member.isAssignee === true)
+}
 function closeButton(root: HostNode) {
   return findHostNode(root, node => node.type === 'button' && node.props['aria-label'] === 'common.actions.close')!
 }
@@ -231,8 +234,10 @@ describe('TodoDetailModal assignees', () => {
     expect(picker.props.currentMemberId).toBe(1)
     expect(picker.props.disabled).toBe(false)
 
+    // An assignee stays among the tagged friends, wearing the check badge.
     const chips = findHostNodes(root, node => node.type === 'member-tag-chips')
-    expect(chips.map(chip => ids(chip.props.members))).toEqual([[3]])
+    expect(chips.map(chip => ids(chip.props.members))).toEqual([[7, 3]])
+    expect(assigneeFlags(chips[0]!)).toEqual([true, false])
     expect(hostText(root)).toContain('duty.todo.labels.taggedFriends')
   })
 
@@ -285,7 +290,8 @@ describe('TodoDetailModal assignees', () => {
     expect(picker.props.disabled).toBe(true)
 
     const chips = findHostNodes(root, node => node.type === 'member-tag-chips')
-    expect(chips.map(chip => ids(chip.props.members))).toEqual([[9], [1, 4]])
+    expect(chips.map(chip => ids(chip.props.members))).toEqual([[9], [1, 3, 4]])
+    expect(assigneeFlags(chips[1]!)).toEqual([false, true, false])
   })
 
   it('forwards picker toggles as assignment-toggle with the todo id', async () => {
@@ -303,7 +309,7 @@ describe('TodoDetailModal assignees', () => {
     expect(findHostNodes(root, node => node.type === 'member-tag-chips').map(chip => ids(chip.props.members))).toEqual([[7]])
   })
 
-  it('edit mode splits tags and assignees', async () => {
+  it('edit mode offers the owner then the tags, in tag order, as assignees', async () => {
     const ownedTodo: DetailTodo = {
       ...todo,
       tags: [{ id: 7, name: 'Kim' }, { id: 3, name: 'Lee' }, { id: 8, name: 'Gone' }],
@@ -312,23 +318,53 @@ describe('TodoDetailModal assignees', () => {
     const friends = [friend(3, 'Lee', 2), friend(7, 'Kim', 1), friend(5, 'Choi', 3)]
     const { root, state } = await mountDetail(true, { todo: ownedTodo, friends, currentMemberId: 1 })
 
-    const picker = findHostNode(root, node => node.type === 'todo-assignee-picker')!
-    expect(picker.props.modelValue).toEqual([1, 7, 8])
-    expect(ids(picker.props.candidates)).toEqual([1, 7, 3, 5, 8])
-    const tagSelector = findHostNode(root, node => node.type === 'friend-tag-selector')!
-    expect(tagSelector.props.modelValue).toEqual([3])
-    expect(ids(tagSelector.props.friends)).toEqual([3, 5])
+    const picker = () => findHostNode(root, node => node.type === 'todo-assignee-picker')!
+    const tagSelector = () => findHostNode(root, node => node.type === 'friend-tag-selector')!
+    expect(picker().props.modelValue).toEqual([1, 7, 8])
+    expect(ids(picker().props.candidates)).toEqual([1, 7, 3, 8])
+    expect(tagSelector().props.modelValue).toEqual([7, 3, 8])
+    expect(ids(tagSelector().props.friends)).toEqual([3, 7, 5])
+    expect(hostText(root)).not.toContain('duty.todo.labels.assigneeTagHint')
 
-    triggerHost(picker, 'onUpdate:modelValue', [1, 7, 8, 3])
+    triggerHost(tagSelector(), 'onUpdate:modelValue', [7, 3, 8, 5])
     await settle()
-    const updatedSelector = findHostNode(root, node => node.type === 'friend-tag-selector')!
-    expect(updatedSelector.props.modelValue).toEqual([])
-    expect(ids(updatedSelector.props.friends)).toEqual([5])
+    expect(ids(picker().props.candidates)).toEqual([1, 7, 3, 8, 5])
+
+    // Untagging drops the assignment; unassigning keeps the tag.
+    triggerHost(tagSelector(), 'onUpdate:modelValue', [3, 8, 5])
+    await settle()
+    expect(picker().props.modelValue).toEqual([1, 8])
+    expect(ids(picker().props.candidates)).toEqual([1, 3, 8, 5])
+    triggerHost(picker(), 'onUpdate:modelValue', [1])
+    await settle()
+    expect(tagSelector().props.modelValue).toEqual([3, 8, 5])
 
     triggerHost(buttonWithText(root, 'duty.todo.actions.save')!, 'onClick')
     await settle()
     expect(state.updates).toHaveLength(1)
-    expect(state.updates[0]).toMatchObject({ assigneeIds: [1, 7, 8, 3], tagFriendIds: [] })
+    expect(state.updates[0]).toMatchObject({ assigneeIds: [1], tagFriendIds: [3, 8, 5] })
+  })
+
+  it('edit mode offers only the owner while nothing is tagged, with a hint to tag friends', async () => {
+    const ownedTodo: DetailTodo = { ...todo, tags: [], assignees: [{ id: 1, name: 'Me' }] }
+    const { root } = await mountDetail(true, { todo: ownedTodo, friends: [friend(7, 'Kim', 1)], currentMemberId: 1 })
+
+    const picker = findHostNode(root, node => node.type === 'todo-assignee-picker')!
+    expect(ids(picker.props.candidates)).toEqual([1])
+    expect(picker.props.modelValue).toEqual([1])
+    expect(hostText(root)).toContain('duty.todo.labels.assigneeTagHint')
+  })
+
+  it('edit mode places the tag selector before the assignee picker', async () => {
+    const ownedTodo: DetailTodo = { ...todo, tags: [{ id: 7, name: 'Kim' }], assignees: [] }
+    const { root } = await mountDetail(true, { todo: ownedTodo, friends: [friend(7, 'Kim', 1)], currentMemberId: 1 })
+    const order: string[] = []
+    const walk = (node: HostNode) => {
+      if (node.type === 'friend-tag-selector' || node.type === 'todo-assignee-picker') order.push(node.type)
+      node.children.forEach(walk)
+    }
+    walk(root)
+    expect(order).toEqual(['friend-tag-selector', 'todo-assignee-picker'])
   })
 
   it('gives the Me pill the signed-in member\'s profile photo in detail and edit mode', async () => {

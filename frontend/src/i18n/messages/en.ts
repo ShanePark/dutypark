@@ -1380,6 +1380,7 @@ export default {
         title: 'Title',
       },
       labels: {
+        assigneeTagHint: 'Tag friends to assign them.',
         assignees: 'Assignees',
         completed: 'Completed',
         loadingAttachments: 'Loading attachments…',

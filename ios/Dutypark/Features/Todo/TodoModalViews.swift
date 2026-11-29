@@ -366,7 +366,7 @@ struct TodoDetailModal: View {
             // Read the board's copy so an assignment toggle shows at once.
             if currentTodo.isTagged {
                 peopleRow(title: todoLocalized("todo.field.owner")) {
-                    ForEach(TodoMemberTagAdapter.items(of: currentTodo)) { item in
+                    ForEach(TodoMemberTagAdapter.detailAuthorItems(of: currentTodo)) { item in
                         DPMemberTagChip(item: item, size: .regular)
                     }
                 }
@@ -388,10 +388,10 @@ struct TodoDetailModal: View {
                 }
             }
 
-            let unassignedTags = unassignedTagItems
-            if !unassignedTags.isEmpty {
+            let tagItems = TodoMemberTagAdapter.detailTagItems(of: currentTodo)
+            if !tagItems.isEmpty {
                 peopleRow(title: todoLocalized("todo.field.tags")) {
-                    ForEach(unassignedTags) { item in
+                    ForEach(tagItems) { item in
                         DPMemberTagChip(item: item, size: .regular)
                     }
                 }
@@ -415,13 +415,6 @@ struct TodoDetailModal: View {
         }
         .padding(DPSpacing.medium)
         .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private var unassignedTagItems: [DPMemberTagItem] {
-        let assigneeIDs = Set(currentTodo.assignees.compactMap(\.id))
-        return currentTodo.tags
-            .filter { tag in tag.id.map { !assigneeIDs.contains($0) } ?? true }
-            .map { DPMemberTagItem($0) }
     }
 
     private func peopleTitle(_ title: String) -> some View {

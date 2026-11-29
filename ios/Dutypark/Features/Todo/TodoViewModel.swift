@@ -1664,7 +1664,11 @@ struct TodoDraft: Equatable {
     var status: TodoStatus = .todo
     var hasDueDate = false
     var dueDate = Date()
-    var taggedFriendIDs: Set<MemberID> = []
+    /// Every tagged friend, assignees included: friends are tagged first and assigned from
+    /// the tags, so untagging a friend also unassigns them.
+    var taggedFriendIDs: Set<MemberID> = [] {
+        didSet { assigneeIDs.subtract(oldValue.subtracting(taggedFriendIDs)) }
+    }
     var assigneeIDs: Set<MemberID> = []
     var attachmentSessionId: UUID?
     var orderedAttachmentIDs: [AttachmentID] = []
@@ -1677,9 +1681,8 @@ struct TodoDraft: Equatable {
         title = todo.title
         content = todo.content
         status = todo.status
-        // The server lists assignees among the tags; the form keeps them apart.
+        taggedFriendIDs = Set(todo.tags.compactMap(\.id))
         assigneeIDs = Set(todo.assignees.compactMap(\.id))
-        taggedFriendIDs = Set(todo.tags.compactMap(\.id)).subtracting(assigneeIDs)
         if let dueDate = todo.dueDate, let date = TodoDateFormatter.date(from: dueDate.rawValue) {
             hasDueDate = true
             self.dueDate = date
@@ -1707,7 +1710,7 @@ struct TodoDraft: Equatable {
             content: content.trimmingCharacters(in: .whitespacesAndNewlines),
             status: status,
             dueDate: hasDueDate ? DateOnly(rawValue: TodoDateFormatter.string(from: dueDate)) : nil,
-            tagFriendIds: taggedFriendIDs.subtracting(assigneeIDs).sorted(),
+            tagFriendIds: taggedFriendIDs.sorted(),
             assigneeIds: assigneeIDs.sorted(),
             attachmentSessionId: attachmentSessionId,
             orderedAttachmentIds: orderedAttachmentIDs

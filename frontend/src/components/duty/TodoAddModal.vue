@@ -7,7 +7,6 @@ import FileUploader from '@/components/common/FileUploader.vue'
 import CharacterCounter from '@/components/common/CharacterCounter.vue'
 import DatePickerField from '@/components/common/DatePickerField.vue'
 import FriendTagSelector from '@/components/common/FriendTagSelector.vue'
-import { sortTaggableFriends } from '@/components/common/friendTagSelection'
 import TodoAssigneePicker, { type AssigneeCandidate } from '@/components/todo/TodoAssigneePicker.vue'
 import SaveShortcutHint from '@/components/common/SaveShortcutHint.vue'
 import { useEscapeKey } from '@/composables/useEscapeKey'
@@ -66,7 +65,7 @@ let desktopMediaQuery: MediaQueryList | null = null
 
 const { showWarning, showError, confirmAction } = useSwal()
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
 
 const isTitleMissing = computed(() => !title.value.trim())
 const titleFields = useTouchedFields<'title'>()
@@ -238,6 +237,7 @@ const selectedTagSummaries = computed(() => {
   })
 })
 
+// Friends are tagged first; only the author and the tagged friends, in tag order, can be assigned.
 const assigneeCandidates = computed<AssigneeCandidate[]>(() => {
   const me: AssigneeCandidate[] = props.currentMemberId != null
     ? [{
@@ -247,16 +247,17 @@ const assigneeCandidates = computed<AssigneeCandidate[]>(() => {
         profilePhotoVersion: props.currentMemberProfilePhotoVersion,
       }]
     : []
-  return [...me, ...sortTaggableFriends(props.friends, locale.value)]
+  const tagged = tagFriendIds.value.flatMap((id) => props.friends.filter((friend) => friend.id === id))
+  return [...me, ...tagged]
 })
 
-// An assignee is already shared with the todo, so the tag selector offers only the rest.
-const tagCandidateFriends = computed(() => {
-  return props.friends.filter((friend) => !assigneeIds.value.includes(friend.id))
-})
+const showsAssigneeTagHint = computed(() => props.friends.length > 0 && tagFriendIds.value.length === 0)
 
-watch(assigneeIds, (ids) => {
-  tagFriendIds.value = tagFriendIds.value.filter((id) => !ids.includes(id))
+// Untagging a friend also unassigns them; unassigning keeps the tag.
+watch(tagFriendIds, (ids, previousIds) => {
+  const untagged = previousIds.filter((id) => !ids.includes(id))
+  if (untagged.length === 0) return
+  assigneeIds.value = assigneeIds.value.filter((id) => !untagged.includes(id))
 })
 
 function handleDesktopMediaChange(event: MediaQueryListEvent) {
@@ -551,6 +552,17 @@ function onUploadError(message: string) {
             />
           </div>
 
+          <div v-if="friends.length > 0 || tagFriendIds.length > 0" class="todo-add-modal-side-section">
+            <label class="form-label">{{ t('duty.todo.fields.friendTag') }}</label>
+            <FriendTagSelector
+              v-model="tagFriendIds"
+              :friends="friends"
+              :selected-summaries="selectedTagSummaries"
+              :always-expanded="isDesktop"
+              appearance="flat"
+            />
+          </div>
+
           <div v-if="assigneeCandidates.length > 0" class="todo-add-modal-side-section">
             <label class="form-label">{{ t('duty.todo.fields.assignees') }}</label>
             <TodoAssigneePicker
@@ -558,17 +570,7 @@ function onUploadError(message: string) {
               :candidates="assigneeCandidates"
               :current-member-id="props.currentMemberId"
             />
-          </div>
-
-          <div v-if="tagCandidateFriends.length > 0 || tagFriendIds.length > 0" class="todo-add-modal-side-section">
-            <label class="form-label">{{ t('duty.todo.fields.friendTag') }}</label>
-            <FriendTagSelector
-              v-model="tagFriendIds"
-              :friends="tagCandidateFriends"
-              :selected-summaries="selectedTagSummaries"
-              :always-expanded="isDesktop"
-              appearance="flat"
-            />
+            <p v-if="showsAssigneeTagHint" class="mt-1 text-xs text-dp-text-muted">{{ t('duty.todo.labels.assigneeTagHint') }}</p>
           </div>
 
           <div class="todo-add-modal-side-section">

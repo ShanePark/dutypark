@@ -25,7 +25,6 @@ import MemberTagChips from '@/components/common/MemberTagChips.vue'
 import CopyTextButton from '@/components/common/CopyTextButton.vue'
 import TodoStatusPicker from '@/components/todo/TodoStatusPicker.vue'
 import TodoAssigneePicker, { type AssigneeCandidate } from '@/components/todo/TodoAssigneePicker.vue'
-import { sortTaggableFriends } from '@/components/common/friendTagSelection'
 import { attachmentApi } from '@/api/attachment'
 import { useSwal } from '@/composables/useSwal'
 import { useSaveShortcut } from '@/composables/useSaveShortcut'
@@ -38,7 +37,7 @@ import type { NormalizedAttachment, TaggableFriend, Todo as TodoDto, TodoStatus 
 type TodoDetailItem = Omit<TodoDto, 'attachments'>
 
 const { showWarning, showError, confirmAction } = useSwal()
-const { t, locale } = useI18n()
+const { t } = useI18n()
 
 function getStatusLabel(status: string): string {
   switch (status) {
@@ -124,12 +123,11 @@ function memberIdsOf(members: TodoDetailItem['tags'] | undefined): number[] {
   return (members ?? []).flatMap((member) => member.id == null ? [] : [member.id])
 }
 
-// Tags include every assignee, so the editor shows assignees once and the remaining tags separately.
+// Tags include every assignee other than the owner, so the editor keeps them as tags too.
 function splitPeople(todo: TodoDetailItem) {
-  const assigneeIds = memberIdsOf(todo.assignees)
   return {
-    assigneeIds,
-    tagFriendIds: memberIdsOf(todo.tags).filter((id) => !assigneeIds.includes(id)),
+    assigneeIds: memberIdsOf(todo.assignees),
+    tagFriendIds: memberIdsOf(todo.tags),
   }
 }
 
@@ -315,28 +313,34 @@ const todoTagMembers = computed(() => {
   if (!props.todo) return []
   const todoId = props.todo.id
 
+  // Every tag stays listed; an assignee wears the check badge.
   return props.todo.tags
-    .filter((tag) => tag.name && (tag.id == null || !assignedIds.value.includes(tag.id)))
-    .map((tag, index) => toDisplayTagMember(tag, `todo-tag-${tag.id ?? `${todoId}-${index}`}`))
+    .filter((tag) => tag.name)
+    .map((tag, index) => ({
+      ...toDisplayTagMember(tag, `todo-tag-${tag.id ?? `${todoId}-${index}`}`),
+      isAssignee: tag.id != null && assignedIds.value.includes(tag.id),
+    }))
 })
 
+// Friends are tagged first; only the owner and the tagged members, in tag order, can be assigned.
 const editAssigneeCandidates = computed<AssigneeCandidate[]>(() => {
   const me: AssigneeCandidate[] = props.currentMemberId != null ? [selfCandidate(props.currentMemberId, '')] : []
-  const friendIds = new Set(props.friends.map((friend) => friend.id))
-  // Assignees who are no longer friends stay listed so they can still be removed.
-  const formerFriends = (props.todo?.assignees ?? []).flatMap((assignee) => {
-    if (assignee.id == null || assignee.id === props.currentMemberId || friendIds.has(assignee.id)) return []
-    return [{ ...assignee, id: assignee.id }]
+  // A tag kept from before may no longer be a friend; the to-do's own record names it.
+  const knownMembers = [...props.friends, ...(props.todo?.tags ?? [])]
+  const tagged = editTagFriendIds.value.flatMap((id) => {
+    const member = knownMembers.find((candidate) => candidate.id === id)
+    return member ? [{ ...member, id }] : []
   })
-  return [...me, ...sortTaggableFriends(props.friends, locale.value), ...formerFriends]
+  return [...me, ...tagged]
 })
 
-const editTagCandidateFriends = computed(() => {
-  return props.friends.filter((friend) => !editAssigneeIds.value.includes(friend.id))
-})
+const showsEditAssigneeTagHint = computed(() => props.friends.length > 0 && editTagFriendIds.value.length === 0)
 
-watch(editAssigneeIds, (ids) => {
-  editTagFriendIds.value = editTagFriendIds.value.filter((id) => !ids.includes(id))
+// Untagging a member also unassigns them; unassigning keeps the tag.
+watch(editTagFriendIds, (ids, previousIds) => {
+  const untagged = previousIds.filter((id) => !ids.includes(id))
+  if (untagged.length === 0) return
+  editAssigneeIds.value = editAssigneeIds.value.filter((id) => !untagged.includes(id))
 })
 
 function handleAssigneeToggle(payload: { memberId: number; assigned: boolean }) {
@@ -594,6 +598,15 @@ function onUploadError(message: string) {
             />
           </div>
 
+          <div v-if="friends.length > 0 || editTagFriendIds.length > 0">
+            <label class="block text-sm font-medium mb-2 text-dp-text-secondary">{{ t('duty.todo.fields.friendTag') }}</label>
+            <FriendTagSelector
+              v-model="editTagFriendIds"
+              :friends="friends"
+              :selected-summaries="selectedTagSummaries"
+            />
+          </div>
+
           <div v-if="editAssigneeCandidates.length > 0">
             <label class="form-label">{{ t('duty.todo.fields.assignees') }}</label>
             <TodoAssigneePicker
@@ -601,15 +614,7 @@ function onUploadError(message: string) {
               :candidates="editAssigneeCandidates"
               :current-member-id="props.currentMemberId"
             />
-          </div>
-
-          <div v-if="editTagCandidateFriends.length > 0 || editTagFriendIds.length > 0">
-            <label class="block text-sm font-medium mb-2 text-dp-text-secondary">{{ t('duty.todo.fields.friendTag') }}</label>
-            <FriendTagSelector
-              v-model="editTagFriendIds"
-              :friends="editTagCandidateFriends"
-              :selected-summaries="selectedTagSummaries"
-            />
+            <p v-if="showsEditAssigneeTagHint" class="mt-1 text-xs text-dp-text-muted">{{ t('duty.todo.labels.assigneeTagHint') }}</p>
           </div>
 
           <div>

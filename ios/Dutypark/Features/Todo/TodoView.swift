@@ -2114,33 +2114,55 @@ nonisolated enum TodoMemberTagAdapter {
         return [DPMemberTagItem(taggedByMember)]
     }
 
-    /// The card's chips: the same people as `items(of:)`, with assigned members standing
-    /// out. Assigned members lead the list, then the tags not already shown. The account's
-    /// own assignment is left to the detail.
+    /// The card's chips. On a to-do shared with you the author leads, marked as the author.
+    /// Then come the assigned members and the tags not already shown, so an assignee
+    /// appears once, badged. The account's own chip is left to the detail.
     static func cardItems(of todo: TodoDTO, accountID: MemberID?) -> [DPMemberTagItem] {
-        let role = todoLocalized("todo.field.assignee")
-        let assigneeIDs = Set(todo.assignees.compactMap(\.id))
-        func highlighted(_ item: DPMemberTagItem) -> DPMemberTagItem {
-            guard let id = item.memberID, assigneeIDs.contains(id) else { return item }
-            return DPMemberTagItem(
-                memberID: id,
-                name: item.name,
-                hasProfilePhoto: item.hasProfilePhoto,
-                profilePhotoVersion: item.profilePhotoVersion,
-                isAuthor: item.isAuthor,
-                highlightRole: role
-            )
-        }
-        guard !todo.isTagged else { return items(of: todo).map(highlighted) }
+        let author = todo.isTagged ? items(of: todo).map { authored($0) }.map { highlighted($0, in: todo) } : []
+        let authorID = author.first?.memberID
+        func isShown(_ id: MemberID) -> Bool { id == accountID || id == authorID }
 
         let assigned = todo.assignees
-            .filter { $0.id != nil && $0.id != accountID }
-            .map { highlighted(DPMemberTagItem($0)) }
+            .filter { $0.id.map { !isShown($0) } ?? false }
+            .map { highlighted(DPMemberTagItem($0), in: todo) }
         let assignedIDs = Set(assigned.compactMap(\.memberID))
         let tagged = todo.tags
-            .filter { $0.id.map { !assignedIDs.contains($0) } ?? true }
+            .filter { $0.id.map { !assignedIDs.contains($0) && !isShown($0) } ?? true }
             .map { DPMemberTagItem($0) }
-        return assigned + tagged
+        return author + assigned + tagged
+    }
+
+    /// The detail's author row: the author, badged once assigned.
+    static func detailAuthorItems(of todo: TodoDTO) -> [DPMemberTagItem] {
+        guard todo.isTagged else { return [] }
+        return items(of: todo).map { highlighted($0, in: todo) }
+    }
+
+    /// The detail's tag row: every tagged member, assignees included and badged.
+    static func detailTagItems(of todo: TodoDTO) -> [DPMemberTagItem] {
+        todo.tags.map { highlighted(DPMemberTagItem($0), in: todo) }
+    }
+
+    private static func authored(_ item: DPMemberTagItem) -> DPMemberTagItem {
+        DPMemberTagItem(
+            memberID: item.memberID,
+            name: item.name,
+            hasProfilePhoto: item.hasProfilePhoto,
+            profilePhotoVersion: item.profilePhotoVersion,
+            isAuthor: true
+        )
+    }
+
+    private static func highlighted(_ item: DPMemberTagItem, in todo: TodoDTO) -> DPMemberTagItem {
+        guard let id = item.memberID, todo.assignees.contains(where: { $0.id == id }) else { return item }
+        return DPMemberTagItem(
+            memberID: id,
+            name: item.name,
+            hasProfilePhoto: item.hasProfilePhoto,
+            profilePhotoVersion: item.profilePhotoVersion,
+            isAuthor: item.isAuthor,
+            highlightRole: todoLocalized("todo.field.assignee")
+        )
     }
 }
 
@@ -2430,28 +2452,6 @@ struct TodoFormSheet: View {
             }
             .id(TodoFormField.dueDate)
 
-            if !assigneeCandidates.isEmpty {
-                TodoFormSection(title: todoLocalized("todo.field.assignees")) {
-                    TodoAssigneePicker(
-                        candidates: assigneeCandidates,
-                        selectedIDs: draft.assigneeIDs,
-                        accountID: accountID,
-                        disabled: isBusy
-                    ) { id, assigned in
-                        if assigned {
-                            draft.assigneeIDs.insert(id)
-                            // An assignee is tagged by being assigned.
-                            draft.taggedFriendIDs.remove(id)
-                        } else {
-                            draft.assigneeIDs.remove(id)
-                        }
-                    }
-                }
-                .sensoryFeedback(trigger: assigneeFeedbackState) { previous, current in
-                    TodoAssigneeFeedback.feedback(isEnabled: !isBusy, previous: previous, current: current)
-                }
-            }
-
             if showsTagSelector {
                 TodoFormSection(title: todoLocalized("todo.field.tags")) {
                     DPFriendTagSelector(
@@ -2466,6 +2466,33 @@ struct TodoFormSheet: View {
                 .id(TodoFormField.tags)
             }
 
+            if !assigneeCandidates.isEmpty {
+                TodoFormSection(title: todoLocalized("todo.field.assignees")) {
+                    VStack(alignment: .leading, spacing: DPSpacing.extraSmall) {
+                        TodoAssigneePicker(
+                            candidates: assigneeCandidates,
+                            selectedIDs: draft.assigneeIDs,
+                            accountID: accountID,
+                            disabled: isBusy
+                        ) { id, assigned in
+                            if assigned {
+                                draft.assigneeIDs.insert(id)
+                            } else {
+                                draft.assigneeIDs.remove(id)
+                            }
+                        }
+                        if showsTagSelector && draft.taggedFriendIDs.isEmpty {
+                            Text(todoLocalized("todo.field.assigneeTagHint"))
+                                .font(DPTypography.caption)
+                                .foregroundStyle(DPColor.textMuted)
+                        }
+                    }
+                }
+                .sensoryFeedback(trigger: assigneeFeedbackState) { previous, current in
+                    TodoAssigneeFeedback.feedback(isEnabled: !isBusy, previous: previous, current: current)
+                }
+            }
+
             TodoFormSection(title: todoLocalized("todo.label.attachments")) {
                 AttachmentPicker(model: attachmentModel)
             }
@@ -2478,20 +2505,19 @@ struct TodoFormSheet: View {
         TodoAssigneeCandidates.form(
             accountID: accountID,
             accountPhoto: accountPhoto,
+            taggedIDs: draft.taggedFriendIDs,
             friends: friends,
+            preservedTags: preservedTags,
             preservedAssignees: preservedAssignees
         )
     }
 
-    /// Assignees are tagged already, so the tag selector leaves them out.
     private var tagSelectorItems: [DPFriendTagItem] {
-        friends.filter { !draft.assigneeIDs.contains($0.id) }.map(TodoFriendTagAdapter.item)
+        friends.map(TodoFriendTagAdapter.item)
     }
 
     private var tagSelectorPreservedItems: [DPFriendTagItem] {
-        preservedTags
-            .compactMap(TodoFriendTagAdapter.item)
-            .filter { !draft.assigneeIDs.contains($0.id) }
+        preservedTags.compactMap(TodoFriendTagAdapter.item)
     }
 
     private var showsTagSelector: Bool {

@@ -61,12 +61,15 @@ nonisolated enum TodoAssigneeCandidates {
         return candidates
     }
 
-    /// The form's candidates: the account, every friend in friend order, then members
-    /// already assigned who are no longer friends, so saving keeps them.
+    /// The form's candidates. Friends are tagged first, so only the account and the tagged
+    /// members are offered, in tag order: the to-do's own tags as it lists them, then newly
+    /// tagged friends in friend order.
     static func form(
         accountID: MemberID?,
         accountPhoto: DPAccountProfilePhoto? = nil,
+        taggedIDs: Set<MemberID>,
         friends: [FriendDTO],
+        preservedTags: [MemberPreviewDTO],
         preservedAssignees: [MemberPreviewDTO]
     ) -> [TodoAssigneeCandidate] {
         var candidates: [TodoAssigneeCandidate] = []
@@ -74,20 +77,29 @@ nonisolated enum TodoAssigneeCandidates {
             candidates.append(account(accountID, photo: accountPhoto, records: preservedAssignees))
         }
         let friendsByID = Dictionary(friends.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        func append(_ candidate: TodoAssigneeCandidate) {
+            guard candidate.id != accountID,
+                  taggedIDs.contains(candidate.id),
+                  !candidates.contains(where: { $0.id == candidate.id })
+            else { return }
+            candidates.append(candidate)
+        }
+        for tag in preservedTags {
+            guard let id = tag.id else { continue }
+            if let friend = friendsByID[id] {
+                append(TodoAssigneeCandidate(friend))
+            } else if let candidate = TodoAssigneeCandidate(tag) {
+                append(candidate)
+            }
+        }
         let ordered = DPFriendTagSelectionLogic.mergedItems(
             items: friends.map(TodoFriendTagAdapter.item),
             preservedItems: [],
             selection: []
         )
         for item in ordered {
-            guard item.id != accountID, let friend = friendsByID[item.id] else { continue }
-            candidates.append(TodoAssigneeCandidate(friend))
-        }
-        for member in preservedAssignees {
-            guard let candidate = TodoAssigneeCandidate(member),
-                  !candidates.contains(where: { $0.id == candidate.id })
-            else { continue }
-            candidates.append(candidate)
+            guard let friend = friendsByID[item.id] else { continue }
+            append(TodoAssigneeCandidate(friend))
         }
         return candidates
     }
@@ -122,8 +134,8 @@ nonisolated enum TodoAssigneeCandidates {
 
 /// Haptics for the form's assignee picker.
 nonisolated enum TodoAssigneeFeedback {
-    /// Assigning a tagged friend also drops their tag. While the tag selector is on
-    /// screen it reports that change itself, so the picker stays silent to keep one
+    /// Untagging an assigned friend also drops their assignment. While the tag selector
+    /// is on screen it reports that change itself, so the picker stays silent to keep one
     /// event per toggle.
     static func feedback(
         isEnabled: Bool,

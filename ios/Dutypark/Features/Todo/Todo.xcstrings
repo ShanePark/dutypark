@@ -785,6 +785,22 @@
         }
       }
     },
+    "todo.field.assigneeTagHint" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tag friends to assign them."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "친구를 태그하면 담당자로 지정할 수 있습니다."
+          }
+        }
+      }
+    },
     "todo.field.assignees" : {
       "localizations" : {
         "en" : {

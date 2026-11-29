@@ -26,13 +26,15 @@ const formattedDueDate = computed(() => {
 
 const assigneeIds = computed(() => new Set((props.todo.assignees ?? []).map((assignee) => assignee.id)))
 
-const ownerTagMembers = computed(() => {
+// On a to-do tagged to me, the author leads with the author styling.
+const authorMembers = computed(() => {
   if (!props.todo.isTagged) return []
 
   if (props.todo.taggedByMember?.name) {
     const ownerId = props.todo.taggedByMember.id
     return [{
       ...toDisplayTagMember(props.todo.taggedByMember, `kanban-owner-${ownerId ?? props.todo.id}`),
+      isOwner: true,
       isAssignee: ownerId != null && assigneeIds.value.has(ownerId),
     }]
   }
@@ -47,22 +49,26 @@ const ownerTagMembers = computed(() => {
     name: props.todo.owner,
     hasProfilePhoto: false,
     profilePhotoVersion: 0,
+    isOwner: true,
   }]
 })
 
-// Assignees lead and are deduped out of `tags`; my own assignment shows only in the detail view.
+// The author, then the assignees, then the remaining tags. An assignee appears once, with the
+// check badge; my own chip shows only in the detail view.
 const visibleTags = computed(() => {
-  if (props.todo.isTagged) return []
+  const authorId = authorMembers.value[0]?.id ?? null
+  const isShown = (id: number | null | undefined) =>
+    id != null && (id === props.currentMemberId || id === authorId)
   const assignees = (props.todo.assignees ?? [])
-    .filter((assignee) => assignee.name && assignee.id !== props.currentMemberId)
+    .filter((assignee) => assignee.name && !isShown(assignee.id))
     .map((assignee, index) => ({
       ...toDisplayTagMember(assignee, `kanban-tag-${assignee.id ?? `${props.todo.id}-assignee-${index}`}`),
       isAssignee: true,
     }))
   const tags = props.todo.tags
-    .filter((tag) => tag.name && (tag.id == null || !assigneeIds.value.has(tag.id)))
+    .filter((tag) => tag.name && (tag.id == null || (!assigneeIds.value.has(tag.id) && !isShown(tag.id))))
     .map((tag, index) => toDisplayTagMember(tag, `kanban-tag-${tag.id ?? `${props.todo.id}-${index}`}`))
-  return [...assignees, ...tags]
+  return [...authorMembers.value, ...assignees, ...tags]
 })
 </script>
 
@@ -84,15 +90,8 @@ const visibleTags = computed(() => {
     >
       {{ todo.content }}
     </p>
-    <div v-if="ownerTagMembers.length > 0 || visibleTags.length > 0" class="kanban-card-tags">
+    <div v-if="visibleTags.length > 0" class="kanban-card-tags">
       <MemberTagChips
-        v-if="ownerTagMembers.length > 0"
-        :members="ownerTagMembers"
-        density="compact"
-        align="end"
-      />
-      <MemberTagChips
-        v-else
         :members="visibleTags"
         density="compact"
         align="end"

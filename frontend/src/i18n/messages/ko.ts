@@ -1380,6 +1380,7 @@ export default {
         title: '제목',
       },
       labels: {
+        assigneeTagHint: '친구를 태그하면 담당자로 지정할 수 있습니다.',
         assignees: '담당자',
         completed: '완료',
         loadingAttachments: '첨부파일을 불러오는 중…',

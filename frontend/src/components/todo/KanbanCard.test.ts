@@ -110,14 +110,55 @@ describe('KanbanCard assignees in the tag chips', () => {
     expect(renderChips(todo({ assignees: [member(ME, 'Me')], isAssignedToMe: true }))).toEqual([])
   })
 
-  it('keeps only the owner chip on a to-do tagged to me and highlights it when the owner is assigned', () => {
+  function renderMembers(value: Todo) {
+    const mounted = mountHost(createHostWrapper(() => h(KanbanCard, { todo: value, currentMemberId: ME })))
+    const chips = findHostNodes(
+      mounted.root,
+      node => String(node.props.class).includes('member-tag-chip--compact') && !String(node.props.class).includes('member-tag-chip--count'),
+    )
+    const result = chips.map(chip => ({
+      text: hostText(chip).trim(),
+      owner: String(chip.props.class).includes('member-tag-chip--owner'),
+      assignee: String(chip.props.class).includes('member-tag-chip--assignee'),
+    }))
+    mounted.app.unmount()
+    return result
+  }
+
+  it('leads a to-do tagged to me with the author, then the other tagged people, leaving me out', () => {
     const owner = member(7, 'Owner')
     const tagged = { isTagged: true, taggedByMember: owner, tags: [member(ME, 'Me'), member(3, 'B')] }
-    expect(renderChips(todo({ ...tagged, assignees: [member(ME, 'Me'), owner] }))).toEqual([
-      { text: 'Owner', assignee: true, label: 'Owner, 담당자', title: 'Owner, 담당자' },
+    expect(renderMembers(todo({ ...tagged, assignees: [member(ME, 'Me'), owner] }))).toEqual([
+      { text: 'Owner', owner: true, assignee: true },
+      { text: 'B', owner: false, assignee: false },
     ])
-    expect(renderChips(todo({ ...tagged, assignees: [member(3, 'B')] }))).toEqual([
-      { text: 'Owner', assignee: false, label: undefined, title: undefined },
+    expect(renderMembers(todo({ ...tagged, assignees: [member(3, 'B')] }))).toEqual([
+      { text: 'Owner', owner: true, assignee: false },
+      { text: 'B', owner: false, assignee: true },
+    ])
+    expect(renderChips(todo({ ...tagged, assignees: [member(3, 'B')] }))[1]).toMatchObject({ label: 'B, 담당자' })
+  })
+
+  it('keeps an assigned tag on a to-do tagged to me and the same +N overflow after two chips', () => {
+    const owner = member(7, 'Owner')
+    const chips = renderChips(todo({
+      isTagged: true,
+      taggedByMember: owner,
+      tags: [member(3, 'B'), member(ME, 'Me'), member(2, 'A'), member(5, 'D')],
+      assignees: [member(2, 'A')],
+    }))
+    expect(chips.map(chip => [chip.text, chip.assignee])).toEqual([
+      ['Owner', false],
+      ['A', true],
+      ['+2', false],
+    ])
+  })
+
+  it('names an author it only knows by name first on a to-do tagged to me', () => {
+    const chips = renderMembers(todo({ isTagged: true, owner: 'Old', taggedByMember: null, tags: [member(ME, 'Me'), member(3, 'B')] }))
+    expect(chips).toEqual([
+      { text: 'Old', owner: true, assignee: false },
+      { text: 'B', owner: false, assignee: false },
     ])
   })
 })

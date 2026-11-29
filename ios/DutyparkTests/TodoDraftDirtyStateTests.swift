@@ -82,10 +82,10 @@ struct TodoDraftDirtyStateTests {
         #expect(!isDirty(initial: initial, draft: draft))
     }
 
-    /// `tags` still lists assignees for older clients, so the form reads them apart:
-    /// an assignee is not also a plain tag.
+    /// Friends are tagged first and assigned from the tags, so an assigned friend stays
+    /// among the draft's tags.
     @Test
-    func draftFromTodoSplitsTagsAndAssignees() {
+    func draftFromTodoKeepsAssigneesAmongTags() {
         let todo = makeTodo(
             tags: [member(1), member(2), member(3)],
             assignees: [member(42), member(2)]
@@ -94,11 +94,24 @@ struct TodoDraftDirtyStateTests {
         let draft = TodoDraft(todo: todo)
 
         #expect(draft.assigneeIDs == [42, 2])
+        #expect(draft.taggedFriendIDs == [1, 2, 3])
+    }
+
+    @Test
+    func untaggingDropsTheAssignmentAndUnassigningKeepsTheTag() {
+        var draft = TodoDraft()
+        draft.taggedFriendIDs = [1, 2, 3]
+        draft.assigneeIDs = [42, 2, 3]
+
+        draft.taggedFriendIDs.remove(2)
+        #expect(draft.assigneeIDs == [42, 3])
+
+        draft.assigneeIDs.remove(3)
         #expect(draft.taggedFriendIDs == [1, 3])
     }
 
     @Test
-    func requestSendsDisjointTagAndAssigneeIDs() {
+    func requestSendsEveryTagAndTheAssignees() {
         var draft = TodoDraft()
         draft.title = "Shared"
         draft.taggedFriendIDs = [3, 2, 1]
@@ -106,7 +119,7 @@ struct TodoDraftDirtyStateTests {
 
         let request = draft.request()
 
-        #expect(request.tagFriendIds == [1, 3])
+        #expect(request.tagFriendIds == [1, 2, 3])
         #expect(request.assigneeIds == [2, 42])
     }
 

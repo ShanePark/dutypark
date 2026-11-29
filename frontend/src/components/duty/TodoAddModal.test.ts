@@ -172,13 +172,12 @@ describe('TodoAddModal form behaviour', () => {
 })
 
 describe('TodoAddModal assignees', () => {
-  it('places the assignee picker before the friend tag selector', () => {
+  it('places the friend tag selector before the assignee picker', () => {
     const pickerIndex = todoAddModal.indexOf('<TodoAssigneePicker')
     const tagIndex = todoAddModal.indexOf('<FriendTagSelector')
-    expect(pickerIndex).toBeGreaterThan(-1)
-    expect(pickerIndex).toBeLessThan(tagIndex)
+    expect(tagIndex).toBeGreaterThan(-1)
+    expect(tagIndex).toBeLessThan(pickerIndex)
     expect(todoAddModal).toContain("t('duty.todo.fields.assignees')")
-    expect(todoAddModal).toContain(':friends="tagCandidateFriends"')
   })
 
   it('emits assigneeIds on save and tracks them in the dirty check', () => {
