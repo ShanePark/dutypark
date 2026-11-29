@@ -5,14 +5,15 @@
     "web": ["friendSearchModal.emptyWithKeyword"]
   },
   "friendSearchModal.emptyWithoutKeyword": {
-    "ko": "친구로 추가할 사용자를 검색해보세요.",
+    "ko": "친구로 추가할 사용자를 검색해 보세요.",
     "en": "Search for people to add as friends.",
     "web": ["friendSearchModal.emptyWithoutKeyword"]
   },
   "friendSearchModal.noTeam": {
-    "ko": "소속 없음",
+    "ko": "소속 팀 없음",
     "en": "No team",
-    "web": ["friendSearchModal.noTeam"]
+    "web": ["friendSearchModal.noTeam"],
+    "ios": ["Calendar/calendar.compare.noTeam"]
   },
   "friendSearchModal.requestFriend": {
     "ko": "친구 추가",

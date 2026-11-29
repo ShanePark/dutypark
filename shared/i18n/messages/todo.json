@@ -4,16 +4,6 @@
     "en": "OK",
     "ios": ["Todo/common.ok"]
   },
-  "Todo/todo.action.add": {
-    "ko": "할 일 추가",
-    "en": "Add Todo",
-    "ios": ["Todo/todo.action.add"]
-  },
-  "Todo/todo.action.clearCompleted": {
-    "ko": "완료항목 정리",
-    "en": "Clear completed",
-    "ios": ["Todo/todo.action.clearCompleted"]
-  },
   "Todo/todo.action.complete": {
     "ko": "완료",
     "en": "Complete",
@@ -59,25 +49,10 @@
     "en": "Clear",
     "ios": ["Todo/todo.confirm.clearCompletedAction"]
   },
-  "Todo/todo.confirm.clearCompletedMessage": {
-    "ko": "내가 만든 항목은 삭제되고, 태그된 항목은 내 보드에서만 제거됩니다.",
-    "en": "Tasks you created will be deleted, and tagged tasks will be removed from your board only.",
-    "ios": ["Todo/todo.confirm.clearCompletedMessage"]
-  },
-  "Todo/todo.confirm.clearCompletedTitle": {
-    "ko": "완료 항목을 정리할까요?",
-    "en": "Clear completed tasks?",
-    "ios": ["Todo/todo.confirm.clearCompletedTitle"]
-  },
   "Todo/todo.confirm.deleteMessage": {
     "ko": "할 일과 첨부파일이 함께 삭제됩니다.",
-    "en": "This Todo and its attachments will be deleted.",
+    "en": "This to-do and its attachments will be deleted.",
     "ios": ["Todo/todo.confirm.deleteMessage"]
-  },
-  "Todo/todo.confirm.deleteTitle": {
-    "ko": "할 일을 삭제할까요?",
-    "en": "Delete Todo?",
-    "ios": ["Todo/todo.confirm.deleteTitle"]
   },
   "Todo/todo.confirm.discardAction": {
     "ko": "버리기",
@@ -91,7 +66,7 @@
   },
   "Todo/todo.confirm.leaveMessage": {
     "ko": "이 할 일이 내 보드에서 제거됩니다.",
-    "en": "This Todo will be removed from your board.",
+    "en": "This to-do will be removed from your board.",
     "ios": ["Todo/todo.confirm.leaveMessage"]
   },
   "Todo/todo.drag.dropHere": {
@@ -101,17 +76,17 @@
   },
   "Todo/todo.empty.message": {
     "ko": "이 상태에 할 일을 추가해 보세요.",
-    "en": "Add a Todo to this status.",
+    "en": "Add a to-do to this status.",
     "ios": ["Todo/todo.empty.message"]
   },
   "Todo/todo.empty.title": {
     "ko": "할 일이 없습니다",
-    "en": "No Todos",
+    "en": "No to-dos",
     "ios": ["Todo/todo.empty.title"]
   },
   "Todo/todo.error.attachments": {
     "ko": "첨부파일을 불러오지 못했습니다.",
-    "en": "Failed to load attachments.",
+    "en": "Couldn't load attachments.",
     "ios": ["Todo/todo.error.attachments"]
   },
   "Todo/todo.error.attachmentsRequired": {
@@ -119,34 +94,24 @@
     "en": "Load the existing attachments before editing.",
     "ios": ["Todo/todo.error.attachmentsRequired"]
   },
-  "Todo/todo.error.clearCompleted": {
-    "ko": "완료 항목을 정리하지 못했습니다.",
-    "en": "Failed to clear completed tasks.",
-    "ios": ["Todo/todo.error.clearCompleted"]
-  },
   "Todo/todo.error.create": {
     "ko": "할 일을 추가하지 못했습니다.",
-    "en": "Failed to add the Todo.",
+    "en": "Couldn't add the to-do.",
     "ios": ["Todo/todo.error.create"]
-  },
-  "Todo/todo.error.delete": {
-    "ko": "할 일을 삭제하지 못했습니다.",
-    "en": "Failed to delete the Todo.",
-    "ios": ["Todo/todo.error.delete"]
   },
   "Todo/todo.error.leaveTag": {
     "ko": "태그를 해제하지 못했습니다.",
-    "en": "Failed to remove your tag.",
+    "en": "Couldn't remove your tag.",
     "ios": ["Todo/todo.error.leaveTag"]
   },
   "Todo/todo.error.load": {
     "ko": "할 일을 불러오지 못했습니다.",
-    "en": "Failed to load Todos.",
+    "en": "Couldn't load to-dos.",
     "ios": ["Todo/todo.error.load"]
   },
   "Todo/todo.error.offlineQueue": {
     "ko": "할 일을 나중에 저장하지 못했습니다. 다시 시도해 주세요.",
-    "en": "The Todo could not be saved for later. Please try again.",
+    "en": "Couldn't save the to-do for later. Please try again.",
     "ios": ["Todo/todo.error.offlineQueue"]
   },
   "Todo/todo.error.offlineReadOnly": {
@@ -156,28 +121,18 @@
   },
   "Todo/todo.error.offlineUnsupported": {
     "ko": "오프라인에서는 태그와 첨부파일이 없는 일반 할 일만 만들 수 있습니다.",
-    "en": "Offline Todo creation supports plain Todos without tags or attachments.",
+    "en": "Offline to-do creation supports plain to-dos without tags or attachments.",
     "ios": ["Todo/todo.error.offlineUnsupported"]
   },
   "Todo/todo.error.reorder": {
     "ko": "할 일 순서를 변경하지 못했습니다.",
-    "en": "Failed to reorder the Todo.",
+    "en": "Couldn't reorder the to-do.",
     "ios": ["Todo/todo.error.reorder"]
-  },
-  "Todo/todo.error.status": {
-    "ko": "상태를 변경하지 못했습니다.",
-    "en": "Failed to change the status.",
-    "ios": ["Todo/todo.error.status"]
   },
   "Todo/todo.error.title": {
     "ko": "할 일 오류",
-    "en": "Todo error",
+    "en": "To-do error",
     "ios": ["Todo/todo.error.title"]
-  },
-  "Todo/todo.error.update": {
-    "ko": "할 일을 수정하지 못했습니다.",
-    "en": "Failed to update the Todo.",
-    "ios": ["Todo/todo.error.update"]
   },
   "Todo/todo.field.content": {
     "ko": "내용",
@@ -204,24 +159,14 @@
     "en": "Status",
     "ios": ["Todo/todo.field.status"]
   },
-  "Todo/todo.field.tags": {
-    "ko": "친구 태그",
-    "en": "Tagged friends",
-    "ios": ["Todo/todo.field.tags"]
-  },
   "Todo/todo.field.title": {
     "ko": "제목",
     "en": "Title",
     "ios": ["Todo/todo.field.title"]
   },
-  "Todo/todo.form.createTitle": {
-    "ko": "할 일 추가",
-    "en": "Add Todo",
-    "ios": ["Todo/todo.form.createTitle"]
-  },
   "Todo/todo.form.editTitle": {
     "ko": "할 일 수정",
-    "en": "Edit Todo",
+    "en": "Edit to-do",
     "ios": ["Todo/todo.form.editTitle"]
   },
   "Todo/todo.label.attachments": {
@@ -231,43 +176,28 @@
   },
   "Todo/todo.label.shared": {
     "ko": "공유된 할 일",
-    "en": "Shared Todo",
+    "en": "Shared to-do",
     "ios": ["Todo/todo.label.shared"]
   },
   "Todo/todo.loading": {
     "ko": "할 일을 불러오는 중",
-    "en": "Loading Todos",
+    "en": "Loading to-dos",
     "ios": ["Todo/todo.loading"]
   },
   "Todo/todo.offline.cached": {
     "ko": "오프라인 — 저장된 할 일을 표시 중",
-    "en": "Offline — showing saved Todos",
+    "en": "Offline — showing saved to-dos",
     "ios": ["Todo/todo.offline.cached"]
   },
   "Todo/todo.offline.pending": {
     "ko": "동기화를 기다리는 할 일 {arg1}개",
-    "en": "{arg1} Todo(s) waiting to sync",
+    "en": "{arg1} to-do(s) waiting to sync",
     "ios": ["Todo/todo.offline.pending"],
     "iosArgs": ["arg1:d"]
-  },
-  "Todo/todo.status.todo": {
-    "ko": "할 일",
-    "en": "To do",
-    "ios": ["Todo/todo.status.todo"]
   },
   "Todo/todo.status.unknown": {
     "ko": "알 수 없음",
     "en": "Unknown",
     "ios": ["Todo/todo.status.unknown"]
-  },
-  "Todo/todo.statusShort.inProgress": {
-    "ko": "진행 중",
-    "en": "In progress",
-    "ios": ["Todo/todo.statusShort.inProgress"]
-  },
-  "Todo/todo.statusShort.todo": {
-    "ko": "할 일",
-    "en": "To do",
-    "ios": ["Todo/todo.statusShort.todo"]
   }
 }

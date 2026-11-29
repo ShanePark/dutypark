@@ -10,14 +10,9 @@
     "ios": ["Settings/settings.accessibility.on"]
   },
   "Settings/settings.account.delete": {
-    "ko": "회원 탈퇴",
+    "ko": "계정 삭제",
     "en": "Delete account",
     "ios": ["Settings/settings.account.delete"]
-  },
-  "Settings/settings.account.deleteInfo": {
-    "ko": "회원 탈퇴는 관리자에게 문의해 주세요.",
-    "en": "Please contact the administrator to delete your account.",
-    "ios": ["Settings/settings.account.deleteInfo"]
   },
   "Settings/settings.account.title": {
     "ko": "회원정보 관리",
@@ -39,11 +34,6 @@
     "en": "The account data and files identified for deletion are usually processed within 5 minutes; inquiry and report records may follow a separate retention and deletion schedule.",
     "ios": ["Settings/settings.accountDeletion.accepted.eta"]
   },
-  "Settings/settings.accountDeletion.accepted.loggedOut": {
-    "ko": "Dutypark에서 안전하게 로그아웃되었습니다.",
-    "en": "You have been safely signed out of Dutypark.",
-    "ios": ["Settings/settings.accountDeletion.accepted.loggedOut"]
-  },
   "Settings/settings.accountDeletion.accepted.noAction": {
     "ko": "다시 요청하거나 문의할 필요가 없습니다. 삭제는 자동으로 완료됩니다.",
     "en": "No retry or support inquiry is needed. We will finish the deletion automatically.",
@@ -61,18 +51,8 @@
   },
   "Settings/settings.accountDeletion.accepted.statusUnavailable": {
     "ko": "일시적으로 상태를 확인하지 못했습니다. 계속 다시 확인합니다.",
-    "en": "We could not check the status temporarily. We will keep trying.",
+    "en": "Couldn't check the status right now. We will keep trying.",
     "ios": ["Settings/settings.accountDeletion.accepted.statusUnavailable"]
-  },
-  "Settings/settings.accountDeletion.accepted.support": {
-    "ko": "문의하기",
-    "en": "Contact support",
-    "ios": ["Settings/settings.accountDeletion.accepted.support"]
-  },
-  "Settings/settings.accountDeletion.accepted.title": {
-    "ko": "탈퇴 요청이 접수되었습니다",
-    "en": "Deletion request received",
-    "ios": ["Settings/settings.accountDeletion.accepted.title"]
   },
   "Settings/settings.accountDeletion.completed.confirm": {
     "ko": "확인",
@@ -80,14 +60,9 @@
     "ios": ["Settings/settings.accountDeletion.completed.confirm"]
   },
   "Settings/settings.accountDeletion.completed.details": {
-    "ko": "탈퇴 화면에서 삭제 대상으로 안내한 계정 데이터와 파일의 처리가 완료되었습니다.",
+    "ko": "계정 삭제 화면에서 삭제 대상으로 안내한 계정 데이터와 파일의 처리가 완료되었습니다.",
     "en": "Processing is complete for the account data and files identified for deletion on the deletion screen.",
     "ios": ["Settings/settings.accountDeletion.completed.details"]
-  },
-  "Settings/settings.accountDeletion.completed.message": {
-    "ko": "계정 삭제가 완료되었습니다.",
-    "en": "Account deletion is complete.",
-    "ios": ["Settings/settings.accountDeletion.completed.message"]
   },
   "Settings/settings.accountDeletion.completed.title": {
     "ko": "계정 삭제 완료",
@@ -121,7 +96,7 @@
   },
   "Settings/settings.accountDeletion.error.generic": {
     "ko": "계정 삭제를 요청하지 못했습니다. 다시 시도해 주세요.",
-    "en": "Could not request account deletion. Please try again.",
+    "en": "Couldn't request account deletion. Please try again.",
     "ios": ["Settings/settings.accountDeletion.error.generic"]
   },
   "Settings/settings.accountDeletion.error.impersonation": {
@@ -131,7 +106,7 @@
   },
   "Settings/settings.accountDeletion.error.load": {
     "ko": "계정 삭제 정보를 불러오지 못했습니다. 다시 시도해 주세요.",
-    "en": "Could not load account deletion details. Please try again.",
+    "en": "Couldn't load account deletion details. Please try again.",
     "ios": ["Settings/settings.accountDeletion.error.load"]
   },
   "Settings/settings.accountDeletion.error.nameMismatch": {
@@ -151,22 +126,22 @@
   },
   "Settings/settings.accountDeletion.error.reauthentication": {
     "ko": "본인 확인에 실패했습니다. 다시 시도해 주세요.",
-    "en": "Could not verify your identity. Please try again.",
+    "en": "Couldn't verify your identity. Please try again.",
     "ios": ["Settings/settings.accountDeletion.error.reauthentication"]
   },
   "Settings/settings.accountDeletion.error.receiptMismatch": {
-    "ko": "다른 기기에서 이미 탈퇴 요청이 진행 중이지만 이 기기에서는 상태 영수증을 확인할 수 없습니다. 원래 기기에서 확인하거나 고객지원에 문의해 주세요.",
+    "ko": "다른 기기에서 이미 계정 삭제 요청이 진행 중이지만 이 기기에서는 상태 영수증을 확인할 수 없습니다. 원래 기기에서 확인하거나 고객지원에 문의해 주세요.",
     "en": "A deletion request from another device is already in progress, but its status receipt is not available here. Check the original device or contact support.",
     "ios": ["Settings/settings.accountDeletion.error.receiptMismatch"]
   },
   "Settings/settings.accountDeletion.error.receiptOtherAccount": {
-    "ko": "이 기기에 다른 계정의 탈퇴 상태가 아직 저장되어 있습니다. 로그아웃하여 해당 상태를 확인한 후 이 계정을 탈퇴해 주세요.",
+    "ko": "이 기기에 다른 계정의 삭제 상태가 아직 저장되어 있습니다. 로그아웃하여 해당 상태를 확인한 후 이 계정의 삭제를 진행해 주세요.",
     "en": "A deletion status from another account is still saved on this device. Sign out and check that status before deleting this account.",
     "ios": ["Settings/settings.accountDeletion.error.receiptOtherAccount"]
   },
   "Settings/settings.accountDeletion.error.receiptStorage": {
     "ko": "삭제 요청을 안전하게 준비하지 못했습니다. 다시 시도해 주세요.",
-    "en": "Could not securely prepare the deletion request. Please try again.",
+    "en": "Couldn't securely prepare the deletion request. Please try again.",
     "ios": ["Settings/settings.accountDeletion.error.receiptStorage"]
   },
   "Settings/settings.accountDeletion.error.transferInvalid": {
@@ -186,7 +161,7 @@
   },
   "Settings/settings.accountDeletion.expired.message": {
     "ko": "최종 삭제 상태를 확인할 수 없습니다.",
-    "en": "We could not confirm the final deletion status.",
+    "en": "Couldn't confirm the final deletion status.",
     "ios": ["Settings/settings.accountDeletion.expired.message"]
   },
   "Settings/settings.accountDeletion.expired.title": {
@@ -196,11 +171,11 @@
   },
   "Settings/settings.accountDeletion.failed.details": {
     "ko": "삭제를 완료하지 못했습니다. 해결을 위해 문의해 주세요.",
-    "en": "The deletion could not be completed. Contact support so we can help resolve it.",
+    "en": "Couldn't complete the deletion. Contact support so we can help resolve it.",
     "ios": ["Settings/settings.accountDeletion.failed.details"]
   },
   "Settings/settings.accountDeletion.failed.message": {
-    "ko": "탈퇴 요청 해결을 위해 문의해 주세요.",
+    "ko": "계정 삭제 요청 해결을 위해 문의해 주세요.",
     "en": "Please contact support for help with your deletion request.",
     "ios": ["Settings/settings.accountDeletion.failed.message"]
   },
@@ -209,119 +184,14 @@
     "en": "Deletion needs attention",
     "ios": ["Settings/settings.accountDeletion.failed.title"]
   },
-  "Settings/settings.accountDeletion.final.irreversible": {
-    "ko": "처리가 시작되면 계정과 관련 파일, 삭제 대상 팀을 복구할 수 없습니다.",
-    "en": "Once processing starts, your account, related files, and any team scheduled for deletion cannot be recovered.",
-    "ios": ["Settings/settings.accountDeletion.final.irreversible"]
-  },
-  "Settings/settings.accountDeletion.final.message": {
-    "ko": "삭제 요청은 즉시 적용되며 취소할 수 없습니다.",
-    "en": "Your deletion request takes effect immediately and cannot be canceled.",
-    "ios": ["Settings/settings.accountDeletion.final.message"]
-  },
-  "Settings/settings.accountDeletion.loading": {
-    "ko": "계정 정보를 불러오는 중…",
-    "en": "Loading account information…",
-    "ios": ["Settings/settings.accountDeletion.loading"]
-  },
-  "Settings/settings.accountDeletion.name.message": {
-    "ko": "확인을 위해 아래 표시된 이름을 똑같이 입력해 주세요.",
-    "en": "To confirm, enter your name exactly as shown below.",
-    "ios": ["Settings/settings.accountDeletion.name.message"]
-  },
-  "Settings/settings.accountDeletion.name.placeholder": {
-    "ko": "이름 입력",
-    "en": "Enter your name",
-    "ios": ["Settings/settings.accountDeletion.name.placeholder"]
-  },
-  "Settings/settings.accountDeletion.name.title": {
-    "ko": "이름 확인",
-    "en": "Confirm your name",
-    "ios": ["Settings/settings.accountDeletion.name.title"]
-  },
   "Settings/settings.accountDeletion.progress": {
     "ko": "계정 삭제 진행 단계",
     "en": "Account deletion progress",
     "ios": ["Settings/settings.accountDeletion.progress"]
   },
-  "Settings/settings.accountDeletion.reauth.complete": {
-    "ko": "본인 확인 완료",
-    "en": "Identity verified",
-    "ios": ["Settings/settings.accountDeletion.reauth.complete"]
-  },
-  "Settings/settings.accountDeletion.reauth.message": {
-    "ko": "계정을 보호하기 위해 계속하기 전에 본인 확인을 다시 진행해 주세요.",
-    "en": "Verify your identity again to protect your account before continuing.",
-    "ios": ["Settings/settings.accountDeletion.reauth.message"]
-  },
-  "Settings/settings.accountDeletion.reauth.passwordAction": {
-    "ko": "비밀번호로 확인",
-    "en": "Verify with password",
-    "ios": ["Settings/settings.accountDeletion.reauth.passwordAction"]
-  },
-  "Settings/settings.accountDeletion.scope.access": {
-    "ko": "삭제를 요청하면 즉시 계정에 접근할 수 없게 됩니다.",
-    "en": "You will lose access immediately after requesting deletion.",
-    "ios": ["Settings/settings.accountDeletion.scope.access"]
-  },
-  "Settings/settings.accountDeletion.scope.async": {
-    "ko": "계정과 관련 파일은 비동기로 삭제되며 처리에 시간이 걸릴 수 있습니다.",
-    "en": "Your account and related files will be deleted asynchronously. This may take some time.",
-    "ios": ["Settings/settings.accountDeletion.scope.async"]
-  },
-  "Settings/settings.accountDeletion.scope.auxiliary": {
-    "ko": "다음 연결 계정도 함께 삭제됩니다:",
-    "en": "The following linked accounts will also be deleted:",
-    "ios": ["Settings/settings.accountDeletion.scope.auxiliary"]
-  },
-  "Settings/settings.accountDeletion.scope.message": {
-    "ko": "계정을 삭제하면 어떻게 처리되는지 확인해 주세요.",
-    "en": "Review what happens when your account is deleted.",
-    "ios": ["Settings/settings.accountDeletion.scope.message"]
-  },
-  "Settings/settings.accountDeletion.scope.title": {
-    "ko": "계속하기 전에",
-    "en": "Before you continue",
-    "ios": ["Settings/settings.accountDeletion.scope.title"]
-  },
-  "Settings/settings.accountDeletion.team.memberOnly": {
-    "ko": "이 팀에서 탈퇴하며 팀 자체는 유지됩니다.",
-    "en": "You will leave this team. The team itself will remain.",
-    "ios": ["Settings/settings.accountDeletion.team.memberOnly"]
-  },
-  "Settings/settings.accountDeletion.team.select": {
-    "ko": "팀원 선택",
-    "en": "Select a member",
-    "ios": ["Settings/settings.accountDeletion.team.select"]
-  },
-  "Settings/settings.accountDeletion.team.soloDelete": {
-    "ko": "혼자 있는 팀이므로 팀과 팀 데이터도 함께 삭제됩니다.",
-    "en": "Since you are the only team member, the team and its data will also be deleted.",
-    "ios": ["Settings/settings.accountDeletion.team.soloDelete"]
-  },
-  "Settings/settings.accountDeletion.team.successor": {
-    "ko": "새 관리자",
-    "en": "New administrator",
-    "ios": ["Settings/settings.accountDeletion.team.successor"]
-  },
-  "Settings/settings.accountDeletion.team.title": {
-    "ko": "팀 처리",
-    "en": "Team impact",
-    "ios": ["Settings/settings.accountDeletion.team.title"]
-  },
-  "Settings/settings.accountDeletion.team.transferRequired": {
-    "ko": "이 팀의 관리자입니다. 관리자 권한을 넘겨받을 팀원을 선택해 주세요.",
-    "en": "You are this team's administrator. Choose a member to transfer administrator privileges to.",
-    "ios": ["Settings/settings.accountDeletion.team.transferRequired"]
-  },
-  "Settings/settings.accountDeletion.title": {
-    "ko": "계정 삭제",
-    "en": "Delete account",
-    "ios": ["Settings/settings.accountDeletion.title"]
-  },
   "Settings/settings.accountDeletion.unavailable.details": {
     "ko": "삭제 상태를 확인하지 못했습니다. 계속되면 문의해 주세요.",
-    "en": "We could not verify the deletion status. Contact support if this continues.",
+    "en": "Couldn't verify the deletion status. Contact support if this continues.",
     "ios": ["Settings/settings.accountDeletion.unavailable.details"]
   },
   "Settings/settings.accountDeletion.unavailable.message": {
@@ -339,20 +209,10 @@
     "en": "Create",
     "ios": ["Settings/settings.action.create"]
   },
-  "Settings/settings.aiConsent.confirmAcknowledgement": {
-    "ko": "위 약관을 확인했고 동의합니다",
-    "en": "I have reviewed and agree to the terms above",
-    "ios": ["Settings/settings.aiConsent.confirmAcknowledgement"]
-  },
   "Settings/settings.aiConsent.confirmAcknowledgementHint": {
     "ko": "AI 시간 자동 인식을 켜려면 반드시 선택해야 합니다.",
     "en": "Required before AI time recognition can be enabled.",
     "ios": ["Settings/settings.aiConsent.confirmAcknowledgementHint"]
-  },
-  "Settings/settings.aiConsent.confirmEnable": {
-    "ko": "동의하고 켜기",
-    "en": "Agree and enable",
-    "ios": ["Settings/settings.aiConsent.confirmEnable"]
   },
   "Settings/settings.aiConsent.confirmEnableHint": {
     "ko": "현재 정책 버전에 대한 동의를 저장하고 AI 시간 자동 인식을 켭니다.",
@@ -364,14 +224,9 @@
     "en": "The schedule date and text content will be sent to an external AI processing service only to extract a time. Member and team identifiers are not sent. Consent is optional and can be withdrawn at any time; manual time entry remains available.",
     "ios": ["Settings/settings.aiConsent.confirmMessage"]
   },
-  "Settings/settings.aiConsent.confirmTitle": {
-    "ko": "AI 시간 자동 인식에 동의할까요?",
-    "en": "Enable AI time recognition?",
-    "ios": ["Settings/settings.aiConsent.confirmTitle"]
-  },
   "Settings/settings.aiConsent.disableFailed": {
     "ko": "AI 동의를 철회하지 못했습니다. 다시 시도해 주세요.",
-    "en": "AI consent could not be withdrawn. Please try again.",
+    "en": "Couldn't withdraw AI consent. Please try again.",
     "ios": ["Settings/settings.aiConsent.disableFailed"]
   },
   "Settings/settings.aiConsent.effectiveDate": {
@@ -381,33 +236,18 @@
   },
   "Settings/settings.aiConsent.enableFailed": {
     "ko": "AI 동의를 저장하지 못했습니다. 자동 인식은 꺼진 상태로 유지됩니다.",
-    "en": "AI consent could not be saved. Automatic recognition stays off.",
+    "en": "Couldn't save AI consent. Automatic recognition stays off.",
     "ios": ["Settings/settings.aiConsent.enableFailed"]
   },
   "Settings/settings.aiConsent.loadFailed": {
     "ko": "AI 동의 상태를 불러오지 못했습니다. 자동 인식은 꺼진 상태이며 시간을 직접 입력할 수 있습니다.",
-    "en": "Could not load AI consent. Automatic recognition stays off; manual time entry is available.",
+    "en": "Couldn't load AI consent. Automatic recognition stays off; manual time entry is available.",
     "ios": ["Settings/settings.aiConsent.loadFailed"]
-  },
-  "Settings/settings.aiConsent.policy": {
-    "ko": "AI 시간 인식 정책 자세히 보기",
-    "en": "AI time recognition policy",
-    "ios": ["Settings/settings.aiConsent.policy"]
   },
   "Settings/settings.aiConsent.policyVersion": {
     "ko": "정책 버전:",
     "en": "Policy version:",
     "ios": ["Settings/settings.aiConsent.policyVersion"]
-  },
-  "Settings/settings.aiConsent.renewalRequired": {
-    "ko": "정책이 변경되어 자동 인식 전에 다시 동의해야 합니다.",
-    "en": "The policy changed. Consent is required again before automatic recognition.",
-    "ios": ["Settings/settings.aiConsent.renewalRequired"]
-  },
-  "Settings/settings.aiConsent.toggle": {
-    "ko": "일정 시간 자동 인식",
-    "en": "Recognize times automatically",
-    "ios": ["Settings/settings.aiConsent.toggle"]
   },
   "Settings/settings.aiConsent.updating": {
     "ko": "AI 동의 상태 변경 중",
@@ -428,11 +268,6 @@
     "ko": "보조 계정을 생성했습니다.",
     "en": "Auxiliary account created.",
     "ios": ["Settings/settings.auxiliary.created"]
-  },
-  "Settings/settings.auxiliary.description": {
-    "ko": "별도 시간표에 사용할 이름 전용 계정을 생성합니다. 최대 20자입니다.",
-    "en": "Create a name-only account for a separate schedule. Up to 20 characters.",
-    "ios": ["Settings/settings.auxiliary.description"]
   },
   "Settings/settings.auxiliary.name": {
     "ko": "이름",
@@ -466,12 +301,12 @@
   },
   "Settings/settings.error.generic": {
     "ko": "요청을 처리하지 못했습니다.",
-    "en": "Could not complete the request.",
+    "en": "Couldn't complete the request.",
     "ios": ["Settings/settings.error.generic"]
   },
   "Settings/settings.error.load": {
     "ko": "설정을 불러오지 못했습니다.",
-    "en": "Could not load settings.",
+    "en": "Couldn't load settings.",
     "ios": ["Settings/settings.error.load"]
   },
   "Settings/settings.guide": {
@@ -486,7 +321,7 @@
   },
   "Settings/settings.guide.loadError.title": {
     "ko": "페이지를 불러올 수 없습니다",
-    "en": "Unable to load the page",
+    "en": "Couldn't load the page",
     "ios": ["Settings/settings.guide.loadError.title"]
   },
   "Settings/settings.language": {
@@ -555,11 +390,6 @@
     "en": "Manager assigned.",
     "ios": ["Settings/settings.manager.assigned"]
   },
-  "Settings/settings.manager.empty": {
-    "ko": "지정된 관리자가 없습니다.",
-    "en": "No managers assigned.",
-    "ios": ["Settings/settings.manager.empty"]
-  },
   "Settings/settings.manager.remove": {
     "ko": "해제",
     "en": "Remove",
@@ -591,11 +421,6 @@
     "en": "Enter a new name of 1–20 characters.",
     "ios": ["Settings/settings.name.description"]
   },
-  "Settings/settings.name.failed": {
-    "ko": "이름을 변경하지 못했습니다. 다시 시도해 주세요.",
-    "en": "Could not change the name. Please try again.",
-    "ios": ["Settings/settings.name.failed"]
-  },
   "Settings/settings.name.invalid": {
     "ko": "이름은 1자 이상 20자 이하로 입력해 주세요.",
     "en": "Enter a name of 1–20 characters.",
@@ -621,25 +446,15 @@
     "en": "Current password",
     "ios": ["Settings/settings.password.current"]
   },
-  "Settings/settings.password.currentRequired": {
-    "ko": "현재 비밀번호를 입력해 주세요.",
-    "en": "Enter your current password.",
-    "ios": ["Settings/settings.password.currentRequired"]
-  },
   "Settings/settings.password.failed": {
     "ko": "비밀번호를 변경하지 못했습니다.",
-    "en": "Could not change the password.",
+    "en": "Couldn't change the password.",
     "ios": ["Settings/settings.password.failed"]
   },
   "Settings/settings.password.length": {
     "ko": "새 비밀번호는 8~20자여야 합니다.",
     "en": "The new password must be 8–20 characters.",
     "ios": ["Settings/settings.password.length"]
-  },
-  "Settings/settings.password.mismatch": {
-    "ko": "비밀번호가 일치하지 않습니다.",
-    "en": "The passwords do not match.",
-    "ios": ["Settings/settings.password.mismatch"]
   },
   "Settings/settings.password.new": {
     "ko": "새 비밀번호",
@@ -651,16 +466,6 @@
     "en": "Choose a password different from the current one.",
     "ios": ["Settings/settings.password.same"]
   },
-  "Settings/settings.pattern.createDescription": {
-    "ko": "반복되는 근무 요일을 등록하면 달력이 자동으로 채워집니다.",
-    "en": "Register recurring workdays to fill the calendar automatically.",
-    "ios": ["Settings/settings.pattern.createDescription"]
-  },
-  "Settings/settings.pattern.deleteConfirm": {
-    "ko": "패턴을 해제하면 오늘 이후의 수동 입력을 포함한 모든 근무가 삭제됩니다. 계속할까요?",
-    "en": "Disabling the pattern deletes every duty from today onward, including manual entries. Continue?",
-    "ios": ["Settings/settings.pattern.deleteConfirm"]
-  },
   "Settings/settings.pattern.deleteConfirmAction": {
     "ko": "해제",
     "en": "Disable",
@@ -670,11 +475,6 @@
     "ko": "숨김",
     "en": "Hidden",
     "ios": ["Settings/settings.pattern.hidden"]
-  },
-  "Settings/settings.pattern.saveConfirm": {
-    "ko": "패턴을 저장하면 오늘 이후의 수동 입력을 포함한 모든 근무가 삭제되고 새 요일 규칙으로 다시 등록됩니다. 계속할까요?",
-    "en": "Saving deletes every duty from today onward, including manual entries, and recreates them from the new weekday rules. Continue?",
-    "ios": ["Settings/settings.pattern.saveConfirm"]
   },
   "Settings/settings.pattern.title": {
     "ko": "기본 근무 패턴",
@@ -698,7 +498,7 @@
   },
   "Settings/settings.photo.invalid": {
     "ko": "이미지를 읽을 수 없습니다.",
-    "en": "Could not read this image.",
+    "en": "Couldn't read this image.",
     "ios": ["Settings/settings.photo.invalid"]
   },
   "Settings/settings.photo.library": {
@@ -718,23 +518,13 @@
   },
   "Settings/settings.policy.loadError": {
     "ko": "정책을 불러오지 못했습니다.",
-    "en": "Could not load policies.",
+    "en": "Couldn't load policies.",
     "ios": ["Settings/settings.policy.loadError"]
-  },
-  "Settings/settings.policy.privacy": {
-    "ko": "개인정보처리방침",
-    "en": "Privacy Policy",
-    "ios": ["Settings/settings.policy.privacy"]
   },
   "Settings/settings.policy.terms": {
     "ko": "이용약관",
     "en": "Terms of Service",
     "ios": ["Settings/settings.policy.terms"]
-  },
-  "Settings/settings.policy.unavailable": {
-    "ko": "정책을 불러올 수 없습니다",
-    "en": "Policy unavailable",
-    "ios": ["Settings/settings.policy.unavailable"]
   },
   "Settings/settings.profile.title": {
     "ko": "기본 정보",
@@ -753,12 +543,12 @@
   },
   "Settings/settings.push.failed": {
     "ko": "알림 설정을 변경하지 못했습니다.",
-    "en": "Could not update notification settings.",
+    "en": "Couldn't update notification settings.",
     "ios": ["Settings/settings.push.failed"]
   },
   "Settings/settings.push.permissionMessage": {
     "ko": "일정, 친구, 할 일 소식을 받으려면 알림을 허용해 주세요.",
-    "en": "Allow notifications to receive schedule, friend, and todo updates.",
+    "en": "Allow notifications to receive schedule, friend, and to-do updates.",
     "ios": ["Settings/settings.push.permissionMessage"]
   },
   "Settings/settings.push.permissionTitle": {
@@ -790,16 +580,6 @@
     "ko": "iOS 앱",
     "en": "iOS App",
     "ios": ["Settings/settings.sessions.client.iosApp"]
-  },
-  "Settings/settings.sessions.created": {
-    "ko": "생성",
-    "en": "Created",
-    "ios": ["Settings/settings.sessions.created"]
-  },
-  "Settings/settings.sessions.current": {
-    "ko": "현재 접속",
-    "en": "Current session",
-    "ios": ["Settings/settings.sessions.current"]
   },
   "Settings/settings.sessions.expires": {
     "ko": "만료",
@@ -836,21 +616,10 @@
     "en": "End",
     "ios": ["Settings/settings.sessions.revokeConfirmAction"]
   },
-  "Settings/settings.sessions.revokeOthers": {
-    "ko": "전체 접속 종료",
-    "en": "Sign out all",
-    "ios": ["Settings/settings.sessions.revokeOthers"]
-  },
   "Settings/settings.sessions.revokeOthersConfirmAction": {
     "ko": "로그아웃",
     "en": "Sign out",
     "ios": ["Settings/settings.sessions.revokeOthersConfirmAction"]
-  },
-  "Settings/settings.sessions.revokeOthersMessage": {
-    "ko": "현재 접속을 제외한 {count}개의 다른 기기에서 모두 로그아웃됩니다. 계속할까요?",
-    "en": "This will sign out {count} other devices while keeping your current session. Continue?",
-    "ios": ["Settings/settings.sessions.revokeOthersMessage"],
-    "iosKeepBraces": true
   },
   "Settings/settings.sessions.revokeTitle": {
     "ko": "접속 세션 종료",
@@ -877,13 +646,8 @@
     "en": "Apple",
     "ios": ["Settings/settings.social.apple"]
   },
-  "Settings/settings.social.connect": {
-    "ko": "연결",
-    "en": "Connect",
-    "ios": ["Settings/settings.social.connect"]
-  },
   "Settings/settings.social.connected": {
-    "ko": "연동됨",
+    "ko": "연결됨",
     "en": "Connected",
     "ios": ["Settings/settings.social.connected"]
   },
@@ -894,7 +658,7 @@
   },
   "Settings/settings.social.failed": {
     "ko": "계정을 연결하지 못했습니다.",
-    "en": "Could not connect the account.",
+    "en": "Couldn't connect the account.",
     "ios": ["Settings/settings.social.failed"]
   },
   "Settings/settings.social.linked": {
@@ -914,14 +678,9 @@
     "ios": ["Settings/settings.social.manageHint"]
   },
   "Settings/settings.social.title": {
-    "ko": "소셜 계정 연동",
+    "ko": "소셜 계정 연결",
     "en": "Social Sign-in",
     "ios": ["Settings/settings.social.title"]
-  },
-  "Settings/settings.social.unlink": {
-    "ko": "연결 해제",
-    "en": "Disconnect",
-    "ios": ["Settings/settings.social.unlink"]
   },
   "Settings/settings.social.unlinkConfirmAction": {
     "ko": "해제",
@@ -941,7 +700,7 @@
   },
   "Settings/settings.social.unlinkFailed": {
     "ko": "소셜 계정 연결을 해제하지 못했습니다. 다시 시도해 주세요.",
-    "en": "Could not disconnect the social account. Please try again.",
+    "en": "Couldn't disconnect the social account. Please try again.",
     "ios": ["Settings/settings.social.unlinkFailed"]
   },
   "Settings/settings.social.unlinkImpersonationForbidden": {
@@ -963,11 +722,6 @@
     "ko": "소셜 계정 연결 해제 중",
     "en": "Disconnecting social account",
     "ios": ["Settings/settings.social.unlinking"]
-  },
-  "Settings/settings.theme": {
-    "ko": "테마",
-    "en": "Theme",
-    "ios": ["Settings/settings.theme"]
   },
   "Settings/settings.theme.current.dark": {
     "ko": "현재 테마: 다크",
@@ -1039,20 +793,10 @@
     "en": "Visibility",
     "ios": ["Settings/settings.visibility.label"]
   },
-  "Settings/settings.visibility.modalHint": {
-    "ko": "선택 시 변경 사항이 즉시 저장됩니다.",
-    "en": "Changes are saved immediately when selected.",
-    "ios": ["Settings/settings.visibility.modalHint"]
-  },
   "Settings/settings.visibility.private": {
     "ko": "나만 보기",
     "en": "Only me",
     "ios": ["Settings/settings.visibility.private"]
-  },
-  "Settings/settings.visibility.public": {
-    "ko": "전체 공개",
-    "en": "Everyone",
-    "ios": ["Settings/settings.visibility.public"]
   },
   "Settings/settings.visibility.updated": {
     "ko": "공개 범위를 변경했습니다.",

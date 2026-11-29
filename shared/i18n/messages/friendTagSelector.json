@@ -26,7 +26,7 @@
     "web": ["friendTagSelector.clearTitle"]
   },
   "friendTagSelector.emptyDescription": {
-    "ko": "다른 검색어를 사용하거나 친구를 먼저 추가해주세요.",
+    "ko": "다른 검색어를 사용하거나 친구를 먼저 추가해 주세요.",
     "en": "Try a different keyword or add friends first.",
     "web": ["friendTagSelector.emptyDescription"]
   },

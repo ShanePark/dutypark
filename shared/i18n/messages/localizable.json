@@ -17,7 +17,7 @@
   },
   "Localizable/auth.login.error.invalidCredentials": {
     "ko": "로그인에 실패했습니다. 이메일과 비밀번호를 확인해 주세요.",
-    "en": "Login failed. Check your email and password.",
+    "en": "Couldn't sign in. Check your email and password.",
     "ios": ["Localizable/auth.login.error.invalidCredentials"]
   },
   "Localizable/auth.login.or": {
@@ -27,7 +27,7 @@
   },
   "Localizable/auth.logout.serverWarning.message": {
     "ko": "서버 세션 종료를 확인하지 못했습니다. 로그인된 다른 기기에서 설정 > 세션을 열어 남아 있는 세션을 종료해 주세요.",
-    "en": "Dutypark could not confirm that the server session ended. On another signed-in device, open Settings > Sessions to end the remaining session.",
+    "en": "Dutypark couldn't confirm that the server session ended. On another signed-in device, open Settings > Sessions to end the remaining session.",
     "ios": ["Localizable/auth.logout.serverWarning.message"]
   },
   "Localizable/auth.logout.serverWarning.ok": {
@@ -47,7 +47,7 @@
   },
   "Localizable/auth.session.error": {
     "ko": "Dutypark에 연결할 수 없습니다",
-    "en": "Could not connect to Dutypark",
+    "en": "Couldn't connect to Dutypark",
     "ios": ["Localizable/auth.session.error"]
   },
   "Localizable/auth.session.error.description": {
@@ -67,7 +67,7 @@
   },
   "Localizable/auth.transition.failure.message": {
     "ko": "계정을 전환하지 못해 보안을 위해 로그아웃했습니다. 다시 로그인한 후 한 번 더 시도해 주세요.",
-    "en": "We could not switch accounts, so you were signed out for your security. Please sign in again and try once more.",
+    "en": "Couldn't switch accounts, so you were signed out for your security. Please sign in again and try once more.",
     "ios": ["Localizable/auth.transition.failure.message"]
   },
   "Localizable/auth.transition.failure.ok": {
@@ -77,7 +77,7 @@
   },
   "Localizable/auth.transition.failure.title": {
     "ko": "계정 전환 실패",
-    "en": "Account switch failed",
+    "en": "Couldn't switch accounts",
     "ios": ["Localizable/auth.transition.failure.title"]
   },
   "Localizable/common.keyboard.done": {
@@ -151,77 +151,6 @@
     "ios": ["Localizable/memberTag.author"],
     "iosArgs": ["arg1"]
   },
-  "Localizable/notifications.items.inquiryAnswered": {
-    "ko": "문의 \"{arg1}\"에 답변이 등록되었습니다.",
-    "en": "Your inquiry \"{arg1}\" has been answered.",
-    "ios": ["Localizable/notifications.items.inquiryAnswered", "Notifications/notifications.items.inquiryAnswered"],
-    "iosArgs": ["arg1"]
-  },
-  "Localizable/notifications.items.scheduleTagged": {
-    "ko": "{arg1}님의 \"{arg2}\" 일정에 태그되었습니다.",
-    "en": "{arg1} tagged you in \"{arg2}\".",
-    "ios": ["Localizable/notifications.items.scheduleTagged", "Notifications/notifications.items.scheduleTagged"],
-    "iosArgs": ["arg1", "arg2"],
-    "iosPositional": false
-  },
-  "Localizable/notifications.items.scheduleTaggedFallback": {
-    "ko": "\"{arg1}\" 일정에 태그되었습니다.",
-    "en": "You were tagged in \"{arg1}\".",
-    "ios": ["Localizable/notifications.items.scheduleTaggedFallback", "Notifications/notifications.items.scheduleTaggedFallback"],
-    "iosArgs": ["arg1"]
-  },
-  "Localizable/notifications.items.todoStatusDone": {
-    "ko": "{arg1}님이 \"{arg2}\" TODO를 완료 처리했습니다.",
-    "en": "{arg1} marked TODO \"{arg2}\" as done.",
-    "ios": ["Localizable/notifications.items.todoStatusDone", "Notifications/notifications.items.todoStatusDone"],
-    "iosArgs": ["arg1", "arg2"],
-    "iosPositional": false
-  },
-  "Localizable/notifications.items.todoStatusDoneFallback": {
-    "ko": "\"{arg1}\" TODO가 완료 처리되었습니다.",
-    "en": "TODO \"{arg1}\" was marked as done.",
-    "ios": ["Localizable/notifications.items.todoStatusDoneFallback", "Notifications/notifications.items.todoStatusDoneFallback"],
-    "iosArgs": ["arg1"]
-  },
-  "Localizable/notifications.items.todoStatusInProgress": {
-    "ko": "{arg1}님이 \"{arg2}\" TODO를 진행 중으로 변경했습니다.",
-    "en": "{arg1} moved TODO \"{arg2}\" to In progress.",
-    "ios": ["Localizable/notifications.items.todoStatusInProgress", "Notifications/notifications.items.todoStatusInProgress"],
-    "iosArgs": ["arg1", "arg2"],
-    "iosPositional": false
-  },
-  "Localizable/notifications.items.todoStatusInProgressFallback": {
-    "ko": "\"{arg1}\" TODO가 진행 중으로 변경되었습니다.",
-    "en": "TODO \"{arg1}\" was moved to In progress.",
-    "ios": ["Localizable/notifications.items.todoStatusInProgressFallback", "Notifications/notifications.items.todoStatusInProgressFallback"],
-    "iosArgs": ["arg1"]
-  },
-  "Localizable/notifications.items.todoStatusTodo": {
-    "ko": "{arg1}님이 \"{arg2}\" TODO를 할 일로 변경했습니다.",
-    "en": "{arg1} moved TODO \"{arg2}\" to To-do.",
-    "ios": ["Localizable/notifications.items.todoStatusTodo", "Notifications/notifications.items.todoStatusTodo"],
-    "iosArgs": ["arg1", "arg2"],
-    "iosPositional": false
-  },
-  "Localizable/notifications.items.todoStatusTodoFallback": {
-    "ko": "\"{arg1}\" TODO가 할 일로 변경되었습니다.",
-    "en": "TODO \"{arg1}\" was moved to To-do.",
-    "ios": ["Localizable/notifications.items.todoStatusTodoFallback", "Notifications/notifications.items.todoStatusTodoFallback"],
-    "iosArgs": ["arg1"]
-  },
-  "Localizable/notifications.items.todoTagged": {
-    "ko": "{arg1}님의 \"{arg2}\" TODO에 태그되었습니다.",
-    "en": "{arg1} tagged you in TODO \"{arg2}\".",
-    "ios": ["Localizable/notifications.items.todoTagged", "Notifications/notifications.items.todoTagged"],
-    "iosArgs": ["arg1", "arg2"],
-    "iosPositional": false
-  },
-  "Localizable/notifications.items.todoTaggedFallback": {
-    "ko": "\"{arg1}\" TODO에 태그되었습니다.",
-    "en": "You were tagged in TODO \"{arg1}\".",
-    "ios": ["Localizable/notifications.items.todoTaggedFallback", "Notifications/notifications.items.todoTaggedFallback"],
-    "iosArgs": ["arg1"]
-  },
   "Localizable/root.menu.myInfo": {
     "ko": "내 정보",
     "en": "My info",
@@ -246,7 +175,7 @@
   },
   "Localizable/root.offline.onlineOnly.message": {
     "ko": "이 기능을 사용하려면 인터넷에 연결해 주세요. 저장된 일정과 할 일은 오프라인에서도 확인할 수 있습니다.",
-    "en": "Reconnect to use this section. Your saved calendar and Todo data remain available offline.",
+    "en": "Reconnect to use this section. Your saved calendar and to-do data remain available offline.",
     "ios": ["Localizable/root.offline.onlineOnly.message"]
   },
   "Localizable/root.offline.onlineOnly.notifications.title": {
@@ -299,10 +228,5 @@
     "ko": "팀",
     "en": "Team",
     "ios": ["Localizable/tab.team"]
-  },
-  "Localizable/tab.todo": {
-    "ko": "할 일",
-    "en": "Todo",
-    "ios": ["Localizable/tab.todo"]
   }
 }

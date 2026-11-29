@@ -109,7 +109,7 @@
   },
   "intro.features.todo.descriptionLine1": {
     "ko": "까먹지 않는 일상을 위한 투두 보드.",
-    "en": "A todo board for the things you do not want to forget.",
+    "en": "A to-do board for the things you do not want to forget.",
     "web": ["intro.features.todo.descriptionLine1"]
   },
   "intro.features.todo.descriptionLine2": {
@@ -119,7 +119,7 @@
   },
   "intro.features.todo.title": {
     "ko": "할 일 관리",
-    "en": "Task management",
+    "en": "To-do management",
     "web": ["intro.features.todo.title"],
     "ios": ["Guest/guest.feature.todo.title"]
   },

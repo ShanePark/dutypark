@@ -1,7 +1,7 @@
 {
   "sessionRecovery.checkFailed": {
     "ko": "세션을 확인하지 못했습니다. 공개 기능은 계속 사용하거나 다시 로그인할 수 있습니다.",
-    "en": "We could not verify your session. You can keep using public features or sign in again.",
+    "en": "Couldn't verify your session. You can keep using public features or sign in again.",
     "web": ["sessionRecovery.checkFailed"]
   },
   "sessionRecovery.logoutUnconfirmed": {

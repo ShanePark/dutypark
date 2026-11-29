@@ -17,7 +17,7 @@
   },
   "profilePhoto.deleteFailed": {
     "ko": "프로필 사진을 기본 이미지로 변경하지 못했습니다.",
-    "en": "Failed to change your profile photo to the default image.",
+    "en": "Couldn't change your profile photo to the default image.",
     "web": ["profilePhoto.deleteFailed"],
     "ios": ["Settings/settings.photo.deleteFailed"]
   },
@@ -35,7 +35,7 @@
   },
   "profilePhoto.updateFailed": {
     "ko": "프로필 사진 변경에 실패했습니다.",
-    "en": "Failed to update the profile photo.",
+    "en": "Couldn't update the profile photo.",
     "web": ["profilePhoto.updateFailed"]
   },
   "profilePhoto.updated": {

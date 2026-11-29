@@ -9,24 +9,9 @@
     "en": "This Apple account does not match the account being verified.",
     "ios": ["Errors/auth.apple.accountMismatch"]
   },
-  "Errors/auth.apple.configurationUnavailable": {
-    "ko": "Apple 로그인을 아직 사용할 수 없습니다. 다른 로그인 방법을 이용해 주세요.",
-    "en": "Sign in with Apple is not available yet. Please try another sign-in method.",
-    "ios": ["Errors/auth.apple.configurationUnavailable"]
-  },
-  "Errors/auth.apple.credential.invalid": {
-    "ko": "Apple 로그인 응답이 올바르지 않거나 만료되었습니다. 다시 시도해 주세요.",
-    "en": "The Apple sign-in response is invalid or expired. Please try again.",
-    "ios": ["Errors/auth.apple.credential.invalid"]
-  },
-  "Errors/auth.apple.provider.unavailable": {
-    "ko": "Apple 로그인을 일시적으로 사용할 수 없습니다. 잠시 후 다시 시도해 주세요.",
-    "en": "Apple sign-in is temporarily unavailable. Please try again later.",
-    "ios": ["Errors/auth.apple.provider.unavailable"]
-  },
   "Errors/auth.oauth.mobile.authorizationUrl.invalid": {
     "ko": "소셜 로그인을 시작하지 못했습니다. 다시 시도해 주세요.",
-    "en": "Could not start social login. Please try again.",
+    "en": "Couldn't start social login. Please try again.",
     "ios": ["Errors/auth.oauth.mobile.authorizationUrl.invalid"]
   },
   "Errors/auth.oauth.mobile.callback.invalid": {
@@ -71,12 +56,12 @@
   },
   "Errors/auth.oauth.mobile.pkce.invalid": {
     "ko": "소셜 로그인 보안 확인에 실패했습니다. 처음부터 다시 시도해 주세요.",
-    "en": "Social login security verification failed. Please start again.",
+    "en": "Couldn't complete the social login security check. Please start again.",
     "ios": ["Errors/auth.oauth.mobile.pkce.invalid"]
   },
   "Errors/auth.oauth.mobile.provider.failed": {
     "ko": "소셜 로그인 제공자 인증에 실패했습니다. 다시 시도해 주세요.",
-    "en": "The social login provider could not complete authentication. Please try again.",
+    "en": "The social login provider couldn't complete authentication. Please try again.",
     "ios": ["Errors/auth.oauth.mobile.provider.failed"]
   },
   "Errors/auth.oauth.mobile.provider.invalid": {
@@ -114,36 +99,6 @@
     "en": "Return to your own account before changing authentication settings.",
     "ios": ["Errors/auth.reauth.impersonationForbidden"]
   },
-  "Errors/dday.title.length": {
-    "ko": "D-DAY 제목은 1자 이상 30자 이하로 입력해 주세요.",
-    "en": "D-Day titles must be between 1 and 30 characters.",
-    "ios": ["Errors/dday.title.length"]
-  },
-  "Errors/duty.pattern.dutyType.invalid": {
-    "ko": "선택한 근무 유형을 사용할 수 없습니다. 팀 설정을 확인해 주세요.",
-    "en": "The selected duty type is unavailable. Check the team settings.",
-    "ios": ["Errors/duty.pattern.dutyType.invalid"]
-  },
-  "Errors/dutyType.abbreviation.invalid": {
-    "ko": "영문 또는 완성형 한글을 1~3글자로 입력해 주세요.",
-    "en": "Enter 1 to 3 English letters or complete Korean syllables.",
-    "ios": ["Errors/dutyType.abbreviation.invalid"]
-  },
-  "Errors/dutyType.abbreviation.length": {
-    "ko": "영문 또는 완성형 한글을 1~3글자로 입력해 주세요.",
-    "en": "Enter 1 to 3 English letters or complete Korean syllables.",
-    "ios": ["Errors/dutyType.abbreviation.length"]
-  },
-  "Errors/dutyType.color.invalid": {
-    "ko": "선택할 수 없는 근무 색상입니다.",
-    "en": "This duty color cannot be selected.",
-    "ios": ["Errors/dutyType.color.invalid"]
-  },
-  "Errors/dutyType.name.length": {
-    "ko": "근무명은 1자 이상 10자 이하로 입력해 주세요.",
-    "en": "Duty names must be between 1 and 10 characters.",
-    "ios": ["Errors/dutyType.name.length"]
-  },
   "Errors/errors.generic": {
     "ko": "오류가 발생했습니다. 다시 시도해 주세요.",
     "en": "Something went wrong. Please try again.",
@@ -151,48 +106,13 @@
   },
   "Errors/errors.transport": {
     "ko": "연결할 수 없습니다. 네트워크를 확인한 후 다시 시도해 주세요.",
-    "en": "Unable to connect. Check your network and try again.",
+    "en": "Couldn't connect. Check your network and try again.",
     "ios": ["Errors/errors.transport"]
-  },
-  "Errors/friend.request.blocked": {
-    "ko": "차단된 사용자에게는 요청을 보낼 수 없습니다.",
-    "en": "You cannot send a request to a blocked user.",
-    "ios": ["Errors/friend.request.blocked"]
-  },
-  "Errors/inquiry.rateLimit.exceeded": {
-    "ko": "문의를 너무 많이 보냈습니다. 잠시 후 다시 시도해 주세요.",
-    "en": "Too many inquiries were sent. Please try again later.",
-    "ios": ["Errors/inquiry.rateLimit.exceeded"]
-  },
-  "Errors/member.suspend.deletionPending": {
-    "ko": "삭제 대기 중인 계정은 이용 정지할 수 없습니다.",
-    "en": "An account that is pending deletion cannot be suspended.",
-    "ios": ["Errors/member.suspend.deletionPending"]
   },
   "Errors/provider_failed": {
     "ko": "소셜 로그인 제공자 인증에 실패했습니다. 다시 시도해 주세요.",
-    "en": "The social login provider could not complete authentication. Please try again.",
+    "en": "The social login provider couldn't complete authentication. Please try again.",
     "ios": ["Errors/provider_failed"]
-  },
-  "Errors/report.detail.required": {
-    "ko": "사유가 기타이면 상세 내용을 입력해 주세요.",
-    "en": "Please add details when the reason is Other.",
-    "ios": ["Errors/report.detail.required"]
-  },
-  "Errors/report.self": {
-    "ko": "자신의 콘텐츠는 신고할 수 없습니다.",
-    "en": "You cannot report your own content.",
-    "ios": ["Errors/report.self"]
-  },
-  "Errors/report.target.notDeletable": {
-    "ko": "회원 신고는 삭제할 콘텐츠가 없습니다.",
-    "en": "A member report has no content to delete.",
-    "ios": ["Errors/report.target.notDeletable"]
-  },
-  "Errors/sso.username.length": {
-    "ko": "사용자명은 1자 이상 20자 이하로 입력해 주세요.",
-    "en": "Usernames must be between 1 and 20 characters.",
-    "ios": ["Errors/sso.username.length"]
   },
   "errors.notFound.message": {
     "ko": "페이지를 찾을 수 없습니다",

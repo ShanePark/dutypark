@@ -16,28 +16,10 @@
     "en": "Description",
     "ios": ["Notifications/notifications.changes.description"]
   },
-  "Notifications/notifications.changes.empty": {
-    "ko": "없음",
-    "en": "Empty",
-    "ios": ["Notifications/notifications.changes.empty"]
-  },
-  "Notifications/notifications.changes.heading": {
-    "ko": "{arg1}님이 일정을 수정했습니다.",
-    "en": "{arg1} updated the schedule.",
-    "ios": ["Notifications/notifications.changes.heading"],
-    "iosArgs": ["arg1"]
-  },
   "Notifications/notifications.changes.headingFallback": {
     "ko": "일정이 수정되었습니다.",
     "en": "The schedule was updated.",
     "ios": ["Notifications/notifications.changes.headingFallback"]
-  },
-  "Notifications/notifications.changes.inlineClause": {
-    "ko": "\"{arg1}\" → \"{arg2}\"",
-    "en": "\"{arg1}\" → \"{arg2}\"",
-    "ios": ["Notifications/notifications.changes.inlineClause"],
-    "iosArgs": ["arg1", "arg2"],
-    "iosPositional": false
   },
   "Notifications/notifications.changes.renameHeadingEuro": {
     "ko": "{arg1}님이 \"{arg2}\" 일정을 \"{arg3}\"으로 변경했습니다.",
@@ -82,13 +64,6 @@
     "en": "Title",
     "ios": ["Notifications/notifications.changes.title"]
   },
-  "Notifications/notifications.changes.titledHeading": {
-    "ko": "{arg1}님이 \"{arg2}\" 일정을 수정했습니다.",
-    "en": "{arg1} updated the \"{arg2}\" schedule.",
-    "ios": ["Notifications/notifications.changes.titledHeading"],
-    "iosArgs": ["arg1", "arg2"],
-    "iosPositional": false
-  },
   "Notifications/notifications.changes.titledHeadingFallback": {
     "ko": "\"{arg1}\" 일정이 수정되었습니다.",
     "en": "The \"{arg1}\" schedule was updated.",
@@ -110,14 +85,9 @@
     "en": "OK",
     "ios": ["Notifications/notifications.common.ok"]
   },
-  "Notifications/notifications.dropdown.viewAll": {
-    "ko": "전체보기",
-    "en": "View all",
-    "ios": ["Notifications/notifications.dropdown.viewAll"]
-  },
   "Notifications/notifications.items.scheduleUpdated": {
-    "ko": "{arg1}님이 일정을 수정했습니다",
-    "en": "{arg1} updated a schedule",
+    "ko": "{arg1}님이 일정을 수정했습니다.",
+    "en": "{arg1} updated a schedule.",
     "ios": ["Notifications/notifications.items.scheduleUpdated"],
     "iosArgs": ["arg1"]
   },
@@ -216,7 +186,8 @@
   "notifications.changes.empty": {
     "ko": "(비어 있음)",
     "en": "(empty)",
-    "web": ["notifications.changes.empty"]
+    "web": ["notifications.changes.empty"],
+    "ios": ["Notifications/notifications.changes.empty"]
   },
   "notifications.changes.fields.DESCRIPTION": {
     "ko": "본문",
@@ -235,24 +206,32 @@
   },
   "notifications.changes.heading": {
     "ko": "{actorName}님이 일정을 수정했습니다.",
-    "en": "{actorName} updated a schedule.",
-    "web": ["notifications.changes.heading"]
+    "en": "{actorName} updated the schedule.",
+    "web": ["notifications.changes.heading"],
+    "ios": ["Notifications/notifications.changes.heading"],
+    "iosArgs": ["actorName"]
   },
   "notifications.changes.headingRenamed": {
-    "ko": "{actorName}님이 ‘{before}’ 일정을 ‘{after}’{particle} 변경했습니다.",
-    "en": "{actorName} renamed “{before}” to “{after}”.",
+    "ko": "{actorName}님이 \"{before}\" 일정을 \"{after}\"{particle} 변경했습니다.",
+    "en": "{actorName} renamed \"{before}\" to \"{after}\".",
     "web": ["notifications.changes.headingRenamed"],
     "localeOnlyPlaceholders": ["particle"]
   },
   "notifications.changes.headingWithTitle": {
-    "ko": "{actorName}님이 ‘{scheduleTitle}’ 일정을 수정했습니다.",
-    "en": "{actorName} updated “{scheduleTitle}”.",
-    "web": ["notifications.changes.headingWithTitle"]
+    "ko": "{actorName}님이 \"{scheduleTitle}\" 일정을 수정했습니다.",
+    "en": "{actorName} updated the \"{scheduleTitle}\" schedule.",
+    "web": ["notifications.changes.headingWithTitle"],
+    "ios": ["Notifications/notifications.changes.titledHeading"],
+    "iosArgs": ["actorName", "scheduleTitle"],
+    "iosPositional": false
   },
   "notifications.changes.inlineText": {
-    "ko": "‘{before}’ → ‘{after}’",
-    "en": "“{before}” → “{after}”",
-    "web": ["notifications.changes.inlineText"]
+    "ko": "\"{before}\" → \"{after}\"",
+    "en": "\"{before}\" → \"{after}\"",
+    "web": ["notifications.changes.inlineText"],
+    "ios": ["Notifications/notifications.changes.inlineClause"],
+    "iosArgs": ["before", "after"],
+    "iosPositional": false
   },
   "notifications.changes.inlineTime": {
     "ko": "{before} → {after}",
@@ -282,9 +261,10 @@
     "web": ["notifications.dropdown.title"]
   },
   "notifications.dropdown.viewAll": {
-    "ko": "더보기",
+    "ko": "전체보기",
     "en": "View all",
-    "web": ["notifications.dropdown.viewAll"]
+    "web": ["notifications.dropdown.viewAll"],
+    "ios": ["Notifications/notifications.dropdown.viewAll"]
   },
   "notifications.items.familyRequestAccepted.v1": {
     "ko": "{actorName}님이 가족 요청을 수락했습니다.",
@@ -345,9 +325,11 @@
     "ios": ["Notifications/notifications.items.generic"]
   },
   "notifications.items.inquiryAnswered.v1": {
-    "ko": "문의 [{subject}]에 답변이 등록되었습니다.",
-    "en": "Your inquiry [{subject}] has been answered.",
-    "web": ["notifications.items.inquiryAnswered.v1"]
+    "ko": "문의 \"{subject}\"에 답변이 등록되었습니다.",
+    "en": "Your inquiry \"{subject}\" has been answered.",
+    "web": ["notifications.items.inquiryAnswered.v1"],
+    "ios": ["Localizable/notifications.items.inquiryAnswered", "Notifications/notifications.items.inquiryAnswered"],
+    "iosArgs": ["subject"]
   },
   "notifications.items.inquiryAnsweredFallback.v1": {
     "ko": "문의에 답변이 등록되었습니다.",
@@ -380,14 +362,19 @@
     "ios": ["Localizable/notifications.items.reportReviewedResolved", "Notifications/notifications.items.reportReviewedResolved"]
   },
   "notifications.items.scheduleTagged.v1": {
-    "ko": "{actorName}님의 [{scheduleTitle}] 일정에 태그되었습니다.",
-    "en": "{actorName} tagged you in [{scheduleTitle}].",
-    "web": ["notifications.items.scheduleTagged.v1"]
+    "ko": "{actorName}님의 \"{scheduleTitle}\" 일정에 태그되었습니다.",
+    "en": "{actorName} tagged you in \"{scheduleTitle}\".",
+    "web": ["notifications.items.scheduleTagged.v1"],
+    "ios": ["Localizable/notifications.items.scheduleTagged", "Notifications/notifications.items.scheduleTagged"],
+    "iosArgs": ["actorName", "scheduleTitle"],
+    "iosPositional": false
   },
   "notifications.items.scheduleTaggedFallback.v1": {
-    "ko": "[{scheduleTitle}] 일정에 태그되었습니다.",
-    "en": "You were tagged in [{scheduleTitle}].",
-    "web": ["notifications.items.scheduleTaggedFallback.v1"]
+    "ko": "\"{scheduleTitle}\" 일정에 태그되었습니다.",
+    "en": "You were tagged in \"{scheduleTitle}\".",
+    "web": ["notifications.items.scheduleTaggedFallback.v1"],
+    "ios": ["Localizable/notifications.items.scheduleTaggedFallback", "Notifications/notifications.items.scheduleTaggedFallback"],
+    "iosArgs": ["scheduleTitle"]
   },
   "notifications.items.scheduleUpdated.v1": {
     "ko": "{actorName}님이 일정의 {fields}을 변경했습니다.",
@@ -400,44 +387,64 @@
     "web": ["notifications.items.someone"]
   },
   "notifications.items.todoStatusDone.v1": {
-    "ko": "{actorName}님이 [{todoTitle}] TODO를 완료 처리했습니다.",
-    "en": "{actorName} marked TODO [{todoTitle}] as done.",
-    "web": ["notifications.items.todoStatusDone.v1"]
+    "ko": "{actorName}님이 \"{todoTitle}\" TODO를 완료 처리했습니다.",
+    "en": "{actorName} marked the to-do \"{todoTitle}\" as done.",
+    "web": ["notifications.items.todoStatusDone.v1"],
+    "ios": ["Localizable/notifications.items.todoStatusDone", "Notifications/notifications.items.todoStatusDone"],
+    "iosArgs": ["actorName", "todoTitle"],
+    "iosPositional": false
   },
   "notifications.items.todoStatusDoneFallback.v1": {
-    "ko": "[{todoTitle}] TODO가 완료 처리되었습니다.",
-    "en": "TODO [{todoTitle}] was marked as done.",
-    "web": ["notifications.items.todoStatusDoneFallback.v1"]
+    "ko": "\"{todoTitle}\" TODO가 완료 처리되었습니다.",
+    "en": "The to-do \"{todoTitle}\" was marked as done.",
+    "web": ["notifications.items.todoStatusDoneFallback.v1"],
+    "ios": ["Localizable/notifications.items.todoStatusDoneFallback", "Notifications/notifications.items.todoStatusDoneFallback"],
+    "iosArgs": ["todoTitle"]
   },
   "notifications.items.todoStatusInProgress.v1": {
-    "ko": "{actorName}님이 [{todoTitle}] TODO를 진행 중으로 변경했습니다.",
-    "en": "{actorName} moved TODO [{todoTitle}] to In progress.",
-    "web": ["notifications.items.todoStatusInProgress.v1"]
+    "ko": "{actorName}님이 \"{todoTitle}\" TODO를 진행 중으로 변경했습니다.",
+    "en": "{actorName} moved the to-do \"{todoTitle}\" to In progress.",
+    "web": ["notifications.items.todoStatusInProgress.v1"],
+    "ios": ["Localizable/notifications.items.todoStatusInProgress", "Notifications/notifications.items.todoStatusInProgress"],
+    "iosArgs": ["actorName", "todoTitle"],
+    "iosPositional": false
   },
   "notifications.items.todoStatusInProgressFallback.v1": {
-    "ko": "[{todoTitle}] TODO가 진행 중으로 변경되었습니다.",
-    "en": "TODO [{todoTitle}] was moved to In progress.",
-    "web": ["notifications.items.todoStatusInProgressFallback.v1"]
+    "ko": "\"{todoTitle}\" TODO가 진행 중으로 변경되었습니다.",
+    "en": "The to-do \"{todoTitle}\" was moved to In progress.",
+    "web": ["notifications.items.todoStatusInProgressFallback.v1"],
+    "ios": ["Localizable/notifications.items.todoStatusInProgressFallback", "Notifications/notifications.items.todoStatusInProgressFallback"],
+    "iosArgs": ["todoTitle"]
   },
   "notifications.items.todoStatusTodo.v1": {
-    "ko": "{actorName}님이 [{todoTitle}] TODO를 할 일로 변경했습니다.",
-    "en": "{actorName} moved TODO [{todoTitle}] to To-do.",
-    "web": ["notifications.items.todoStatusTodo.v1"]
+    "ko": "{actorName}님이 \"{todoTitle}\" TODO를 할 일로 변경했습니다.",
+    "en": "{actorName} moved the to-do \"{todoTitle}\" to To-do.",
+    "web": ["notifications.items.todoStatusTodo.v1"],
+    "ios": ["Localizable/notifications.items.todoStatusTodo", "Notifications/notifications.items.todoStatusTodo"],
+    "iosArgs": ["actorName", "todoTitle"],
+    "iosPositional": false
   },
   "notifications.items.todoStatusTodoFallback.v1": {
-    "ko": "[{todoTitle}] TODO가 할 일로 변경되었습니다.",
-    "en": "TODO [{todoTitle}] was moved to To-do.",
-    "web": ["notifications.items.todoStatusTodoFallback.v1"]
+    "ko": "\"{todoTitle}\" TODO가 할 일로 변경되었습니다.",
+    "en": "The to-do \"{todoTitle}\" was moved to To-do.",
+    "web": ["notifications.items.todoStatusTodoFallback.v1"],
+    "ios": ["Localizable/notifications.items.todoStatusTodoFallback", "Notifications/notifications.items.todoStatusTodoFallback"],
+    "iosArgs": ["todoTitle"]
   },
   "notifications.items.todoTagged.v1": {
-    "ko": "{actorName}님의 [{todoTitle}] TODO에 태그되었습니다.",
-    "en": "{actorName} tagged you in TODO [{todoTitle}].",
-    "web": ["notifications.items.todoTagged.v1"]
+    "ko": "{actorName}님의 \"{todoTitle}\" TODO에 태그되었습니다.",
+    "en": "{actorName} tagged you in the to-do \"{todoTitle}\".",
+    "web": ["notifications.items.todoTagged.v1"],
+    "ios": ["Localizable/notifications.items.todoTagged", "Notifications/notifications.items.todoTagged"],
+    "iosArgs": ["actorName", "todoTitle"],
+    "iosPositional": false
   },
   "notifications.items.todoTaggedFallback.v1": {
-    "ko": "[{todoTitle}] TODO에 태그되었습니다.",
-    "en": "You were tagged in TODO [{todoTitle}].",
-    "web": ["notifications.items.todoTaggedFallback.v1"]
+    "ko": "\"{todoTitle}\" TODO에 태그되었습니다.",
+    "en": "You were tagged in the to-do \"{todoTitle}\".",
+    "web": ["notifications.items.todoTaggedFallback.v1"],
+    "ios": ["Localizable/notifications.items.todoTaggedFallback", "Notifications/notifications.items.todoTaggedFallback"],
+    "iosArgs": ["todoTitle"]
   },
   "notifications.list.deleteAllReadConfirm": {
     "ko": "읽지 않은 알림은 그대로 남습니다. 삭제한 알림은 되돌릴 수 없습니다.",
@@ -517,7 +524,7 @@
   },
   "notifications.messages.deleteFailed": {
     "ko": "알림 삭제에 실패했습니다",
-    "en": "Failed to delete notifications.",
+    "en": "Couldn't delete notifications.",
     "web": ["notifications.messages.deleteFailed"],
     "ios": ["Notifications/notifications.messages.deleteFailed"]
   },
@@ -527,14 +534,14 @@
     "web": ["notifications.messages.deleteSuccess"]
   },
   "notifications.messages.loadFailed": {
-    "ko": "알림을 불러오는데 실패했습니다",
-    "en": "Failed to load notifications.",
+    "ko": "알림을 불러오는 데 실패했습니다",
+    "en": "Couldn't load notifications.",
     "web": ["notifications.messages.loadFailed"],
     "ios": ["Notifications/notifications.messages.loadFailed"]
   },
   "notifications.messages.markAllAsReadFailed": {
     "ko": "알림 처리에 실패했습니다",
-    "en": "Failed to update notifications.",
+    "en": "Couldn't update notifications.",
     "web": ["notifications.messages.markAllAsReadFailed"],
     "ios": ["Notifications/notifications.messages.markAllAsReadFailed"]
   },
@@ -545,12 +552,12 @@
   },
   "notifications.messages.pushOpenFailed": {
     "ko": "푸시 알림을 열지 못했습니다",
-    "en": "Failed to open the push notification.",
+    "en": "Couldn't open the push notification.",
     "web": ["notifications.messages.pushOpenFailed"]
   },
   "notifications.messages.scheduleLoadFailed": {
-    "ko": "스케줄 정보를 불러오는데 실패했습니다",
-    "en": "Failed to load the schedule information.",
+    "ko": "스케줄 정보를 불러오는 데 실패했습니다",
+    "en": "Couldn't load the schedule information.",
     "web": ["notifications.messages.scheduleLoadFailed"]
   }
 }

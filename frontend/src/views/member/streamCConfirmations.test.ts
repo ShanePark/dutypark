@@ -86,7 +86,7 @@ describe('friends confirmations', () => {
       rejectAction: 'Reject',
       cancelTitle: 'Withdraw this request?',
       cancelConfirm: 'Your request to {name} will be removed. You can send it again later.',
-      cancelFailed: 'Failed to withdraw the request.',
+      cancelFailed: "Couldn't withdraw the request.",
       familyRequestTitle: 'Send a family request?',
       removeFamilyTitle: 'Remove from family?',
       removeFamilyConfirm: '{name} stays on your friends list.',

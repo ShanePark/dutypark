@@ -6,7 +6,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Failed to upload the duty roster."
+            "value" : "Couldn't upload the duty roster."
           }
         },
         "ko" : {
@@ -358,7 +358,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Could not check the team name."
+            "value" : "Couldn't check the team name."
           }
         },
         "ko" : {
@@ -390,7 +390,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Description (optional)"
+            "value" : "Team description (optional)"
           }
         },
         "ko" : {
@@ -454,7 +454,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Could not create the team."
+            "value" : "Couldn't create the team."
           }
         },
         "ko" : {
@@ -966,7 +966,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Failed to update the order."
+            "value" : "Couldn't update the order."
           }
         },
         "ko" : {
@@ -1014,7 +1014,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Failed to save the duty type."
+            "value" : "Couldn't save the duty type."
           }
         },
         "ko" : {
@@ -1356,7 +1356,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "멤버 추가"
+            "value" : "팀원 추가"
           }
         }
       }
@@ -2044,7 +2044,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ 님에게 매니저 권한을 부여할까요?"
+            "value" : "%@님에게 매니저 권한을 부여할까요?"
           }
         }
       }
@@ -2054,7 +2054,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Failed to grant manager permissions."
+            "value" : "Couldn't grant manager permissions."
           }
         },
         "ko" : {
@@ -2076,7 +2076,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ 님에게 매니저 권한이 부여되었습니다."
+            "value" : "%@님에게 매니저 권한이 부여되었습니다."
           }
         }
       }
@@ -2092,7 +2092,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ 님을 팀 대표로 변경할까요?\n다시 대표 권한을 획득하려면 %@ 님에게 요청해야 합니다."
+            "value" : "%@님을 팀 대표로 변경할까요?\n다시 대표 권한을 획득하려면 %@님에게 요청해야 합니다."
           }
         }
       }
@@ -2102,7 +2102,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Failed to change the team lead."
+            "value" : "Couldn't change the team lead."
           }
         },
         "ko" : {
@@ -2124,7 +2124,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ 님이 팀 대표로 변경되었습니다."
+            "value" : "%@님이 팀 대표로 변경되었습니다."
           }
         }
       }
@@ -2150,7 +2150,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Failed to delete the team."
+            "value" : "Couldn't delete the team."
           }
         },
         "ko" : {
@@ -2182,13 +2182,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Failed to load team information."
+            "value" : "Couldn't load team information."
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "팀 정보를 불러오는데 실패했습니다."
+            "value" : "팀 정보를 불러오는 데 실패했습니다."
           }
         }
       }
@@ -2220,7 +2220,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ 님을 팀에서 제외할까요?"
+            "value" : "%@님을 팀에서 제외할까요?"
           }
         }
       }
@@ -2230,7 +2230,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Failed to remove the member."
+            "value" : "Couldn't remove the member."
           }
         },
         "ko" : {
@@ -2252,7 +2252,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ 님이 팀에서 제외되었습니다."
+            "value" : "%@님이 팀에서 제외되었습니다."
           }
         }
       }
@@ -2262,7 +2262,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Failed to update the order."
+            "value" : "Couldn't update the order."
           }
         },
         "ko" : {
@@ -2300,7 +2300,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ 님의 팀 대표 권한을 초기화할까요?"
+            "value" : "%@님의 팀 대표 권한을 초기화할까요?"
           }
         }
       }
@@ -2348,7 +2348,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ 님의 매니저 권한을 해제합니다."
+            "value" : "%@님의 매니저 권한을 해제합니다."
           }
         }
       }
@@ -2390,7 +2390,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Failed to update the duty import template."
+            "value" : "Couldn't update the duty import template."
           }
         },
         "ko" : {
@@ -2422,7 +2422,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Failed to update the duty type status."
+            "value" : "Couldn't update the duty type status."
           }
         },
         "ko" : {
@@ -2438,7 +2438,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Failed to update the team."
+            "value" : "Couldn't update the team."
           }
         },
         "ko" : {
@@ -2502,7 +2502,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Failed to add the member."
+            "value" : "Couldn't add the member."
           }
         },
         "ko" : {
@@ -2524,7 +2524,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ 님이 팀에 추가되었습니다."
+            "value" : "%@님이 팀에 추가되었습니다."
           }
         }
       }
@@ -2604,7 +2604,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ 님을 이 팀에 추가할까요?"
+            "value" : "%@님을 이 팀에 추가할까요?"
           }
         }
       }
@@ -2748,7 +2748,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "저장하지 않은 변경 사항은 사라집니다."
+            "value" : "저장하지 않은 변경 사항이 사라집니다."
           }
         }
       }
@@ -2988,7 +2988,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "팀 관리자에게 회원 추가를 요청하거나 새 팀을 만들어보세요."
+            "value" : "팀 관리자에게 회원 추가를 요청하거나 새 팀을 만들어 보세요."
           }
         }
       }
@@ -3126,7 +3126,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Failed to delete the schedule."
+            "value" : "Couldn't delete the schedule."
           }
         },
         "ko" : {
@@ -3430,7 +3430,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Failed to save the schedule."
+            "value" : "Couldn't save the schedule."
           }
         },
         "ko" : {

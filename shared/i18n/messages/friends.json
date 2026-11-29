@@ -11,8 +11,9 @@
   },
   "friends.actions.approve": {
     "ko": "승인",
-    "en": "Approve",
-    "web": ["friends.actions.approve"]
+    "en": "Accept",
+    "web": ["friends.actions.approve"],
+    "ios": ["Social/social.action.accept"]
   },
   "friends.actions.cancelRequest": {
     "ko": "요청 철회",
@@ -52,7 +53,7 @@
   },
   "friends.block.blockFailed": {
     "ko": "사용자 차단에 실패했습니다.",
-    "en": "Failed to block the user.",
+    "en": "Couldn't block the user.",
     "web": ["friends.block.blockFailed"],
     "ios": ["Social/social.error.block"]
   },
@@ -64,7 +65,9 @@
   "friends.block.blockedAt": {
     "ko": "{date} 차단",
     "en": "Blocked on {date}",
-    "web": ["friends.block.blockedAt"]
+    "web": ["friends.block.blockedAt"],
+    "ios": ["Social/social.blocked.since"],
+    "iosArgs": ["date"]
   },
   "friends.block.confirmAction": {
     "ko": "차단",
@@ -112,7 +115,7 @@
   },
   "friends.block.unblockFailed": {
     "ko": "차단 해제에 실패했습니다.",
-    "en": "Failed to unblock the user.",
+    "en": "Couldn't unblock the user.",
     "web": ["friends.block.unblockFailed"],
     "ios": ["Social/social.error.unblock"]
   },
@@ -155,7 +158,8 @@
   "friends.help.title": {
     "ko": "친구 순서 바꾸기",
     "en": "Reorder friends",
-    "web": ["friends.help.title"]
+    "web": ["friends.help.title"],
+    "ios": ["Social/social.help.title"]
   },
   "friends.labels.familyMember": {
     "ko": "가족 구성원",
@@ -185,9 +189,10 @@
     "iosArgs": ["type"]
   },
   "friends.messages.acceptFailed": {
-    "ko": "친구 요청 수락에 실패했습니다.",
-    "en": "Failed to accept the friend request.",
-    "web": ["friends.messages.acceptFailed"]
+    "ko": "요청 수락에 실패했습니다.",
+    "en": "Couldn't accept the request.",
+    "web": ["friends.messages.acceptFailed"],
+    "ios": ["Social/social.error.accept"]
   },
   "friends.messages.acceptSuccess": {
     "ko": "{name}님의 친구 요청을 수락했습니다.",
@@ -203,7 +208,7 @@
   },
   "friends.messages.cancelFailed": {
     "ko": "요청을 철회하지 못했습니다.",
-    "en": "Failed to withdraw the request.",
+    "en": "Couldn't withdraw the request.",
     "web": ["friends.messages.cancelFailed"],
     "ios": ["Social/social.error.cancel"]
   },
@@ -233,7 +238,7 @@
   },
   "friends.messages.familyRequestFailed": {
     "ko": "가족 요청 전송에 실패했습니다.",
-    "en": "Failed to send the family request.",
+    "en": "Couldn't send the family request.",
     "web": ["friends.messages.familyRequestFailed"],
     "ios": ["Social/social.error.sendFamily"]
   },
@@ -253,11 +258,6 @@
     "en": "Send a friend request to {name}?",
     "web": ["friends.messages.friendRequestConfirm"]
   },
-  "friends.messages.friendRequestFailed": {
-    "ko": "친구 요청을 보내는데 실패했습니다.",
-    "en": "Failed to send the friend request.",
-    "web": ["friends.messages.friendRequestFailed"]
-  },
   "friends.messages.friendRequestSuccess": {
     "ko": "{name}님에게 친구 요청을 보냈습니다.",
     "en": "Sent a friend request to {name}.",
@@ -267,11 +267,6 @@
     "ko": "친구 요청을 보낼까요?",
     "en": "Send a friend request?",
     "web": ["friends.messages.friendRequestTitle"]
-  },
-  "friends.messages.loadFailed": {
-    "ko": "친구 정보를 불러오는데 실패했습니다.",
-    "en": "Failed to load friends.",
-    "web": ["friends.messages.loadFailed"]
   },
   "friends.messages.rejectAction": {
     "ko": "거절",
@@ -286,9 +281,10 @@
     "iosArgs": ["name"]
   },
   "friends.messages.rejectFailed": {
-    "ko": "친구 요청 거절에 실패했습니다.",
-    "en": "Failed to reject the friend request.",
-    "web": ["friends.messages.rejectFailed"]
+    "ko": "요청 거절에 실패했습니다.",
+    "en": "Couldn't reject the request.",
+    "web": ["friends.messages.rejectFailed"],
+    "ios": ["Social/social.error.reject"]
   },
   "friends.messages.rejectSuccess": {
     "ko": "{name}님의 친구 요청을 거절했습니다.",
@@ -309,9 +305,10 @@
     "iosArgs": ["name"]
   },
   "friends.messages.removeFamilyFailed": {
-    "ko": "가족에서 제외하는데 실패했습니다.",
-    "en": "Failed to remove the family connection.",
-    "web": ["friends.messages.removeFamilyFailed"]
+    "ko": "가족에서 제외하지 못했습니다.",
+    "en": "Couldn't remove the family connection.",
+    "web": ["friends.messages.removeFamilyFailed"],
+    "ios": ["Social/social.error.removeFamily"]
   },
   "friends.messages.removeFamilySuccess": {
     "ko": "{name}님을 가족에서 제외했습니다.",
@@ -326,7 +323,7 @@
   },
   "friends.messages.reorderFailed": {
     "ko": "친구 순서 변경에 실패했습니다.",
-    "en": "Failed to update the friend order.",
+    "en": "Couldn't update the friend order.",
     "web": ["friends.messages.reorderFailed"],
     "ios": ["Home/home.error.reorder", "Social/social.error.reorder"]
   },
@@ -349,7 +346,7 @@
   },
   "friends.messages.unfriendFailed": {
     "ko": "친구 삭제에 실패했습니다.",
-    "en": "Failed to remove the friend.",
+    "en": "Couldn't remove the friend.",
     "web": ["friends.messages.unfriendFailed"],
     "ios": ["Social/social.error.removeFriend"]
   },
@@ -367,7 +364,8 @@
   "friends.sections.list": {
     "ko": "친구 목록",
     "en": "Friends list",
-    "web": ["friends.sections.list"]
+    "web": ["friends.sections.list"],
+    "ios": ["Social/social.section.friends"]
   },
   "friends.sections.requests": {
     "ko": "친구 요청",

@@ -37,7 +37,7 @@
   },
   "apiErrors.attachment.session.notFound": {
     "ko": "이 첨부파일에 연결된 업로드 세션을 찾을 수 없습니다.",
-    "en": "The upload session for this attachment could not be found.",
+    "en": "Couldn't find the upload session for this attachment.",
     "web": ["apiErrors.attachment.session.notFound"],
     "ios": ["Errors/attachment.session.notFound"]
   },
@@ -78,19 +78,22 @@
     "ios": ["Errors/auth.account.suspended"]
   },
   "apiErrors.auth.apple.configurationUnavailable": {
-    "ko": "Apple 로그인 설정이 완료되지 않았습니다.",
-    "en": "Sign in with Apple is not configured.",
-    "web": ["apiErrors.auth.apple.configurationUnavailable"]
+    "ko": "Apple 로그인을 아직 사용할 수 없습니다. 다른 로그인 방법을 이용해 주세요.",
+    "en": "Sign in with Apple is not available yet. Please try another sign-in method.",
+    "web": ["apiErrors.auth.apple.configurationUnavailable"],
+    "ios": ["Errors/auth.apple.configurationUnavailable"]
   },
   "apiErrors.auth.apple.credential.invalid": {
-    "ko": "Apple 인증 정보가 올바르지 않습니다. 다시 시도해 주세요.",
-    "en": "The Apple authorization credentials are invalid. Please try again.",
-    "web": ["apiErrors.auth.apple.credential.invalid"]
+    "ko": "Apple 로그인 응답이 올바르지 않거나 만료되었습니다. 다시 시도해 주세요.",
+    "en": "The Apple sign-in response is invalid or expired. Please try again.",
+    "web": ["apiErrors.auth.apple.credential.invalid"],
+    "ios": ["Errors/auth.apple.credential.invalid"]
   },
   "apiErrors.auth.apple.provider.unavailable": {
-    "ko": "Apple 로그인 서비스에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요.",
+    "ko": "Apple 로그인을 일시적으로 사용할 수 없습니다. 잠시 후 다시 시도해 주세요.",
     "en": "Sign in with Apple is temporarily unavailable. Please try again later.",
-    "web": ["apiErrors.auth.apple.provider.unavailable"]
+    "web": ["apiErrors.auth.apple.provider.unavailable"],
+    "ios": ["Errors/auth.apple.provider.unavailable"]
   },
   "apiErrors.auth.impersonation.alreadyImpersonating": {
     "ko": "이미 다른 계정으로 전환된 상태입니다.",
@@ -100,7 +103,7 @@
   },
   "apiErrors.auth.impersonation.failed": {
     "ko": "계정 전환에 실패했습니다.",
-    "en": "Failed to switch accounts.",
+    "en": "Couldn't switch accounts.",
     "web": ["apiErrors.auth.impersonation.failed"],
     "ios": ["Errors/auth.impersonation.failed"]
   },
@@ -112,13 +115,13 @@
   },
   "apiErrors.auth.impersonation.managerNotFound": {
     "ko": "관리자 계정을 찾을 수 없습니다.",
-    "en": "Manager account could not be found.",
+    "en": "Couldn't find the manager account.",
     "web": ["apiErrors.auth.impersonation.managerNotFound"],
     "ios": ["Errors/auth.impersonation.managerNotFound"]
   },
   "apiErrors.auth.impersonation.targetNotFound": {
     "ko": "대상 계정을 찾을 수 없습니다.",
-    "en": "Target account could not be found.",
+    "en": "Couldn't find the target account.",
     "web": ["apiErrors.auth.impersonation.targetNotFound"],
     "ios": ["Errors/auth.impersonation.targetNotFound"]
   },
@@ -194,7 +197,7 @@
   },
   "apiErrors.auth.restore.failed": {
     "ko": "계정 복원에 실패했습니다.",
-    "en": "Failed to restore the original account.",
+    "en": "Couldn't restore the original account.",
     "web": ["apiErrors.auth.restore.failed"],
     "ios": ["Errors/auth.restore.failed"]
   },
@@ -212,7 +215,7 @@
   },
   "apiErrors.auth.restore.originalNotFound": {
     "ko": "원래 계정을 찾을 수 없습니다.",
-    "en": "Original account could not be found.",
+    "en": "Couldn't find the original account.",
     "web": ["apiErrors.auth.restore.originalNotFound"],
     "ios": ["Errors/auth.restore.originalNotFound"]
   },
@@ -276,9 +279,10 @@
     "ios": ["Errors/dday.access.forbidden"]
   },
   "apiErrors.dday.title.length": {
-    "ko": "D-DAY 제목은 1자 이상 30자 이하로 입력해주세요.",
+    "ko": "D-DAY 제목은 1자 이상 30자 이하로 입력해 주세요.",
     "en": "D-Day titles must be between 1 and 30 characters.",
-    "web": ["apiErrors.dday.title.length"]
+    "web": ["apiErrors.dday.title.length"],
+    "ios": ["Errors/dday.title.length"]
   },
   "apiErrors.dday.title.required": {
     "ko": "D-DAY 제목은 필수입니다.",
@@ -293,9 +297,10 @@
     "ios": ["Errors/duty.edit.forbidden"]
   },
   "apiErrors.duty.pattern.dutyType.invalid": {
-    "ko": "선택한 근무 유형을 사용할 수 없습니다. 팀 설정을 확인해주세요.",
+    "ko": "선택한 근무 유형을 사용할 수 없습니다. 팀 설정을 확인해 주세요.",
     "en": "The selected duty type is unavailable. Check the team settings.",
-    "web": ["apiErrors.duty.pattern.dutyType.invalid"]
+    "web": ["apiErrors.duty.pattern.dutyType.invalid"],
+    "ios": ["Errors/duty.pattern.dutyType.invalid"]
   },
   "apiErrors.duty.pattern.team.required": {
     "ko": "팀에 소속된 회원만 기본 근무 패턴을 설정할 수 있습니다.",
@@ -310,9 +315,10 @@
     "ios": ["Errors/duty.pattern.weekdays.duplicate"]
   },
   "apiErrors.duty.pattern.weekdays.required": {
-    "ko": "근무 요일을 하나 이상 선택해주세요.",
+    "ko": "근무 요일을 하나 이상 선택해 주세요.",
     "en": "Select at least one workday.",
-    "web": ["apiErrors.duty.pattern.weekdays.required"]
+    "web": ["apiErrors.duty.pattern.weekdays.required", "member.dutyPattern.validation.weekdayRequired"],
+    "ios": ["Errors/duty.pattern.weekdays.required"]
   },
   "apiErrors.dutyBatch.dutyTypeNotSingle": {
     "ko": "일괄 업로드를 사용하려면 팀의 근무 유형이 정확히 1개여야 합니다.",
@@ -334,7 +340,7 @@
   },
   "apiErrors.dutyBatch.nameNotFound": {
     "ko": "업로드한 파일에서 사용자의 이름을 찾을 수 없습니다.",
-    "en": "Could not find the member name in the uploaded file.",
+    "en": "Couldn't find the member name in the uploaded file.",
     "web": ["apiErrors.dutyBatch.nameNotFound"],
     "ios": ["Errors/dutyBatch.nameNotFound"]
   },
@@ -353,7 +359,7 @@
   },
   "apiErrors.dutyBatch.unknown": {
     "ko": "시간표 업로드에 실패했습니다.",
-    "en": "Failed to upload the duty schedule.",
+    "en": "Couldn't upload the duty schedule.",
     "web": ["apiErrors.dutyBatch.unknown"]
   },
   "apiErrors.dutyBatch.yearMonthNotMatch": {
@@ -366,17 +372,20 @@
   "apiErrors.dutyType.abbreviation.invalid": {
     "ko": "단축어는 영어 알파벳 또는 완성형 한글을 1~3글자로 입력해 주세요.",
     "en": "Use one to three English letters or complete Hangul syllables for the abbreviation.",
-    "web": ["apiErrors.dutyType.abbreviation.invalid"]
+    "web": ["apiErrors.dutyType.abbreviation.invalid"],
+    "ios": ["Errors/dutyType.abbreviation.invalid"]
   },
   "apiErrors.dutyType.abbreviation.length": {
     "ko": "단축어는 영어 알파벳 또는 완성형 한글을 1~3글자로 입력해 주세요.",
     "en": "Use one to three English letters or complete Hangul syllables for the abbreviation.",
-    "web": ["apiErrors.dutyType.abbreviation.length"]
+    "web": ["apiErrors.dutyType.abbreviation.length"],
+    "ios": ["Errors/dutyType.abbreviation.length"]
   },
   "apiErrors.dutyType.color.invalid": {
     "ko": "올바른 색상 형식이 아닙니다.",
     "en": "Invalid color format.",
-    "web": ["apiErrors.dutyType.color.invalid"]
+    "web": ["apiErrors.dutyType.color.invalid"],
+    "ios": ["Errors/dutyType.color.invalid"]
   },
   "apiErrors.dutyType.name.duplicate": {
     "ko": "동일한 이름의 근무 유형이 이미 존재합니다.",
@@ -385,9 +394,10 @@
     "ios": ["Errors/dutyType.name.duplicate"]
   },
   "apiErrors.dutyType.name.length": {
-    "ko": "근무명은 1자 이상 10자 이하로 입력해주세요.",
+    "ko": "근무명은 1자 이상 10자 이하로 입력해 주세요.",
     "en": "Duty names must be between 1 and 10 characters.",
-    "web": ["apiErrors.dutyType.name.length"]
+    "web": ["apiErrors.dutyType.name.length"],
+    "ios": ["Errors/dutyType.name.length"]
   },
   "apiErrors.dutyType.name.required": {
     "ko": "근무명은 필수입니다.",
@@ -434,7 +444,8 @@
   "apiErrors.friend.request.blocked": {
     "ko": "차단한 사용자이거나 나를 차단한 사용자입니다.",
     "en": "You cannot send a request to a member you blocked or who blocked you.",
-    "web": ["apiErrors.friend.request.blocked"]
+    "web": ["apiErrors.friend.request.blocked"],
+    "ios": ["Errors/friend.request.blocked"]
   },
   "apiErrors.friend.request.notFound": {
     "ko": "대기 중인 친구 또는 가족 요청을 찾을 수 없습니다.",
@@ -454,9 +465,10 @@
     "web": ["apiErrors.inquiry.email.required"]
   },
   "apiErrors.inquiry.rateLimit.exceeded": {
-    "ko": "문의가 너무 많습니다. 잠시 후 다시 시도해 주세요.",
-    "en": "Too many inquiries. Please try again later.",
-    "web": ["apiErrors.inquiry.rateLimit.exceeded"]
+    "ko": "문의를 너무 많이 보냈습니다. 잠시 후 다시 시도해 주세요.",
+    "en": "Too many inquiries were sent. Please try again later.",
+    "web": ["apiErrors.inquiry.rateLimit.exceeded"],
+    "ios": ["Errors/inquiry.rateLimit.exceeded"]
   },
   "apiErrors.member.auxiliary.name.required": {
     "ko": "이름은 필수입니다.",
@@ -471,8 +483,9 @@
   },
   "apiErrors.member.suspend.deletionPending": {
     "ko": "삭제 대기 중인 계정은 이용 정지할 수 없습니다.",
-    "en": "An account pending deletion cannot be suspended.",
-    "web": ["apiErrors.member.suspend.deletionPending"]
+    "en": "An account that is pending deletion cannot be suspended.",
+    "web": ["apiErrors.member.suspend.deletionPending"],
+    "ios": ["Errors/member.suspend.deletionPending"]
   },
   "apiErrors.member.visibility.forbidden": {
     "ko": "이 회원의 캘린더를 볼 권한이 없습니다.",
@@ -488,7 +501,7 @@
   },
   "apiErrors.notification.payload.invalid": {
     "ko": "이 알림을 불러올 수 없습니다.",
-    "en": "This notification could not be loaded.",
+    "en": "Couldn't load this notification.",
     "web": ["apiErrors.notification.payload.invalid"]
   },
   "apiErrors.policy.privacy.consent.required": {
@@ -516,9 +529,10 @@
     "ios": ["Errors/policy.terms.version.required"]
   },
   "apiErrors.report.cancel.notOpen": {
-    "ko": "이미 처리되었거나 취소된 신고입니다.",
+    "ko": "이미 처리되었거나 철회된 신고입니다.",
     "en": "This report has already been handled or withdrawn.",
-    "web": ["apiErrors.report.cancel.notOpen"]
+    "web": ["apiErrors.report.cancel.notOpen"],
+    "ios": ["Support/support.reports.cancel.error.notOpen"]
   },
   "apiErrors.report.currentVersion": {
     "ko": "현재 일정 버전 {version}",
@@ -531,14 +545,15 @@
     "web": ["apiErrors.report.deleteCurrentVersion"]
   },
   "apiErrors.report.deleteCurrentVersionConfirm": {
-    "ko": "현재 일정 버전 {version}의 내용을 확인했습니다. 이 버전을 삭제하시겠습니까?",
+    "ko": "현재 일정 버전 {version}의 내용을 확인했습니다. 이 버전을 삭제할까요?",
     "en": "You reviewed current schedule version {version}. Delete this version?",
     "web": ["apiErrors.report.deleteCurrentVersionConfirm"]
   },
   "apiErrors.report.detail.required": {
-    "ko": "기타 사유를 선택한 경우 상세 내용을 입력해 주세요.",
-    "en": "Please describe the problem when you choose Other.",
-    "web": ["apiErrors.report.detail.required"]
+    "ko": "사유가 기타이면 상세 내용을 입력해 주세요.",
+    "en": "Please add details when the reason is Other.",
+    "web": ["apiErrors.report.detail.required"],
+    "ios": ["Errors/report.detail.required"]
   },
   "apiErrors.report.evidenceFields.attachments": {
     "ko": "첨부파일",
@@ -586,14 +601,16 @@
     "web": ["apiErrors.report.scheduleVersionTarget"]
   },
   "apiErrors.report.self": {
-    "ko": "내가 올린 콘텐츠는 신고할 수 없습니다.",
+    "ko": "자신의 콘텐츠는 신고할 수 없습니다.",
     "en": "You cannot report your own content.",
-    "web": ["apiErrors.report.self"]
+    "web": ["apiErrors.report.self"],
+    "ios": ["Errors/report.self"]
   },
   "apiErrors.report.target.notDeletable": {
-    "ko": "사용자 신고는 콘텐츠 삭제를 할 수 없습니다.",
+    "ko": "회원 신고는 삭제할 콘텐츠가 없습니다.",
     "en": "A member report has no content to delete.",
-    "web": ["apiErrors.report.target.notDeletable"]
+    "web": ["apiErrors.report.target.notDeletable"],
+    "ios": ["Errors/report.target.notDeletable"]
   },
   "apiErrors.report.targetVersionChanged": {
     "ko": "신고된 뒤 일정이 수정되었습니다. 최신 버전을 별도로 확인해 주세요.",
@@ -629,9 +646,10 @@
     "ios": ["Errors/schedule.write.forbidden"]
   },
   "apiErrors.sso.username.length": {
-    "ko": "사용자명은 1자 이상 20자 이하로 입력해주세요.",
+    "ko": "사용자명은 1자 이상 20자 이하로 입력해 주세요.",
     "en": "Usernames must be between 1 and 20 characters.",
-    "web": ["apiErrors.sso.username.length"]
+    "web": ["apiErrors.sso.username.length"],
+    "ios": ["Errors/sso.username.length"]
   },
   "apiErrors.sso.username.required": {
     "ko": "사용자명은 필수입니다.",
@@ -663,7 +681,7 @@
     "web": ["apiErrors.team.delete.membersExist"]
   },
   "apiErrors.team.description.length": {
-    "ko": "설명은 50자 이하로 입력해주세요.",
+    "ko": "설명은 50자 이하로 입력해 주세요.",
     "en": "Descriptions must be 50 characters or fewer.",
     "web": ["apiErrors.team.description.length"]
   },
@@ -716,7 +734,7 @@
     "ios": ["Errors/team.member.required"]
   },
   "apiErrors.team.name.length": {
-    "ko": "팀 이름은 2자 이상 20자 이하로 입력해주세요.",
+    "ko": "팀 이름은 2자 이상 20자 이하로 입력해 주세요.",
     "en": "Team names must be between 2 and 20 characters.",
     "web": ["apiErrors.team.name.length"]
   },

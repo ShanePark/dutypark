@@ -1,8 +1,9 @@
 {
   "dashboard.actions.addFriend": {
-    "ko": "친구 추가하기",
+    "ko": "친구 추가",
     "en": "Add friend",
-    "web": ["dashboard.actions.addFriend"]
+    "web": ["dashboard.actions.addFriend"],
+    "ios": ["Social/social.action.addFriend"]
   },
   "dashboard.actions.scrollNextAria": {
     "ko": "다음 친구 보기",
@@ -59,9 +60,10 @@
     "ios": ["Home/home.noFriends", "Social/social.empty.friends"]
   },
   "dashboard.labels.noSchedules": {
-    "ko": "오늘의 일정이 없습니다.",
+    "ko": "오늘 일정이 없습니다.",
     "en": "No schedules for today.",
-    "web": ["dashboard.labels.noSchedules"]
+    "web": ["dashboard.labels.noSchedules"],
+    "ios": ["Home/home.noSchedules"]
   },
   "dashboard.labels.none": {
     "ko": "없음",
@@ -79,18 +81,21 @@
     "web": ["dashboard.labels.todaySchedules"]
   },
   "dashboard.messages.friendRequestFailed": {
-    "ko": "친구 요청을 보내는데 실패했습니다.",
-    "en": "Failed to send the friend request.",
-    "web": ["dashboard.messages.friendRequestFailed"]
+    "ko": "친구 요청을 보내지 못했습니다.",
+    "en": "Couldn't send the friend request.",
+    "web": ["dashboard.messages.friendRequestFailed", "friends.messages.friendRequestFailed"],
+    "ios": ["Social/social.error.sendFriend"]
   },
   "dashboard.messages.loadFriendsFailed": {
-    "ko": "친구 정보를 불러오는데 실패했습니다.",
-    "en": "Failed to load friends.",
-    "web": ["dashboard.messages.loadFriendsFailed"]
+    "ko": "친구 정보를 불러오지 못했습니다.",
+    "en": "Couldn't load friends.",
+    "web": ["dashboard.messages.loadFriendsFailed", "friends.messages.loadFailed"],
+    "ios": ["Home/home.error.friends", "Social/social.error.load"]
   },
   "dashboard.messages.loadMyFailed": {
-    "ko": "대시보드 정보를 불러오는데 실패했습니다.",
-    "en": "Failed to load the dashboard.",
-    "web": ["dashboard.messages.loadMyFailed"]
+    "ko": "대시보드 정보를 불러오지 못했습니다.",
+    "en": "Couldn't load the dashboard.",
+    "web": ["dashboard.messages.loadMyFailed"],
+    "ios": ["Home/home.error.my"]
   }
 }

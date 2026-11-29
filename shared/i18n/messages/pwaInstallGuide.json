@@ -25,7 +25,7 @@
     "web": ["pwaInstallGuide.android.installLabel"]
   },
   "pwaInstallGuide.android.step1Action": {
-    "ko": "메뉴를 열어주세요.",
+    "ko": "메뉴를 열어 주세요.",
     "en": "browser menu.",
     "web": ["pwaInstallGuide.android.step1Action"]
   },
@@ -40,7 +40,7 @@
     "web": ["pwaInstallGuide.closeAria"]
   },
   "pwaInstallGuide.descriptionEnd": {
-    "ko": "해서 앱처럼 열어보세요.",
+    "ko": "해서 앱처럼 열어 보세요.",
     "en": "and open it like an app.",
     "web": ["pwaInstallGuide.descriptionEnd"]
   },
@@ -70,7 +70,7 @@
     "web": ["pwaInstallGuide.ios.addToHomeLabel"]
   },
   "pwaInstallGuide.ios.shareAction": {
-    "ko": "메뉴를 열어주세요.",
+    "ko": "메뉴를 열어 주세요.",
     "en": "to open the menu.",
     "web": ["pwaInstallGuide.ios.shareAction"]
   },
@@ -80,7 +80,7 @@
     "web": ["pwaInstallGuide.ios.shareLabel"]
   },
   "pwaInstallGuide.ios.step1Action": {
-    "ko": "공유 버튼을 눌러주세요.",
+    "ko": "공유 버튼을 눌러 주세요.",
     "en": "Share button in Safari.",
     "web": ["pwaInstallGuide.ios.step1Action"]
   },

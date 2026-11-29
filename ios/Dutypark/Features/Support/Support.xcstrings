@@ -28,7 +28,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이메일 주소 형식이 올바르지 않습니다."
+            "value" : "올바른 이메일 주소를 입력해 주세요."
           }
         }
       }
@@ -70,7 +70,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Could not send the inquiry. Please try again in a moment."
+            "value" : "Couldn't send the inquiry. Please try again in a moment."
           }
         },
         "ko" : {
@@ -470,7 +470,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Could not load your inquiries."
+            "value" : "Couldn't load your inquiries."
           }
         },
         "ko" : {
@@ -556,7 +556,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "처리완료"
+            "value" : "처리 완료"
           }
         }
       }
@@ -742,7 +742,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Could not withdraw the report"
+            "value" : "Couldn't withdraw the report"
           }
         },
         "ko" : {
@@ -838,7 +838,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Could not load your reports."
+            "value" : "Couldn't load your reports."
           }
         },
         "ko" : {
@@ -1030,7 +1030,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You withdrew this report. It is no longer reviewed."
+            "value" : "You withdrew this report, so we are no longer reviewing it."
           }
         },
         "ko" : {
@@ -1062,7 +1062,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your report has been received. We review it within 24 hours."
+            "value" : "We have received your report and will review it within 24 hours."
           }
         },
         "ko" : {
@@ -1222,7 +1222,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Contact"
+            "value" : "Contact us"
           }
         },
         "ko" : {

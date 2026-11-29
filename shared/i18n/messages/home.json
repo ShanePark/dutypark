@@ -19,20 +19,10 @@
     "en": "Duty",
     "ios": ["Home/home.duty"]
   },
-  "Home/home.error.friends": {
-    "ko": "친구 정보를 불러오지 못했습니다.",
-    "en": "Failed to load friends.",
-    "ios": ["Home/home.error.friends"]
-  },
   "Home/home.error.message": {
     "ko": "다시 시도해 주세요.",
     "en": "Please try again.",
     "ios": ["Home/home.error.message"]
-  },
-  "Home/home.error.my": {
-    "ko": "대시보드 정보를 불러오지 못했습니다.",
-    "en": "Failed to load the dashboard.",
-    "ios": ["Home/home.error.my"]
   },
   "Home/home.family": {
     "ko": "가족 구성원",
@@ -53,11 +43,6 @@
     "ko": "내 대시보드",
     "en": "My dashboard",
     "ios": ["Home/home.myDashboard"]
-  },
-  "Home/home.noSchedules": {
-    "ko": "오늘 일정이 없습니다.",
-    "en": "No schedules for today.",
-    "ios": ["Home/home.noSchedules"]
   },
   "Home/home.none": {
     "ko": "없음",

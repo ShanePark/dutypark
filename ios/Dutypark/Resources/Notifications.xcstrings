@@ -54,13 +54,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Empty"
+            "value" : "(empty)"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "없음"
+            "value" : "(비어 있음)"
           }
         }
       }
@@ -374,7 +374,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Retry"
+            "value" : "Try again"
           }
         },
         "ko" : {
@@ -678,13 +678,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ updated a schedule"
+            "value" : "%@ updated a schedule."
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@님이 일정을 수정했습니다"
+            "value" : "%@님이 일정을 수정했습니다."
           }
         }
       }
@@ -934,7 +934,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ marked TODO \"%@\" as done."
+            "value" : "%@ marked the to-do \"%@\" as done."
           }
         },
         "ko" : {
@@ -950,7 +950,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "TODO \"%@\" was marked as done."
+            "value" : "The to-do \"%@\" was marked as done."
           }
         },
         "ko" : {
@@ -966,7 +966,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ moved TODO \"%@\" to In progress."
+            "value" : "%@ moved the to-do \"%@\" to In progress."
           }
         },
         "ko" : {
@@ -982,7 +982,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "TODO \"%@\" was moved to In progress."
+            "value" : "The to-do \"%@\" was moved to In progress."
           }
         },
         "ko" : {
@@ -998,7 +998,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ moved TODO \"%@\" to To-do."
+            "value" : "%@ moved the to-do \"%@\" to To-do."
           }
         },
         "ko" : {
@@ -1014,7 +1014,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "TODO \"%@\" was moved to To-do."
+            "value" : "The to-do \"%@\" was moved to To-do."
           }
         },
         "ko" : {
@@ -1030,7 +1030,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ tagged you in TODO \"%@\"."
+            "value" : "%@ tagged you in the to-do \"%@\"."
           }
         },
         "ko" : {
@@ -1046,7 +1046,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You were tagged in TODO \"%@\"."
+            "value" : "You were tagged in the to-do \"%@\"."
           }
         },
         "ko" : {
@@ -1254,7 +1254,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Failed to delete notifications."
+            "value" : "Couldn't delete notifications."
           }
         },
         "ko" : {
@@ -1270,13 +1270,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Failed to load notifications."
+            "value" : "Couldn't load notifications."
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "알림을 불러오는데 실패했습니다"
+            "value" : "알림을 불러오는 데 실패했습니다"
           }
         }
       }
@@ -1286,7 +1286,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Failed to update notifications."
+            "value" : "Couldn't update notifications."
           }
         },
         "ko" : {

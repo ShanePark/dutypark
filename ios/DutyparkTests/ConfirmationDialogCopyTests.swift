@@ -33,13 +33,13 @@ final class ConfirmationDialogCopyTests: XCTestCase {
         Expected(table: "Social", key: "social.confirm.sendFriend.action", ko: "보내기", en: "Send"),
         Expected(table: "Social", key: "social.action.cancelDialog", ko: "취소", en: "Cancel"),
         // Todo
-        Expected(table: "Todo", key: "todo.confirm.deleteTitle", ko: "할 일을 삭제할까요?", en: "Delete Todo?"),
+        Expected(table: "Todo", key: "todo.confirm.deleteTitle", ko: "할 일을 삭제할까요?", en: "Delete this to-do?"),
         Expected(table: "Todo", key: "todo.action.delete", ko: "삭제", en: "Delete"),
         Expected(table: "Todo", key: "todo.confirm.leaveTitle", ko: "내 태그를 해제할까요?", en: "Remove your tag?"),
         Expected(table: "Todo", key: "todo.confirm.leaveAction", ko: "해제", en: "Remove"),
         Expected(table: "Todo", key: "todo.confirm.discardTitle", ko: "변경 사항을 버릴까요?", en: "Discard changes?"),
         Expected(table: "Todo", key: "todo.confirm.discardAction", ko: "버리기", en: "Discard"),
-        Expected(table: "Todo", key: "todo.confirm.clearCompletedTitle", ko: "완료 항목을 정리할까요?", en: "Clear completed tasks?"),
+        Expected(table: "Todo", key: "todo.confirm.clearCompletedTitle", ko: "완료 항목을 정리할까요?", en: "Clear completed items?"),
         Expected(table: "Todo", key: "todo.confirm.clearCompletedAction", ko: "정리", en: "Clear"),
         Expected(table: "Todo", key: "common.cancel", ko: "취소", en: "Cancel"),
         // Settings
@@ -128,7 +128,7 @@ final class ConfirmationDialogCopyTests: XCTestCase {
         Expected(
             table: "Social", key: "social.confirm.block.message",
             ko: "차단하면 %@님과의 친구 관계가 해제되고 서로의 달력·검색·요청·알림이 차단됩니다. 같은 팀 근무표는 계속 표시됩니다.",
-            en: "Blocking %@ removes your friend connection and blocks each other's calendar, search, requests and notifications. Duty schedules for the same team stay visible."
+            en: "Blocking %@ removes the friendship and hides both calendars, search results, requests and notifications from each other. Team duty rosters stay visible."
         ),
         Expected(
             table: "Settings", key: "settings.logout.confirmMessage",

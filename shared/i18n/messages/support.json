@@ -1,27 +1,12 @@
 {
-  "Support/support.error.contentRequired": {
-    "ko": "문의 내용을 입력해 주세요.",
-    "en": "Enter the message you want to send.",
-    "ios": ["Support/support.error.contentRequired"]
-  },
-  "Support/support.error.emailInvalid": {
-    "ko": "이메일 주소 형식이 올바르지 않습니다.",
-    "en": "Enter a valid e-mail address.",
-    "ios": ["Support/support.error.emailInvalid"]
-  },
   "Support/support.error.emailRequired": {
     "ko": "회신받을 이메일 주소를 입력해 주세요.",
     "en": "Enter an e-mail address for our reply.",
     "ios": ["Support/support.error.emailRequired"]
   },
-  "Support/support.error.rateLimit": {
-    "ko": "문의가 너무 많이 접수되었습니다. 잠시 후 다시 시도해 주세요.",
-    "en": "Too many inquiries were sent. Please try again in a moment.",
-    "ios": ["Support/support.error.rateLimit"]
-  },
   "Support/support.error.submit": {
     "ko": "문의를 보내지 못했습니다. 잠시 후 다시 시도해 주세요.",
-    "en": "Could not send the inquiry. Please try again in a moment.",
+    "en": "Couldn't send the inquiry. Please try again in a moment.",
     "ios": ["Support/support.error.submit"]
   },
   "Support/support.form.content": {
@@ -33,11 +18,6 @@
     "ko": "문의하실 내용이나 신고하실 내용을 자세히 적어 주세요.",
     "en": "Describe your question, or the content you are reporting, in detail.",
     "ios": ["Support/support.form.content.placeholder"]
-  },
-  "Support/support.form.description": {
-    "ko": "입력하신 이메일로 답변드리니 주소를 정확히 확인해 주세요.",
-    "en": "We reply by e-mail, so please make sure the address is correct.",
-    "ios": ["Support/support.form.description"]
   },
   "Support/support.form.description.member": {
     "ko": "답변이 등록되면 알림으로 알려드리고, 내 문의 내역에서 확인할 수 있습니다.",
@@ -64,20 +44,10 @@
     "en": "Short summary of your inquiry",
     "ios": ["Support/support.form.subject.placeholder"]
   },
-  "Support/support.form.title": {
-    "ko": "문의 남기기",
-    "en": "Send an inquiry",
-    "ios": ["Support/support.form.title"]
-  },
   "Support/support.guest.entry": {
     "ko": "문의하기",
     "en": "Contact support",
     "ios": ["Support/support.guest.entry"]
-  },
-  "Support/support.guest.signInHint": {
-    "ko": "로그인 후 문의하면 앱에서 답변을 확인할 수 있습니다.",
-    "en": "Sign in before sending an inquiry to read the reply in the app.",
-    "ios": ["Support/support.guest.signInHint"]
   },
   "Support/support.guide.block.description": {
     "ko": "친구 카드의 ⋯ 메뉴 또는 상대방 달력의 ⋯ 메뉴에서 차단할 수 있습니다. 차단하면 친구 관계가 해제되고 서로의 달력·검색·요청·알림이 차단됩니다. 같은 팀 근무표는 계속 표시됩니다.",
@@ -109,40 +79,10 @@
     "en": "Reporting a user or content",
     "ios": ["Support/support.guide.report.title"]
   },
-  "Support/support.history.answered": {
-    "ko": "답변 있음",
-    "en": "Answered",
-    "ios": ["Support/support.history.answered"]
-  },
-  "Support/support.history.empty": {
-    "ko": "아직 접수한 문의가 없습니다.",
-    "en": "You have not sent any inquiries yet.",
-    "ios": ["Support/support.history.empty"]
-  },
-  "Support/support.history.emptyAction": {
-    "ko": "문의하기",
-    "en": "Send inquiry",
-    "ios": ["Support/support.history.emptyAction"]
-  },
-  "Support/support.history.loadFailed": {
-    "ko": "문의 내역을 불러오지 못했습니다.",
-    "en": "Could not load your inquiries.",
-    "ios": ["Support/support.history.loadFailed"]
-  },
-  "Support/support.history.loading": {
-    "ko": "문의 내역을 불러오는 중…",
-    "en": "Loading your inquiries…",
-    "ios": ["Support/support.history.loading"]
-  },
   "Support/support.history.pendingAnswer": {
     "ko": "확인 후 답변드리겠습니다.",
     "en": "We will reply after reviewing your inquiry.",
     "ios": ["Support/support.history.pendingAnswer"]
-  },
-  "Support/support.history.status.closed": {
-    "ko": "처리완료",
-    "en": "Closed",
-    "ios": ["Support/support.history.status.closed"]
   },
   "Support/support.history.subjectFallback": {
     "ko": "제목 없음",
@@ -164,11 +104,6 @@
     "en": "Withdraw report",
     "ios": ["Support/support.reports.cancel"]
   },
-  "Support/support.reports.cancel.confirmMessage": {
-    "ko": "철회하면 검토가 중단되고 목록에는 철회됨으로 남습니다. 차단은 그대로 유지되며 친구 관리의 차단한 사용자 목록에서 관리할 수 있습니다.",
-    "en": "Withdrawing stops the review and leaves the report in this list as withdrawn. Anyone you blocked stays blocked, and you can manage that under Blocked users in Manage friends.",
-    "ios": ["Support/support.reports.cancel.confirmMessage"]
-  },
   "Support/support.reports.cancel.dismiss": {
     "ko": "취소",
     "en": "Cancel",
@@ -179,14 +114,9 @@
     "en": "Please try again in a moment.",
     "ios": ["Support/support.reports.cancel.error"]
   },
-  "Support/support.reports.cancel.error.notOpen": {
-    "ko": "이미 처리되었거나 철회된 신고입니다.",
-    "en": "This report has already been handled or withdrawn.",
-    "ios": ["Support/support.reports.cancel.error.notOpen"]
-  },
   "Support/support.reports.cancel.errorTitle": {
     "ko": "신고를 철회하지 못했습니다",
-    "en": "Could not withdraw the report",
+    "en": "Couldn't withdraw the report",
     "ios": ["Support/support.reports.cancel.errorTitle"]
   },
   "Support/support.reports.cancel.ok": {
@@ -199,30 +129,10 @@
     "en": "What you wrote",
     "ios": ["Support/support.reports.detail"]
   },
-  "Support/support.reports.empty": {
-    "ko": "아직 접수한 신고가 없습니다.",
-    "en": "You have not filed any reports yet.",
-    "ios": ["Support/support.reports.empty"]
-  },
   "Support/support.reports.empty.description": {
     "ko": "상대방 달력이나 일정, 할 일에서 신고하면 여기에 표시됩니다.",
     "en": "Reports you file from a calendar, a schedule or a to-do appear here.",
     "ios": ["Support/support.reports.empty.description"]
-  },
-  "Support/support.reports.loadFailed": {
-    "ko": "신고 내역을 불러오지 못했습니다.",
-    "en": "Could not load your reports.",
-    "ios": ["Support/support.reports.loadFailed"]
-  },
-  "Support/support.reports.loading": {
-    "ko": "신고 내역을 불러오는 중…",
-    "en": "Loading your reports…",
-    "ios": ["Support/support.reports.loading"]
-  },
-  "Support/support.reports.privacyNotice": {
-    "ko": "상대방의 개인정보 보호를 위해 구체적인 조치 내용은 알려드리지 않습니다.",
-    "en": "To protect the other member's privacy, we do not share what action was taken.",
-    "ios": ["Support/support.reports.privacyNotice"]
   },
   "Support/support.reports.reason": {
     "ko": "신고 사유",
@@ -233,16 +143,6 @@
     "ko": "일정 버전 신고",
     "en": "Schedule version report",
     "ios": ["Support/support.reports.scheduleVersion"]
-  },
-  "Support/support.reports.statusDescription.canceled": {
-    "ko": "내가 철회한 신고입니다. 더 이상 검토하지 않습니다.",
-    "en": "You withdrew this report. It is no longer reviewed.",
-    "ios": ["Support/support.reports.statusDescription.canceled"]
-  },
-  "Support/support.reports.statusDescription.open": {
-    "ko": "접수되었습니다. 24시간 이내에 확인합니다.",
-    "en": "Your report has been received. We review it within 24 hours.",
-    "ios": ["Support/support.reports.statusDescription.open"]
   },
   "Support/support.reports.target": {
     "ko": "신고 대상",
@@ -264,11 +164,6 @@
     "en": "Write another inquiry",
     "ios": ["Support/support.success.newInquiry"]
   },
-  "Support/support.tab.form": {
-    "ko": "문의하기",
-    "en": "Contact",
-    "ios": ["Support/support.tab.form"]
-  },
   "Support/support.tab.history": {
     "ko": "내 문의",
     "en": "Inquiries",
@@ -285,14 +180,15 @@
     "web": ["support.form.contentLabel"]
   },
   "support.form.contentPlaceholder": {
-    "ko": "문의하실 내용을 자세히 적어주세요.",
+    "ko": "문의하실 내용을 자세히 적어 주세요.",
     "en": "Tell us what you need help with, in as much detail as you can.",
     "web": ["support.form.contentPlaceholder"]
   },
   "support.form.description": {
-    "ko": "답변은 입력하신 이메일로 보내드립니다. 회신받을 주소를 정확히 입력해 주세요.",
-    "en": "We reply by e-mail, so please double-check the address you enter.",
-    "web": ["support.form.description"]
+    "ko": "입력하신 이메일로 답변드리니 주소를 정확히 확인해 주세요.",
+    "en": "We reply by e-mail, so please make sure the address is correct.",
+    "web": ["support.form.description"],
+    "ios": ["Support/support.form.description"]
   },
   "support.form.descriptionSignedIn": {
     "ko": "답변이 등록되면 알림으로 알려드리고, 내 문의 탭에서 확인할 수 있습니다. 회신 이메일은 받지 않습니다.",
@@ -311,28 +207,32 @@
   },
   "support.form.error.content": {
     "ko": "문의 내용을 입력해 주세요.",
-    "en": "Enter your message.",
-    "web": ["support.form.error.content"]
+    "en": "Enter the message you want to send.",
+    "web": ["support.form.error.content"],
+    "ios": ["Support/support.error.contentRequired"]
   },
   "support.form.error.email": {
     "ko": "올바른 이메일 주소를 입력해 주세요.",
     "en": "Enter a valid e-mail address.",
-    "web": ["support.form.error.email"]
+    "web": ["support.form.error.email"],
+    "ios": ["Support/support.error.emailInvalid"]
   },
   "support.form.error.generic": {
     "ko": "문의를 접수하지 못했습니다. 잠시 후 다시 시도해 주세요.",
-    "en": "We could not submit your inquiry. Please try again in a little while.",
+    "en": "Couldn't submit your inquiry. Please try again in a little while.",
     "web": ["support.form.error.generic"]
   },
   "support.form.error.rateLimit": {
     "ko": "문의가 너무 많이 접수되었습니다. 잠시 후 다시 시도해 주세요.",
-    "en": "Too many inquiries have been submitted. Please try again in a little while.",
-    "web": ["support.form.error.rateLimit"]
+    "en": "Too many inquiries were sent. Please try again in a moment.",
+    "web": ["support.form.error.rateLimit"],
+    "ios": ["Support/support.error.rateLimit"]
   },
   "support.form.guestHint": {
     "ko": "로그인 후 문의하면 앱에서 답변을 확인할 수 있습니다.",
-    "en": "Sign in before sending an inquiry to read the reply right here in the app.",
-    "web": ["support.form.guestHint"]
+    "en": "Sign in before sending an inquiry to read the reply in the app.",
+    "web": ["support.form.guestHint"],
+    "ios": ["Support/support.guest.signInHint"]
   },
   "support.form.subjectLabel": {
     "ko": "제목 (선택)",
@@ -357,9 +257,10 @@
     "ios": ["Support/support.form.submitting"]
   },
   "support.form.title": {
-    "ko": "문의하기",
-    "en": "Contact us",
-    "web": ["support.form.title"]
+    "ko": "문의 남기기",
+    "en": "Send an inquiry",
+    "web": ["support.form.title"],
+    "ios": ["Support/support.form.title"]
   },
   "support.guide.appealDescription": {
     "ko": "계정이 이용 정지된 경우에도 아래 문의 양식으로 이의를 제기할 수 있습니다.",
@@ -413,9 +314,10 @@
     "ios": ["Support/support.history.answerTitle"]
   },
   "support.history.answered": {
-    "ko": "답변 완료",
+    "ko": "답변 있음",
     "en": "Answered",
-    "web": ["support.history.answered"]
+    "web": ["support.history.answered"],
+    "ios": ["Support/support.history.answered"]
   },
   "support.history.answeredAt": {
     "ko": "답변일",
@@ -454,14 +356,16 @@
     "web": ["support.history.countSummary"]
   },
   "support.history.empty": {
-    "ko": "접수한 문의가 없습니다.",
-    "en": "You have not sent an inquiry yet.",
-    "web": ["support.history.empty"]
+    "ko": "아직 접수한 문의가 없습니다.",
+    "en": "You have not sent any inquiries yet.",
+    "web": ["support.history.empty"],
+    "ios": ["Support/support.history.empty"]
   },
   "support.history.emptyAction": {
     "ko": "문의하기",
-    "en": "Contact us",
-    "web": ["support.history.emptyAction"]
+    "en": "Send inquiry",
+    "web": ["support.history.emptyAction"],
+    "ios": ["Support/support.history.emptyAction"]
   },
   "support.history.expand": {
     "ko": "문의 내용 펼치기",
@@ -470,8 +374,9 @@
   },
   "support.history.loadFailed": {
     "ko": "문의 내역을 불러오지 못했습니다.",
-    "en": "We could not load your inquiries.",
-    "web": ["support.history.loadFailed"]
+    "en": "Couldn't load your inquiries.",
+    "web": ["support.history.loadFailed"],
+    "ios": ["Support/support.history.loadFailed"]
   },
   "support.history.loadMore": {
     "ko": "더 보기",
@@ -480,25 +385,21 @@
     "ios": ["Support/support.history.loadMore"]
   },
   "support.history.loading": {
-    "ko": "문의 내역을 불러오는 중입니다…",
+    "ko": "문의 내역을 불러오는 중…",
     "en": "Loading your inquiries…",
-    "web": ["support.history.loading"]
+    "web": ["support.history.loading"],
+    "ios": ["Support/support.history.loading"]
   },
   "support.history.noSubject": {
     "ko": "(제목 없음)",
     "en": "(No subject)",
     "web": ["support.history.noSubject"]
   },
-  "support.history.retry": {
-    "ko": "다시 시도",
-    "en": "Try again",
-    "web": ["support.history.retry"],
-    "ios": ["Calendar/calendar.retry", "Guest/guest.retry", "Localizable/common.retry", "Support/support.history.retry", "Team/team.common.retry", "Todo/common.retry"]
-  },
   "support.history.status.closed": {
-    "ko": "처리완료",
-    "en": "Handled",
-    "web": ["support.history.status.closed"]
+    "ko": "처리 완료",
+    "en": "Closed",
+    "web": ["support.history.status.closed"],
+    "ios": ["Support/support.history.status.closed"]
   },
   "support.history.status.open": {
     "ko": "접수됨",
@@ -523,9 +424,10 @@
     "ios": ["Support/support.reports.cancel.confirmAction"]
   },
   "support.reports.cancel.confirmMessage": {
-    "ko": "철회하면 검토가 중단되고 목록에는 철회됨으로 남습니다. 차단은 그대로 유지되며 친구 설정의 차단한 사용자 목록에서 관리할 수 있습니다.",
-    "en": "Withdrawing stops the review and the report stays in this list as withdrawn. Any block you set stays in place; manage it in the blocked list under friend settings.",
-    "web": ["support.reports.cancel.confirmMessage"]
+    "ko": "철회하면 검토가 중단되고 목록에는 철회됨으로 남습니다. 차단은 그대로 유지되며 친구 관리의 차단한 사용자 목록에서 관리할 수 있습니다.",
+    "en": "Withdrawing stops the review and leaves the report in this list as withdrawn. Anyone you blocked stays blocked, and you can manage that under Blocked users in Manage friends.",
+    "web": ["support.reports.cancel.confirmMessage"],
+    "ios": ["Support/support.reports.cancel.confirmMessage"]
   },
   "support.reports.cancel.confirmTitle": {
     "ko": "신고를 철회할까요?",
@@ -535,7 +437,7 @@
   },
   "support.reports.cancel.failed": {
     "ko": "신고를 철회하지 못했습니다. 잠시 후 다시 시도해 주세요.",
-    "en": "We could not withdraw the report. Please try again in a moment.",
+    "en": "Couldn't withdraw the report. Please try again in a moment.",
     "web": ["support.reports.cancel.failed"]
   },
   "support.reports.cancel.pending": {
@@ -564,9 +466,10 @@
     "web": ["support.reports.detailLabel"]
   },
   "support.reports.empty": {
-    "ko": "접수한 신고가 없습니다.",
-    "en": "You have not filed a report yet.",
-    "web": ["support.reports.empty"]
+    "ko": "아직 접수한 신고가 없습니다.",
+    "en": "You have not filed any reports yet.",
+    "web": ["support.reports.empty"],
+    "ios": ["Support/support.reports.empty"]
   },
   "support.reports.emptyDescription": {
     "ko": "다른 회원의 달력이나 일정에서 신고하면 여기에 표시됩니다.",
@@ -586,8 +489,9 @@
   },
   "support.reports.loadFailed": {
     "ko": "신고 내역을 불러오지 못했습니다.",
-    "en": "We could not load your reports.",
-    "web": ["support.reports.loadFailed"]
+    "en": "Couldn't load your reports.",
+    "web": ["support.reports.loadFailed"],
+    "ios": ["Support/support.reports.loadFailed"]
   },
   "support.reports.loadMore": {
     "ko": "더 보기",
@@ -596,14 +500,16 @@
     "ios": ["Support/support.reports.loadMore"]
   },
   "support.reports.loading": {
-    "ko": "신고 내역을 불러오는 중입니다…",
+    "ko": "신고 내역을 불러오는 중…",
     "en": "Loading your reports…",
-    "web": ["support.reports.loading"]
+    "web": ["support.reports.loading"],
+    "ios": ["Support/support.reports.loading"]
   },
   "support.reports.privacyNotice": {
     "ko": "상대방의 개인정보 보호를 위해 구체적인 조치 내용은 알려드리지 않습니다.",
-    "en": "To protect the other member's privacy we cannot share what action was taken.",
-    "web": ["support.reports.privacyNotice"]
+    "en": "To protect the other member's privacy, we do not share what action was taken.",
+    "web": ["support.reports.privacyNotice"],
+    "ios": ["Support/support.reports.privacyNotice"]
   },
   "support.reports.reasonLabel": {
     "ko": "신고 사유",
@@ -649,7 +555,8 @@
   "support.reports.statusDescription.canceled": {
     "ko": "내가 철회한 신고입니다. 더 이상 검토하지 않습니다.",
     "en": "You withdrew this report, so we are no longer reviewing it.",
-    "web": ["support.reports.statusDescription.canceled"]
+    "web": ["support.reports.statusDescription.canceled"],
+    "ios": ["Support/support.reports.statusDescription.canceled"]
   },
   "support.reports.statusDescription.dismissed": {
     "ko": "검토했지만 조치할 사항을 찾지 못했습니다.",
@@ -660,7 +567,8 @@
   "support.reports.statusDescription.open": {
     "ko": "접수되었습니다. 24시간 이내에 확인합니다.",
     "en": "We have received your report and will review it within 24 hours.",
-    "web": ["support.reports.statusDescription.open"]
+    "web": ["support.reports.statusDescription.open"],
+    "ios": ["Support/support.reports.statusDescription.open"]
   },
   "support.reports.statusDescription.resolved": {
     "ko": "신고하신 내용을 검토해 조치했습니다.",
@@ -720,7 +628,8 @@
   "support.tabs.form": {
     "ko": "문의하기",
     "en": "Contact us",
-    "web": ["support.tabs.form"]
+    "web": ["support.tabs.form"],
+    "ios": ["Support/support.tab.form"]
   },
   "support.tabs.history": {
     "ko": "내 문의",

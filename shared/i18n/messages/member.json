@@ -5,14 +5,16 @@
     "web": ["member.account.changePassword"]
   },
   "member.account.deleteAccount": {
-    "ko": "회원 탈퇴",
+    "ko": "계정 삭제",
     "en": "Delete account",
-    "web": ["member.account.deleteAccount"]
+    "web": ["member.account.deleteAccount", "member.accountDeletion.title"],
+    "ios": ["Settings/settings.accountDeletion.title"]
   },
   "member.account.deleteInfo": {
-    "ko": "회원 탈퇴는 관리자에게 문의해 주세요.",
-    "en": "Please contact an administrator to delete your account.",
-    "web": ["member.account.deleteInfo"]
+    "ko": "계정 삭제는 관리자에게 문의해 주세요.",
+    "en": "Please contact the administrator to delete your account.",
+    "web": ["member.account.deleteInfo"],
+    "ios": ["Settings/settings.account.deleteInfo"]
   },
   "member.account.sectionTitle": {
     "ko": "회원정보 관리",
@@ -26,12 +28,13 @@
     "ios": ["Settings/settings.accountDeletion.back"]
   },
   "member.accountDeletion.completion.acceptedTitle": {
-    "ko": "회원 탈퇴 요청이 접수되었습니다",
-    "en": "Your account deletion request was accepted",
-    "web": ["member.accountDeletion.completion.acceptedTitle"]
+    "ko": "계정 삭제 요청이 접수되었습니다",
+    "en": "Account deletion request received",
+    "web": ["member.accountDeletion.completion.acceptedTitle"],
+    "ios": ["Settings/settings.accountDeletion.accepted.title"]
   },
   "member.accountDeletion.completion.alreadyPendingTitle": {
-    "ko": "회원 탈퇴 요청이 이미 처리 중입니다",
+    "ko": "계정 삭제 요청이 이미 처리 중입니다",
     "en": "Your account deletion request is already being processed",
     "web": ["member.accountDeletion.completion.alreadyPendingTitle"]
   },
@@ -46,19 +49,21 @@
     "web": ["member.accountDeletion.completion.confirm"]
   },
   "member.accountDeletion.completion.contactSupport": {
-    "ko": "고객지원 문의",
+    "ko": "문의하기",
     "en": "Contact support",
-    "web": ["member.accountDeletion.completion.contactSupport"]
+    "web": ["member.accountDeletion.completion.contactSupport", "member.accountDeletion.status.support"],
+    "ios": ["Settings/settings.accountDeletion.accepted.support"]
   },
   "member.accountDeletion.completion.receiptUnavailable": {
     "ko": "삭제 상태 확인 정보를 저장하지 못했습니다. 계정 삭제 요청은 접수되었지만 상태를 확인하려면 고객지원에 문의해 주세요.",
-    "en": "Your deletion request was accepted, but its status receipt could not be saved. Contact support to confirm the result.",
+    "en": "Your deletion request was accepted, but its status receipt couldn't be saved. Contact support to confirm the result.",
     "web": ["member.accountDeletion.completion.receiptUnavailable"]
   },
   "member.accountDeletion.completion.signedOut": {
     "ko": "Dutypark에서 안전하게 로그아웃되었습니다.",
-    "en": "You have been safely signed out from Dutypark.",
-    "web": ["member.accountDeletion.completion.signedOut"]
+    "en": "You have been safely signed out of Dutypark.",
+    "web": ["member.accountDeletion.completion.signedOut"],
+    "ios": ["Settings/settings.accountDeletion.accepted.loggedOut"]
   },
   "member.accountDeletion.continue": {
     "ko": "계속",
@@ -67,23 +72,23 @@
     "ios": ["Settings/settings.accountDeletion.continue"]
   },
   "member.accountDeletion.errors.appleRequiresIos": {
-    "ko": "Apple 계정 재인증은 웹에서 지원되지 않습니다. Dutypark iOS 앱에서 탈퇴를 진행해 주세요.",
+    "ko": "Apple 계정 재인증은 웹에서 지원되지 않습니다. Dutypark iOS 앱에서 계정 삭제를 진행해 주세요.",
     "en": "Apple reauthentication is not available on the web. Continue account deletion in the Dutypark iOS app.",
     "web": ["member.accountDeletion.errors.appleRequiresIos"]
   },
   "member.accountDeletion.errors.generic": {
-    "ko": "회원 탈퇴를 완료하지 못했습니다. 인증 정보는 폐기되었으니 다시 인증해 주세요.",
-    "en": "Account deletion could not be completed. Your verification was discarded; please verify again.",
+    "ko": "계정 삭제를 완료하지 못했습니다. 인증 정보는 폐기되었으니 다시 인증해 주세요.",
+    "en": "Couldn't complete the account deletion. Your verification was discarded; please verify again.",
     "web": ["member.accountDeletion.errors.generic"]
   },
   "member.accountDeletion.errors.impersonation": {
-    "ko": "다른 계정을 관리 중일 때는 탈퇴할 수 없습니다. 내 계정으로 먼저 돌아와 주세요.",
+    "ko": "다른 계정을 관리 중일 때는 계정을 삭제할 수 없습니다. 내 계정으로 먼저 돌아와 주세요.",
     "en": "You cannot delete an account while managing another account. Return to your own account first.",
     "web": ["member.accountDeletion.errors.impersonation"]
   },
   "member.accountDeletion.errors.load": {
-    "ko": "회원 탈퇴 영향을 불러오지 못했습니다. 다시 시도해 주세요.",
-    "en": "Failed to load the effects of account deletion. Please try again.",
+    "ko": "계정 삭제 영향을 불러오지 못했습니다. 다시 시도해 주세요.",
+    "en": "Couldn't load the effects of account deletion. Please try again.",
     "web": ["member.accountDeletion.errors.load"]
   },
   "member.accountDeletion.errors.nameMismatch": {
@@ -123,7 +128,7 @@
   },
   "member.accountDeletion.errors.oauthProviderFailed": {
     "ko": "소셜 제공자에서 본인 확인을 완료하지 못했습니다. 다시 시도해 주세요.",
-    "en": "The social provider could not complete verification. Please try again.",
+    "en": "The social provider couldn't complete verification. Please try again.",
     "web": ["member.accountDeletion.errors.oauthProviderFailed"]
   },
   "member.accountDeletion.errors.proofExpired": {
@@ -133,7 +138,7 @@
   },
   "member.accountDeletion.errors.reauthentication": {
     "ko": "본인 확인에 실패했습니다. 로그인 수단을 확인하고 다시 시도해 주세요.",
-    "en": "Identity verification failed. Check your sign-in method and try again.",
+    "en": "Couldn't verify your identity. Check your sign-in method and try again.",
     "web": ["member.accountDeletion.errors.reauthentication"]
   },
   "member.accountDeletion.errors.receiptAlreadyPending": {
@@ -153,7 +158,7 @@
   },
   "member.accountDeletion.errors.receiptStorage": {
     "ko": "삭제 요청 확인 정보를 저장할 수 없습니다. 브라우저 저장공간을 확인한 뒤 다시 시도해 주세요.",
-    "en": "The deletion receipt could not be saved. Check your browser storage and try again.",
+    "en": "Couldn't save the deletion receipt. Check your browser storage and try again.",
     "web": ["member.accountDeletion.errors.receiptStorage"]
   },
   "member.accountDeletion.errors.transferInvalid": {
@@ -173,14 +178,16 @@
     "ios": ["Settings/settings.accountDeletion.final.action"]
   },
   "member.accountDeletion.final.irreversible": {
-    "ko": "이 요청은 취소할 수 없으며 삭제된 계정 데이터는 복구할 수 없습니다.",
-    "en": "This request cannot be undone. Deleted account data cannot be restored.",
-    "web": ["member.accountDeletion.final.irreversible"]
+    "ko": "처리가 시작되면 계정과 관련 파일, 삭제 대상 팀을 복구할 수 없습니다.",
+    "en": "Once processing starts, your account, related files, and any team scheduled for deletion cannot be recovered.",
+    "web": ["member.accountDeletion.final.irreversible"],
+    "ios": ["Settings/settings.accountDeletion.final.irreversible"]
   },
   "member.accountDeletion.final.message": {
-    "ko": "위의 모든 영향을 이해한 경우에만 탈퇴를 요청해 주세요.",
-    "en": "Submit the deletion request only if you understand all effects above.",
-    "web": ["member.accountDeletion.final.message"]
+    "ko": "삭제 요청은 즉시 적용되며 취소할 수 없습니다.",
+    "en": "Your deletion request takes effect immediately and cannot be canceled.",
+    "web": ["member.accountDeletion.final.message"],
+    "ios": ["Settings/settings.accountDeletion.final.message"]
   },
   "member.accountDeletion.final.title": {
     "ko": "최종 확인",
@@ -189,9 +196,10 @@
     "ios": ["Settings/settings.accountDeletion.final.title"]
   },
   "member.accountDeletion.loading": {
-    "ko": "회원 탈퇴 영향을 확인하고 있습니다…",
-    "en": "Loading the effects of account deletion…",
-    "web": ["member.accountDeletion.loading"]
+    "ko": "계정 정보를 불러오는 중…",
+    "en": "Loading account information…",
+    "web": ["member.accountDeletion.loading"],
+    "ios": ["Settings/settings.accountDeletion.loading"]
   },
   "member.accountDeletion.name.label": {
     "ko": "계정 이름 확인",
@@ -199,19 +207,22 @@
     "web": ["member.accountDeletion.name.label"]
   },
   "member.accountDeletion.name.message": {
-    "ko": "삭제할 계정을 확인하기 위해 아래 이름을 똑같이 입력해 주세요.",
-    "en": "Type the name shown below exactly to confirm which account will be deleted.",
-    "web": ["member.accountDeletion.name.message"]
+    "ko": "확인을 위해 아래 표시된 이름을 똑같이 입력해 주세요.",
+    "en": "To confirm, enter your name exactly as shown below.",
+    "web": ["member.accountDeletion.name.message"],
+    "ios": ["Settings/settings.accountDeletion.name.message"]
   },
   "member.accountDeletion.name.placeholder": {
-    "ko": "계정 이름을 정확히 입력",
-    "en": "Enter the exact account name",
-    "web": ["member.accountDeletion.name.placeholder"]
+    "ko": "이름 입력",
+    "en": "Enter your name",
+    "web": ["member.accountDeletion.name.placeholder"],
+    "ios": ["Settings/settings.accountDeletion.name.placeholder"]
   },
   "member.accountDeletion.name.title": {
-    "ko": "정확한 계정 이름 입력",
-    "en": "Enter your exact account name",
-    "web": ["member.accountDeletion.name.title"]
+    "ko": "이름 확인",
+    "en": "Confirm your name",
+    "web": ["member.accountDeletion.name.title"],
+    "ios": ["Settings/settings.accountDeletion.name.title"]
   },
   "member.accountDeletion.oauth.callbackComplete": {
     "ko": "원래 창으로 인증 결과를 보냈습니다. 이 창을 닫아도 됩니다.",
@@ -225,7 +236,7 @@
   },
   "member.accountDeletion.oauth.callbackNoOpener": {
     "ko": "원래 Dutypark 창을 확인할 수 없습니다. 이 창을 닫고 다시 시도해 주세요.",
-    "en": "The original Dutypark window could not be verified. Close this window and try again.",
+    "en": "The original Dutypark window couldn't be verified. Close this window and try again.",
     "web": ["member.accountDeletion.oauth.callbackNoOpener"]
   },
   "member.accountDeletion.oauth.callbackTitle": {
@@ -244,12 +255,12 @@
     "web": ["member.accountDeletion.progress"]
   },
   "member.accountDeletion.reauth.appleAlternativeMessage": {
-    "ko": "웹에서는 위의 비밀번호나 다른 소셜 계정으로 확인할 수 있습니다. Apple로 확인하려면 Dutypark iOS 앱에서 탈퇴를 진행해 주세요.",
+    "ko": "웹에서는 위의 비밀번호나 다른 소셜 계정으로 확인할 수 있습니다. Apple로 확인하려면 Dutypark iOS 앱에서 계정 삭제를 진행해 주세요.",
     "en": "On the web, verify with the password or another social account shown above. To verify with Apple, continue account deletion in the Dutypark iOS app.",
     "web": ["member.accountDeletion.reauth.appleAlternativeMessage"]
   },
   "member.accountDeletion.reauth.appleOnlyMessage": {
-    "ko": "웹에서는 Apple 계정으로 다시 인증할 수 없습니다. Dutypark iOS 앱의 회원정보 관리에서 Apple로 본인 확인한 뒤 탈퇴를 진행해 주세요.",
+    "ko": "웹에서는 Apple 계정으로 다시 인증할 수 없습니다. Dutypark iOS 앱의 회원정보 관리에서 Apple로 본인 확인한 뒤 계정 삭제를 진행해 주세요.",
     "en": "Apple reauthentication is not available on the web. Open Account Management in the Dutypark iOS app, verify with Apple, and continue account deletion there.",
     "web": ["member.accountDeletion.reauth.appleOnlyMessage"]
   },
@@ -259,14 +270,16 @@
     "web": ["member.accountDeletion.reauth.appleTitle"]
   },
   "member.accountDeletion.reauth.complete": {
-    "ko": "본인 확인이 완료되었습니다. 계속할 수 있습니다.",
-    "en": "Identity verified. You can continue.",
-    "web": ["member.accountDeletion.reauth.complete"]
+    "ko": "본인 확인 완료",
+    "en": "Identity verified",
+    "web": ["member.accountDeletion.reauth.complete"],
+    "ios": ["Settings/settings.accountDeletion.reauth.complete"]
   },
   "member.accountDeletion.reauth.message": {
-    "ko": "현재 로그인 수단 중 하나로 다시 인증해 주세요. 인증 정보는 이 창의 메모리에만 잠시 유지됩니다.",
-    "en": "Verify again with one of your current sign-in methods. The proof stays only in this window and expires shortly.",
-    "web": ["member.accountDeletion.reauth.message"]
+    "ko": "계정을 보호하기 위해 계속하기 전에 본인 확인을 다시 진행해 주세요.",
+    "en": "Verify your identity again to protect your account before continuing.",
+    "web": ["member.accountDeletion.reauth.message"],
+    "ios": ["Settings/settings.accountDeletion.reauth.message"]
   },
   "member.accountDeletion.reauth.password": {
     "ko": "현재 비밀번호",
@@ -276,8 +289,9 @@
   },
   "member.accountDeletion.reauth.passwordAction": {
     "ko": "비밀번호로 확인",
-    "en": "Verify password",
-    "web": ["member.accountDeletion.reauth.passwordAction"]
+    "en": "Verify with password",
+    "web": ["member.accountDeletion.reauth.passwordAction"],
+    "ios": ["Settings/settings.accountDeletion.reauth.passwordAction"]
   },
   "member.accountDeletion.reauth.socialAction": {
     "ko": "{provider}로 확인",
@@ -285,7 +299,7 @@
     "web": ["member.accountDeletion.reauth.socialAction"]
   },
   "member.accountDeletion.reauth.socialTitle": {
-    "ko": "또는 연동된 소셜 계정으로 확인",
+    "ko": "또는 연결된 소셜 계정으로 확인",
     "en": "Or verify with a connected social account",
     "web": ["member.accountDeletion.reauth.socialTitle"]
   },
@@ -302,29 +316,34 @@
     "ios": ["Settings/settings.accountDeletion.retentionNotice"]
   },
   "member.accountDeletion.scope.access": {
-    "ko": "요청이 접수되는 즉시 계정 접근과 모든 활성 세션이 종료됩니다.",
-    "en": "Your account access and active sessions end as soon as the request is accepted.",
-    "web": ["member.accountDeletion.scope.access"]
+    "ko": "삭제를 요청하면 즉시 계정에 접근할 수 없게 됩니다.",
+    "en": "You will lose access immediately after requesting deletion.",
+    "web": ["member.accountDeletion.scope.access"],
+    "ios": ["Settings/settings.accountDeletion.scope.access"]
   },
   "member.accountDeletion.scope.async": {
-    "ko": "일정, 할 일, 첨부파일과 저장 파일은 백그라운드에서 안전하게 삭제되며 시간이 걸릴 수 있습니다.",
-    "en": "Schedules, to-dos, attachments, and stored files are removed safely in the background and may take some time.",
-    "web": ["member.accountDeletion.scope.async"]
+    "ko": "계정과 관련 파일은 비동기로 삭제되며 처리에 시간이 걸릴 수 있습니다.",
+    "en": "Your account and related files will be deleted asynchronously. This may take some time.",
+    "web": ["member.accountDeletion.scope.async"],
+    "ios": ["Settings/settings.accountDeletion.scope.async"]
   },
   "member.accountDeletion.scope.auxiliary": {
-    "ko": "다음 보조 계정도 함께 삭제됩니다",
-    "en": "These auxiliary accounts will also be deleted",
-    "web": ["member.accountDeletion.scope.auxiliary"]
+    "ko": "다음 보조 계정도 함께 삭제됩니다:",
+    "en": "The following auxiliary accounts will also be deleted:",
+    "web": ["member.accountDeletion.scope.auxiliary"],
+    "ios": ["Settings/settings.accountDeletion.scope.auxiliary"]
   },
   "member.accountDeletion.scope.message": {
-    "ko": "계속하기 전에 즉시 적용되는 항목과 백그라운드 처리 항목을 확인해 주세요.",
-    "en": "Review the immediate and background effects before continuing.",
-    "web": ["member.accountDeletion.scope.message"]
+    "ko": "계정을 삭제하면 어떻게 처리되는지 확인해 주세요.",
+    "en": "Review what happens when your account is deleted.",
+    "web": ["member.accountDeletion.scope.message"],
+    "ios": ["Settings/settings.accountDeletion.scope.message"]
   },
   "member.accountDeletion.scope.title": {
-    "ko": "삭제 범위를 확인해 주세요",
-    "en": "Review what will be deleted",
-    "web": ["member.accountDeletion.scope.title"]
+    "ko": "계속하기 전에",
+    "en": "Before you continue",
+    "web": ["member.accountDeletion.scope.title"],
+    "ios": ["Settings/settings.accountDeletion.scope.title"]
   },
   "member.accountDeletion.status.checkStatus": {
     "ko": "삭제 상태 확인하기",
@@ -337,14 +356,15 @@
     "web": ["member.accountDeletion.status.checking"]
   },
   "member.accountDeletion.status.completedMessage": {
-    "ko": "탈퇴 화면에서 삭제 대상으로 안내한 계정 데이터와 저장 파일의 처리가 완료되었습니다.",
+    "ko": "계정 삭제 화면에서 삭제 대상으로 안내한 계정 데이터와 저장 파일의 처리가 완료되었습니다.",
     "en": "Processing is complete for the account data and stored files identified for deletion on the deletion screen.",
     "web": ["member.accountDeletion.status.completedMessage"]
   },
   "member.accountDeletion.status.completedTitle": {
-    "ko": "회원 탈퇴가 완료되었습니다",
-    "en": "Account deletion is complete",
-    "web": ["member.accountDeletion.status.completedTitle"]
+    "ko": "계정 삭제가 완료되었습니다.",
+    "en": "Account deletion is complete.",
+    "web": ["member.accountDeletion.status.completedTitle"],
+    "ios": ["Settings/settings.accountDeletion.completed.message"]
   },
   "member.accountDeletion.status.dismiss": {
     "ko": "확인",
@@ -362,8 +382,8 @@
     "web": ["member.accountDeletion.status.failedMessage"]
   },
   "member.accountDeletion.status.failedTitle": {
-    "ko": "회원 탈퇴를 완료하지 못했습니다",
-    "en": "Account deletion could not be completed",
+    "ko": "계정 삭제를 완료하지 못했습니다",
+    "en": "Couldn't complete the account deletion",
     "web": ["member.accountDeletion.status.failedTitle"]
   },
   "member.accountDeletion.status.noReceiptMessage": {
@@ -382,7 +402,7 @@
     "web": ["member.accountDeletion.status.processingMessage"]
   },
   "member.accountDeletion.status.processingTitle": {
-    "ko": "회원 탈퇴를 처리하고 있습니다",
+    "ko": "계정 삭제를 처리하고 있습니다",
     "en": "Your account deletion is being processed",
     "web": ["member.accountDeletion.status.processingTitle"]
   },
@@ -403,7 +423,7 @@
   },
   "member.accountDeletion.status.retryMessage": {
     "ko": "상태를 확인하지 못했습니다. 잠시 후 다시 시도합니다.",
-    "en": "The status could not be checked. We will try again shortly.",
+    "en": "Couldn't check the status. We will try again shortly.",
     "web": ["member.accountDeletion.status.retryMessage"]
   },
   "member.accountDeletion.status.signedOut": {
@@ -412,17 +432,12 @@
     "web": ["member.accountDeletion.status.signedOut"]
   },
   "member.accountDeletion.status.storedReceiptInvalidMessage": {
-    "ko": "저장된 삭제 상태 정보가 없거나 이전 버전의 형식입니다. 초기화한 뒤 다시 탈퇴를 요청해 주세요.",
+    "ko": "저장된 삭제 상태 정보가 없거나 이전 버전의 형식입니다. 초기화한 뒤 다시 계정 삭제를 요청해 주세요.",
     "en": "The saved deletion status is incomplete or from an older version. Clear it before starting another deletion request.",
     "web": ["member.accountDeletion.status.storedReceiptInvalidMessage"]
   },
-  "member.accountDeletion.status.support": {
-    "ko": "고객지원 문의",
-    "en": "Contact support",
-    "web": ["member.accountDeletion.status.support"]
-  },
   "member.accountDeletion.status.title": {
-    "ko": "회원 탈퇴 처리 상태",
+    "ko": "계정 삭제 처리 상태",
     "en": "Account deletion status",
     "web": ["member.accountDeletion.status.title"]
   },
@@ -433,13 +448,14 @@
   },
   "member.accountDeletion.status.unavailableMessage": {
     "ko": "삭제 완료 여부를 확인할 수 없습니다. 필요한 경우 고객지원으로 문의해 주세요.",
-    "en": "We could not confirm whether the deletion completed. Contact support if you need help.",
+    "en": "Couldn't confirm whether the deletion completed. Contact support if you need help.",
     "web": ["member.accountDeletion.status.unavailableMessage"]
   },
   "member.accountDeletion.team.memberOnly": {
-    "ko": "이 팀에서 회원님의 소속만 제거됩니다.",
-    "en": "Only your membership in this team will be removed.",
-    "web": ["member.accountDeletion.team.memberOnly"]
+    "ko": "이 팀에서 탈퇴하며 팀 자체는 유지됩니다.",
+    "en": "You will leave this team. The team itself will remain.",
+    "web": ["member.accountDeletion.team.memberOnly"],
+    "ios": ["Settings/settings.accountDeletion.team.memberOnly"]
   },
   "member.accountDeletion.team.message": {
     "ko": "계정을 삭제하기 전에 팀과 구성원을 보호하기 위한 절차입니다.",
@@ -453,44 +469,45 @@
     "ios": ["Settings/settings.accountDeletion.team.none"]
   },
   "member.accountDeletion.team.select": {
-    "ko": "구성원 선택",
+    "ko": "팀원 선택",
     "en": "Select a member",
-    "web": ["member.accountDeletion.team.select"]
+    "web": ["member.accountDeletion.team.select"],
+    "ios": ["Settings/settings.accountDeletion.team.select"]
   },
   "member.accountDeletion.team.soloDelete": {
-    "ko": "현재 팀의 유일한 활성 구성원입니다. 계정과 함께 팀도 삭제됩니다.",
-    "en": "You are the only active team member. The team will be deleted with your account.",
-    "web": ["member.accountDeletion.team.soloDelete"]
+    "ko": "혼자 있는 팀이므로 팀과 팀 데이터도 함께 삭제됩니다.",
+    "en": "Since you are the only team member, the team and its data will also be deleted.",
+    "web": ["member.accountDeletion.team.soloDelete"],
+    "ios": ["Settings/settings.accountDeletion.team.soloDelete"]
   },
   "member.accountDeletion.team.successor": {
-    "ko": "새 팀 관리자",
-    "en": "New team admin",
-    "web": ["member.accountDeletion.team.successor"]
+    "ko": "새 관리자",
+    "en": "New administrator",
+    "web": ["member.accountDeletion.team.successor"],
+    "ios": ["Settings/settings.accountDeletion.team.successor"]
   },
   "member.accountDeletion.team.title": {
-    "ko": "팀 영향을 확인해 주세요",
-    "en": "Review team effects",
-    "web": ["member.accountDeletion.team.title"]
+    "ko": "팀 처리",
+    "en": "Team impact",
+    "web": ["member.accountDeletion.team.title"],
+    "ios": ["Settings/settings.accountDeletion.team.title"]
   },
   "member.accountDeletion.team.transferRequired": {
-    "ko": "팀을 떠나기 전에 새 팀 관리자를 선택해 주세요.",
-    "en": "Choose a member to become team admin before you leave.",
-    "web": ["member.accountDeletion.team.transferRequired"]
-  },
-  "member.accountDeletion.title": {
-    "ko": "회원 탈퇴",
-    "en": "Delete account",
-    "web": ["member.accountDeletion.title"]
+    "ko": "이 팀의 관리자입니다. 관리자 권한을 넘겨받을 팀원을 선택해 주세요.",
+    "en": "You are this team's administrator. Choose a member to transfer administrator privileges to.",
+    "web": ["member.accountDeletion.team.transferRequired"],
+    "ios": ["Settings/settings.accountDeletion.team.transferRequired"]
   },
   "member.auxiliary.createFailed": {
     "ko": "보조 계정 생성에 실패했습니다.",
-    "en": "Failed to create the auxiliary account.",
+    "en": "Couldn't create the auxiliary account.",
     "web": ["member.auxiliary.createFailed"]
   },
   "member.auxiliary.description": {
-    "ko": "자녀, 부업 등 별도 시간표 관리용 계정을 만들 수 있습니다.\n이 화면에서 바로 전환하여 사용할 수 있습니다.",
-    "en": "Create an extra account for a child, side job, or any separate schedule.\nYou can switch to it directly from this screen.",
-    "web": ["member.auxiliary.description"]
+    "ko": "별도 시간표에 사용할 이름 전용 계정을 생성합니다. 최대 20자입니다.",
+    "en": "Create a name-only account for a separate schedule. Up to 20 characters.",
+    "web": ["member.auxiliary.description"],
+    "ios": ["Settings/settings.auxiliary.description"]
   },
   "member.auxiliary.maxLength": {
     "ko": "최대 20자",
@@ -596,11 +613,12 @@
   "member.dutyPattern.messages.deleteConfirm": {
     "ko": "패턴을 해제하면 오늘 이후의 수동 입력을 포함한 모든 근무가 삭제됩니다.",
     "en": "Disabling the pattern deletes every duty from today onward, including manual entries.",
-    "web": ["member.dutyPattern.messages.deleteConfirm"]
+    "web": ["member.dutyPattern.messages.deleteConfirm"],
+    "ios": ["Settings/settings.pattern.deleteConfirm"]
   },
   "member.dutyPattern.messages.deleteFailed": {
     "ko": "기본 근무 패턴을 해제하지 못했습니다.",
-    "en": "Failed to disable the default work pattern.",
+    "en": "Couldn't disable the default work pattern.",
     "web": ["member.dutyPattern.messages.deleteFailed"]
   },
   "member.dutyPattern.messages.deleteSuccess": {
@@ -617,18 +635,19 @@
   },
   "member.dutyPattern.messages.loadFailed": {
     "ko": "기본 근무 패턴을 불러오지 못했습니다.",
-    "en": "Failed to load the default work pattern.",
+    "en": "Couldn't load the default work pattern.",
     "web": ["member.dutyPattern.messages.loadFailed"],
     "ios": ["Settings/settings.pattern.loadFailed"]
   },
   "member.dutyPattern.messages.saveConfirm": {
     "ko": "패턴을 저장하면 오늘 이후의 수동 입력을 포함한 모든 근무가 삭제되고 새 요일 규칙으로 다시 등록됩니다.",
     "en": "Saving deletes every duty from today onward, including manual entries, and recreates them from the new weekday rules.",
-    "web": ["member.dutyPattern.messages.saveConfirm"]
+    "web": ["member.dutyPattern.messages.saveConfirm"],
+    "ios": ["Settings/settings.pattern.saveConfirm"]
   },
   "member.dutyPattern.messages.saveFailed": {
     "ko": "기본 근무 패턴을 저장하지 못했습니다.",
-    "en": "Failed to save the default work pattern.",
+    "en": "Couldn't save the default work pattern.",
     "web": ["member.dutyPattern.messages.saveFailed"]
   },
   "member.dutyPattern.messages.saveSuccess": {
@@ -678,8 +697,9 @@
   },
   "member.dutyPattern.summary.holidayOffBadge": {
     "ko": "공휴일 휴무",
-    "en": "Holidays off",
-    "web": ["member.dutyPattern.summary.holidayOffBadge"]
+    "en": "Off on holidays",
+    "web": ["member.dutyPattern.summary.holidayOffBadge"],
+    "ios": ["Calendar/calendar.pattern.holidayOff"]
   },
   "member.dutyPattern.summary.offDay": {
     "ko": "휴무",
@@ -693,8 +713,9 @@
   },
   "member.dutyPattern.summary.setupDescription": {
     "ko": "반복되는 근무 요일을 등록하면 달력이 자동으로 채워집니다.",
-    "en": "Register your recurring workdays and the calendar fills in automatically.",
-    "web": ["member.dutyPattern.summary.setupDescription"]
+    "en": "Register recurring workdays to fill the calendar automatically.",
+    "web": ["member.dutyPattern.summary.setupDescription"],
+    "ios": ["Settings/settings.pattern.createDescription"]
   },
   "member.dutyPattern.summary.setupTitle": {
     "ko": "아직 기본 근무 패턴이 없어요",
@@ -734,12 +755,6 @@
     "ko": "모든 근무 요일에 보이는 근무 유형을 선택해 주세요.",
     "en": "Select a visible duty type for every workday.",
     "web": ["member.dutyPattern.validation.dutyTypeRequired"]
-  },
-  "member.dutyPattern.validation.weekdayRequired": {
-    "ko": "근무 요일을 하나 이상 선택해 주세요.",
-    "en": "Select at least one workday.",
-    "web": ["member.dutyPattern.validation.weekdayRequired"],
-    "ios": ["Errors/duty.pattern.weekdays.required"]
   },
   "member.dutyPattern.weekdays.friday": {
     "ko": "금",
@@ -783,7 +798,7 @@
   },
   "member.errors.loadFailed": {
     "ko": "내 정보 불러오기에 실패했습니다.",
-    "en": "Failed to load your account information.",
+    "en": "Couldn't load your account information.",
     "web": ["member.errors.loadFailed"]
   },
   "member.language.current": {
@@ -823,7 +838,7 @@
   },
   "member.language.updateFailed": {
     "ko": "앱 언어 설정을 저장하지 못했습니다.",
-    "en": "Failed to update the app language.",
+    "en": "Couldn't update the app language.",
     "web": ["member.language.updateFailed"]
   },
   "member.logout": {
@@ -859,7 +874,7 @@
   },
   "member.manager.assignFailed": {
     "ko": "관리자 추가에 실패했습니다.",
-    "en": "Failed to add the manager.",
+    "en": "Couldn't add the manager.",
     "web": ["member.manager.assignFailed"]
   },
   "member.manager.assignSuccess": {
@@ -868,9 +883,10 @@
     "web": ["member.manager.assignSuccess"]
   },
   "member.manager.empty": {
-    "ko": "등록된 관리자가 없습니다",
-    "en": "No managers assigned yet.",
-    "web": ["member.manager.empty"]
+    "ko": "지정된 관리자가 없습니다.",
+    "en": "No managers assigned.",
+    "web": ["member.manager.empty"],
+    "ios": ["Settings/settings.manager.empty"]
   },
   "member.manager.impersonateAction": {
     "ko": "전환",
@@ -879,7 +895,7 @@
   },
   "member.manager.impersonateFailed": {
     "ko": "계정 전환에 실패했습니다.",
-    "en": "Failed to switch accounts.",
+    "en": "Couldn't switch accounts.",
     "web": ["member.manager.impersonateFailed"]
   },
   "member.manager.impersonateMessage": {
@@ -927,7 +943,7 @@
   },
   "member.manager.unassignFailed": {
     "ko": "관리자 권한 해제에 실패했습니다.",
-    "en": "Failed to remove manager access.",
+    "en": "Couldn't remove manager access.",
     "web": ["member.manager.unassignFailed"]
   },
   "member.manager.unassignSuccess": {
@@ -948,7 +964,7 @@
   },
   "member.password.changeFailed": {
     "ko": "비밀번호 변경에 실패했습니다.",
-    "en": "Failed to change the password.",
+    "en": "Couldn't change the password.",
     "web": ["member.password.changeFailed"]
   },
   "member.password.changedReLogin": {
@@ -1008,9 +1024,10 @@
     "web": ["member.password.validation.confirmRequired"]
   },
   "member.password.validation.currentRequired": {
-    "ko": "현재 비밀번호를 입력해 주세요",
+    "ko": "현재 비밀번호를 입력해 주세요.",
     "en": "Enter your current password.",
-    "web": ["member.password.validation.currentRequired"]
+    "web": ["member.password.validation.currentRequired"],
+    "ios": ["Settings/settings.password.currentRequired"]
   },
   "member.password.validation.length": {
     "ko": "비밀번호는 8-20자여야 합니다",
@@ -1018,9 +1035,10 @@
     "web": ["member.password.validation.length"]
   },
   "member.password.validation.mismatch": {
-    "ko": "비밀번호가 일치하지 않습니다",
-    "en": "Passwords do not match.",
-    "web": ["member.password.validation.mismatch"]
+    "ko": "비밀번호가 일치하지 않습니다.",
+    "en": "The passwords do not match.",
+    "web": ["member.password.validation.mismatch"],
+    "ios": ["Settings/settings.password.mismatch"]
   },
   "member.password.validation.newRequired": {
     "ko": "새 비밀번호를 입력해 주세요",
@@ -1051,8 +1069,9 @@
   },
   "member.profile.nameChange.failed": {
     "ko": "이름을 변경하지 못했습니다. 다시 시도해 주세요.",
-    "en": "Could not change your name. Please try again.",
-    "web": ["member.profile.nameChange.failed"]
+    "en": "Couldn't change your name. Please try again.",
+    "web": ["member.profile.nameChange.failed"],
+    "ios": ["Settings/settings.name.failed"]
   },
   "member.profile.nameChange.hint": {
     "ko": "프로필과 일정에 표시되는 이름입니다.",
@@ -1122,7 +1141,7 @@
   },
   "member.push.messages.updateFailed": {
     "ko": "알림 설정 변경에 실패했습니다.",
-    "en": "Failed to update notification settings.",
+    "en": "Couldn't update notification settings.",
     "web": ["member.push.messages.updateFailed"]
   },
   "member.push.sectionTitle": {
@@ -1154,14 +1173,16 @@
     "ios": ["Settings/settings.sessions.browserLabel"]
   },
   "member.sessions.createdAt": {
-    "ko": "최초",
+    "ko": "생성",
     "en": "Created",
-    "web": ["member.sessions.createdAt"]
+    "web": ["member.sessions.createdAt"],
+    "ios": ["Settings/settings.sessions.created"]
   },
   "member.sessions.current": {
-    "ko": "현재",
-    "en": "Current",
-    "web": ["member.sessions.current"]
+    "ko": "현재 접속",
+    "en": "Current session",
+    "web": ["member.sessions.current"],
+    "ios": ["Settings/settings.sessions.current"]
   },
   "member.sessions.currentLogin": {
     "ko": "현재 접속",
@@ -1241,7 +1262,7 @@
   },
   "member.sessions.signOutFailed": {
     "ko": "세션 종료에 실패했습니다.",
-    "en": "Failed to end the session.",
+    "en": "Couldn't end the session.",
     "web": ["member.sessions.signOutFailed"]
   },
   "member.sessions.signOutOthersAction": {
@@ -1252,12 +1273,15 @@
   "member.sessions.signOutOthersButton": {
     "ko": "전체 접속 종료",
     "en": "Sign out other sessions",
-    "web": ["member.sessions.signOutOthersButton"]
+    "web": ["member.sessions.signOutOthersButton"],
+    "ios": ["Settings/settings.sessions.revokeOthers"]
   },
   "member.sessions.signOutOthersConfirm": {
     "ko": "현재 접속을 제외한 {count}개의 다른 기기에서 모두 로그아웃됩니다.",
     "en": "This signs out {count} other devices and keeps your current session.",
-    "web": ["member.sessions.signOutOthersConfirm"]
+    "web": ["member.sessions.signOutOthersConfirm"],
+    "ios": ["Settings/settings.sessions.revokeOthersMessage"],
+    "iosKeepBraces": true
   },
   "member.sessions.signOutOthersSuccess": {
     "ko": "{count}개의 세션이 종료되었습니다.",
@@ -1283,37 +1307,37 @@
     "iosKeepBraces": true
   },
   "member.sso.alreadyLinkedMessage": {
-    "ko": "이미 다른 Dutypark 계정에 연동된 {provider} 계정입니다. 다른 {provider} 계정으로 다시 시도해 주세요.",
+    "ko": "이미 다른 Dutypark 계정에 연결된 {provider} 계정입니다. 다른 {provider} 계정으로 다시 시도해 주세요.",
     "en": "This {provider} account is already linked to another Dutypark account. Please try again with a different {provider} account.",
     "web": ["member.sso.alreadyLinkedMessage"]
   },
   "member.sso.alreadyLinkedTitle": {
-    "ko": "소셜 계정 연동 실패",
-    "en": "Social account linking failed",
+    "ko": "소셜 계정 연결 실패",
+    "en": "Couldn't connect the social account",
     "web": ["member.sso.alreadyLinkedTitle"]
   },
   "member.sso.apple.invalidCredential": {
     "ko": "Apple 인증 응답을 확인할 수 없습니다. 다시 시도해 주세요.",
-    "en": "The Apple authorization response could not be verified. Please try again.",
+    "en": "Couldn't verify the Apple authorization response. Please try again.",
     "web": ["member.sso.apple.invalidCredential"]
   },
   "member.sso.apple.linkFailed": {
-    "ko": "Apple 계정 연동에 실패했습니다.",
-    "en": "Failed to connect your Apple account.",
+    "ko": "Apple 계정 연결에 실패했습니다.",
+    "en": "Couldn't connect your Apple account.",
     "web": ["member.sso.apple.linkFailed"]
   },
   "member.sso.apple.providerUnavailable": {
     "ko": "Apple 인증을 시작할 수 없습니다. 잠시 후 다시 시도해 주세요.",
-    "en": "Unable to start Apple authorization. Please try again later.",
+    "en": "Couldn't start Apple authorization. Please try again later.",
     "web": ["member.sso.apple.providerUnavailable"]
   },
   "member.sso.apple.refreshFailed": {
-    "ko": "Apple 계정은 연동되었지만 최신 상태를 불러오지 못했습니다. 페이지를 새로고침해 주세요.",
-    "en": "Your Apple account was connected, but the latest status could not be loaded. Please refresh the page.",
+    "ko": "Apple 계정은 연결되었지만 최신 상태를 불러오지 못했습니다. 페이지를 새로고침해 주세요.",
+    "en": "Your Apple account was connected, but the latest status couldn't be loaded. Please refresh the page.",
     "web": ["member.sso.apple.refreshFailed"]
   },
   "member.sso.apple.refreshFailedTitle": {
-    "ko": "Apple 계정 연동 완료",
+    "ko": "Apple 계정 연결 완료",
     "en": "Apple account connected",
     "web": ["member.sso.apple.refreshFailedTitle"]
   },
@@ -1328,52 +1352,53 @@
     "web": ["member.sso.apple.retrying"]
   },
   "member.sso.connect": {
-    "ko": "연동하기",
+    "ko": "연결",
     "en": "Connect",
-    "web": ["member.sso.connect"]
+    "web": ["member.sso.connect"],
+    "ios": ["Settings/settings.social.connect"]
   },
   "member.sso.connected": {
-    "ko": "연동됨",
+    "ko": "연결됨",
     "en": "Connected",
     "web": ["member.sso.connected"]
   },
   "member.sso.connecting": {
-    "ko": "연동 중…",
+    "ko": "연결 중…",
     "en": "Connecting…",
     "web": ["member.sso.connecting"]
   },
   "member.sso.linkSuccess": {
-    "ko": "{provider} 계정이 연동되었습니다.",
+    "ko": "{provider} 계정이 연결되었습니다.",
     "en": "Your {provider} account has been linked.",
     "web": ["member.sso.linkSuccess"]
   },
   "member.sso.prompts.appleMessage": {
-    "ko": "Apple 계정을 연동하면 Apple 로그인으로 간편하게 접속할 수 있습니다. Apple 인증 창을 엽니다.",
+    "ko": "Apple 계정을 연결하면 Apple 로그인으로 간편하게 접속할 수 있습니다. Apple 인증 창을 엽니다.",
     "en": "Connect your Apple account for easier sign-in. An Apple authorization window will open.",
     "web": ["member.sso.prompts.appleMessage"]
   },
   "member.sso.prompts.appleTitle": {
-    "ko": "Apple 계정 연동",
+    "ko": "Apple 계정 연결",
     "en": "Connect Apple account",
     "web": ["member.sso.prompts.appleTitle"]
   },
   "member.sso.prompts.kakaoMessage": {
-    "ko": "카카오 계정을 연동하면 카카오 로그인으로 간편하게 접속할 수 있습니다. 카카오 로그인 페이지로 이동합니다.",
+    "ko": "카카오 계정을 연결하면 카카오 로그인으로 간편하게 접속할 수 있습니다. 카카오 로그인 페이지로 이동합니다.",
     "en": "Connect your Kakao account for easier sign-in. You will be redirected to the Kakao sign-in page.",
     "web": ["member.sso.prompts.kakaoMessage"]
   },
   "member.sso.prompts.kakaoTitle": {
-    "ko": "카카오 계정 연동",
+    "ko": "카카오 계정 연결",
     "en": "Connect Kakao account",
     "web": ["member.sso.prompts.kakaoTitle"]
   },
   "member.sso.prompts.naverMessage": {
-    "ko": "네이버 계정을 연동하면 네이버 로그인으로 간편하게 접속할 수 있습니다. 네이버 로그인 페이지로 이동합니다.",
+    "ko": "네이버 계정을 연결하면 네이버 로그인으로 간편하게 접속할 수 있습니다. 네이버 로그인 페이지로 이동합니다.",
     "en": "Connect your Naver account for easier sign-in. You will be redirected to the Naver sign-in page.",
     "web": ["member.sso.prompts.naverMessage"]
   },
   "member.sso.prompts.naverTitle": {
-    "ko": "네이버 계정 연동",
+    "ko": "네이버 계정 연결",
     "en": "Connect Naver account",
     "web": ["member.sso.prompts.naverTitle"]
   },
@@ -1393,22 +1418,23 @@
     "web": ["member.sso.providers.naver"]
   },
   "member.sso.sectionTitle": {
-    "ko": "소셜 계정 연동",
+    "ko": "소셜 계정 연결",
     "en": "Social Sign-in",
     "web": ["member.sso.sectionTitle"]
   },
   "member.sso.startFailed": {
-    "ko": "소셜 계정 연동을 시작하지 못했습니다.",
-    "en": "Failed to start social account linking.",
+    "ko": "소셜 계정 연결을 시작하지 못했습니다.",
+    "en": "Couldn't start social account linking.",
     "web": ["member.sso.startFailed"]
   },
   "member.sso.unlink.action": {
-    "ko": "연동 해제",
+    "ko": "연결 해제",
     "en": "Disconnect",
-    "web": ["member.sso.unlink.action"]
+    "web": ["member.sso.unlink.action"],
+    "ios": ["Settings/settings.social.unlink"]
   },
   "member.sso.unlink.appleAuthorizationDescription": {
-    "ko": "Apple 연동을 해제하면 Dutypark가 먼저 Apple 인증 권한을 철회한 뒤 연결 정보를 삭제합니다. 철회에 실패하면 Apple 권한과 Dutypark 연결 정보가 모두 유지됩니다.",
+    "ko": "Apple 연결을 해제하면 Dutypark가 먼저 Apple 인증 권한을 철회한 뒤 연결 정보를 삭제합니다. 철회에 실패하면 Apple 권한과 Dutypark 연결 정보가 모두 유지됩니다.",
     "en": "When you disconnect Apple, Dutypark first revokes its Apple authorization and then deletes the local connection. If revocation fails, both the Apple authorization and Dutypark connection remain active.",
     "web": ["member.sso.unlink.appleAuthorizationDescription"],
     "ios": ["Settings/settings.social.unlinkAppleDescription"]
@@ -1425,7 +1451,7 @@
     "ios": ["Settings/settings.social.unlinkAppleConfirmMessage"]
   },
   "member.sso.unlink.appleSuccess": {
-    "ko": "Apple 인증 권한을 철회하고 Dutypark 연동을 해제했습니다.",
+    "ko": "Apple 인증 권한을 철회하고 Dutypark 연결을 해제했습니다.",
     "en": "Apple authorization was revoked and the account was disconnected from Dutypark.",
     "web": ["member.sso.unlink.appleSuccess"]
   },
@@ -1435,37 +1461,37 @@
     "web": ["member.sso.unlink.confirmMessage"]
   },
   "member.sso.unlink.confirmTitle": {
-    "ko": "{provider} 연동을 해제할까요?",
+    "ko": "{provider} 연결을 해제할까요?",
     "en": "Disconnect {provider}?",
     "web": ["member.sso.unlink.confirmTitle"]
   },
   "member.sso.unlink.errors.appleProviderUnavailable": {
-    "ko": "Apple 인증 서버에서 권한 철회를 확인하지 못해 연동을 유지했습니다. 잠시 후 다시 시도해 주세요.",
-    "en": "Dutypark could not confirm revocation with Apple, so the connection was kept. Please try again later.",
+    "ko": "Apple 인증 서버에서 권한 철회를 확인하지 못해 연결을 유지했습니다. 잠시 후 다시 시도해 주세요.",
+    "en": "Dutypark couldn't confirm revocation with Apple, so the connection was kept. Please try again later.",
     "web": ["member.sso.unlink.errors.appleProviderUnavailable"]
   },
   "member.sso.unlink.errors.generic": {
-    "ko": "소셜 계정 연동을 해제하지 못했습니다. 다시 시도해 주세요.",
-    "en": "Failed to disconnect the social account. Please try again.",
+    "ko": "소셜 계정 연결을 해제하지 못했습니다. 다시 시도해 주세요.",
+    "en": "Couldn't disconnect the social account. Please try again.",
     "web": ["member.sso.unlink.errors.generic"]
   },
   "member.sso.unlink.errors.impersonationForbidden": {
-    "ko": "다른 계정을 관리 중일 때는 소셜 연동을 해제할 수 없습니다. 내 계정으로 돌아온 뒤 다시 시도해 주세요.",
+    "ko": "다른 계정을 관리 중일 때는 소셜 연결을 해제할 수 없습니다. 내 계정으로 돌아온 뒤 다시 시도해 주세요.",
     "en": "You cannot disconnect social accounts while managing another account. Return to your own account and try again.",
     "web": ["member.sso.unlink.errors.impersonationForbidden"]
   },
   "member.sso.unlink.errors.lastAuthenticationMethod": {
-    "ko": "연결된 다른 소셜 계정이 최소 1개는 남아 있어야 합니다. 다른 소셜 계정을 연동한 뒤 다시 시도해 주세요.",
+    "ko": "연결된 다른 소셜 계정이 최소 1개는 남아 있어야 합니다. 다른 소셜 계정을 연결한 뒤 다시 시도해 주세요.",
     "en": "You must keep at least one other connected social account. Connect another social account and try again.",
     "web": ["member.sso.unlink.errors.lastAuthenticationMethod"]
   },
   "member.sso.unlink.lastSocialReason": {
-    "ko": "이 계정의 연동을 해제하려면 다른 소셜 계정을 먼저 연동해 주세요.",
+    "ko": "이 계정의 연결을 해제하려면 다른 소셜 계정을 먼저 연결해 주세요.",
     "en": "Connect another social account before disconnecting this one.",
     "web": ["member.sso.unlink.lastSocialReason"]
   },
   "member.sso.unlink.localMappingDescription": {
-    "ko": "Dutypark는 이 {provider} 계정과의 연결 정보만 보관합니다. 연동을 해제하면 이 연결 정보만 삭제되며, {provider} 계정과 제공자 측 인증 권한은 그대로 유지됩니다.",
+    "ko": "Dutypark는 이 {provider} 계정과의 연결 정보만 보관합니다. 연결을 해제하면 이 연결 정보만 삭제되며, {provider} 계정과 제공자 측 인증 권한은 그대로 유지됩니다.",
     "en": "Dutypark stores a local mapping to this {provider} account. Disconnecting removes only that mapping; your {provider} account and provider-side authorization remain active.",
     "web": ["member.sso.unlink.localMappingDescription"]
   },
@@ -1475,22 +1501,22 @@
     "web": ["member.sso.unlink.localMappingTitle"]
   },
   "member.sso.unlink.manageAction": {
-    "ko": "{provider} 연동 관리",
+    "ko": "{provider} 연결 관리",
     "en": "Manage {provider} connection",
     "web": ["member.sso.unlink.manageAction"]
   },
   "member.sso.unlink.manageHint": {
-    "ko": "소셜 계정 연동 설정을 엽니다.",
+    "ko": "소셜 계정 연결 설정을 엽니다.",
     "en": "Opens the social account connection settings.",
     "web": ["member.sso.unlink.manageHint"]
   },
   "member.sso.unlink.modalTitle": {
-    "ko": "{provider} 연동 관리",
+    "ko": "{provider} 연결 관리",
     "en": "{provider} connection",
     "web": ["member.sso.unlink.modalTitle"]
   },
   "member.sso.unlink.success": {
-    "ko": "Dutypark에서 {provider} 연동을 해제했습니다.",
+    "ko": "Dutypark에서 {provider} 연결을 해제했습니다.",
     "en": "{provider} has been disconnected from Dutypark.",
     "web": ["member.sso.unlink.success"]
   },
@@ -1525,9 +1551,10 @@
     "web": ["member.theme.options.light"]
   },
   "member.theme.sectionTitle": {
-    "ko": "화면 테마 설정",
+    "ko": "테마",
     "en": "Theme",
-    "web": ["member.theme.sectionTitle"]
+    "web": ["member.theme.sectionTitle"],
+    "ios": ["Settings/settings.theme"]
   },
   "member.visibility.audience.emptyFamily": {
     "ko": "가족으로 지정한 친구가 없어 지금은 나만 볼 수 있습니다",
@@ -1582,9 +1609,10 @@
     "ios": ["Settings/settings.visibility.modalDescription"]
   },
   "member.visibility.modalHint": {
-    "ko": "선택시 변경 사항이 즉시 저장됩니다.",
-    "en": "Changes are saved immediately when you select an option.",
-    "web": ["member.visibility.modalHint"]
+    "ko": "선택 시 변경 사항이 즉시 저장됩니다.",
+    "en": "Changes are saved immediately when selected.",
+    "web": ["member.visibility.modalHint"],
+    "ios": ["Settings/settings.visibility.modalHint"]
   },
   "member.visibility.modalTitle": {
     "ko": "시간표 공개 대상 설정",
@@ -1632,9 +1660,10 @@
     "ios": ["Settings/settings.visibility.public.description"]
   },
   "member.visibility.options.public.label": {
-    "ko": "누구나",
+    "ko": "전체 공개",
     "en": "Everyone",
-    "web": ["member.visibility.options.public.label"]
+    "web": ["member.visibility.options.public.label"],
+    "ios": ["Settings/settings.visibility.public"]
   },
   "member.visibility.sectionTitle": {
     "ko": "시간표 공개 설정",
@@ -1644,7 +1673,7 @@
   },
   "member.visibility.updateFailed": {
     "ko": "공개 설정 변경에 실패했습니다.",
-    "en": "Failed to update the visibility setting.",
+    "en": "Couldn't update the visibility setting.",
     "web": ["member.visibility.updateFailed"]
   }
 }

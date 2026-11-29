@@ -21,7 +21,7 @@ struct TodoLocalizationParityTests {
     func statusNamesMatchEverywhere() {
         #expect(TodoStatus.inProgress.shortTitleKey == "todo.statusShort.inProgress")
         let expected: [(TodoStatus, String, String)] = [
-            (.todo, "할 일", "To do"),
+            (.todo, "할 일", "To-do"),
             (.inProgress, "진행 중", "In progress"),
             (.done, "완료", "Done"),
         ]
@@ -58,7 +58,7 @@ struct TodoLocalizationParityTests {
         )
         #expect(
             todoLocalized("todo.confirm.clearCompletedMessage", locale: Locale(identifier: "en"))
-                == "Tasks you created will be deleted, and tagged tasks will be removed from your board only."
+                == "Items you created will be deleted. Tagged items will only be removed from your board."
         )
         #expect(
             todoLocalized("todo.success.clearCompletedTitle", locale: Locale(identifier: "ko"))

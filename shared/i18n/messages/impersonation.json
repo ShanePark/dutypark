@@ -31,7 +31,7 @@
   },
   "impersonation.messages.restoreFailed": {
     "ko": "원래 계정으로 복귀하는데 실패했습니다.",
-    "en": "Failed to return to the original account.",
+    "en": "Couldn't return to the original account.",
     "web": ["impersonation.messages.restoreFailed"]
   },
   "impersonation.messages.sessionExpiredLogin": {

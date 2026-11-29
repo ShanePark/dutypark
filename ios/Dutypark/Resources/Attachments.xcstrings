@@ -342,7 +342,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The photo could not be converted."
+            "value" : "Couldn't convert the photo."
           }
         },
         "ko" : {
@@ -358,7 +358,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Failed to delete the attachment."
+            "value" : "Couldn't delete the attachment."
           }
         },
         "ko" : {
@@ -374,7 +374,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Failed to discard uploaded files."
+            "value" : "Couldn't discard uploaded files."
           }
         },
         "ko" : {
@@ -390,7 +390,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Failed to download the attachment."
+            "value" : "Couldn't download the attachment."
           }
         },
         "ko" : {
@@ -422,7 +422,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Failed to load attachments."
+            "value" : "Couldn't load attachments."
           }
         },
         "ko" : {
@@ -438,7 +438,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Failed to change the attachment order."
+            "value" : "Couldn't change the attachment order."
           }
         },
         "ko" : {
@@ -486,7 +486,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The selected file could not be read."
+            "value" : "Couldn't read the selected file."
           }
         },
         "ko" : {
@@ -502,7 +502,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Failed to upload the attachment."
+            "value" : "Couldn't upload the attachment."
           }
         },
         "ko" : {
@@ -534,13 +534,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Loading attachments"
+            "value" : "Loading attachments…"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "첨부파일을 불러오는 중"
+            "value" : "첨부파일을 불러오는 중…"
           }
         }
       }

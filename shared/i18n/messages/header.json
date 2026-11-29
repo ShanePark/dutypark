@@ -6,7 +6,7 @@
   },
   "header.actions.languageUpdateFailed": {
     "ko": "앱 언어 설정을 저장하지 못했습니다.",
-    "en": "Failed to update the app language.",
+    "en": "Couldn't update the app language.",
     "web": ["header.actions.languageUpdateFailed"]
   },
   "header.actions.login": {
@@ -31,8 +31,9 @@
   },
   "header.menu.friends": {
     "ko": "친구 관리",
-    "en": "Friends",
-    "web": ["header.menu.friends"]
+    "en": "Manage friends",
+    "web": ["header.menu.friends"],
+    "ios": ["Social/social.title"]
   },
   "header.menu.guide": {
     "ko": "이용 안내",
@@ -65,6 +66,7 @@
   "header.menu.todo": {
     "ko": "할 일",
     "en": "To-do",
-    "web": ["header.menu.todo"]
+    "web": ["footer.todo", "header.menu.todo"],
+    "ios": ["Localizable/tab.todo"]
   }
 }

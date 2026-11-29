@@ -1,7 +1,7 @@
 {
   "guide.status.guideLoadFailed": {
     "ko": "이용 안내를 불러오지 못했습니다.",
-    "en": "Failed to load the guide.",
+    "en": "Couldn't load the guide.",
     "web": ["guide.status.guideLoadFailed"]
   },
   "guide.status.loadingGuide": {
@@ -16,12 +16,12 @@
   },
   "guide.status.releaseNotesLoadFailed": {
     "ko": "업데이트 내역을 불러오지 못했습니다.",
-    "en": "Failed to load release notes.",
+    "en": "Couldn't load release notes.",
     "web": ["guide.status.releaseNotesLoadFailed"]
   },
   "guide.status.releaseNotesLoadMoreFailed": {
     "ko": "업데이트 내역을 더 불러오지 못했습니다.",
-    "en": "Failed to load more release notes.",
+    "en": "Couldn't load more release notes.",
     "web": ["guide.status.releaseNotesLoadMoreFailed"]
   },
   "guide.tabs.guide": {

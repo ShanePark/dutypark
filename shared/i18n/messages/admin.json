@@ -132,7 +132,7 @@
   },
   "admin.dashboard.messages.changePasswordFailed": {
     "ko": "비밀번호를 변경하지 못했습니다.",
-    "en": "Failed to change the password.",
+    "en": "Couldn't change the password.",
     "web": ["admin.dashboard.messages.changePasswordFailed"]
   },
   "admin.dashboard.messages.changePasswordSuccess": {
@@ -142,7 +142,7 @@
   },
   "admin.dashboard.messages.endAllFailed": {
     "ko": "세션을 종료하지 못했습니다.",
-    "en": "Failed to end the sessions.",
+    "en": "Couldn't end the sessions.",
     "web": ["admin.dashboard.messages.endAllFailed"]
   },
   "admin.dashboard.messages.endAllMessage": {
@@ -162,12 +162,12 @@
   },
   "admin.dashboard.messages.loadMemberDetailFailed": {
     "ko": "회원 상세 정보를 불러오지 못했습니다.",
-    "en": "Failed to load member details.",
+    "en": "Couldn't load member details.",
     "web": ["admin.dashboard.messages.loadMemberDetailFailed"]
   },
   "admin.dashboard.messages.loadMembersFailed": {
     "ko": "회원 목록을 불러오지 못했습니다.",
-    "en": "Failed to load members.",
+    "en": "Couldn't load members.",
     "web": ["admin.dashboard.messages.loadMembersFailed"]
   },
   "admin.dashboard.messages.revokeSessionConfirm": {
@@ -177,7 +177,7 @@
   },
   "admin.dashboard.messages.revokeSessionFailed": {
     "ko": "세션을 종료하지 못했습니다.",
-    "en": "Failed to end the session.",
+    "en": "Couldn't end the session.",
     "web": ["admin.dashboard.messages.revokeSessionFailed"]
   },
   "admin.dashboard.messages.revokeSessionSuccess": {
@@ -347,7 +347,7 @@
   },
   "admin.dashboard.stats.loadFailed": {
     "ko": "회원 통계를 불러오지 못했습니다.",
-    "en": "Failed to load member stats.",
+    "en": "Couldn't load member stats.",
     "web": ["admin.dashboard.stats.loadFailed"]
   },
   "admin.dashboard.stats.newThisWeek": {
@@ -587,7 +587,7 @@
   },
   "admin.inquiries.messages.copyEmailFailed": {
     "ko": "이메일 주소 복사에 실패했습니다.",
-    "en": "Failed to copy the email address.",
+    "en": "Couldn't copy the email address.",
     "web": ["admin.inquiries.messages.copyEmailFailed"]
   },
   "admin.inquiries.messages.copyEmailSuccess": {
@@ -597,17 +597,17 @@
   },
   "admin.inquiries.messages.loadDetailFailed": {
     "ko": "문의 상세 정보를 불러오는 데 실패했습니다.",
-    "en": "Failed to load the inquiry details.",
+    "en": "Couldn't load the inquiry details.",
     "web": ["admin.inquiries.messages.loadDetailFailed"]
   },
   "admin.inquiries.messages.loadFailed": {
     "ko": "문의 목록을 불러오는 데 실패했습니다.",
-    "en": "Failed to load the inquiry list.",
+    "en": "Couldn't load the inquiry list.",
     "web": ["admin.inquiries.messages.loadFailed"]
   },
   "admin.inquiries.messages.saveFailed": {
     "ko": "문의 처리 내용을 저장하지 못했습니다.",
-    "en": "Failed to save the inquiry details.",
+    "en": "Couldn't save the inquiry details.",
     "web": ["admin.inquiries.messages.saveFailed"]
   },
   "admin.inquiries.messages.saveSuccess": {
@@ -617,7 +617,7 @@
   },
   "admin.inquiries.messages.updateStatusFailed": {
     "ko": "문의 상태 변경에 실패했습니다.",
-    "en": "Failed to update the inquiry status.",
+    "en": "Couldn't update the inquiry status.",
     "web": ["admin.inquiries.messages.updateStatusFailed"]
   },
   "admin.inquiries.messages.updateStatusSuccess": {
@@ -912,7 +912,7 @@
   },
   "admin.memberDetail.history.loadFailed": {
     "ko": "조치 이력을 불러오지 못했습니다.",
-    "en": "Failed to load the action history.",
+    "en": "Couldn't load the action history.",
     "web": ["admin.memberDetail.history.loadFailed"]
   },
   "admin.memberDetail.history.loadMore": {
@@ -1002,7 +1002,7 @@
   },
   "admin.memberDetail.sessions.loadFailed": {
     "ko": "세션을 불러오지 못했습니다.",
-    "en": "Failed to load sessions.",
+    "en": "Couldn't load sessions.",
     "web": ["admin.memberDetail.sessions.loadFailed"]
   },
   "admin.memberDetail.sessions.loadMore": {
@@ -1087,7 +1087,7 @@
   },
   "admin.memberDetail.suspension.suspendFailed": {
     "ko": "계정 정지에 실패했습니다.",
-    "en": "Failed to suspend the account.",
+    "en": "Couldn't suspend the account.",
     "web": ["admin.memberDetail.suspension.suspendFailed"]
   },
   "admin.memberDetail.suspension.suspendSuccess": {
@@ -1112,7 +1112,7 @@
   },
   "admin.memberDetail.suspension.unsuspendFailed": {
     "ko": "정지 해제에 실패했습니다.",
-    "en": "Failed to lift the suspension.",
+    "en": "Couldn't lift the suspension.",
     "web": ["admin.memberDetail.suspension.unsuspendFailed"]
   },
   "admin.memberDetail.suspension.unsuspendSuccess": {
@@ -2155,7 +2155,7 @@
   },
   "admin.teamList.messages.createFailed": {
     "ko": "팀 생성에 실패했습니다.",
-    "en": "Failed to create the team.",
+    "en": "Couldn't create the team.",
     "web": ["admin.teamList.messages.createFailed"]
   },
   "admin.teamList.messages.createSuccess": {
@@ -2165,12 +2165,12 @@
   },
   "admin.teamList.messages.loadFailed": {
     "ko": "팀 목록을 불러오는 데 실패했습니다.",
-    "en": "Failed to load the team list.",
+    "en": "Couldn't load the team list.",
     "web": ["admin.teamList.messages.loadFailed"]
   },
   "admin.teamList.messages.nameCheckFailed": {
     "ko": "팀 이름 확인에 실패했습니다.",
-    "en": "Failed to check the team name.",
+    "en": "Couldn't check the team name.",
     "web": ["admin.teamList.messages.nameCheckFailed"]
   },
   "admin.teamList.modal.checkButton": {

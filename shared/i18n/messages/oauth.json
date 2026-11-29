@@ -1,9 +1,4 @@
 {
-  "OAuth/auth.oauth.apple": {
-    "ko": "Apple로 로그인",
-    "en": "Continue with Apple",
-    "ios": ["OAuth/auth.oauth.apple"]
-  },
   "OAuth/auth.oauth.divider": {
     "ko": "소셜 로그인",
     "en": "Social login",
@@ -11,7 +6,7 @@
   },
   "OAuth/auth.oauth.error": {
     "ko": "소셜 로그인에 실패했습니다. 다시 시도해 주세요.",
-    "en": "Social login failed. Please try again.",
+    "en": "Couldn't sign in with your social account. Please try again.",
     "ios": ["OAuth/auth.oauth.error"]
   },
   "OAuth/auth.oauth.kakao": {
@@ -46,7 +41,7 @@
   },
   "OAuth/auth.oauth.signup.error": {
     "ko": "회원가입에 실패했습니다.",
-    "en": "Could not create your account.",
+    "en": "Couldn't create your account.",
     "ios": ["OAuth/auth.oauth.signup.error"]
   },
   "OAuth/auth.oauth.signup.name": {
@@ -71,27 +66,12 @@
   },
   "OAuth/auth.oauth.signup.policyError": {
     "ko": "필수 약관을 불러오지 못했습니다.",
-    "en": "Could not load the required policies.",
+    "en": "Couldn't load the required policies.",
     "ios": ["OAuth/auth.oauth.signup.policyError"]
   },
   "OAuth/auth.oauth.signup.submit": {
     "ko": "가입하기",
     "en": "Create account",
     "ios": ["OAuth/auth.oauth.signup.submit"]
-  },
-  "OAuth/auth.oauth.signup.terms": {
-    "ko": "서비스 이용약관",
-    "en": "Terms of Service",
-    "ios": ["OAuth/auth.oauth.signup.terms"]
-  },
-  "OAuth/auth.oauth.signup.title": {
-    "ko": "회원가입",
-    "en": "Create account",
-    "ios": ["OAuth/auth.oauth.signup.title"]
-  },
-  "OAuth/auth.oauth.signup.viewPolicy": {
-    "ko": "전체보기",
-    "en": "View full text",
-    "ios": ["OAuth/auth.oauth.signup.viewPolicy"]
   }
 }

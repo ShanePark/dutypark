@@ -1,43 +1,18 @@
 {
-  "Calendar/calendar.aiConsent.prompt.agree": {
-    "ko": "동의하고 자동 인식",
-    "en": "Agree and recognize",
-    "ios": ["Calendar/calendar.aiConsent.prompt.agree"]
-  },
-  "Calendar/calendar.aiConsent.prompt.decline": {
-    "ko": "동의하지 않고 그대로 저장",
-    "en": "Save without AI",
-    "ios": ["Calendar/calendar.aiConsent.prompt.decline"]
-  },
   "Calendar/calendar.aiConsent.prompt.message": {
     "ko": "시간 추출을 위해 일정 날짜와 내용 텍스트를 외부 AI 처리 서비스로 전송합니다. 회원·팀 식별자는 전송하지 않습니다. 선택 사항이며 설정에서 철회할 수 있고, 수동 시간 입력도 항상 가능합니다. 동의 처리에 실패해도 일정은 AI 없이 저장됩니다.",
     "en": "To extract a time, the schedule date and text content are sent to an external AI processing service. Member and team identifiers are not sent. This is optional, can be withdrawn in Settings, and manual time entry is always available. If the consent request fails, the schedule is still saved without AI.",
     "ios": ["Calendar/calendar.aiConsent.prompt.message"]
-  },
-  "Calendar/calendar.aiConsent.prompt.title": {
-    "ko": "AI로 일정 시간을 인식할까요?",
-    "en": "Recognize a time with AI?",
-    "ios": ["Calendar/calendar.aiConsent.prompt.title"]
   },
   "Calendar/calendar.block.confirm.action": {
     "ko": "차단",
     "en": "Block",
     "ios": ["Calendar/calendar.block.confirm.action"]
   },
-  "Calendar/calendar.block.confirm.message": {
-    "ko": "차단하면 친구 관계가 해제되고 서로의 달력·검색·요청·알림이 차단됩니다. 같은 팀 근무표는 계속 표시됩니다.",
-    "en": "Blocking removes the friendship and blocks each other's calendar, search, requests and notifications. Duty rosters for the same team stay visible.",
-    "ios": ["Calendar/calendar.block.confirm.message"]
-  },
   "Calendar/calendar.block.member": {
     "ko": "사용자 차단",
     "en": "Block user",
     "ios": ["Calendar/calendar.block.member"]
-  },
-  "Calendar/calendar.compare": {
-    "ko": "근무 함께 보기",
-    "en": "Compare duties",
-    "ios": ["Calendar/calendar.compare"]
   },
   "Calendar/calendar.compare.clear": {
     "ko": "선택 해제",
@@ -59,11 +34,6 @@
     "ko": "내 근무 보기",
     "en": "My duties",
     "ios": ["Calendar/calendar.compare.mine"]
-  },
-  "Calendar/calendar.compare.noTeam": {
-    "ko": "소속 팀 없음",
-    "en": "No team",
-    "ios": ["Calendar/calendar.compare.noTeam"]
   },
   "Calendar/calendar.compare.reset": {
     "ko": "초기화",
@@ -115,11 +85,6 @@
     "en": "Private",
     "ios": ["Calendar/calendar.dday.private"]
   },
-  "Calendar/calendar.dday.title": {
-    "ko": "D-Day",
-    "en": "D-Days",
-    "ios": ["Calendar/calendar.dday.title"]
-  },
   "Calendar/calendar.dday.unpin": {
     "ko": "고정 해제",
     "en": "Unpin",
@@ -140,11 +105,6 @@
     "en": "Upload roster",
     "ios": ["Calendar/calendar.duty.excel"]
   },
-  "Calendar/calendar.duty.excel.failed": {
-    "ko": "근무표 업로드에 실패했습니다.",
-    "en": "Failed to upload the duty file.",
-    "ios": ["Calendar/calendar.duty.excel.failed"]
-  },
   "Calendar/calendar.duty.excel.period": {
     "ko": "기간: {arg1} – {arg2}",
     "en": "Period: {arg1} – {arg2}",
@@ -158,11 +118,6 @@
     "ios": ["Calendar/calendar.duty.excel.success"],
     "iosArgs": ["arg1:d", "arg2:d"]
   },
-  "Calendar/calendar.duty.excel.title": {
-    "ko": "근무표 업로드",
-    "en": "Roster upload",
-    "ios": ["Calendar/calendar.duty.excel.title"]
-  },
   "Calendar/calendar.duty.excel.tooLarge": {
     "ko": "파일은 10MB 미만이어야 합니다.",
     "en": "The file must be smaller than 10 MB.",
@@ -173,11 +128,6 @@
     "en": "You cannot enter or change duties until you belong to a team.",
     "ios": ["Calendar/calendar.duty.noTeam.message"]
   },
-  "Calendar/calendar.duty.noTeam.openTeam": {
-    "ko": "팀 메뉴로 이동",
-    "en": "Go to Team",
-    "ios": ["Calendar/calendar.duty.noTeam.openTeam"]
-  },
   "Calendar/calendar.duty.noTeam.title": {
     "ko": "팀에 소속되어야 근무를 입력할 수 있습니다",
     "en": "Join a team to enter duties",
@@ -187,11 +137,6 @@
     "ko": "근무를 선택하면 저장 후 다음 날로 이동합니다.",
     "en": "Choose a duty to save it and move to the next day.",
     "ios": ["Calendar/calendar.duty.quick.description"]
-  },
-  "Calendar/calendar.duty.quick.exit": {
-    "ko": "편집 종료",
-    "en": "Exit edit mode",
-    "ios": ["Calendar/calendar.duty.quick.exit"]
   },
   "Calendar/calendar.duty.quick.start": {
     "ko": "편집 모드",
@@ -205,22 +150,22 @@
   },
   "Calendar/calendar.error.delete": {
     "ko": "삭제하지 못했습니다.",
-    "en": "Could not delete the item.",
+    "en": "Couldn't delete the item.",
     "ios": ["Calendar/calendar.error.delete"]
   },
   "Calendar/calendar.error.load": {
     "ko": "캘린더를 불러오지 못했습니다.",
-    "en": "Could not load the calendar.",
+    "en": "Couldn't load the calendar.",
     "ios": ["Calendar/calendar.error.load"]
   },
   "Calendar/calendar.error.save": {
     "ko": "변경 사항을 저장하지 못했습니다.",
-    "en": "Could not save the change.",
+    "en": "Couldn't save the change.",
     "ios": ["Calendar/calendar.error.save"]
   },
   "Calendar/calendar.error.search": {
     "ko": "검색하지 못했습니다.",
-    "en": "Search failed.",
+    "en": "Couldn't complete the search.",
     "ios": ["Calendar/calendar.error.search"]
   },
   "Calendar/calendar.error.title": {
@@ -228,20 +173,10 @@
     "en": "Something went wrong",
     "ios": ["Calendar/calendar.error.title"]
   },
-  "Calendar/calendar.loading": {
-    "ko": "캘린더를 불러오는 중",
-    "en": "Loading calendar",
-    "ios": ["Calendar/calendar.loading"]
-  },
   "Calendar/calendar.member.back": {
     "ko": "뒤로",
     "en": "Back",
     "ios": ["Calendar/calendar.member.back"]
-  },
-  "Calendar/calendar.month.choose": {
-    "ko": "연월 선택",
-    "en": "Choose month",
-    "ios": ["Calendar/calendar.month.choose"]
   },
   "Calendar/calendar.month.current": {
     "ko": "이번 달",
@@ -332,11 +267,6 @@
     "en": "Effective from",
     "ios": ["Calendar/calendar.pattern.effectiveFrom"]
   },
-  "Calendar/calendar.pattern.holidayOff": {
-    "ko": "공휴일 휴무",
-    "en": "Off on holidays",
-    "ios": ["Calendar/calendar.pattern.holidayOff"]
-  },
   "Calendar/calendar.pattern.unavailable": {
     "ko": "근무 패턴을 설정할 수 없습니다.",
     "en": "Duty patterns are unavailable.",
@@ -361,11 +291,6 @@
     "ko": "제목",
     "en": "Title",
     "ios": ["Calendar/calendar.schedule.content"]
-  },
-  "Calendar/calendar.schedule.content.placeholder": {
-    "ko": "일정 제목을 입력하세요",
-    "en": "Schedule title",
-    "ios": ["Calendar/calendar.schedule.content.placeholder"]
   },
   "Calendar/calendar.schedule.delete": {
     "ko": "일정 삭제",
@@ -494,12 +419,6 @@
     "en": "Search",
     "ios": ["Calendar/calendar.search.short"]
   },
-  "Calendar/calendar.search.summary": {
-    "ko": "\"{arg1}\" 검색 결과 {arg2}건",
-    "en": "\"{arg1}\" · {arg2} results",
-    "ios": ["Calendar/calendar.search.summary"],
-    "iosArgs": ["arg1", "arg2:lld"]
-  },
   "Calendar/calendar.share": {
     "ko": "캘린더 공유",
     "en": "Share calendar",
@@ -522,7 +441,7 @@
   },
   "Calendar/calendar.todo.manage": {
     "ko": "할 일",
-    "en": "Todos",
+    "en": "To-dos",
     "ios": ["Calendar/calendar.todo.manage"]
   },
   "Calendar/calendar.todo.reopen": {
@@ -537,7 +456,7 @@
   },
   "Calendar/calendar.todo.title": {
     "ko": "마감 할 일",
-    "en": "Due todos",
+    "en": "Due to-dos",
     "ios": ["Calendar/calendar.todo.title"]
   },
   "Calendar/calendar.visibility.family": {

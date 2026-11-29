@@ -102,7 +102,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Add Todo"
+            "value" : "Add to-do"
           }
         },
         "ko" : {
@@ -124,7 +124,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "완료항목 정리"
+            "value" : "완료 항목 정리"
           }
         }
       }
@@ -294,7 +294,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tasks you created will be deleted, and tagged tasks will be removed from your board only."
+            "value" : "Items you created will be deleted. Tagged items will only be removed from your board."
           }
         },
         "ko" : {
@@ -310,7 +310,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Clear completed tasks?"
+            "value" : "Clear completed items?"
           }
         },
         "ko" : {
@@ -326,7 +326,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This Todo and its attachments will be deleted."
+            "value" : "This to-do and its attachments will be deleted."
           }
         },
         "ko" : {
@@ -342,7 +342,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Delete Todo?"
+            "value" : "Delete this to-do?"
           }
         },
         "ko" : {
@@ -422,7 +422,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This Todo will be removed from your board."
+            "value" : "This to-do will be removed from your board."
           }
         },
         "ko" : {
@@ -470,7 +470,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Add a Todo to this status."
+            "value" : "Add a to-do to this status."
           }
         },
         "ko" : {
@@ -486,7 +486,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No Todos"
+            "value" : "No to-dos"
           }
         },
         "ko" : {
@@ -502,7 +502,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Failed to load attachments."
+            "value" : "Couldn't load attachments."
           }
         },
         "ko" : {
@@ -534,7 +534,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Failed to clear completed tasks."
+            "value" : "Couldn't clear completed items."
           }
         },
         "ko" : {
@@ -566,7 +566,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Failed to add the Todo."
+            "value" : "Couldn't add the to-do."
           }
         },
         "ko" : {
@@ -582,7 +582,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Failed to delete the Todo."
+            "value" : "Couldn't delete the to-do."
           }
         },
         "ko" : {
@@ -598,7 +598,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Failed to remove your tag."
+            "value" : "Couldn't remove your tag."
           }
         },
         "ko" : {
@@ -614,7 +614,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Failed to load Todos."
+            "value" : "Couldn't load to-dos."
           }
         },
         "ko" : {
@@ -630,7 +630,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The Todo could not be saved for later. Please try again."
+            "value" : "Couldn't save the to-do for later. Please try again."
           }
         },
         "ko" : {
@@ -662,7 +662,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Offline Todo creation supports plain Todos without tags or attachments."
+            "value" : "Offline to-do creation supports plain to-dos without tags or attachments."
           }
         },
         "ko" : {
@@ -678,7 +678,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Failed to reorder the Todo."
+            "value" : "Couldn't reorder the to-do."
           }
         },
         "ko" : {
@@ -694,7 +694,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Failed to change the status."
+            "value" : "Couldn't change the status."
           }
         },
         "ko" : {
@@ -710,7 +710,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todo error"
+            "value" : "To-do error"
           }
         },
         "ko" : {
@@ -726,7 +726,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Failed to update the Todo."
+            "value" : "Couldn't update the to-do."
           }
         },
         "ko" : {
@@ -828,7 +828,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "친구 태그"
+            "value" : "태그된 친구"
           }
         }
       }
@@ -854,7 +854,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Add Todo"
+            "value" : "Add to-do"
           }
         },
         "ko" : {
@@ -870,7 +870,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Edit Todo"
+            "value" : "Edit to-do"
           }
         },
         "ko" : {
@@ -902,7 +902,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Shared Todo"
+            "value" : "Shared to-do"
           }
         },
         "ko" : {
@@ -918,7 +918,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Loading Todos"
+            "value" : "Loading to-dos"
           }
         },
         "ko" : {
@@ -934,7 +934,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Offline — showing saved Todos"
+            "value" : "Offline — showing saved to-dos"
           }
         },
         "ko" : {
@@ -950,7 +950,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%d Todo(s) waiting to sync"
+            "value" : "%d to-do(s) waiting to sync"
           }
         },
         "ko" : {
@@ -998,7 +998,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To do"
+            "value" : "To-do"
           }
         },
         "ko" : {
@@ -1062,7 +1062,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To do"
+            "value" : "To-do"
           }
         },
         "ko" : {

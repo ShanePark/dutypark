@@ -1,9 +1,4 @@
 {
-  "Guest/guest.calendar.dday.title": {
-    "ko": "D-Day",
-    "en": "D-Days",
-    "ios": ["Guest/guest.calendar.dday.title"]
-  },
   "Guest/guest.calendar.duty": {
     "ko": "근무",
     "en": "Duty",
@@ -16,23 +11,13 @@
   },
   "Guest/guest.calendar.error.title": {
     "ko": "캘린더를 열 수 없습니다",
-    "en": "Could not open the calendar",
+    "en": "Couldn't open the calendar",
     "ios": ["Guest/guest.calendar.error.title"]
   },
   "Guest/guest.calendar.holidays": {
     "ko": "공휴일",
     "en": "Holidays",
     "ios": ["Guest/guest.calendar.holidays"]
-  },
-  "Guest/guest.calendar.loading": {
-    "ko": "캘린더를 불러오는 중",
-    "en": "Loading calendar",
-    "ios": ["Guest/guest.calendar.loading"]
-  },
-  "Guest/guest.calendar.month.choose": {
-    "ko": "연월 선택",
-    "en": "Choose month",
-    "ios": ["Guest/guest.calendar.month.choose"]
   },
   "Guest/guest.calendar.month.current": {
     "ko": "이번 달",
@@ -79,11 +64,6 @@
     "ko": "신고",
     "en": "Report",
     "ios": ["Guest/guest.calendar.report"]
-  },
-  "Guest/guest.calendar.report.loginMessage": {
-    "ko": "신고하려면 로그인이 필요합니다.",
-    "en": "You need to sign in to report.",
-    "ios": ["Guest/guest.calendar.report.loginMessage"]
   },
   "Guest/guest.calendar.report.loginTitle": {
     "ko": "로그인이 필요합니다",
@@ -182,7 +162,7 @@
   },
   "Guest/guest.feature.todo.description": {
     "ko": "까먹지 않는 일상을 위한 투두 보드. 드래그로 순서 변경, 완료 체크까지.",
-    "en": "A todo board for the things you do not want to forget. Drag to reorder and check off what is done.",
+    "en": "A to-do board for the things you do not want to forget. Drag to reorder and check off what is done.",
     "ios": ["Guest/guest.feature.todo.description"]
   },
   "Guest/guest.hero.subtitle": {
@@ -202,23 +182,13 @@
   },
   "Guest/guest.policy.error": {
     "ko": "정책을 불러올 수 없습니다.",
-    "en": "Could not load the policy.",
+    "en": "Couldn't load the policy.",
     "ios": ["Guest/guest.policy.error"]
-  },
-  "Guest/guest.policy.loading": {
-    "ko": "정책을 불러오는 중",
-    "en": "Loading policy",
-    "ios": ["Guest/guest.policy.loading"]
   },
   "Guest/guest.policy.terms": {
     "ko": "이용약관",
     "en": "Terms of Service",
     "ios": ["Guest/guest.policy.terms"]
-  },
-  "Guest/guest.policy.unavailable": {
-    "ko": "정책을 표시할 수 없습니다.",
-    "en": "The policy is unavailable.",
-    "ios": ["Guest/guest.policy.unavailable"]
   },
   "Guest/guest.start": {
     "ko": "시작하기",

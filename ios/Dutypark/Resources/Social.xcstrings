@@ -310,7 +310,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Blocked %@"
+            "value" : "Blocked on %@"
           }
         },
         "ko" : {
@@ -342,7 +342,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Blocking %@ removes your friend connection and blocks each other's calendar, search, requests and notifications. Duty schedules for the same team stay visible."
+            "value" : "Blocking %@ removes the friendship and hides both calendars, search results, requests and notifications from each other. Team duty rosters stay visible."
           }
         },
         "ko" : {
@@ -742,7 +742,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Failed to accept the request."
+            "value" : "Couldn't accept the request."
           }
         },
         "ko" : {
@@ -758,7 +758,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Failed to block the user."
+            "value" : "Couldn't block the user."
           }
         },
         "ko" : {
@@ -774,7 +774,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Failed to withdraw the request."
+            "value" : "Couldn't withdraw the request."
           }
         },
         "ko" : {
@@ -806,7 +806,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The request could not be completed."
+            "value" : "Couldn't complete the request."
           }
         },
         "ko" : {
@@ -822,7 +822,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Failed to load friends."
+            "value" : "Couldn't load friends."
           }
         },
         "ko" : {
@@ -838,7 +838,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Failed to reject the request."
+            "value" : "Couldn't reject the request."
           }
         },
         "ko" : {
@@ -854,7 +854,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Failed to remove the family connection."
+            "value" : "Couldn't remove the family connection."
           }
         },
         "ko" : {
@@ -870,7 +870,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Failed to remove the friend."
+            "value" : "Couldn't remove the friend."
           }
         },
         "ko" : {
@@ -886,7 +886,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Failed to update the friend order."
+            "value" : "Couldn't update the friend order."
           }
         },
         "ko" : {
@@ -902,7 +902,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Failed to search for friends."
+            "value" : "Couldn't search for friends."
           }
         },
         "ko" : {
@@ -918,7 +918,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Failed to send the family request."
+            "value" : "Couldn't send the family request."
           }
         },
         "ko" : {
@@ -934,13 +934,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Failed to send the friend request."
+            "value" : "Couldn't send the friend request."
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "친구 요청 전송에 실패했습니다."
+            "value" : "친구 요청을 보내지 못했습니다."
           }
         }
       }
@@ -950,7 +950,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Unable to complete action"
+            "value" : "Couldn't complete the action"
           }
         },
         "ko" : {
@@ -966,7 +966,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Failed to unblock the user."
+            "value" : "Couldn't unblock the user."
           }
         },
         "ko" : {
@@ -1078,13 +1078,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Changing the friend order"
+            "value" : "Reorder friends"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "친구 순서 변경하기"
+            "value" : "친구 순서 바꾸기"
           }
         }
       }
@@ -1334,7 +1334,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Friends"
+            "value" : "Friends list"
           }
         },
         "ko" : {
@@ -1382,7 +1382,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The friend order was saved, but the latest list could not be reloaded. Pull down to refresh."
+            "value" : "The friend order was saved, but the latest list couldn't be reloaded. Pull down to refresh."
           }
         },
         "ko" : {

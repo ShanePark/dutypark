@@ -70,7 +70,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Could not open the calendar"
+            "value" : "Couldn't open the calendar"
           }
         },
         "ko" : {
@@ -102,13 +102,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Loading calendar"
+            "value" : "Loading calendar…"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "캘린더를 불러오는 중"
+            "value" : "캘린더를 불러오는 중…"
           }
         }
       }
@@ -726,7 +726,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A todo board for the things you do not want to forget. Drag to reorder and check off what is done."
+            "value" : "A to-do board for the things you do not want to forget. Drag to reorder and check off what is done."
           }
         },
         "ko" : {
@@ -742,7 +742,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Task management"
+            "value" : "To-do management"
           }
         },
         "ko" : {
@@ -870,7 +870,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Could not load the policy."
+            "value" : "Couldn't load the policy."
           }
         },
         "ko" : {
@@ -886,13 +886,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Loading policy"
+            "value" : "Loading policy…"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "정책을 불러오는 중"
+            "value" : "정책을 불러오는 중…"
           }
         }
       }
@@ -934,13 +934,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The policy is unavailable."
+            "value" : "Couldn't load the policy."
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "정책을 표시할 수 없습니다."
+            "value" : "정책을 불러오지 못했습니다."
           }
         }
       }

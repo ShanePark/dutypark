@@ -6,7 +6,7 @@
   },
   "imageViewer.loadFailed": {
     "ko": "이미지를 불러오지 못했습니다.",
-    "en": "Unable to load the image.",
+    "en": "Couldn't load the image.",
     "web": ["imageViewer.loadFailed"]
   },
   "imageViewer.loading": {

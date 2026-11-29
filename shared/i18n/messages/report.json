@@ -1,12 +1,7 @@
 {
-  "Report/report.action.submit": {
-    "ko": "신고 접수",
-    "en": "Submit report",
-    "ios": ["Report/report.action.submit"]
-  },
   "Report/report.error.title": {
     "ko": "신고하지 못했습니다",
-    "en": "Could not submit the report",
+    "en": "Couldn't submit the report",
     "ios": ["Report/report.error.title"]
   },
   "Report/report.field.detail": {
@@ -33,21 +28,6 @@
     "ko": "확인",
     "en": "OK",
     "ios": ["Report/report.ok"]
-  },
-  "Report/report.reason.harassment": {
-    "ko": "괴롭힘·비방",
-    "en": "Harassment or abuse",
-    "ios": ["Report/report.reason.harassment"]
-  },
-  "Report/report.reason.spam": {
-    "ko": "스팸·광고",
-    "en": "Spam or advertising",
-    "ios": ["Report/report.reason.spam"]
-  },
-  "Report/report.success.message": {
-    "ko": "신고가 접수되었습니다. 24시간 이내에 확인합니다.",
-    "en": "Your report has been received. We will review it within 24 hours.",
-    "ios": ["Report/report.success.message"]
   },
   "Report/report.success.title": {
     "ko": "신고 접수 완료",
@@ -86,13 +66,14 @@
   },
   "report.block.failed": {
     "ko": "차단에 실패했습니다.",
-    "en": "Failed to block this user.",
+    "en": "Couldn't block this user.",
     "web": ["report.block.failed"]
   },
   "report.block.message": {
     "ko": "차단하면 친구 관계가 해제되고 서로의 달력·검색·요청·알림이 차단됩니다. 같은 팀 근무표는 계속 표시됩니다.",
     "en": "Blocking removes the friendship and hides both calendars, search results, requests and notifications from each other. Team duty rosters stay visible.",
-    "web": ["report.block.message"]
+    "web": ["report.block.message"],
+    "ios": ["Calendar/calendar.block.confirm.message"]
   },
   "report.block.success": {
     "ko": "{name}님을 차단했습니다.",
@@ -112,8 +93,9 @@
   },
   "report.login.message": {
     "ko": "신고하려면 로그인이 필요합니다.",
-    "en": "You need to log in to report.",
-    "web": ["report.login.message"]
+    "en": "You need to sign in to report.",
+    "web": ["report.login.message"],
+    "ios": ["Guest/guest.calendar.report.loginMessage"]
   },
   "report.login.title": {
     "ko": "로그인할까요?",
@@ -122,13 +104,14 @@
   },
   "report.messages.submitFailed": {
     "ko": "신고 접수에 실패했습니다.",
-    "en": "Failed to submit the report.",
+    "en": "Couldn't submit the report.",
     "web": ["report.messages.submitFailed"]
   },
   "report.messages.submitted": {
     "ko": "신고가 접수되었습니다. 24시간 이내에 확인합니다.",
-    "en": "Your report was received. We will review it within 24 hours.",
-    "web": ["report.messages.submitted"]
+    "en": "Your report has been received. We will review it within 24 hours.",
+    "web": ["report.messages.submitted"],
+    "ios": ["Report/report.success.message"]
   },
   "report.modal.alsoBlock": {
     "ko": "이 사용자 차단하기",
@@ -162,9 +145,10 @@
     "web": ["report.modal.reasonRequired"]
   },
   "report.modal.submit": {
-    "ko": "신고하기",
+    "ko": "신고 접수",
     "en": "Submit report",
-    "web": ["report.modal.submit"]
+    "web": ["report.modal.submit"],
+    "ios": ["Report/report.action.submit"]
   },
   "report.modal.submitting": {
     "ko": "접수 중…",
@@ -177,9 +161,10 @@
     "web": ["report.modal.title"]
   },
   "report.reasons.harassment": {
-    "ko": "괴롭힘 또는 비방",
+    "ko": "괴롭힘·비방",
     "en": "Harassment or abuse",
-    "web": ["report.reasons.harassment"]
+    "web": ["report.reasons.harassment"],
+    "ios": ["Report/report.reason.harassment"]
   },
   "report.reasons.impersonation": {
     "ko": "사칭",
@@ -197,9 +182,10 @@
     "web": ["report.reasons.other"]
   },
   "report.reasons.spam": {
-    "ko": "스팸 또는 광고",
+    "ko": "스팸·광고",
     "en": "Spam or advertising",
-    "web": ["report.reasons.spam"]
+    "web": ["report.reasons.spam"],
+    "ios": ["Report/report.reason.spam"]
   },
   "report.targets.member": {
     "ko": "사용자: {name}",

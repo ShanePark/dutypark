@@ -44,7 +44,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "회원 탈퇴"
+            "value" : "계정 삭제"
           }
         }
       }
@@ -60,7 +60,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "회원 탈퇴는 관리자에게 문의해 주세요."
+            "value" : "계정 삭제는 관리자에게 문의해 주세요."
           }
         }
       }
@@ -198,7 +198,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "We could not check the status temporarily. We will keep trying."
+            "value" : "Couldn't check the status right now. We will keep trying."
           }
         },
         "ko" : {
@@ -230,13 +230,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deletion request received"
+            "value" : "Account deletion request received"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "탈퇴 요청이 접수되었습니다"
+            "value" : "계정 삭제 요청이 접수되었습니다"
           }
         }
       }
@@ -284,7 +284,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "탈퇴 화면에서 삭제 대상으로 안내한 계정 데이터와 파일의 처리가 완료되었습니다."
+            "value" : "계정 삭제 화면에서 삭제 대상으로 안내한 계정 데이터와 파일의 처리가 완료되었습니다."
           }
         }
       }
@@ -422,7 +422,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Could not request account deletion. Please try again."
+            "value" : "Couldn't request account deletion. Please try again."
           }
         },
         "ko" : {
@@ -454,7 +454,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Could not load account deletion details. Please try again."
+            "value" : "Couldn't load account deletion details. Please try again."
           }
         },
         "ko" : {
@@ -518,7 +518,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Could not verify your identity. Please try again."
+            "value" : "Couldn't verify your identity. Please try again."
           }
         },
         "ko" : {
@@ -540,7 +540,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "다른 기기에서 이미 탈퇴 요청이 진행 중이지만 이 기기에서는 상태 영수증을 확인할 수 없습니다. 원래 기기에서 확인하거나 고객지원에 문의해 주세요."
+            "value" : "다른 기기에서 이미 계정 삭제 요청이 진행 중이지만 이 기기에서는 상태 영수증을 확인할 수 없습니다. 원래 기기에서 확인하거나 고객지원에 문의해 주세요."
           }
         }
       }
@@ -556,7 +556,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 기기에 다른 계정의 탈퇴 상태가 아직 저장되어 있습니다. 로그아웃하여 해당 상태를 확인한 후 이 계정을 탈퇴해 주세요."
+            "value" : "이 기기에 다른 계정의 삭제 상태가 아직 저장되어 있습니다. 로그아웃하여 해당 상태를 확인한 후 이 계정의 삭제를 진행해 주세요."
           }
         }
       }
@@ -566,7 +566,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Could not securely prepare the deletion request. Please try again."
+            "value" : "Couldn't securely prepare the deletion request. Please try again."
           }
         },
         "ko" : {
@@ -630,7 +630,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "We could not confirm the final deletion status."
+            "value" : "Couldn't confirm the final deletion status."
           }
         },
         "ko" : {
@@ -662,7 +662,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The deletion could not be completed. Contact support so we can help resolve it."
+            "value" : "Couldn't complete the deletion. Contact support so we can help resolve it."
           }
         },
         "ko" : {
@@ -684,7 +684,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "탈퇴 요청 해결을 위해 문의해 주세요."
+            "value" : "계정 삭제 요청 해결을 위해 문의해 주세요."
           }
         }
       }
@@ -982,13 +982,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The following linked accounts will also be deleted:"
+            "value" : "The following auxiliary accounts will also be deleted:"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "다음 연결 계정도 함께 삭제됩니다:"
+            "value" : "다음 보조 계정도 함께 삭제됩니다:"
           }
         }
       }
@@ -1158,7 +1158,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "We could not verify the deletion status. Contact support if this continues."
+            "value" : "Couldn't verify the deletion status. Contact support if this continues."
           }
         },
         "ko" : {
@@ -1270,7 +1270,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Retry"
+            "value" : "Try again"
           }
         },
         "ko" : {
@@ -1302,13 +1302,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "I have reviewed and agree to the terms above"
+            "value" : "I have reviewed and agree to the policy and data transfer details above."
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "위 약관을 확인했고 동의합니다"
+            "value" : "위 약관과 데이터 전송 내용을 확인했고 동의합니다."
           }
         }
       }
@@ -1334,7 +1334,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Agree and enable"
+            "value" : "Agree and turn on"
           }
         },
         "ko" : {
@@ -1382,7 +1382,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enable AI time recognition?"
+            "value" : "Agree to AI time recognition?"
           }
         },
         "ko" : {
@@ -1430,7 +1430,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AI consent could not be withdrawn. Please try again."
+            "value" : "Couldn't withdraw AI consent. Please try again."
           }
         },
         "ko" : {
@@ -1462,7 +1462,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AI consent could not be saved. Automatic recognition stays off."
+            "value" : "Couldn't save AI consent. Automatic recognition stays off."
           }
         },
         "ko" : {
@@ -1478,7 +1478,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Could not load AI consent. Automatic recognition stays off; manual time entry is available."
+            "value" : "Couldn't load AI consent. Automatic recognition stays off; manual time entry is available."
           }
         },
         "ko" : {
@@ -1494,7 +1494,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AI time recognition policy"
+            "value" : "View AI time recognition policy"
           }
         },
         "ko" : {
@@ -1558,13 +1558,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recognize times automatically"
+            "value" : "Recognize schedule times with AI"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "일정 시간 자동 인식"
+            "value" : "AI로 일정 시간 자동 인식"
           }
         }
       }
@@ -1766,7 +1766,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Could not complete the request."
+            "value" : "Couldn't complete the request."
           }
         },
         "ko" : {
@@ -1782,7 +1782,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Could not load settings."
+            "value" : "Couldn't load settings."
           }
         },
         "ko" : {
@@ -1830,7 +1830,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Unable to load the page"
+            "value" : "Couldn't load the page"
           }
         },
         "ko" : {
@@ -2246,7 +2246,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Could not change the name. Please try again."
+            "value" : "Couldn't change your name. Please try again."
           }
         },
         "ko" : {
@@ -2374,7 +2374,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Could not change the password."
+            "value" : "Couldn't change the password."
           }
         },
         "ko" : {
@@ -2486,13 +2486,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Disabling the pattern deletes every duty from today onward, including manual entries. Continue?"
+            "value" : "Disabling the pattern deletes every duty from today onward, including manual entries."
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "패턴을 해제하면 오늘 이후의 수동 입력을 포함한 모든 근무가 삭제됩니다. 계속할까요?"
+            "value" : "패턴을 해제하면 오늘 이후의 수동 입력을 포함한 모든 근무가 삭제됩니다."
           }
         }
       }
@@ -2582,7 +2582,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Failed to load the default work pattern."
+            "value" : "Couldn't load the default work pattern."
           }
         },
         "ko" : {
@@ -2630,13 +2630,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Saving deletes every duty from today onward, including manual entries, and recreates them from the new weekday rules. Continue?"
+            "value" : "Saving deletes every duty from today onward, including manual entries, and recreates them from the new weekday rules."
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "패턴을 저장하면 오늘 이후의 수동 입력을 포함한 모든 근무가 삭제되고 새 요일 규칙으로 다시 등록됩니다. 계속할까요?"
+            "value" : "패턴을 저장하면 오늘 이후의 수동 입력을 포함한 모든 근무가 삭제되고 새 요일 규칙으로 다시 등록됩니다."
           }
         }
       }
@@ -2838,7 +2838,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Failed to change your profile photo to the default image."
+            "value" : "Couldn't change your profile photo to the default image."
           }
         },
         "ko" : {
@@ -2870,7 +2870,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Could not read this image."
+            "value" : "Couldn't read this image."
           }
         },
         "ko" : {
@@ -2934,7 +2934,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Could not load policies."
+            "value" : "Couldn't load policies."
           }
         },
         "ko" : {
@@ -2956,7 +2956,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "개인정보처리방침"
+            "value" : "개인정보 처리방침"
           }
         }
       }
@@ -2982,13 +2982,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Policy unavailable"
+            "value" : "Couldn't load the policy."
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "정책을 불러올 수 없습니다"
+            "value" : "정책을 불러오지 못했습니다."
           }
         }
       }
@@ -3110,7 +3110,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Could not update notification settings."
+            "value" : "Couldn't update notification settings."
           }
         },
         "ko" : {
@@ -3126,7 +3126,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Allow notifications to receive schedule, friend, and todo updates."
+            "value" : "Allow notifications to receive schedule, friend, and to-do updates."
           }
         },
         "ko" : {
@@ -3494,7 +3494,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sign out all"
+            "value" : "Sign out other sessions"
           }
         },
         "ko" : {
@@ -3526,13 +3526,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This will sign out {count} other devices while keeping your current session. Continue?"
+            "value" : "This signs out {count} other devices and keeps your current session."
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "현재 접속을 제외한 {count}개의 다른 기기에서 모두 로그아웃됩니다. 계속할까요?"
+            "value" : "현재 접속을 제외한 {count}개의 다른 기기에서 모두 로그아웃됩니다."
           }
         }
       }
@@ -3676,7 +3676,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "연동됨"
+            "value" : "연결됨"
           }
         }
       }
@@ -3702,7 +3702,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Could not connect the account."
+            "value" : "Couldn't connect the account."
           }
         },
         "ko" : {
@@ -3772,7 +3772,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "소셜 계정 연동"
+            "value" : "소셜 계정 연결"
           }
         }
       }
@@ -3820,7 +3820,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple 연동을 해제하면 Dutypark가 먼저 Apple 인증 권한을 철회한 뒤 연결 정보를 삭제합니다. 철회에 실패하면 Apple 권한과 Dutypark 연결 정보가 모두 유지됩니다."
+            "value" : "Apple 연결을 해제하면 Dutypark가 먼저 Apple 인증 권한을 철회한 뒤 연결 정보를 삭제합니다. 철회에 실패하면 Apple 권한과 Dutypark 연결 정보가 모두 유지됩니다."
           }
         }
       }
@@ -3878,7 +3878,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Could not disconnect the social account. Please try again."
+            "value" : "Couldn't disconnect the social account. Please try again."
           }
         },
         "ko" : {

@@ -431,7 +431,7 @@ struct TeamFeatureTests {
     func resetLeadConfirmationNamesTheCurrentLeadInEachAppLanguage() {
         #expect(
             TeamManageConfirmationCopy.resetAdminMessage(name: "테스트 관리자", locale: .korean)
-                == "테스트 관리자 님의 팀 대표 권한을 초기화할까요?"
+                == "테스트 관리자님의 팀 대표 권한을 초기화할까요?"
         )
         #expect(
             TeamManageConfirmationCopy.resetAdminMessage(name: "Test Admin", locale: .english)
@@ -2369,7 +2369,7 @@ struct TeamFeatureTests {
             arguments: ["Kim"],
             locale: .english
         )
-        #expect(korean == "김듀티 님의 매니저 권한을 해제합니다.")
+        #expect(korean == "김듀티님의 매니저 권한을 해제합니다.")
         #expect(english == "Kim will no longer be a team manager.")
         #expect(korean.contains("취소") == false)
 

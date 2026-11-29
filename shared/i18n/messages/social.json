@@ -1,18 +1,8 @@
 {
-  "Social/social.action.accept": {
-    "ko": "승인",
-    "en": "Accept",
-    "ios": ["Social/social.action.accept"]
-  },
   "Social/social.action.addFamily": {
     "ko": "가족 등록",
     "en": "Add as family",
     "ios": ["Social/social.action.addFamily"]
-  },
-  "Social/social.action.addFriend": {
-    "ko": "친구 추가",
-    "en": "Add friend",
-    "ios": ["Social/social.action.addFriend"]
   },
   "Social/social.action.block": {
     "ko": "차단",
@@ -89,15 +79,9 @@
     "en": "Unblock",
     "ios": ["Social/social.action.unblock"]
   },
-  "Social/social.blocked.since": {
-    "ko": "{arg1} 차단",
-    "en": "Blocked {arg1}",
-    "ios": ["Social/social.blocked.since"],
-    "iosArgs": ["arg1"]
-  },
   "Social/social.confirm.block.message": {
     "ko": "차단하면 {arg1}님과의 친구 관계가 해제되고 서로의 달력·검색·요청·알림이 차단됩니다. 같은 팀 근무표는 계속 표시됩니다.",
-    "en": "Blocking {arg1} removes your friend connection and blocks each other's calendar, search, requests and notifications. Duty schedules for the same team stay visible.",
+    "en": "Blocking {arg1} removes the friendship and hides both calendars, search results, requests and notifications from each other. Team duty rosters stay visible.",
     "ios": ["Social/social.confirm.block.message"],
     "iosArgs": ["arg1"]
   },
@@ -136,44 +120,19 @@
     "en": "Unblock",
     "ios": ["Social/social.confirm.unblock.action"]
   },
-  "Social/social.error.accept": {
-    "ko": "요청 수락에 실패했습니다.",
-    "en": "Failed to accept the request.",
-    "ios": ["Social/social.error.accept"]
-  },
   "Social/social.error.generic": {
     "ko": "요청을 완료하지 못했습니다.",
-    "en": "The request could not be completed.",
+    "en": "Couldn't complete the request.",
     "ios": ["Social/social.error.generic"]
-  },
-  "Social/social.error.load": {
-    "ko": "친구 정보를 불러오지 못했습니다.",
-    "en": "Failed to load friends.",
-    "ios": ["Social/social.error.load"]
-  },
-  "Social/social.error.reject": {
-    "ko": "요청 거절에 실패했습니다.",
-    "en": "Failed to reject the request.",
-    "ios": ["Social/social.error.reject"]
-  },
-  "Social/social.error.removeFamily": {
-    "ko": "가족에서 제외하지 못했습니다.",
-    "en": "Failed to remove the family connection.",
-    "ios": ["Social/social.error.removeFamily"]
   },
   "Social/social.error.search": {
     "ko": "친구 검색에 실패했습니다.",
-    "en": "Failed to search for friends.",
+    "en": "Couldn't search for friends.",
     "ios": ["Social/social.error.search"]
-  },
-  "Social/social.error.sendFriend": {
-    "ko": "친구 요청 전송에 실패했습니다.",
-    "en": "Failed to send the friend request.",
-    "ios": ["Social/social.error.sendFriend"]
   },
   "Social/social.error.title": {
     "ko": "작업을 완료하지 못했습니다",
-    "en": "Unable to complete action",
+    "en": "Couldn't complete the action",
     "ios": ["Social/social.error.title"]
   },
   "Social/social.help.note": {
@@ -200,11 +159,6 @@
     "ko": "손을 떼는 즉시 새 순서가 저장되고, 홈 화면의 친구 목록도 같은 순서로 표시됩니다.",
     "en": "The new order is saved the moment you let go, and the home screen shows your friends in the same order.",
     "ios": ["Social/social.help.save.body"]
-  },
-  "Social/social.help.title": {
-    "ko": "친구 순서 변경하기",
-    "en": "Changing the friend order",
-    "ios": ["Social/social.help.title"]
   },
   "Social/social.hint.friendOrder": {
     "ko": "친구를 꾹 눌러 원하는 위치로 끌어 옮기세요.",
@@ -273,24 +227,14 @@
     "en": "Blocked users",
     "ios": ["Social/social.section.blocked"]
   },
-  "Social/social.section.friends": {
-    "ko": "친구 목록",
-    "en": "Friends",
-    "ios": ["Social/social.section.friends"]
-  },
   "Social/social.section.requests": {
     "ko": "친구 요청",
     "en": "Friend requests",
     "ios": ["Social/social.section.requests"]
   },
-  "Social/social.title": {
-    "ko": "친구 관리",
-    "en": "Manage friends",
-    "ios": ["Social/social.title"]
-  },
   "Social/social.warning.reorderReload": {
     "ko": "친구 순서는 저장됐지만 최신 목록을 다시 불러오지 못했습니다. 아래로 당겨 새로고침해 주세요.",
-    "en": "The friend order was saved, but the latest list could not be reloaded. Pull down to refresh.",
+    "en": "The friend order was saved, but the latest list couldn't be reloaded. Pull down to refresh.",
     "ios": ["Social/social.warning.reorderReload"]
   }
 }

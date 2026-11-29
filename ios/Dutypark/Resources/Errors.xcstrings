@@ -118,7 +118,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The upload session for this attachment could not be found."
+            "value" : "Couldn't find the upload session for this attachment."
           }
         },
         "ko" : {
@@ -278,7 +278,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple sign-in is temporarily unavailable. Please try again later."
+            "value" : "Sign in with Apple is temporarily unavailable. Please try again later."
           }
         },
         "ko" : {
@@ -310,7 +310,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Failed to switch accounts."
+            "value" : "Couldn't switch accounts."
           }
         },
         "ko" : {
@@ -342,7 +342,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Manager account could not be found."
+            "value" : "Couldn't find the manager account."
           }
         },
         "ko" : {
@@ -358,7 +358,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Target account could not be found."
+            "value" : "Couldn't find the target account."
           }
         },
         "ko" : {
@@ -406,7 +406,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Could not start social login. Please try again."
+            "value" : "Couldn't start social login. Please try again."
           }
         },
         "ko" : {
@@ -550,7 +550,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Social login security verification failed. Please start again."
+            "value" : "Couldn't complete the social login security check. Please start again."
           }
         },
         "ko" : {
@@ -566,7 +566,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The social login provider could not complete authentication. Please try again."
+            "value" : "The social login provider couldn't complete authentication. Please try again."
           }
         },
         "ko" : {
@@ -822,7 +822,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Failed to restore the original account."
+            "value" : "Couldn't restore the original account."
           }
         },
         "ko" : {
@@ -870,7 +870,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Original account could not be found."
+            "value" : "Couldn't find the original account."
           }
         },
         "ko" : {
@@ -1190,7 +1190,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Could not find the member name in the uploaded file."
+            "value" : "Couldn't find the member name in the uploaded file."
           }
         },
         "ko" : {
@@ -1254,13 +1254,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enter 1 to 3 English letters or complete Korean syllables."
+            "value" : "Use one to three English letters or complete Hangul syllables for the abbreviation."
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "영문 또는 완성형 한글을 1~3글자로 입력해 주세요."
+            "value" : "단축어는 영어 알파벳 또는 완성형 한글을 1~3글자로 입력해 주세요."
           }
         }
       }
@@ -1270,13 +1270,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enter 1 to 3 English letters or complete Korean syllables."
+            "value" : "Use one to three English letters or complete Hangul syllables for the abbreviation."
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "영문 또는 완성형 한글을 1~3글자로 입력해 주세요."
+            "value" : "단축어는 영어 알파벳 또는 완성형 한글을 1~3글자로 입력해 주세요."
           }
         }
       }
@@ -1286,13 +1286,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This duty color cannot be selected."
+            "value" : "Invalid color format."
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "선택할 수 없는 근무 색상입니다."
+            "value" : "올바른 색상 형식이 아닙니다."
           }
         }
       }
@@ -1366,7 +1366,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Unable to connect. Check your network and try again."
+            "value" : "Couldn't connect. Check your network and try again."
           }
         },
         "ko" : {
@@ -1478,13 +1478,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You cannot send a request to a blocked user."
+            "value" : "You cannot send a request to a member you blocked or who blocked you."
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "차단된 사용자에게는 요청을 보낼 수 없습니다."
+            "value" : "차단한 사용자이거나 나를 차단한 사용자입니다."
           }
         }
       }
@@ -1670,7 +1670,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The social login provider could not complete authentication. Please try again."
+            "value" : "The social login provider couldn't complete authentication. Please try again."
           }
         },
         "ko" : {

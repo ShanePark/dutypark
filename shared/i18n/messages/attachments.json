@@ -96,22 +96,22 @@
   },
   "Attachments/attachment.error.conversion": {
     "ko": "사진을 변환하지 못했습니다.",
-    "en": "The photo could not be converted.",
+    "en": "Couldn't convert the photo.",
     "ios": ["Attachments/attachment.error.conversion"]
   },
   "Attachments/attachment.error.delete": {
     "ko": "첨부파일을 삭제하지 못했습니다.",
-    "en": "Failed to delete the attachment.",
+    "en": "Couldn't delete the attachment.",
     "ios": ["Attachments/attachment.error.delete"]
   },
   "Attachments/attachment.error.discard": {
     "ko": "업로드한 파일을 정리하지 못했습니다.",
-    "en": "Failed to discard uploaded files.",
+    "en": "Couldn't discard uploaded files.",
     "ios": ["Attachments/attachment.error.discard"]
   },
   "Attachments/attachment.error.download": {
     "ko": "첨부파일을 다운로드하지 못했습니다.",
-    "en": "Failed to download the attachment.",
+    "en": "Couldn't download the attachment.",
     "ios": ["Attachments/attachment.error.download"]
   },
   "Attachments/attachment.error.empty": {
@@ -121,12 +121,12 @@
   },
   "Attachments/attachment.error.load": {
     "ko": "첨부파일을 불러오지 못했습니다.",
-    "en": "Failed to load attachments.",
+    "en": "Couldn't load attachments.",
     "ios": ["Attachments/attachment.error.load"]
   },
   "Attachments/attachment.error.reorder": {
     "ko": "첨부파일 순서를 변경하지 못했습니다.",
-    "en": "Failed to change the attachment order.",
+    "en": "Couldn't change the attachment order.",
     "ios": ["Attachments/attachment.error.reorder"]
   },
   "Attachments/attachment.error.title": {
@@ -141,18 +141,13 @@
   },
   "Attachments/attachment.error.unreadable": {
     "ko": "선택한 파일을 읽지 못했습니다.",
-    "en": "The selected file could not be read.",
+    "en": "Couldn't read the selected file.",
     "ios": ["Attachments/attachment.error.unreadable"]
   },
   "Attachments/attachment.error.upload": {
     "ko": "첨부파일을 업로드하지 못했습니다.",
-    "en": "Failed to upload the attachment.",
+    "en": "Couldn't upload the attachment.",
     "ios": ["Attachments/attachment.error.upload"]
-  },
-  "Attachments/attachment.loading": {
-    "ko": "첨부파일을 불러오는 중",
-    "en": "Loading attachments",
-    "ios": ["Attachments/attachment.loading"]
   },
   "Attachments/attachment.upload.current": {
     "ko": "현재 파일",

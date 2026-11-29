@@ -47,7 +47,7 @@ struct AuthLocalizationTests {
         )
         #expect(
             oauthCopy("auth.oauth.error", locale: .english)
-                == "Social login failed. Please try again."
+                == "Couldn't sign in with your social account. Please try again."
         )
         #expect(
             OAuthLoginErrorMessage.text(for: systemError)
@@ -63,7 +63,7 @@ struct AuthLocalizationTests {
         )
         #expect(
             LoginErrorMessage.text(key: "auth.login.error.network", status: nil, locale: .english)
-                == "Unable to reach the server. Check your network connection and try again."
+                == "Couldn't reach the server. Check your network connection and try again."
         )
         #expect(
             LoginErrorMessage.text(key: "auth.login.error.server", status: 502, locale: .korean)
@@ -79,7 +79,7 @@ struct AuthLocalizationTests {
         )
         #expect(
             LoginErrorMessage.text(key: "auth.login.error.unknown", status: 400, locale: .english)
-                == "Failed to log in. Please try again shortly. (error 400)"
+                == "Couldn't log in. Please try again shortly. (error 400)"
         )
     }
 

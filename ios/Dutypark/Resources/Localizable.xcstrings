@@ -86,7 +86,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Failed to log in."
+            "value" : "Couldn't log in."
           }
         },
         "ko" : {
@@ -102,7 +102,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Login failed. Check your email and password."
+            "value" : "Couldn't sign in. Check your email and password."
           }
         },
         "ko" : {
@@ -150,7 +150,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Unable to reach the server. Check your network connection and try again."
+            "value" : "Couldn't reach the server. Check your network connection and try again."
           }
         },
         "ko" : {
@@ -214,7 +214,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Failed to log in. Please try again shortly. (error %lld)"
+            "value" : "Couldn't log in. Please try again shortly. (error %lld)"
           }
         },
         "ko" : {
@@ -326,7 +326,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dutypark could not confirm that the server session ended. On another signed-in device, open Settings > Sessions to end the remaining session."
+            "value" : "Dutypark couldn't confirm that the server session ended. On another signed-in device, open Settings > Sessions to end the remaining session."
           }
         },
         "ko" : {
@@ -390,7 +390,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Could not connect to Dutypark"
+            "value" : "Couldn't connect to Dutypark"
           }
         },
         "ko" : {
@@ -454,7 +454,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "We could not switch accounts, so you were signed out for your security. Please sign in again and try once more."
+            "value" : "Couldn't switch accounts, so you were signed out for your security. Please sign in again and try once more."
           }
         },
         "ko" : {
@@ -486,7 +486,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Account switch failed"
+            "value" : "Couldn't switch accounts"
           }
         },
         "ko" : {
@@ -1078,7 +1078,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ marked TODO \"%@\" as done."
+            "value" : "%@ marked the to-do \"%@\" as done."
           }
         },
         "ko" : {
@@ -1094,7 +1094,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "TODO \"%@\" was marked as done."
+            "value" : "The to-do \"%@\" was marked as done."
           }
         },
         "ko" : {
@@ -1110,7 +1110,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ moved TODO \"%@\" to In progress."
+            "value" : "%@ moved the to-do \"%@\" to In progress."
           }
         },
         "ko" : {
@@ -1126,7 +1126,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "TODO \"%@\" was moved to In progress."
+            "value" : "The to-do \"%@\" was moved to In progress."
           }
         },
         "ko" : {
@@ -1142,7 +1142,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ moved TODO \"%@\" to To-do."
+            "value" : "%@ moved the to-do \"%@\" to To-do."
           }
         },
         "ko" : {
@@ -1158,7 +1158,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "TODO \"%@\" was moved to To-do."
+            "value" : "The to-do \"%@\" was moved to To-do."
           }
         },
         "ko" : {
@@ -1174,7 +1174,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ tagged you in TODO \"%@\"."
+            "value" : "%@ tagged you in the to-do \"%@\"."
           }
         },
         "ko" : {
@@ -1190,7 +1190,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You were tagged in TODO \"%@\"."
+            "value" : "You were tagged in the to-do \"%@\"."
           }
         },
         "ko" : {
@@ -1318,7 +1318,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reconnect to use this section. Your saved calendar and Todo data remain available offline."
+            "value" : "Reconnect to use this section. Your saved calendar and to-do data remain available offline."
           }
         },
         "ko" : {
@@ -1494,7 +1494,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todo"
+            "value" : "To-do"
           }
         },
         "ko" : {

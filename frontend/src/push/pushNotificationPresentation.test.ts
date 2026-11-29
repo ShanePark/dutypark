@@ -42,7 +42,7 @@ function createPayload(overrides: Partial<PushNotificationPayload> = {}): PushNo
 
 describe('pushNotificationPresentation', () => {
   it('renders detailed notification copy with the worker locale', () => {
-    expect(resolvePushNotificationBody(createPayload(), 'en-US')).toBe('Shane tagged you in [팀 회의].')
+    expect(resolvePushNotificationBody(createPayload(), 'en-US')).toBe('Shane tagged you in "팀 회의".')
   })
 
   it('keeps protected change values out of the lock screen message', () => {
@@ -57,7 +57,7 @@ describe('pushNotificationPresentation', () => {
   })
 
   it('falls back to English for an unsupported worker locale', () => {
-    expect(resolvePushNotificationBody(createPayload(), 'es-ES')).toBe('Shane tagged you in [팀 회의].')
+    expect(resolvePushNotificationBody(createPayload(), 'es-ES')).toBe('Shane tagged you in "팀 회의".')
   })
 
   it('falls back to a generic message when notification details are missing', () => {

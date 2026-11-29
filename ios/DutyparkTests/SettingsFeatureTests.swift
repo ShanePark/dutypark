@@ -98,7 +98,7 @@ struct SettingsFeatureTests {
                 "settings.manager.description": "가족만 관리자로 추가할 수 있어요",
                 "settings.managed.title": "내가 관리 중인 계정",
                 "settings.sessions.title": "접속 세션 관리",
-                "settings.social.title": "소셜 계정 연동",
+                "settings.social.title": "소셜 계정 연결",
                 "settings.account.title": "회원정보 관리",
             ],
             .english: [
@@ -325,7 +325,7 @@ struct SettingsFeatureTests {
         )
         #expect(
             SettingsLocalization.string("settings.guide.loadError.title", locale: .english)
-                == "Unable to load the page"
+                == "Couldn't load the page"
         )
     }
 
@@ -448,7 +448,7 @@ struct SettingsFeatureTests {
         )
         #expect(
             SettingsLocalization.string("settings.sessions.revokeOthersMessage", locale: .english)
-                .contains("keeping your current session")
+                .contains("keeps your current session")
         )
     }
 
@@ -595,7 +595,7 @@ struct SettingsFeatureTests {
         )
         #expect(
             SettingsLocalization.string("settings.photo.deleteFailed", locale: .english)
-                == "Failed to change your profile photo to the default image."
+                == "Couldn't change your profile photo to the default image."
         )
 
         let manager = SettingsConfirmation.removeManager(id: 7, name: "Alex")

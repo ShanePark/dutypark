@@ -18,7 +18,7 @@
   },
   "duty.dday.messages.deleteFailed": {
     "ko": "D-Day 삭제에 실패했습니다.",
-    "en": "Failed to delete the D-Day.",
+    "en": "Couldn't delete the D-Day.",
     "web": ["duty.dday.messages.deleteFailed"]
   },
   "duty.dday.messages.deleteTitle": {
@@ -29,7 +29,7 @@
   },
   "duty.dday.messages.saveFailed": {
     "ko": "D-Day 저장에 실패했습니다.",
-    "en": "Failed to save the D-Day.",
+    "en": "Couldn't save the D-Day.",
     "web": ["duty.dday.messages.saveFailed"]
   },
   "duty.ddayDetail.edit": {
@@ -82,8 +82,9 @@
   },
   "duty.ddayList.title": {
     "ko": "D-Day",
-    "en": "D-Day",
-    "web": ["duty.ddayList.title"]
+    "en": "D-Days",
+    "web": ["duty.ddayList.title"],
+    "ios": ["Calendar/calendar.dday.title", "Guest/guest.calendar.dday.title"]
   },
   "duty.ddayList.unpin": {
     "ko": "고정 해제",
@@ -172,7 +173,7 @@
   },
   "duty.excelUpload.failed": {
     "ko": "엑셀 업로드에 실패했습니다.",
-    "en": "Failed to upload the Excel file.",
+    "en": "Couldn't upload the Excel file.",
     "web": ["duty.excelUpload.failed"]
   },
   "duty.excelUpload.failureTitle": {
@@ -316,7 +317,7 @@
   },
   "duty.schedule.list.editingOwner": {
     "ko": "{name}님의 일정 수정",
-    "en": "Editing {name}’s schedule",
+    "en": "Editing {name}'s schedule",
     "web": ["duty.schedule.list.editingOwner"]
   },
   "duty.schedule.list.empty": {
@@ -346,14 +347,8 @@
   },
   "duty.schedule.messages.createFailed": {
     "ko": "일정 저장에 실패했습니다.",
-    "en": "Failed to save the schedule.",
+    "en": "Couldn't save the schedule.",
     "web": ["duty.schedule.messages.createFailed"]
-  },
-  "duty.schedule.messages.created": {
-    "ko": "일정이 저장되었습니다.",
-    "en": "The schedule has been saved.",
-    "web": ["duty.schedule.messages.created"],
-    "ios": ["Team/team.view.schedule.saveSuccess"]
   },
   "duty.schedule.messages.deleteConfirm": {
     "ko": "\"{title}\" 일정을 삭제할까요? 삭제된 일정은 복구할 수 없습니다.",
@@ -364,7 +359,7 @@
   },
   "duty.schedule.messages.deleteFailed": {
     "ko": "일정 삭제에 실패했습니다.",
-    "en": "Failed to delete the schedule.",
+    "en": "Couldn't delete the schedule.",
     "web": ["duty.schedule.messages.deleteFailed"]
   },
   "duty.schedule.messages.deleteTitle": {
@@ -386,7 +381,7 @@
   },
   "duty.schedule.messages.reorderFailed": {
     "ko": "일정 순서 변경에 실패했습니다.",
-    "en": "Failed to update the schedule order.",
+    "en": "Couldn't update the schedule order.",
     "web": ["duty.schedule.messages.reorderFailed"]
   },
   "duty.schedule.messages.reordered": {
@@ -396,7 +391,7 @@
   },
   "duty.schedule.messages.untagFailed": {
     "ko": "일정 태그 제거에 실패했습니다.",
-    "en": "Failed to remove the schedule tag.",
+    "en": "Couldn't remove the schedule tag.",
     "web": ["duty.schedule.messages.untagFailed"]
   },
   "duty.schedule.messages.untagged": {
@@ -406,7 +401,7 @@
   },
   "duty.schedule.messages.updateFailed": {
     "ko": "일정 수정에 실패했습니다.",
-    "en": "Failed to update the schedule.",
+    "en": "Couldn't update the schedule.",
     "web": ["duty.schedule.messages.updateFailed"]
   },
   "duty.schedule.messages.versionConflict": {
@@ -428,7 +423,8 @@
   "duty.schedule.placeholders.title": {
     "ko": "일정 제목을 입력하세요",
     "en": "Enter a schedule title",
-    "web": ["duty.schedule.placeholders.title"]
+    "web": ["duty.schedule.placeholders.title", "team.view.schedule.modal.contentPlaceholder"],
+    "ios": ["Calendar/calendar.schedule.content.placeholder", "Team/team.view.schedule.form.contentPlaceholder", "Team/team.view.schedule.modal.contentPlaceholder"]
   },
   "duty.schedule.time.add": {
     "ko": "시간 추가",
@@ -465,7 +461,7 @@
   },
   "duty.search.failed": {
     "ko": "일정 검색에 실패했습니다.",
-    "en": "Failed to search schedules.",
+    "en": "Couldn't search schedules.",
     "web": ["duty.search.failed"]
   },
   "duty.search.placeholder": {
@@ -477,7 +473,9 @@
   "duty.search.summary": {
     "ko": "\"{query}\" 검색 결과 {count}건",
     "en": "Results for \"{query}\" ({count})",
-    "web": ["duty.search.summary"]
+    "web": ["duty.search.summary"],
+    "ios": ["Calendar/calendar.search.summary"],
+    "iosArgs": ["query", "count:lld"]
   },
   "duty.search.title": {
     "ko": "일정 검색",
@@ -487,7 +485,8 @@
   "duty.todo.actions.add": {
     "ko": "할 일 추가",
     "en": "Add to-do",
-    "web": ["duty.todo.actions.add"]
+    "web": ["duty.todo.actions.add"],
+    "ios": ["Todo/todo.action.add", "Todo/todo.form.createTitle"]
   },
   "duty.todo.actions.backToList": {
     "ko": "보드로",
@@ -567,7 +566,8 @@
   "duty.todo.labels.loadingAttachments": {
     "ko": "첨부파일을 불러오는 중…",
     "en": "Loading attachments…",
-    "web": ["duty.todo.labels.loadingAttachments"]
+    "web": ["duty.todo.labels.loadingAttachments"],
+    "ios": ["Attachments/attachment.loading"]
   },
   "duty.todo.labels.overdue": {
     "ko": "기한 초과",
@@ -582,16 +582,17 @@
   "duty.todo.labels.taggedFriends": {
     "ko": "태그된 친구",
     "en": "Tagged friends",
-    "web": ["duty.todo.labels.taggedFriends"]
+    "web": ["duty.todo.labels.taggedFriends"],
+    "ios": ["Todo/todo.field.tags"]
   },
   "duty.todo.labels.taggedTodo": {
     "ko": "태그된 할 일",
-    "en": "Tagged task",
+    "en": "Tagged to-do",
     "web": ["duty.todo.labels.taggedTodo"]
   },
   "duty.todo.messages.completeFailed": {
     "ko": "할 일 완료 처리에 실패했습니다.",
-    "en": "Failed to complete the to-do.",
+    "en": "Couldn't complete the to-do.",
     "web": ["duty.todo.messages.completeFailed"]
   },
   "duty.todo.messages.deleteConfirm": {
@@ -600,23 +601,19 @@
     "web": ["duty.todo.messages.deleteConfirm"]
   },
   "duty.todo.messages.deleteFailed": {
-    "ko": "할 일 삭제에 실패했습니다.",
-    "en": "Failed to delete the to-do.",
-    "web": ["duty.todo.messages.deleteFailed"]
-  },
-  "duty.todo.messages.deleteTitle": {
-    "ko": "할 일을 삭제할까요?",
-    "en": "Delete to-do?",
-    "web": ["duty.todo.messages.deleteTitle"]
+    "ko": "할 일을 삭제하지 못했습니다.",
+    "en": "Couldn't delete the to-do.",
+    "web": ["duty.todo.messages.deleteFailed"],
+    "ios": ["Todo/todo.error.delete"]
   },
   "duty.todo.messages.reopenFailed": {
     "ko": "할 일을 다시 여는데 실패했습니다.",
-    "en": "Failed to reopen the to-do.",
+    "en": "Couldn't reopen the to-do.",
     "web": ["duty.todo.messages.reopenFailed"]
   },
   "duty.todo.messages.statusChangeFailed": {
     "ko": "상태 변경에 실패했습니다.",
-    "en": "Failed to update the status.",
+    "en": "Couldn't update the status.",
     "web": ["duty.todo.messages.statusChangeFailed"]
   },
   "duty.todo.messages.statusChanged": {
@@ -631,7 +628,7 @@
   },
   "duty.todo.messages.untagFailed": {
     "ko": "할 일 태그 제거에 실패했습니다.",
-    "en": "Failed to remove the to-do tag.",
+    "en": "Couldn't remove the to-do tag.",
     "web": ["duty.todo.messages.untagFailed"]
   },
   "duty.todo.messages.untagTitle": {
@@ -645,18 +642,19 @@
     "web": ["duty.todo.messages.untagged"]
   },
   "duty.todo.messages.updateFailed": {
-    "ko": "할 일 수정에 실패했습니다.",
-    "en": "Failed to update the to-do.",
-    "web": ["duty.todo.messages.updateFailed"]
+    "ko": "할 일을 수정하지 못했습니다.",
+    "en": "Couldn't update the to-do.",
+    "web": ["duty.todo.messages.updateFailed"],
+    "ios": ["Todo/todo.error.update"]
   },
   "duty.todo.placeholders.content": {
     "ko": "할 일 내용을 입력하세요",
-    "en": "Add task details",
+    "en": "Add to-do details",
     "web": ["duty.todo.placeholders.content"]
   },
   "duty.todo.placeholders.title": {
     "ko": "할 일 제목을 입력하세요",
-    "en": "Enter a task title",
+    "en": "Enter a to-do title",
     "web": ["duty.todo.placeholders.title"]
   },
   "duty.todo.status.done": {
@@ -671,20 +669,16 @@
     "web": ["duty.todo.status.inProgress"],
     "ios": ["Todo/todo.status.inProgress"]
   },
-  "duty.todo.status.todo": {
-    "ko": "할 일",
-    "en": "To-do",
-    "web": ["duty.todo.status.todo"]
-  },
   "duty.todo.warnings.uploadInProgress": {
     "ko": "파일 업로드가 아직 진행 중입니다.",
     "en": "A file upload is still in progress.",
     "web": ["duty.todo.warnings.uploadInProgress"]
   },
   "duty.typesBar.compare": {
-    "ko": "함께 보기",
+    "ko": "근무 함께 보기",
     "en": "Compare duties",
-    "web": ["duty.typesBar.compare"]
+    "web": ["duty.typesBar.compare"],
+    "ios": ["Calendar/calendar.compare"]
   },
   "duty.typesBar.editMode": {
     "ko": "편집 모드",
@@ -712,9 +706,10 @@
     "web": ["duty.typesBar.excel"]
   },
   "duty.typesBar.exitEditMode": {
-    "ko": "편집 모드 종료",
+    "ko": "편집 종료",
     "en": "Exit edit mode",
-    "web": ["duty.typesBar.exitEditMode"]
+    "web": ["duty.typesBar.exitEditMode"],
+    "ios": ["Calendar/calendar.duty.quick.exit"]
   },
   "duty.typesBar.focusedDay": {
     "ko": "{month}월 {day}일",
@@ -756,38 +751,35 @@
   },
   "duty.view.changeDutyFailed": {
     "ko": "근무 변경에 실패했습니다.",
-    "en": "Failed to update duty.",
+    "en": "Couldn't update duty.",
     "web": ["duty.view.changeDutyFailed"]
   },
   "duty.view.goToTeam": {
     "ko": "팀 메뉴로 이동",
-    "en": "Go to team menu",
-    "web": ["duty.view.goToTeam"]
+    "en": "Go to Team",
+    "web": ["duty.view.goToTeam"],
+    "ios": ["Calendar/calendar.duty.noTeam.openTeam"]
   },
   "duty.view.loadDataFailed": {
-    "ko": "시간표 정보를 불러오는데 실패했습니다.",
-    "en": "Failed to load calendar data.",
+    "ko": "시간표 정보를 불러오는 데 실패했습니다.",
+    "en": "Couldn't load calendar data.",
     "web": ["duty.view.loadDataFailed"]
   },
   "duty.view.loadDutiesFailed": {
-    "ko": "근무표를 불러오는데 실패했습니다.",
-    "en": "Failed to load duties.",
+    "ko": "근무표를 불러오는 데 실패했습니다.",
+    "en": "Couldn't load duties.",
     "web": ["duty.view.loadDutiesFailed"]
   },
   "duty.view.loadOtherDutiesFailed": {
-    "ko": "함께 보기 근무표를 불러오는데 실패했습니다.",
-    "en": "Failed to load shared duty overlays.",
+    "ko": "함께 보기 근무표를 불러오는 데 실패했습니다.",
+    "en": "Couldn't load shared duty overlays.",
     "web": ["duty.view.loadOtherDutiesFailed"]
   },
   "duty.view.loading": {
-    "ko": "시간표를 불러오는 중…",
+    "ko": "캘린더를 불러오는 중…",
     "en": "Loading calendar…",
-    "web": ["duty.view.loading"]
-  },
-  "duty.view.retry": {
-    "ko": "다시 시도",
-    "en": "Retry",
-    "web": ["duty.view.retry"]
+    "web": ["duty.view.loading"],
+    "ios": ["Calendar/calendar.loading", "Guest/guest.calendar.loading"]
   },
   "duty.view.teamRequired": {
     "ko": "팀에 소속되지 않아 듀티를 입력할 수 없습니다.",

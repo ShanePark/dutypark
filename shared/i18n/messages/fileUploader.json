@@ -1,12 +1,12 @@
 {
   "fileUploader.addFailed": {
     "ko": "파일 추가에 실패했습니다.",
-    "en": "Failed to add the file.",
+    "en": "Couldn't add the file.",
     "web": ["fileUploader.addFailed"]
   },
   "fileUploader.createSessionFailed": {
     "ko": "업로드 세션 생성에 실패했습니다.",
-    "en": "Failed to prepare the upload session.",
+    "en": "Couldn't prepare the upload session.",
     "web": ["fileUploader.createSessionFailed"]
   },
   "fileUploader.dropDesktop": {
@@ -36,7 +36,7 @@
   },
   "fileUploader.uploadFailed": {
     "ko": "파일 업로드에 실패했습니다.",
-    "en": "Failed to upload the file.",
+    "en": "Couldn't upload the file.",
     "web": ["fileUploader.uploadFailed"]
   },
   "fileUploader.validationFailed": {

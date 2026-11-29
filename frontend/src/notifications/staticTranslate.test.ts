@@ -8,7 +8,7 @@ describe('createStaticNotificationTranslate', () => {
     expect(t('notifications.items.todoStatusDone.v1', {
       actorName: 'Shane',
       todoTitle: '보고서 정리',
-    })).toBe('Shane님이 [보고서 정리] TODO를 완료 처리했습니다.')
+    })).toBe('Shane님이 "보고서 정리" TODO를 완료 처리했습니다.')
   })
 
   it('renders English notification templates with interpolation', () => {
@@ -17,7 +17,7 @@ describe('createStaticNotificationTranslate', () => {
     expect(t('notifications.items.scheduleTagged.v1', {
       actorName: 'Shane',
       scheduleTitle: 'Team Sync',
-    })).toBe('Shane tagged you in [Team Sync].')
+    })).toBe('Shane tagged you in "Team Sync".')
   })
 
   it('falls back to English for an unsupported locale', () => {
