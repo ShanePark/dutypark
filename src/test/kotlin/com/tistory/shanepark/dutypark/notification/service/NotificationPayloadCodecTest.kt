@@ -4,6 +4,8 @@ import com.tistory.shanepark.dutypark.notification.domain.enums.NotificationType
 import com.tistory.shanepark.dutypark.notification.domain.payload.FriendRequestReceivedPayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.InquiryAnsweredPayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.NotificationActorSnapshot
+import com.tistory.shanepark.dutypark.notification.domain.payload.ProfileNameResetPayload
+import com.tistory.shanepark.dutypark.notification.domain.payload.ReportReviewedPayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.ScheduleTaggedPayload
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -198,5 +200,17 @@ class NotificationPayloadCodecTest {
         org.junit.jupiter.api.assertThrows<IllegalArgumentException> {
             codec.ensureCompatible(NotificationType.FRIEND_REQUEST_RECEIVED, payload)
         }
+    }
+
+    @Test
+    fun `round-trips report reviewed and profile name reset payloads`() {
+        val reviewed = ReportReviewedPayload(outcome = "DISMISSED")
+        val reset = ProfileNameResetPayload()
+
+        assertThat(codec.safeDeserialize(NotificationType.REPORT_REVIEWED, reviewed.version, codec.serialize(reviewed)))
+            .isEqualTo(NotificationPayloadDecodeResult.Success(reviewed))
+        assertThat(codec.safeDeserialize(NotificationType.PROFILE_NAME_RESET, reset.version, codec.serialize(reset)))
+            .isEqualTo(NotificationPayloadDecodeResult.Success(reset))
+        assertThat(codec.serialize(reviewed)).doesNotContain("memo", "reason", "action")
     }
 }

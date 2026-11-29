@@ -11,10 +11,13 @@ import com.tistory.shanepark.dutypark.common.config.logger
 import com.tistory.shanepark.dutypark.common.logging.auditChangeAfterCommit
 import com.tistory.shanepark.dutypark.common.logging.auditContext
 import com.tistory.shanepark.dutypark.common.logging.toAuditActor
+import com.tistory.shanepark.dutypark.member.domain.entity.Member
 import com.tistory.shanepark.dutypark.member.repository.MemberRepository
 import com.tistory.shanepark.dutypark.security.domain.dto.LoginMember
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import org.springframework.transaction.support.TransactionSynchronization
+import org.springframework.transaction.support.TransactionSynchronizationManager
 import org.springframework.web.multipart.MultipartFile
 import java.nio.file.Files
 import java.nio.file.Path
@@ -109,6 +112,40 @@ class ProfilePhotoService(
             before = mapOf("profilePhotoPath" to previousPhotoPath, "profilePhotoVersion" to previousVersion),
             after = mapOf("profilePhotoPath" to member.profilePhotoPath, "profilePhotoVersion" to member.profilePhotoVersion),
         )
+    }
+
+    /**
+     * Moderation removal. The files are deleted only after commit, so a moderation transaction that
+     * rolls back leaves the member's current photo intact.
+     */
+    fun removeProfilePhotoByAdmin(member: Member, actor: LoginMember) {
+        val previousPhotoPath = member.profilePhotoPath
+        val previousVersion = member.profilePhotoVersion
+
+        deleteLegacyProfilePhotos(member.id!!, actor)
+        member.profilePhotoPath = null
+        member.incrementProfilePhotoVersion()
+        if (previousPhotoPath != null) {
+            runAfterCommit { deleteExistingPhotos(previousPhotoPath, actor) }
+        }
+
+        log.auditChangeAfterCommit(
+            event = "profile_photo_removed_by_admin",
+            actor = actor.toAuditActor(),
+            target = mapOf("memberId" to member.id),
+            before = mapOf("profilePhotoPath" to previousPhotoPath, "profilePhotoVersion" to previousVersion),
+            after = mapOf("profilePhotoPath" to member.profilePhotoPath, "profilePhotoVersion" to member.profilePhotoVersion),
+        )
+    }
+
+    private fun runAfterCommit(action: () -> Unit) {
+        if (!TransactionSynchronizationManager.isSynchronizationActive()) {
+            action()
+            return
+        }
+        TransactionSynchronizationManager.registerSynchronization(object : TransactionSynchronization {
+            override fun afterCommit() = action()
+        })
     }
 
     private fun deleteExistingPhotos(photoPath: String?, actor: LoginMember) {

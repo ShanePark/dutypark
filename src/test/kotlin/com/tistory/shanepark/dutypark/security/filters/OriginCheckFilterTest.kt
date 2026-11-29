@@ -119,7 +119,7 @@ class OriginCheckFilterTest : DutyparkIntegrationTest() {
         val target = TestData.member
 
         mockMvc.perform(
-            formPost("$BASE/admin/api/members/${target.id}/suspension")
+            suspensionPost("$BASE/admin/api/members/${target.id}/suspension")
                 .header(HttpHeaders.ORIGIN, SITE)
                 .cookie(accessCookie(TestData.admin))
         )
@@ -139,7 +139,7 @@ class OriginCheckFilterTest : DutyparkIntegrationTest() {
         val target = TestData.member
 
         mockMvc.perform(
-            post("$BASE/admin/api/members/${target.id}/suspension")
+            suspensionPost("$BASE/admin/api/members/${target.id}/suspension")
                 .header(HttpHeaders.ORIGIN, CORS_ORIGIN)
                 .cookie(accessCookie(TestData.admin))
         )
@@ -160,7 +160,7 @@ class OriginCheckFilterTest : DutyparkIntegrationTest() {
         val target = TestData.member
 
         mockMvc.perform(
-            post("$BASE/admin/api/members/${target.id}/suspension")
+            suspensionPost("$BASE/admin/api/members/${target.id}/suspension")
                 .cookie(accessCookie(TestData.admin))
         )
             .andExpect(status().isOk)
@@ -196,6 +196,9 @@ class OriginCheckFilterTest : DutyparkIntegrationTest() {
 
     private fun formPost(url: String): MockHttpServletRequestBuilder =
         post(url).contentType(MediaType.APPLICATION_FORM_URLENCODED)
+
+    private fun suspensionPost(url: String): MockHttpServletRequestBuilder =
+        post(url).contentType(MediaType.APPLICATION_JSON).content("""{"reason":"origin check"}""")
 
     private fun accessCookie(member: Member) = Cookie(CookieService.ACCESS_TOKEN_COOKIE, getJwt(member))
 

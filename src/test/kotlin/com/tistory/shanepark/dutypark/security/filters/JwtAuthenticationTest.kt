@@ -280,6 +280,7 @@ class JwtAuthenticationTest {
             jwtConfig = jwtConfig,
             loginAttemptService = mock(),
             entityManager = mock(),
+            adminActionLogService = mock(),
         )
         private val filter = JwtAuthFilter(
             authService,

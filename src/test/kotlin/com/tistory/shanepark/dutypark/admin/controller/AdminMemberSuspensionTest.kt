@@ -214,8 +214,33 @@ class AdminMemberSuspensionTest : DutyparkIntegrationTest() {
             .andExpect(jsonPath("$.status").value("SUSPENDED"))
     }
 
-    private fun suspend(memberId: Long) = mockMvc.perform(
+    @Test
+    fun `suspension without a reason is rejected`() {
+        mockMvc.perform(
+            post("/admin/api/members/{memberId}/suspension", TestData.member.id!!)
+                .header(HttpHeaders.AUTHORIZATION, "Bearer ${getJwt(TestData.admin)}")
+        )
+            .andExpect(status().isBadRequest)
+            .andExpect(jsonPath("$.code").value("admin.suspend.reasonRequired"))
+
+        suspend(TestData.member.id!!, reason = "   ")
+            .andExpect(status().isBadRequest)
+            .andExpect(jsonPath("$.code").value("admin.suspend.reasonRequired"))
+
+        assertThat(reloadMember().status).isEqualTo(MemberStatus.ACTIVE)
+    }
+
+    @Test
+    fun `admin cannot suspend themselves`() {
+        suspend(TestData.admin.id!!)
+            .andExpect(status().isForbidden)
+            .andExpect(jsonPath("$.code").value("admin.suspend.self"))
+    }
+
+    private fun suspend(memberId: Long, reason: String = "Repeated spam") = mockMvc.perform(
         post("/admin/api/members/{memberId}/suspension", memberId)
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(objectMapper.writeValueAsString(mapOf("reason" to reason)))
             .header(HttpHeaders.AUTHORIZATION, "Bearer ${getJwt(TestData.admin)}")
     )
 

@@ -3,10 +3,13 @@ package com.tistory.shanepark.dutypark.report.domain.entity
 import com.fasterxml.jackson.annotation.JsonIgnore
 import com.tistory.shanepark.dutypark.common.domain.entity.EntityBase
 import com.tistory.shanepark.dutypark.member.domain.entity.Member
+import com.tistory.shanepark.dutypark.report.domain.enums.ReportAction
+import com.tistory.shanepark.dutypark.report.domain.enums.ReportDismissReason
 import com.tistory.shanepark.dutypark.report.domain.enums.ReportReason
 import com.tistory.shanepark.dutypark.report.domain.enums.ReportStatus
 import com.tistory.shanepark.dutypark.report.domain.enums.ReportTargetType
 import jakarta.persistence.Column
+import jakarta.persistence.Convert
 import jakarta.persistence.Entity
 import jakarta.persistence.EnumType
 import jakarta.persistence.Enumerated
@@ -26,6 +29,7 @@ import java.time.LocalDateTime
     indexes = [
         Index(name = "idx_content_report_status_created", columnList = "status, created_date"),
         Index(name = "idx_content_report_reporter_target", columnList = "reporter_id, target_type, target_id"),
+        Index(name = "idx_content_report_target_status", columnList = "target_type, target_id, status"),
     ],
 )
 class ContentReport(
@@ -89,5 +93,24 @@ class ContentReport(
 
     @Column(name = "resolved_by")
     var resolvedBy: Long? = null
+
+    /** Filled only for [ReportStatus.RESOLVED]. */
+    @Convert(converter = ReportActionListConverter::class)
+    @Column(name = "actions", length = 200)
+    var actions: List<ReportAction> = emptyList()
+
+    /** Filled only for [ReportStatus.DISMISSED]. */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "dismiss_reason", length = 30)
+    var dismissReason: ReportDismissReason? = null
+
+    /** Storage-relative path of the reported member's profile photo copied at report time. */
+    @Column(name = "snapshot_photo_path", length = 255)
+    var snapshotPhotoPath: String? = null
+
+    @Column(name = "snapshot_photo_purged_at")
+    var snapshotPhotoPurgedAt: LocalDateTime? = null
+
+    fun isClosed(): Boolean = status != ReportStatus.OPEN
 
 }

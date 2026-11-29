@@ -16,6 +16,8 @@ import com.tistory.shanepark.dutypark.notification.domain.payload.FriendRequestR
 import com.tistory.shanepark.dutypark.notification.domain.payload.InquiryAnsweredPayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.NotificationActorSnapshot
 import com.tistory.shanepark.dutypark.notification.domain.payload.NotificationPayload
+import com.tistory.shanepark.dutypark.notification.domain.payload.ProfileNameResetPayload
+import com.tistory.shanepark.dutypark.notification.domain.payload.ReportReviewedPayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.ScheduleTaggedPayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.TodoStatusDonePayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.TodoStatusInProgressPayload
@@ -644,6 +646,74 @@ class NotificationEventListenerTest {
         assertThat(payloadCaptor.firstValue.url).isEqualTo("/support?tab=history")
         assertThat(payloadCaptor.firstValue.notification).isEqualTo(NotificationDto.of(notification, payload))
         assertThat(payloadCaptor.firstValue.notification?.actorId).isNull()
+    }
+
+    @Test
+    fun `handleReportReviewed notifies the reporter and links to the support reports tab`() {
+        val member = memberWithId(1L, "reporter")
+        val reportId = UUID.randomUUID()
+        val payload = ReportReviewedPayload(outcome = "RESOLVED")
+        val notification = notificationWith(
+            member = member,
+            type = NotificationType.REPORT_REVIEWED,
+            referenceType = NotificationReferenceType.REPORT,
+            referenceId = reportId.toString(),
+            actorId = null,
+            payload = payload,
+        )
+        whenever(
+            notificationService.createNotification(
+                member.id!!,
+                NotificationType.REPORT_REVIEWED,
+                null,
+                NotificationReferenceType.REPORT,
+                reportId.toString(),
+                payload,
+            )
+        ).thenReturn(notification)
+        whenever(notificationRepository.countByMemberIdAndIsReadFalse(member.id!!)).thenReturn(1)
+
+        listener.handleReportReviewed(ReportReviewedEvent(reportId, member.id!!, "RESOLVED"))
+
+        val payloadCaptor = argumentCaptor<PushNotificationPayload>()
+        verify(webPushService).sendToMember(eq(member.id!!), payloadCaptor.capture())
+        verify(apnsPushService).sendToMember(eq(member.id!!), any())
+        assertThat(payloadCaptor.firstValue.type).isEqualTo(NotificationType.REPORT_REVIEWED)
+        assertThat(payloadCaptor.firstValue.url).isEqualTo("/support?tab=reports")
+        assertThat(payloadCaptor.firstValue.notification?.actorId).isNull()
+        verifyNoInteractions(blockService)
+    }
+
+    @Test
+    fun `handleProfileNameReset notifies the member and links to the profile page`() {
+        val member = memberWithId(1L, "회원1")
+        val payload = ProfileNameResetPayload()
+        val notification = notificationWith(
+            member = member,
+            type = NotificationType.PROFILE_NAME_RESET,
+            referenceType = NotificationReferenceType.PROFILE,
+            referenceId = member.id.toString(),
+            actorId = null,
+            payload = payload,
+        )
+        whenever(
+            notificationService.createNotification(
+                member.id!!,
+                NotificationType.PROFILE_NAME_RESET,
+                null,
+                NotificationReferenceType.PROFILE,
+                member.id.toString(),
+                payload,
+            )
+        ).thenReturn(notification)
+        whenever(notificationRepository.countByMemberIdAndIsReadFalse(member.id!!)).thenReturn(1)
+
+        listener.handleProfileNameReset(ProfileNameResetEvent(member.id!!))
+
+        val payloadCaptor = argumentCaptor<PushNotificationPayload>()
+        verify(webPushService).sendToMember(eq(member.id!!), payloadCaptor.capture())
+        assertThat(payloadCaptor.firstValue.type).isEqualTo(NotificationType.PROFILE_NAME_RESET)
+        assertThat(payloadCaptor.firstValue.url).isEqualTo("/member")
     }
 
     private fun notificationWith(

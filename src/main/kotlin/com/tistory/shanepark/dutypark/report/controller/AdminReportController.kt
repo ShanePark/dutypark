@@ -4,22 +4,29 @@ import com.tistory.shanepark.dutypark.common.domain.dto.PageResponse
 import com.tistory.shanepark.dutypark.member.domain.annotation.Login
 import com.tistory.shanepark.dutypark.report.domain.dto.AdminReportDetailDto
 import com.tistory.shanepark.dutypark.report.domain.dto.AdminReportSummaryDto
-import com.tistory.shanepark.dutypark.report.domain.dto.UpdateReportStatusRequest
+import com.tistory.shanepark.dutypark.report.domain.dto.ChangeReportDecisionRequest
+import com.tistory.shanepark.dutypark.report.domain.dto.DismissReportRequest
+import com.tistory.shanepark.dutypark.report.domain.dto.ResolveReportRequest
+import com.tistory.shanepark.dutypark.report.domain.dto.UpdateReportMemoRequest
 import com.tistory.shanepark.dutypark.report.domain.enums.ReportStatus
 import com.tistory.shanepark.dutypark.report.service.AdminReportService
 import com.tistory.shanepark.dutypark.security.domain.dto.LoginMember
 import jakarta.validation.Valid
-import java.util.*
-import org.springframework.data.domain.Pageable
-import org.springframework.data.web.PageableDefault
-import org.springframework.web.bind.annotation.DeleteMapping
+import org.springframework.core.io.Resource
+import org.springframework.core.io.UrlResource
+import org.springframework.http.CacheControl
+import org.springframework.http.MediaType
+import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PatchMapping
 import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
+import java.nio.file.Files
+import java.util.UUID
 
 @RestController
 @RequestMapping("/admin/api/reports")
@@ -30,9 +37,11 @@ class AdminReportController(
     @GetMapping
     fun findReports(
         @RequestParam(required = false) status: String?,
-        @PageableDefault(size = 10) pageable: Pageable,
+        @RequestParam(required = false) reportedMemberId: Long?,
+        @RequestParam(defaultValue = "0") page: Int,
+        @RequestParam(defaultValue = "10") size: Int,
     ): PageResponse<AdminReportSummaryDto> {
-        return PageResponse(adminReportService.findReports(parseStatus(status), pageable))
+        return PageResponse(adminReportService.findReports(parseStatus(status), reportedMemberId, page, size))
     }
 
     @GetMapping("/{reportId}")
@@ -42,28 +51,52 @@ class AdminReportController(
         return adminReportService.findReport(reportId)
     }
 
-    @PatchMapping("/{reportId}/status")
-    fun updateStatus(
+    @PostMapping("/{reportId}/resolve")
+    fun resolve(
         @Login loginMember: LoginMember,
         @PathVariable reportId: UUID,
-        @Valid @RequestBody request: UpdateReportStatusRequest,
+        @Valid @RequestBody request: ResolveReportRequest,
     ): AdminReportDetailDto {
-        return adminReportService.updateStatus(
-            reportId = reportId,
-            adminMemberId = loginMember.id,
-            request = request,
-            loginMember = loginMember,
-        )
+        return adminReportService.resolve(reportId, request, loginMember)
     }
 
-    @DeleteMapping("/{reportId}/target")
-    fun deleteTarget(
+    @PostMapping("/{reportId}/dismiss")
+    fun dismiss(
         @Login loginMember: LoginMember,
         @PathVariable reportId: UUID,
-        @RequestParam(required = false) expectedCurrentVersion: Long? = null,
+        @Valid @RequestBody request: DismissReportRequest,
     ): AdminReportDetailDto {
-        return adminReportService.deleteTarget(reportId, loginMember = loginMember,
-            expectedCurrentVersion = expectedCurrentVersion)
+        return adminReportService.dismiss(reportId, request, loginMember)
+    }
+
+    @PostMapping("/{reportId}/decision")
+    fun changeDecision(
+        @Login loginMember: LoginMember,
+        @PathVariable reportId: UUID,
+        @Valid @RequestBody request: ChangeReportDecisionRequest,
+    ): AdminReportDetailDto {
+        return adminReportService.changeDecision(reportId, request, loginMember)
+    }
+
+    @PatchMapping("/{reportId}/memo")
+    fun updateMemo(
+        @Login loginMember: LoginMember,
+        @PathVariable reportId: UUID,
+        @Valid @RequestBody request: UpdateReportMemoRequest,
+    ): AdminReportDetailDto {
+        return adminReportService.updateMemo(reportId, request.memo, loginMember)
+    }
+
+    @GetMapping("/{reportId}/snapshot-photo")
+    fun snapshotPhoto(
+        @PathVariable reportId: UUID,
+    ): ResponseEntity<Resource> {
+        val photoPath = adminReportService.findSnapshotPhoto(reportId)
+        val contentType = Files.probeContentType(photoPath) ?: MediaType.IMAGE_PNG_VALUE
+        return ResponseEntity.ok()
+            .cacheControl(CacheControl.noStore().cachePrivate())
+            .contentType(MediaType.parseMediaType(contentType))
+            .body(UrlResource(photoPath.toUri()))
     }
 
     /** An omitted or `ALL` status means "every report"; anything else must name a [ReportStatus]. */

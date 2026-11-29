@@ -63,9 +63,29 @@ operation::members/update-visibility[]
 
 == Admin
 
+=== Member List
+
+operation::admin/members-list[]
+
+=== Member Summary
+
+operation::admin/members-summary[]
+
 === Member Detail
 
 operation::admin/members-detail[]
+
+=== Member Sessions
+
+operation::admin/members-sessions[]
+
+=== End Member Session
+
+operation::admin/members-end-session[]
+
+=== End All Member Sessions
+
+operation::admin/members-end-all-sessions[]
 
 === Suspend Member
 
@@ -75,6 +95,10 @@ operation::admin/members-suspend[]
 
 operation::admin/members-reinstate[]
 
+=== Member Action History
+
+operation::admin/members-actions[]
+
 === Report List
 
 operation::admin/reports-list[]
@@ -83,17 +107,25 @@ operation::admin/reports-list[]
 
 operation::admin/reports-detail[]
 
-=== Update Report Status
+=== Resolve Report
 
-operation::admin/reports-update-status[]
+operation::admin/reports-resolve[]
 
-=== Delete Reported Content
+=== Dismiss Report
 
-operation::admin/reports-delete-target[]
+operation::admin/reports-dismiss[]
 
-==== Delete Reported Content [Not Deletable]
+=== Change Report Decision
 
-operation::admin/reports-delete-target-not-deletable[]
+operation::admin/reports-decision[]
+
+=== Update Report Memo
+
+operation::admin/reports-memo[]
+
+=== Report Snapshot Photo
+
+operation::admin/reports-snapshot-photo[]
 
 === Inquiry List
 

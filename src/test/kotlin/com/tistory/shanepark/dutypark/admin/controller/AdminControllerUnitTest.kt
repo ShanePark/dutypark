@@ -1,5 +1,6 @@
 package com.tistory.shanepark.dutypark.admin.controller
 
+import com.tistory.shanepark.dutypark.admin.domain.dto.SuspendMemberRequest
 import com.tistory.shanepark.dutypark.admin.service.AdminService
 import com.tistory.shanepark.dutypark.member.service.RefreshTokenService
 import com.tistory.shanepark.dutypark.security.domain.dto.LoginMember
@@ -18,8 +19,8 @@ class AdminControllerUnitTest {
         )
         val actor = LoginMember(id = 99L, name = "Admin Actor", isAdmin = true)
 
-        controller.suspendMember(actor, 7L)
+        controller.suspendMember(actor, 7L, SuspendMemberRequest(reason = "abuse"))
 
-        verify(adminService).suspendMember(7L, actor)
+        verify(adminService).suspendMember(7L, "abuse", actor)
     }
 }

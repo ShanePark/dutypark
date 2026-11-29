@@ -1,11 +1,13 @@
 package com.tistory.shanepark.dutypark.security.service
 
+import com.tistory.shanepark.dutypark.admin.repository.AdminActionLogRepository
 import com.tistory.shanepark.dutypark.admin.service.AdminService
 import com.tistory.shanepark.dutypark.member.domain.entity.Member
 import com.tistory.shanepark.dutypark.member.domain.enums.MemberStatus
 import com.tistory.shanepark.dutypark.member.repository.MemberRepository
 import com.tistory.shanepark.dutypark.member.repository.RefreshTokenRepository
 import com.tistory.shanepark.dutypark.security.domain.dto.LoginDto
+import com.tistory.shanepark.dutypark.security.domain.dto.LoginMember
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.mockito.kotlin.doAnswer
@@ -29,6 +31,7 @@ class AuthServiceSuspensionConcurrencyIntegrationTest {
     @Autowired lateinit var refreshTokenRepository: RefreshTokenRepository
     @Autowired lateinit var passwordEncoder: PasswordEncoder
     @Autowired lateinit var transactionTemplate: TransactionTemplate
+    @Autowired lateinit var adminActionLogRepository: AdminActionLogRepository
 
     @MockitoBean lateinit var loginAttemptService: LoginAttemptService
 
@@ -46,6 +49,10 @@ class AuthServiceSuspensionConcurrencyIntegrationTest {
                 )
             ).id
         }!!
+        val actorId = transactionTemplate.execute {
+            memberRepository.saveAndFlush(Member(name = "race-admin", email = "race-admin-$suffix@duty.park")).id
+        }!!
+        val actor = LoginMember(id = actorId, name = "race-admin", isAdmin = true)
 
         val loginPassedStatusCheck = CountDownLatch(1)
         val allowLoginToCreateSession = CountDownLatch(1)
@@ -73,7 +80,7 @@ class AuthServiceSuspensionConcurrencyIntegrationTest {
             val suspensionFuture = executor.submit {
                 suspensionStarted.countDown()
                 try {
-                    adminService.suspendMember(memberId)
+                    adminService.suspendMember(memberId, "race", actor)
                 } finally {
                     suspensionFinished.countDown()
                 }
@@ -102,7 +109,11 @@ class AuthServiceSuspensionConcurrencyIntegrationTest {
                 refreshTokenRepository.deleteAll(
                     refreshTokenRepository.findAllByMemberIdOrderByLastUsedDesc(memberId)
                 )
+                adminActionLogRepository.deleteAll(
+                    adminActionLogRepository.findAll().filter { it.targetMember?.id == memberId }
+                )
                 memberRepository.deleteById(memberId)
+                memberRepository.deleteById(actorId)
             }
         }
     }

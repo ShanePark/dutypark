@@ -59,3 +59,13 @@ data class InquiryAnsweredEvent(
     val memberId: Long,
     val subject: String?
 )
+
+data class ReportReviewedEvent(
+    val reportId: UUID,
+    val reporterId: Long,
+    val outcome: String,
+)
+
+data class ProfileNameResetEvent(
+    val memberId: Long,
+)

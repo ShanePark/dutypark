@@ -5,6 +5,7 @@ import com.tistory.shanepark.dutypark.common.logging.auditContext
 import com.tistory.shanepark.dutypark.notification.domain.enums.NotificationType
 import com.tistory.shanepark.dutypark.notification.domain.payload.ActorNotificationPayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.InquiryAnsweredPayload
+import com.tistory.shanepark.dutypark.notification.domain.payload.ReportReviewedPayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.ScheduleTaggedPayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.ScheduleUpdatedPayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.TodoStatusDonePayload
@@ -247,7 +248,15 @@ class ApnsPushService @Autowired constructor(
                 (notificationPayload as? InquiryAnsweredPayload)?.subject,
                 "inquiryAnswered",
             )
+            NotificationType.REPORT_REVIEWED -> reportReviewedAlert(notificationPayload as? ReportReviewedPayload)
+            NotificationType.PROFILE_NAME_RESET -> LocalizedAlert("notifications.items.profileNameReset")
         }
+    }
+
+    private fun reportReviewedAlert(payload: ReportReviewedPayload?): LocalizedAlert = when (payload?.outcome) {
+        "RESOLVED" -> LocalizedAlert("notifications.items.reportReviewedResolved")
+        "DISMISSED" -> LocalizedAlert("notifications.items.reportReviewedDismissed")
+        else -> LocalizedAlert("notifications.items.reportReviewedFallback")
     }
 
     private fun scheduleUpdatedAlert(actor: String?, payload: ScheduleUpdatedPayload?): LocalizedAlert {

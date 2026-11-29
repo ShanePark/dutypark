@@ -46,6 +46,7 @@ class ReportService(
     private val slackNotifier: ReportSlackNotifier,
     private val scheduleRevisionService: ScheduleRevisionService,
     private val jsonMapper: JsonMapper,
+    private val reportEvidenceService: ReportEvidenceService,
 ) {
 
     private val log = logger()
@@ -167,7 +168,7 @@ class ReportService(
         target: ResolvedTarget,
         request: CreateReportRequest,
     ): ContentReport {
-        return contentReportRepository.save(
+        val report = contentReportRepository.save(
             ContentReport(
                 reporter = reporter,
                 reportedMember = owner.takeIf { !target.hasDelegatedChanges },
@@ -182,6 +183,10 @@ class ReportService(
                 scheduleEvidence = target.evidence,
             )
         )
+        if (request.targetType == ReportTargetType.MEMBER) {
+            reportEvidenceService.copyProfilePhoto(report, owner)
+        }
+        return report
     }
 
     private fun resolveTarget(request: CreateReportRequest): ResolvedTarget {

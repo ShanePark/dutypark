@@ -2,8 +2,14 @@ package com.tistory.shanepark.dutypark.report.controller
 
 import com.tistory.shanepark.dutypark.RestDocsTest
 import com.tistory.shanepark.dutypark.member.domain.entity.Member
-import com.tistory.shanepark.dutypark.report.domain.dto.UpdateReportStatusRequest
+import com.tistory.shanepark.dutypark.attachment.service.StoragePathResolver
+import com.tistory.shanepark.dutypark.report.domain.dto.ChangeReportDecisionRequest
+import com.tistory.shanepark.dutypark.report.domain.dto.DismissReportRequest
+import com.tistory.shanepark.dutypark.report.domain.dto.ResolveReportRequest
+import com.tistory.shanepark.dutypark.report.domain.dto.UpdateReportMemoRequest
 import com.tistory.shanepark.dutypark.report.domain.entity.ContentReport
+import com.tistory.shanepark.dutypark.report.domain.enums.ReportAction
+import com.tistory.shanepark.dutypark.report.domain.enums.ReportDismissReason
 import com.tistory.shanepark.dutypark.report.domain.enums.ReportReason
 import com.tistory.shanepark.dutypark.report.domain.enums.ReportStatus
 import com.tistory.shanepark.dutypark.report.domain.enums.ReportTargetType
@@ -25,8 +31,11 @@ import org.springframework.restdocs.request.RequestDocumentation.parameterWithNa
 import org.springframework.restdocs.request.RequestDocumentation.pathParameters
 import org.springframework.restdocs.request.RequestDocumentation.queryParameters
 import org.springframework.test.web.servlet.result.MockMvcResultHandlers
+import org.springframework.test.web.servlet.result.MockMvcResultMatchers.content
+import org.springframework.test.web.servlet.result.MockMvcResultMatchers.header
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
+import java.nio.file.Files
 import java.time.LocalDateTime
 
 class AdminReportControllerTest : RestDocsTest() {
@@ -36,6 +45,9 @@ class AdminReportControllerTest : RestDocsTest() {
 
     @Autowired
     lateinit var scheduleRepository: ScheduleRepository
+
+    @Autowired
+    lateinit var storagePathResolver: StoragePathResolver
 
     @Test
     fun `admin report list`() {
@@ -47,6 +59,7 @@ class AdminReportControllerTest : RestDocsTest() {
         mockMvc.perform(
             RestDocumentationRequestBuilders.get("/admin/api/reports")
                 .param("status", "OPEN")
+                .param("reportedMemberId", TestData.member2.id.toString())
                 .param("page", "0")
                 .param("size", "10")
                 .accept(MediaType.APPLICATION_JSON)
@@ -62,17 +75,26 @@ class AdminReportControllerTest : RestDocsTest() {
                     queryParameters(
                         parameterWithName("status").optional()
                             .description("Report status filter (`OPEN`, `RESOLVED`, `DISMISSED`, `CANCELED`). Omitted or `ALL` returns every report"),
+                        parameterWithName("reportedMemberId").optional()
+                            .description("Only reports against this member"),
                         parameterWithName("page").optional().description("Page number (0-based)"),
-                        parameterWithName("size").optional().description("Page size (default 10)"),
+                        parameterWithName("size").optional().description("Page size (default 10, max 100)"),
                     ),
                     responseFields(
-                        fieldWithPath("content").description("Reports, newest first"),
+                        fieldWithPath("content").description("Open reports oldest first, then closed reports newest first"),
                         fieldWithPath("content[].id").description("Report ID"),
                         fieldWithPath("content[].targetType").description("Reported target type (`MEMBER`, `SCHEDULE`, `TODO`)"),
                         fieldWithPath("content[].targetId").description("Target identifier"),
                         fieldWithPath("content[].reason").description("Report reason"),
                         fieldWithPath("content[].status").description("Report status"),
                         fieldWithPath("content[].createdAt").description("Report submission time"),
+                        fieldWithPath("content[].resolvedAt").type(JsonFieldType.STRING).optional()
+                            .description("Time the report was closed"),
+                        fieldWithPath("content[].elapsedMinutes")
+                            .description("Minutes open: until now while OPEN, until resolvedAt once closed"),
+                        fieldWithPath("content[].actions").description("Actions recorded when the report was resolved"),
+                        fieldWithPath("content[].dismissReason").type(JsonFieldType.STRING).optional()
+                            .description("Dismiss reason when the report was dismissed"),
                         subsectionWithPath("content[].reporter").optional()
                             .description("Reporter account, or null once the account is deleted"),
                         subsectionWithPath("content[].reportedMember").optional()
@@ -152,39 +174,89 @@ class AdminReportControllerTest : RestDocsTest() {
     }
 
     @Test
-    fun `admin resolves a report`() {
-        val report = saveReport()
+    fun `admin resolves a report with actions`() {
+        val schedule = saveSchedule()
+        val report = saveReport(targetType = ReportTargetType.SCHEDULE, targetId = schedule.id.toString())
+        val duplicate = saveReport(targetType = ReportTargetType.SCHEDULE, targetId = schedule.id.toString())
         em.flush()
         em.clear()
 
         mockMvc.perform(
-            RestDocumentationRequestBuilders.patch("/admin/api/reports/{reportId}/status", report.id)
+            RestDocumentationRequestBuilders.post("/admin/api/reports/{reportId}/resolve", report.id)
                 .contentType(MediaType.APPLICATION_JSON)
                 .accept(MediaType.APPLICATION_JSON)
                 .content(
                     objectMapper.writeValueAsString(
-                        UpdateReportStatusRequest(status = ReportStatus.RESOLVED, memo = "Content removed")
+                        ResolveReportRequest(actions = listOf(ReportAction.DELETE_CONTENT), memo = "Spam removed")
                     )
                 )
                 .withAuth(TestData.admin)
         )
             .andExpect(status().isOk)
             .andExpect(jsonPath("$.status").value("RESOLVED"))
-            .andExpect(jsonPath("$.adminMemo").value("Content removed"))
-            .andExpect(jsonPath("$.resolvedByName").value(TestData.admin.name))
+            .andExpect(jsonPath("$.actions[0]").value("DELETE_CONTENT"))
+            .andExpect(jsonPath("$.adminMemo").value("Spam removed"))
+            .andExpect(jsonPath("$.targetExists").value(false))
+            .andExpect(jsonPath("$.sameTargetOpenCount").value(0))
+            .andExpect(jsonPath("$.history[0].action").value("CLOSE_REPORT"))
             .andDo(MockMvcResultHandlers.print())
             .andDo(
                 document(
-                    "admin/reports-update-status",
+                    "admin/reports-resolve",
                     pathParameters(parameterWithName("reportId").description("Report ID")),
                     requestFields(
-                        fieldWithPath("status").type(JsonFieldType.STRING)
-                            .description("New status (`RESOLVED` or `DISMISSED`)"),
-                        fieldWithPath("memo").type(JsonFieldType.STRING).optional()
+                        fieldWithPath("actions").type(JsonFieldType.ARRAY)
                             .description(
-                                "Admin memo (max 1000 chars). Omit to keep the memo already recorded, " +
-                                    "send a blank string to clear it"
+                                "Actions to apply (`DELETE_CONTENT`, `REMOVE_PROFILE_PHOTO`, `RESET_NAME`, " +
+                                    "`SUSPEND_MEMBER`, or `RECORD_ONLY` alone)"
                             ),
+                        fieldWithPath("memo").type(JsonFieldType.STRING).optional()
+                            .description("Internal memo (max 1000 chars). Blank keeps the current memo"),
+                        fieldWithPath("includeSameTargetOpen").type(JsonFieldType.BOOLEAN).optional()
+                            .description("Also close the other open reports for the same target (default true)"),
+                        fieldWithPath("expectedScheduleVersion").type(JsonFieldType.NUMBER).optional()
+                            .description("Current schedule version the admin reviewed before deleting a changed target"),
+                    ),
+                    detailResponseFields(),
+                )
+            )
+
+        assertThat(scheduleRepository.findById(schedule.id)).isEmpty
+        assertThat(contentReportRepository.findById(duplicate.id).orElseThrow().status).isEqualTo(ReportStatus.RESOLVED)
+    }
+
+    @Test
+    fun `admin dismisses a report`() {
+        val report = saveReport()
+        em.flush()
+        em.clear()
+
+        mockMvc.perform(
+            RestDocumentationRequestBuilders.post("/admin/api/reports/{reportId}/dismiss", report.id)
+                .contentType(MediaType.APPLICATION_JSON)
+                .accept(MediaType.APPLICATION_JSON)
+                .content(
+                    objectMapper.writeValueAsString(
+                        DismissReportRequest(reason = ReportDismissReason.NOT_VIOLATION, memo = "No rule broken")
+                    )
+                )
+                .withAuth(TestData.admin)
+        )
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.status").value("DISMISSED"))
+            .andExpect(jsonPath("$.dismissReason").value("NOT_VIOLATION"))
+            .andDo(MockMvcResultHandlers.print())
+            .andDo(
+                document(
+                    "admin/reports-dismiss",
+                    pathParameters(parameterWithName("reportId").description("Report ID")),
+                    requestFields(
+                        fieldWithPath("reason").type(JsonFieldType.STRING)
+                            .description("Dismiss reason (`NOT_VIOLATION`, `DUPLICATE`, `INSUFFICIENT_INFO`, `OTHER`)"),
+                        fieldWithPath("memo").type(JsonFieldType.STRING).optional()
+                            .description("Internal memo (max 1000 chars). Blank keeps the current memo"),
+                        fieldWithPath("includeSameTargetOpen").type(JsonFieldType.BOOLEAN).optional()
+                            .description("Also close the other open reports for the same target (default true)"),
                     ),
                     detailResponseFields(),
                 )
@@ -192,106 +264,154 @@ class AdminReportControllerTest : RestDocsTest() {
     }
 
     @Test
-    fun `admin cannot cancel a report on the reporter's behalf`() {
-        val report = saveReport()
+    fun `admin cannot close a report twice`() {
+        val report = saveReport(status = ReportStatus.RESOLVED)
         em.flush()
         em.clear()
 
         mockMvc.perform(
-            RestDocumentationRequestBuilders.patch("/admin/api/reports/{reportId}/status", report.id)
+            RestDocumentationRequestBuilders.post("/admin/api/reports/{reportId}/dismiss", report.id)
+                .contentType(MediaType.APPLICATION_JSON)
+                .accept(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(DismissReportRequest(reason = ReportDismissReason.OTHER)))
+                .withAuth(TestData.admin)
+        )
+            .andExpect(status().isConflict)
+            .andExpect(jsonPath("$.code").value("report.alreadyClosed"))
+    }
+
+    @Test
+    fun `admin changes a closed report decision`() {
+        val report = saveReport()
+        em.flush()
+        em.clear()
+        mockMvc.perform(
+            RestDocumentationRequestBuilders.post("/admin/api/reports/{reportId}/dismiss", report.id)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(DismissReportRequest(reason = ReportDismissReason.OTHER)))
+                .withAuth(TestData.admin)
+        ).andExpect(status().isOk)
+
+        mockMvc.perform(
+            RestDocumentationRequestBuilders.post("/admin/api/reports/{reportId}/decision", report.id)
                 .contentType(MediaType.APPLICATION_JSON)
                 .accept(MediaType.APPLICATION_JSON)
                 .content(
                     objectMapper.writeValueAsString(
-                        UpdateReportStatusRequest(status = ReportStatus.CANCELED, memo = null)
+                        ChangeReportDecisionRequest(status = ReportStatus.RESOLVED, reason = "Missed the context")
                     )
                 )
                 .withAuth(TestData.admin)
         )
-            .andExpect(status().isBadRequest)
-
-        assertThat(contentReportRepository.findById(report.id).orElseThrow().status).isEqualTo(ReportStatus.OPEN)
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.status").value("RESOLVED"))
+            .andExpect(jsonPath("$.actions[0]").value("RECORD_ONLY"))
+            .andExpect(jsonPath("$.history[1].action").value("CHANGE_REPORT_DECISION"))
+            .andExpect(jsonPath("$.history[1].reason").value("Missed the context"))
+            .andDo(MockMvcResultHandlers.print())
+            .andDo(
+                document(
+                    "admin/reports-decision",
+                    pathParameters(parameterWithName("reportId").description("Report ID")),
+                    requestFields(
+                        fieldWithPath("status").type(JsonFieldType.STRING)
+                            .description("New decision (`RESOLVED` or `DISMISSED`)"),
+                        fieldWithPath("dismissReason").type(JsonFieldType.STRING).optional()
+                            .description("Required when switching to `DISMISSED`"),
+                        fieldWithPath("reason").type(JsonFieldType.STRING)
+                            .description("Why the decision changed (max 500 chars)"),
+                    ),
+                    detailResponseFields(),
+                )
+            )
     }
 
     @Test
-    fun `admin deletes the reported content`() {
-        val schedule = saveSchedule()
-        val report = saveReport(
-            targetType = ReportTargetType.SCHEDULE,
-            targetId = schedule.id.toString(),
-        )
+    fun `decision change requires a reason`() {
+        val report = saveReport(status = ReportStatus.DISMISSED)
         em.flush()
         em.clear()
 
         mockMvc.perform(
-            RestDocumentationRequestBuilders.delete("/admin/api/reports/{reportId}/target", report.id)
-                .accept(MediaType.APPLICATION_JSON)
+            RestDocumentationRequestBuilders.post("/admin/api/reports/{reportId}/decision", report.id)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(ChangeReportDecisionRequest(status = ReportStatus.RESOLVED)))
                 .withAuth(TestData.admin)
         )
-            .andExpect(status().isOk)
-            .andExpect(jsonPath("$.targetExists").value(false))
-            .andDo(MockMvcResultHandlers.print())
-            .andDo(
-                document(
-                    "admin/reports-delete-target",
-                    pathParameters(parameterWithName("reportId").description("Report ID")),
-                    queryParameters(parameterWithName("expectedCurrentVersion").optional()
-                        .description("Current schedule version explicitly reviewed by the admin before deleting a changed target")),
-                    detailResponseFields(),
-                )
-            )
-
-        assertThat(scheduleRepository.findById(schedule.id)).isEmpty
+            .andExpect(status().isBadRequest)
     }
 
     @Test
-    fun `admin cannot delete a reported member`() {
+    fun `admin saves a memo without closing the report`() {
         val report = saveReport()
         em.flush()
         em.clear()
 
         mockMvc.perform(
-            RestDocumentationRequestBuilders.delete("/admin/api/reports/{reportId}/target", report.id)
+            RestDocumentationRequestBuilders.patch("/admin/api/reports/{reportId}/memo", report.id)
+                .contentType(MediaType.APPLICATION_JSON)
                 .accept(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(UpdateReportMemoRequest(memo = "Waiting for more reports")))
                 .withAuth(TestData.admin)
         )
-            .andExpect(status().isBadRequest)
-            .andExpect(jsonPath("$.code").value("report.target.notDeletable"))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.status").value("OPEN"))
+            .andExpect(jsonPath("$.adminMemo").value("Waiting for more reports"))
             .andDo(MockMvcResultHandlers.print())
             .andDo(
                 document(
-                    "admin/reports-delete-target-not-deletable",
-                    responseFields(
-                        fieldWithPath("status").type(JsonFieldType.NUMBER).description("HTTP status code"),
-                        fieldWithPath("code").type(JsonFieldType.STRING)
-                            .description("Machine-readable error code (`report.target.notDeletable`)"),
-                        fieldWithPath("details").type(JsonFieldType.OBJECT).optional()
-                            .description("Additional error details"),
-                        fieldWithPath("fieldErrors").type(JsonFieldType.ARRAY).optional()
-                            .description("Field validation errors"),
-                    )
+                    "admin/reports-memo",
+                    pathParameters(parameterWithName("reportId").description("Report ID")),
+                    requestFields(
+                        fieldWithPath("memo").type(JsonFieldType.STRING).optional()
+                            .description("Internal memo (max 1000 chars). Blank or null clears it"),
+                    ),
+                    detailResponseFields(),
                 )
             )
     }
 
     @Test
-    fun `deleting an already removed target succeeds`() {
-        val schedule = saveSchedule()
-        val report = saveReport(
-            targetType = ReportTargetType.SCHEDULE,
-            targetId = schedule.id.toString(),
-        )
-        scheduleRepository.delete(schedule)
+    fun `admin reads the snapshot photo`() {
+        val report = saveReport()
+        val relativePath = "REPORT_EVIDENCE/${report.id}/photo.png"
+        val file = storagePathResolver.getStorageRoot().resolve(relativePath)
+        Files.createDirectories(file.parent)
+        Files.write(file, byteArrayOf(1, 2, 3))
+        report.snapshotPhotoPath = relativePath
+        em.flush()
+        em.clear()
+
+        try {
+            mockMvc.perform(
+                RestDocumentationRequestBuilders.get("/admin/api/reports/{reportId}/snapshot-photo", report.id)
+                    .withAuth(TestData.admin)
+            )
+                .andExpect(status().isOk)
+                .andExpect(header().string("Cache-Control", org.hamcrest.Matchers.containsString("no-store")))
+                .andExpect(content().bytes(byteArrayOf(1, 2, 3)))
+                .andDo(
+                    document(
+                        "admin/reports-snapshot-photo",
+                        pathParameters(parameterWithName("reportId").description("Report ID")),
+                    )
+                )
+        } finally {
+            Files.deleteIfExists(file)
+        }
+    }
+
+    @Test
+    fun `missing snapshot photo returns not found`() {
+        val report = saveReport()
         em.flush()
         em.clear()
 
         mockMvc.perform(
-            RestDocumentationRequestBuilders.delete("/admin/api/reports/{reportId}/target", report.id)
-                .accept(MediaType.APPLICATION_JSON)
+            RestDocumentationRequestBuilders.get("/admin/api/reports/{reportId}/snapshot-photo", report.id)
                 .withAuth(TestData.admin)
         )
-            .andExpect(status().isOk)
-            .andExpect(jsonPath("$.targetExists").value(false))
+            .andExpect(status().isNotFound)
     }
 
     @Test
@@ -311,6 +431,7 @@ class AdminReportControllerTest : RestDocsTest() {
         fieldWithPath("reason").description("Report reason"),
         fieldWithPath("status").description("Report status"),
         fieldWithPath("createdAt").description("Report submission time"),
+        fieldWithPath("elapsedMinutes").description("Minutes open: until now while OPEN, until resolvedAt once closed"),
         subsectionWithPath("reporter").optional()
             .description("Reporter account, or null once the account is deleted"),
         subsectionWithPath("reportedMember").optional()
@@ -323,8 +444,19 @@ class AdminReportControllerTest : RestDocsTest() {
         fieldWithPath("targetExists").description("Whether the reported content still exists"),
         fieldWithPath("adminMemo").type(JsonFieldType.STRING).optional().description("Admin memo"),
         fieldWithPath("resolvedAt").type(JsonFieldType.STRING).optional().description("Time the report was handled"),
+        fieldWithPath("resolvedById").type(JsonFieldType.NUMBER).optional()
+            .description("ID of the admin who handled the report"),
         fieldWithPath("resolvedByName").type(JsonFieldType.STRING).optional()
             .description("Name of the admin who handled the report"),
+        fieldWithPath("actions").description("Actions recorded when the report was resolved"),
+        fieldWithPath("dismissReason").type(JsonFieldType.STRING).optional()
+            .description("Dismiss reason when the report was dismissed"),
+        fieldWithPath("snapshotPhotoAvailable").description("Whether the report-time profile photo copy can be fetched"),
+        fieldWithPath("snapshotPhotoPurgedAt").type(JsonFieldType.STRING).optional()
+            .description("Time the snapshot photo copy was purged by retention"),
+        subsectionWithPath("sameTargetReports").description("Other reports for the same target, newest first"),
+        fieldWithPath("sameTargetOpenCount").description("Number of other open reports for the same target"),
+        subsectionWithPath("history").description("Admin action log rows for this report, oldest first"),
         fieldWithPath("scheduleVersion").type(JsonFieldType.NUMBER).optional()
             .description("Immutable schedule version selected by the reporter"),
         fieldWithPath("scheduleEvidence").type(JsonFieldType.STRING).optional()

@@ -12,6 +12,8 @@ import com.tistory.shanepark.dutypark.notification.domain.payload.FamilyRequestR
 import com.tistory.shanepark.dutypark.notification.domain.payload.FriendRequestAcceptedPayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.FriendRequestReceivedPayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.InquiryAnsweredPayload
+import com.tistory.shanepark.dutypark.notification.domain.payload.ProfileNameResetPayload
+import com.tistory.shanepark.dutypark.notification.domain.payload.ReportReviewedPayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.ActorNotificationPayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.NotificationActorSnapshot
 import com.tistory.shanepark.dutypark.notification.domain.payload.NotificationPayload
@@ -212,6 +214,40 @@ class NotificationEventListener(
         }
     }
 
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    @Async("notificationExecutor")
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    fun handleReportReviewed(event: ReportReviewedEvent) {
+        processNotificationEvent(
+            eventName = "report_reviewed",
+            eventId = event.reportId,
+            memberId = event.reporterId,
+            type = NotificationType.REPORT_REVIEWED,
+            actorId = null,
+            referenceType = NotificationReferenceType.REPORT,
+            referenceId = event.reportId.toString(),
+        ) {
+            ReportReviewedPayload(outcome = event.outcome)
+        }
+    }
+
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    @Async("notificationExecutor")
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    fun handleProfileNameReset(event: ProfileNameResetEvent) {
+        processNotificationEvent(
+            eventName = "profile_name_reset",
+            eventId = event.memberId,
+            memberId = event.memberId,
+            type = NotificationType.PROFILE_NAME_RESET,
+            actorId = null,
+            referenceType = NotificationReferenceType.PROFILE,
+            referenceId = event.memberId.toString(),
+        ) {
+            ProfileNameResetPayload()
+        }
+    }
+
     private fun processNotificationEvent(
         eventName: String,
         eventId: Any? = null,
@@ -351,6 +387,8 @@ class NotificationEventListener(
             NotificationReferenceType.TODO -> "/todo"
             NotificationReferenceType.MEMBER -> "/duty/${notification.referenceId}"
             NotificationReferenceType.INQUIRY -> "/support?tab=history"
+            NotificationReferenceType.REPORT -> "/support?tab=reports"
+            NotificationReferenceType.PROFILE -> "/member"
             else -> "/"
         }
     }

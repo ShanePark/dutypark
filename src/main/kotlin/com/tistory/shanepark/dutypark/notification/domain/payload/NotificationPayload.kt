@@ -82,3 +82,17 @@ data class InquiryAnsweredPayload(
     override val version: Int = 1,
     val subject: String?,
 ) : NotificationPayload
+
+/**
+ * 신고 처리 결과 알림. 관리자 신원과 구체적인 조치는 신고자에게 알리지 않는다.
+ * [outcome] 은 RESOLVED 또는 DISMISSED 다.
+ */
+data class ReportReviewedPayload(
+    override val version: Int = 1,
+    val outcome: String?,
+) : NotificationPayload
+
+/** 운영 조치로 이름이 초기화됐음을 본인에게 알린다. */
+data class ProfileNameResetPayload(
+    override val version: Int = 1,
+) : NotificationPayload

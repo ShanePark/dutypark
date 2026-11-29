@@ -8,7 +8,19 @@ import com.tistory.shanepark.dutypark.attachment.service.StoragePathResolver
 import com.tistory.shanepark.dutypark.common.exceptions.BadRequestException
 import com.tistory.shanepark.dutypark.member.domain.entity.Member
 import com.tistory.shanepark.dutypark.member.domain.enums.MemberStatus
-import com.tistory.shanepark.dutypark.report.domain.dto.UpdateReportStatusRequest
+import com.tistory.shanepark.dutypark.report.domain.dto.ChangeReportDecisionRequest
+import com.tistory.shanepark.dutypark.report.domain.dto.DismissReportRequest
+import com.tistory.shanepark.dutypark.report.domain.dto.ResolveReportRequest
+import com.tistory.shanepark.dutypark.report.domain.enums.ReportAction
+import com.tistory.shanepark.dutypark.report.domain.enums.ReportDismissReason
+import com.tistory.shanepark.dutypark.admin.domain.enums.AdminActionType
+import com.tistory.shanepark.dutypark.admin.service.AdminActionLogService
+import com.tistory.shanepark.dutypark.common.exceptions.ForbiddenException
+import com.tistory.shanepark.dutypark.member.exception.MemberSuspensionException
+import com.tistory.shanepark.dutypark.member.repository.RefreshTokenRepository
+import com.tistory.shanepark.dutypark.notification.event.ProfileNameResetEvent
+import com.tistory.shanepark.dutypark.notification.event.ReportReviewedEvent
+import com.tistory.shanepark.dutypark.security.domain.dto.LoginMember
 import com.tistory.shanepark.dutypark.report.domain.entity.ContentReport
 import com.tistory.shanepark.dutypark.report.domain.enums.ReportReason
 import com.tistory.shanepark.dutypark.report.domain.enums.ReportStatus
@@ -22,12 +34,27 @@ import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.springframework.beans.factory.annotation.Autowired
-import org.springframework.data.domain.PageRequest
+import org.springframework.test.context.event.ApplicationEvents
+import org.springframework.test.context.event.RecordApplicationEvents
 import java.nio.file.Files
+import java.time.Instant
 import java.time.LocalDateTime
 import java.util.*
 
+@RecordApplicationEvents
 class AdminReportServiceIntegrationTest : DutyparkIntegrationTest() {
+
+    @Autowired
+    lateinit var events: ApplicationEvents
+
+    @Autowired
+    lateinit var adminActionLogService: AdminActionLogService
+
+    @Autowired
+    lateinit var refreshTokenRepository: RefreshTokenRepository
+
+    @Autowired
+    lateinit var retentionScheduler: ReportEvidenceRetentionScheduler
 
     @Autowired
     lateinit var adminReportService: AdminReportService
@@ -48,15 +75,17 @@ class AdminReportServiceIntegrationTest : DutyparkIntegrationTest() {
     lateinit var pathResolver: StoragePathResolver
 
     @Test
-    fun `find reports returns newest first`() {
-        val older = saveReport(reason = ReportReason.SPAM)
-        val newer = saveReport(reason = ReportReason.HARASSMENT)
+    fun `find reports lists open reports oldest first and then closed reports newest first`() {
+        val olderOpen = saveReport(reason = ReportReason.SPAM)
+        val olderClosed = saveReport(status = ReportStatus.RESOLVED)
+        val newerOpen = saveReport(reason = ReportReason.HARASSMENT)
+        val newerClosed = saveReport(status = ReportStatus.DISMISSED)
         flushAndClear()
 
-        val page = adminReportService.findReports(status = null, pageable = PageRequest.of(0, 10))
+        val page = adminReportService.findReports(status = null, reportedMemberId = null, page = 0, size = 10)
 
-        assertThat(page.content.map { it.id }).containsExactly(newer.id, older.id)
-        assertThat(page.content.first().reason).isEqualTo(ReportReason.HARASSMENT)
+        assertThat(page.content.map { it.id }).containsExactly(olderOpen.id, newerOpen.id, newerClosed.id, olderClosed.id)
+        assertThat(page.content.first().reason).isEqualTo(ReportReason.SPAM)
     }
 
     @Test
@@ -77,8 +106,8 @@ class AdminReportServiceIntegrationTest : DutyparkIntegrationTest() {
         repeat(3) { saveReport() }
         flushAndClear()
 
-        val firstPage = adminReportService.findReports(status = null, pageable = PageRequest.of(0, 2))
-        val secondPage = adminReportService.findReports(status = null, pageable = PageRequest.of(1, 2))
+        val firstPage = adminReportService.findReports(status = null, reportedMemberId = null, page = 0, size = 2)
+        val secondPage = adminReportService.findReports(status = null, reportedMemberId = null, page = 1, size = 2)
 
         assertThat(firstPage.content).hasSize(2)
         assertThat(firstPage.totalElements).isEqualTo(3)
@@ -91,7 +120,7 @@ class AdminReportServiceIntegrationTest : DutyparkIntegrationTest() {
         saveReport(contentSnapshot = "제목: ${"가".repeat(150)}\n내용: 본문")
         flushAndClear()
 
-        val summary = adminReportService.findReports(status = null, pageable = PageRequest.of(0, 10)).content.single()
+        val summary = adminReportService.findReports(status = null, reportedMemberId = null, page = 0, size = 10).content.single()
 
         assertThat(summary.reporter?.id).isEqualTo(TestData.member.id)
         assertThat(summary.reporter?.status).isEqualTo(MemberStatus.ACTIVE)
@@ -160,149 +189,6 @@ class AdminReportServiceIntegrationTest : DutyparkIntegrationTest() {
     }
 
     @Test
-    fun `update status records the resolver and the memo`() {
-        val report = saveReport()
-        flushAndClear()
-
-        val detail = adminReportService.updateStatus(
-            reportId = report.id,
-            adminMemberId = TestData.admin.id!!,
-            request = UpdateReportStatusRequest(status = ReportStatus.RESOLVED, memo = "콘텐츠 삭제 완료"),
-        )
-        flushAndClear()
-
-        assertThat(detail.status).isEqualTo(ReportStatus.RESOLVED)
-        assertThat(detail.adminMemo).isEqualTo("콘텐츠 삭제 완료")
-        assertThat(detail.resolvedByName).isEqualTo(TestData.admin.name)
-        assertThat(detail.resolvedAt).isNotNull()
-
-        val saved = contentReportRepository.findById(report.id).orElseThrow()
-        assertThat(saved.status).isEqualTo(ReportStatus.RESOLVED)
-        assertThat(saved.adminMemo).isEqualTo("콘텐츠 삭제 완료")
-        assertThat(saved.resolvedBy).isEqualTo(TestData.admin.id)
-        assertThat(saved.resolvedAt).isNotNull()
-    }
-
-    @Test
-    fun `updating a resolved report keeps the original resolver and resolved time`() {
-        val report = saveReport()
-        flushAndClear()
-
-        adminReportService.updateStatus(
-            reportId = report.id,
-            adminMemberId = TestData.admin.id!!,
-            request = UpdateReportStatusRequest(status = ReportStatus.RESOLVED, memo = "최초 처리"),
-        )
-        flushAndClear()
-        val original = contentReportRepository.findById(report.id).orElseThrow()
-        val originalResolvedAt = original.resolvedAt
-        val originalResolvedBy = original.resolvedBy
-        flushAndClear()
-
-        val detail = adminReportService.updateStatus(
-            reportId = report.id,
-            adminMemberId = TestData.member.id!!,
-            request = UpdateReportStatusRequest(status = ReportStatus.RESOLVED, memo = "수정한 메모"),
-        )
-        flushAndClear()
-
-        val saved = contentReportRepository.findById(report.id).orElseThrow()
-        assertThat(detail.adminMemo).isEqualTo("수정한 메모")
-        assertThat(saved.resolvedAt).isEqualTo(originalResolvedAt)
-        assertThat(saved.resolvedBy).isEqualTo(originalResolvedBy)
-    }
-
-    @Test
-    fun `update status to dismissed is allowed`() {
-        val report = saveReport()
-        flushAndClear()
-
-        val detail = adminReportService.updateStatus(
-            reportId = report.id,
-            adminMemberId = TestData.admin.id!!,
-            request = UpdateReportStatusRequest(status = ReportStatus.DISMISSED, memo = null),
-        )
-
-        assertThat(detail.status).isEqualTo(ReportStatus.DISMISSED)
-        assertThat(detail.adminMemo).isNull()
-    }
-
-    @Test
-    fun `update status without a memo keeps the memo already recorded`() {
-        val report = saveReport()
-        flushAndClear()
-
-        adminReportService.updateStatus(
-            reportId = report.id,
-            adminMemberId = TestData.admin.id!!,
-            request = UpdateReportStatusRequest(status = ReportStatus.RESOLVED, memo = "콘텐츠 삭제 완료"),
-        )
-        flushAndClear()
-
-        val detail = adminReportService.updateStatus(
-            reportId = report.id,
-            adminMemberId = TestData.admin.id!!,
-            request = UpdateReportStatusRequest(status = ReportStatus.DISMISSED, memo = null),
-        )
-        flushAndClear()
-
-        assertThat(detail.status).isEqualTo(ReportStatus.DISMISSED)
-        assertThat(detail.adminMemo).isEqualTo("콘텐츠 삭제 완료")
-        assertThat(contentReportRepository.findById(report.id).orElseThrow().adminMemo).isEqualTo("콘텐츠 삭제 완료")
-    }
-
-    @Test
-    fun `update status with a blank memo clears the memo already recorded`() {
-        val report = saveReport()
-        flushAndClear()
-
-        adminReportService.updateStatus(
-            reportId = report.id,
-            adminMemberId = TestData.admin.id!!,
-            request = UpdateReportStatusRequest(status = ReportStatus.RESOLVED, memo = "잘못 적은 메모"),
-        )
-        flushAndClear()
-
-        val detail = adminReportService.updateStatus(
-            reportId = report.id,
-            adminMemberId = TestData.admin.id!!,
-            request = UpdateReportStatusRequest(status = ReportStatus.RESOLVED, memo = ""),
-        )
-        flushAndClear()
-
-        assertThat(detail.adminMemo).isNull()
-        assertThat(contentReportRepository.findById(report.id).orElseThrow().adminMemo).isNull()
-    }
-
-    @Test
-    fun `update status back to open is rejected`() {
-        val report = saveReport()
-        flushAndClear()
-
-        assertThrows<BadRequestException> {
-            adminReportService.updateStatus(
-                reportId = report.id,
-                adminMemberId = TestData.admin.id!!,
-                request = UpdateReportStatusRequest(status = ReportStatus.OPEN, memo = null),
-            )
-        }
-    }
-
-    @Test
-    fun `update status to canceled is rejected`() {
-        val report = saveReport()
-        flushAndClear()
-
-        assertThrows<BadRequestException> {
-            adminReportService.updateStatus(
-                reportId = report.id,
-                adminMemberId = TestData.admin.id!!,
-                request = UpdateReportStatusRequest(status = ReportStatus.CANCELED, memo = null),
-            )
-        }
-    }
-
-    @Test
     fun `a canceled report leaves the open queue`() {
         val open = saveReport()
         val canceled = saveReport(status = ReportStatus.CANCELED)
@@ -314,7 +200,118 @@ class AdminReportServiceIntegrationTest : DutyparkIntegrationTest() {
     }
 
     @Test
-    fun `delete target removes the schedule with its attachments and context directory`() {
+    fun `find reports filters by reported member`() {
+        val againstMember2 = saveReport()
+        saveReport(reporter = TestData.member2, reported = TestData.member)
+        flushAndClear()
+
+        val page = adminReportService.findReports(
+            status = null, reportedMemberId = TestData.member2.id, page = 0, size = 10,
+        )
+
+        assertThat(page.content.map { it.id }).containsExactly(againstMember2.id)
+    }
+
+    @Test
+    fun `resolve with record only closes the report and records the decision`() {
+        val report = saveReport()
+        flushAndClear()
+
+        val detail = adminReportService.resolve(report.id, recordOnly(memo = "경고 처리"), admin())
+        flushAndClear()
+
+        assertThat(detail.status).isEqualTo(ReportStatus.RESOLVED)
+        assertThat(detail.actions).containsExactly(ReportAction.RECORD_ONLY)
+        assertThat(detail.dismissReason).isNull()
+        assertThat(detail.adminMemo).isEqualTo("경고 처리")
+        assertThat(detail.resolvedById).isEqualTo(TestData.admin.id)
+        assertThat(detail.resolvedByName).isEqualTo(TestData.admin.name)
+        assertThat(detail.resolvedAt).isNotNull()
+        assertThat(detail.history.map { it.action }).containsExactly(AdminActionType.CLOSE_REPORT)
+        val close = detail.history.single()
+        assertThat(close.reason).isEqualTo("경고 처리")
+        assertThat(close.targetMember?.id).isEqualTo(TestData.member2.id)
+        assertThat(close.details).containsEntry("status", "RESOLVED")
+            .containsEntry("actions", listOf("RECORD_ONLY"))
+            .containsEntry("primaryReportId", report.id.toString())
+        assertThat(events.stream(ReportReviewedEvent::class.java).toList())
+            .containsExactly(ReportReviewedEvent(report.id, TestData.member.id!!, "RESOLVED"))
+    }
+
+    @Test
+    fun `resolve with a blank memo keeps the memo already recorded`() {
+        val report = saveReport()
+        adminReportService.updateMemo(report.id, "기존 메모", admin())
+        flushAndClear()
+
+        val detail = adminReportService.resolve(report.id, recordOnly(memo = " "), admin())
+
+        assertThat(detail.adminMemo).isEqualTo("기존 메모")
+    }
+
+    @Test
+    fun `resolve validates the actions`() {
+        val memberReport = saveReport()
+        val todoReport = saveReport(targetType = ReportTargetType.TODO, targetId = UUID.randomUUID().toString())
+        flushAndClear()
+
+        fun resolveError(report: ContentReport, vararg actions: ReportAction) = assertThrows<BadRequestException> {
+            adminReportService.resolve(report.id, ResolveReportRequest(actions = actions.toList()), admin())
+        }.message
+
+        assertThat(resolveError(memberReport)).isEqualTo("report.actions.required")
+        assertThat(resolveError(memberReport, ReportAction.RECORD_ONLY, ReportAction.SUSPEND_MEMBER))
+            .isEqualTo("report.actions.recordOnlyExclusive")
+        assertThat(resolveError(memberReport, ReportAction.DELETE_CONTENT)).isEqualTo("report.actions.notApplicable")
+        assertThat(resolveError(todoReport, ReportAction.RESET_NAME)).isEqualTo("report.actions.notApplicable")
+        assertThat(contentReportRepository.findById(memberReport.id).orElseThrow().status).isEqualTo(ReportStatus.OPEN)
+    }
+
+    @Test
+    fun `member actions need a reported member`() {
+        val reported = memberRepository.save(Member("reported", "reported@duty.park", "pass"))
+        val report = saveReport(reported = reported)
+        flushAndClear()
+        em.createNativeQuery("delete from member where id = :id").setParameter("id", reported.id!!).executeUpdate()
+        flushAndClear()
+
+        val exception = assertThrows<BadRequestException> {
+            adminReportService.resolve(report.id, ResolveReportRequest(listOf(ReportAction.SUSPEND_MEMBER)), admin())
+        }
+
+        assertThat(exception.message).isEqualTo("report.actions.notApplicable")
+    }
+
+    @Test
+    fun `a closed or canceled report cannot be resolved or dismissed again`() {
+        val resolved = saveReport(status = ReportStatus.RESOLVED)
+        val dismissed = saveReport(status = ReportStatus.DISMISSED)
+        val canceled = saveReport(status = ReportStatus.CANCELED)
+        flushAndClear()
+
+        assertThat(assertThrows<ReportConflictException> {
+            adminReportService.resolve(resolved.id, recordOnly(), admin())
+        }.message).isEqualTo("report.alreadyClosed")
+        assertThat(assertThrows<ReportConflictException> {
+            adminReportService.dismiss(dismissed.id, dismiss(), admin())
+        }.message).isEqualTo("report.alreadyClosed")
+        assertThat(assertThrows<ReportConflictException> {
+            adminReportService.resolve(canceled.id, recordOnly(), admin())
+        }.message).isEqualTo("report.canceled")
+        assertThat(assertThrows<ReportConflictException> {
+            adminReportService.dismiss(canceled.id, dismiss(), admin())
+        }.message).isEqualTo("report.canceled")
+    }
+
+    @Test
+    fun `resolving an unknown report throws not found`() {
+        assertThrows<NoSuchElementException> {
+            adminReportService.resolve(UUID.randomUUID(), recordOnly(), admin())
+        }
+    }
+
+    @Test
+    fun `delete content removes the schedule with its attachments and context directory`() {
         val schedule = saveSchedule(TestData.member2)
         val contextId = schedule.id.toString()
         saveAttachment(AttachmentContextType.SCHEDULE, contextId)
@@ -324,25 +321,28 @@ class AdminReportServiceIntegrationTest : DutyparkIntegrationTest() {
         val report = saveReport(targetType = ReportTargetType.SCHEDULE, targetId = contextId)
         flushAndClear()
 
-        val detail = adminReportService.deleteTarget(report.id)
+        val detail = adminReportService.resolve(report.id, deleteContent(), admin())
         flushAndClear()
 
         assertThat(detail.targetExists).isFalse()
+        assertThat(detail.status).isEqualTo(ReportStatus.RESOLVED)
+        assertThat(detail.actions).containsExactly(ReportAction.DELETE_CONTENT)
         assertThat(scheduleRepository.findById(schedule.id)).isEmpty
         assertThat(attachmentRepository.findAllByContextTypeAndContextId(AttachmentContextType.SCHEDULE, contextId))
             .isEmpty()
         assertThat(Files.exists(contextDir)).isFalse()
+        assertThat(contentReportRepository.findById(report.id)).isPresent
     }
 
     @Test
-    fun `delete target removes the todo with its attachments`() {
+    fun `delete content removes the todo with its attachments`() {
         val todo = saveTodo(TestData.member2)
         val contextId = todo.id.toString()
         saveAttachment(AttachmentContextType.TODO, contextId)
         val report = saveReport(targetType = ReportTargetType.TODO, targetId = contextId)
         flushAndClear()
 
-        val detail = adminReportService.deleteTarget(report.id)
+        val detail = adminReportService.resolve(report.id, deleteContent(), admin())
         flushAndClear()
 
         assertThat(detail.targetExists).isFalse()
@@ -352,54 +352,336 @@ class AdminReportServiceIntegrationTest : DutyparkIntegrationTest() {
     }
 
     @Test
-    fun `delete target keeps the report itself`() {
-        val schedule = saveSchedule(TestData.member2)
-        val report = saveReport(targetType = ReportTargetType.SCHEDULE, targetId = schedule.id.toString())
+    fun `delete content still closes the report when the content is already gone`() {
+        val gone = saveReport(targetType = ReportTargetType.TODO, targetId = UUID.randomUUID().toString())
+        val malformed = saveReport(targetType = ReportTargetType.SCHEDULE, targetId = "not-a-uuid")
         flushAndClear()
 
-        adminReportService.deleteTarget(report.id)
-        flushAndClear()
-
-        assertThat(contentReportRepository.findById(report.id)).isPresent
+        assertThat(adminReportService.resolve(gone.id, deleteContent(), admin()).status).isEqualTo(ReportStatus.RESOLVED)
+        assertThat(adminReportService.resolve(malformed.id, deleteContent(), admin()).status)
+            .isEqualTo(ReportStatus.RESOLVED)
     }
 
     @Test
-    fun `delete target of a member report is rejected`() {
+    fun `member actions remove the photo, reset the name and suspend in one close`() {
+        val reported = reload(TestData.member2)
+        reported.profilePhotoPath = "PROFILE/${reported.id}/photo.png"
+        reported.profilePhotoVersion = 3
+        sessionTokenService.createRefreshToken(reported.id!!, "127.0.0.1", "integration-test")
         val report = saveReport()
         flushAndClear()
 
-        val exception = assertThrows<BadRequestException> {
-            adminReportService.deleteTarget(report.id)
-        }
-        assertThat(exception.message).isEqualTo("report.target.notDeletable")
-    }
-
-    @Test
-    fun `delete target is idempotent when the content is already gone`() {
-        val report = saveReport(
-            targetType = ReportTargetType.TODO,
-            targetId = UUID.randomUUID().toString(),
+        val detail = adminReportService.resolve(
+            report.id,
+            ResolveReportRequest(
+                actions = listOf(ReportAction.SUSPEND_MEMBER, ReportAction.RESET_NAME, ReportAction.REMOVE_PROFILE_PHOTO),
+                memo = "반복적인 사칭",
+            ),
+            admin(),
         )
         flushAndClear()
 
-        val detail = adminReportService.deleteTarget(report.id)
+        val member = reload(TestData.member2)
+        assertThat(member.profilePhotoPath).isNull()
+        assertThat(member.profilePhotoVersion).isEqualTo(4)
+        assertThat(member.name).isEqualTo("회원${member.id}")
+        assertThat(member.status).isEqualTo(MemberStatus.SUSPENDED)
+        assertThat(refreshTokenRepository.findAllByMember(member)).isEmpty()
+        assertThat(detail.actions).containsExactly(
+            ReportAction.REMOVE_PROFILE_PHOTO, ReportAction.RESET_NAME, ReportAction.SUSPEND_MEMBER,
+        )
+        assertThat(detail.reportedMemberName).isEqualTo(TestData.member2.name)
 
-        assertThat(detail.targetExists).isFalse()
+        val history = adminActionLogService.findByReport(report.id)
+        assertThat(history.map { it.action }).containsExactly(
+            AdminActionType.REMOVE_PROFILE_PHOTO,
+            AdminActionType.RESET_NAME,
+            AdminActionType.SUSPEND_MEMBER,
+            AdminActionType.CLOSE_REPORT,
+        )
+        assertThat(history[0].details).containsEntry("previousProfilePhotoVersion", 3)
+        assertThat(history[1].details).containsEntry("previousName", TestData.member2.name)
+            .containsEntry("newName", "회원${member.id}")
+        assertThat(history[2].reason).isEqualTo("반복적인 사칭")
+        assertThat(history[2].details).containsEntry("previousStatus", "ACTIVE")
+        assertThat(events.stream(ProfileNameResetEvent::class.java).toList())
+            .containsExactly(ProfileNameResetEvent(member.id!!))
     }
 
     @Test
-    fun `delete target of a malformed target id is idempotent`() {
-        val report = saveReport(
-            targetType = ReportTargetType.SCHEDULE,
-            targetId = "not-a-uuid",
+    fun `suspend action without a memo uses the default reason`() {
+        val report = saveReport()
+        flushAndClear()
+
+        adminReportService.resolve(report.id, ResolveReportRequest(listOf(ReportAction.SUSPEND_MEMBER)), admin())
+
+        val suspension = adminActionLogService.findByReport(report.id).first { it.action == AdminActionType.SUSPEND_MEMBER }
+        assertThat(suspension.reason).isEqualTo("신고 조치")
+    }
+
+    @Test
+    fun `suspend guards run before any other action`() {
+        val adminReport = saveReport(reported = TestData.admin)
+        val selfReport = saveReport(reported = TestData.admin)
+        val pending = reload(TestData.member2).apply { markDeletionPending(Instant.now()) }
+        val pendingReport = saveReport(reported = pending)
+        flushAndClear()
+        val otherAdmin = LoginMember(id = TestData.member.id!!, name = "other admin", isAdmin = true)
+        val actions = ResolveReportRequest(listOf(ReportAction.RESET_NAME, ReportAction.SUSPEND_MEMBER))
+
+        assertThat(assertThrows<ForbiddenException> {
+            adminReportService.resolve(adminReport.id, actions, otherAdmin)
+        }.message).isEqualTo("admin.suspend.admin")
+        assertThat(assertThrows<ForbiddenException> {
+            adminReportService.resolve(selfReport.id, actions, admin())
+        }.message).isEqualTo("admin.suspend.self")
+        assertThat(assertThrows<MemberSuspensionException> {
+            adminReportService.resolve(pendingReport.id, actions, admin())
+        }.message).isEqualTo("member.suspend.deletionPending")
+        flushAndClear()
+
+        assertThat(reload(TestData.admin).name).isEqualTo(TestData.admin.name)
+        assertThat(reload(TestData.member2).name).isEqualTo(TestData.member2.name)
+        assertThat(contentReportRepository.findAllById(listOf(adminReport.id, selfReport.id, pendingReport.id))
+            .map { it.status }).containsOnly(ReportStatus.OPEN)
+    }
+
+    @Test
+    fun `resolve closes the other open reports of the same target together`() {
+        val primary = saveReport()
+        val other = saveReport(reporter = TestData.admin)
+        other.adminMemo = "다른 신고 메모"
+        val canceled = saveReport(status = ReportStatus.CANCELED)
+        val otherTarget = saveReport(reporter = TestData.member2, reported = TestData.member)
+        flushAndClear()
+
+        val detail = adminReportService.resolve(primary.id, recordOnly(memo = "대표 메모"), admin())
+        flushAndClear()
+
+        val closedOther = contentReportRepository.findById(other.id).orElseThrow()
+        assertThat(closedOther.status).isEqualTo(ReportStatus.RESOLVED)
+        assertThat(closedOther.actions).containsExactly(ReportAction.RECORD_ONLY)
+        assertThat(closedOther.adminMemo).isEqualTo("다른 신고 메모")
+        assertThat(closedOther.resolvedBy).isEqualTo(TestData.admin.id)
+        assertThat(contentReportRepository.findById(canceled.id).orElseThrow().status).isEqualTo(ReportStatus.CANCELED)
+        assertThat(contentReportRepository.findById(otherTarget.id).orElseThrow().status).isEqualTo(ReportStatus.OPEN)
+        assertThat(detail.sameTargetOpenCount).isZero()
+
+        val otherClose = adminActionLogService.findByReport(other.id).single()
+        assertThat(otherClose.action).isEqualTo(AdminActionType.CLOSE_REPORT)
+        assertThat(otherClose.details).containsEntry("primaryReportId", primary.id.toString())
+        assertThat(events.stream(ReportReviewedEvent::class.java).toList()).containsExactlyInAnyOrder(
+            ReportReviewedEvent(primary.id, TestData.member.id!!, "RESOLVED"),
+            ReportReviewedEvent(other.id, TestData.admin.id!!, "RESOLVED"),
+        )
+    }
+
+    @Test
+    fun `resolve can leave the other open reports of the same target open`() {
+        val primary = saveReport()
+        val other = saveReport(reporter = TestData.admin)
+        flushAndClear()
+
+        val detail = adminReportService.resolve(
+            primary.id, recordOnly().copy(includeSameTargetOpen = false), admin(),
+        )
+
+        assertThat(contentReportRepository.findById(other.id).orElseThrow().status).isEqualTo(ReportStatus.OPEN)
+        assertThat(detail.sameTargetOpenCount).isEqualTo(1)
+        assertThat(detail.sameTargetReports.map { it.id }).containsExactly(other.id)
+    }
+
+    @Test
+    fun `a deleted reporter gets no notification`() {
+        val reporter = memberRepository.save(Member("reporter", "reporter@duty.park", "pass"))
+        val report = saveReport(reporter = reporter)
+        flushAndClear()
+        em.createNativeQuery("delete from member where id = :id").setParameter("id", reporter.id!!).executeUpdate()
+        flushAndClear()
+
+        adminReportService.dismiss(report.id, dismiss(), admin())
+
+        assertThat(events.stream(ReportReviewedEvent::class.java).toList()).isEmpty()
+    }
+
+    @Test
+    fun `dismiss closes without actions and records the reason`() {
+        val report = saveReport()
+        flushAndClear()
+
+        val detail = adminReportService.dismiss(
+            report.id,
+            DismissReportRequest(reason = ReportDismissReason.INSUFFICIENT_INFO, memo = "근거 부족"),
+            admin(),
+        )
+
+        assertThat(detail.status).isEqualTo(ReportStatus.DISMISSED)
+        assertThat(detail.actions).isEmpty()
+        assertThat(detail.dismissReason).isEqualTo(ReportDismissReason.INSUFFICIENT_INFO)
+        assertThat(detail.adminMemo).isEqualTo("근거 부족")
+        assertThat(detail.history.single().details).containsEntry("dismissReason", "INSUFFICIENT_INFO")
+        assertThat(events.stream(ReportReviewedEvent::class.java).toList())
+            .containsExactly(ReportReviewedEvent(report.id, TestData.member.id!!, "DISMISSED"))
+    }
+
+    @Test
+    fun `change decision switches between resolved and dismissed without running actions`() {
+        val report = saveReport()
+        flushAndClear()
+        adminReportService.dismiss(report.id, dismiss(), admin())
+        flushAndClear()
+        events.clear()
+
+        val resolved = adminReportService.changeDecision(
+            report.id,
+            ChangeReportDecisionRequest(status = ReportStatus.RESOLVED, reason = "재검토 결과 위반"),
+            admin(),
         )
         flushAndClear()
 
-        assertThat(adminReportService.deleteTarget(report.id).targetExists).isFalse()
+        assertThat(resolved.status).isEqualTo(ReportStatus.RESOLVED)
+        assertThat(resolved.actions).containsExactly(ReportAction.RECORD_ONLY)
+        assertThat(resolved.dismissReason).isNull()
+        assertThat(resolved.resolvedById).isEqualTo(TestData.admin.id)
+        val change = resolved.history.last()
+        assertThat(change.action).isEqualTo(AdminActionType.CHANGE_REPORT_DECISION)
+        assertThat(change.reason).isEqualTo("재검토 결과 위반")
+        assertThat(change.details).containsEntry("fromStatus", "DISMISSED").containsEntry("toStatus", "RESOLVED")
+            .containsEntry("fromDismissReason", "NOT_VIOLATION").containsEntry("toDismissReason", null)
+        assertThat(reload(TestData.member2).status).isEqualTo(MemberStatus.ACTIVE)
+        assertThat(events.stream(ReportReviewedEvent::class.java).toList()).isEmpty()
+
+        val dismissed = adminReportService.changeDecision(
+            report.id,
+            ChangeReportDecisionRequest(
+                status = ReportStatus.DISMISSED, dismissReason = ReportDismissReason.DUPLICATE, reason = "중복",
+            ),
+            admin(),
+        )
+
+        assertThat(dismissed.actions).isEmpty()
+        assertThat(dismissed.dismissReason).isEqualTo(ReportDismissReason.DUPLICATE)
     }
+
+    @Test
+    fun `change decision is refused for open, canceled or unchanged reports`() {
+        val open = saveReport()
+        val canceled = saveReport(status = ReportStatus.CANCELED)
+        val resolved = saveReport(status = ReportStatus.RESOLVED)
+        flushAndClear()
+
+        fun conflict(report: ContentReport, request: ChangeReportDecisionRequest) =
+            assertThrows<ReportConflictException> { adminReportService.changeDecision(report.id, request, admin()) }.message
+
+        val toResolved = ChangeReportDecisionRequest(status = ReportStatus.RESOLVED, reason = "사유")
+        assertThat(conflict(open, toResolved)).isEqualTo("report.notClosed")
+        assertThat(conflict(canceled, toResolved)).isEqualTo("report.canceled")
+        assertThat(conflict(resolved, toResolved)).isEqualTo("report.decision.unchanged")
+        assertThat(assertThrows<BadRequestException> {
+            adminReportService.changeDecision(
+                resolved.id, ChangeReportDecisionRequest(status = ReportStatus.DISMISSED, reason = "사유"), admin(),
+            )
+        }.message).isEqualTo("report.decision.dismissReasonRequired")
+        assertThat(assertThrows<BadRequestException> {
+            adminReportService.changeDecision(
+                resolved.id,
+                ChangeReportDecisionRequest(
+                    status = ReportStatus.DISMISSED, dismissReason = ReportDismissReason.OTHER, reason = "  ",
+                ),
+                admin(),
+            )
+        }.message).isEqualTo("report.decision.reasonRequired")
+    }
+
+    @Test
+    fun `update memo works in every status and writes no history`() {
+        val canceled = saveReport(status = ReportStatus.CANCELED)
+        flushAndClear()
+
+        assertThat(adminReportService.updateMemo(canceled.id, "철회 메모", admin()).adminMemo).isEqualTo("철회 메모")
+        flushAndClear()
+        val cleared = adminReportService.updateMemo(canceled.id, " ", admin())
+
+        assertThat(cleared.adminMemo).isNull()
+        assertThat(cleared.status).isEqualTo(ReportStatus.CANCELED)
+        assertThat(cleared.history).isEmpty()
+    }
+
+    @Test
+    fun `detail lists the other reports of the same target newest first`() {
+        val first = saveReport()
+        val second = saveReport(reporter = TestData.admin, status = ReportStatus.DISMISSED)
+        val third = saveReport(reporter = TestData.admin)
+        saveReport(reporter = TestData.member2, reported = TestData.member)
+        flushAndClear()
+
+        val detail = adminReportService.findReport(first.id)
+
+        assertThat(detail.sameTargetReports.map { it.id }).containsExactly(third.id, second.id)
+        assertThat(detail.sameTargetOpenCount).isEqualTo(1)
+        assertThat(detail.sameTargetReports.first().reporterName).isEqualTo(TestData.admin.name)
+    }
+
+    @Test
+    fun `snapshot photo is served until it is purged`() {
+        val report = saveReport()
+        val directory = pathResolver.resolveReportEvidenceDirectory(report.id)
+        Files.createDirectories(directory)
+        Files.write(directory.resolve("photo.png"), byteArrayOf(1, 2, 3))
+        report.snapshotPhotoPath = "REPORT_EVIDENCE/${report.id}/photo.png"
+        report.status = ReportStatus.RESOLVED
+        report.resolvedAt = LocalDateTime.now().minusDays(181)
+        val recent = saveReport(status = ReportStatus.RESOLVED)
+        recent.snapshotPhotoPath = "REPORT_EVIDENCE/${recent.id}/photo.png"
+        recent.resolvedAt = LocalDateTime.now().minusDays(179)
+        flushAndClear()
+
+        assertThat(adminReportService.findReport(report.id).snapshotPhotoAvailable).isTrue()
+        assertThat(Files.readAllBytes(adminReportService.findSnapshotPhoto(report.id))).containsExactly(1, 2, 3)
+
+        val purged = retentionScheduler.purgeExpiredSnapshotPhotos(LocalDateTime.now())
+        flushAndClear()
+
+        assertThat(purged).isEqualTo(1)
+        assertThat(Files.exists(directory)).isFalse()
+        val detail = adminReportService.findReport(report.id)
+        assertThat(detail.snapshotPhotoAvailable).isFalse()
+        assertThat(detail.snapshotPhotoPurgedAt).isNotNull()
+        assertThat(detail.contentSnapshot).isNotBlank()
+        assertThrows<NoSuchElementException> { adminReportService.findSnapshotPhoto(report.id) }
+        assertThat(contentReportRepository.findById(recent.id).orElseThrow().snapshotPhotoPath).isNotNull()
+    }
+
+    @Test
+    fun `retention keeps snapshots of open reports`() {
+        val report = saveReport()
+        report.snapshotPhotoPath = "REPORT_EVIDENCE/${report.id}/photo.png"
+        report.resolvedAt = LocalDateTime.now().minusDays(365)
+        flushAndClear()
+
+        assertThat(retentionScheduler.purgeExpiredSnapshotPhotos(LocalDateTime.now())).isZero()
+    }
+
+    @Test
+    fun `missing snapshot photo is not found`() {
+        val report = saveReport()
+        flushAndClear()
+
+        assertThat(adminReportService.findReport(report.id).snapshotPhotoAvailable).isFalse()
+        assertThrows<NoSuchElementException> { adminReportService.findSnapshotPhoto(report.id) }
+    }
+
+    private fun admin() = LoginMember(id = TestData.admin.id!!, email = TestData.admin.email, name = TestData.admin.name,
+        isAdmin = true)
+
+    private fun recordOnly(memo: String? = null) = ResolveReportRequest(actions = listOf(ReportAction.RECORD_ONLY), memo = memo)
+
+    private fun deleteContent() = ResolveReportRequest(actions = listOf(ReportAction.DELETE_CONTENT))
+
+    private fun dismiss() = DismissReportRequest(reason = ReportDismissReason.NOT_VIOLATION)
 
     private fun findIds(status: ReportStatus?) =
-        adminReportService.findReports(status = status, pageable = PageRequest.of(0, 10)).content.map { it.id }
+        adminReportService.findReports(status = status, reportedMemberId = null, page = 0, size = 10).content.map { it.id }
 
     private fun saveReport(
         reporter: Member = TestData.member,

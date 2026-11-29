@@ -7,8 +7,15 @@ import com.tistory.shanepark.dutypark.security.domain.dto.LoginMember
 import com.tistory.shanepark.dutypark.team.domain.entity.Team
 import jakarta.persistence.*
 import java.time.Instant
+import java.time.LocalDateTime
 
 @Entity
+@Table(
+    indexes = [
+        Index(name = "idx_member_last_active_at", columnList = "last_active_at"),
+        Index(name = "idx_member_last_login_at", columnList = "last_login_at"),
+    ],
+)
 class Member(
     @Column(nullable = false, length = NAME_MAX_LENGTH)
     var name: String,
@@ -46,6 +53,15 @@ class Member(
 
     @Column(name = "deletion_requested_at")
     var deletionRequestedAt: Instant? = null
+        protected set
+
+    /** Written only through [com.tistory.shanepark.dutypark.member.repository.MemberRepository] column updates. */
+    @Column(name = "last_login_at")
+    var lastLoginAt: LocalDateTime? = null
+        protected set
+
+    @Column(name = "last_active_at")
+    var lastActiveAt: LocalDateTime? = null
         protected set
 
     fun hasProfilePhoto(): Boolean = profilePhotoPath != null
