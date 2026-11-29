@@ -136,18 +136,16 @@ struct TodoMemberTagTests {
         ])
     }
 
-    /// The detail's author row badges the author once assigned, as web does.
+    /// The detail's author row is a plain chip: the row titles name the roles, so an
+    /// assigned author goes without the badge.
     @Test
-    func detailAuthorRowBadgesAnAssignedAuthor() throws {
-        let role = todoLocalized("todo.field.assignee")
+    func detailAuthorRowShowsTheAuthorUnbadged() throws {
         let owner = member(7, "박태호")
         let assigned = makeTodo(
             isTagged: true, owner: "박태호", taggedByMember: owner,
             tags: [member(42, "나")], assignees: [owner]
         )
-        #expect(TodoMemberTagAdapter.detailAuthorItems(of: assigned) == [
-            DPMemberTagItem(memberID: 7, name: "박태호", highlightRole: role)
-        ])
+        #expect(TodoMemberTagAdapter.detailAuthorItems(of: assigned) == [DPMemberTagItem(memberID: 7, name: "박태호")])
         let notAssigned = makeTodo(
             isTagged: true, owner: "박태호", taggedByMember: owner,
             tags: [member(42, "나")], assignees: [member(42, "나")]
@@ -157,10 +155,10 @@ struct TodoMemberTagTests {
         #expect(detail.contains("TodoMemberTagAdapter.detailAuthorItems(of: currentTodo)"))
     }
 
-    /// The detail's tag row keeps every tagged member; an assignee stays there with the badge.
+    /// The detail's tag row keeps every tagged member, assignees included, as plain chips:
+    /// the assignee row already names them, so nobody is badged here.
     @Test
-    func detailTagRowKeepsAssigneesWithTheBadge() throws {
-        let role = todoLocalized("todo.field.assignee")
+    func detailTagRowKeepsAssigneesUnbadged() throws {
         let todo = makeTodo(
             isTagged: true, owner: "박태호", taggedByMember: member(7, "박태호"),
             tags: [member(42, "나"), member(3, "이동현"), member(6, "박재현")],
@@ -168,11 +166,30 @@ struct TodoMemberTagTests {
         )
         #expect(TodoMemberTagAdapter.detailTagItems(of: todo) == [
             DPMemberTagItem(memberID: 42, name: "나"),
-            DPMemberTagItem(memberID: 3, name: "이동현", highlightRole: role),
+            DPMemberTagItem(memberID: 3, name: "이동현"),
             DPMemberTagItem(memberID: 6, name: "박재현"),
         ])
         let detail = try source(of: "Dutypark/Features/Todo/TodoModalViews.swift")
         #expect(detail.contains("TodoMemberTagAdapter.detailTagItems(of: currentTodo)"))
+    }
+
+    /// Every people row in the detail draws the same neutral chip: no badge, no author
+    /// outline, the same size, whatever role the row names.
+    @Test
+    func detailPeopleRowsDrawTheSamePlainChip() {
+        let owner = member(7, "박태호")
+        let todo = makeTodo(
+            isTagged: true, owner: "박태호", taggedByMember: owner,
+            tags: [member(42, "나"), member(3, "이동현")],
+            assignees: [owner, member(42, "나"), member(3, "이동현")]
+        )
+        let rows = TodoMemberTagAdapter.detailAuthorItems(of: todo)
+            + TodoMemberTagAdapter.detailAssigneeItems(of: todo, accountID: 42)
+            + TodoMemberTagAdapter.detailTagItems(of: todo)
+        #expect(rows.count == 6)
+        #expect(rows.allSatisfy { $0.highlightRole == nil && !$0.isAuthor })
+        // The card on the same to-do still badges its assignees.
+        #expect(TodoMemberTagAdapter.cardItems(of: todo, accountID: 42).allSatisfy { $0.highlightRole != nil })
     }
 
     /// An assignee is one person, so the chip speaks the singular role after the name, in the

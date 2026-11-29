@@ -139,6 +139,16 @@ describe('TodoDetailModal assignees in parents', () => {
   })
 })
 
+describe('TodoDetailModal people chips', () => {
+  // The detail has its own assignee row, so the card's check badge and accent would only repeat it.
+  it('shows every people chip plain: neutral, with no assignee badge', () => {
+    const chips = todoDetailModal.match(/<MemberTagChips[^>]*>/g) ?? []
+    expect(chips).toHaveLength(3)
+    for (const chip of chips) expect(chip).toContain('tone="neutral"')
+    expect(todoDetailModal).not.toContain('isAssignee')
+  })
+})
+
 describe('TodoDetailModal Me pill photo in parents', () => {
   it('passes the signed-in member\'s profile photo to both todo modals', () => {
     expect(todoBoardView).toContain('memberApi.getMyInfo()')

@@ -2132,14 +2132,14 @@ nonisolated enum TodoMemberTagAdapter {
         return author + assigned + tagged
     }
 
-    /// The detail's author row: the author, badged once assigned.
+    /// The detail's people rows draw plain chips: each row's title names the role, so no
+    /// chip is badged. The author row holds the author.
     static func detailAuthorItems(of todo: TodoDTO) -> [DPMemberTagItem] {
         guard todo.isTagged else { return [] }
-        return items(of: todo).map { highlighted($0, in: todo) }
+        return items(of: todo)
     }
 
-    /// The detail's assignee row: only the assigned members, the account named "me". The row
-    /// title already says they are assignees, so the chips go without the badge.
+    /// The detail's assignee row: only the assigned members, the account named "me".
     static func detailAssigneeItems(of todo: TodoDTO, accountID: MemberID?) -> [DPMemberTagItem] {
         todo.assignees.map { assignee in
             guard let accountID, assignee.id == accountID else { return DPMemberTagItem(assignee) }
@@ -2152,9 +2152,9 @@ nonisolated enum TodoMemberTagAdapter {
         }
     }
 
-    /// The detail's tag row: every tagged member, assignees included and badged.
+    /// The detail's tag row: every tagged member, assignees included.
     static func detailTagItems(of todo: TodoDTO) -> [DPMemberTagItem] {
-        todo.tags.map { highlighted(DPMemberTagItem($0), in: todo) }
+        todo.tags.map { DPMemberTagItem($0) }
     }
 
     private static func authored(_ item: DPMemberTagItem) -> DPMemberTagItem {
