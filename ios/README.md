@@ -367,6 +367,8 @@ xcodebuild \
 - `DutyparkWidgets`: Home screen WidgetKit extension
 - `DutyparkWidgetShared`: App Group snapshot contract shared by the app and widget
 
+The `.xcstrings` String Catalogs are generated from `shared/i18n/messages/*.json`, the single source shared with the web (see `shared/i18n/README.md`). Do not edit them in Xcode or by hand: edit `shared/i18n`, run `npm run i18n` in `frontend/`, and commit the regenerated catalogs. Xcode builds the committed catalogs and needs no build script. A new table needs an entry in `shared/i18n/catalogs.json`.
+
 The Xcode project uses filesystem-synchronized groups. In most cases, adding files to the source directories above does not require changes to `project.pbxproj`.
 
 ## Signing Status

@@ -689,6 +689,22 @@
         }
       }
     },
+    "support.reports.cancel.dismiss" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "취소"
+          }
+        }
+      }
+    },
     "support.reports.cancel.error" : {
       "localizations" : {
         "en" : {
@@ -733,22 +749,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "신고를 철회하지 못했습니다"
-          }
-        }
-      }
-    },
-    "support.reports.cancel.dismiss" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cancel"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "취소"
           }
         }
       }
@@ -941,6 +941,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "다시 시도"
+          }
+        }
+      }
+    },
+    "support.reports.scheduleVersion" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schedule version report"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일정 버전 신고"
           }
         }
       }
@@ -1264,8 +1280,7 @@
           }
         }
       }
-    },
-    "support.reports.scheduleVersion" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Schedule version report"}}, "ko": {"stringUnit": {"state": "translated", "value": "일정 버전 신고"}}}}
+    }
   },
   "version" : "1.0"
 }

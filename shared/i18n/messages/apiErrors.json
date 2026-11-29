@@ -1,0 +1,740 @@
+{
+  "apiErrors.attachment.context.missing": {
+    "ko": "첨부파일의 컨텍스트 정보가 없습니다.",
+    "en": "Attachment context information is missing.",
+    "web": ["apiErrors.attachment.context.missing"],
+    "ios": ["Errors/attachment.context.missing"]
+  },
+  "apiErrors.attachment.extension.blocked": {
+    "ko": "허용되지 않는 파일 확장자입니다.",
+    "en": "This file extension is not allowed.",
+    "web": ["apiErrors.attachment.extension.blocked"],
+    "ios": ["Errors/attachment.extension.blocked"]
+  },
+  "apiErrors.attachment.profile.forbidden": {
+    "ko": "이 프로필 첨부파일을 수정할 권한이 없습니다.",
+    "en": "You do not have permission to modify this profile attachment.",
+    "web": ["apiErrors.attachment.profile.forbidden"],
+    "ios": ["Errors/attachment.profile.forbidden"]
+  },
+  "apiErrors.attachment.session.auth.required": {
+    "ko": "임시 업로드 세션 첨부파일에 접근하려면 로그인이 필요합니다.",
+    "en": "Login is required to access session attachments.",
+    "web": ["apiErrors.attachment.session.auth.required"],
+    "ios": ["Errors/attachment.session.auth.required"]
+  },
+  "apiErrors.attachment.session.contextMismatch": {
+    "ko": "업로드 세션과 대상 컨텍스트가 일치하지 않습니다.",
+    "en": "The upload session does not match the target context.",
+    "web": ["apiErrors.attachment.session.contextMismatch"],
+    "ios": ["Errors/attachment.session.contextMismatch"]
+  },
+  "apiErrors.attachment.session.forbidden": {
+    "ko": "이 업로드 세션에 접근할 권한이 없습니다.",
+    "en": "You do not have permission to access this upload session.",
+    "web": ["apiErrors.attachment.session.forbidden"],
+    "ios": ["Errors/attachment.session.forbidden"]
+  },
+  "apiErrors.attachment.session.notFound": {
+    "ko": "이 첨부파일에 연결된 업로드 세션을 찾을 수 없습니다.",
+    "en": "The upload session for this attachment could not be found.",
+    "web": ["apiErrors.attachment.session.notFound"],
+    "ios": ["Errors/attachment.session.notFound"]
+  },
+  "apiErrors.attachment.session.targetContext.missing": {
+    "ko": "업로드 세션의 대상 컨텍스트 정보가 없습니다.",
+    "en": "The upload session is missing target context information.",
+    "web": ["apiErrors.attachment.session.targetContext.missing"],
+    "ios": ["Errors/attachment.session.targetContext.missing"]
+  },
+  "apiErrors.attachment.size.exceeded": {
+    "ko": "파일 크기가 너무 큽니다.",
+    "en": "The file is too large.",
+    "web": ["apiErrors.attachment.size.exceeded"],
+    "ios": ["Errors/attachment.size.exceeded"]
+  },
+  "apiErrors.attachment.todo.access.forbidden": {
+    "ko": "이 할 일 첨부파일을 볼 권한이 없습니다.",
+    "en": "You do not have permission to view this to-do attachment.",
+    "web": ["apiErrors.attachment.todo.access.forbidden"],
+    "ios": ["Errors/attachment.todo.access.forbidden"]
+  },
+  "apiErrors.attachment.todo.auth.required": {
+    "ko": "이 할 일 첨부파일에 접근하려면 로그인이 필요합니다.",
+    "en": "Login is required to access this to-do attachment.",
+    "web": ["apiErrors.attachment.todo.auth.required"],
+    "ios": ["Errors/attachment.todo.auth.required"]
+  },
+  "apiErrors.attachment.todo.write.forbidden": {
+    "ko": "이 할 일 첨부파일을 수정할 권한이 없습니다.",
+    "en": "You do not have permission to modify this to-do attachment.",
+    "web": ["apiErrors.attachment.todo.write.forbidden"],
+    "ios": ["Errors/attachment.todo.write.forbidden"]
+  },
+  "apiErrors.auth.account.suspended": {
+    "ko": "계정이 이용 정지되었습니다. 이의제기는 문의 페이지를 이용해 주세요.",
+    "en": "This account has been suspended. Please use the support page to appeal.",
+    "web": ["apiErrors.auth.account.suspended"],
+    "ios": ["Errors/auth.account.suspended"]
+  },
+  "apiErrors.auth.apple.configurationUnavailable": {
+    "ko": "Apple 로그인 설정이 완료되지 않았습니다.",
+    "en": "Sign in with Apple is not configured.",
+    "web": ["apiErrors.auth.apple.configurationUnavailable"]
+  },
+  "apiErrors.auth.apple.credential.invalid": {
+    "ko": "Apple 인증 정보가 올바르지 않습니다. 다시 시도해 주세요.",
+    "en": "The Apple authorization credentials are invalid. Please try again.",
+    "web": ["apiErrors.auth.apple.credential.invalid"]
+  },
+  "apiErrors.auth.apple.provider.unavailable": {
+    "ko": "Apple 로그인 서비스에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요.",
+    "en": "Sign in with Apple is temporarily unavailable. Please try again later.",
+    "web": ["apiErrors.auth.apple.provider.unavailable"]
+  },
+  "apiErrors.auth.impersonation.alreadyImpersonating": {
+    "ko": "이미 다른 계정으로 전환된 상태입니다.",
+    "en": "You are already impersonating another account.",
+    "web": ["apiErrors.auth.impersonation.alreadyImpersonating"],
+    "ios": ["Errors/auth.impersonation.alreadyImpersonating"]
+  },
+  "apiErrors.auth.impersonation.failed": {
+    "ko": "계정 전환에 실패했습니다.",
+    "en": "Failed to switch accounts.",
+    "web": ["apiErrors.auth.impersonation.failed"],
+    "ios": ["Errors/auth.impersonation.failed"]
+  },
+  "apiErrors.auth.impersonation.forbidden": {
+    "ko": "관리 권한이 없습니다.",
+    "en": "You do not have permission to manage this account.",
+    "web": ["apiErrors.auth.impersonation.forbidden"],
+    "ios": ["Errors/auth.impersonation.forbidden"]
+  },
+  "apiErrors.auth.impersonation.managerNotFound": {
+    "ko": "관리자 계정을 찾을 수 없습니다.",
+    "en": "Manager account could not be found.",
+    "web": ["apiErrors.auth.impersonation.managerNotFound"],
+    "ios": ["Errors/auth.impersonation.managerNotFound"]
+  },
+  "apiErrors.auth.impersonation.targetNotFound": {
+    "ko": "대상 계정을 찾을 수 없습니다.",
+    "en": "Target account could not be found.",
+    "web": ["apiErrors.auth.impersonation.targetNotFound"],
+    "ios": ["Errors/auth.impersonation.targetNotFound"]
+  },
+  "apiErrors.auth.login.failed": {
+    "ko": "이메일 또는 비밀번호가 올바르지 않습니다.",
+    "en": "Email or password is incorrect.",
+    "web": ["apiErrors.auth.login.failed"],
+    "ios": ["Errors/auth.login.failed"]
+  },
+  "apiErrors.auth.login.rateLimited": {
+    "ko": "로그인 시도 횟수를 초과했습니다. 잠시 후 다시 시도해 주세요.",
+    "en": "Too many login attempts. Please try again later.",
+    "web": ["apiErrors.auth.login.rateLimited"],
+    "ios": ["Errors/auth.login.rateLimited"]
+  },
+  "apiErrors.auth.oauth.callbackUrl.required": {
+    "ko": "콜백 URL 정보가 필요합니다.",
+    "en": "Callback URL is required.",
+    "web": ["apiErrors.auth.oauth.callbackUrl.required"]
+  },
+  "apiErrors.auth.password.changeUnauthorized": {
+    "ko": "이 비밀번호를 변경할 권한이 없습니다.",
+    "en": "You are not authorized to change this password.",
+    "web": ["apiErrors.auth.password.changeUnauthorized"],
+    "ios": ["Errors/auth.password.changeUnauthorized"]
+  },
+  "apiErrors.auth.password.changed": {
+    "ko": "비밀번호가 변경되었습니다.",
+    "en": "Password changed.",
+    "web": ["apiErrors.auth.password.changed"]
+  },
+  "apiErrors.auth.password.currentMismatch": {
+    "ko": "현재 비밀번호가 일치하지 않습니다.",
+    "en": "Current password does not match.",
+    "web": ["apiErrors.auth.password.currentMismatch"],
+    "ios": ["Errors/auth.password.currentMismatch"]
+  },
+  "apiErrors.auth.password.memberNotFound": {
+    "ko": "존재하지 않는 계정입니다.",
+    "en": "Account does not exist.",
+    "web": ["apiErrors.auth.password.memberNotFound"],
+    "ios": ["Errors/auth.password.memberNotFound"]
+  },
+  "apiErrors.auth.refresh.current.required": {
+    "ko": "현재 로그인 중인 리프레시 토큰 정보가 필요합니다.",
+    "en": "The current refresh token is required.",
+    "web": ["apiErrors.auth.refresh.current.required"],
+    "ios": ["Errors/auth.refresh.current.required"]
+  },
+  "apiErrors.auth.refresh.expired": {
+    "ko": "리프레시 토큰이 만료되었습니다.",
+    "en": "Refresh token has expired.",
+    "web": ["apiErrors.auth.refresh.expired"],
+    "ios": ["Errors/auth.refresh.expired"]
+  },
+  "apiErrors.auth.refresh.invalid": {
+    "ko": "유효하지 않은 리프레시 토큰입니다.",
+    "en": "Invalid refresh token.",
+    "web": ["apiErrors.auth.refresh.invalid"],
+    "ios": ["Errors/auth.refresh.invalid"]
+  },
+  "apiErrors.auth.refreshToken.delete.forbidden": {
+    "ko": "이 리프레시 토큰을 삭제할 권한이 없습니다.",
+    "en": "You do not have permission to delete this refresh token.",
+    "web": ["apiErrors.auth.refreshToken.delete.forbidden"],
+    "ios": ["Errors/auth.refreshToken.delete.forbidden"]
+  },
+  "apiErrors.auth.required": {
+    "ko": "로그인이 필요합니다.",
+    "en": "Login is required.",
+    "web": ["apiErrors.auth.required"],
+    "ios": ["Errors/auth.required"]
+  },
+  "apiErrors.auth.restore.failed": {
+    "ko": "계정 복원에 실패했습니다.",
+    "en": "Failed to restore the original account.",
+    "web": ["apiErrors.auth.restore.failed"],
+    "ios": ["Errors/auth.restore.failed"]
+  },
+  "apiErrors.auth.restore.notImpersonating": {
+    "ko": "전환된 계정 상태가 아닙니다.",
+    "en": "You are not currently impersonating another account.",
+    "web": ["apiErrors.auth.restore.notImpersonating"],
+    "ios": ["Errors/auth.restore.notImpersonating"]
+  },
+  "apiErrors.auth.restore.originalMissing": {
+    "ko": "원래 계정 정보가 없습니다.",
+    "en": "Original account information is missing.",
+    "web": ["apiErrors.auth.restore.originalMissing"],
+    "ios": ["Errors/auth.restore.originalMissing"]
+  },
+  "apiErrors.auth.restore.originalNotFound": {
+    "ko": "원래 계정을 찾을 수 없습니다.",
+    "en": "Original account could not be found.",
+    "web": ["apiErrors.auth.restore.originalNotFound"],
+    "ios": ["Errors/auth.restore.originalNotFound"]
+  },
+  "apiErrors.auth.token.memberNotFound": {
+    "ko": "존재하지 않는 계정입니다.",
+    "en": "Account does not exist.",
+    "web": ["apiErrors.auth.token.memberNotFound"],
+    "ios": ["Errors/auth.token.memberNotFound"]
+  },
+  "apiErrors.auth.unauthorized": {
+    "ko": "인증이 필요합니다.",
+    "en": "Unauthorized.",
+    "web": ["apiErrors.auth.unauthorized"],
+    "ios": ["Errors/auth.unauthorized"]
+  },
+  "apiErrors.block.self": {
+    "ko": "자기 자신은 차단할 수 없습니다.",
+    "en": "You cannot block yourself.",
+    "web": ["apiErrors.block.self"],
+    "ios": ["Errors/block.self"]
+  },
+  "apiErrors.common.badRequest": {
+    "ko": "잘못된 요청입니다.",
+    "en": "Bad request.",
+    "web": ["apiErrors.common.badRequest"],
+    "ios": ["Errors/common.badRequest"]
+  },
+  "apiErrors.common.concurrentUpdate": {
+    "ko": "다른 근무 변경이 처리 중입니다. 잠시 후 다시 시도해 주세요.",
+    "en": "Another duty update is in progress. Please try again shortly.",
+    "web": ["apiErrors.common.concurrentUpdate"],
+    "ios": ["Errors/common.concurrentUpdate"]
+  },
+  "apiErrors.common.notFound": {
+    "ko": "리소스를 찾을 수 없습니다.",
+    "en": "Resource not found.",
+    "web": ["apiErrors.common.notFound"],
+    "ios": ["Errors/common.notFound"]
+  },
+  "apiErrors.common.rateLimit.exceeded": {
+    "ko": "요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.",
+    "en": "Too many requests. Please try again later.",
+    "web": ["apiErrors.common.rateLimit.exceeded"],
+    "ios": ["Errors/common.rateLimit.exceeded"]
+  },
+  "apiErrors.common.validation.failed": {
+    "ko": "요청 값을 다시 확인해 주세요.",
+    "en": "Please check the request fields.",
+    "web": ["apiErrors.common.validation.failed"],
+    "ios": ["Errors/common.validation.failed"]
+  },
+  "apiErrors.contentFilter.blocked": {
+    "ko": "커뮤니티 가이드라인에 어긋나는 표현이 포함되어 있어 저장할 수 없습니다. 내용을 수정해 주세요.",
+    "en": "This includes wording that violates the community guidelines. Please revise it before saving.",
+    "web": ["apiErrors.contentFilter.blocked"]
+  },
+  "apiErrors.dday.access.forbidden": {
+    "ko": "이 D-Day에 접근할 권한이 없습니다.",
+    "en": "You do not have permission to access this D-Day.",
+    "web": ["apiErrors.dday.access.forbidden"],
+    "ios": ["Errors/dday.access.forbidden"]
+  },
+  "apiErrors.dday.title.length": {
+    "ko": "D-DAY 제목은 1자 이상 30자 이하로 입력해주세요.",
+    "en": "D-Day titles must be between 1 and 30 characters.",
+    "web": ["apiErrors.dday.title.length"]
+  },
+  "apiErrors.dday.title.required": {
+    "ko": "D-DAY 제목은 필수입니다.",
+    "en": "D-Day title is required.",
+    "web": ["apiErrors.dday.title.required"],
+    "ios": ["Errors/dday.title.required"]
+  },
+  "apiErrors.duty.edit.forbidden": {
+    "ko": "이 근무를 수정할 권한이 없습니다.",
+    "en": "You do not have permission to edit this duty.",
+    "web": ["apiErrors.duty.edit.forbidden"],
+    "ios": ["Errors/duty.edit.forbidden"]
+  },
+  "apiErrors.duty.pattern.dutyType.invalid": {
+    "ko": "선택한 근무 유형을 사용할 수 없습니다. 팀 설정을 확인해주세요.",
+    "en": "The selected duty type is unavailable. Check the team settings.",
+    "web": ["apiErrors.duty.pattern.dutyType.invalid"]
+  },
+  "apiErrors.duty.pattern.team.required": {
+    "ko": "팀에 소속된 회원만 기본 근무 패턴을 설정할 수 있습니다.",
+    "en": "You must belong to a team to configure a default duty pattern.",
+    "web": ["apiErrors.duty.pattern.team.required"],
+    "ios": ["Errors/duty.pattern.team.required"]
+  },
+  "apiErrors.duty.pattern.weekdays.duplicate": {
+    "ko": "같은 요일을 두 번 설정할 수 없습니다.",
+    "en": "The same weekday cannot be configured twice.",
+    "web": ["apiErrors.duty.pattern.weekdays.duplicate"],
+    "ios": ["Errors/duty.pattern.weekdays.duplicate"]
+  },
+  "apiErrors.duty.pattern.weekdays.required": {
+    "ko": "근무 요일을 하나 이상 선택해주세요.",
+    "en": "Select at least one workday.",
+    "web": ["apiErrors.duty.pattern.weekdays.required"]
+  },
+  "apiErrors.dutyBatch.dutyTypeNotSingle": {
+    "ko": "일괄 업로드를 사용하려면 팀의 근무 유형이 정확히 1개여야 합니다.",
+    "en": "The team must have exactly one duty type to use batch upload.",
+    "web": ["apiErrors.dutyBatch.dutyTypeNotSingle"],
+    "ios": ["Errors/dutyBatch.dutyTypeNotSingle"]
+  },
+  "apiErrors.dutyBatch.member.teamRequired": {
+    "ko": "시간표 일괄 업로드를 사용하려면 팀에 속한 계정이어야 합니다.",
+    "en": "The account must belong to a team to use batch upload.",
+    "web": ["apiErrors.dutyBatch.member.teamRequired"],
+    "ios": ["Errors/dutyBatch.member.teamRequired"]
+  },
+  "apiErrors.dutyBatch.multipleNameFound": {
+    "ko": "업로드한 파일에서 같은 이름의 사용자가 여러 명 발견되었습니다.",
+    "en": "Multiple matching names were found in the uploaded file.",
+    "web": ["apiErrors.dutyBatch.multipleNameFound"],
+    "ios": ["Errors/dutyBatch.multipleNameFound"]
+  },
+  "apiErrors.dutyBatch.nameNotFound": {
+    "ko": "업로드한 파일에서 사용자의 이름을 찾을 수 없습니다.",
+    "en": "Could not find the member name in the uploaded file.",
+    "web": ["apiErrors.dutyBatch.nameNotFound"],
+    "ios": ["Errors/dutyBatch.nameNotFound"]
+  },
+  "apiErrors.dutyBatch.notSupportedFile": {
+    "ko": "지원하지 않는 파일 형식입니다. 지원 형식: {supportedFile}",
+    "en": "This file format is not supported. Supported formats: {supportedFile}",
+    "web": ["apiErrors.dutyBatch.notSupportedFile"],
+    "ios": ["Errors/dutyBatch.notSupportedFile"],
+    "iosKeepBraces": true
+  },
+  "apiErrors.dutyBatch.template.required": {
+    "ko": "먼저 일괄 업로드 템플릿을 선택해 주세요.",
+    "en": "Select a batch upload template first.",
+    "web": ["apiErrors.dutyBatch.template.required"],
+    "ios": ["Errors/dutyBatch.template.required"]
+  },
+  "apiErrors.dutyBatch.unknown": {
+    "ko": "시간표 업로드에 실패했습니다.",
+    "en": "Failed to upload the duty schedule.",
+    "web": ["apiErrors.dutyBatch.unknown"]
+  },
+  "apiErrors.dutyBatch.yearMonthNotMatch": {
+    "ko": "업로드한 파일의 연월이 현재 설정 중인 시간표({year}년 {month}월)와 일치하지 않습니다.",
+    "en": "The uploaded file month does not match the selected schedule month ({year}-{month}).",
+    "web": ["apiErrors.dutyBatch.yearMonthNotMatch"],
+    "ios": ["Errors/dutyBatch.yearMonthNotMatch"],
+    "iosKeepBraces": true
+  },
+  "apiErrors.dutyType.abbreviation.invalid": {
+    "ko": "단축어는 영어 알파벳 또는 완성형 한글을 1~3글자로 입력해 주세요.",
+    "en": "Use one to three English letters or complete Hangul syllables for the abbreviation.",
+    "web": ["apiErrors.dutyType.abbreviation.invalid"]
+  },
+  "apiErrors.dutyType.abbreviation.length": {
+    "ko": "단축어는 영어 알파벳 또는 완성형 한글을 1~3글자로 입력해 주세요.",
+    "en": "Use one to three English letters or complete Hangul syllables for the abbreviation.",
+    "web": ["apiErrors.dutyType.abbreviation.length"]
+  },
+  "apiErrors.dutyType.color.invalid": {
+    "ko": "올바른 색상 형식이 아닙니다.",
+    "en": "Invalid color format.",
+    "web": ["apiErrors.dutyType.color.invalid"]
+  },
+  "apiErrors.dutyType.name.duplicate": {
+    "ko": "동일한 이름의 근무 유형이 이미 존재합니다.",
+    "en": "A duty type with the same name already exists.",
+    "web": ["apiErrors.dutyType.name.duplicate"],
+    "ios": ["Errors/dutyType.name.duplicate"]
+  },
+  "apiErrors.dutyType.name.length": {
+    "ko": "근무명은 1자 이상 10자 이하로 입력해주세요.",
+    "en": "Duty names must be between 1 and 10 characters.",
+    "web": ["apiErrors.dutyType.name.length"]
+  },
+  "apiErrors.dutyType.name.required": {
+    "ko": "근무명은 필수입니다.",
+    "en": "Duty name is required.",
+    "web": ["apiErrors.dutyType.name.required"],
+    "ios": ["Errors/dutyType.name.required"]
+  },
+  "apiErrors.friend.family.alreadyFamily": {
+    "ko": "이미 가족으로 설정된 사용자입니다.",
+    "en": "This member is already marked as family.",
+    "web": ["apiErrors.friend.family.alreadyFamily"],
+    "ios": ["Errors/friend.family.alreadyFamily"]
+  },
+  "apiErrors.friend.family.notFamily": {
+    "ko": "가족으로 설정된 사용자가 아닙니다.",
+    "en": "This member is not marked as family.",
+    "web": ["apiErrors.friend.family.notFamily"],
+    "ios": ["Errors/friend.family.notFamily"]
+  },
+  "apiErrors.friend.family.notFriend": {
+    "ko": "가족으로 추가하려면 먼저 친구여야 합니다.",
+    "en": "Only friends can be added as family.",
+    "web": ["apiErrors.friend.family.notFriend"],
+    "ios": ["Errors/friend.family.notFriend"]
+  },
+  "apiErrors.friend.notFriend": {
+    "ko": "친구로 연결된 사용자가 아닙니다.",
+    "en": "This member is not your friend.",
+    "web": ["apiErrors.friend.notFriend"],
+    "ios": ["Errors/friend.notFriend"]
+  },
+  "apiErrors.friend.request.alreadyFriend": {
+    "ko": "이미 친구로 연결된 사용자입니다.",
+    "en": "You are already friends.",
+    "web": ["apiErrors.friend.request.alreadyFriend"],
+    "ios": ["Errors/friend.request.alreadyFriend"]
+  },
+  "apiErrors.friend.request.alreadyRequested": {
+    "ko": "이미 대기 중인 친구 또는 가족 요청이 있습니다.",
+    "en": "A friend or family request is already pending.",
+    "web": ["apiErrors.friend.request.alreadyRequested"],
+    "ios": ["Errors/friend.request.alreadyRequested"]
+  },
+  "apiErrors.friend.request.blocked": {
+    "ko": "차단한 사용자이거나 나를 차단한 사용자입니다.",
+    "en": "You cannot send a request to a member you blocked or who blocked you.",
+    "web": ["apiErrors.friend.request.blocked"]
+  },
+  "apiErrors.friend.request.notFound": {
+    "ko": "대기 중인 친구 또는 가족 요청을 찾을 수 없습니다.",
+    "en": "No pending friend or family request was found.",
+    "web": ["apiErrors.friend.request.notFound"],
+    "ios": ["Errors/friend.request.notFound"]
+  },
+  "apiErrors.friend.request.self": {
+    "ko": "자기 자신에게는 친구 요청을 보낼 수 없습니다.",
+    "en": "You cannot send a friend request to yourself.",
+    "web": ["apiErrors.friend.request.self"],
+    "ios": ["Errors/friend.request.self"]
+  },
+  "apiErrors.inquiry.email.required": {
+    "ko": "회신 받을 이메일을 입력해 주세요.",
+    "en": "Enter the e-mail address we should reply to.",
+    "web": ["apiErrors.inquiry.email.required"]
+  },
+  "apiErrors.inquiry.rateLimit.exceeded": {
+    "ko": "문의가 너무 많습니다. 잠시 후 다시 시도해 주세요.",
+    "en": "Too many inquiries. Please try again later.",
+    "web": ["apiErrors.inquiry.rateLimit.exceeded"]
+  },
+  "apiErrors.member.auxiliary.name.required": {
+    "ko": "이름은 필수입니다.",
+    "en": "Name is required.",
+    "web": ["apiErrors.member.auxiliary.name.required"],
+    "ios": ["Errors/member.auxiliary.name.required"]
+  },
+  "apiErrors.member.notFound": {
+    "ko": "회원을 찾을 수 없습니다.",
+    "en": "Member not found.",
+    "web": ["apiErrors.member.notFound"]
+  },
+  "apiErrors.member.suspend.deletionPending": {
+    "ko": "삭제 대기 중인 계정은 이용 정지할 수 없습니다.",
+    "en": "An account pending deletion cannot be suspended.",
+    "web": ["apiErrors.member.suspend.deletionPending"]
+  },
+  "apiErrors.member.visibility.forbidden": {
+    "ko": "이 회원의 캘린더를 볼 권한이 없습니다.",
+    "en": "You do not have permission to view this member's calendar.",
+    "web": ["apiErrors.member.visibility.forbidden"],
+    "ios": ["Errors/member.visibility.forbidden"]
+  },
+  "apiErrors.member.visibility.update.forbidden": {
+    "ko": "다른 회원의 공개 범위는 변경할 수 없습니다.",
+    "en": "You cannot update another member's visibility.",
+    "web": ["apiErrors.member.visibility.update.forbidden"],
+    "ios": ["Errors/member.visibility.update.forbidden"]
+  },
+  "apiErrors.notification.payload.invalid": {
+    "ko": "이 알림을 불러올 수 없습니다.",
+    "en": "This notification could not be loaded.",
+    "web": ["apiErrors.notification.payload.invalid"]
+  },
+  "apiErrors.policy.privacy.consent.required": {
+    "ko": "개인정보 처리방침에 동의해야 합니다.",
+    "en": "You must agree to the privacy policy.",
+    "web": ["apiErrors.policy.privacy.consent.required"],
+    "ios": ["Errors/policy.privacy.consent.required"]
+  },
+  "apiErrors.policy.privacy.version.required": {
+    "ko": "개인정보 처리방침 버전 정보가 필요합니다.",
+    "en": "Privacy policy version information is required.",
+    "web": ["apiErrors.policy.privacy.version.required"],
+    "ios": ["Errors/policy.privacy.version.required"]
+  },
+  "apiErrors.policy.terms.consent.required": {
+    "ko": "서비스 이용약관에 동의해야 합니다.",
+    "en": "You must agree to the terms of service.",
+    "web": ["apiErrors.policy.terms.consent.required"],
+    "ios": ["Errors/policy.terms.consent.required"]
+  },
+  "apiErrors.policy.terms.version.required": {
+    "ko": "이용약관 버전 정보가 필요합니다.",
+    "en": "Terms version information is required.",
+    "web": ["apiErrors.policy.terms.version.required"],
+    "ios": ["Errors/policy.terms.version.required"]
+  },
+  "apiErrors.report.cancel.notOpen": {
+    "ko": "이미 처리되었거나 취소된 신고입니다.",
+    "en": "This report has already been handled or withdrawn.",
+    "web": ["apiErrors.report.cancel.notOpen"]
+  },
+  "apiErrors.report.currentVersion": {
+    "ko": "현재 일정 버전 {version}",
+    "en": "Current schedule version {version}",
+    "web": ["apiErrors.report.currentVersion"]
+  },
+  "apiErrors.report.deleteCurrentVersion": {
+    "ko": "확인한 현재 일정 삭제",
+    "en": "Delete reviewed current schedule",
+    "web": ["apiErrors.report.deleteCurrentVersion"]
+  },
+  "apiErrors.report.deleteCurrentVersionConfirm": {
+    "ko": "현재 일정 버전 {version}의 내용을 확인했습니다. 이 버전을 삭제하시겠습니까?",
+    "en": "You reviewed current schedule version {version}. Delete this version?",
+    "web": ["apiErrors.report.deleteCurrentVersionConfirm"]
+  },
+  "apiErrors.report.detail.required": {
+    "ko": "기타 사유를 선택한 경우 상세 내용을 입력해 주세요.",
+    "en": "Please describe the problem when you choose Other.",
+    "web": ["apiErrors.report.detail.required"]
+  },
+  "apiErrors.report.evidenceFields.attachments": {
+    "ko": "첨부파일",
+    "en": "Attachments",
+    "web": ["apiErrors.report.evidenceFields.attachments"]
+  },
+  "apiErrors.report.evidenceFields.content": {
+    "ko": "제목",
+    "en": "Title",
+    "web": ["apiErrors.report.evidenceFields.content"]
+  },
+  "apiErrors.report.evidenceFields.description": {
+    "ko": "본문",
+    "en": "Description",
+    "web": ["apiErrors.report.evidenceFields.description"]
+  },
+  "apiErrors.report.evidenceFields.displayContent": {
+    "ko": "표시 제목",
+    "en": "Display title",
+    "web": ["apiErrors.report.evidenceFields.displayContent"]
+  },
+  "apiErrors.report.evidenceFields.endDateTime": {
+    "ko": "종료",
+    "en": "End",
+    "web": ["apiErrors.report.evidenceFields.endDateTime"]
+  },
+  "apiErrors.report.evidenceFields.startDateTime": {
+    "ko": "시작",
+    "en": "Start",
+    "web": ["apiErrors.report.evidenceFields.startDateTime"]
+  },
+  "apiErrors.report.evidenceFields.tags": {
+    "ko": "태그",
+    "en": "Tags",
+    "web": ["apiErrors.report.evidenceFields.tags"]
+  },
+  "apiErrors.report.evidenceFields.visibility": {
+    "ko": "공개 범위",
+    "en": "Visibility",
+    "web": ["apiErrors.report.evidenceFields.visibility"]
+  },
+  "apiErrors.report.scheduleVersionTarget": {
+    "ko": "일정 버전 신고",
+    "en": "Schedule version report",
+    "web": ["apiErrors.report.scheduleVersionTarget"]
+  },
+  "apiErrors.report.self": {
+    "ko": "내가 올린 콘텐츠는 신고할 수 없습니다.",
+    "en": "You cannot report your own content.",
+    "web": ["apiErrors.report.self"]
+  },
+  "apiErrors.report.target.notDeletable": {
+    "ko": "사용자 신고는 콘텐츠 삭제를 할 수 없습니다.",
+    "en": "A member report has no content to delete.",
+    "web": ["apiErrors.report.target.notDeletable"]
+  },
+  "apiErrors.report.targetVersionChanged": {
+    "ko": "신고된 뒤 일정이 수정되었습니다. 최신 버전을 별도로 확인해 주세요.",
+    "en": "The schedule has changed since this report. Review the current version separately.",
+    "web": ["apiErrors.report.targetVersionChanged"]
+  },
+  "apiErrors.report.versionEvidence": {
+    "ko": "버전과 변경 근거",
+    "en": "Version and change evidence",
+    "web": ["apiErrors.report.versionEvidence"]
+  },
+  "apiErrors.report.versionLabel": {
+    "ko": "신고 대상 버전 {version}",
+    "en": "Reported version {version}",
+    "web": ["apiErrors.report.versionLabel"]
+  },
+  "apiErrors.schedule.tag.notFriend": {
+    "ko": "친구만 이 일정에 태그할 수 있습니다.",
+    "en": "Only friends can be tagged on this schedule.",
+    "web": ["apiErrors.schedule.tag.notFriend"],
+    "ios": ["Errors/schedule.tag.notFriend"]
+  },
+  "apiErrors.schedule.visibility.forbidden": {
+    "ko": "이 일정을 볼 권한이 없습니다.",
+    "en": "You do not have permission to view this schedule.",
+    "web": ["apiErrors.schedule.visibility.forbidden"],
+    "ios": ["Errors/schedule.visibility.forbidden"]
+  },
+  "apiErrors.schedule.write.forbidden": {
+    "ko": "이 일정을 수정할 권한이 없습니다.",
+    "en": "You do not have permission to edit this schedule.",
+    "web": ["apiErrors.schedule.write.forbidden"],
+    "ios": ["Errors/schedule.write.forbidden"]
+  },
+  "apiErrors.sso.username.length": {
+    "ko": "사용자명은 1자 이상 20자 이하로 입력해주세요.",
+    "en": "Usernames must be between 1 and 20 characters.",
+    "web": ["apiErrors.sso.username.length"]
+  },
+  "apiErrors.sso.username.required": {
+    "ko": "사용자명은 필수입니다.",
+    "en": "Username is required.",
+    "web": ["apiErrors.sso.username.required"],
+    "ios": ["Errors/sso.username.required"]
+  },
+  "apiErrors.sso.uuid.invalid": {
+    "ko": "회원가입 세션이 유효하지 않거나 만료되었습니다.",
+    "en": "The sign-up session is invalid or has expired.",
+    "web": ["apiErrors.sso.uuid.invalid"],
+    "ios": ["Errors/sso.uuid.invalid"]
+  },
+  "apiErrors.sso.uuid.required": {
+    "ko": "회원가입 세션 정보가 필요합니다.",
+    "en": "Sign-up session information is required.",
+    "web": ["apiErrors.sso.uuid.required"],
+    "ios": ["Errors/sso.uuid.required"]
+  },
+  "apiErrors.team.admin.required": {
+    "ko": "팀 관리자만 이 작업을 할 수 있습니다.",
+    "en": "Only team admins can perform this action.",
+    "web": ["apiErrors.team.admin.required"],
+    "ios": ["Errors/team.admin.required"]
+  },
+  "apiErrors.team.delete.membersExist": {
+    "ko": "구성원이 남아 있는 팀은 삭제할 수 없습니다.",
+    "en": "You cannot delete a team that still has members.",
+    "web": ["apiErrors.team.delete.membersExist"]
+  },
+  "apiErrors.team.description.length": {
+    "ko": "설명은 50자 이하로 입력해주세요.",
+    "en": "Descriptions must be 50 characters or fewer.",
+    "web": ["apiErrors.team.description.length"]
+  },
+  "apiErrors.team.dutyType.sameTeam.required": {
+    "ko": "근무 유형은 같은 팀에 속해 있어야 합니다.",
+    "en": "Duty types must belong to the same team.",
+    "web": ["apiErrors.team.dutyType.sameTeam.required"],
+    "ios": ["Errors/team.dutyType.sameTeam.required"]
+  },
+  "apiErrors.team.manage.forbidden": {
+    "ko": "이 팀을 관리할 권한이 없습니다.",
+    "en": "You do not have permission to manage this team.",
+    "web": ["apiErrors.team.manage.forbidden"],
+    "ios": ["Errors/team.manage.forbidden"]
+  },
+  "apiErrors.team.member.adminTransferRequired": {
+    "ko": "팀 관리자는 다른 구성원에게 관리자 권한을 넘긴 뒤 팀에서 제외할 수 있습니다.",
+    "en": "Transfer the team admin role to another member before removing the team admin from the team.",
+    "web": ["apiErrors.team.member.adminTransferRequired"],
+    "ios": ["Errors/team.member.adminTransferRequired"]
+  },
+  "apiErrors.team.member.alreadyAssigned": {
+    "ko": "이 사용자는 이미 다른 팀에 속해 있습니다.",
+    "en": "This member already belongs to a team.",
+    "web": ["apiErrors.team.member.alreadyAssigned"],
+    "ios": ["Errors/team.member.alreadyAssigned"]
+  },
+  "apiErrors.team.member.blocked": {
+    "ko": "내가 차단했거나 나를 차단한 사용자는 팀에 추가할 수 없습니다.",
+    "en": "You cannot add a member you blocked or who blocked you.",
+    "web": ["apiErrors.team.member.blocked"],
+    "ios": ["Errors/team.member.blocked"]
+  },
+  "apiErrors.team.member.notAssigned": {
+    "ko": "소속된 팀이 없습니다.",
+    "en": "You do not belong to a team.",
+    "web": ["apiErrors.team.member.notAssigned"],
+    "ios": ["Errors/team.member.notAssigned"]
+  },
+  "apiErrors.team.member.notInTeam": {
+    "ko": "이 사용자는 이 팀에 속해 있지 않습니다.",
+    "en": "This member does not belong to this team.",
+    "web": ["apiErrors.team.member.notInTeam"],
+    "ios": ["Errors/team.member.notInTeam"]
+  },
+  "apiErrors.team.member.required": {
+    "ko": "이 팀에 속한 사용자만 접근할 수 있습니다.",
+    "en": "You must belong to this team to access it.",
+    "web": ["apiErrors.team.member.required"],
+    "ios": ["Errors/team.member.required"]
+  },
+  "apiErrors.team.name.length": {
+    "ko": "팀 이름은 2자 이상 20자 이하로 입력해주세요.",
+    "en": "Team names must be between 2 and 20 characters.",
+    "web": ["apiErrors.team.name.length"]
+  },
+  "apiErrors.team.name.required": {
+    "ko": "팀 이름은 필수입니다.",
+    "en": "Team name is required.",
+    "web": ["apiErrors.team.name.required"]
+  },
+  "apiErrors.todo.reorder.orderedIds.required": {
+    "ko": "같은 상태에서 순서를 바꾸려면 정렬된 할 일 ID 목록이 필요합니다.",
+    "en": "The reordered to-do ID list is required.",
+    "web": ["apiErrors.todo.reorder.orderedIds.required"],
+    "ios": ["Errors/todo.reorder.orderedIds.required"]
+  },
+  "apiErrors.todo.tag.notFriend": {
+    "ko": "친구만 이 할 일에 태그할 수 있습니다.",
+    "en": "Only friends can be tagged on this to-do.",
+    "web": ["apiErrors.todo.tag.notFriend"],
+    "ios": ["Errors/todo.tag.notFriend"]
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "attachmentGrid.label": {
+    "ko": "첨부파일 ({count})",
+    "en": "Attachments ({count})",
+    "web": ["attachmentGrid.label"],
+    "ios": ["Attachments/attachment.gallery.label"],
+    "iosArgs": ["count:lld"]
+  }
+}

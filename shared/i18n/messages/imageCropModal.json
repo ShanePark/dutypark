@@ -1,0 +1,57 @@
+{
+  "imageCropModal.changeImageDuringDrag": {
+    "ko": "자르는 영역을 조절하는 중에도 다른 이미지로 바꿀 수 있습니다.",
+    "en": "Choose another image while adjusting the crop.",
+    "web": ["imageCropModal.changeImageDuringDrag"]
+  },
+  "imageCropModal.chooseAnother": {
+    "ko": "다른 이미지 선택",
+    "en": "Choose another image",
+    "web": ["imageCropModal.chooseAnother"]
+  },
+  "imageCropModal.cropFailed": {
+    "ko": "자른 이미지를 준비하지 못했습니다. 이미지를 다시 선택해 주세요.",
+    "en": "Could not prepare the cropped image. Try choosing the image again.",
+    "web": ["imageCropModal.cropFailed"]
+  },
+  "imageCropModal.imagesOnly": {
+    "ko": "이미지 파일만 업로드할 수 있습니다.",
+    "en": "Only image files can be uploaded.",
+    "web": ["imageCropModal.imagesOnly"]
+  },
+  "imageCropModal.maxSize": {
+    "ko": "최대 {size}",
+    "en": "Up to {size}",
+    "web": ["imageCropModal.maxSize"]
+  },
+  "imageCropModal.readFailed": {
+    "ko": "이미지 파일을 읽지 못했습니다.",
+    "en": "Failed to read the image file.",
+    "web": ["imageCropModal.readFailed"]
+  },
+  "imageCropModal.saving": {
+    "ko": "저장 중…",
+    "en": "Saving…",
+    "web": ["imageCropModal.saving"]
+  },
+  "imageCropModal.title": {
+    "ko": "이미지 편집",
+    "en": "Edit image",
+    "web": ["imageCropModal.title"]
+  },
+  "imageCropModal.uploadHint": {
+    "ko": "PNG, JPG, WEBP, GIF 파일을 지원합니다.",
+    "en": "PNG, JPG, WEBP, and GIF files are supported.",
+    "web": ["imageCropModal.uploadHint"]
+  },
+  "imageCropModal.uploadTitle": {
+    "ko": "이미지 선택",
+    "en": "Choose an image",
+    "web": ["imageCropModal.uploadTitle"]
+  },
+  "imageCropModal.validationFailed": {
+    "ko": "선택한 이미지를 사용할 수 없습니다.",
+    "en": "The selected image cannot be used.",
+    "web": ["imageCropModal.validationFailed"]
+  }
+}

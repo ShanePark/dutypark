@@ -1,0 +1,802 @@
+{
+  "duty.common.off": {
+    "ko": "휴무",
+    "en": "Off",
+    "web": ["duty.common.off"]
+  },
+  "duty.common.uploading": {
+    "ko": "업로드 중…",
+    "en": "Uploading…",
+    "web": ["duty.common.uploading"]
+  },
+  "duty.dday.messages.deleteConfirm": {
+    "ko": "\"{title}\" D-Day를 삭제할까요? 이 작업은 되돌릴 수 없습니다.",
+    "en": "Delete the D-Day \"{title}\"? This cannot be undone.",
+    "web": ["duty.dday.messages.deleteConfirm"],
+    "ios": ["Calendar/calendar.dday.delete.confirm.message"],
+    "iosArgs": ["title"]
+  },
+  "duty.dday.messages.deleteFailed": {
+    "ko": "D-Day 삭제에 실패했습니다.",
+    "en": "Failed to delete the D-Day.",
+    "web": ["duty.dday.messages.deleteFailed"]
+  },
+  "duty.dday.messages.deleteTitle": {
+    "ko": "D-Day를 삭제할까요?",
+    "en": "Delete D-Day?",
+    "web": ["duty.dday.messages.deleteTitle"],
+    "ios": ["Calendar/calendar.dday.delete.confirm.title"]
+  },
+  "duty.dday.messages.saveFailed": {
+    "ko": "D-Day 저장에 실패했습니다.",
+    "en": "Failed to save the D-Day.",
+    "web": ["duty.dday.messages.saveFailed"]
+  },
+  "duty.ddayDetail.edit": {
+    "ko": "수정",
+    "en": "Edit",
+    "web": ["duty.ddayDetail.edit"],
+    "ios": ["Todo/common.edit"]
+  },
+  "duty.ddayDetail.labels.date": {
+    "ko": "날짜",
+    "en": "Date",
+    "web": ["duty.ddayDetail.labels.date"]
+  },
+  "duty.ddayDetail.labels.title": {
+    "ko": "제목",
+    "en": "Title",
+    "web": ["duty.ddayDetail.labels.title"]
+  },
+  "duty.ddayDetail.pin": {
+    "ko": "달력에 표시",
+    "en": "Show on calendar",
+    "web": ["duty.ddayDetail.pin"]
+  },
+  "duty.ddayDetail.title": {
+    "ko": "D-Day 상세",
+    "en": "D-Day details",
+    "web": ["duty.ddayDetail.title"]
+  },
+  "duty.ddayList.add": {
+    "ko": "D-Day 추가",
+    "en": "Add D-Day",
+    "web": ["duty.ddayList.add"],
+    "ios": ["Calendar/calendar.dday.add"]
+  },
+  "duty.ddayList.addShort": {
+    "ko": "추가",
+    "en": "Add",
+    "web": ["duty.ddayList.addShort"]
+  },
+  "duty.ddayList.empty": {
+    "ko": "등록된 D-Day가 없습니다",
+    "en": "No D-Days",
+    "web": ["duty.ddayList.empty"],
+    "ios": ["Calendar/calendar.dday.empty", "Guest/guest.calendar.dday.empty"]
+  },
+  "duty.ddayList.pinToCalendar": {
+    "ko": "달력에 고정",
+    "en": "Pin to calendar",
+    "web": ["duty.ddayList.pinToCalendar"]
+  },
+  "duty.ddayList.title": {
+    "ko": "D-Day",
+    "en": "D-Day",
+    "web": ["duty.ddayList.title"]
+  },
+  "duty.ddayList.unpin": {
+    "ko": "고정 해제",
+    "en": "Unpin",
+    "web": ["duty.ddayList.unpin"]
+  },
+  "duty.ddayModal.addTitle": {
+    "ko": "D-Day 추가",
+    "en": "Add D-Day",
+    "web": ["duty.ddayModal.addTitle"]
+  },
+  "duty.ddayModal.editTitle": {
+    "ko": "D-Day 수정",
+    "en": "Edit D-Day",
+    "web": ["duty.ddayModal.editTitle"]
+  },
+  "duty.ddayModal.fields.date": {
+    "ko": "날짜",
+    "en": "Date",
+    "web": ["duty.ddayModal.fields.date"]
+  },
+  "duty.ddayModal.fields.title": {
+    "ko": "제목",
+    "en": "Title",
+    "web": ["duty.ddayModal.fields.title"]
+  },
+  "duty.ddayModal.placeholders.title": {
+    "ko": "제목을 입력하세요",
+    "en": "Enter a title",
+    "web": ["duty.ddayModal.placeholders.title"]
+  },
+  "duty.ddayModal.quick.minusDay": {
+    "ko": "-1일",
+    "en": "-1 day",
+    "web": ["duty.ddayModal.quick.minusDay"]
+  },
+  "duty.ddayModal.quick.minusWeek": {
+    "ko": "-7일",
+    "en": "-7 days",
+    "web": ["duty.ddayModal.quick.minusWeek"]
+  },
+  "duty.ddayModal.quick.plusDay": {
+    "ko": "+1일",
+    "en": "+1 day",
+    "web": ["duty.ddayModal.quick.plusDay"]
+  },
+  "duty.ddayModal.quick.plusWeek": {
+    "ko": "+7일",
+    "en": "+7 days",
+    "web": ["duty.ddayModal.quick.plusWeek"]
+  },
+  "duty.ddayModal.quick.today": {
+    "ko": "오늘",
+    "en": "Today",
+    "web": ["duty.ddayModal.quick.today"]
+  },
+  "duty.ddayModal.save": {
+    "ko": "저장",
+    "en": "Save",
+    "web": ["duty.ddayModal.save"]
+  },
+  "duty.ddayModal.saving": {
+    "ko": "저장 중…",
+    "en": "Saving…",
+    "web": ["duty.ddayModal.saving"]
+  },
+  "duty.excelUpload.ariaLabel": {
+    "ko": "근무표 파일 업로드",
+    "en": "Upload duty roster file",
+    "web": ["duty.excelUpload.ariaLabel"]
+  },
+  "duty.excelUpload.confirm": {
+    "ko": "업로드",
+    "en": "Upload",
+    "web": ["duty.excelUpload.confirm"]
+  },
+  "duty.excelUpload.description1": {
+    "ko": "지원되는 근무표 파일을 업로드하세요.",
+    "en": "Upload a supported duty roster file.",
+    "web": ["duty.excelUpload.description1"]
+  },
+  "duty.excelUpload.description2": {
+    "ko": "{year}년 {month}월 기준으로 반영됩니다.",
+    "en": "The file will be imported for {month}/{year}.",
+    "web": ["duty.excelUpload.description2"]
+  },
+  "duty.excelUpload.failed": {
+    "ko": "엑셀 업로드에 실패했습니다.",
+    "en": "Failed to upload the Excel file.",
+    "web": ["duty.excelUpload.failed"]
+  },
+  "duty.excelUpload.failureTitle": {
+    "ko": "업로드 실패",
+    "en": "Upload failed",
+    "web": ["duty.excelUpload.failureTitle"]
+  },
+  "duty.excelUpload.successSummary": {
+    "ko": "기간: {startDate} - {endDate}<br />전체 일수: {totalDays}일<br />근무일: {workingDays}일<br />휴무일: {offDays}일",
+    "en": "Period: {startDate} - {endDate}<br />Total days: {totalDays}<br />Working days: {workingDays}<br />Off days: {offDays}",
+    "web": ["duty.excelUpload.successSummary"]
+  },
+  "duty.excelUpload.successTitle": {
+    "ko": "업로드 완료",
+    "en": "Upload complete",
+    "web": ["duty.excelUpload.successTitle"]
+  },
+  "duty.excelUpload.title": {
+    "ko": "엑셀 업로드",
+    "en": "Excel upload",
+    "web": ["duty.excelUpload.title"]
+  },
+  "duty.header.searchPlaceholder": {
+    "ko": "검색",
+    "en": "Search",
+    "web": ["duty.header.searchPlaceholder"]
+  },
+  "duty.otherDuties.description": {
+    "ko": "최대 {count}명의 친구를 선택해 내 달력 위에 함께 표시할 수 있습니다.",
+    "en": "Choose up to {count} friends to overlay on your calendar.",
+    "web": ["duty.otherDuties.description"]
+  },
+  "duty.otherDuties.empty": {
+    "ko": "비교할 친구가 없습니다.",
+    "en": "There are no friends to compare.",
+    "web": ["duty.otherDuties.empty"]
+  },
+  "duty.otherDuties.noTeam": {
+    "ko": "소속 팀 없음",
+    "en": "No team",
+    "web": ["duty.otherDuties.noTeam"]
+  },
+  "duty.otherDuties.selectionCount": {
+    "ko": "{selected} / {count}명 선택됨",
+    "en": "{selected} / {count} selected",
+    "web": ["duty.otherDuties.selectionCount"],
+    "ios": ["Calendar/calendar.compare.count"],
+    "iosArgs": ["selected:lld", "count:lld"]
+  },
+  "duty.otherDuties.title": {
+    "ko": "함께 보기",
+    "en": "View together",
+    "web": ["duty.otherDuties.title"]
+  },
+  "duty.otherDuties.turnOff": {
+    "ko": "함께 보기 끄기",
+    "en": "Turn off view together",
+    "web": ["duty.otherDuties.turnOff"]
+  },
+  "duty.schedule.actions.edit": {
+    "ko": "수정",
+    "en": "Edit",
+    "web": ["duty.schedule.actions.edit"],
+    "ios": ["Team/team.dutyType.actions.edit"]
+  },
+  "duty.schedule.actions.save": {
+    "ko": "저장",
+    "en": "Save",
+    "web": ["duty.schedule.actions.save"]
+  },
+  "duty.schedule.dayDetail.add": {
+    "ko": "일정 추가",
+    "en": "Add schedule",
+    "web": ["duty.schedule.dayDetail.add"],
+    "ios": ["Calendar/calendar.schedule.add"]
+  },
+  "duty.schedule.dayDetail.createBadge": {
+    "ko": "새 일정",
+    "en": "New schedule",
+    "web": ["duty.schedule.dayDetail.createBadge"]
+  },
+  "duty.schedule.dayDetail.editBadge": {
+    "ko": "일정 수정",
+    "en": "Edit schedule",
+    "web": ["duty.schedule.dayDetail.editBadge"]
+  },
+  "duty.schedule.fields.attachments": {
+    "ko": "첨부파일",
+    "en": "Attachments",
+    "web": ["duty.schedule.fields.attachments"]
+  },
+  "duty.schedule.fields.description": {
+    "ko": "상세",
+    "en": "Details",
+    "web": ["duty.schedule.fields.description"]
+  },
+  "duty.schedule.fields.endDateTime": {
+    "ko": "종료",
+    "en": "End",
+    "web": ["duty.schedule.fields.endDateTime"]
+  },
+  "duty.schedule.fields.friendTag": {
+    "ko": "친구 태그",
+    "en": "Friend tags",
+    "web": ["duty.schedule.fields.friendTag"]
+  },
+  "duty.schedule.fields.startDateTime": {
+    "ko": "시작",
+    "en": "Start",
+    "web": ["duty.schedule.fields.startDateTime"]
+  },
+  "duty.schedule.fields.title": {
+    "ko": "제목",
+    "en": "Title",
+    "web": ["duty.schedule.fields.title"]
+  },
+  "duty.schedule.fields.visibility": {
+    "ko": "공개 범위",
+    "en": "Visibility",
+    "web": ["duty.schedule.fields.visibility"]
+  },
+  "duty.schedule.list.delete": {
+    "ko": "삭제",
+    "en": "Delete",
+    "web": ["duty.schedule.list.delete"]
+  },
+  "duty.schedule.list.dragToReorder": {
+    "ko": "드래그하여 순서 변경",
+    "en": "Drag to reorder",
+    "web": ["duty.schedule.list.dragToReorder"]
+  },
+  "duty.schedule.list.edit": {
+    "ko": "수정",
+    "en": "Edit",
+    "web": ["duty.schedule.list.edit"]
+  },
+  "duty.schedule.list.editTag": {
+    "ko": "태그 수정",
+    "en": "Edit tags",
+    "web": ["duty.schedule.list.editTag"]
+  },
+  "duty.schedule.list.editingOwner": {
+    "ko": "{name}님의 일정 수정",
+    "en": "Editing {name}’s schedule",
+    "web": ["duty.schedule.list.editingOwner"]
+  },
+  "duty.schedule.list.empty": {
+    "ko": "이 날의 일정이 없습니다.",
+    "en": "No schedules for this day.",
+    "web": ["duty.schedule.list.empty"]
+  },
+  "duty.schedule.list.lastEditor": {
+    "ko": "최종 수정자",
+    "en": "Last edited by",
+    "web": ["duty.schedule.list.lastEditor"]
+  },
+  "duty.schedule.list.latestVersion": {
+    "ko": "다른 사람이 저장한 최신 일정",
+    "en": "Latest saved schedule",
+    "web": ["duty.schedule.list.latestVersion"]
+  },
+  "duty.schedule.list.reloadLatest": {
+    "ko": "입력 내용을 버리고 최신 버전으로 수정",
+    "en": "Discard this draft and edit the latest version",
+    "web": ["duty.schedule.list.reloadLatest"]
+  },
+  "duty.schedule.list.untag": {
+    "ko": "태그 제거",
+    "en": "Remove tag",
+    "web": ["duty.schedule.list.untag"]
+  },
+  "duty.schedule.messages.createFailed": {
+    "ko": "일정 저장에 실패했습니다.",
+    "en": "Failed to save the schedule.",
+    "web": ["duty.schedule.messages.createFailed"]
+  },
+  "duty.schedule.messages.created": {
+    "ko": "일정이 저장되었습니다.",
+    "en": "The schedule has been saved.",
+    "web": ["duty.schedule.messages.created"],
+    "ios": ["Team/team.view.schedule.saveSuccess"]
+  },
+  "duty.schedule.messages.deleteConfirm": {
+    "ko": "\"{title}\" 일정을 삭제할까요? 삭제된 일정은 복구할 수 없습니다.",
+    "en": "Delete \"{title}\"? Deleted schedules cannot be restored.",
+    "web": ["duty.schedule.messages.deleteConfirm"],
+    "ios": ["Calendar/calendar.schedule.delete.confirm.message"],
+    "iosArgs": ["title"]
+  },
+  "duty.schedule.messages.deleteFailed": {
+    "ko": "일정 삭제에 실패했습니다.",
+    "en": "Failed to delete the schedule.",
+    "web": ["duty.schedule.messages.deleteFailed"]
+  },
+  "duty.schedule.messages.deleteTitle": {
+    "ko": "일정을 삭제할까요?",
+    "en": "Delete schedule?",
+    "web": ["duty.schedule.messages.deleteTitle"],
+    "ios": ["Calendar/calendar.schedule.delete.confirm.title"]
+  },
+  "duty.schedule.messages.deleted": {
+    "ko": "일정이 삭제되었습니다.",
+    "en": "The schedule has been deleted.",
+    "web": ["duty.schedule.messages.deleted"]
+  },
+  "duty.schedule.messages.duplicate": {
+    "ko": "이미 동일한 일정이 있어 새로 등록하지 않았습니다.",
+    "en": "An identical schedule already exists, so no new schedule was added.",
+    "web": ["duty.schedule.messages.duplicate"],
+    "ios": ["Calendar/calendar.schedule.duplicate"]
+  },
+  "duty.schedule.messages.reorderFailed": {
+    "ko": "일정 순서 변경에 실패했습니다.",
+    "en": "Failed to update the schedule order.",
+    "web": ["duty.schedule.messages.reorderFailed"]
+  },
+  "duty.schedule.messages.reordered": {
+    "ko": "일정 순서가 변경되었습니다.",
+    "en": "The schedule order has been updated.",
+    "web": ["duty.schedule.messages.reordered"]
+  },
+  "duty.schedule.messages.untagFailed": {
+    "ko": "일정 태그 제거에 실패했습니다.",
+    "en": "Failed to remove the schedule tag.",
+    "web": ["duty.schedule.messages.untagFailed"]
+  },
+  "duty.schedule.messages.untagged": {
+    "ko": "일정 태그가 제거되었습니다.",
+    "en": "The schedule tag has been removed.",
+    "web": ["duty.schedule.messages.untagged"]
+  },
+  "duty.schedule.messages.updateFailed": {
+    "ko": "일정 수정에 실패했습니다.",
+    "en": "Failed to update the schedule.",
+    "web": ["duty.schedule.messages.updateFailed"]
+  },
+  "duty.schedule.messages.versionConflict": {
+    "ko": "다른 사람이 일정을 수정했습니다. 입력 내용은 유지됩니다. 최신 일정을 확인한 뒤 다시 수정해 주세요.",
+    "en": "Someone else changed this schedule. Your input is kept. Check the latest schedule before editing again.",
+    "web": ["duty.schedule.messages.versionConflict"]
+  },
+  "duty.schedule.ownerLabel": {
+    "ko": "작성자",
+    "en": "Author",
+    "web": ["duty.schedule.ownerLabel"]
+  },
+  "duty.schedule.placeholders.description": {
+    "ko": "일정 상세를 입력하세요",
+    "en": "Add details",
+    "web": ["duty.schedule.placeholders.description"],
+    "ios": ["Calendar/calendar.schedule.description.placeholder"]
+  },
+  "duty.schedule.placeholders.title": {
+    "ko": "일정 제목을 입력하세요",
+    "en": "Enter a schedule title",
+    "web": ["duty.schedule.placeholders.title"]
+  },
+  "duty.schedule.time.add": {
+    "ko": "시간 추가",
+    "en": "Add time",
+    "web": ["duty.schedule.time.add"],
+    "ios": ["Calendar/calendar.schedule.time.add"]
+  },
+  "duty.schedule.time.remove": {
+    "ko": "시간 삭제",
+    "en": "Remove time",
+    "web": ["duty.schedule.time.remove"],
+    "ios": ["Calendar/calendar.schedule.time.remove"]
+  },
+  "duty.schedule.warnings.uploadInProgress": {
+    "ko": "파일 업로드가 아직 진행 중입니다.",
+    "en": "A file upload is still in progress.",
+    "web": ["duty.schedule.warnings.uploadInProgress"]
+  },
+  "duty.search.action": {
+    "ko": "검색",
+    "en": "Search",
+    "web": ["duty.search.action"]
+  },
+  "duty.search.emptyQuery": {
+    "ko": "검색할 키워드를 입력해 주세요.",
+    "en": "Enter a keyword to search schedules.",
+    "web": ["duty.search.emptyQuery"]
+  },
+  "duty.search.emptyResults": {
+    "ko": "검색 결과가 없습니다.",
+    "en": "No schedules matched your search.",
+    "web": ["duty.search.emptyResults"],
+    "ios": ["Calendar/calendar.search.empty"]
+  },
+  "duty.search.failed": {
+    "ko": "일정 검색에 실패했습니다.",
+    "en": "Failed to search schedules.",
+    "web": ["duty.search.failed"]
+  },
+  "duty.search.placeholder": {
+    "ko": "제목이나 상세로 검색",
+    "en": "Search by title or details",
+    "web": ["duty.search.placeholder"],
+    "ios": ["Calendar/calendar.search.placeholder"]
+  },
+  "duty.search.summary": {
+    "ko": "\"{query}\" 검색 결과 {count}건",
+    "en": "Results for \"{query}\" ({count})",
+    "web": ["duty.search.summary"]
+  },
+  "duty.search.title": {
+    "ko": "일정 검색",
+    "en": "Search schedules",
+    "web": ["duty.search.title"]
+  },
+  "duty.todo.actions.add": {
+    "ko": "할 일 추가",
+    "en": "Add to-do",
+    "web": ["duty.todo.actions.add"]
+  },
+  "duty.todo.actions.backToList": {
+    "ko": "보드로",
+    "en": "Back to board",
+    "web": ["duty.todo.actions.backToList"]
+  },
+  "duty.todo.actions.changeStatus": {
+    "ko": "상태 변경",
+    "en": "Change status",
+    "web": ["duty.todo.actions.changeStatus"]
+  },
+  "duty.todo.actions.complete": {
+    "ko": "완료",
+    "en": "Complete",
+    "web": ["duty.todo.actions.complete"]
+  },
+  "duty.todo.actions.edit": {
+    "ko": "수정",
+    "en": "Edit",
+    "web": ["duty.todo.actions.edit"]
+  },
+  "duty.todo.actions.list": {
+    "ko": "보드",
+    "en": "Board",
+    "web": ["duty.todo.actions.list"]
+  },
+  "duty.todo.actions.removeTag": {
+    "ko": "태그 제거",
+    "en": "Remove tag",
+    "web": ["duty.todo.actions.removeTag"]
+  },
+  "duty.todo.actions.reopen": {
+    "ko": "다시 열기",
+    "en": "Reopen",
+    "web": ["duty.todo.actions.reopen"]
+  },
+  "duty.todo.actions.save": {
+    "ko": "저장",
+    "en": "Save",
+    "web": ["duty.todo.actions.save"]
+  },
+  "duty.todo.fields.attachments": {
+    "ko": "첨부파일",
+    "en": "Attachments",
+    "web": ["duty.todo.fields.attachments"]
+  },
+  "duty.todo.fields.content": {
+    "ko": "내용",
+    "en": "Details",
+    "web": ["duty.todo.fields.content"]
+  },
+  "duty.todo.fields.dueDate": {
+    "ko": "마감일",
+    "en": "Due date",
+    "web": ["duty.todo.fields.dueDate"]
+  },
+  "duty.todo.fields.friendTag": {
+    "ko": "친구 태그",
+    "en": "Friend tags",
+    "web": ["duty.todo.fields.friendTag"]
+  },
+  "duty.todo.fields.status": {
+    "ko": "상태",
+    "en": "Status",
+    "web": ["duty.todo.fields.status"]
+  },
+  "duty.todo.fields.title": {
+    "ko": "제목",
+    "en": "Title",
+    "web": ["duty.todo.fields.title"]
+  },
+  "duty.todo.labels.completed": {
+    "ko": "완료",
+    "en": "Completed",
+    "web": ["duty.todo.labels.completed"]
+  },
+  "duty.todo.labels.loadingAttachments": {
+    "ko": "첨부파일을 불러오는 중…",
+    "en": "Loading attachments…",
+    "web": ["duty.todo.labels.loadingAttachments"]
+  },
+  "duty.todo.labels.overdue": {
+    "ko": "기한 초과",
+    "en": "Overdue",
+    "web": ["duty.todo.labels.overdue"]
+  },
+  "duty.todo.labels.owner": {
+    "ko": "작성자",
+    "en": "Owner",
+    "web": ["duty.todo.labels.owner"]
+  },
+  "duty.todo.labels.taggedFriends": {
+    "ko": "태그된 친구",
+    "en": "Tagged friends",
+    "web": ["duty.todo.labels.taggedFriends"]
+  },
+  "duty.todo.labels.taggedTodo": {
+    "ko": "태그된 할 일",
+    "en": "Tagged task",
+    "web": ["duty.todo.labels.taggedTodo"]
+  },
+  "duty.todo.messages.completeFailed": {
+    "ko": "할 일 완료 처리에 실패했습니다.",
+    "en": "Failed to complete the to-do.",
+    "web": ["duty.todo.messages.completeFailed"]
+  },
+  "duty.todo.messages.deleteConfirm": {
+    "ko": "\"{title}\" 할 일을 삭제할까요? 삭제된 할 일은 복구할 수 없습니다.",
+    "en": "Delete the to-do \"{title}\"? Deleted to-dos cannot be restored.",
+    "web": ["duty.todo.messages.deleteConfirm"]
+  },
+  "duty.todo.messages.deleteFailed": {
+    "ko": "할 일 삭제에 실패했습니다.",
+    "en": "Failed to delete the to-do.",
+    "web": ["duty.todo.messages.deleteFailed"]
+  },
+  "duty.todo.messages.deleteTitle": {
+    "ko": "할 일을 삭제할까요?",
+    "en": "Delete to-do?",
+    "web": ["duty.todo.messages.deleteTitle"]
+  },
+  "duty.todo.messages.reopenFailed": {
+    "ko": "할 일을 다시 여는데 실패했습니다.",
+    "en": "Failed to reopen the to-do.",
+    "web": ["duty.todo.messages.reopenFailed"]
+  },
+  "duty.todo.messages.statusChangeFailed": {
+    "ko": "상태 변경에 실패했습니다.",
+    "en": "Failed to update the status.",
+    "web": ["duty.todo.messages.statusChangeFailed"]
+  },
+  "duty.todo.messages.statusChanged": {
+    "ko": "할 일 상태가 변경되었습니다.",
+    "en": "The status has been updated.",
+    "web": ["duty.todo.messages.statusChanged"]
+  },
+  "duty.todo.messages.untagConfirm": {
+    "ko": "\"{title}\" 할 일에서 내 태그를 해제할까요? 내 목록에서만 제거됩니다.",
+    "en": "Remove yourself from the to-do \"{title}\"? It is removed from your list only.",
+    "web": ["duty.todo.messages.untagConfirm"]
+  },
+  "duty.todo.messages.untagFailed": {
+    "ko": "할 일 태그 제거에 실패했습니다.",
+    "en": "Failed to remove the to-do tag.",
+    "web": ["duty.todo.messages.untagFailed"]
+  },
+  "duty.todo.messages.untagTitle": {
+    "ko": "내 태그를 해제할까요?",
+    "en": "Remove your tag?",
+    "web": ["duty.todo.messages.untagTitle"]
+  },
+  "duty.todo.messages.untagged": {
+    "ko": "할 일 태그가 제거되었습니다.",
+    "en": "The to-do tag has been removed.",
+    "web": ["duty.todo.messages.untagged"]
+  },
+  "duty.todo.messages.updateFailed": {
+    "ko": "할 일 수정에 실패했습니다.",
+    "en": "Failed to update the to-do.",
+    "web": ["duty.todo.messages.updateFailed"]
+  },
+  "duty.todo.placeholders.content": {
+    "ko": "할 일 내용을 입력하세요",
+    "en": "Add task details",
+    "web": ["duty.todo.placeholders.content"]
+  },
+  "duty.todo.placeholders.title": {
+    "ko": "할 일 제목을 입력하세요",
+    "en": "Enter a task title",
+    "web": ["duty.todo.placeholders.title"]
+  },
+  "duty.todo.status.done": {
+    "ko": "완료",
+    "en": "Done",
+    "web": ["duty.todo.status.done"],
+    "ios": ["Todo/todo.status.done"]
+  },
+  "duty.todo.status.inProgress": {
+    "ko": "진행 중",
+    "en": "In progress",
+    "web": ["duty.todo.status.inProgress"],
+    "ios": ["Todo/todo.status.inProgress"]
+  },
+  "duty.todo.status.todo": {
+    "ko": "할 일",
+    "en": "To-do",
+    "web": ["duty.todo.status.todo"]
+  },
+  "duty.todo.warnings.uploadInProgress": {
+    "ko": "파일 업로드가 아직 진행 중입니다.",
+    "en": "A file upload is still in progress.",
+    "web": ["duty.todo.warnings.uploadInProgress"]
+  },
+  "duty.typesBar.compare": {
+    "ko": "함께 보기",
+    "en": "Compare duties",
+    "web": ["duty.typesBar.compare"]
+  },
+  "duty.typesBar.editMode": {
+    "ko": "편집 모드",
+    "en": "Edit mode",
+    "web": ["duty.typesBar.editMode"]
+  },
+  "duty.typesBar.editModeActive": {
+    "ko": "편집 모드 사용 중",
+    "en": "Edit mode is active",
+    "web": ["duty.typesBar.editModeActive"]
+  },
+  "duty.typesBar.editModeDescription": {
+    "ko": "근무 유형을 선택하면 선택한 날짜에 바로 반영되고 다음 날짜로 이동합니다.",
+    "en": "Select a duty type to apply it to the selected day and move to the next day.",
+    "web": ["duty.typesBar.editModeDescription"]
+  },
+  "duty.typesBar.empty": {
+    "ko": "등록된 근무 유형이 없습니다.",
+    "en": "No duty types available.",
+    "web": ["duty.typesBar.empty"]
+  },
+  "duty.typesBar.excel": {
+    "ko": "엑셀",
+    "en": "Excel",
+    "web": ["duty.typesBar.excel"]
+  },
+  "duty.typesBar.exitEditMode": {
+    "ko": "편집 모드 종료",
+    "en": "Exit edit mode",
+    "web": ["duty.typesBar.exitEditMode"]
+  },
+  "duty.typesBar.focusedDay": {
+    "ko": "{month}월 {day}일",
+    "en": "{month}/{day}",
+    "web": ["duty.typesBar.focusedDay"]
+  },
+  "duty.typesBar.loading": {
+    "ko": "근무 유형을 불러오는 중…",
+    "en": "Loading duty types…",
+    "web": ["duty.typesBar.loading"]
+  },
+  "duty.typesBar.nextDay": {
+    "ko": "다음 날짜",
+    "en": "Next day",
+    "web": ["duty.typesBar.nextDay"]
+  },
+  "duty.typesBar.prevDay": {
+    "ko": "이전 날짜",
+    "en": "Previous day",
+    "web": ["duty.typesBar.prevDay"]
+  },
+  "duty.untagConfirm.action": {
+    "ko": "해제",
+    "en": "Remove",
+    "web": ["duty.untagConfirm.action"]
+  },
+  "duty.untagConfirm.message": {
+    "ko": "\"{title}\" 일정에서 내 태그를 해제할까요? 일정은 작성자의 달력에 유지됩니다.",
+    "en": "Remove yourself from \"{title}\"? The schedule remains on its owner's calendar.",
+    "web": ["duty.untagConfirm.message"],
+    "ios": ["Calendar/calendar.schedule.untag.confirm.message"],
+    "iosArgs": ["title"]
+  },
+  "duty.untagConfirm.title": {
+    "ko": "내 태그를 해제할까요?",
+    "en": "Remove your tag?",
+    "web": ["duty.untagConfirm.title"],
+    "ios": ["Calendar/calendar.schedule.untag.confirm.title", "Todo/todo.confirm.leaveTitle"]
+  },
+  "duty.view.changeDutyFailed": {
+    "ko": "근무 변경에 실패했습니다.",
+    "en": "Failed to update duty.",
+    "web": ["duty.view.changeDutyFailed"]
+  },
+  "duty.view.goToTeam": {
+    "ko": "팀 메뉴로 이동",
+    "en": "Go to team menu",
+    "web": ["duty.view.goToTeam"]
+  },
+  "duty.view.loadDataFailed": {
+    "ko": "시간표 정보를 불러오는데 실패했습니다.",
+    "en": "Failed to load calendar data.",
+    "web": ["duty.view.loadDataFailed"]
+  },
+  "duty.view.loadDutiesFailed": {
+    "ko": "근무표를 불러오는데 실패했습니다.",
+    "en": "Failed to load duties.",
+    "web": ["duty.view.loadDutiesFailed"]
+  },
+  "duty.view.loadOtherDutiesFailed": {
+    "ko": "함께 보기 근무표를 불러오는데 실패했습니다.",
+    "en": "Failed to load shared duty overlays.",
+    "web": ["duty.view.loadOtherDutiesFailed"]
+  },
+  "duty.view.loading": {
+    "ko": "시간표를 불러오는 중…",
+    "en": "Loading calendar…",
+    "web": ["duty.view.loading"]
+  },
+  "duty.view.retry": {
+    "ko": "다시 시도",
+    "en": "Retry",
+    "web": ["duty.view.retry"]
+  },
+  "duty.view.teamRequired": {
+    "ko": "팀에 소속되지 않아 듀티를 입력할 수 없습니다.",
+    "en": "You cannot enter duties until you belong to a team.",
+    "web": ["duty.view.teamRequired"]
+  },
+  "duty.view.teamRequiredDescription": {
+    "ko": "듀티를 입력하려면 먼저 팀을 만들거나 팀 관리자에게 회원 추가를 요청해 주세요.",
+    "en": "Create a team first, or ask a team manager to add you to one.",
+    "web": ["duty.view.teamRequiredDescription"]
+  }
+}

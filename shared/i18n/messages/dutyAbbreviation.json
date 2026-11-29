@@ -1,0 +1,17 @@
+{
+  "dutyAbbreviation.invalid": {
+    "ko": "단축어는 영어 알파벳 또는 완성형 한글을 1~3글자로 입력해 주세요.",
+    "en": "Use one to three English letters or complete Hangul syllables for the abbreviation.",
+    "web": ["dutyAbbreviation.invalid"]
+  },
+  "dutyAbbreviation.label": {
+    "ko": "단축어",
+    "en": "Abbreviation",
+    "web": ["dutyAbbreviation.label"]
+  },
+  "dutyAbbreviation.placeholder": {
+    "ko": "예: N",
+    "en": "e.g. N",
+    "web": ["dutyAbbreviation.placeholder"]
+  }
+}

@@ -1,0 +1,2276 @@
+{
+  "admin.dashboard.columns.email": {
+    "ko": "이메일",
+    "en": "Email",
+    "web": ["admin.dashboard.columns.email"],
+    "ios": ["Team/team.memberSearch.columns.email"]
+  },
+  "admin.dashboard.columns.joined": {
+    "ko": "가입일",
+    "en": "Joined",
+    "web": ["admin.dashboard.columns.joined"]
+  },
+  "admin.dashboard.columns.lastActive": {
+    "ko": "마지막 활동",
+    "en": "Last active",
+    "web": ["admin.dashboard.columns.lastActive"]
+  },
+  "admin.dashboard.columns.loginMethod": {
+    "ko": "로그인 방식",
+    "en": "Sign-in method",
+    "web": ["admin.dashboard.columns.loginMethod"]
+  },
+  "admin.dashboard.columns.name": {
+    "ko": "이름",
+    "en": "Name",
+    "web": ["admin.dashboard.columns.name"]
+  },
+  "admin.dashboard.columns.sessions": {
+    "ko": "세션",
+    "en": "Sessions",
+    "web": ["admin.dashboard.columns.sessions"]
+  },
+  "admin.dashboard.columns.status": {
+    "ko": "상태",
+    "en": "Status",
+    "web": ["admin.dashboard.columns.status"]
+  },
+  "admin.dashboard.empty.filteredDescription": {
+    "ko": "검색어나 조건을 바꿔 보세요.",
+    "en": "Try a different search or filter.",
+    "web": ["admin.dashboard.empty.filteredDescription"]
+  },
+  "admin.dashboard.empty.filteredTitle": {
+    "ko": "조건에 맞는 회원이 없습니다.",
+    "en": "No members match.",
+    "web": ["admin.dashboard.empty.filteredTitle"]
+  },
+  "admin.dashboard.empty.title": {
+    "ko": "아직 회원이 없습니다.",
+    "en": "No members yet.",
+    "web": ["admin.dashboard.empty.title"]
+  },
+  "admin.dashboard.filters.activeWithinDays": {
+    "ko": "{days}일 이내 활동",
+    "en": "Active within {days} days",
+    "web": ["admin.dashboard.filters.activeWithinDays"]
+  },
+  "admin.dashboard.filters.all": {
+    "ko": "전체",
+    "en": "All",
+    "web": ["admin.dashboard.filters.all"]
+  },
+  "admin.dashboard.filters.clear": {
+    "ko": "조건 초기화",
+    "en": "Clear",
+    "web": ["admin.dashboard.filters.clear"]
+  },
+  "admin.dashboard.filters.hasTeam": {
+    "ko": "팀 있음",
+    "en": "Has a team",
+    "web": ["admin.dashboard.filters.hasTeam"]
+  },
+  "admin.dashboard.filters.joinedSince": {
+    "ko": "{date} 이후 가입",
+    "en": "Joined since {date}",
+    "web": ["admin.dashboard.filters.joinedSince"]
+  },
+  "admin.dashboard.filters.loginMethod": {
+    "ko": "로그인 방식",
+    "en": "Sign-in method",
+    "web": ["admin.dashboard.filters.loginMethod"]
+  },
+  "admin.dashboard.filters.noTeam": {
+    "ko": "팀 없음",
+    "en": "No team",
+    "web": ["admin.dashboard.filters.noTeam"]
+  },
+  "admin.dashboard.filters.removeAria": {
+    "ko": "{label} 조건 해제",
+    "en": "Remove {label}",
+    "web": ["admin.dashboard.filters.removeAria"]
+  },
+  "admin.dashboard.filters.status": {
+    "ko": "상태",
+    "en": "Status",
+    "web": ["admin.dashboard.filters.status"]
+  },
+  "admin.dashboard.filters.team": {
+    "ko": "팀",
+    "en": "Team",
+    "web": ["admin.dashboard.filters.team"]
+  },
+  "admin.dashboard.loginMethods.apple": {
+    "ko": "Apple",
+    "en": "Apple",
+    "web": ["admin.dashboard.loginMethods.apple"]
+  },
+  "admin.dashboard.loginMethods.auxiliary": {
+    "ko": "보조 계정",
+    "en": "Auxiliary account",
+    "web": ["admin.dashboard.loginMethods.auxiliary"]
+  },
+  "admin.dashboard.loginMethods.email": {
+    "ko": "이메일",
+    "en": "Email",
+    "web": ["admin.dashboard.loginMethods.email"]
+  },
+  "admin.dashboard.loginMethods.kakao": {
+    "ko": "카카오",
+    "en": "Kakao",
+    "web": ["admin.dashboard.loginMethods.kakao"]
+  },
+  "admin.dashboard.loginMethods.naver": {
+    "ko": "네이버",
+    "en": "Naver",
+    "web": ["admin.dashboard.loginMethods.naver"]
+  },
+  "admin.dashboard.loginMethods.none": {
+    "ko": "로그인 수단 없음",
+    "en": "No sign-in methods",
+    "web": ["admin.dashboard.loginMethods.none"]
+  },
+  "admin.dashboard.messages.changePasswordFailed": {
+    "ko": "비밀번호를 변경하지 못했습니다.",
+    "en": "Failed to change the password.",
+    "web": ["admin.dashboard.messages.changePasswordFailed"]
+  },
+  "admin.dashboard.messages.changePasswordSuccess": {
+    "ko": "\"{name}\" 회원의 비밀번호를 변경했습니다.",
+    "en": "Changed the password of \"{name}\".",
+    "web": ["admin.dashboard.messages.changePasswordSuccess"]
+  },
+  "admin.dashboard.messages.endAllFailed": {
+    "ko": "세션을 종료하지 못했습니다.",
+    "en": "Failed to end the sessions.",
+    "web": ["admin.dashboard.messages.endAllFailed"]
+  },
+  "admin.dashboard.messages.endAllMessage": {
+    "ko": "\"{name}\" 회원이 모든 기기에서 로그아웃됩니다.",
+    "en": "\"{name}\" will be signed out on every device.",
+    "web": ["admin.dashboard.messages.endAllMessage"]
+  },
+  "admin.dashboard.messages.endAllSuccess": {
+    "ko": "\"{name}\" 회원의 세션 {count}개를 종료했습니다.",
+    "en": "Ended {count} sessions of \"{name}\".",
+    "web": ["admin.dashboard.messages.endAllSuccess"]
+  },
+  "admin.dashboard.messages.endAllTitle": {
+    "ko": "모든 세션을 종료할까요?",
+    "en": "End all sessions?",
+    "web": ["admin.dashboard.messages.endAllTitle"]
+  },
+  "admin.dashboard.messages.loadMemberDetailFailed": {
+    "ko": "회원 상세 정보를 불러오지 못했습니다.",
+    "en": "Failed to load member details.",
+    "web": ["admin.dashboard.messages.loadMemberDetailFailed"]
+  },
+  "admin.dashboard.messages.loadMembersFailed": {
+    "ko": "회원 목록을 불러오지 못했습니다.",
+    "en": "Failed to load members.",
+    "web": ["admin.dashboard.messages.loadMembersFailed"]
+  },
+  "admin.dashboard.messages.revokeSessionConfirm": {
+    "ko": "\"{name}\" 회원의 {device} · {browser} ({ip}) 세션을 종료합니다.",
+    "en": "This ends the {device} · {browser} ({ip}) session of \"{name}\".",
+    "web": ["admin.dashboard.messages.revokeSessionConfirm"]
+  },
+  "admin.dashboard.messages.revokeSessionFailed": {
+    "ko": "세션을 종료하지 못했습니다.",
+    "en": "Failed to end the session.",
+    "web": ["admin.dashboard.messages.revokeSessionFailed"]
+  },
+  "admin.dashboard.messages.revokeSessionSuccess": {
+    "ko": "\"{name}\" 회원의 세션을 종료했습니다.",
+    "en": "Ended a session of \"{name}\".",
+    "web": ["admin.dashboard.messages.revokeSessionSuccess"]
+  },
+  "admin.dashboard.messages.revokeSessionTitle": {
+    "ko": "세션을 종료할까요?",
+    "en": "End this session?",
+    "web": ["admin.dashboard.messages.revokeSessionTitle"]
+  },
+  "admin.dashboard.openMemberAria": {
+    "ko": "{name} 회원 상세 보기",
+    "en": "Open details for {name}",
+    "web": ["admin.dashboard.openMemberAria"]
+  },
+  "admin.dashboard.pagination.label": {
+    "ko": "페이지 이동",
+    "en": "Pages",
+    "web": ["admin.dashboard.pagination.label"]
+  },
+  "admin.dashboard.pagination.next": {
+    "ko": "다음 페이지",
+    "en": "Next page",
+    "web": ["admin.dashboard.pagination.next"]
+  },
+  "admin.dashboard.pagination.page": {
+    "ko": "{page}페이지",
+    "en": "Page {page}",
+    "web": ["admin.dashboard.pagination.page"]
+  },
+  "admin.dashboard.pagination.pageSize": {
+    "ko": "페이지당 표시",
+    "en": "Per page",
+    "web": ["admin.dashboard.pagination.pageSize"]
+  },
+  "admin.dashboard.pagination.pageSizeOption": {
+    "ko": "{count}명씩",
+    "en": "{count} per page",
+    "web": ["admin.dashboard.pagination.pageSizeOption"]
+  },
+  "admin.dashboard.pagination.previous": {
+    "ko": "이전 페이지",
+    "en": "Previous page",
+    "web": ["admin.dashboard.pagination.previous"]
+  },
+  "admin.dashboard.password.change": {
+    "ko": "변경",
+    "en": "Change",
+    "web": ["admin.dashboard.password.change"]
+  },
+  "admin.dashboard.password.changing": {
+    "ko": "변경 중…",
+    "en": "Updating…",
+    "web": ["admin.dashboard.password.changing"]
+  },
+  "admin.dashboard.password.confirmLabel": {
+    "ko": "비밀번호 확인",
+    "en": "Confirm password",
+    "web": ["admin.dashboard.password.confirmLabel"]
+  },
+  "admin.dashboard.password.confirmPlaceholder": {
+    "ko": "비밀번호 다시 입력",
+    "en": "Re-enter the password",
+    "web": ["admin.dashboard.password.confirmPlaceholder"]
+  },
+  "admin.dashboard.password.modalDescription": {
+    "ko": "\"{name}\" 회원의 비밀번호를 변경합니다.",
+    "en": "Change the password for \"{name}\".",
+    "web": ["admin.dashboard.password.modalDescription"]
+  },
+  "admin.dashboard.password.modalTitle": {
+    "ko": "비밀번호 변경",
+    "en": "Change password",
+    "web": ["admin.dashboard.password.modalTitle"]
+  },
+  "admin.dashboard.password.newLabel": {
+    "ko": "새 비밀번호",
+    "en": "New password",
+    "web": ["admin.dashboard.password.newLabel"]
+  },
+  "admin.dashboard.password.newPlaceholder": {
+    "ko": "새 비밀번호 입력",
+    "en": "Enter a new password",
+    "web": ["admin.dashboard.password.newPlaceholder"]
+  },
+  "admin.dashboard.password.validation.min": {
+    "ko": "비밀번호는 8자 이상이어야 합니다.",
+    "en": "Passwords must be at least 8 characters.",
+    "web": ["admin.dashboard.password.validation.min"]
+  },
+  "admin.dashboard.password.validation.mismatch": {
+    "ko": "비밀번호가 일치하지 않습니다.",
+    "en": "Passwords do not match.",
+    "web": ["admin.dashboard.password.validation.mismatch"]
+  },
+  "admin.dashboard.password.validation.required": {
+    "ko": "새 비밀번호와 확인 값을 입력해 주세요.",
+    "en": "Enter and confirm the new password.",
+    "web": ["admin.dashboard.password.validation.required"]
+  },
+  "admin.dashboard.password.warning": {
+    "ko": "변경하면 이 회원의 모든 기기에서 로그아웃됩니다.",
+    "en": "This signs the member out on every device.",
+    "web": ["admin.dashboard.password.warning"]
+  },
+  "admin.dashboard.search.label": {
+    "ko": "회원 검색",
+    "en": "Search members",
+    "web": ["admin.dashboard.search.label"]
+  },
+  "admin.dashboard.search.placeholder": {
+    "ko": "이름, 이메일 또는 ID",
+    "en": "Name, email or ID",
+    "web": ["admin.dashboard.search.placeholder"]
+  },
+  "admin.dashboard.sort.ascending": {
+    "ko": "오름차순",
+    "en": "Ascending",
+    "web": ["admin.dashboard.sort.ascending"]
+  },
+  "admin.dashboard.sort.descending": {
+    "ko": "내림차순",
+    "en": "Descending",
+    "web": ["admin.dashboard.sort.descending"]
+  },
+  "admin.dashboard.sort.joined": {
+    "ko": "가입순",
+    "en": "Joined",
+    "web": ["admin.dashboard.sort.joined"]
+  },
+  "admin.dashboard.sort.label": {
+    "ko": "정렬",
+    "en": "Sort",
+    "web": ["admin.dashboard.sort.label"]
+  },
+  "admin.dashboard.sort.lastActive": {
+    "ko": "마지막 활동",
+    "en": "Last active",
+    "web": ["admin.dashboard.sort.lastActive"]
+  },
+  "admin.dashboard.sort.name": {
+    "ko": "이름",
+    "en": "Name",
+    "web": ["admin.dashboard.sort.name"]
+  },
+  "admin.dashboard.stats.active30Days": {
+    "ko": "30일 활성",
+    "en": "Active 30 days",
+    "web": ["admin.dashboard.stats.active30Days"]
+  },
+  "admin.dashboard.stats.active7Days": {
+    "ko": "7일 활성",
+    "en": "Active 7 days",
+    "web": ["admin.dashboard.stats.active7Days"]
+  },
+  "admin.dashboard.stats.applyAria": {
+    "ko": "{label} {count}명만 보기",
+    "en": "Show only {label} ({count})",
+    "web": ["admin.dashboard.stats.applyAria"]
+  },
+  "admin.dashboard.stats.deletionPending": {
+    "ko": "삭제 대기",
+    "en": "Deletion pending",
+    "web": ["admin.dashboard.stats.deletionPending"]
+  },
+  "admin.dashboard.stats.loadFailed": {
+    "ko": "회원 통계를 불러오지 못했습니다.",
+    "en": "Failed to load member stats.",
+    "web": ["admin.dashboard.stats.loadFailed"]
+  },
+  "admin.dashboard.stats.newThisWeek": {
+    "ko": "이번 주 신규",
+    "en": "New this week",
+    "web": ["admin.dashboard.stats.newThisWeek"]
+  },
+  "admin.dashboard.stats.suspended": {
+    "ko": "정지",
+    "en": "Suspended",
+    "web": ["admin.dashboard.stats.suspended"]
+  },
+  "admin.dashboard.stats.total": {
+    "ko": "전체",
+    "en": "All",
+    "web": ["admin.dashboard.stats.total"]
+  },
+  "admin.dashboard.statsAriaLabel": {
+    "ko": "회원 통계",
+    "en": "Member stats",
+    "web": ["admin.dashboard.statsAriaLabel"]
+  },
+  "admin.dashboard.title": {
+    "ko": "회원 관리",
+    "en": "Member management",
+    "web": ["admin.dashboard.title"]
+  },
+  "admin.dashboard.total": {
+    "ko": "총 {count}명",
+    "en": "{count} members",
+    "web": ["admin.dashboard.total"]
+  },
+  "admin.dashboard.values.joinedBeforeTracking": {
+    "ko": "2026-03 이전 가입",
+    "en": "Joined before 2026-03",
+    "web": ["admin.dashboard.values.joinedBeforeTracking"]
+  },
+  "admin.dashboard.values.noEmail": {
+    "ko": "이메일 없음",
+    "en": "No email",
+    "web": ["admin.dashboard.values.noEmail"]
+  },
+  "admin.dashboard.values.noRecord": {
+    "ko": "기록 없음",
+    "en": "No record",
+    "web": ["admin.dashboard.values.noRecord"]
+  },
+  "admin.dashboard.values.noTeam": {
+    "ko": "팀 없음",
+    "en": "No team",
+    "web": ["admin.dashboard.values.noTeam"]
+  },
+  "admin.dashboard.values.sessionCount": {
+    "ko": "세션 {count}개",
+    "en": "{count} sessions",
+    "web": ["admin.dashboard.values.sessionCount"]
+  },
+  "admin.devPlayground.description": {
+    "ko": "컴포넌트를 테스트하고 비교해볼 수 있는 공간입니다.",
+    "en": "A space where you can test and compare components.",
+    "web": ["admin.devPlayground.description"]
+  },
+  "admin.devPlayground.exampleSectionDescription": {
+    "ko": "여기에 테스트할 컴포넌트를 추가해 주세요.",
+    "en": "Add components you want to test here.",
+    "web": ["admin.devPlayground.exampleSectionDescription"]
+  },
+  "admin.devPlayground.exampleSectionTitle": {
+    "ko": "예제 섹션",
+    "en": "Example section",
+    "web": ["admin.devPlayground.exampleSectionTitle"]
+  },
+  "admin.devPlayground.title": {
+    "ko": "개발 플레이그라운드",
+    "en": "Dev Playground",
+    "web": ["admin.devPlayground.title"]
+  },
+  "admin.inquiries.detail.actions.copyEmail": {
+    "ko": "복사",
+    "en": "Copy",
+    "web": ["admin.inquiries.detail.actions.copyEmail"]
+  },
+  "admin.inquiries.detail.actions.markClosed": {
+    "ko": "처리 완료",
+    "en": "Mark closed",
+    "web": ["admin.inquiries.detail.actions.markClosed"]
+  },
+  "admin.inquiries.detail.actions.reopen": {
+    "ko": "다시 열기",
+    "en": "Reopen",
+    "web": ["admin.inquiries.detail.actions.reopen"]
+  },
+  "admin.inquiries.detail.actions.replyByEmail": {
+    "ko": "메일로 회신",
+    "en": "Reply by email",
+    "web": ["admin.inquiries.detail.actions.replyByEmail"]
+  },
+  "admin.inquiries.detail.actions.saveChanges": {
+    "ko": "변경 사항 저장",
+    "en": "Save changes",
+    "web": ["admin.inquiries.detail.actions.saveChanges"]
+  },
+  "admin.inquiries.detail.actions.viewCalendar": {
+    "ko": "달력",
+    "en": "Calendar",
+    "web": ["admin.inquiries.detail.actions.viewCalendar"]
+  },
+  "admin.inquiries.detail.actionsTitle": {
+    "ko": "처리",
+    "en": "Actions",
+    "web": ["admin.inquiries.detail.actionsTitle"]
+  },
+  "admin.inquiries.detail.answerPlaceholder": {
+    "ko": "사용자에게 보여줄 답변을 입력해 주세요",
+    "en": "Write the reply the user will read",
+    "web": ["admin.inquiries.detail.answerPlaceholder"]
+  },
+  "admin.inquiries.detail.answerWarning": {
+    "ko": "이 내용은 사용자에게 그대로 보입니다. 처음 저장할 때 회원에게 알림이 발송되며, 이후 수정해도 다시 알리지 않습니다.",
+    "en": "This text is shown to the user exactly as written. Saving it the first time notifies the member; later edits do not notify again.",
+    "web": ["admin.inquiries.detail.answerWarning"]
+  },
+  "admin.inquiries.detail.closeAria": {
+    "ko": "문의 상세 닫기",
+    "en": "Close inquiry details",
+    "web": ["admin.inquiries.detail.closeAria"]
+  },
+  "admin.inquiries.detail.fields.answer": {
+    "ko": "사용자에게 보낼 답변",
+    "en": "Reply to the user",
+    "web": ["admin.inquiries.detail.fields.answer"]
+  },
+  "admin.inquiries.detail.fields.answeredAt": {
+    "ko": "답변일",
+    "en": "Answered at",
+    "web": ["admin.inquiries.detail.fields.answeredAt"]
+  },
+  "admin.inquiries.detail.fields.closedAt": {
+    "ko": "처리일",
+    "en": "Closed at",
+    "web": ["admin.inquiries.detail.fields.closedAt"]
+  },
+  "admin.inquiries.detail.fields.content": {
+    "ko": "문의 내용",
+    "en": "Inquiry",
+    "web": ["admin.inquiries.detail.fields.content"]
+  },
+  "admin.inquiries.detail.fields.createdAt": {
+    "ko": "접수일",
+    "en": "Received at",
+    "web": ["admin.inquiries.detail.fields.createdAt"]
+  },
+  "admin.inquiries.detail.fields.email": {
+    "ko": "회신 이메일",
+    "en": "Reply email",
+    "web": ["admin.inquiries.detail.fields.email"]
+  },
+  "admin.inquiries.detail.fields.member": {
+    "ko": "작성자",
+    "en": "Submitted by",
+    "web": ["admin.inquiries.detail.fields.member"]
+  },
+  "admin.inquiries.detail.fields.memo": {
+    "ko": "관리자 메모",
+    "en": "Admin memo",
+    "web": ["admin.inquiries.detail.fields.memo"]
+  },
+  "admin.inquiries.detail.loadingMessage": {
+    "ko": "문의 상세 정보를 불러오는 중입니다…",
+    "en": "Loading the inquiry details…",
+    "web": ["admin.inquiries.detail.loadingMessage"]
+  },
+  "admin.inquiries.detail.memoPlaceholder": {
+    "ko": "처리 내용을 기록해 주세요 (선택)",
+    "en": "Record what you did (optional)",
+    "web": ["admin.inquiries.detail.memoPlaceholder"]
+  },
+  "admin.inquiries.detail.replyHint": {
+    "ko": "회원 문의는 아래 답변란을 이용하고, 비회원 문의는 기록된 이메일 주소로 직접 회신해 주세요.",
+    "en": "Answer members in the reply box below; for guest inquiries write to the email address on file.",
+    "web": ["admin.inquiries.detail.replyHint"]
+  },
+  "admin.inquiries.detail.retry": {
+    "ko": "다시 불러오기",
+    "en": "Try again",
+    "web": ["admin.inquiries.detail.retry"]
+  },
+  "admin.inquiries.detail.subtitle": {
+    "ko": "문의 내용과 처리",
+    "en": "Inquiry content and handling",
+    "web": ["admin.inquiries.detail.subtitle"]
+  },
+  "admin.inquiries.detail.title": {
+    "ko": "문의 상세",
+    "en": "Inquiry details",
+    "web": ["admin.inquiries.detail.title"]
+  },
+  "admin.inquiries.detail.values.guest": {
+    "ko": "비회원 문의",
+    "en": "Guest inquiry",
+    "web": ["admin.inquiries.detail.values.guest"]
+  },
+  "admin.inquiries.detail.values.inAppOnly": {
+    "ko": "앱 내 답변 (회신 이메일 없음)",
+    "en": "Answered in the app (no reply e-mail)",
+    "web": ["admin.inquiries.detail.values.inAppOnly"]
+  },
+  "admin.inquiries.detail.values.noSubject": {
+    "ko": "(제목 없음)",
+    "en": "(No subject)",
+    "web": ["admin.inquiries.detail.values.noSubject"]
+  },
+  "admin.inquiries.detail.values.none": {
+    "ko": "-",
+    "en": "-",
+    "web": ["admin.inquiries.detail.values.none"]
+  },
+  "admin.inquiries.empty": {
+    "ko": "표시할 문의가 없습니다",
+    "en": "No inquiries to show",
+    "web": ["admin.inquiries.empty"]
+  },
+  "admin.inquiries.filters.all": {
+    "ko": "전체",
+    "en": "All",
+    "web": ["admin.inquiries.filters.all"]
+  },
+  "admin.inquiries.filters.closed": {
+    "ko": "처리 완료",
+    "en": "Closed",
+    "web": ["admin.inquiries.filters.closed"]
+  },
+  "admin.inquiries.filters.open": {
+    "ko": "미처리",
+    "en": "Open",
+    "web": ["admin.inquiries.filters.open"]
+  },
+  "admin.inquiries.messages.copyEmailFailed": {
+    "ko": "이메일 주소 복사에 실패했습니다.",
+    "en": "Failed to copy the email address.",
+    "web": ["admin.inquiries.messages.copyEmailFailed"]
+  },
+  "admin.inquiries.messages.copyEmailSuccess": {
+    "ko": "이메일 주소를 복사했습니다.",
+    "en": "The email address has been copied.",
+    "web": ["admin.inquiries.messages.copyEmailSuccess"]
+  },
+  "admin.inquiries.messages.loadDetailFailed": {
+    "ko": "문의 상세 정보를 불러오는 데 실패했습니다.",
+    "en": "Failed to load the inquiry details.",
+    "web": ["admin.inquiries.messages.loadDetailFailed"]
+  },
+  "admin.inquiries.messages.loadFailed": {
+    "ko": "문의 목록을 불러오는 데 실패했습니다.",
+    "en": "Failed to load the inquiry list.",
+    "web": ["admin.inquiries.messages.loadFailed"]
+  },
+  "admin.inquiries.messages.saveFailed": {
+    "ko": "문의 처리 내용을 저장하지 못했습니다.",
+    "en": "Failed to save the inquiry details.",
+    "web": ["admin.inquiries.messages.saveFailed"]
+  },
+  "admin.inquiries.messages.saveSuccess": {
+    "ko": "문의 처리 내용을 저장했습니다.",
+    "en": "The inquiry details have been saved.",
+    "web": ["admin.inquiries.messages.saveSuccess"]
+  },
+  "admin.inquiries.messages.updateStatusFailed": {
+    "ko": "문의 상태 변경에 실패했습니다.",
+    "en": "Failed to update the inquiry status.",
+    "web": ["admin.inquiries.messages.updateStatusFailed"]
+  },
+  "admin.inquiries.messages.updateStatusSuccess": {
+    "ko": "문의 상태를 변경했습니다.",
+    "en": "The inquiry status has been updated.",
+    "web": ["admin.inquiries.messages.updateStatusSuccess"]
+  },
+  "admin.inquiries.pagination": {
+    "ko": "총 {total}건 중 {start}-{end}",
+    "en": "{start}-{end} of {total}",
+    "web": ["admin.inquiries.pagination"]
+  },
+  "admin.inquiries.row.guest": {
+    "ko": "비회원",
+    "en": "Guest",
+    "web": ["admin.inquiries.row.guest"]
+  },
+  "admin.inquiries.row.noSubject": {
+    "ko": "(제목 없음)",
+    "en": "(No subject)",
+    "web": ["admin.inquiries.row.noSubject"]
+  },
+  "admin.inquiries.status.closed": {
+    "ko": "처리 완료",
+    "en": "Closed",
+    "web": ["admin.inquiries.status.closed"]
+  },
+  "admin.inquiries.status.open": {
+    "ko": "미처리",
+    "en": "Open",
+    "web": ["admin.inquiries.status.open"]
+  },
+  "admin.inquiries.title": {
+    "ko": "문의 관리",
+    "en": "Inquiry management",
+    "web": ["admin.inquiries.title"]
+  },
+  "admin.inquiries.totalInquiries": {
+    "ko": "총 {count}건의 문의가 있습니다",
+    "en": "{count} inquiries total",
+    "web": ["admin.inquiries.totalInquiries"]
+  },
+  "admin.memberDetail.actions.changePassword": {
+    "ko": "비밀번호 변경",
+    "en": "Change password",
+    "web": ["admin.memberDetail.actions.changePassword"]
+  },
+  "admin.memberDetail.actions.endAllSessions": {
+    "ko": "모든 세션 종료",
+    "en": "End all sessions",
+    "web": ["admin.memberDetail.actions.endAllSessions"]
+  },
+  "admin.memberDetail.actions.label": {
+    "ko": "회원 조치",
+    "en": "Member actions",
+    "web": ["admin.memberDetail.actions.label"]
+  },
+  "admin.memberDetail.actions.viewSchedule": {
+    "ko": "시간표 보기",
+    "en": "View calendar",
+    "web": ["admin.memberDetail.actions.viewSchedule"]
+  },
+  "admin.memberDetail.badges.auxiliaryAccount": {
+    "ko": "보조 계정",
+    "en": "Auxiliary account",
+    "web": ["admin.memberDetail.badges.auxiliaryAccount"]
+  },
+  "admin.memberDetail.badges.self": {
+    "ko": "나",
+    "en": "You",
+    "web": ["admin.memberDetail.badges.self"]
+  },
+  "admin.memberDetail.badges.serviceAdmin": {
+    "ko": "서비스 관리자",
+    "en": "Service admin",
+    "web": ["admin.memberDetail.badges.serviceAdmin"]
+  },
+  "admin.memberDetail.badges.teamLead": {
+    "ko": "팀장",
+    "en": "Team lead",
+    "web": ["admin.memberDetail.badges.teamLead"]
+  },
+  "admin.memberDetail.badges.teamManager": {
+    "ko": "팀 매니저",
+    "en": "Team manager",
+    "web": ["admin.memberDetail.badges.teamManager"]
+  },
+  "admin.memberDetail.closeAria": {
+    "ko": "회원 상세 닫기",
+    "en": "Close member details",
+    "web": ["admin.memberDetail.closeAria"]
+  },
+  "admin.memberDetail.deletionJob.attempts": {
+    "ko": "시도 {count}회",
+    "en": "{count} attempts",
+    "web": ["admin.memberDetail.deletionJob.attempts"]
+  },
+  "admin.memberDetail.deletionJob.completed": {
+    "ko": "완료",
+    "en": "Completed",
+    "web": ["admin.memberDetail.deletionJob.completed"]
+  },
+  "admin.memberDetail.deletionJob.failed": {
+    "ko": "실패",
+    "en": "Failed",
+    "web": ["admin.memberDetail.deletionJob.failed"]
+  },
+  "admin.memberDetail.deletionJob.none": {
+    "ko": "작업 없음",
+    "en": "No job",
+    "web": ["admin.memberDetail.deletionJob.none"]
+  },
+  "admin.memberDetail.deletionJob.pending": {
+    "ko": "대기",
+    "en": "Pending",
+    "web": ["admin.memberDetail.deletionJob.pending"]
+  },
+  "admin.memberDetail.deletionJob.processing": {
+    "ko": "처리 중",
+    "en": "Processing",
+    "web": ["admin.memberDetail.deletionJob.processing"]
+  },
+  "admin.memberDetail.deletionJob.retryWait": {
+    "ko": "재시도 대기",
+    "en": "Waiting to retry",
+    "web": ["admin.memberDetail.deletionJob.retryWait"]
+  },
+  "admin.memberDetail.errors.sessionCurrent": {
+    "ko": "지금 사용 중인 관리자 세션은 여기서 종료할 수 없습니다.",
+    "en": "Your current admin session cannot be ended here.",
+    "web": ["admin.memberDetail.errors.sessionCurrent"]
+  },
+  "admin.memberDetail.errors.suspendAdmin": {
+    "ko": "다른 관리자 계정은 정지할 수 없습니다.",
+    "en": "Another admin account cannot be suspended.",
+    "web": ["admin.memberDetail.errors.suspendAdmin"]
+  },
+  "admin.memberDetail.errors.suspendSelf": {
+    "ko": "자기 계정은 정지할 수 없습니다.",
+    "en": "You cannot suspend your own account.",
+    "web": ["admin.memberDetail.errors.suspendSelf"]
+  },
+  "admin.memberDetail.fields.deletionJob": {
+    "ko": "삭제 작업",
+    "en": "Deletion job",
+    "web": ["admin.memberDetail.fields.deletionJob"]
+  },
+  "admin.memberDetail.fields.deletionRequestedAt": {
+    "ko": "삭제 요청일",
+    "en": "Deletion requested",
+    "web": ["admin.memberDetail.fields.deletionRequestedAt"]
+  },
+  "admin.memberDetail.fields.email": {
+    "ko": "이메일",
+    "en": "Email",
+    "web": ["admin.memberDetail.fields.email"]
+  },
+  "admin.memberDetail.fields.family": {
+    "ko": "가족",
+    "en": "Family",
+    "web": ["admin.memberDetail.fields.family"]
+  },
+  "admin.memberDetail.fields.friends": {
+    "ko": "친구",
+    "en": "Friends",
+    "web": ["admin.memberDetail.fields.friends"]
+  },
+  "admin.memberDetail.fields.id": {
+    "ko": "ID",
+    "en": "ID",
+    "web": ["admin.memberDetail.fields.id"]
+  },
+  "admin.memberDetail.fields.joinedAt": {
+    "ko": "가입일",
+    "en": "Joined",
+    "web": ["admin.memberDetail.fields.joinedAt"]
+  },
+  "admin.memberDetail.fields.lastActive": {
+    "ko": "마지막 활동",
+    "en": "Last active",
+    "web": ["admin.memberDetail.fields.lastActive"]
+  },
+  "admin.memberDetail.fields.lastLogin": {
+    "ko": "마지막 로그인",
+    "en": "Last sign-in",
+    "web": ["admin.memberDetail.fields.lastLogin"]
+  },
+  "admin.memberDetail.fields.loginMethods": {
+    "ko": "로그인 방식",
+    "en": "Sign-in methods",
+    "web": ["admin.memberDetail.fields.loginMethods"]
+  },
+  "admin.memberDetail.fields.managedMembers": {
+    "ko": "이 회원이 관리하는 계정",
+    "en": "Accounts this member manages",
+    "web": ["admin.memberDetail.fields.managedMembers"]
+  },
+  "admin.memberDetail.fields.managers": {
+    "ko": "이 회원을 관리하는 계정",
+    "en": "Accounts managing this member",
+    "web": ["admin.memberDetail.fields.managers"]
+  },
+  "admin.memberDetail.fields.schedules": {
+    "ko": "일정",
+    "en": "Schedules",
+    "web": ["admin.memberDetail.fields.schedules"]
+  },
+  "admin.memberDetail.fields.team": {
+    "ko": "소속 팀",
+    "en": "Team",
+    "web": ["admin.memberDetail.fields.team"]
+  },
+  "admin.memberDetail.fields.todos": {
+    "ko": "할 일",
+    "en": "To-dos",
+    "web": ["admin.memberDetail.fields.todos"]
+  },
+  "admin.memberDetail.fields.visibility": {
+    "ko": "공개 범위",
+    "en": "Visibility",
+    "web": ["admin.memberDetail.fields.visibility"]
+  },
+  "admin.memberDetail.history.actions.changePassword": {
+    "ko": "비밀번호 변경",
+    "en": "Password changed",
+    "web": ["admin.memberDetail.history.actions.changePassword"]
+  },
+  "admin.memberDetail.history.actions.changeReportDecision": {
+    "ko": "신고 결정 변경",
+    "en": "Report decision changed",
+    "web": ["admin.memberDetail.history.actions.changeReportDecision"]
+  },
+  "admin.memberDetail.history.actions.closeReport": {
+    "ko": "신고 종결",
+    "en": "Report closed",
+    "web": ["admin.memberDetail.history.actions.closeReport"]
+  },
+  "admin.memberDetail.history.actions.endAllSessions": {
+    "ko": "모든 세션 종료",
+    "en": "All sessions ended",
+    "web": ["admin.memberDetail.history.actions.endAllSessions"]
+  },
+  "admin.memberDetail.history.actions.endSession": {
+    "ko": "세션 종료",
+    "en": "Session ended",
+    "web": ["admin.memberDetail.history.actions.endSession"]
+  },
+  "admin.memberDetail.history.actions.removeProfilePhoto": {
+    "ko": "프로필 사진 제거",
+    "en": "Profile photo removed",
+    "web": ["admin.memberDetail.history.actions.removeProfilePhoto"]
+  },
+  "admin.memberDetail.history.actions.resetName": {
+    "ko": "이름 초기화",
+    "en": "Name reset",
+    "web": ["admin.memberDetail.history.actions.resetName"]
+  },
+  "admin.memberDetail.history.actions.suspendMember": {
+    "ko": "계정 정지",
+    "en": "Suspended",
+    "web": ["admin.memberDetail.history.actions.suspendMember"]
+  },
+  "admin.memberDetail.history.actions.unsuspendMember": {
+    "ko": "정지 해제",
+    "en": "Suspension lifted",
+    "web": ["admin.memberDetail.history.actions.unsuspendMember"]
+  },
+  "admin.memberDetail.history.actor": {
+    "ko": "{name} 관리자",
+    "en": "By {name}",
+    "web": ["admin.memberDetail.history.actor"]
+  },
+  "admin.memberDetail.history.details.deletedCount": {
+    "ko": "세션 {count}개",
+    "en": "{count} sessions",
+    "web": ["admin.memberDetail.history.details.deletedCount"]
+  },
+  "admin.memberDetail.history.details.nameChange": {
+    "ko": "{from} → {to}",
+    "en": "{from} → {to}",
+    "web": ["admin.memberDetail.history.details.nameChange"]
+  },
+  "admin.memberDetail.history.empty": {
+    "ko": "조치 이력이 없습니다.",
+    "en": "No actions yet.",
+    "web": ["admin.memberDetail.history.empty"]
+  },
+  "admin.memberDetail.history.fromReport": {
+    "ko": "신고 처리",
+    "en": "From a report",
+    "web": ["admin.memberDetail.history.fromReport"]
+  },
+  "admin.memberDetail.history.loadFailed": {
+    "ko": "조치 이력을 불러오지 못했습니다.",
+    "en": "Failed to load the action history.",
+    "web": ["admin.memberDetail.history.loadFailed"]
+  },
+  "admin.memberDetail.history.loadMore": {
+    "ko": "더 보기",
+    "en": "Load more",
+    "web": ["admin.memberDetail.history.loadMore"]
+  },
+  "admin.memberDetail.history.reason": {
+    "ko": "사유: {reason}",
+    "en": "Reason: {reason}",
+    "web": ["admin.memberDetail.history.reason"]
+  },
+  "admin.memberDetail.loadingMessage": {
+    "ko": "회원 상세 정보를 불러오는 중…",
+    "en": "Loading member details…",
+    "web": ["admin.memberDetail.loadingMessage"]
+  },
+  "admin.memberDetail.reports.none": {
+    "ko": "받은 신고가 없습니다.",
+    "en": "No reports received.",
+    "web": ["admin.memberDetail.reports.none"]
+  },
+  "admin.memberDetail.reports.summary": {
+    "ko": "전체 {total}건 · 대기 {open}건",
+    "en": "{total} total · {open} open",
+    "web": ["admin.memberDetail.reports.summary"]
+  },
+  "admin.memberDetail.reports.viewAll": {
+    "ko": "신고 보기",
+    "en": "View reports",
+    "web": ["admin.memberDetail.reports.viewAll"]
+  },
+  "admin.memberDetail.retry": {
+    "ko": "다시 불러오기",
+    "en": "Retry",
+    "web": ["admin.memberDetail.retry"]
+  },
+  "admin.memberDetail.sections.activity": {
+    "ko": "활동",
+    "en": "Activity",
+    "web": ["admin.memberDetail.sections.activity"]
+  },
+  "admin.memberDetail.sections.deletion": {
+    "ko": "계정 삭제",
+    "en": "Account deletion",
+    "web": ["admin.memberDetail.sections.deletion"]
+  },
+  "admin.memberDetail.sections.history": {
+    "ko": "조치 이력",
+    "en": "Action history",
+    "web": ["admin.memberDetail.sections.history"]
+  },
+  "admin.memberDetail.sections.overview": {
+    "ko": "계정",
+    "en": "Account",
+    "web": ["admin.memberDetail.sections.overview"]
+  },
+  "admin.memberDetail.sections.relationships": {
+    "ko": "관계",
+    "en": "Relationships",
+    "web": ["admin.memberDetail.sections.relationships"]
+  },
+  "admin.memberDetail.sections.reports": {
+    "ko": "받은 신고",
+    "en": "Reports received",
+    "web": ["admin.memberDetail.sections.reports"]
+  },
+  "admin.memberDetail.sections.sessions": {
+    "ko": "세션",
+    "en": "Sessions",
+    "web": ["admin.memberDetail.sections.sessions"]
+  },
+  "admin.memberDetail.sessions.collapse": {
+    "ko": "접기",
+    "en": "Show less",
+    "web": ["admin.memberDetail.sessions.collapse"]
+  },
+  "admin.memberDetail.sessions.count": {
+    "ko": "{count}개",
+    "en": "{count}",
+    "web": ["admin.memberDetail.sessions.count"]
+  },
+  "admin.memberDetail.sessions.empty": {
+    "ko": "활성 세션이 없습니다.",
+    "en": "No active sessions.",
+    "web": ["admin.memberDetail.sessions.empty"]
+  },
+  "admin.memberDetail.sessions.loadFailed": {
+    "ko": "세션을 불러오지 못했습니다.",
+    "en": "Failed to load sessions.",
+    "web": ["admin.memberDetail.sessions.loadFailed"]
+  },
+  "admin.memberDetail.sessions.loadMore": {
+    "ko": "더 보기",
+    "en": "Load more",
+    "web": ["admin.memberDetail.sessions.loadMore"]
+  },
+  "admin.memberDetail.sessions.viewAll": {
+    "ko": "모두 보기 ({count})",
+    "en": "View all ({count})",
+    "web": ["admin.memberDetail.sessions.viewAll"]
+  },
+  "admin.memberDetail.suspendBlocked.deletionPending": {
+    "ko": "삭제 대기 중인 회원은 정지할 수 없습니다.",
+    "en": "Members pending deletion cannot be suspended.",
+    "web": ["admin.memberDetail.suspendBlocked.deletionPending"]
+  },
+  "admin.memberDetail.suspendDialog.confirm": {
+    "ko": "정지",
+    "en": "Suspend",
+    "web": ["admin.memberDetail.suspendDialog.confirm"]
+  },
+  "admin.memberDetail.suspendDialog.description": {
+    "ko": "로그인이 차단되고 기존 세션이 모두 종료됩니다.",
+    "en": "Sign-in is blocked and every existing session ends.",
+    "web": ["admin.memberDetail.suspendDialog.description"]
+  },
+  "admin.memberDetail.suspendDialog.reasonLabel": {
+    "ko": "정지 사유",
+    "en": "Reason",
+    "web": ["admin.memberDetail.suspendDialog.reasonLabel"]
+  },
+  "admin.memberDetail.suspendDialog.reasonPlaceholder": {
+    "ko": "조치 이력에 남길 사유를 입력해 주세요.",
+    "en": "Enter the reason to record in the action history.",
+    "web": ["admin.memberDetail.suspendDialog.reasonPlaceholder"]
+  },
+  "admin.memberDetail.suspendDialog.reasonRequired": {
+    "ko": "정지 사유를 입력해 주세요.",
+    "en": "Enter a reason for the suspension.",
+    "web": ["admin.memberDetail.suspendDialog.reasonRequired"]
+  },
+  "admin.memberDetail.suspendDialog.reasonTooLong": {
+    "ko": "정지 사유는 500자 이내로 입력해 주세요.",
+    "en": "Keep the reason to 500 characters or fewer.",
+    "web": ["admin.memberDetail.suspendDialog.reasonTooLong"]
+  },
+  "admin.memberDetail.suspendDialog.title": {
+    "ko": "\"{name}\" 회원의 계정을 정지할까요?",
+    "en": "Suspend \"{name}\"?",
+    "web": ["admin.memberDetail.suspendDialog.title"]
+  },
+  "admin.memberDetail.suspension.statusBadge.active": {
+    "ko": "정상",
+    "en": "Active",
+    "web": ["admin.memberDetail.suspension.statusBadge.active"]
+  },
+  "admin.memberDetail.suspension.statusBadge.deletionPending": {
+    "ko": "삭제 대기",
+    "en": "Deletion pending",
+    "web": ["admin.memberDetail.suspension.statusBadge.deletionPending"]
+  },
+  "admin.memberDetail.suspension.statusBadge.suspended": {
+    "ko": "이용 정지",
+    "en": "Suspended",
+    "web": ["admin.memberDetail.suspension.statusBadge.suspended"]
+  },
+  "admin.memberDetail.suspension.suspend": {
+    "ko": "계정 정지",
+    "en": "Suspend account",
+    "web": ["admin.memberDetail.suspension.suspend"]
+  },
+  "admin.memberDetail.suspension.suspendConfirm": {
+    "ko": "{name}님의 계정을 정지할까요? 로그인이 차단되고 기존 세션이 모두 종료됩니다.",
+    "en": "Suspend {name}? They will be blocked from signing in and every existing session is revoked.",
+    "web": ["admin.memberDetail.suspension.suspendConfirm"]
+  },
+  "admin.memberDetail.suspension.suspendConfirmTitle": {
+    "ko": "계정 정지",
+    "en": "Suspend account",
+    "web": ["admin.memberDetail.suspension.suspendConfirmTitle"]
+  },
+  "admin.memberDetail.suspension.suspendFailed": {
+    "ko": "계정 정지에 실패했습니다.",
+    "en": "Failed to suspend the account.",
+    "web": ["admin.memberDetail.suspension.suspendFailed"]
+  },
+  "admin.memberDetail.suspension.suspendSuccess": {
+    "ko": "{name}님의 계정을 정지했습니다.",
+    "en": "{name} has been suspended.",
+    "web": ["admin.memberDetail.suspension.suspendSuccess"]
+  },
+  "admin.memberDetail.suspension.unsuspend": {
+    "ko": "정지 해제",
+    "en": "Lift suspension",
+    "web": ["admin.memberDetail.suspension.unsuspend"]
+  },
+  "admin.memberDetail.suspension.unsuspendConfirm": {
+    "ko": "\"{name}\" 회원의 계정 정지를 해제할까요?",
+    "en": "Lift the suspension on {name}?",
+    "web": ["admin.memberDetail.suspension.unsuspendConfirm"]
+  },
+  "admin.memberDetail.suspension.unsuspendConfirmTitle": {
+    "ko": "정지 해제",
+    "en": "Lift suspension",
+    "web": ["admin.memberDetail.suspension.unsuspendConfirmTitle"]
+  },
+  "admin.memberDetail.suspension.unsuspendFailed": {
+    "ko": "정지 해제에 실패했습니다.",
+    "en": "Failed to lift the suspension.",
+    "web": ["admin.memberDetail.suspension.unsuspendFailed"]
+  },
+  "admin.memberDetail.suspension.unsuspendSuccess": {
+    "ko": "{name}님의 계정 정지를 해제했습니다.",
+    "en": "The suspension on {name} has been lifted.",
+    "web": ["admin.memberDetail.suspension.unsuspendSuccess"]
+  },
+  "admin.memberDetail.suspension.working": {
+    "ko": "처리 중…",
+    "en": "Working…",
+    "web": ["admin.memberDetail.suspension.working"]
+  },
+  "admin.memberDetail.titleFallback": {
+    "ko": "회원 상세",
+    "en": "Member details",
+    "web": ["admin.memberDetail.titleFallback"]
+  },
+  "admin.memberDetail.values.count": {
+    "ko": "{count}개",
+    "en": "{count}",
+    "web": ["admin.memberDetail.values.count"]
+  },
+  "admin.memberDetail.values.none": {
+    "ko": "없음",
+    "en": "None",
+    "web": ["admin.memberDetail.values.none"]
+  },
+  "admin.memberDetail.values.people": {
+    "ko": "{count}명",
+    "en": "{count} people",
+    "web": ["admin.memberDetail.values.people"]
+  },
+  "admin.nav.apiDocs": {
+    "ko": "API 문서",
+    "en": "API docs",
+    "web": ["admin.nav.apiDocs"]
+  },
+  "admin.nav.dev": {
+    "ko": "개발",
+    "en": "Dev",
+    "web": ["admin.nav.dev"]
+  },
+  "admin.nav.inquiries": {
+    "ko": "문의 관리",
+    "en": "Inquiries",
+    "web": ["admin.nav.inquiries"]
+  },
+  "admin.nav.members": {
+    "ko": "회원 관리",
+    "en": "Members",
+    "web": ["admin.nav.members"]
+  },
+  "admin.nav.openCountAria": {
+    "ko": "미처리 {count}건",
+    "en": "{count} open",
+    "web": ["admin.nav.openCountAria"]
+  },
+  "admin.nav.reports": {
+    "ko": "신고 관리",
+    "en": "Reports",
+    "web": ["admin.nav.reports"]
+  },
+  "admin.nav.teams": {
+    "ko": "팀 관리",
+    "en": "Teams",
+    "web": ["admin.nav.teams"]
+  },
+  "admin.reports.action.deleteContent": {
+    "ko": "콘텐츠 삭제",
+    "en": "Delete content",
+    "web": ["admin.reports.action.deleteContent"]
+  },
+  "admin.reports.action.recordOnly": {
+    "ko": "경고/기록",
+    "en": "Warning / record only",
+    "web": ["admin.reports.action.recordOnly"]
+  },
+  "admin.reports.action.removeProfilePhoto": {
+    "ko": "프로필 사진 제거",
+    "en": "Remove profile photo",
+    "web": ["admin.reports.action.removeProfilePhoto"]
+  },
+  "admin.reports.action.resetName": {
+    "ko": "이름 초기화",
+    "en": "Reset name",
+    "web": ["admin.reports.action.resetName"]
+  },
+  "admin.reports.action.suspendMember": {
+    "ko": "계정 정지",
+    "en": "Suspend account",
+    "web": ["admin.reports.action.suspendMember"]
+  },
+  "admin.reports.actionDisabled.alreadySuspended": {
+    "ko": "이미 정지된 회원입니다.",
+    "en": "The member is already suspended.",
+    "web": ["admin.reports.actionDisabled.alreadySuspended"]
+  },
+  "admin.reports.actionDisabled.deletionPending": {
+    "ko": "탈퇴 처리 중인 회원은 정지할 수 없습니다.",
+    "en": "A member whose account deletion is pending cannot be suspended.",
+    "web": ["admin.reports.actionDisabled.deletionPending"]
+  },
+  "admin.reports.actionDisabled.noPhoto": {
+    "ko": "현재 프로필 사진이 없습니다.",
+    "en": "The member has no profile photo now.",
+    "web": ["admin.reports.actionDisabled.noPhoto"]
+  },
+  "admin.reports.actionDisabled.targetGone": {
+    "ko": "이미 삭제된 콘텐츠입니다.",
+    "en": "The content has already been deleted.",
+    "web": ["admin.reports.actionDisabled.targetGone"]
+  },
+  "admin.reports.actionHint.deleteContent": {
+    "ko": "신고된 일정이나 할 일을 삭제합니다.",
+    "en": "Deletes the reported schedule or to-do.",
+    "web": ["admin.reports.actionHint.deleteContent"]
+  },
+  "admin.reports.actionHint.recordOnly": {
+    "ko": "아무것도 바꾸지 않고 결정만 기록합니다.",
+    "en": "Changes nothing and only records the decision.",
+    "web": ["admin.reports.actionHint.recordOnly"]
+  },
+  "admin.reports.actionHint.removeProfilePhoto": {
+    "ko": "프로필 사진을 기본 이미지로 되돌립니다.",
+    "en": "Resets the profile photo to the default image.",
+    "web": ["admin.reports.actionHint.removeProfilePhoto"]
+  },
+  "admin.reports.actionHint.resetName": {
+    "ko": "이름을 \"회원{id}\" 형식으로 바꾸고 새 이름을 설정하도록 알립니다.",
+    "en": "Renames the member to \"회원{id}\" and asks them to choose a new name.",
+    "web": ["admin.reports.actionHint.resetName"]
+  },
+  "admin.reports.actionHint.suspendMember": {
+    "ko": "로그인을 막고 모든 세션을 종료합니다.",
+    "en": "Blocks sign-in and ends every session.",
+    "web": ["admin.reports.actionHint.suspendMember"]
+  },
+  "admin.reports.confirm.close": {
+    "ko": "종결",
+    "en": "Close",
+    "web": ["admin.reports.confirm.close"]
+  },
+  "admin.reports.confirm.decisionConfirm": {
+    "ko": "변경",
+    "en": "Change",
+    "web": ["admin.reports.confirm.decisionConfirm"]
+  },
+  "admin.reports.confirm.decisionMessage": {
+    "ko": "이미 실행한 조치는 되돌리지 않고, 신고자에게 알림도 보내지 않습니다.",
+    "en": "Actions already taken are not undone, and the reporter is not notified.",
+    "web": ["admin.reports.confirm.decisionMessage"]
+  },
+  "admin.reports.confirm.decisionToDismissedTitle": {
+    "ko": "결정을 \"조치 없음\"으로 변경할까요?",
+    "en": "Change the decision to \"No action\"?",
+    "web": ["admin.reports.confirm.decisionToDismissedTitle"]
+  },
+  "admin.reports.confirm.decisionToResolvedTitle": {
+    "ko": "결정을 \"조치 완료\"로 변경할까요?",
+    "en": "Change the decision to \"Action taken\"?",
+    "web": ["admin.reports.confirm.decisionToResolvedTitle"]
+  },
+  "admin.reports.confirm.dismissMessage": {
+    "ko": "사유: {reason}. 신고자에게 \"조치 없음\"으로 표시됩니다.",
+    "en": "Reason: {reason}. The reporter will see \"No action\".",
+    "web": ["admin.reports.confirm.dismissMessage"]
+  },
+  "admin.reports.confirm.dismissMessageWithSameTarget": {
+    "ko": "사유: {reason}. 같은 대상의 대기 중 신고 {count}건도 함께 종결합니다. 신고자에게 \"조치 없음\"으로 표시됩니다.",
+    "en": "Reason: {reason}. The {count} other waiting reports on the same target will be closed too. The reporter will see \"No action\".",
+    "web": ["admin.reports.confirm.dismissMessageWithSameTarget"]
+  },
+  "admin.reports.confirm.dismissTitle": {
+    "ko": "조치 없이 종결할까요?",
+    "en": "Close without action?",
+    "web": ["admin.reports.confirm.dismissTitle"]
+  },
+  "admin.reports.confirm.resolveMessage": {
+    "ko": "조치: {actions}. 신고자에게 \"조치 완료\"로 표시됩니다.",
+    "en": "Actions: {actions}. The reporter will see \"Action taken\".",
+    "web": ["admin.reports.confirm.resolveMessage"]
+  },
+  "admin.reports.confirm.resolveMessageWithSameTarget": {
+    "ko": "조치: {actions}. 같은 대상의 대기 중 신고 {count}건도 함께 종결합니다. 신고자에게 \"조치 완료\"로 표시됩니다.",
+    "en": "Actions: {actions}. The {count} other waiting reports on the same target will be closed too. The reporter will see \"Action taken\".",
+    "web": ["admin.reports.confirm.resolveMessageWithSameTarget"]
+  },
+  "admin.reports.confirm.resolveTitle": {
+    "ko": "조치 후 종결할까요?",
+    "en": "Close with action?",
+    "web": ["admin.reports.confirm.resolveTitle"]
+  },
+  "admin.reports.count": {
+    "ko": "{filter} {count}건",
+    "en": "{filter}: {count}",
+    "web": ["admin.reports.count"]
+  },
+  "admin.reports.detail.actions.changeDecision": {
+    "ko": "결정 변경",
+    "en": "Change decision",
+    "web": ["admin.reports.detail.actions.changeDecision"]
+  },
+  "admin.reports.detail.actions.dismiss": {
+    "ko": "조치 없이 종결",
+    "en": "Close without action",
+    "web": ["admin.reports.detail.actions.dismiss"]
+  },
+  "admin.reports.detail.actions.resolve": {
+    "ko": "조치 후 종결",
+    "en": "Close with action",
+    "web": ["admin.reports.detail.actions.resolve"]
+  },
+  "admin.reports.detail.actions.saveMemo": {
+    "ko": "메모 저장",
+    "en": "Save memo",
+    "web": ["admin.reports.detail.actions.saveMemo"]
+  },
+  "admin.reports.detail.changeDecision.notice": {
+    "ko": "이미 실행한 조치(삭제, 정지 등)는 되돌리지 않습니다. 신고자에게 알림을 보내지 않습니다.",
+    "en": "Actions already taken (deletion, suspension and so on) are not undone. The reporter is not notified.",
+    "web": ["admin.reports.detail.changeDecision.notice"]
+  },
+  "admin.reports.detail.changeDecision.open": {
+    "ko": "결정 변경",
+    "en": "Change decision",
+    "web": ["admin.reports.detail.changeDecision.open"]
+  },
+  "admin.reports.detail.changeDecision.reasonLabel": {
+    "ko": "변경 사유",
+    "en": "Reason for the change",
+    "web": ["admin.reports.detail.changeDecision.reasonLabel"]
+  },
+  "admin.reports.detail.changeDecision.reasonPlaceholder": {
+    "ko": "결정을 바꾸는 이유를 적어 주세요",
+    "en": "Write why the decision is changing",
+    "web": ["admin.reports.detail.changeDecision.reasonPlaceholder"]
+  },
+  "admin.reports.detail.changeDecision.target": {
+    "ko": "새 결정: {status}",
+    "en": "New decision: {status}",
+    "web": ["admin.reports.detail.changeDecision.target"]
+  },
+  "admin.reports.detail.changeDecision.title": {
+    "ko": "결정 변경",
+    "en": "Change decision",
+    "web": ["admin.reports.detail.changeDecision.title"]
+  },
+  "admin.reports.detail.closeAria": {
+    "ko": "신고 상세 닫기",
+    "en": "Close report details",
+    "web": ["admin.reports.detail.closeAria"]
+  },
+  "admin.reports.detail.decision.actionsLegend": {
+    "ko": "실행할 조치 (하나 이상)",
+    "en": "Actions to take (at least one)",
+    "web": ["admin.reports.detail.decision.actionsLegend"]
+  },
+  "admin.reports.detail.decision.cancel": {
+    "ko": "취소",
+    "en": "Cancel",
+    "web": ["admin.reports.detail.decision.cancel"]
+  },
+  "admin.reports.detail.decision.chooseMode": {
+    "ko": "처리 방법",
+    "en": "How to close",
+    "web": ["admin.reports.detail.decision.chooseMode"]
+  },
+  "admin.reports.detail.decision.dismissReasonLegend": {
+    "ko": "조치 없음 사유",
+    "en": "Reason for no action",
+    "web": ["admin.reports.detail.decision.dismissReasonLegend"]
+  },
+  "admin.reports.detail.decision.includeSameTarget": {
+    "ko": "같은 대상의 대기 중 신고도 함께 종결 ({count}건)",
+    "en": "Also close the waiting reports on the same target ({count})",
+    "web": ["admin.reports.detail.decision.includeSameTarget"]
+  },
+  "admin.reports.detail.decision.previewDismissed": {
+    "ko": "신고자에게 \"조치 없음\"으로 표시됩니다.",
+    "en": "The reporter will see \"No action\".",
+    "web": ["admin.reports.detail.decision.previewDismissed"]
+  },
+  "admin.reports.detail.decision.previewResolved": {
+    "ko": "신고자에게 \"조치 완료\"로 표시됩니다.",
+    "en": "The reporter will see \"Action taken\".",
+    "web": ["admin.reports.detail.decision.previewResolved"]
+  },
+  "admin.reports.detail.decision.sanctionsLabel": {
+    "ko": "제재 조치",
+    "en": "Sanctions",
+    "web": ["admin.reports.detail.decision.sanctionsLabel"]
+  },
+  "admin.reports.detail.decision.title": {
+    "ko": "처리",
+    "en": "Handling",
+    "web": ["admin.reports.detail.decision.title"]
+  },
+  "admin.reports.detail.evidence.currentVersion": {
+    "ko": "현재 일정 버전 {version}",
+    "en": "Current schedule version {version}",
+    "web": ["admin.reports.detail.evidence.currentVersion"]
+  },
+  "admin.reports.detail.evidence.fields.attachments": {
+    "ko": "첨부파일",
+    "en": "Attachments",
+    "web": ["admin.reports.detail.evidence.fields.attachments"]
+  },
+  "admin.reports.detail.evidence.fields.content": {
+    "ko": "제목",
+    "en": "Title",
+    "web": ["admin.reports.detail.evidence.fields.content"]
+  },
+  "admin.reports.detail.evidence.fields.description": {
+    "ko": "본문",
+    "en": "Description",
+    "web": ["admin.reports.detail.evidence.fields.description"]
+  },
+  "admin.reports.detail.evidence.fields.displayContent": {
+    "ko": "표시 제목",
+    "en": "Display title",
+    "web": ["admin.reports.detail.evidence.fields.displayContent"]
+  },
+  "admin.reports.detail.evidence.fields.endDateTime": {
+    "ko": "종료",
+    "en": "End",
+    "web": ["admin.reports.detail.evidence.fields.endDateTime"]
+  },
+  "admin.reports.detail.evidence.fields.startDateTime": {
+    "ko": "시작",
+    "en": "Start",
+    "web": ["admin.reports.detail.evidence.fields.startDateTime"]
+  },
+  "admin.reports.detail.evidence.fields.tags": {
+    "ko": "태그",
+    "en": "Tags",
+    "web": ["admin.reports.detail.evidence.fields.tags"]
+  },
+  "admin.reports.detail.evidence.fields.visibility": {
+    "ko": "공개 범위",
+    "en": "Visibility",
+    "web": ["admin.reports.detail.evidence.fields.visibility"]
+  },
+  "admin.reports.detail.evidence.versionChanged": {
+    "ko": "신고된 뒤 일정이 수정되었습니다. 아래 최신 버전을 확인해 주세요.",
+    "en": "The schedule was edited after the report. Check the latest version below.",
+    "web": ["admin.reports.detail.evidence.versionChanged"]
+  },
+  "admin.reports.detail.evidence.versionHistory": {
+    "ko": "버전과 변경 근거",
+    "en": "Versions and change evidence",
+    "web": ["admin.reports.detail.evidence.versionHistory"]
+  },
+  "admin.reports.detail.evidence.versionLabel": {
+    "ko": "신고 대상 버전 {version}",
+    "en": "Reported version {version}",
+    "web": ["admin.reports.detail.evidence.versionLabel"]
+  },
+  "admin.reports.detail.fields.actions": {
+    "ko": "조치",
+    "en": "Actions",
+    "web": ["admin.reports.detail.fields.actions"]
+  },
+  "admin.reports.detail.fields.canceledAt": {
+    "ko": "철회일",
+    "en": "Withdrawn at",
+    "web": ["admin.reports.detail.fields.canceledAt"]
+  },
+  "admin.reports.detail.fields.detail": {
+    "ko": "신고 상세 내용",
+    "en": "Reporter notes",
+    "web": ["admin.reports.detail.fields.detail"]
+  },
+  "admin.reports.detail.fields.dismissReason": {
+    "ko": "사유",
+    "en": "Reason",
+    "web": ["admin.reports.detail.fields.dismissReason"]
+  },
+  "admin.reports.detail.fields.elapsed": {
+    "ko": "대기 시간",
+    "en": "Waiting time",
+    "web": ["admin.reports.detail.fields.elapsed"]
+  },
+  "admin.reports.detail.fields.memo": {
+    "ko": "내부 메모",
+    "en": "Internal memo",
+    "web": ["admin.reports.detail.fields.memo"]
+  },
+  "admin.reports.detail.fields.outcome": {
+    "ko": "결과",
+    "en": "Outcome",
+    "web": ["admin.reports.detail.fields.outcome"]
+  },
+  "admin.reports.detail.fields.reportedAt": {
+    "ko": "접수일",
+    "en": "Reported at",
+    "web": ["admin.reports.detail.fields.reportedAt"]
+  },
+  "admin.reports.detail.fields.reportedMember": {
+    "ko": "피신고자",
+    "en": "Reported member",
+    "web": ["admin.reports.detail.fields.reportedMember"]
+  },
+  "admin.reports.detail.fields.reporter": {
+    "ko": "신고자",
+    "en": "Reporter",
+    "web": ["admin.reports.detail.fields.reporter"]
+  },
+  "admin.reports.detail.fields.resolvedAt": {
+    "ko": "종결일",
+    "en": "Closed at",
+    "web": ["admin.reports.detail.fields.resolvedAt"]
+  },
+  "admin.reports.detail.fields.resolvedBy": {
+    "ko": "종결자",
+    "en": "Closed by",
+    "web": ["admin.reports.detail.fields.resolvedBy"]
+  },
+  "admin.reports.detail.fields.snapshot": {
+    "ko": "신고 시점 콘텐츠",
+    "en": "Content at report time",
+    "web": ["admin.reports.detail.fields.snapshot"]
+  },
+  "admin.reports.detail.fields.target": {
+    "ko": "대상",
+    "en": "Target",
+    "web": ["admin.reports.detail.fields.target"]
+  },
+  "admin.reports.detail.fields.targetId": {
+    "ko": "대상 ID",
+    "en": "Target ID",
+    "web": ["admin.reports.detail.fields.targetId"]
+  },
+  "admin.reports.detail.loadingMessage": {
+    "ko": "신고 상세 정보를 불러오는 중…",
+    "en": "Loading the report details…",
+    "web": ["admin.reports.detail.loadingMessage"]
+  },
+  "admin.reports.detail.memoHint": {
+    "ko": "신고자에게 보이지 않습니다. 종결할 때 함께 저장되며, 메모만 따로 저장할 수도 있습니다.",
+    "en": "Not shown to the reporter. It is saved when you close the report, or you can save it on its own.",
+    "web": ["admin.reports.detail.memoHint"]
+  },
+  "admin.reports.detail.memoPlaceholder": {
+    "ko": "내부 메모 (선택)",
+    "en": "Internal memo (optional)",
+    "web": ["admin.reports.detail.memoPlaceholder"]
+  },
+  "admin.reports.detail.photo.changed": {
+    "ko": "변경됨",
+    "en": "Changed",
+    "web": ["admin.reports.detail.photo.changed"]
+  },
+  "admin.reports.detail.photo.current": {
+    "ko": "현재",
+    "en": "Now",
+    "web": ["admin.reports.detail.photo.current"]
+  },
+  "admin.reports.detail.photo.loadFailed": {
+    "ko": "사진을 불러오지 못했습니다",
+    "en": "Couldn't load the photo",
+    "web": ["admin.reports.detail.photo.loadFailed"]
+  },
+  "admin.reports.detail.photo.memberGone": {
+    "ko": "탈퇴한 회원",
+    "en": "Deleted account",
+    "web": ["admin.reports.detail.photo.memberGone"]
+  },
+  "admin.reports.detail.photo.noCurrentPhoto": {
+    "ko": "사진 없음",
+    "en": "No photo",
+    "web": ["admin.reports.detail.photo.noCurrentPhoto"]
+  },
+  "admin.reports.detail.photo.noSnapshot": {
+    "ko": "보관된 신고 시점 사진이 없습니다",
+    "en": "No photo from the time of the report was kept",
+    "web": ["admin.reports.detail.photo.noSnapshot"]
+  },
+  "admin.reports.detail.photo.purged": {
+    "ko": "보관 기간이 지나 {date}에 삭제되었습니다",
+    "en": "Deleted on {date} after the retention period",
+    "web": ["admin.reports.detail.photo.purged"]
+  },
+  "admin.reports.detail.photo.snapshot": {
+    "ko": "신고 시점",
+    "en": "At report time",
+    "web": ["admin.reports.detail.photo.snapshot"]
+  },
+  "admin.reports.detail.photo.snapshotAlt": {
+    "ko": "신고 시점 프로필 사진",
+    "en": "Profile photo at report time",
+    "web": ["admin.reports.detail.photo.snapshotAlt"]
+  },
+  "admin.reports.detail.photo.title": {
+    "ko": "프로필 비교",
+    "en": "Profile comparison",
+    "web": ["admin.reports.detail.photo.title"]
+  },
+  "admin.reports.detail.retry": {
+    "ko": "다시 불러오기",
+    "en": "Try again",
+    "web": ["admin.reports.detail.retry"]
+  },
+  "admin.reports.detail.sameTarget.openAria": {
+    "ko": "{name}의 신고 열기",
+    "en": "Open the report from {name}",
+    "web": ["admin.reports.detail.sameTarget.openAria"]
+  },
+  "admin.reports.detail.sameTarget.openCount": {
+    "ko": "대기 {count}건",
+    "en": "{count} waiting",
+    "web": ["admin.reports.detail.sameTarget.openCount"]
+  },
+  "admin.reports.detail.sameTarget.title": {
+    "ko": "같은 대상 신고 {count}건",
+    "en": "{count} reports on the same target",
+    "web": ["admin.reports.detail.sameTarget.title"]
+  },
+  "admin.reports.detail.snapshotFields.attachments": {
+    "ko": "첨부",
+    "en": "Attachments",
+    "web": ["admin.reports.detail.snapshotFields.attachments"]
+  },
+  "admin.reports.detail.snapshotFields.content": {
+    "ko": "내용",
+    "en": "Content",
+    "web": ["admin.reports.detail.snapshotFields.content"]
+  },
+  "admin.reports.detail.snapshotFields.empty": {
+    "ko": "(비어 있음)",
+    "en": "(empty)",
+    "web": ["admin.reports.detail.snapshotFields.empty"]
+  },
+  "admin.reports.detail.snapshotFields.name": {
+    "ko": "이름",
+    "en": "Name",
+    "web": ["admin.reports.detail.snapshotFields.name"]
+  },
+  "admin.reports.detail.snapshotFields.none": {
+    "ko": "없음",
+    "en": "None",
+    "web": ["admin.reports.detail.snapshotFields.none"]
+  },
+  "admin.reports.detail.snapshotFields.present": {
+    "ko": "있음",
+    "en": "Present",
+    "web": ["admin.reports.detail.snapshotFields.present"]
+  },
+  "admin.reports.detail.snapshotFields.profilePhoto": {
+    "ko": "프로필 사진",
+    "en": "Profile photo",
+    "web": ["admin.reports.detail.snapshotFields.profilePhoto"]
+  },
+  "admin.reports.detail.snapshotFields.title": {
+    "ko": "제목",
+    "en": "Title",
+    "web": ["admin.reports.detail.snapshotFields.title"]
+  },
+  "admin.reports.detail.subtitle": {
+    "ko": "신고 내용과 처리",
+    "en": "Report content and handling",
+    "web": ["admin.reports.detail.subtitle"]
+  },
+  "admin.reports.detail.targetDeleted": {
+    "ko": "신고된 콘텐츠는 이미 삭제되었습니다.",
+    "en": "The reported content has already been deleted.",
+    "web": ["admin.reports.detail.targetDeleted"]
+  },
+  "admin.reports.detail.targetLink.calendar": {
+    "ko": "시간표 보기",
+    "en": "View calendar",
+    "web": ["admin.reports.detail.targetLink.calendar"]
+  },
+  "admin.reports.detail.targetLink.member": {
+    "ko": "회원 관리에서 보기",
+    "en": "View in member management",
+    "web": ["admin.reports.detail.targetLink.member"]
+  },
+  "admin.reports.detail.title": {
+    "ko": "신고 상세",
+    "en": "Report details",
+    "web": ["admin.reports.detail.title"]
+  },
+  "admin.reports.detail.values.canceled": {
+    "ko": "신고자가 신고를 철회했습니다.",
+    "en": "The reporter withdrew this report.",
+    "web": ["admin.reports.detail.values.canceled"]
+  },
+  "admin.reports.detail.values.noDetail": {
+    "ko": "작성된 상세 내용이 없습니다",
+    "en": "No notes were provided",
+    "web": ["admin.reports.detail.values.noDetail"]
+  },
+  "admin.reports.detail.values.none": {
+    "ko": "-",
+    "en": "-",
+    "web": ["admin.reports.detail.values.none"]
+  },
+  "admin.reports.detail.values.unknownAuthor": {
+    "ko": "작성자 특정 불가 (공동 편집)",
+    "en": "Author unknown (shared editing)",
+    "web": ["admin.reports.detail.values.unknownAuthor"]
+  },
+  "admin.reports.detail.values.withdrawnMember": {
+    "ko": "탈퇴한 회원",
+    "en": "Deleted account",
+    "web": ["admin.reports.detail.values.withdrawnMember"]
+  },
+  "admin.reports.detail.working": {
+    "ko": "처리 중…",
+    "en": "Working…",
+    "web": ["admin.reports.detail.working"]
+  },
+  "admin.reports.dismissReason.duplicate": {
+    "ko": "중복 신고",
+    "en": "Duplicate report",
+    "web": ["admin.reports.dismissReason.duplicate"]
+  },
+  "admin.reports.dismissReason.insufficientInfo": {
+    "ko": "정보 부족",
+    "en": "Not enough information",
+    "web": ["admin.reports.dismissReason.insufficientInfo"]
+  },
+  "admin.reports.dismissReason.notViolation": {
+    "ko": "위반 아님",
+    "en": "Not a violation",
+    "web": ["admin.reports.dismissReason.notViolation"]
+  },
+  "admin.reports.dismissReason.other": {
+    "ko": "기타",
+    "en": "Other",
+    "web": ["admin.reports.dismissReason.other"]
+  },
+  "admin.reports.elapsed.days": {
+    "ko": "{days}일",
+    "en": "{days}d",
+    "web": ["admin.reports.elapsed.days"]
+  },
+  "admin.reports.elapsed.daysHours": {
+    "ko": "{days}일 {hours}시간",
+    "en": "{days}d {hours}h",
+    "web": ["admin.reports.elapsed.daysHours"]
+  },
+  "admin.reports.elapsed.hours": {
+    "ko": "{hours}시간",
+    "en": "{hours}h",
+    "web": ["admin.reports.elapsed.hours"]
+  },
+  "admin.reports.elapsed.justNow": {
+    "ko": "방금",
+    "en": "just now",
+    "web": ["admin.reports.elapsed.justNow"]
+  },
+  "admin.reports.elapsed.minutes": {
+    "ko": "{minutes}분",
+    "en": "{minutes}m",
+    "web": ["admin.reports.elapsed.minutes"]
+  },
+  "admin.reports.empty.all": {
+    "ko": "신고가 없습니다",
+    "en": "No reports",
+    "web": ["admin.reports.empty.all"]
+  },
+  "admin.reports.empty.canceled": {
+    "ko": "신고자가 철회한 신고가 없습니다",
+    "en": "No reports withdrawn by the reporter",
+    "web": ["admin.reports.empty.canceled"]
+  },
+  "admin.reports.empty.dismissed": {
+    "ko": "조치 없이 종결된 신고가 없습니다",
+    "en": "No reports closed without action",
+    "web": ["admin.reports.empty.dismissed"]
+  },
+  "admin.reports.empty.open": {
+    "ko": "처리할 신고가 없습니다",
+    "en": "No reports are waiting",
+    "web": ["admin.reports.empty.open"]
+  },
+  "admin.reports.empty.resolved": {
+    "ko": "조치 완료된 신고가 없습니다",
+    "en": "No reports with action taken",
+    "web": ["admin.reports.empty.resolved"]
+  },
+  "admin.reports.errors.actionNotApplicable": {
+    "ko": "이 대상에 적용할 수 없는 조치가 있습니다.",
+    "en": "One of the actions does not apply to this target.",
+    "web": ["admin.reports.errors.actionNotApplicable"]
+  },
+  "admin.reports.errors.actionsRequired": {
+    "ko": "조치를 하나 이상 선택해 주세요.",
+    "en": "Choose at least one action.",
+    "web": ["admin.reports.errors.actionsRequired"]
+  },
+  "admin.reports.errors.alreadyClosed": {
+    "ko": "이미 종결된 신고입니다.",
+    "en": "This report is already closed.",
+    "web": ["admin.reports.errors.alreadyClosed"]
+  },
+  "admin.reports.errors.canceled": {
+    "ko": "신고자가 철회한 신고는 처리할 수 없습니다.",
+    "en": "A report withdrawn by the reporter cannot be handled.",
+    "web": ["admin.reports.errors.canceled"]
+  },
+  "admin.reports.errors.concurrentUpdate": {
+    "ko": "다른 관리자가 먼저 변경했습니다.",
+    "en": "Another admin changed this first.",
+    "web": ["admin.reports.errors.concurrentUpdate"]
+  },
+  "admin.reports.errors.conflictRefreshed": {
+    "ko": "{message} 최신 상태로 새로 고쳤습니다.",
+    "en": "{message} Refreshed to the latest state.",
+    "web": ["admin.reports.errors.conflictRefreshed"]
+  },
+  "admin.reports.errors.decisionReasonRequired": {
+    "ko": "변경 사유를 입력해 주세요.",
+    "en": "Enter a reason for the change.",
+    "web": ["admin.reports.errors.decisionReasonRequired"]
+  },
+  "admin.reports.errors.decisionUnchanged": {
+    "ko": "현재 결정과 같습니다.",
+    "en": "That is already the current decision.",
+    "web": ["admin.reports.errors.decisionUnchanged"]
+  },
+  "admin.reports.errors.dismissReasonRequired": {
+    "ko": "조치 없음 사유를 선택해 주세요.",
+    "en": "Choose a reason for no action.",
+    "web": ["admin.reports.errors.dismissReasonRequired"]
+  },
+  "admin.reports.errors.notClosed": {
+    "ko": "아직 종결되지 않은 신고입니다.",
+    "en": "This report is not closed yet.",
+    "web": ["admin.reports.errors.notClosed"]
+  },
+  "admin.reports.errors.recordOnlyExclusive": {
+    "ko": "경고/기록은 다른 조치와 함께 선택할 수 없습니다.",
+    "en": "Warning / record only cannot be combined with other actions.",
+    "web": ["admin.reports.errors.recordOnlyExclusive"]
+  },
+  "admin.reports.errors.suspendAdmin": {
+    "ko": "관리자 계정은 정지할 수 없습니다.",
+    "en": "An admin account cannot be suspended.",
+    "web": ["admin.reports.errors.suspendAdmin"]
+  },
+  "admin.reports.errors.suspendDeletionPending": {
+    "ko": "탈퇴 처리 중인 회원은 정지할 수 없습니다.",
+    "en": "A member whose account deletion is pending cannot be suspended.",
+    "web": ["admin.reports.errors.suspendDeletionPending"]
+  },
+  "admin.reports.errors.suspendSelf": {
+    "ko": "내 계정은 정지할 수 없습니다.",
+    "en": "You cannot suspend your own account.",
+    "web": ["admin.reports.errors.suspendSelf"]
+  },
+  "admin.reports.errors.versionChanged": {
+    "ko": "신고된 뒤 일정이 다시 수정되었습니다. 최신 내용을 확인해 주세요.",
+    "en": "The schedule was edited again after the report. Check the latest version.",
+    "web": ["admin.reports.errors.versionChanged"]
+  },
+  "admin.reports.filters.all": {
+    "ko": "전체",
+    "en": "All",
+    "web": ["admin.reports.filters.all"]
+  },
+  "admin.reports.filters.canceled": {
+    "ko": "신고자 철회",
+    "en": "Withdrawn by reporter",
+    "web": ["admin.reports.filters.canceled"]
+  },
+  "admin.reports.filters.dismissed": {
+    "ko": "조치 없음",
+    "en": "No action",
+    "web": ["admin.reports.filters.dismissed"]
+  },
+  "admin.reports.filters.open": {
+    "ko": "대기",
+    "en": "Waiting",
+    "web": ["admin.reports.filters.open"]
+  },
+  "admin.reports.filters.resolved": {
+    "ko": "조치 완료",
+    "en": "Action taken",
+    "web": ["admin.reports.filters.resolved"]
+  },
+  "admin.reports.filtersLabel": {
+    "ko": "상태 필터",
+    "en": "Status filter",
+    "web": ["admin.reports.filtersLabel"]
+  },
+  "admin.reports.history.action.changePassword": {
+    "ko": "비밀번호 변경",
+    "en": "Password changed",
+    "web": ["admin.reports.history.action.changePassword"]
+  },
+  "admin.reports.history.action.changeReportDecision": {
+    "ko": "결정 변경",
+    "en": "Decision changed",
+    "web": ["admin.reports.history.action.changeReportDecision"]
+  },
+  "admin.reports.history.action.closeReport": {
+    "ko": "신고 종결",
+    "en": "Report closed",
+    "web": ["admin.reports.history.action.closeReport"]
+  },
+  "admin.reports.history.action.endAllSessions": {
+    "ko": "모든 세션 종료",
+    "en": "All sessions ended",
+    "web": ["admin.reports.history.action.endAllSessions"]
+  },
+  "admin.reports.history.action.endSession": {
+    "ko": "세션 종료",
+    "en": "Session ended",
+    "web": ["admin.reports.history.action.endSession"]
+  },
+  "admin.reports.history.action.removeProfilePhoto": {
+    "ko": "프로필 사진 제거",
+    "en": "Profile photo removed",
+    "web": ["admin.reports.history.action.removeProfilePhoto"]
+  },
+  "admin.reports.history.action.resetName": {
+    "ko": "이름 초기화",
+    "en": "Name reset",
+    "web": ["admin.reports.history.action.resetName"]
+  },
+  "admin.reports.history.action.suspendMember": {
+    "ko": "계정 정지",
+    "en": "Account suspended",
+    "web": ["admin.reports.history.action.suspendMember"]
+  },
+  "admin.reports.history.action.unsuspendMember": {
+    "ko": "정지 해제",
+    "en": "Suspension lifted",
+    "web": ["admin.reports.history.action.unsuspendMember"]
+  },
+  "admin.reports.history.closedTogether": {
+    "ko": "같은 대상 신고와 함께 종결",
+    "en": "Closed with a report on the same target",
+    "web": ["admin.reports.history.closedTogether"]
+  },
+  "admin.reports.history.decisionChange": {
+    "ko": "{from} → {to}",
+    "en": "{from} → {to}",
+    "web": ["admin.reports.history.decisionChange"]
+  },
+  "admin.reports.history.title": {
+    "ko": "처리 이력",
+    "en": "History",
+    "web": ["admin.reports.history.title"]
+  },
+  "admin.reports.memberFilter.clear": {
+    "ko": "피신고자 필터 해제",
+    "en": "Clear the reported member filter",
+    "web": ["admin.reports.memberFilter.clear"]
+  },
+  "admin.reports.memberFilter.fallbackName": {
+    "ko": "회원 #{id}",
+    "en": "Member #{id}",
+    "web": ["admin.reports.memberFilter.fallbackName"]
+  },
+  "admin.reports.memberFilter.label": {
+    "ko": "피신고자: {name}",
+    "en": "Reported member: {name}",
+    "web": ["admin.reports.memberFilter.label"]
+  },
+  "admin.reports.messages.actionFailed": {
+    "ko": "처리하지 못했습니다. 잠시 후 다시 시도해 주세요.",
+    "en": "Couldn't complete that. Please try again shortly.",
+    "web": ["admin.reports.messages.actionFailed"]
+  },
+  "admin.reports.messages.decisionSuccess": {
+    "ko": "결정을 변경했습니다.",
+    "en": "The decision has been changed.",
+    "web": ["admin.reports.messages.decisionSuccess"]
+  },
+  "admin.reports.messages.dismissSuccess": {
+    "ko": "조치 없이 종결했습니다.",
+    "en": "Closed without action.",
+    "web": ["admin.reports.messages.dismissSuccess"]
+  },
+  "admin.reports.messages.loadDetailFailed": {
+    "ko": "신고 상세 정보를 불러오지 못했습니다.",
+    "en": "Couldn't load the report details.",
+    "web": ["admin.reports.messages.loadDetailFailed"]
+  },
+  "admin.reports.messages.loadFailed": {
+    "ko": "신고 목록을 불러오지 못했습니다.",
+    "en": "Couldn't load the report list.",
+    "web": ["admin.reports.messages.loadFailed"]
+  },
+  "admin.reports.messages.memoFailed": {
+    "ko": "메모를 저장하지 못했습니다.",
+    "en": "Couldn't save the memo.",
+    "web": ["admin.reports.messages.memoFailed"]
+  },
+  "admin.reports.messages.memoSaved": {
+    "ko": "메모를 저장했습니다.",
+    "en": "The memo has been saved.",
+    "web": ["admin.reports.messages.memoSaved"]
+  },
+  "admin.reports.messages.refreshed": {
+    "ko": "최신 상태로 새로 고쳤습니다.",
+    "en": "Refreshed to the latest state.",
+    "web": ["admin.reports.messages.refreshed"]
+  },
+  "admin.reports.messages.resolveSuccess": {
+    "ko": "조치 후 종결했습니다.",
+    "en": "Closed with action.",
+    "web": ["admin.reports.messages.resolveSuccess"]
+  },
+  "admin.reports.pagination": {
+    "ko": "총 {total}건 중 {start}-{end}",
+    "en": "{start}-{end} of {total}",
+    "web": ["admin.reports.pagination"]
+  },
+  "admin.reports.paginationLabel": {
+    "ko": "신고 목록 페이지",
+    "en": "Report list pages",
+    "web": ["admin.reports.paginationLabel"]
+  },
+  "admin.reports.paginationNext": {
+    "ko": "다음 페이지",
+    "en": "Next page",
+    "web": ["admin.reports.paginationNext"]
+  },
+  "admin.reports.paginationPrevious": {
+    "ko": "이전 페이지",
+    "en": "Previous page",
+    "web": ["admin.reports.paginationPrevious"]
+  },
+  "admin.reports.reason.harassment": {
+    "ko": "괴롭힘",
+    "en": "Harassment",
+    "web": ["admin.reports.reason.harassment"]
+  },
+  "admin.reports.reason.impersonation": {
+    "ko": "사칭",
+    "en": "Impersonation",
+    "web": ["admin.reports.reason.impersonation"],
+    "ios": ["Report/report.reason.impersonation"]
+  },
+  "admin.reports.reason.inappropriateContent": {
+    "ko": "부적절한 콘텐츠",
+    "en": "Inappropriate content",
+    "web": ["admin.reports.reason.inappropriateContent"],
+    "ios": ["Report/report.reason.inappropriateContent"]
+  },
+  "admin.reports.reason.other": {
+    "ko": "기타",
+    "en": "Other",
+    "web": ["admin.reports.reason.other"],
+    "ios": ["Report/report.reason.other"]
+  },
+  "admin.reports.reason.spam": {
+    "ko": "스팸 / 광고",
+    "en": "Spam / ads",
+    "web": ["admin.reports.reason.spam"]
+  },
+  "admin.reports.row.handledIn": {
+    "ko": "{elapsed} 만에 종결",
+    "en": "Closed after {elapsed}",
+    "web": ["admin.reports.row.handledIn"]
+  },
+  "admin.reports.row.handledJustNow": {
+    "ko": "접수 직후 종결",
+    "en": "Closed right away",
+    "web": ["admin.reports.row.handledJustNow"]
+  },
+  "admin.reports.row.overdue": {
+    "ko": "24시간 초과",
+    "en": "Over 24h",
+    "web": ["admin.reports.row.overdue"]
+  },
+  "admin.reports.row.reportedMember": {
+    "ko": "피신고자 {name}",
+    "en": "Reported: {name}",
+    "web": ["admin.reports.row.reportedMember"]
+  },
+  "admin.reports.row.reporter": {
+    "ko": "신고자 {name}",
+    "en": "Reported by {name}",
+    "web": ["admin.reports.row.reporter"]
+  },
+  "admin.reports.row.waiting": {
+    "ko": "{elapsed} 대기",
+    "en": "Waiting {elapsed}",
+    "web": ["admin.reports.row.waiting"]
+  },
+  "admin.reports.row.waitingJustNow": {
+    "ko": "방금 접수",
+    "en": "Just reported",
+    "web": ["admin.reports.row.waitingJustNow"]
+  },
+  "admin.reports.status.canceled": {
+    "ko": "신고자 철회",
+    "en": "Withdrawn by reporter",
+    "web": ["admin.reports.status.canceled"]
+  },
+  "admin.reports.status.dismissed": {
+    "ko": "조치 없음",
+    "en": "No action",
+    "web": ["admin.reports.status.dismissed"]
+  },
+  "admin.reports.status.open": {
+    "ko": "대기",
+    "en": "Waiting",
+    "web": ["admin.reports.status.open"]
+  },
+  "admin.reports.status.resolved": {
+    "ko": "조치 완료",
+    "en": "Action taken",
+    "web": ["admin.reports.status.resolved"]
+  },
+  "admin.reports.targetType.member": {
+    "ko": "회원",
+    "en": "Member",
+    "web": ["admin.reports.targetType.member"]
+  },
+  "admin.reports.targetType.schedule": {
+    "ko": "일정",
+    "en": "Schedule",
+    "web": ["admin.reports.targetType.schedule"]
+  },
+  "admin.reports.targetType.todo": {
+    "ko": "할 일",
+    "en": "To-do",
+    "web": ["admin.reports.targetType.todo"]
+  },
+  "admin.reports.title": {
+    "ko": "신고 관리",
+    "en": "Report management",
+    "web": ["admin.reports.title"]
+  },
+  "admin.teamList.empty": {
+    "ko": "검색 결과가 없습니다",
+    "en": "No teams found",
+    "web": ["admin.teamList.empty"]
+  },
+  "admin.teamList.memberCount": {
+    "ko": "{count}명",
+    "en": "{count} members",
+    "web": ["admin.teamList.memberCount"]
+  },
+  "admin.teamList.messages.createFailed": {
+    "ko": "팀 생성에 실패했습니다.",
+    "en": "Failed to create the team.",
+    "web": ["admin.teamList.messages.createFailed"]
+  },
+  "admin.teamList.messages.createSuccess": {
+    "ko": "팀이 생성되었습니다.",
+    "en": "The team has been created.",
+    "web": ["admin.teamList.messages.createSuccess"]
+  },
+  "admin.teamList.messages.loadFailed": {
+    "ko": "팀 목록을 불러오는 데 실패했습니다.",
+    "en": "Failed to load the team list.",
+    "web": ["admin.teamList.messages.loadFailed"]
+  },
+  "admin.teamList.messages.nameCheckFailed": {
+    "ko": "팀 이름 확인에 실패했습니다.",
+    "en": "Failed to check the team name.",
+    "web": ["admin.teamList.messages.nameCheckFailed"]
+  },
+  "admin.teamList.modal.checkButton": {
+    "ko": "확인",
+    "en": "Check",
+    "web": ["admin.teamList.modal.checkButton"]
+  },
+  "admin.teamList.modal.createButton": {
+    "ko": "추가",
+    "en": "Add",
+    "web": ["admin.teamList.modal.createButton"]
+  },
+  "admin.teamList.modal.descriptionLabel": {
+    "ko": "설명",
+    "en": "Description",
+    "web": ["admin.teamList.modal.descriptionLabel"]
+  },
+  "admin.teamList.modal.descriptionPlaceholder": {
+    "ko": "팀 설명 입력",
+    "en": "Enter a team description",
+    "web": ["admin.teamList.modal.descriptionPlaceholder"]
+  },
+  "admin.teamList.modal.nameLabel": {
+    "ko": "팀 이름",
+    "en": "Team name",
+    "web": ["admin.teamList.modal.nameLabel"]
+  },
+  "admin.teamList.modal.namePlaceholder": {
+    "ko": "팀 이름 입력",
+    "en": "Enter a team name",
+    "web": ["admin.teamList.modal.namePlaceholder"]
+  },
+  "admin.teamList.modal.title": {
+    "ko": "새 팀 추가",
+    "en": "New team",
+    "web": ["admin.teamList.modal.title"]
+  },
+  "admin.teamList.nameCheck.duplicated": {
+    "ko": "이미 존재하는 팀 이름입니다",
+    "en": "This team name is already in use.",
+    "web": ["admin.teamList.nameCheck.duplicated"]
+  },
+  "admin.teamList.nameCheck.ok": {
+    "ko": "사용 가능한 팀 이름입니다",
+    "en": "This team name is available.",
+    "web": ["admin.teamList.nameCheck.ok"]
+  },
+  "admin.teamList.nameCheck.tooLong": {
+    "ko": "팀 이름은 20자 이하여야 합니다",
+    "en": "Team names must be 20 characters or fewer.",
+    "web": ["admin.teamList.nameCheck.tooLong"]
+  },
+  "admin.teamList.nameCheck.tooShort": {
+    "ko": "팀 이름은 2자 이상이어야 합니다",
+    "en": "Team names must be at least 2 characters.",
+    "web": ["admin.teamList.nameCheck.tooShort"]
+  },
+  "admin.teamList.newTeamDesktop": {
+    "ko": "새 팀 추가",
+    "en": "New team",
+    "web": ["admin.teamList.newTeamDesktop"]
+  },
+  "admin.teamList.newTeamMobile": {
+    "ko": "추가",
+    "en": "Add",
+    "web": ["admin.teamList.newTeamMobile"]
+  },
+  "admin.teamList.searchButton": {
+    "ko": "검색",
+    "en": "Search",
+    "web": ["admin.teamList.searchButton"]
+  },
+  "admin.teamList.searchPlaceholder": {
+    "ko": "팀 검색…",
+    "en": "Search teams…",
+    "web": ["admin.teamList.searchPlaceholder"]
+  },
+  "admin.teamList.table.description": {
+    "ko": "설명",
+    "en": "Description",
+    "web": ["admin.teamList.table.description"]
+  },
+  "admin.teamList.table.members": {
+    "ko": "멤버",
+    "en": "Members",
+    "web": ["admin.teamList.table.members"]
+  },
+  "admin.teamList.table.name": {
+    "ko": "이름",
+    "en": "Name",
+    "web": ["admin.teamList.table.name"]
+  },
+  "admin.teamList.title": {
+    "ko": "팀 목록",
+    "en": "Teams",
+    "web": ["admin.teamList.title"]
+  },
+  "admin.teamList.totalTeams": {
+    "ko": "총 {count}개의 팀이 있습니다",
+    "en": "{count} teams total",
+    "web": ["admin.teamList.totalTeams"]
+  }
+}

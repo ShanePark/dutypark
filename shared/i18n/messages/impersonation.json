@@ -1,0 +1,47 @@
+{
+  "impersonation.banner.activeAsFull": {
+    "ko": "{name} 계정으로 활동 중",
+    "en": "Acting as {name}",
+    "web": ["impersonation.banner.activeAsFull"]
+  },
+  "impersonation.banner.activeAsShort": {
+    "ko": "{name} 계정",
+    "en": "As {name}",
+    "web": ["impersonation.banner.activeAsShort"]
+  },
+  "impersonation.banner.restore": {
+    "ko": "원래 계정으로 돌아가기",
+    "en": "Return to original account",
+    "web": ["impersonation.banner.restore"]
+  },
+  "impersonation.banner.restoreShort": {
+    "ko": "복귀",
+    "en": "Return",
+    "web": ["impersonation.banner.restoreShort"]
+  },
+  "impersonation.messages.restoreConfirmAction": {
+    "ko": "돌아가기",
+    "en": "Return",
+    "web": ["impersonation.messages.restoreConfirmAction"]
+  },
+  "impersonation.messages.restoreConfirmTitle": {
+    "ko": "원래 계정으로 돌아갈까요?",
+    "en": "Return to the original account?",
+    "web": ["impersonation.messages.restoreConfirmTitle"]
+  },
+  "impersonation.messages.restoreFailed": {
+    "ko": "원래 계정으로 복귀하는데 실패했습니다.",
+    "en": "Failed to return to the original account.",
+    "web": ["impersonation.messages.restoreFailed"]
+  },
+  "impersonation.messages.sessionExpiredLogin": {
+    "ko": "세션이 만료되었습니다. 다시 로그인해 주세요.",
+    "en": "The session expired. Please sign in again.",
+    "web": ["impersonation.messages.sessionExpiredLogin"]
+  },
+  "impersonation.messages.sessionExpiredRestore": {
+    "ko": "세션이 만료되어 원래 계정으로 돌아갑니다.",
+    "en": "The session expired, so you are returning to the original account.",
+    "web": ["impersonation.messages.sessionExpiredRestore"]
+  }
+}

@@ -94,7 +94,7 @@ When adding a user-facing route, update both `src/router/index.ts` and `src/comp
 
 ## Localization
 
-User-facing copy belongs in `src/i18n/messages/*.ts`. Supported locale files are `ko` and `en`; keep both synchronized with static notification templates. Shared guide and release-note content is managed in the backend canonical JSON resources. Language names are shown in their native forms through `localeUtils.ts`.
+User-facing copy is edited in `shared/i18n/messages/*.json` at the repository root, the single source shared with iOS (see `shared/i18n/README.md`). `src/i18n/messages/ko.ts` and `en.ts` are generated from it: never edit them by hand. `npm run i18n` regenerates them, and `dev`, `build`, `type-check` and `test` run it first; `npm run i18n:check` fails when a generated file is stale, and `npm run i18n:test` tests the generator. Supported locales are `ko` and `en`; keep both synchronized with static notification templates. Shared guide and release-note content is managed in the backend canonical JSON resources. Language names are shown in their native forms through `localeUtils.ts`.
 
 The locale store separates detected browser locale from explicit user choice and syncs the active locale to the service worker for localized push notifications.
 

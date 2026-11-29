@@ -1,0 +1,87 @@
+{
+  "friendTagSelector.clearAction": {
+    "ko": "지우기",
+    "en": "Clear",
+    "web": ["friendTagSelector.clearAction"]
+  },
+  "friendTagSelector.clearConfirm": {
+    "ko": "선택한 친구 태그 {count}개를 모두 지울까요?",
+    "en": "Clear all {count} selected friend tags?",
+    "web": ["friendTagSelector.clearConfirm"]
+  },
+  "friendTagSelector.clearSearchAria": {
+    "ko": "친구 검색어 지우기",
+    "en": "Clear friend search",
+    "web": ["friendTagSelector.clearSearchAria"]
+  },
+  "friendTagSelector.clearSelectionAria": {
+    "ko": "선택한 친구 지우기",
+    "en": "Clear selected friends",
+    "web": ["friendTagSelector.clearSelectionAria"],
+    "ios": ["Calendar/calendar.schedule.tags.clear", "Localizable/friendTag.clear"]
+  },
+  "friendTagSelector.clearTitle": {
+    "ko": "선택 초기화",
+    "en": "Clear selection",
+    "web": ["friendTagSelector.clearTitle"]
+  },
+  "friendTagSelector.emptyDescription": {
+    "ko": "다른 검색어를 사용하거나 친구를 먼저 추가해주세요.",
+    "en": "Try a different keyword or add friends first.",
+    "web": ["friendTagSelector.emptyDescription"]
+  },
+  "friendTagSelector.emptyTitle": {
+    "ko": "표시할 친구가 없습니다.",
+    "en": "No friends found",
+    "web": ["friendTagSelector.emptyTitle"]
+  },
+  "friendTagSelector.fallbackName": {
+    "ko": "친구 #{id}",
+    "en": "Friend #{id}",
+    "web": ["friendTagSelector.fallbackName"]
+  },
+  "friendTagSelector.openButton": {
+    "ko": "친구 태그",
+    "en": "Tag friends",
+    "web": ["friendTagSelector.openButton"]
+  },
+  "friendTagSelector.removeTagAria": {
+    "ko": "{name} 태그 해제",
+    "en": "Remove {name} tag",
+    "web": ["friendTagSelector.removeTagAria"],
+    "ios": ["Localizable/friendTag.remove"],
+    "iosArgs": ["name"]
+  },
+  "friendTagSelector.scrollNextAria": {
+    "ko": "다음 친구 보기",
+    "en": "Show next friends",
+    "web": ["friendTagSelector.scrollNextAria"]
+  },
+  "friendTagSelector.scrollPrevAria": {
+    "ko": "이전 친구 보기",
+    "en": "Show previous friends",
+    "web": ["friendTagSelector.scrollPrevAria"]
+  },
+  "friendTagSelector.searchLabel": {
+    "ko": "친구 검색",
+    "en": "Search friends",
+    "web": ["friendTagSelector.searchLabel"]
+  },
+  "friendTagSelector.searchPlaceholder": {
+    "ko": "친구 검색",
+    "en": "Search friends",
+    "web": ["friendTagSelector.searchPlaceholder"]
+  },
+  "friendTagSelector.selectedCount": {
+    "ko": "{count}명 선택됨",
+    "en": "{count} selected",
+    "web": ["friendTagSelector.selectedCount"],
+    "ios": ["Calendar/calendar.schedule.tags.selected", "Localizable/friendTag.selected"],
+    "iosArgs": ["count:lld"]
+  },
+  "friendTagSelector.unavailable": {
+    "ko": "알 수 없음",
+    "en": "Unavailable",
+    "web": ["friendTagSelector.unavailable"]
+  }
+}

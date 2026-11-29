@@ -1,0 +1,47 @@
+{
+  "visibility.descriptions.fallback": {
+    "ko": "설정된 공개 범위예요.",
+    "en": "This schedule has a visibility setting.",
+    "web": ["visibility.descriptions.fallback"]
+  },
+  "visibility.descriptions.family": {
+    "ko": "가족으로 연결된 사람만 볼 수 있는 일정이에요.",
+    "en": "Only family connections can view this schedule.",
+    "web": ["visibility.descriptions.family"]
+  },
+  "visibility.descriptions.friends": {
+    "ko": "친구로 연결된 사람만 볼 수 있는 일정이에요.",
+    "en": "Only confirmed friends can view this schedule.",
+    "web": ["visibility.descriptions.friends"]
+  },
+  "visibility.descriptions.private": {
+    "ko": "나만 볼 수 있는 일정이에요.",
+    "en": "Only you can view this schedule.",
+    "web": ["visibility.descriptions.private"]
+  },
+  "visibility.descriptions.public": {
+    "ko": "누구나 볼 수 있는 일정이에요.",
+    "en": "Anyone can view this schedule.",
+    "web": ["visibility.descriptions.public"]
+  },
+  "visibility.labels.family": {
+    "ko": "가족 공개",
+    "en": "Family",
+    "web": ["visibility.labels.family"]
+  },
+  "visibility.labels.friends": {
+    "ko": "친구 공개",
+    "en": "Friends",
+    "web": ["visibility.labels.friends"]
+  },
+  "visibility.labels.private": {
+    "ko": "비공개",
+    "en": "Private",
+    "web": ["visibility.labels.private"]
+  },
+  "visibility.labels.public": {
+    "ko": "전체 공개",
+    "en": "Public",
+    "web": ["visibility.labels.public"]
+  }
+}

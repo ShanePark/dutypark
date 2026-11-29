@@ -1,0 +1,47 @@
+{
+  "fileUploader.addFailed": {
+    "ko": "파일 추가에 실패했습니다.",
+    "en": "Failed to add the file.",
+    "web": ["fileUploader.addFailed"]
+  },
+  "fileUploader.createSessionFailed": {
+    "ko": "업로드 세션 생성에 실패했습니다.",
+    "en": "Failed to prepare the upload session.",
+    "web": ["fileUploader.createSessionFailed"]
+  },
+  "fileUploader.dropDesktop": {
+    "ko": "여기로 파일을 끌어오거나 클릭해 업로드하세요",
+    "en": "Drag files here or click to upload",
+    "web": ["fileUploader.dropDesktop"]
+  },
+  "fileUploader.dropMobile": {
+    "ko": "탭해서 파일을 선택하세요",
+    "en": "Tap to choose files",
+    "web": ["fileUploader.dropMobile"]
+  },
+  "fileUploader.dropOverlay": {
+    "ko": "이곳에 파일을 놓으면 첨부됩니다",
+    "en": "Drop the file here to attach it",
+    "web": ["fileUploader.dropOverlay"]
+  },
+  "fileUploader.maxSize": {
+    "ko": "최대 {size}",
+    "en": "Up to {size}",
+    "web": ["fileUploader.maxSize"]
+  },
+  "fileUploader.previewImageAria": {
+    "ko": "{name} 크게 보기",
+    "en": "View {name} larger",
+    "web": ["fileUploader.previewImageAria"]
+  },
+  "fileUploader.uploadFailed": {
+    "ko": "파일 업로드에 실패했습니다.",
+    "en": "Failed to upload the file.",
+    "web": ["fileUploader.uploadFailed"]
+  },
+  "fileUploader.validationFailed": {
+    "ko": "선택한 파일을 업로드할 수 없습니다.",
+    "en": "The selected file cannot be uploaded.",
+    "web": ["fileUploader.validationFailed"]
+  }
+}

@@ -1,0 +1,157 @@
+{
+  "aiScheduleConsent.confirmDescription": {
+    "ko": "일정 날짜와 내용 텍스트가 시간 추출 목적으로 외부 AI 처리 서비스에 전송됩니다. 회원 ID와 팀 ID는 전송되지 않습니다.",
+    "en": "Schedule dates and content text will be sent to an external AI processing service to extract times. Member and team IDs are not sent.",
+    "web": ["aiScheduleConsent.confirmDescription", "apiErrors.aiScheduleConsent.confirmDescription"]
+  },
+  "aiScheduleConsent.confirmTitle": {
+    "ko": "AI 시간 자동 인식을 켤까요?",
+    "en": "Turn on automatic AI time recognition?",
+    "web": ["aiScheduleConsent.confirmTitle", "apiErrors.aiScheduleConsent.confirmTitle"]
+  },
+  "aiScheduleConsent.consentAcknowledgement": {
+    "ko": "위 약관과 데이터 전송 내용을 확인했고 동의합니다.",
+    "en": "I have reviewed and agree to the policy and data transfer details above.",
+    "web": ["aiScheduleConsent.consentAcknowledgement", "apiErrors.aiScheduleConsent.consentAcknowledgement"]
+  },
+  "aiScheduleConsent.consentAction": {
+    "ko": "동의하고 켜기",
+    "en": "Agree and turn on",
+    "web": ["aiScheduleConsent.consentAction", "apiErrors.aiScheduleConsent.consentAction"]
+  },
+  "aiScheduleConsent.consentSaving": {
+    "ko": "동의 저장 중…",
+    "en": "Saving consent…",
+    "web": ["aiScheduleConsent.consentSaving", "apiErrors.aiScheduleConsent.consentSaving"]
+  },
+  "aiScheduleConsent.dataFlow": {
+    "ko": "일정의 날짜와 내용 텍스트만 외부 AI 처리 서비스로 전송해 시작·종료 시간을 추출합니다. 회원 ID와 팀 ID는 전송하지 않습니다.",
+    "en": "Only the schedule date and content text are sent to an external AI processing service to extract start and end times. Member and team IDs are not sent.",
+    "web": ["aiScheduleConsent.dataFlow", "apiErrors.aiScheduleConsent.dataFlow"],
+    "ios": ["Settings/settings.aiConsent.dataFlow"]
+  },
+  "aiScheduleConsent.dataFlowTitle": {
+    "ko": "데이터 전송 안내",
+    "en": "Data transfer summary",
+    "web": ["aiScheduleConsent.dataFlowTitle", "apiErrors.aiScheduleConsent.dataFlowTitle"]
+  },
+  "aiScheduleConsent.messages.granted": {
+    "ko": "AI 시간 자동 인식에 동의했습니다.",
+    "en": "AI time recognition consent granted.",
+    "web": ["aiScheduleConsent.messages.granted", "apiErrors.aiScheduleConsent.messages.granted"]
+  },
+  "aiScheduleConsent.messages.loadFailed": {
+    "ko": "AI 동의 상태를 불러오지 못했습니다.",
+    "en": "Could not load the AI consent status.",
+    "web": ["aiScheduleConsent.messages.loadFailed", "apiErrors.aiScheduleConsent.messages.loadFailed"]
+  },
+  "aiScheduleConsent.messages.revoked": {
+    "ko": "AI 시간 자동 인식 동의를 철회했습니다.",
+    "en": "AI time recognition consent withdrawn.",
+    "web": ["aiScheduleConsent.messages.revoked", "apiErrors.aiScheduleConsent.messages.revoked"]
+  },
+  "aiScheduleConsent.messages.updateFailed": {
+    "ko": "AI 동의 설정을 변경하지 못했습니다.",
+    "en": "Could not update the AI consent setting.",
+    "web": ["aiScheduleConsent.messages.updateFailed", "apiErrors.aiScheduleConsent.messages.updateFailed"]
+  },
+  "aiScheduleConsent.optionalDescription": {
+    "ko": "선택 동의이며 언제든 철회할 수 있습니다. 동의하지 않아도 일정을 그대로 저장하거나 시간을 직접 입력할 수 있습니다.",
+    "en": "This is optional and can be withdrawn at any time. You can still save schedules unchanged or enter times manually without consenting.",
+    "web": ["aiScheduleConsent.optionalDescription", "apiErrors.aiScheduleConsent.optionalDescription"],
+    "ios": ["Settings/settings.aiConsent.description"]
+  },
+  "aiScheduleConsent.policyMeta": {
+    "ko": "버전 {version} · 시행일 {date}",
+    "en": "Version {version} · Effective {date}",
+    "web": ["aiScheduleConsent.policyMeta", "apiErrors.aiScheduleConsent.policyMeta"],
+    "ios": ["Guest/guest.policy.version"],
+    "iosArgs": ["version", "date"]
+  },
+  "aiScheduleConsent.policyTitle": {
+    "ko": "AI 일정 시간 인식 선택 동의",
+    "en": "Optional AI schedule time recognition consent",
+    "web": ["aiScheduleConsent.policyTitle", "apiErrors.aiScheduleConsent.policyTitle"]
+  },
+  "aiScheduleConsent.renewalRequired": {
+    "ko": "정책이 변경되어 다시 동의해야 합니다.",
+    "en": "The policy changed and requires renewed consent.",
+    "web": ["aiScheduleConsent.renewalRequired", "apiErrors.aiScheduleConsent.renewalRequired"]
+  },
+  "aiScheduleConsent.schedule.consentAndParse": {
+    "ko": "동의하고 자동 인식",
+    "en": "Consent and recognize automatically",
+    "web": ["aiScheduleConsent.schedule.consentAndParse", "apiErrors.aiScheduleConsent.schedule.consentAndParse"]
+  },
+  "aiScheduleConsent.schedule.grantFailed": {
+    "ko": "동의를 저장하지 못했습니다. AI 없이 저장하거나 다시 시도할 수 있습니다.",
+    "en": "Consent could not be saved. You can save without AI or try again.",
+    "web": ["aiScheduleConsent.schedule.grantFailed", "apiErrors.aiScheduleConsent.schedule.grantFailed"]
+  },
+  "aiScheduleConsent.schedule.loadFailedContinue": {
+    "ko": "AI 동의 상태를 확인하지 못했습니다. AI 없이 일정을 그대로 저장할까요?",
+    "en": "The AI consent status could not be checked. Save the schedule unchanged without AI?",
+    "web": ["aiScheduleConsent.schedule.loadFailedContinue", "apiErrors.aiScheduleConsent.schedule.loadFailedContinue"]
+  },
+  "aiScheduleConsent.schedule.manualHint": {
+    "ko": "시작·종료 시간은 언제든 직접 입력할 수 있습니다.",
+    "en": "You can always enter start and end times manually.",
+    "web": ["aiScheduleConsent.schedule.manualHint", "apiErrors.aiScheduleConsent.schedule.manualHint"]
+  },
+  "aiScheduleConsent.schedule.promptDescription": {
+    "ko": "동의하면 일정 날짜와 내용 텍스트를 외부 AI 처리 서비스에 보내 시간을 추출합니다. 회원·팀 ID는 보내지 않습니다.",
+    "en": "With consent, the schedule date and content text are sent to an external AI processing service to extract times. Member and team IDs are not sent.",
+    "web": ["aiScheduleConsent.schedule.promptDescription", "apiErrors.aiScheduleConsent.schedule.promptDescription"]
+  },
+  "aiScheduleConsent.schedule.promptTitle": {
+    "ko": "시간을 자동으로 인식할까요?",
+    "en": "Recognize the time automatically?",
+    "web": ["aiScheduleConsent.schedule.promptTitle", "apiErrors.aiScheduleConsent.schedule.promptTitle"]
+  },
+  "aiScheduleConsent.schedule.saveWithoutAi": {
+    "ko": "AI 없이 저장",
+    "en": "Save without AI",
+    "web": ["aiScheduleConsent.schedule.saveWithoutAi", "apiErrors.aiScheduleConsent.schedule.saveWithoutAi"]
+  },
+  "aiScheduleConsent.schedule.statusOff": {
+    "ko": "AI 시간 자동 인식 꺼짐",
+    "en": "AI time recognition is off",
+    "web": ["aiScheduleConsent.schedule.statusOff", "apiErrors.aiScheduleConsent.schedule.statusOff"]
+  },
+  "aiScheduleConsent.schedule.statusOn": {
+    "ko": "AI 시간 자동 인식 켜짐",
+    "en": "AI time recognition is on",
+    "web": ["aiScheduleConsent.schedule.statusOn", "apiErrors.aiScheduleConsent.schedule.statusOn"]
+  },
+  "aiScheduleConsent.schedule.statusRenewal": {
+    "ko": "AI 시간 자동 인식 재동의 필요",
+    "en": "AI time recognition needs renewed consent",
+    "web": ["aiScheduleConsent.schedule.statusRenewal", "apiErrors.aiScheduleConsent.schedule.statusRenewal"]
+  },
+  "aiScheduleConsent.settingsTitle": {
+    "ko": "AI 시간 자동 인식",
+    "en": "Automatic AI time recognition",
+    "web": ["aiScheduleConsent.settingsTitle", "apiErrors.aiScheduleConsent.settingsTitle"],
+    "ios": ["Settings/settings.aiConsent.title"]
+  },
+  "aiScheduleConsent.statusOff": {
+    "ko": "현재 동의하지 않음",
+    "en": "Not currently consented",
+    "web": ["aiScheduleConsent.statusOff", "apiErrors.aiScheduleConsent.statusOff"]
+  },
+  "aiScheduleConsent.statusOn": {
+    "ko": "현재 동의됨",
+    "en": "Currently consented",
+    "web": ["aiScheduleConsent.statusOn", "apiErrors.aiScheduleConsent.statusOn"]
+  },
+  "aiScheduleConsent.toggleLabel": {
+    "ko": "AI로 일정 시간 자동 인식",
+    "en": "Recognize schedule times with AI",
+    "web": ["aiScheduleConsent.toggleLabel", "apiErrors.aiScheduleConsent.toggleLabel"]
+  },
+  "aiScheduleConsent.viewPolicy": {
+    "ko": "상세 정책 보기",
+    "en": "View detailed policy",
+    "web": ["aiScheduleConsent.viewPolicy", "apiErrors.aiScheduleConsent.viewPolicy"]
+  }
+}

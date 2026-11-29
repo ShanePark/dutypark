@@ -1,0 +1,23 @@
+{
+  "web": {
+    "ko": "frontend/src/i18n/messages/ko.ts",
+    "en": "frontend/src/i18n/messages/en.ts"
+  },
+  "ios": {
+    "Attachments": "ios/Dutypark/Resources/Attachments.xcstrings",
+    "Calendar": "ios/Dutypark/Features/Calendar/Calendar.xcstrings",
+    "Errors": "ios/Dutypark/Resources/Errors.xcstrings",
+    "Guest": "ios/Dutypark/Features/Guest/Guest.xcstrings",
+    "Home": "ios/Dutypark/Features/Home/Home.xcstrings",
+    "InfoPlist": "ios/Dutypark/Resources/InfoPlist.xcstrings",
+    "Localizable": "ios/Dutypark/Resources/Localizable.xcstrings",
+    "Notifications": "ios/Dutypark/Resources/Notifications.xcstrings",
+    "OAuth": "ios/Dutypark/Resources/OAuth.xcstrings",
+    "Report": "ios/Dutypark/Features/Report/Report.xcstrings",
+    "Settings": "ios/Dutypark/Resources/Settings.xcstrings",
+    "Social": "ios/Dutypark/Resources/Social.xcstrings",
+    "Support": "ios/Dutypark/Features/Support/Support.xcstrings",
+    "Team": "ios/Dutypark/Resources/Team.xcstrings",
+    "Todo": "ios/Dutypark/Features/Todo/Todo.xcstrings"
+  }
+}

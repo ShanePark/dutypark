@@ -1,233 +1,1318 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "notifications.changes.inlineClause" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "\"%@\" → \"%@\""}}, "ko": {"stringUnit": {"state": "translated", "value": "\"%@\" → \"%@\""}}}} ,
-    "notifications.changes.heading" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "%@ updated the schedule."}}, "ko": {"stringUnit": {"state": "translated", "value": "%@님이 일정을 수정했습니다."}}}} ,
-    "notifications.changes.headingFallback" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "The schedule was updated."}}, "ko": {"stringUnit": {"state": "translated", "value": "일정이 수정되었습니다."}}}} ,
-    "notifications.changes.titledHeading" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "%@ updated the \"%@\" schedule."}}, "ko": {"stringUnit": {"state": "translated", "value": "%@님이 \"%@\" 일정을 수정했습니다."}}}} ,
-    "notifications.changes.titledHeadingFallback" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "The \"%@\" schedule was updated."}}, "ko": {"stringUnit": {"state": "translated", "value": "\"%@\" 일정이 수정되었습니다."}}}} ,
-    "notifications.changes.timeOnly" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Time"}}, "ko": {"stringUnit": {"state": "translated", "value": "시간"}}}} ,
-    "notifications.changes.renameHeadingRo" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "%@ renamed the \"%@\" schedule to \"%@\"."}}, "ko": {"stringUnit": {"state": "translated", "value": "%@님이 \"%@\" 일정을 \"%@\"로 변경했습니다."}}}} ,
-    "notifications.changes.renameHeadingFallbackRo" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "The \"%@\" schedule was renamed to \"%@\"."}}, "ko": {"stringUnit": {"state": "translated", "value": "\"%@\" 일정이 \"%@\"로 변경되었습니다."}}}} ,
-    "notifications.changes.renameHeadingEuro" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "%@ renamed the \"%@\" schedule to \"%@\"."}}, "ko": {"stringUnit": {"state": "translated", "value": "%@님이 \"%@\" 일정을 \"%@\"으로 변경했습니다."}}}} ,
-    "notifications.changes.renameHeadingFallbackEuro" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "The \"%@\" schedule was renamed to \"%@\"."}}, "ko": {"stringUnit": {"state": "translated", "value": "\"%@\" 일정이 \"%@\"으로 변경되었습니다."}}}} ,
-    "notifications.items.scheduleUpdatedTitle" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "%@ changed the schedule title" } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "%@님이 일정의 제목을 변경했습니다" } }
-    } },
-    "notifications.items.scheduleUpdatedTitleFallback" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "The schedule title changed" } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "일정의 제목이 변경되었습니다" } }
-    } },
-    "notifications.items.scheduleUpdatedDescription" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "%@ changed the schedule description" } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "%@님이 일정의 본문을 변경했습니다" } }
-    } },
-    "notifications.items.scheduleUpdatedDescriptionFallback" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "The schedule description changed" } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "일정의 본문이 변경되었습니다" } }
-    } },
-    "notifications.items.scheduleUpdatedTime" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "%@ changed the schedule date and time" } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "%@님이 일정의 날짜·시간을 변경했습니다" } }
-    } },
-    "notifications.items.scheduleUpdatedTimeFallback" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "The schedule date and time changed" } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "일정의 날짜·시간이 변경되었습니다" } }
-    } },
-    "notifications.items.scheduleUpdatedTitleDescription" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "%@ changed the schedule title and description" } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "%@님이 일정의 제목·본문을 변경했습니다" } }
-    } },
-    "notifications.items.scheduleUpdatedTitleDescriptionFallback" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "The schedule title and description changed" } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "일정의 제목·본문이 변경되었습니다" } }
-    } },
-    "notifications.items.scheduleUpdatedTitleTime" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "%@ changed the schedule title, date and time" } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "%@님이 일정의 제목·날짜·시간을 변경했습니다" } }
-    } },
-    "notifications.items.scheduleUpdatedTitleTimeFallback" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "The schedule title, date and time changed" } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "일정의 제목·날짜·시간이 변경되었습니다" } }
-    } },
-    "notifications.items.scheduleUpdatedDescriptionTime" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "%@ changed the schedule description, date and time" } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "%@님이 일정의 본문·날짜·시간을 변경했습니다" } }
-    } },
-    "notifications.items.scheduleUpdatedDescriptionTimeFallback" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "The schedule description, date and time changed" } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "일정의 본문·날짜·시간이 변경되었습니다" } }
-    } },
-    "notifications.items.scheduleUpdatedTitleDescriptionTime" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "%@ changed the schedule title, description, date and time" } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "%@님이 일정의 제목·본문·날짜·시간을 변경했습니다" } }
-    } },
-    "notifications.items.scheduleUpdatedTitleDescriptionTimeFallback" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "The schedule title, description, date and time changed" } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "일정의 제목·본문·날짜·시간이 변경되었습니다" } }
-    } },
-    "notifications.items.scheduleUpdated" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "%@ updated a schedule" } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "%@님이 일정을 수정했습니다" } }
-    } },
-    "notifications.items.scheduleUpdatedFallback" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "A schedule was updated" } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "일정이 수정되었습니다" } }
-    } },
-    "notifications.changes.title" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "Title" } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "제목" } }
-    } },
-    "notifications.changes.description" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "Description" } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "본문" } }
-    } },
-    "notifications.changes.time" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "Date and time" } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "날짜·시간" } }
-    } },
-    "notifications.changes.empty" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "Empty" } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "없음" } }
-    } },
-    "notifications.bell.unread" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "%@ unread" } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "읽지 않음 %@개" } }
-    } },
-    "notifications.bell.friendRequests" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "%@ friend requests" } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "친구 요청 %@개" } }
-    } },
-    "notifications.title" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "Notifications" } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "알림" } }
-    } },
-    "notifications.dropdown.viewAll" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "View all" } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "전체보기" } }
-    } },
-    "notifications.common.loading" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "Loading…" } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "불러오는 중…" } }
-    } },
-    "notifications.common.empty" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "No notifications" } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "알림이 없습니다" } }
-    } },
-    "notifications.common.retry" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "Retry" } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "다시 시도" } }
-    } },
-    "notifications.common.delete" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "Delete" } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "삭제" } }
-    } },
-    "notifications.common.cancel" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "Cancel" } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "취소" } }
-    } },
-    "notifications.common.close" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "Close notifications" } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "알림 닫기" } }
-    } },
-    "notifications.common.error" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "Error" } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "오류" } }
-    } },
-    "notifications.common.ok" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "OK" } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "확인" } }
-    } },
-    "notifications.items.generic" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "You have a new notification." } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "새 알림이 도착했습니다." } }
-    } },
-    "notifications.items.friendRequestReceived" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "%@ sent you a friend request." } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "%@님이 친구 요청을 보냈습니다." } }
-    } },
-    "notifications.items.friendRequestReceivedFallback" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "You received a friend request." } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "친구 요청이 도착했습니다." } }
-    } },
-    "notifications.items.friendRequestAccepted" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "%@ accepted your friend request." } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "%@님이 친구 요청을 수락했습니다." } }
-    } },
-    "notifications.items.friendRequestAcceptedFallback" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "Your friend request was accepted." } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "친구 요청이 수락되었습니다." } }
-    } },
-    "notifications.items.familyRequestReceived" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "%@ sent you a family request." } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "%@님이 가족 요청을 보냈습니다." } }
-    } },
-    "notifications.items.familyRequestReceivedFallback" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "You received a family request." } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "가족 요청이 도착했습니다." } }
-    } },
-    "notifications.items.familyRequestAccepted" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "%@ accepted your family request." } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "%@님이 가족 요청을 수락했습니다." } }
-    } },
-    "notifications.items.familyRequestAcceptedFallback" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "Your family request was accepted." } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "가족 요청이 수락되었습니다." } }
-    } },
-    "notifications.items.scheduleTagged" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "%@ tagged you in \"%@\"." } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "%@님의 \"%@\" 일정에 태그되었습니다." } }
-    } },
-    "notifications.items.scheduleTaggedFallback" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "You were tagged in \"%@\"." } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "\"%@\" 일정에 태그되었습니다." } }
-    } },
-    "notifications.items.todoTagged" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "%@ tagged you in TODO \"%@\"." } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "%@님의 \"%@\" TODO에 태그되었습니다." } }
-    } },
-    "notifications.items.todoTaggedFallback" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "You were tagged in TODO \"%@\"." } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "\"%@\" TODO에 태그되었습니다." } }
-    } },
-    "notifications.items.todoStatusTodo" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "%@ moved TODO \"%@\" to To-do." } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "%@님이 \"%@\" TODO를 할 일로 변경했습니다." } }
-    } },
-    "notifications.items.todoStatusTodoFallback" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "TODO \"%@\" was moved to To-do." } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "\"%@\" TODO가 할 일로 변경되었습니다." } }
-    } },
-    "notifications.items.todoStatusInProgress" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "%@ moved TODO \"%@\" to In progress." } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "%@님이 \"%@\" TODO를 진행 중으로 변경했습니다." } }
-    } },
-    "notifications.items.todoStatusInProgressFallback" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "TODO \"%@\" was moved to In progress." } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "\"%@\" TODO가 진행 중으로 변경되었습니다." } }
-    } },
-    "notifications.items.todoStatusDone" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "%@ marked TODO \"%@\" as done." } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "%@님이 \"%@\" TODO를 완료 처리했습니다." } }
-    } },
-    "notifications.items.todoStatusDoneFallback" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "TODO \"%@\" was marked as done." } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "\"%@\" TODO가 완료 처리되었습니다." } }
-    } },
-    "notifications.items.inquiryAnswered" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "Your inquiry \"%@\" has been answered." } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "문의 \"%@\"에 답변이 등록되었습니다." } }
-    } },
-    "notifications.items.inquiryAnsweredFallback" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "Your inquiry has been answered." } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "문의에 답변이 등록되었습니다." } }
-    } },
-    "notifications.items.reportReviewedResolved" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "We reviewed your report and took action." } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "신고하신 내용을 검토해 조치했습니다." } }
-    } },
-    "notifications.items.reportReviewedDismissed" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "We reviewed your report but found nothing to act on." } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "검토했지만 조치할 사항을 찾지 못했습니다." } }
-    } },
-    "notifications.items.reportReviewedFallback" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "We reviewed your report." } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "신고하신 내용을 검토했습니다." } }
-    } },
-    "notifications.items.profileNameReset" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "Your name was reset under our community policy. Please set a new name." } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "운영 정책에 따라 이름이 초기화되었습니다. 새 이름을 설정해 주세요." } }
-    } },
-
-    "notifications.list.markAllAsRead" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "Mark all as read" } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "전체 읽음" } }
-    } },
-    "notifications.list.markAllAsReadShort" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "Read all" } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "전체 읽음" } }
-    } },
-    "notifications.list.deleteRead" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "Delete read" } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "읽은 알림 삭제" } }
-    } },
-    "notifications.list.deleteReadShort" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "Delete read" } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "읽음 삭제" } }
-    } },
-    "notifications.list.noReadNotifications" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "There are no read notifications to delete." } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "삭제할 읽은 알림이 없습니다" } }
-    } },
-    "notifications.list.noUnreadNotifications" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "There are no unread notifications." } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "읽지 않은 알림이 없습니다" } }
-    } },
-    "notifications.list.retentionNotice" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "Notifications are kept for 30 days." } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "알림은 30일간 보관됩니다." } }
-    } },
-    "notifications.list.loadMore" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "Load more" } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "더보기" } }
-    } },
-    "notifications.list.deleteConfirmTitle" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "Delete this notification?" } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "알림을 삭제할까요?" } }
-    } },
-    "notifications.list.deleteConfirmMessage" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "Deleted notifications can't be restored." } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "삭제한 알림은 되돌릴 수 없습니다." } }
-    } },
-    "notifications.list.deleteAllReadTitle" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "Delete read notifications?" } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "읽은 알림을 삭제할까요?" } }
-    } },
-    "notifications.list.deleteAllReadConfirm" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "Unread notifications stay. Deleted notifications can't be restored." } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "읽지 않은 알림은 그대로 남습니다. 삭제한 알림은 되돌릴 수 없습니다." } }
-    } },
-    "notifications.messages.loadFailed" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "Failed to load notifications." } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "알림을 불러오는데 실패했습니다" } }
-    } },
-    "notifications.messages.deleteFailed" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "Failed to delete notifications." } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "알림 삭제에 실패했습니다" } }
-    } },
-    "notifications.messages.markAllAsReadFailed" : { "localizations" : {
-      "en" : { "stringUnit" : { "state" : "translated", "value" : "Failed to update notifications." } }, "ko" : { "stringUnit" : { "state" : "translated", "value" : "알림 처리에 실패했습니다" } }
-    } }
+    "notifications.bell.friendRequests" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ friend requests"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "친구 요청 %@개"
+          }
+        }
+      }
+    },
+    "notifications.bell.unread" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ unread"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "읽지 않음 %@개"
+          }
+        }
+      }
+    },
+    "notifications.changes.description" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Description"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "본문"
+          }
+        }
+      }
+    },
+    "notifications.changes.empty" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empty"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "없음"
+          }
+        }
+      }
+    },
+    "notifications.changes.heading" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ updated the schedule."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@님이 일정을 수정했습니다."
+          }
+        }
+      }
+    },
+    "notifications.changes.headingFallback" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The schedule was updated."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일정이 수정되었습니다."
+          }
+        }
+      }
+    },
+    "notifications.changes.inlineClause" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "\"%@\" → \"%@\""
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "\"%@\" → \"%@\""
+          }
+        }
+      }
+    },
+    "notifications.changes.renameHeadingEuro" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ renamed the \"%@\" schedule to \"%@\"."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@님이 \"%@\" 일정을 \"%@\"으로 변경했습니다."
+          }
+        }
+      }
+    },
+    "notifications.changes.renameHeadingFallbackEuro" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The \"%@\" schedule was renamed to \"%@\"."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "\"%@\" 일정이 \"%@\"으로 변경되었습니다."
+          }
+        }
+      }
+    },
+    "notifications.changes.renameHeadingFallbackRo" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The \"%@\" schedule was renamed to \"%@\"."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "\"%@\" 일정이 \"%@\"로 변경되었습니다."
+          }
+        }
+      }
+    },
+    "notifications.changes.renameHeadingRo" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ renamed the \"%@\" schedule to \"%@\"."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@님이 \"%@\" 일정을 \"%@\"로 변경했습니다."
+          }
+        }
+      }
+    },
+    "notifications.changes.time" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Date and time"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "날짜·시간"
+          }
+        }
+      }
+    },
+    "notifications.changes.timeOnly" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시간"
+          }
+        }
+      }
+    },
+    "notifications.changes.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Title"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "제목"
+          }
+        }
+      }
+    },
+    "notifications.changes.titledHeading" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ updated the \"%@\" schedule."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@님이 \"%@\" 일정을 수정했습니다."
+          }
+        }
+      }
+    },
+    "notifications.changes.titledHeadingFallback" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The \"%@\" schedule was updated."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "\"%@\" 일정이 수정되었습니다."
+          }
+        }
+      }
+    },
+    "notifications.common.cancel" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "취소"
+          }
+        }
+      }
+    },
+    "notifications.common.close" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close notifications"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "알림 닫기"
+          }
+        }
+      }
+    },
+    "notifications.common.delete" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "삭제"
+          }
+        }
+      }
+    },
+    "notifications.common.empty" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No notifications"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "알림이 없습니다"
+          }
+        }
+      }
+    },
+    "notifications.common.error" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Error"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오류"
+          }
+        }
+      }
+    },
+    "notifications.common.loading" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "불러오는 중…"
+          }
+        }
+      }
+    },
+    "notifications.common.ok" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "확인"
+          }
+        }
+      }
+    },
+    "notifications.common.retry" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retry"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다시 시도"
+          }
+        }
+      }
+    },
+    "notifications.dropdown.viewAll" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View all"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전체보기"
+          }
+        }
+      }
+    },
+    "notifications.items.familyRequestAccepted" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ accepted your family request."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@님이 가족 요청을 수락했습니다."
+          }
+        }
+      }
+    },
+    "notifications.items.familyRequestAcceptedFallback" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your family request was accepted."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가족 요청이 수락되었습니다."
+          }
+        }
+      }
+    },
+    "notifications.items.familyRequestReceived" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ sent you a family request."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@님이 가족 요청을 보냈습니다."
+          }
+        }
+      }
+    },
+    "notifications.items.familyRequestReceivedFallback" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You received a family request."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가족 요청이 도착했습니다."
+          }
+        }
+      }
+    },
+    "notifications.items.friendRequestAccepted" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ accepted your friend request."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@님이 친구 요청을 수락했습니다."
+          }
+        }
+      }
+    },
+    "notifications.items.friendRequestAcceptedFallback" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your friend request was accepted."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "친구 요청이 수락되었습니다."
+          }
+        }
+      }
+    },
+    "notifications.items.friendRequestReceived" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ sent you a friend request."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@님이 친구 요청을 보냈습니다."
+          }
+        }
+      }
+    },
+    "notifications.items.friendRequestReceivedFallback" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You received a friend request."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "친구 요청이 도착했습니다."
+          }
+        }
+      }
+    },
+    "notifications.items.generic" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You have a new notification."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새 알림이 도착했습니다."
+          }
+        }
+      }
+    },
+    "notifications.items.inquiryAnswered" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your inquiry \"%@\" has been answered."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "문의 \"%@\"에 답변이 등록되었습니다."
+          }
+        }
+      }
+    },
+    "notifications.items.inquiryAnsweredFallback" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your inquiry has been answered."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "문의에 답변이 등록되었습니다."
+          }
+        }
+      }
+    },
+    "notifications.items.profileNameReset" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your name was reset under our community policy. Please set a new name."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "운영 정책에 따라 이름이 초기화되었습니다. 새 이름을 설정해 주세요."
+          }
+        }
+      }
+    },
+    "notifications.items.reportReviewedDismissed" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We reviewed your report but found nothing to act on."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "검토했지만 조치할 사항을 찾지 못했습니다."
+          }
+        }
+      }
+    },
+    "notifications.items.reportReviewedFallback" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We reviewed your report."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "신고하신 내용을 검토했습니다."
+          }
+        }
+      }
+    },
+    "notifications.items.reportReviewedResolved" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We reviewed your report and took action."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "신고하신 내용을 검토해 조치했습니다."
+          }
+        }
+      }
+    },
+    "notifications.items.scheduleTagged" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ tagged you in \"%@\"."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@님의 \"%@\" 일정에 태그되었습니다."
+          }
+        }
+      }
+    },
+    "notifications.items.scheduleTaggedFallback" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You were tagged in \"%@\"."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "\"%@\" 일정에 태그되었습니다."
+          }
+        }
+      }
+    },
+    "notifications.items.scheduleUpdated" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ updated a schedule"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@님이 일정을 수정했습니다"
+          }
+        }
+      }
+    },
+    "notifications.items.scheduleUpdatedDescription" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ changed the schedule description"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@님이 일정의 본문을 변경했습니다"
+          }
+        }
+      }
+    },
+    "notifications.items.scheduleUpdatedDescriptionFallback" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The schedule description changed"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일정의 본문이 변경되었습니다"
+          }
+        }
+      }
+    },
+    "notifications.items.scheduleUpdatedDescriptionTime" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ changed the schedule description, date and time"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@님이 일정의 본문·날짜·시간을 변경했습니다"
+          }
+        }
+      }
+    },
+    "notifications.items.scheduleUpdatedDescriptionTimeFallback" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The schedule description, date and time changed"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일정의 본문·날짜·시간이 변경되었습니다"
+          }
+        }
+      }
+    },
+    "notifications.items.scheduleUpdatedFallback" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A schedule was updated"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일정이 수정되었습니다"
+          }
+        }
+      }
+    },
+    "notifications.items.scheduleUpdatedTime" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ changed the schedule date and time"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@님이 일정의 날짜·시간을 변경했습니다"
+          }
+        }
+      }
+    },
+    "notifications.items.scheduleUpdatedTimeFallback" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The schedule date and time changed"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일정의 날짜·시간이 변경되었습니다"
+          }
+        }
+      }
+    },
+    "notifications.items.scheduleUpdatedTitle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ changed the schedule title"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@님이 일정의 제목을 변경했습니다"
+          }
+        }
+      }
+    },
+    "notifications.items.scheduleUpdatedTitleDescription" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ changed the schedule title and description"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@님이 일정의 제목·본문을 변경했습니다"
+          }
+        }
+      }
+    },
+    "notifications.items.scheduleUpdatedTitleDescriptionFallback" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The schedule title and description changed"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일정의 제목·본문이 변경되었습니다"
+          }
+        }
+      }
+    },
+    "notifications.items.scheduleUpdatedTitleDescriptionTime" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ changed the schedule title, description, date and time"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@님이 일정의 제목·본문·날짜·시간을 변경했습니다"
+          }
+        }
+      }
+    },
+    "notifications.items.scheduleUpdatedTitleDescriptionTimeFallback" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The schedule title, description, date and time changed"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일정의 제목·본문·날짜·시간이 변경되었습니다"
+          }
+        }
+      }
+    },
+    "notifications.items.scheduleUpdatedTitleFallback" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The schedule title changed"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일정의 제목이 변경되었습니다"
+          }
+        }
+      }
+    },
+    "notifications.items.scheduleUpdatedTitleTime" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ changed the schedule title, date and time"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@님이 일정의 제목·날짜·시간을 변경했습니다"
+          }
+        }
+      }
+    },
+    "notifications.items.scheduleUpdatedTitleTimeFallback" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The schedule title, date and time changed"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일정의 제목·날짜·시간이 변경되었습니다"
+          }
+        }
+      }
+    },
+    "notifications.items.todoStatusDone" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ marked TODO \"%@\" as done."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@님이 \"%@\" TODO를 완료 처리했습니다."
+          }
+        }
+      }
+    },
+    "notifications.items.todoStatusDoneFallback" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TODO \"%@\" was marked as done."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "\"%@\" TODO가 완료 처리되었습니다."
+          }
+        }
+      }
+    },
+    "notifications.items.todoStatusInProgress" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ moved TODO \"%@\" to In progress."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@님이 \"%@\" TODO를 진행 중으로 변경했습니다."
+          }
+        }
+      }
+    },
+    "notifications.items.todoStatusInProgressFallback" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TODO \"%@\" was moved to In progress."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "\"%@\" TODO가 진행 중으로 변경되었습니다."
+          }
+        }
+      }
+    },
+    "notifications.items.todoStatusTodo" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ moved TODO \"%@\" to To-do."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@님이 \"%@\" TODO를 할 일로 변경했습니다."
+          }
+        }
+      }
+    },
+    "notifications.items.todoStatusTodoFallback" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TODO \"%@\" was moved to To-do."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "\"%@\" TODO가 할 일로 변경되었습니다."
+          }
+        }
+      }
+    },
+    "notifications.items.todoTagged" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ tagged you in TODO \"%@\"."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@님의 \"%@\" TODO에 태그되었습니다."
+          }
+        }
+      }
+    },
+    "notifications.items.todoTaggedFallback" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You were tagged in TODO \"%@\"."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "\"%@\" TODO에 태그되었습니다."
+          }
+        }
+      }
+    },
+    "notifications.list.deleteAllReadConfirm" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unread notifications stay. Deleted notifications can't be restored."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "읽지 않은 알림은 그대로 남습니다. 삭제한 알림은 되돌릴 수 없습니다."
+          }
+        }
+      }
+    },
+    "notifications.list.deleteAllReadTitle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete read notifications?"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "읽은 알림을 삭제할까요?"
+          }
+        }
+      }
+    },
+    "notifications.list.deleteConfirmMessage" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deleted notifications can't be restored."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "삭제한 알림은 되돌릴 수 없습니다."
+          }
+        }
+      }
+    },
+    "notifications.list.deleteConfirmTitle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete this notification?"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "알림을 삭제할까요?"
+          }
+        }
+      }
+    },
+    "notifications.list.deleteRead" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete read"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "읽은 알림 삭제"
+          }
+        }
+      }
+    },
+    "notifications.list.deleteReadShort" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete read"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "읽음 삭제"
+          }
+        }
+      }
+    },
+    "notifications.list.loadMore" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Load more"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "더보기"
+          }
+        }
+      }
+    },
+    "notifications.list.markAllAsRead" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mark all as read"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전체 읽음"
+          }
+        }
+      }
+    },
+    "notifications.list.markAllAsReadShort" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read all"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전체 읽음"
+          }
+        }
+      }
+    },
+    "notifications.list.noReadNotifications" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There are no read notifications to delete."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "삭제할 읽은 알림이 없습니다"
+          }
+        }
+      }
+    },
+    "notifications.list.noUnreadNotifications" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There are no unread notifications."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "읽지 않은 알림이 없습니다"
+          }
+        }
+      }
+    },
+    "notifications.list.retentionNotice" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications are kept for 30 days."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "알림은 30일간 보관됩니다."
+          }
+        }
+      }
+    },
+    "notifications.messages.deleteFailed" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Failed to delete notifications."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "알림 삭제에 실패했습니다"
+          }
+        }
+      }
+    },
+    "notifications.messages.loadFailed" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Failed to load notifications."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "알림을 불러오는데 실패했습니다"
+          }
+        }
+      }
+    },
+    "notifications.messages.markAllAsReadFailed" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Failed to update notifications."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "알림 처리에 실패했습니다"
+          }
+        }
+      }
+    },
+    "notifications.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "알림"
+          }
+        }
+      }
+    }
   },
   "version" : "1.0"
 }

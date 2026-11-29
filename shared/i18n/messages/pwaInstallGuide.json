@@ -1,0 +1,97 @@
+{
+  "pwaInstallGuide.android.addToHomeAction": {
+    "ko": "를 누르면 설치가 완료됩니다.",
+    "en": "to finish installation.",
+    "web": ["pwaInstallGuide.android.addToHomeAction"]
+  },
+  "pwaInstallGuide.android.addToHomeLabel": {
+    "ko": "홈 화면에 추가",
+    "en": "Add to Home screen",
+    "web": ["pwaInstallGuide.android.addToHomeLabel"]
+  },
+  "pwaInstallGuide.android.installAction": {
+    "ko": "또는",
+    "en": "or",
+    "web": ["pwaInstallGuide.android.installAction"]
+  },
+  "pwaInstallGuide.android.installButton": {
+    "ko": "앱 설치",
+    "en": "Install app",
+    "web": ["pwaInstallGuide.android.installButton"]
+  },
+  "pwaInstallGuide.android.installLabel": {
+    "ko": "앱 설치",
+    "en": "Install app",
+    "web": ["pwaInstallGuide.android.installLabel"]
+  },
+  "pwaInstallGuide.android.step1Action": {
+    "ko": "메뉴를 열어주세요.",
+    "en": "browser menu.",
+    "web": ["pwaInstallGuide.android.step1Action"]
+  },
+  "pwaInstallGuide.android.step1Prefix": {
+    "ko": "브라우저의",
+    "en": "Open the",
+    "web": ["pwaInstallGuide.android.step1Prefix"]
+  },
+  "pwaInstallGuide.closeAria": {
+    "ko": "설치 안내 닫기",
+    "en": "Close installation guide",
+    "web": ["pwaInstallGuide.closeAria"]
+  },
+  "pwaInstallGuide.descriptionEnd": {
+    "ko": "해서 앱처럼 열어보세요.",
+    "en": "and open it like an app.",
+    "web": ["pwaInstallGuide.descriptionEnd"]
+  },
+  "pwaInstallGuide.descriptionStart": {
+    "ko": "더 편하게 사용하려면",
+    "en": "For a better experience,",
+    "web": ["pwaInstallGuide.descriptionStart"]
+  },
+  "pwaInstallGuide.descriptionStrong": {
+    "ko": "Dutypark를 홈 화면에 추가",
+    "en": "add Dutypark to your home screen",
+    "web": ["pwaInstallGuide.descriptionStrong"]
+  },
+  "pwaInstallGuide.dismissForDays": {
+    "ko": "{days}일간 보지 않기",
+    "en": "Hide for {days} days",
+    "web": ["pwaInstallGuide.dismissForDays"]
+  },
+  "pwaInstallGuide.ios.addToHomeAction": {
+    "ko": "를 누르면 설치가 완료됩니다.",
+    "en": "to finish installation.",
+    "web": ["pwaInstallGuide.ios.addToHomeAction"]
+  },
+  "pwaInstallGuide.ios.addToHomeLabel": {
+    "ko": "홈 화면에 추가",
+    "en": "Add to Home Screen",
+    "web": ["pwaInstallGuide.ios.addToHomeLabel"]
+  },
+  "pwaInstallGuide.ios.shareAction": {
+    "ko": "메뉴를 열어주세요.",
+    "en": "to open the menu.",
+    "web": ["pwaInstallGuide.ios.shareAction"]
+  },
+  "pwaInstallGuide.ios.shareLabel": {
+    "ko": "공유",
+    "en": "Share",
+    "web": ["pwaInstallGuide.ios.shareLabel"]
+  },
+  "pwaInstallGuide.ios.step1Action": {
+    "ko": "공유 버튼을 눌러주세요.",
+    "en": "Share button in Safari.",
+    "web": ["pwaInstallGuide.ios.step1Action"]
+  },
+  "pwaInstallGuide.ios.step1Prefix": {
+    "ko": "Safari에서",
+    "en": "Tap the",
+    "web": ["pwaInstallGuide.ios.step1Prefix"]
+  },
+  "pwaInstallGuide.title": {
+    "ko": "Dutypark 설치하기",
+    "en": "Install Dutypark",
+    "web": ["pwaInstallGuide.title"]
+  }
+}

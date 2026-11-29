@@ -1,0 +1,32 @@
+{
+  "policy.loading": {
+    "ko": "약관 정보를 불러오는 중입니다.",
+    "en": "Loading policy document.",
+    "web": ["policy.loading"]
+  },
+  "policy.privacy.loadError": {
+    "ko": "개인정보 처리방침을 불러오는데 실패했습니다.",
+    "en": "Failed to load the Privacy Policy.",
+    "web": ["policy.privacy.loadError"]
+  },
+  "policy.privacy.title": {
+    "ko": "개인정보 처리방침",
+    "en": "Privacy Policy",
+    "web": ["policy.privacy.title"]
+  },
+  "policy.terms.loadError": {
+    "ko": "이용약관을 불러오는데 실패했습니다.",
+    "en": "Failed to load the Terms of Service.",
+    "web": ["policy.terms.loadError"]
+  },
+  "policy.terms.title": {
+    "ko": "이용약관",
+    "en": "Terms of Service",
+    "web": ["policy.terms.title"]
+  },
+  "policy.unavailable": {
+    "ko": "내용을 불러올 수 없습니다.",
+    "en": "Unable to load the content.",
+    "web": ["policy.unavailable"]
+  }
+}

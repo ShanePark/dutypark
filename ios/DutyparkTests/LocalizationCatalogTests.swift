@@ -9,14 +9,20 @@ struct LocalizationCatalogTests {
     private static let pluralSamples: [String: Int64] = ["one": 1, "other": 7]
     private static let expectedCatalogNames: Set<String> = [
         "Attachments.xcstrings",
+        "Calendar.xcstrings",
         "Errors.xcstrings",
+        "Guest.xcstrings",
+        "Home.xcstrings",
         "InfoPlist.xcstrings",
         "Localizable.xcstrings",
         "Notifications.xcstrings",
         "OAuth.xcstrings",
+        "Report.xcstrings",
         "Settings.xcstrings",
         "Social.xcstrings",
-        "Team.xcstrings"
+        "Support.xcstrings",
+        "Team.xcstrings",
+        "Todo.xcstrings"
     ]
 
     @Test
@@ -189,16 +195,15 @@ struct LocalizationCatalogTests {
     }
 
     private func loadCatalogs() throws -> [Catalog] {
-        let resourcesDirectory = URL(fileURLWithPath: #filePath)
+        // Catalogs live in Resources and next to their features, so search the whole app.
+        let appDirectory = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent()
             .deletingLastPathComponent()
-            .appending(path: "Dutypark/Resources", directoryHint: .isDirectory)
-        let catalogURLs = try FileManager.default.contentsOfDirectory(
-            at: resourcesDirectory,
-            includingPropertiesForKeys: nil
-        )
-        .filter { $0.pathExtension == "xcstrings" }
-        .sorted { $0.lastPathComponent < $1.lastPathComponent }
+            .appending(path: "Dutypark", directoryHint: .isDirectory)
+        let catalogURLs = try FileManager.default.subpathsOfDirectory(atPath: appDirectory.path)
+            .filter { $0.hasSuffix(".xcstrings") }
+            .map { appDirectory.appending(path: $0) }
+            .sorted { $0.lastPathComponent < $1.lastPathComponent }
 
         #expect(Set(catalogURLs.map(\.lastPathComponent)) == Self.expectedCatalogNames)
 

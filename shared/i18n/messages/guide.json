@@ -1,0 +1,37 @@
+{
+  "guide.status.guideLoadFailed": {
+    "ko": "이용 안내를 불러오지 못했습니다.",
+    "en": "Failed to load the guide.",
+    "web": ["guide.status.guideLoadFailed"]
+  },
+  "guide.status.loadingGuide": {
+    "ko": "이용 안내를 불러오는 중…",
+    "en": "Loading guide…",
+    "web": ["guide.status.loadingGuide"]
+  },
+  "guide.status.loadingReleaseNotes": {
+    "ko": "업데이트 내역을 불러오는 중…",
+    "en": "Loading release notes…",
+    "web": ["guide.status.loadingReleaseNotes"]
+  },
+  "guide.status.releaseNotesLoadFailed": {
+    "ko": "업데이트 내역을 불러오지 못했습니다.",
+    "en": "Failed to load release notes.",
+    "web": ["guide.status.releaseNotesLoadFailed"]
+  },
+  "guide.status.releaseNotesLoadMoreFailed": {
+    "ko": "업데이트 내역을 더 불러오지 못했습니다.",
+    "en": "Failed to load more release notes.",
+    "web": ["guide.status.releaseNotesLoadMoreFailed"]
+  },
+  "guide.tabs.guide": {
+    "ko": "이용 안내",
+    "en": "Guide",
+    "web": ["guide.tabs.guide"]
+  },
+  "guide.tabs.releaseNotes": {
+    "ko": "업데이트 내역",
+    "en": "Release notes",
+    "web": ["guide.tabs.releaseNotes"]
+  }
+}

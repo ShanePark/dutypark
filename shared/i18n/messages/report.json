@@ -1,0 +1,230 @@
+{
+  "Report/report.action.submit": {
+    "ko": "신고 접수",
+    "en": "Submit report",
+    "ios": ["Report/report.action.submit"]
+  },
+  "Report/report.error.title": {
+    "ko": "신고하지 못했습니다",
+    "en": "Could not submit the report",
+    "ios": ["Report/report.error.title"]
+  },
+  "Report/report.field.detail": {
+    "ko": "상세 내용",
+    "en": "Details",
+    "ios": ["Report/report.field.detail"]
+  },
+  "Report/report.field.detail.placeholder": {
+    "ko": "어떤 점이 문제인지 알려 주세요.",
+    "en": "Tell us what is wrong with this content.",
+    "ios": ["Report/report.field.detail.placeholder"]
+  },
+  "Report/report.field.detail.required": {
+    "ko": "사유가 기타이면 상세 내용을 입력해야 합니다.",
+    "en": "Details are required when the reason is Other.",
+    "ios": ["Report/report.field.detail.required"]
+  },
+  "Report/report.field.reason": {
+    "ko": "신고 사유",
+    "en": "Reason",
+    "ios": ["Report/report.field.reason"]
+  },
+  "Report/report.ok": {
+    "ko": "확인",
+    "en": "OK",
+    "ios": ["Report/report.ok"]
+  },
+  "Report/report.reason.harassment": {
+    "ko": "괴롭힘·비방",
+    "en": "Harassment or abuse",
+    "ios": ["Report/report.reason.harassment"]
+  },
+  "Report/report.reason.spam": {
+    "ko": "스팸·광고",
+    "en": "Spam or advertising",
+    "ios": ["Report/report.reason.spam"]
+  },
+  "Report/report.success.message": {
+    "ko": "신고가 접수되었습니다. 24시간 이내에 확인합니다.",
+    "en": "Your report has been received. We will review it within 24 hours.",
+    "ios": ["Report/report.success.message"]
+  },
+  "Report/report.success.title": {
+    "ko": "신고 접수 완료",
+    "en": "Report received",
+    "ios": ["Report/report.success.title"]
+  },
+  "Report/report.title": {
+    "ko": "신고하기",
+    "en": "Report",
+    "ios": ["Report/report.title"]
+  },
+  "report.actions.blockMember": {
+    "ko": "사용자 차단",
+    "en": "Block user",
+    "web": ["report.actions.blockMember"]
+  },
+  "report.actions.menu": {
+    "ko": "더 보기",
+    "en": "More",
+    "web": ["report.actions.menu"]
+  },
+  "report.actions.report": {
+    "ko": "신고",
+    "en": "Report",
+    "web": ["report.actions.report"]
+  },
+  "report.actions.reportMember": {
+    "ko": "사용자 신고",
+    "en": "Report user",
+    "web": ["report.actions.reportMember"]
+  },
+  "report.block.confirm": {
+    "ko": "차단",
+    "en": "Block",
+    "web": ["report.block.confirm"]
+  },
+  "report.block.failed": {
+    "ko": "차단에 실패했습니다.",
+    "en": "Failed to block this user.",
+    "web": ["report.block.failed"]
+  },
+  "report.block.message": {
+    "ko": "차단하면 친구 관계가 해제되고 서로의 달력·검색·요청·알림이 차단됩니다. 같은 팀 근무표는 계속 표시됩니다.",
+    "en": "Blocking removes the friendship and hides both calendars, search results, requests and notifications from each other. Team duty rosters stay visible.",
+    "web": ["report.block.message"]
+  },
+  "report.block.success": {
+    "ko": "{name}님을 차단했습니다.",
+    "en": "Blocked {name}.",
+    "web": ["report.block.success"]
+  },
+  "report.block.title": {
+    "ko": "이 사용자를 차단할까요?",
+    "en": "Block this user?",
+    "web": ["report.block.title"],
+    "ios": ["Calendar/calendar.block.confirm.title", "Social/social.confirm.block.title"]
+  },
+  "report.login.confirm": {
+    "ko": "로그인",
+    "en": "Log in",
+    "web": ["report.login.confirm"]
+  },
+  "report.login.message": {
+    "ko": "신고하려면 로그인이 필요합니다.",
+    "en": "You need to log in to report.",
+    "web": ["report.login.message"]
+  },
+  "report.login.title": {
+    "ko": "로그인할까요?",
+    "en": "Log in?",
+    "web": ["report.login.title"]
+  },
+  "report.messages.submitFailed": {
+    "ko": "신고 접수에 실패했습니다.",
+    "en": "Failed to submit the report.",
+    "web": ["report.messages.submitFailed"]
+  },
+  "report.messages.submitted": {
+    "ko": "신고가 접수되었습니다. 24시간 이내에 확인합니다.",
+    "en": "Your report was received. We will review it within 24 hours.",
+    "web": ["report.messages.submitted"]
+  },
+  "report.modal.alsoBlock": {
+    "ko": "이 사용자 차단하기",
+    "en": "Block this user",
+    "web": ["report.modal.alsoBlock"],
+    "ios": ["Report/report.field.alsoBlock"]
+  },
+  "report.modal.detailLabel": {
+    "ko": "상세 내용",
+    "en": "Details",
+    "web": ["report.modal.detailLabel"]
+  },
+  "report.modal.detailPlaceholder": {
+    "ko": "신고 내용을 자세히 알려 주세요.",
+    "en": "Tell us what happened.",
+    "web": ["report.modal.detailPlaceholder"]
+  },
+  "report.modal.detailRequired": {
+    "ko": "기타를 선택한 경우 상세 내용을 입력해 주세요.",
+    "en": "Please describe the problem when you choose Other.",
+    "web": ["report.modal.detailRequired"]
+  },
+  "report.modal.reasonLabel": {
+    "ko": "신고 사유",
+    "en": "Reason",
+    "web": ["report.modal.reasonLabel"]
+  },
+  "report.modal.reasonRequired": {
+    "ko": "신고 사유를 선택해 주세요.",
+    "en": "Please choose a reason.",
+    "web": ["report.modal.reasonRequired"]
+  },
+  "report.modal.submit": {
+    "ko": "신고하기",
+    "en": "Submit report",
+    "web": ["report.modal.submit"]
+  },
+  "report.modal.submitting": {
+    "ko": "접수 중…",
+    "en": "Submitting…",
+    "web": ["report.modal.submitting"]
+  },
+  "report.modal.title": {
+    "ko": "신고하기",
+    "en": "Report",
+    "web": ["report.modal.title"]
+  },
+  "report.reasons.harassment": {
+    "ko": "괴롭힘 또는 비방",
+    "en": "Harassment or abuse",
+    "web": ["report.reasons.harassment"]
+  },
+  "report.reasons.impersonation": {
+    "ko": "사칭",
+    "en": "Impersonation",
+    "web": ["report.reasons.impersonation"]
+  },
+  "report.reasons.inappropriateContent": {
+    "ko": "음란물 또는 부적절한 콘텐츠",
+    "en": "Sexual or inappropriate content",
+    "web": ["report.reasons.inappropriateContent"]
+  },
+  "report.reasons.other": {
+    "ko": "기타",
+    "en": "Other",
+    "web": ["report.reasons.other"]
+  },
+  "report.reasons.spam": {
+    "ko": "스팸 또는 광고",
+    "en": "Spam or advertising",
+    "web": ["report.reasons.spam"]
+  },
+  "report.targets.member": {
+    "ko": "사용자: {name}",
+    "en": "User: {name}",
+    "web": ["report.targets.member"],
+    "ios": ["Report/report.target.member"],
+    "iosArgs": ["name"]
+  },
+  "report.targets.schedule": {
+    "ko": "일정: {name}",
+    "en": "Schedule: {name}",
+    "web": ["report.targets.schedule"],
+    "ios": ["Report/report.target.schedule"],
+    "iosArgs": ["name"]
+  },
+  "report.targets.todo": {
+    "ko": "할 일: {name}",
+    "en": "To-do: {name}",
+    "web": ["report.targets.todo"],
+    "ios": ["Report/report.target.todo"],
+    "iosArgs": ["name"]
+  },
+  "report.versionLabel": {
+    "ko": "신고 대상 버전 {version}",
+    "en": "Reported version {version}",
+    "web": ["report.versionLabel"]
+  }
+}

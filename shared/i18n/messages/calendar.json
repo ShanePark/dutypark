@@ -1,0 +1,630 @@
+{
+  "Calendar/calendar.aiConsent.prompt.agree": {
+    "ko": "동의하고 자동 인식",
+    "en": "Agree and recognize",
+    "ios": ["Calendar/calendar.aiConsent.prompt.agree"]
+  },
+  "Calendar/calendar.aiConsent.prompt.decline": {
+    "ko": "동의하지 않고 그대로 저장",
+    "en": "Save without AI",
+    "ios": ["Calendar/calendar.aiConsent.prompt.decline"]
+  },
+  "Calendar/calendar.aiConsent.prompt.message": {
+    "ko": "시간 추출을 위해 일정 날짜와 내용 텍스트를 외부 AI 처리 서비스로 전송합니다. 회원·팀 식별자는 전송하지 않습니다. 선택 사항이며 설정에서 철회할 수 있고, 수동 시간 입력도 항상 가능합니다. 동의 처리에 실패해도 일정은 AI 없이 저장됩니다.",
+    "en": "To extract a time, the schedule date and text content are sent to an external AI processing service. Member and team identifiers are not sent. This is optional, can be withdrawn in Settings, and manual time entry is always available. If the consent request fails, the schedule is still saved without AI.",
+    "ios": ["Calendar/calendar.aiConsent.prompt.message"]
+  },
+  "Calendar/calendar.aiConsent.prompt.title": {
+    "ko": "AI로 일정 시간을 인식할까요?",
+    "en": "Recognize a time with AI?",
+    "ios": ["Calendar/calendar.aiConsent.prompt.title"]
+  },
+  "Calendar/calendar.block.confirm.action": {
+    "ko": "차단",
+    "en": "Block",
+    "ios": ["Calendar/calendar.block.confirm.action"]
+  },
+  "Calendar/calendar.block.confirm.message": {
+    "ko": "차단하면 친구 관계가 해제되고 서로의 달력·검색·요청·알림이 차단됩니다. 같은 팀 근무표는 계속 표시됩니다.",
+    "en": "Blocking removes the friendship and blocks each other's calendar, search, requests and notifications. Duty rosters for the same team stay visible.",
+    "ios": ["Calendar/calendar.block.confirm.message"]
+  },
+  "Calendar/calendar.block.member": {
+    "ko": "사용자 차단",
+    "en": "Block user",
+    "ios": ["Calendar/calendar.block.member"]
+  },
+  "Calendar/calendar.compare": {
+    "ko": "근무 함께 보기",
+    "en": "Compare duties",
+    "ios": ["Calendar/calendar.compare"]
+  },
+  "Calendar/calendar.compare.clear": {
+    "ko": "선택 해제",
+    "en": "Clear selection",
+    "ios": ["Calendar/calendar.compare.clear"]
+  },
+  "Calendar/calendar.compare.description": {
+    "ko": "내 달력에 함께 표시할 친구를 최대 {arg1}명 선택하세요.",
+    "en": "Choose up to {arg1} friends to show on your calendar.",
+    "ios": ["Calendar/calendar.compare.description"],
+    "iosArgs": ["arg1:lld"]
+  },
+  "Calendar/calendar.compare.empty": {
+    "ko": "함께 볼 친구가 없습니다.",
+    "en": "No friends to compare.",
+    "ios": ["Calendar/calendar.compare.empty"]
+  },
+  "Calendar/calendar.compare.mine": {
+    "ko": "내 근무 보기",
+    "en": "My duties",
+    "ios": ["Calendar/calendar.compare.mine"]
+  },
+  "Calendar/calendar.compare.noTeam": {
+    "ko": "소속 팀 없음",
+    "en": "No team",
+    "ios": ["Calendar/calendar.compare.noTeam"]
+  },
+  "Calendar/calendar.compare.reset": {
+    "ko": "초기화",
+    "en": "Reset",
+    "ios": ["Calendar/calendar.compare.reset"]
+  },
+  "Calendar/calendar.dday.add.short": {
+    "ko": "추가",
+    "en": "Add",
+    "ios": ["Calendar/calendar.dday.add.short"]
+  },
+  "Calendar/calendar.dday.date": {
+    "ko": "날짜",
+    "en": "Date",
+    "ios": ["Calendar/calendar.dday.date"]
+  },
+  "Calendar/calendar.dday.detail.title": {
+    "ko": "D-Day 상세",
+    "en": "D-Day details",
+    "ios": ["Calendar/calendar.dday.detail.title"]
+  },
+  "Calendar/calendar.dday.edit": {
+    "ko": "D-Day 수정",
+    "en": "Edit D-Day",
+    "ios": ["Calendar/calendar.dday.edit"]
+  },
+  "Calendar/calendar.dday.edit.action": {
+    "ko": "수정",
+    "en": "Edit",
+    "ios": ["Calendar/calendar.dday.edit.action"]
+  },
+  "Calendar/calendar.dday.name": {
+    "ko": "이름",
+    "en": "Name",
+    "ios": ["Calendar/calendar.dday.name"]
+  },
+  "Calendar/calendar.dday.pin": {
+    "ko": "달력에 고정",
+    "en": "Pin to calendar",
+    "ios": ["Calendar/calendar.dday.pin"]
+  },
+  "Calendar/calendar.dday.pin.action": {
+    "ko": "달력에 표시",
+    "en": "Show on calendar",
+    "ios": ["Calendar/calendar.dday.pin.action"]
+  },
+  "Calendar/calendar.dday.private": {
+    "ko": "비공개",
+    "en": "Private",
+    "ios": ["Calendar/calendar.dday.private"]
+  },
+  "Calendar/calendar.dday.title": {
+    "ko": "D-Day",
+    "en": "D-Days",
+    "ios": ["Calendar/calendar.dday.title"]
+  },
+  "Calendar/calendar.dday.unpin": {
+    "ko": "고정 해제",
+    "en": "Unpin",
+    "ios": ["Calendar/calendar.dday.unpin"]
+  },
+  "Calendar/calendar.delete.confirm": {
+    "ko": "이 항목을 삭제할까요?",
+    "en": "Delete this item?",
+    "ios": ["Calendar/calendar.delete.confirm"]
+  },
+  "Calendar/calendar.discard.action": {
+    "ko": "버리기",
+    "en": "Discard",
+    "ios": ["Calendar/calendar.discard.action"]
+  },
+  "Calendar/calendar.duty.excel": {
+    "ko": "근무표 업로드",
+    "en": "Upload roster",
+    "ios": ["Calendar/calendar.duty.excel"]
+  },
+  "Calendar/calendar.duty.excel.failed": {
+    "ko": "근무표 업로드에 실패했습니다.",
+    "en": "Failed to upload the duty file.",
+    "ios": ["Calendar/calendar.duty.excel.failed"]
+  },
+  "Calendar/calendar.duty.excel.period": {
+    "ko": "기간: {arg1} – {arg2}",
+    "en": "Period: {arg1} – {arg2}",
+    "ios": ["Calendar/calendar.duty.excel.period"],
+    "iosArgs": ["arg1", "arg2"],
+    "iosPositional": false
+  },
+  "Calendar/calendar.duty.excel.success": {
+    "ko": "근무 {arg1}일, 휴무 {arg2}일",
+    "en": "Working days: {arg1}, off days: {arg2}",
+    "ios": ["Calendar/calendar.duty.excel.success"],
+    "iosArgs": ["arg1:d", "arg2:d"]
+  },
+  "Calendar/calendar.duty.excel.title": {
+    "ko": "근무표 업로드",
+    "en": "Roster upload",
+    "ios": ["Calendar/calendar.duty.excel.title"]
+  },
+  "Calendar/calendar.duty.excel.tooLarge": {
+    "ko": "파일은 10MB 미만이어야 합니다.",
+    "en": "The file must be smaller than 10 MB.",
+    "ios": ["Calendar/calendar.duty.excel.tooLarge"]
+  },
+  "Calendar/calendar.duty.noTeam.message": {
+    "ko": "현재 팀에 소속되어 있지 않아 근무를 입력하거나 변경할 수 없습니다.",
+    "en": "You cannot enter or change duties until you belong to a team.",
+    "ios": ["Calendar/calendar.duty.noTeam.message"]
+  },
+  "Calendar/calendar.duty.noTeam.openTeam": {
+    "ko": "팀 메뉴로 이동",
+    "en": "Go to Team",
+    "ios": ["Calendar/calendar.duty.noTeam.openTeam"]
+  },
+  "Calendar/calendar.duty.noTeam.title": {
+    "ko": "팀에 소속되어야 근무를 입력할 수 있습니다",
+    "en": "Join a team to enter duties",
+    "ios": ["Calendar/calendar.duty.noTeam.title"]
+  },
+  "Calendar/calendar.duty.quick.description": {
+    "ko": "근무를 선택하면 저장 후 다음 날로 이동합니다.",
+    "en": "Choose a duty to save it and move to the next day.",
+    "ios": ["Calendar/calendar.duty.quick.description"]
+  },
+  "Calendar/calendar.duty.quick.exit": {
+    "ko": "편집 종료",
+    "en": "Exit edit mode",
+    "ios": ["Calendar/calendar.duty.quick.exit"]
+  },
+  "Calendar/calendar.duty.quick.start": {
+    "ko": "편집 모드",
+    "en": "Edit mode",
+    "ios": ["Calendar/calendar.duty.quick.start"]
+  },
+  "Calendar/calendar.duty.title": {
+    "ko": "근무",
+    "en": "Duty",
+    "ios": ["Calendar/calendar.duty.title"]
+  },
+  "Calendar/calendar.error.delete": {
+    "ko": "삭제하지 못했습니다.",
+    "en": "Could not delete the item.",
+    "ios": ["Calendar/calendar.error.delete"]
+  },
+  "Calendar/calendar.error.load": {
+    "ko": "캘린더를 불러오지 못했습니다.",
+    "en": "Could not load the calendar.",
+    "ios": ["Calendar/calendar.error.load"]
+  },
+  "Calendar/calendar.error.save": {
+    "ko": "변경 사항을 저장하지 못했습니다.",
+    "en": "Could not save the change.",
+    "ios": ["Calendar/calendar.error.save"]
+  },
+  "Calendar/calendar.error.search": {
+    "ko": "검색하지 못했습니다.",
+    "en": "Search failed.",
+    "ios": ["Calendar/calendar.error.search"]
+  },
+  "Calendar/calendar.error.title": {
+    "ko": "문제가 발생했습니다",
+    "en": "Something went wrong",
+    "ios": ["Calendar/calendar.error.title"]
+  },
+  "Calendar/calendar.loading": {
+    "ko": "캘린더를 불러오는 중",
+    "en": "Loading calendar",
+    "ios": ["Calendar/calendar.loading"]
+  },
+  "Calendar/calendar.member.back": {
+    "ko": "뒤로",
+    "en": "Back",
+    "ios": ["Calendar/calendar.member.back"]
+  },
+  "Calendar/calendar.month.choose": {
+    "ko": "연월 선택",
+    "en": "Choose month",
+    "ios": ["Calendar/calendar.month.choose"]
+  },
+  "Calendar/calendar.month.current": {
+    "ko": "이번 달",
+    "en": "This month",
+    "ios": ["Calendar/calendar.month.current"]
+  },
+  "Calendar/calendar.month.format": {
+    "ko": "{arg1}년 {arg2}월",
+    "en": "{arg1}/{arg2}",
+    "ios": ["Calendar/calendar.month.format"],
+    "iosArgs": ["arg1:d", "arg2:d"]
+  },
+  "Calendar/calendar.month.goToThisMonth": {
+    "ko": "이번 달",
+    "en": "This month",
+    "ios": ["Calendar/calendar.month.goToThisMonth"]
+  },
+  "Calendar/calendar.month.next": {
+    "ko": "다음 월",
+    "en": "Next month",
+    "ios": ["Calendar/calendar.month.next"]
+  },
+  "Calendar/calendar.month.previous": {
+    "ko": "이전 월",
+    "en": "Previous month",
+    "ios": ["Calendar/calendar.month.previous"]
+  },
+  "Calendar/calendar.month.short": {
+    "ko": "{arg1}월",
+    "en": "{arg1}",
+    "ios": ["Calendar/calendar.month.short"],
+    "iosArgs": ["arg1:lld"]
+  },
+  "Calendar/calendar.more": {
+    "ko": "더 보기",
+    "en": "More",
+    "ios": ["Calendar/calendar.more"]
+  },
+  "Calendar/calendar.off": {
+    "ko": "휴무",
+    "en": "Off",
+    "ios": ["Calendar/calendar.off"]
+  },
+  "Calendar/calendar.offline.cached": {
+    "ko": "저장된 캘린더를 표시 중입니다",
+    "en": "Showing saved calendar data",
+    "ios": ["Calendar/calendar.offline.cached"]
+  },
+  "Calendar/calendar.offline.cachedAt": {
+    "ko": "마지막 저장 {arg1}",
+    "en": "Last saved {arg1}",
+    "ios": ["Calendar/calendar.offline.cachedAt"],
+    "iosArgs": ["arg1"]
+  },
+  "Calendar/calendar.offline.onlineOnly": {
+    "ko": "이 변경은 인터넷 연결이 필요합니다.",
+    "en": "This change needs an internet connection.",
+    "ios": ["Calendar/calendar.offline.onlineOnly"]
+  },
+  "Calendar/calendar.offline.pending": {
+    "ko": "동기화 대기 일정 {arg1}건",
+    "en": "{arg1} schedule(s) waiting to sync",
+    "ios": ["Calendar/calendar.offline.pending"],
+    "iosArgs": ["arg1:lld"]
+  },
+  "Calendar/calendar.offline.scheduleLimit": {
+    "ko": "오프라인 일정 등록은 제목·상세·시간만 지원합니다. 태그·첨부파일·AI 파싱에는 인터넷 연결이 필요합니다.",
+    "en": "Offline schedule creation supports only a title, details and time. Tags, attachments and AI parsing need an internet connection.",
+    "ios": ["Calendar/calendar.offline.scheduleLimit"]
+  },
+  "Calendar/calendar.ok": {
+    "ko": "확인",
+    "en": "OK",
+    "ios": ["Calendar/calendar.ok"]
+  },
+  "Calendar/calendar.pattern": {
+    "ko": "근무 패턴",
+    "en": "Duty pattern",
+    "ios": ["Calendar/calendar.pattern"]
+  },
+  "Calendar/calendar.pattern.delete.confirm": {
+    "ko": "근무 패턴을 해제할까요?",
+    "en": "Disable the duty pattern?",
+    "ios": ["Calendar/calendar.pattern.delete.confirm"]
+  },
+  "Calendar/calendar.pattern.effectiveFrom": {
+    "ko": "적용 시작",
+    "en": "Effective from",
+    "ios": ["Calendar/calendar.pattern.effectiveFrom"]
+  },
+  "Calendar/calendar.pattern.holidayOff": {
+    "ko": "공휴일 휴무",
+    "en": "Off on holidays",
+    "ios": ["Calendar/calendar.pattern.holidayOff"]
+  },
+  "Calendar/calendar.pattern.unavailable": {
+    "ko": "근무 패턴을 설정할 수 없습니다.",
+    "en": "Duty patterns are unavailable.",
+    "ios": ["Calendar/calendar.pattern.unavailable"]
+  },
+  "Calendar/calendar.report.member": {
+    "ko": "사용자 신고",
+    "en": "Report user",
+    "ios": ["Calendar/calendar.report.member"]
+  },
+  "Calendar/calendar.report.schedule": {
+    "ko": "일정 신고",
+    "en": "Report schedule",
+    "ios": ["Calendar/calendar.report.schedule"]
+  },
+  "Calendar/calendar.schedule.attachments": {
+    "ko": "첨부파일",
+    "en": "Attachments",
+    "ios": ["Calendar/calendar.schedule.attachments"]
+  },
+  "Calendar/calendar.schedule.content": {
+    "ko": "제목",
+    "en": "Title",
+    "ios": ["Calendar/calendar.schedule.content"]
+  },
+  "Calendar/calendar.schedule.content.placeholder": {
+    "ko": "일정 제목을 입력하세요",
+    "en": "Schedule title",
+    "ios": ["Calendar/calendar.schedule.content.placeholder"]
+  },
+  "Calendar/calendar.schedule.delete": {
+    "ko": "일정 삭제",
+    "en": "Delete schedule",
+    "ios": ["Calendar/calendar.schedule.delete"]
+  },
+  "Calendar/calendar.schedule.description": {
+    "ko": "상세",
+    "en": "Details",
+    "ios": ["Calendar/calendar.schedule.description"]
+  },
+  "Calendar/calendar.schedule.edit": {
+    "ko": "일정 수정",
+    "en": "Edit schedule",
+    "ios": ["Calendar/calendar.schedule.edit"]
+  },
+  "Calendar/calendar.schedule.empty": {
+    "ko": "일정이 없습니다",
+    "en": "No schedules",
+    "ios": ["Calendar/calendar.schedule.empty"]
+  },
+  "Calendar/calendar.schedule.end": {
+    "ko": "종료",
+    "en": "End",
+    "ios": ["Calendar/calendar.schedule.end"]
+  },
+  "Calendar/calendar.schedule.info": {
+    "ko": "내용",
+    "en": "Details",
+    "ios": ["Calendar/calendar.schedule.info"]
+  },
+  "Calendar/calendar.schedule.lastEditor": {
+    "ko": "최종 수정자",
+    "en": "Last edited by",
+    "ios": ["Calendar/calendar.schedule.lastEditor"]
+  },
+  "Calendar/calendar.schedule.more": {
+    "ko": "일정 추가 작업",
+    "en": "More schedule actions",
+    "ios": ["Calendar/calendar.schedule.more"]
+  },
+  "Calendar/calendar.schedule.progress": {
+    "ko": "{arg1}/{arg2}일차",
+    "en": "Day {arg1} of {arg2}",
+    "ios": ["Calendar/calendar.schedule.progress"],
+    "iosArgs": ["arg1:lld", "arg2:lld"],
+    "iosPositional": false
+  },
+  "Calendar/calendar.schedule.start": {
+    "ko": "시작",
+    "en": "Start",
+    "ios": ["Calendar/calendar.schedule.start"]
+  },
+  "Calendar/calendar.schedule.start.locked": {
+    "ko": "변경할 수 없음",
+    "en": "Can't be changed",
+    "ios": ["Calendar/calendar.schedule.start.locked"]
+  },
+  "Calendar/calendar.schedule.tags": {
+    "ko": "친구 태그",
+    "en": "Friend tags",
+    "ios": ["Calendar/calendar.schedule.tags"]
+  },
+  "Calendar/calendar.schedule.tags.empty": {
+    "ko": "표시할 친구가 없습니다",
+    "en": "No friends found",
+    "ios": ["Calendar/calendar.schedule.tags.empty"]
+  },
+  "Calendar/calendar.schedule.tags.search": {
+    "ko": "친구 검색",
+    "en": "Search friends",
+    "ios": ["Calendar/calendar.schedule.tags.search"]
+  },
+  "Calendar/calendar.schedule.tags.selectedOnly": {
+    "ko": "선택한 친구만 보기",
+    "en": "Show selected only",
+    "ios": ["Calendar/calendar.schedule.tags.selectedOnly"]
+  },
+  "Calendar/calendar.schedule.time": {
+    "ko": "날짜와 시간",
+    "en": "Date and time",
+    "ios": ["Calendar/calendar.schedule.time"]
+  },
+  "Calendar/calendar.schedule.title": {
+    "ko": "일정",
+    "en": "Schedules",
+    "ios": ["Calendar/calendar.schedule.title"]
+  },
+  "Calendar/calendar.schedule.untag": {
+    "ko": "태그 해제",
+    "en": "Remove tag",
+    "ios": ["Calendar/calendar.schedule.untag"]
+  },
+  "Calendar/calendar.schedule.untag.confirm.action": {
+    "ko": "해제",
+    "en": "Remove",
+    "ios": ["Calendar/calendar.schedule.untag.confirm.action"]
+  },
+  "Calendar/calendar.schedule.versionConflict": {
+    "ko": "다른 곳에서 일정이 수정되었습니다. 입력한 내용은 유지됩니다. 일정을 다시 열어 최신 내용을 확인해 주세요.",
+    "en": "This schedule was changed elsewhere. Your input is preserved. Reopen it to check the latest version.",
+    "ios": ["Calendar/calendar.schedule.versionConflict"]
+  },
+  "Calendar/calendar.schedule.visibility": {
+    "ko": "공개 범위",
+    "en": "Visibility",
+    "ios": ["Calendar/calendar.schedule.visibility"]
+  },
+  "Calendar/calendar.search": {
+    "ko": "일정 검색",
+    "en": "Search schedules",
+    "ios": ["Calendar/calendar.search"]
+  },
+  "Calendar/calendar.search.hint": {
+    "ko": "제목이나 상세를 입력해 검색하세요.",
+    "en": "Enter a title or description to search.",
+    "ios": ["Calendar/calendar.search.hint"]
+  },
+  "Calendar/calendar.search.more": {
+    "ko": "더 보기",
+    "en": "Load more",
+    "ios": ["Calendar/calendar.search.more"]
+  },
+  "Calendar/calendar.search.short": {
+    "ko": "검색",
+    "en": "Search",
+    "ios": ["Calendar/calendar.search.short"]
+  },
+  "Calendar/calendar.search.summary": {
+    "ko": "\"{arg1}\" 검색 결과 {arg2}건",
+    "en": "\"{arg1}\" · {arg2} results",
+    "ios": ["Calendar/calendar.search.summary"],
+    "iosArgs": ["arg1", "arg2:lld"]
+  },
+  "Calendar/calendar.share": {
+    "ko": "캘린더 공유",
+    "en": "Share calendar",
+    "ios": ["Calendar/calendar.share"]
+  },
+  "Calendar/calendar.today": {
+    "ko": "오늘",
+    "en": "Today",
+    "ios": ["Calendar/calendar.today"]
+  },
+  "Calendar/calendar.todo.complete": {
+    "ko": "완료",
+    "en": "Complete",
+    "ios": ["Calendar/calendar.todo.complete"]
+  },
+  "Calendar/calendar.todo.hasDueDate": {
+    "ko": "마감일",
+    "en": "Due date",
+    "ios": ["Calendar/calendar.todo.hasDueDate"]
+  },
+  "Calendar/calendar.todo.manage": {
+    "ko": "할 일",
+    "en": "Todos",
+    "ios": ["Calendar/calendar.todo.manage"]
+  },
+  "Calendar/calendar.todo.reopen": {
+    "ko": "다시 열기",
+    "en": "Reopen",
+    "ios": ["Calendar/calendar.todo.reopen"]
+  },
+  "Calendar/calendar.todo.status": {
+    "ko": "상태",
+    "en": "Status",
+    "ios": ["Calendar/calendar.todo.status"]
+  },
+  "Calendar/calendar.todo.title": {
+    "ko": "마감 할 일",
+    "en": "Due todos",
+    "ios": ["Calendar/calendar.todo.title"]
+  },
+  "Calendar/calendar.visibility.family": {
+    "ko": "가족",
+    "en": "Family",
+    "ios": ["Calendar/calendar.visibility.family"]
+  },
+  "Calendar/calendar.visibility.friends": {
+    "ko": "친구",
+    "en": "Friends",
+    "ios": ["Calendar/calendar.visibility.friends"]
+  },
+  "Calendar/calendar.visibility.private": {
+    "ko": "비공개",
+    "en": "Private",
+    "ios": ["Calendar/calendar.visibility.private"]
+  },
+  "Calendar/calendar.visibility.public": {
+    "ko": "전체 공개",
+    "en": "Public",
+    "ios": ["Calendar/calendar.visibility.public"]
+  },
+  "Calendar/calendar.weekday.fri": {
+    "ko": "금",
+    "en": "Fri",
+    "ios": ["Calendar/calendar.weekday.fri"]
+  },
+  "Calendar/calendar.weekday.mon": {
+    "ko": "월",
+    "en": "Mon",
+    "ios": ["Calendar/calendar.weekday.mon"]
+  },
+  "Calendar/calendar.weekday.sat": {
+    "ko": "토",
+    "en": "Sat",
+    "ios": ["Calendar/calendar.weekday.sat"]
+  },
+  "Calendar/calendar.weekday.sun": {
+    "ko": "일",
+    "en": "Sun",
+    "ios": ["Calendar/calendar.weekday.sun"]
+  },
+  "Calendar/calendar.weekday.thu": {
+    "ko": "목",
+    "en": "Thu",
+    "ios": ["Calendar/calendar.weekday.thu"]
+  },
+  "Calendar/calendar.weekday.tue": {
+    "ko": "화",
+    "en": "Tue",
+    "ios": ["Calendar/calendar.weekday.tue"]
+  },
+  "Calendar/calendar.weekday.wed": {
+    "ko": "수",
+    "en": "Wed",
+    "ios": ["Calendar/calendar.weekday.wed"]
+  },
+  "Calendar/calendar.zoom.reset": {
+    "ko": "원래 크기",
+    "en": "Actual size",
+    "ios": ["Calendar/calendar.zoom.reset"]
+  },
+  "Calendar/datePicker.nextMonth": {
+    "ko": "다음 월",
+    "en": "Next month",
+    "ios": ["Calendar/datePicker.nextMonth"]
+  },
+  "Calendar/datePicker.previousMonth": {
+    "ko": "이전 월",
+    "en": "Previous month",
+    "ios": ["Calendar/datePicker.previousMonth"]
+  },
+  "Calendar/datePicker.range.dialogLabel": {
+    "ko": "기간 선택 달력",
+    "en": "Date range picker calendar",
+    "ios": ["Calendar/datePicker.range.dialogLabel"]
+  },
+  "Calendar/datePicker.range.duration.one": {
+    "ko": "{arg1}일",
+    "en": "{arg1} day",
+    "ios": ["Calendar/datePicker.range.duration.one"],
+    "iosArgs": ["arg1:lld"]
+  },
+  "Calendar/datePicker.range.duration.other": {
+    "ko": "{arg1}일",
+    "en": "{arg1} days",
+    "ios": ["Calendar/datePicker.range.duration.other"],
+    "iosArgs": ["arg1:lld"]
+  }
+}

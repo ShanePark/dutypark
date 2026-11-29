@@ -68,6 +68,14 @@ jobs:
       - name: Validate release notes
         run: npm run release-notes:check
         working-directory: frontend
+      # Runs before the npm pre-hooks regenerate the message files, so a hand edit or
+      # a stale generated file fails here.
+      - name: Check generated messages
+        run: npm run i18n:check
+        working-directory: frontend
+      - name: Test message generator
+        run: npm run i18n:test
+        working-directory: frontend
       - name: Type check frontend
         run: npm run type-check
         working-directory: frontend

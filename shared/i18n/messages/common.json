@@ -1,0 +1,275 @@
+{
+  "common.actions.add": {
+    "ko": "추가",
+    "en": "Add",
+    "web": ["common.actions.add"],
+    "ios": ["Team/team.memberSearch.add"]
+  },
+  "common.actions.cancel": {
+    "ko": "취소",
+    "en": "Cancel",
+    "web": ["common.actions.cancel"],
+    "ios": ["Attachments/attachment.action.cancel", "Calendar/calendar.cancel", "Guest/guest.cancel", "Notifications/notifications.common.cancel", "OAuth/auth.oauth.cancel", "Report/report.action.cancel", "Settings/settings.action.cancel", "Team/team.common.cancel", "Team/team.create.cancel", "Todo/common.cancel"]
+  },
+  "common.actions.change": {
+    "ko": "변경",
+    "en": "Change",
+    "web": ["common.actions.change"]
+  },
+  "common.actions.close": {
+    "ko": "닫기",
+    "en": "Close",
+    "web": ["common.actions.close"],
+    "ios": ["Calendar/calendar.close", "Guest/guest.close", "Localizable/common.modal.close", "OAuth/auth.oauth.close", "Settings/settings.action.close", "Settings/settings.visibility.close", "Social/social.action.close", "Todo/common.close"]
+  },
+  "common.actions.confirm": {
+    "ko": "확인",
+    "en": "OK",
+    "web": ["common.actions.confirm"],
+    "ios": ["Settings/settings.action.confirm"]
+  },
+  "common.actions.copied": {
+    "ko": "복사됨",
+    "en": "Copied",
+    "web": ["common.actions.copied"]
+  },
+  "common.actions.copy": {
+    "ko": "복사",
+    "en": "Copy",
+    "web": ["common.actions.copy"]
+  },
+  "common.actions.delete": {
+    "ko": "삭제",
+    "en": "Delete",
+    "web": ["common.actions.delete"],
+    "ios": ["Attachments/attachment.action.delete", "Calendar/calendar.delete", "Notifications/notifications.common.delete", "Team/team.common.delete", "Todo/todo.action.delete"]
+  },
+  "common.actions.download": {
+    "ko": "다운로드",
+    "en": "Download",
+    "web": ["common.actions.download"]
+  },
+  "common.actions.retry": {
+    "ko": "다시 시도",
+    "en": "Retry",
+    "web": ["common.actions.retry"],
+    "ios": ["Home/home.retry", "Notifications/notifications.common.retry", "Settings/settings.action.retry"]
+  },
+  "common.actions.save": {
+    "ko": "저장",
+    "en": "Save",
+    "web": ["common.actions.save"],
+    "ios": ["Calendar/calendar.save", "Settings/settings.action.save", "Team/team.common.save", "Todo/common.save"]
+  },
+  "common.actions.search": {
+    "ko": "검색",
+    "en": "Search",
+    "web": ["common.actions.search"]
+  },
+  "common.actions.upload": {
+    "ko": "업로드",
+    "en": "Upload",
+    "web": ["common.actions.upload"]
+  },
+  "common.calendar.currentMonthShort": {
+    "ko": "이번 달",
+    "en": "This month",
+    "web": ["common.calendar.currentMonthShort"]
+  },
+  "common.calendar.goToThisMonth": {
+    "ko": "이번 달",
+    "en": "This month",
+    "web": ["common.calendar.goToThisMonth"]
+  },
+  "common.calendar.nextMonth": {
+    "ko": "다음 월",
+    "en": "Next month",
+    "web": ["common.calendar.nextMonth"],
+    "ios": ["Team/team.view.calendar.nextMonth"]
+  },
+  "common.calendar.nextYear": {
+    "ko": "다음 연도",
+    "en": "Next year",
+    "web": ["common.calendar.nextYear"],
+    "ios": ["Team/team.view.calendar.nextYear"]
+  },
+  "common.calendar.pickerTitle": {
+    "ko": "연월 선택",
+    "en": "Select month",
+    "web": ["common.calendar.pickerTitle"]
+  },
+  "common.calendar.previousMonth": {
+    "ko": "이전 월",
+    "en": "Previous month",
+    "web": ["common.calendar.previousMonth"],
+    "ios": ["Team/team.view.calendar.previousMonth"]
+  },
+  "common.calendar.previousYear": {
+    "ko": "이전 연도",
+    "en": "Previous year",
+    "web": ["common.calendar.previousYear"],
+    "ios": ["Team/team.view.calendar.previousYear"]
+  },
+  "common.calendar.thisMonth": {
+    "ko": "이번 달 ({date})",
+    "en": "This month ({date})",
+    "web": ["common.calendar.thisMonth"]
+  },
+  "common.calendar.yearLabel": {
+    "ko": "{year}년",
+    "en": "{year}",
+    "web": ["common.calendar.yearLabel"]
+  },
+  "common.datePicker.cancel": {
+    "ko": "취소",
+    "en": "Cancel",
+    "web": ["common.datePicker.cancel"]
+  },
+  "common.datePicker.confirm": {
+    "ko": "확인",
+    "en": "Confirm",
+    "web": ["common.datePicker.confirm"],
+    "ios": ["Team/team.common.confirm"]
+  },
+  "common.datePicker.dialogLabel": {
+    "ko": "날짜 선택 달력",
+    "en": "Date picker calendar",
+    "web": ["common.datePicker.dialogLabel"],
+    "ios": ["Calendar/datePicker.dialogLabel"]
+  },
+  "common.datePicker.goToToday": {
+    "ko": "오늘로 이동",
+    "en": "Go to today",
+    "web": ["common.datePicker.goToToday"],
+    "ios": ["Calendar/datePicker.goToToday"]
+  },
+  "common.datePicker.locked": {
+    "ko": "변경할 수 없는 날짜",
+    "en": "Locked date",
+    "web": ["common.datePicker.locked"]
+  },
+  "common.datePicker.placeholder": {
+    "ko": "날짜 선택",
+    "en": "Select date",
+    "web": ["common.datePicker.placeholder"],
+    "ios": ["Calendar/datePicker.placeholder"]
+  },
+  "common.datePicker.rangeDialogLabel": {
+    "ko": "기간 선택 달력",
+    "en": "Date range picker calendar",
+    "web": ["common.datePicker.rangeDialogLabel"]
+  },
+  "common.datePicker.rangeDuration": {
+    "ko": "{count}일",
+    "en": "{count} day | {count} days",
+    "web": ["common.datePicker.rangeDuration"]
+  },
+  "common.datePicker.rangeEnd": {
+    "ko": "종료",
+    "en": "End",
+    "web": ["common.datePicker.rangeEnd"]
+  },
+  "common.datePicker.rangeHint": {
+    "ko": "종료 날짜를 선택하세요",
+    "en": "Select an end date",
+    "web": ["common.datePicker.rangeHint"],
+    "ios": ["Calendar/datePicker.range.hint"]
+  },
+  "common.datePicker.rangeStart": {
+    "ko": "시작",
+    "en": "Start",
+    "web": ["common.datePicker.rangeStart"]
+  },
+  "common.datePicker.today": {
+    "ko": "오늘",
+    "en": "Today",
+    "web": ["common.datePicker.today"]
+  },
+  "common.labels.or": {
+    "ko": "또는",
+    "en": "or",
+    "web": ["common.labels.or"]
+  },
+  "common.messages.copyFailed": {
+    "ko": "복사에 실패했습니다",
+    "en": "Failed to copy",
+    "web": ["common.messages.copyFailed"]
+  },
+  "common.navigation.back": {
+    "ko": "뒤로",
+    "en": "Back",
+    "web": ["common.navigation.back"]
+  },
+  "common.navigation.backHome": {
+    "ko": "홈으로 돌아가기",
+    "en": "Back to home",
+    "web": ["common.navigation.backHome"]
+  },
+  "common.network.local": {
+    "ko": "로컬",
+    "en": "Local",
+    "web": ["common.network.local"]
+  },
+  "common.relativeTime.justNow": {
+    "ko": "방금 전",
+    "en": "just now",
+    "web": ["common.relativeTime.justNow"]
+  },
+  "common.states.loadFailed": {
+    "ko": "불러오지 못했습니다.",
+    "en": "Couldn't load.",
+    "web": ["common.states.loadFailed"]
+  },
+  "common.states.loading": {
+    "ko": "불러오는 중…",
+    "en": "Loading…",
+    "web": ["common.states.loading"]
+  },
+  "common.swal.confirm": {
+    "ko": "확인",
+    "en": "Confirm",
+    "web": ["common.swal.confirm"]
+  },
+  "common.swal.confirmDelete": {
+    "ko": "삭제 확인",
+    "en": "Confirm delete",
+    "web": ["common.swal.confirmDelete"]
+  },
+  "common.swal.error": {
+    "ko": "오류",
+    "en": "Error",
+    "web": ["common.swal.error"]
+  },
+  "common.swal.info": {
+    "ko": "알림",
+    "en": "Info",
+    "web": ["common.swal.info"]
+  },
+  "common.swal.success": {
+    "ko": "성공",
+    "en": "Success",
+    "web": ["common.swal.success"]
+  },
+  "common.swal.warning": {
+    "ko": "주의",
+    "en": "Warning",
+    "web": ["common.swal.warning"]
+  },
+  "common.unsavedChanges.discard": {
+    "ko": "변경 사항 버리기",
+    "en": "Discard changes",
+    "web": ["common.unsavedChanges.discard"]
+  },
+  "common.unsavedChanges.message": {
+    "ko": "저장하지 않은 변경 사항이 사라집니다.",
+    "en": "Your unsaved changes will be lost.",
+    "web": ["common.unsavedChanges.message"],
+    "ios": ["Calendar/calendar.discard.message", "Todo/todo.confirm.discardMessage"]
+  },
+  "common.unsavedChanges.title": {
+    "ko": "변경 사항을 버릴까요?",
+    "en": "Discard changes?",
+    "web": ["common.unsavedChanges.title"],
+    "ios": ["Calendar/calendar.discard.title", "Team/team.modal.discard.title", "Todo/todo.confirm.discardTitle"]
+  }
+}

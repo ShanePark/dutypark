@@ -1,0 +1,185 @@
+{
+  "todoBoard.actions.addNew": {
+    "ko": "새 할 일 추가",
+    "en": "Add new task",
+    "web": ["todoBoard.actions.addNew"]
+  },
+  "todoBoard.actions.clear": {
+    "ko": "정리",
+    "en": "Clear",
+    "web": ["todoBoard.actions.clear"]
+  },
+  "todoBoard.actions.clearCompleted": {
+    "ko": "완료 항목 정리",
+    "en": "Clear completed",
+    "web": ["todoBoard.actions.clearCompleted"]
+  },
+  "todoBoard.actions.clickToAdd": {
+    "ko": "클릭하여 할 일 추가",
+    "en": "Click to add a task",
+    "web": ["todoBoard.actions.clickToAdd"]
+  },
+  "todoBoard.actions.untag": {
+    "ko": "제거",
+    "en": "Remove",
+    "web": ["todoBoard.actions.untag"]
+  },
+  "todoBoard.loading": {
+    "ko": "로딩 중…",
+    "en": "Loading…",
+    "web": ["todoBoard.loading"]
+  },
+  "todoBoard.messages.changeStatusFailed": {
+    "ko": "상태 변경에 실패했습니다.",
+    "en": "Failed to change the status.",
+    "web": ["todoBoard.messages.changeStatusFailed"]
+  },
+  "todoBoard.messages.changeStatusSuccess": {
+    "ko": "할 일 상태가 변경되었습니다.",
+    "en": "Task status changed.",
+    "web": ["todoBoard.messages.changeStatusSuccess"]
+  },
+  "todoBoard.messages.completeFailed": {
+    "ko": "완료 처리에 실패했습니다.",
+    "en": "Failed to complete the task.",
+    "web": ["todoBoard.messages.completeFailed"]
+  },
+  "todoBoard.messages.completeSuccess": {
+    "ko": "할 일을 완료했습니다.",
+    "en": "Task completed.",
+    "web": ["todoBoard.messages.completeSuccess"]
+  },
+  "todoBoard.messages.createFailed": {
+    "ko": "할 일 추가에 실패했습니다.",
+    "en": "Failed to add the task.",
+    "web": ["todoBoard.messages.createFailed"]
+  },
+  "todoBoard.messages.createSuccess": {
+    "ko": "할 일이 추가되었습니다.",
+    "en": "Task added.",
+    "web": ["todoBoard.messages.createSuccess"]
+  },
+  "todoBoard.messages.deleteCompletedConfirm": {
+    "ko": "내가 만든 항목은 삭제되고, 태그된 항목은 내 보드에서만 제거됩니다.",
+    "en": "Items you created will be deleted. Tagged items will only be removed from your board.",
+    "web": ["todoBoard.messages.deleteCompletedConfirm"]
+  },
+  "todoBoard.messages.deleteCompletedFailed": {
+    "ko": "완료된 할 일 정리에 실패했습니다.",
+    "en": "Failed to clear completed tasks.",
+    "web": ["todoBoard.messages.deleteCompletedFailed"]
+  },
+  "todoBoard.messages.deleteCompletedSuccess": {
+    "ko": "완료 항목을 정리했습니다.",
+    "en": "Completed items cleared.",
+    "web": ["todoBoard.messages.deleteCompletedSuccess"],
+    "ios": ["Todo/todo.success.clearCompletedTitle"]
+  },
+  "todoBoard.messages.deleteCompletedTitle": {
+    "ko": "완료 항목을 정리할까요?",
+    "en": "Clear completed items?",
+    "web": ["todoBoard.messages.deleteCompletedTitle"]
+  },
+  "todoBoard.messages.deleteConfirm": {
+    "ko": "\"{title}\" 할 일을 삭제합니다.",
+    "en": "The to-do \"{title}\" will be deleted.",
+    "web": ["todoBoard.messages.deleteConfirm"]
+  },
+  "todoBoard.messages.deleteFailed": {
+    "ko": "삭제에 실패했습니다.",
+    "en": "Failed to delete the task.",
+    "web": ["todoBoard.messages.deleteFailed"]
+  },
+  "todoBoard.messages.deleteSuccess": {
+    "ko": "할 일이 삭제되었습니다.",
+    "en": "Task deleted.",
+    "web": ["todoBoard.messages.deleteSuccess"]
+  },
+  "todoBoard.messages.deleteTitle": {
+    "ko": "할 일을 삭제할까요?",
+    "en": "Delete this to-do?",
+    "web": ["todoBoard.messages.deleteTitle"]
+  },
+  "todoBoard.messages.loadFailed": {
+    "ko": "보드를 불러오는데 실패했습니다.",
+    "en": "Failed to load the board.",
+    "web": ["todoBoard.messages.loadFailed"]
+  },
+  "todoBoard.messages.reopenFailed": {
+    "ko": "재오픈에 실패했습니다.",
+    "en": "Failed to reopen the task.",
+    "web": ["todoBoard.messages.reopenFailed"]
+  },
+  "todoBoard.messages.reopenSuccess": {
+    "ko": "할 일을 재오픈했습니다.",
+    "en": "Task reopened.",
+    "web": ["todoBoard.messages.reopenSuccess"]
+  },
+  "todoBoard.messages.reorderFailed": {
+    "ko": "순서 변경에 실패했습니다.",
+    "en": "Failed to update the order.",
+    "web": ["todoBoard.messages.reorderFailed"],
+    "ios": ["Team/team.dutyType.messages.orderFailed"]
+  },
+  "todoBoard.messages.untagConfirm": {
+    "ko": "\"{title}\" 할 일이 내 보드에서 제거됩니다.",
+    "en": "The to-do \"{title}\" will be removed from your board.",
+    "web": ["todoBoard.messages.untagConfirm"]
+  },
+  "todoBoard.messages.untagFailed": {
+    "ko": "태그 제거에 실패했습니다.",
+    "en": "Failed to remove the tag.",
+    "web": ["todoBoard.messages.untagFailed"]
+  },
+  "todoBoard.messages.untagSuccess": {
+    "ko": "할 일 태그가 제거되었습니다.",
+    "en": "To-do tag removed.",
+    "web": ["todoBoard.messages.untagSuccess"]
+  },
+  "todoBoard.messages.untagTitle": {
+    "ko": "태그를 제거할까요?",
+    "en": "Remove the tag?",
+    "web": ["todoBoard.messages.untagTitle"]
+  },
+  "todoBoard.messages.updateFailed": {
+    "ko": "할 일 수정에 실패했습니다.",
+    "en": "Failed to update the task.",
+    "web": ["todoBoard.messages.updateFailed"]
+  },
+  "todoBoard.status.done": {
+    "ko": "완료",
+    "en": "Done",
+    "web": ["todoBoard.status.done"]
+  },
+  "todoBoard.status.inProgress": {
+    "ko": "진행 중",
+    "en": "In progress",
+    "web": ["todoBoard.status.inProgress"]
+  },
+  "todoBoard.status.todo": {
+    "ko": "할 일",
+    "en": "To-do",
+    "web": ["todoBoard.status.todo"]
+  },
+  "todoBoard.statusShort.done": {
+    "ko": "완료",
+    "en": "Done",
+    "web": ["todoBoard.statusShort.done"],
+    "ios": ["Todo/todo.statusShort.done"]
+  },
+  "todoBoard.statusShort.inProgress": {
+    "ko": "진행 중",
+    "en": "Doing",
+    "web": ["todoBoard.statusShort.inProgress"]
+  },
+  "todoBoard.statusShort.todo": {
+    "ko": "할 일",
+    "en": "To-do",
+    "web": ["todoBoard.statusShort.todo"]
+  },
+  "todoBoard.statusTabsAriaLabel": {
+    "ko": "할 일 상태",
+    "en": "To-do status",
+    "web": ["todoBoard.statusTabsAriaLabel"]
+  }
+}

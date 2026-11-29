@@ -1,0 +1,228 @@
+{
+  "Guest/guest.calendar.dday.title": {
+    "ko": "D-Day",
+    "en": "D-Days",
+    "ios": ["Guest/guest.calendar.dday.title"]
+  },
+  "Guest/guest.calendar.duty": {
+    "ko": "근무",
+    "en": "Duty",
+    "ios": ["Guest/guest.calendar.duty"]
+  },
+  "Guest/guest.calendar.error.message": {
+    "ko": "이 캘린더를 볼 수 없거나 공개되어 있지 않습니다.",
+    "en": "This calendar is unavailable or is not public.",
+    "ios": ["Guest/guest.calendar.error.message"]
+  },
+  "Guest/guest.calendar.error.title": {
+    "ko": "캘린더를 열 수 없습니다",
+    "en": "Could not open the calendar",
+    "ios": ["Guest/guest.calendar.error.title"]
+  },
+  "Guest/guest.calendar.holidays": {
+    "ko": "공휴일",
+    "en": "Holidays",
+    "ios": ["Guest/guest.calendar.holidays"]
+  },
+  "Guest/guest.calendar.loading": {
+    "ko": "캘린더를 불러오는 중",
+    "en": "Loading calendar",
+    "ios": ["Guest/guest.calendar.loading"]
+  },
+  "Guest/guest.calendar.month.choose": {
+    "ko": "연월 선택",
+    "en": "Choose month",
+    "ios": ["Guest/guest.calendar.month.choose"]
+  },
+  "Guest/guest.calendar.month.current": {
+    "ko": "이번 달",
+    "en": "This month",
+    "ios": ["Guest/guest.calendar.month.current"]
+  },
+  "Guest/guest.calendar.month.format": {
+    "ko": "{arg1}년 {arg2:lld}월",
+    "en": "{arg1}/{arg2}",
+    "ios": ["Guest/guest.calendar.month.format"],
+    "iosArgs": ["arg1:lld", "arg2:02lld"]
+  },
+  "Guest/guest.calendar.month.next": {
+    "ko": "다음 월",
+    "en": "Next month",
+    "ios": ["Guest/guest.calendar.month.next"]
+  },
+  "Guest/guest.calendar.month.nextYear": {
+    "ko": "다음 연도",
+    "en": "Next year",
+    "ios": ["Guest/guest.calendar.month.nextYear"]
+  },
+  "Guest/guest.calendar.month.previous": {
+    "ko": "이전 월",
+    "en": "Previous month",
+    "ios": ["Guest/guest.calendar.month.previous"]
+  },
+  "Guest/guest.calendar.month.previousYear": {
+    "ko": "이전 연도",
+    "en": "Previous year",
+    "ios": ["Guest/guest.calendar.month.previousYear"]
+  },
+  "Guest/guest.calendar.more": {
+    "ko": "더 보기",
+    "en": "More",
+    "ios": ["Guest/guest.calendar.more"]
+  },
+  "Guest/guest.calendar.off": {
+    "ko": "휴무",
+    "en": "Off",
+    "ios": ["Guest/guest.calendar.off"]
+  },
+  "Guest/guest.calendar.report": {
+    "ko": "신고",
+    "en": "Report",
+    "ios": ["Guest/guest.calendar.report"]
+  },
+  "Guest/guest.calendar.report.loginMessage": {
+    "ko": "신고하려면 로그인이 필요합니다.",
+    "en": "You need to sign in to report.",
+    "ios": ["Guest/guest.calendar.report.loginMessage"]
+  },
+  "Guest/guest.calendar.report.loginTitle": {
+    "ko": "로그인이 필요합니다",
+    "en": "Sign-in required",
+    "ios": ["Guest/guest.calendar.report.loginTitle"]
+  },
+  "Guest/guest.calendar.schedule.empty": {
+    "ko": "일정이 없습니다",
+    "en": "No schedules",
+    "ios": ["Guest/guest.calendar.schedule.empty"]
+  },
+  "Guest/guest.calendar.schedules": {
+    "ko": "일정",
+    "en": "Schedules",
+    "ios": ["Guest/guest.calendar.schedules"]
+  },
+  "Guest/guest.calendar.share": {
+    "ko": "캘린더 공유",
+    "en": "Share calendar",
+    "ios": ["Guest/guest.calendar.share"]
+  },
+  "Guest/guest.calendar.title": {
+    "ko": "공개 캘린더",
+    "en": "Public calendar",
+    "ios": ["Guest/guest.calendar.title"]
+  },
+  "Guest/guest.calendar.today": {
+    "ko": "오늘",
+    "en": "Today",
+    "ios": ["Guest/guest.calendar.today"]
+  },
+  "Guest/guest.calendar.weekday.fri": {
+    "ko": "금",
+    "en": "Fri",
+    "ios": ["Guest/guest.calendar.weekday.fri"]
+  },
+  "Guest/guest.calendar.weekday.mon": {
+    "ko": "월",
+    "en": "Mon",
+    "ios": ["Guest/guest.calendar.weekday.mon"]
+  },
+  "Guest/guest.calendar.weekday.sat": {
+    "ko": "토",
+    "en": "Sat",
+    "ios": ["Guest/guest.calendar.weekday.sat"]
+  },
+  "Guest/guest.calendar.weekday.sun": {
+    "ko": "일",
+    "en": "Sun",
+    "ios": ["Guest/guest.calendar.weekday.sun"]
+  },
+  "Guest/guest.calendar.weekday.thu": {
+    "ko": "목",
+    "en": "Thu",
+    "ios": ["Guest/guest.calendar.weekday.thu"]
+  },
+  "Guest/guest.calendar.weekday.tue": {
+    "ko": "화",
+    "en": "Tue",
+    "ios": ["Guest/guest.calendar.weekday.tue"]
+  },
+  "Guest/guest.calendar.weekday.wed": {
+    "ko": "수",
+    "en": "Wed",
+    "ios": ["Guest/guest.calendar.weekday.wed"]
+  },
+  "Guest/guest.cta.description": {
+    "ko": "당신의 일정은 단순한 근무 그 이상이니까요. 카카오톡으로 지금 바로 시작하세요.",
+    "en": "Your schedule is more than just work. Start right now with KakaoTalk.",
+    "ios": ["Guest/guest.cta.description"]
+  },
+  "Guest/guest.feature.dday.description": {
+    "ko": "기념일, 마감일, 중요한 날. 함께 기다리고, 함께 기억해요.",
+    "en": "Anniversaries, deadlines, and meaningful dates. Wait together and remember together.",
+    "ios": ["Guest/guest.feature.dday.description"]
+  },
+  "Guest/guest.feature.duty.description": {
+    "ko": "교대근무도, 평일 근무도 한눈에 정리. 연차는 휴무로 바꾸고, 팀원들과 공유하세요.",
+    "en": "Organize shift work and standard work at a glance. Turn vacation into days off and share it with your team.",
+    "ios": ["Guest/guest.feature.duty.description"]
+  },
+  "Guest/guest.feature.holiday.description": {
+    "ko": "대한민국 공휴일이 자동으로 표시됩니다. 일정 계획이 더 쉬워집니다.",
+    "en": "South Korean public holidays appear automatically. Planning your schedule gets easier.",
+    "ios": ["Guest/guest.feature.holiday.description"]
+  },
+  "Guest/guest.feature.life.description": {
+    "ko": "아이 등하원, 응원팀 경기 일정, 모임까지. 내 일상의 모든 것을 한 곳에서 관리하세요.",
+    "en": "School runs, sports fixtures, and meetups too. Keep everything in one place.",
+    "ios": ["Guest/guest.feature.life.description"]
+  },
+  "Guest/guest.feature.share.description": {
+    "ko": "가족, 친구와 서로의 일정을 공유하세요. \"오늘 뭐 해?\" 더 이상 물어볼 필요 없어요.",
+    "en": "Share schedules with family and friends. No more asking, \"What are you doing today?\"",
+    "ios": ["Guest/guest.feature.share.description"]
+  },
+  "Guest/guest.feature.todo.description": {
+    "ko": "까먹지 않는 일상을 위한 투두 보드. 드래그로 순서 변경, 완료 체크까지.",
+    "en": "A todo board for the things you do not want to forget. Drag to reorder and check off what is done.",
+    "ios": ["Guest/guest.feature.todo.description"]
+  },
+  "Guest/guest.hero.subtitle": {
+    "ko": "근무 일정, 아이 등원, 응원하는 팀의 경기까지. 서로의 일상을 공유하고 함께 계획하세요.",
+    "en": "From work shifts to school drop-offs to your favorite team schedules. Share daily life and make plans together.",
+    "ios": ["Guest/guest.hero.subtitle"]
+  },
+  "Guest/guest.login.short": {
+    "ko": "로그인",
+    "en": "Log in",
+    "ios": ["Guest/guest.login.short"]
+  },
+  "Guest/guest.ok": {
+    "ko": "확인",
+    "en": "OK",
+    "ios": ["Guest/guest.ok"]
+  },
+  "Guest/guest.policy.error": {
+    "ko": "정책을 불러올 수 없습니다.",
+    "en": "Could not load the policy.",
+    "ios": ["Guest/guest.policy.error"]
+  },
+  "Guest/guest.policy.loading": {
+    "ko": "정책을 불러오는 중",
+    "en": "Loading policy",
+    "ios": ["Guest/guest.policy.loading"]
+  },
+  "Guest/guest.policy.terms": {
+    "ko": "이용약관",
+    "en": "Terms of Service",
+    "ios": ["Guest/guest.policy.terms"]
+  },
+  "Guest/guest.policy.unavailable": {
+    "ko": "정책을 표시할 수 없습니다.",
+    "en": "The policy is unavailable.",
+    "ios": ["Guest/guest.policy.unavailable"]
+  },
+  "Guest/guest.start": {
+    "ko": "시작하기",
+    "en": "Get started",
+    "ios": ["Guest/guest.start"]
+  }
+}

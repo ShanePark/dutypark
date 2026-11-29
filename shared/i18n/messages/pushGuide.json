@@ -1,0 +1,37 @@
+{
+  "pushGuide.allow": {
+    "ko": "알림 허용하기",
+    "en": "Enable notifications",
+    "web": ["pushGuide.allow"]
+  },
+  "pushGuide.close": {
+    "ko": "닫기",
+    "en": "Close",
+    "web": ["pushGuide.close"]
+  },
+  "pushGuide.descriptionLine1": {
+    "ko": "알림을 허용하면 근무 일정",
+    "en": "Enable notifications to get shift schedules",
+    "web": ["pushGuide.descriptionLine1"]
+  },
+  "pushGuide.descriptionLine2": {
+    "ko": "과 새 소식을 바로 받을 수 있어요!",
+    "en": "and new updates right away.",
+    "web": ["pushGuide.descriptionLine2"]
+  },
+  "pushGuide.dismissForDays": {
+    "ko": "7일간 보지 않기",
+    "en": "Hide for 7 days",
+    "web": ["pushGuide.dismissForDays"]
+  },
+  "pushGuide.subscribing": {
+    "ko": "처리 중…",
+    "en": "Processing…",
+    "web": ["pushGuide.subscribing"]
+  },
+  "pushGuide.title": {
+    "ko": "알림 허용",
+    "en": "Enable notifications",
+    "web": ["pushGuide.title"]
+  }
+}
