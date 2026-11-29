@@ -10,6 +10,8 @@ import {
   hasDestructiveAction,
   isReportConflict,
   isReportOverdue,
+  parseReportSnapshot,
+  reportSnapshotPreview,
   reportActionErrorKey,
   reportActionOptions,
   toggleReportAction,
@@ -229,5 +231,116 @@ describe('report action errors', () => {
     expect(isReportConflict(apiError(409, 'common.concurrentUpdate'))).toBe(true)
     expect(isReportConflict(apiError(400, 'report.actions.required'))).toBe(false)
     expect(isReportConflict(new Error('network'))).toBe(false)
+  })
+})
+
+describe('parseReportSnapshot', () => {
+  it('reads a member snapshot and drops the internal photo version', () => {
+    expect(parseReportSnapshot('이름: 홍길동\n프로필 사진: 있음(version 3)')).toEqual([
+      { field: 'name', value: '홍길동', valueKey: null },
+      { field: 'profilePhoto', value: '있음', valueKey: 'present' },
+    ])
+    expect(parseReportSnapshot('이름: 홍길동\n프로필 사진: 없음(version 0)')).toEqual([
+      { field: 'name', value: '홍길동', valueKey: null },
+      { field: 'profilePhoto', value: '없음', valueKey: 'none' },
+    ])
+  })
+
+  it('reads a member snapshot whose photo line has no version suffix', () => {
+    expect(parseReportSnapshot('이름: 홍길동\n프로필 사진: 있음')).toEqual([
+      { field: 'name', value: '홍길동', valueKey: null },
+      { field: 'profilePhoto', value: '있음', valueKey: 'present' },
+    ])
+  })
+
+  it('reads a schedule or todo snapshot with attachments', () => {
+    expect(parseReportSnapshot('제목: 회의\n내용: 3시 회의실\n첨부: a.png, b.pdf')).toEqual([
+      { field: 'title', value: '회의', valueKey: null },
+      { field: 'content', value: '3시 회의실', valueKey: null },
+      { field: 'attachments', value: 'a.png, b.pdf', valueKey: null },
+    ])
+  })
+
+  it('localizes a missing attachment list', () => {
+    expect(parseReportSnapshot('제목: 회의\n내용: 메모\n첨부: 없음')?.[2]).toEqual(
+      { field: 'attachments', value: '없음', valueKey: 'none' },
+    )
+  })
+
+  it('keeps empty content as an empty value', () => {
+    expect(parseReportSnapshot('제목: 회의\n내용: \n첨부: 없음')?.[1]).toEqual(
+      { field: 'content', value: '', valueKey: null },
+    )
+  })
+
+  it('keeps colons inside values verbatim', () => {
+    expect(parseReportSnapshot('제목: 회의: 2부\n내용: 시간: 3:30\n첨부: 없음')).toEqual([
+      { field: 'title', value: '회의: 2부', valueKey: null },
+      { field: 'content', value: '시간: 3:30', valueKey: null },
+      { field: 'attachments', value: '없음', valueKey: 'none' },
+    ])
+  })
+
+  it('keeps multi-line content, including lines that look like labels, inside the content', () => {
+    const snapshot = '제목: 회의\n내용: 첫 줄\n제목: 가짜\n이름: 가짜\n첨부: 가짜.png\n\n마지막 줄\n첨부: real.png'
+    expect(parseReportSnapshot(snapshot)).toEqual([
+      { field: 'title', value: '회의', valueKey: null },
+      { field: 'content', value: '첫 줄\n제목: 가짜\n이름: 가짜\n첨부: 가짜.png\n\n마지막 줄', valueKey: null },
+      { field: 'attachments', value: 'real.png', valueKey: null },
+    ])
+  })
+
+  it('keeps an unrecognised photo value verbatim', () => {
+    expect(parseReportSnapshot('이름: 홍길동\n프로필 사진: 알 수 없음')?.[1]).toEqual(
+      { field: 'profilePhoto', value: '알 수 없음', valueKey: null },
+    )
+  })
+
+  it.each([
+    [''],
+    ['자유 형식 텍스트'],
+    ['제목: 회의\n첨부: 없음'],
+    ['내용: 메모\n첨부: 없음'],
+    ['이름: 홍길동'],
+    ['이름: 홍길동\n프로필 사진: 있음\n기타: 값'],
+    ['Name: Hong\nProfile photo: yes'],
+  ])('returns null for text it cannot parse: %j', (snapshot) => {
+    expect(parseReportSnapshot(snapshot)).toBeNull()
+  })
+
+  it('returns null for a missing snapshot', () => {
+    expect(parseReportSnapshot(null)).toBeNull()
+    expect(parseReportSnapshot(undefined)).toBeNull()
+  })
+})
+
+describe('reportSnapshotPreview', () => {
+  it('shows only the value of the first-line preview the list receives', () => {
+    expect(reportSnapshotPreview('이름: 이동현')).toBe('이동현')
+    expect(reportSnapshotPreview('제목: 휴가')).toBe('휴가')
+    expect(reportSnapshotPreview('제목: 회의: 2부')).toBe('회의: 2부')
+  })
+
+  it('shows the name of a full member snapshot', () => {
+    expect(reportSnapshotPreview('이름: 홍길동\n프로필 사진: 있음(version 3)')).toBe('홍길동')
+  })
+
+  it('shows the title and a short first-line excerpt of a full content snapshot', () => {
+    expect(reportSnapshotPreview('제목: 회의\n내용: 3시 회의실\n둘째 줄\n첨부: 없음')).toBe('회의 · 3시 회의실')
+    expect(reportSnapshotPreview(`제목: 회의\n내용: ${'가'.repeat(60)}\n첨부: 없음`)).toBe(`회의 · ${'가'.repeat(40)}…`)
+  })
+
+  it('shows only the title when the content is empty', () => {
+    expect(reportSnapshotPreview('제목: 휴가\n내용: \n첨부: 없음')).toBe('휴가')
+  })
+
+  it.each([
+    [''],
+    ['자유 형식 텍스트'],
+    ['이름: '],
+    ['제목:'],
+    ['내용: 메모'],
+  ])('falls back to the raw text for %j', (preview) => {
+    expect(reportSnapshotPreview(preview)).toBe(preview)
   })
 })

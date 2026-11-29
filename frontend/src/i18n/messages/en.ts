@@ -2371,6 +2371,16 @@ export default {
           unknownAuthor: 'Author unknown (shared editing)',
           canceled: 'The reporter withdrew this report.',
         },
+        snapshotFields: {
+          name: 'Name',
+          profilePhoto: 'Profile photo',
+          title: 'Title',
+          content: 'Content',
+          attachments: 'Attachments',
+          present: 'Present',
+          none: 'None',
+          empty: '(empty)',
+        },
         targetLink: {
           member: 'View in member management',
           calendar: 'View calendar',

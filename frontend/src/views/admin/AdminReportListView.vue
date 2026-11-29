@@ -37,6 +37,7 @@ import {
   isReportConflict,
   isReportOverdue,
   reportActionErrorKey,
+  reportSnapshotPreview,
 } from '@/components/admin/reportModeration'
 import type {
   AdminReportDetailDto,
@@ -421,7 +422,7 @@ onMounted(() => {
                   <p class="mt-2 font-medium truncate text-dp-text-primary">
                     {{ t('admin.reports.row.reportedMember', { name: report.reportedMemberName || t('admin.reports.detail.values.unknownAuthor') }) }}
                   </p>
-                  <p class="text-sm truncate text-dp-text-secondary">{{ report.snapshotPreview }}</p>
+                  <p class="text-sm truncate text-dp-text-secondary">{{ reportSnapshotPreview(report.snapshotPreview) }}</p>
                   <p class="mt-1 text-xs text-dp-text-muted">
                     {{ t('admin.reports.row.reporter', { name: report.reporterName }) }}
                   </p>

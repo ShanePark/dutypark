@@ -114,6 +114,76 @@ export function buildDecisionRequest(
   return { status, dismissReason: status === 'DISMISSED' ? dismissReason : null, reason: trimmed }
 }
 
+export type ReportSnapshotField = 'name' | 'profilePhoto' | 'title' | 'content' | 'attachments'
+
+export interface ReportSnapshotEntry {
+  field: ReportSnapshotField
+  /** The stored text, verbatim. */
+  value: string
+  /** Set when the value is one of the backend's fixed Korean words, so it can be shown localized. */
+  valueKey: 'present' | 'none' | null
+}
+
+// The backend stores these fixed Korean formats (ReportService): the name and title are single lines, the
+// attachment list is the last line, and the content in between may span lines and contain label-like text.
+const MEMBER_SNAPSHOT = /^이름: ?([^\n]*)\n프로필 사진: ?([^\n]*)$/
+const CONTENT_SNAPSHOT = /^제목: ?([^\n]*)\n내용: ?([\s\S]*)\n첨부: ?([^\n]*)$/
+// The photo version is internal and not useful to an admin.
+const PROFILE_PHOTO_VALUE = /^(있음|없음)(?:\(version \d+\))?$/
+
+function snapshotEntry(field: ReportSnapshotField, value: string): ReportSnapshotEntry {
+  return { field, value, valueKey: null }
+}
+
+/** Splits a stored report snapshot into labelled fields, or returns null when it is not a known format. */
+export function parseReportSnapshot(snapshot: string | null | undefined): ReportSnapshotEntry[] | null {
+  if (!snapshot) return null
+
+  const member = MEMBER_SNAPSHOT.exec(snapshot)
+  if (member) {
+    const photo = PROFILE_PHOTO_VALUE.exec(member[2]!)
+    return [
+      snapshotEntry('name', member[1]!),
+      photo
+        ? { field: 'profilePhoto', value: photo[1]!, valueKey: photo[1] === '있음' ? 'present' : 'none' }
+        : snapshotEntry('profilePhoto', member[2]!),
+    ]
+  }
+
+  const content = CONTENT_SNAPSHOT.exec(snapshot)
+  if (content) {
+    const attachments = content[3]!
+    return [
+      snapshotEntry('title', content[1]!),
+      snapshotEntry('content', content[2]!),
+      attachments === '없음'
+        ? { field: 'attachments', value: attachments, valueKey: 'none' }
+        : snapshotEntry('attachments', attachments),
+    ]
+  }
+
+  return null
+}
+
+const PREVIEW_EXCERPT_LENGTH = 40
+// The list API sends only the snapshot's first line, so the preview may be a lone label line.
+const PREVIEW_FIRST_LINE = /^(?:이름|제목): ?(.+)$/
+
+/** A one-line, label-free preview: the member's name, or the title plus a short content excerpt. */
+export function reportSnapshotPreview(snapshot: string): string {
+  const entries = parseReportSnapshot(snapshot)
+  if (entries) {
+    const value = (field: ReportSnapshotField) => entries.find((entry) => entry.field === field)?.value.trim() ?? ''
+    const firstContentLine = value('content').split('\n')[0]!.trim()
+    const excerpt = firstContentLine.length > PREVIEW_EXCERPT_LENGTH
+      ? `${firstContentLine.slice(0, PREVIEW_EXCERPT_LENGTH)}…`
+      : firstContentLine
+    const preview = [value('name'), value('title'), excerpt].filter(Boolean).join(' · ')
+    return preview || snapshot
+  }
+  return PREVIEW_FIRST_LINE.exec(snapshot)?.[1]?.trim() || snapshot
+}
+
 type Translate = (key: string, params?: Record<string, unknown>) => string
 
 export function formatElapsedMinutes(minutes: number, t: Translate): string {

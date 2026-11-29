@@ -5,13 +5,11 @@ import type { RefreshTokenDto } from '@/types'
 import {
   AppWindow,
   Clock,
-  Monitor,
   Globe,
-  Smartphone,
   Loader2,
   LogOut,
 } from '@lucide/vue'
-import { formatSessionIp, isAppSession, sessionClientIcon, sessionClientLabelKey, sessionClientName } from './sessionClient'
+import { formatSessionIp, isAppSession, sessionClientIcon, sessionClientLabelKey, sessionClientName, sessionDeviceIcon } from './sessionClient'
 
 const props = withDefaults(defineProps<{
   tokens: RefreshTokenDto[]
@@ -117,10 +115,6 @@ function formatIp(token: RefreshTokenDto): string {
   return formatSessionIp(token.remoteAddr, t)
 }
 
-function isDesktopDevice(device: string | undefined): boolean {
-  return device === 'Other'
-}
-
 function handleDelete(token: RefreshTokenDto) {
   emit('delete', token)
 }
@@ -186,7 +180,7 @@ function handleDelete(token: RefreshTokenDto) {
                 <span>{{ formatIp(token) }}</span>
               </div>
               <div class="flex items-center gap-2 text-dp-text-secondary">
-                <component :is="isDesktopDevice(token.userAgent?.device) ? Monitor : Smartphone" class="w-4 h-4 flex-shrink-0 text-dp-text-muted" />
+                <component :is="sessionDeviceIcon(token)" class="w-4 h-4 flex-shrink-0 text-dp-text-muted" />
                 <span>{{ token.userAgent?.device || '-' }}</span>
                 <span v-if="isAppSession(token)" class="flex items-center gap-1 text-dp-text-muted">
                   <AppWindow class="w-4 h-4 flex-shrink-0" />
@@ -222,7 +216,7 @@ function handleDelete(token: RefreshTokenDto) {
               <span class="truncate">{{ formatIp(token) }}</span>
             </div>
             <div class="flex items-center gap-2 text-dp-text-secondary">
-              <component :is="isDesktopDevice(token.userAgent?.device) ? Monitor : Smartphone" class="w-4 h-4 flex-shrink-0 text-dp-text-muted" />
+              <component :is="sessionDeviceIcon(token)" class="w-4 h-4 flex-shrink-0 text-dp-text-muted" />
               <span class="truncate">{{ token.userAgent?.device || '-' }}</span>
             </div>
             <div v-if="isAppSession(token)" class="truncate flex items-center gap-1 text-dp-text-muted">
@@ -295,7 +289,7 @@ function handleDelete(token: RefreshTokenDto) {
               <div class="flex items-center gap-2 text-dp-text-secondary">
                 <span class="w-16 text-dp-text-muted">{{ t('member.sessions.deviceLabel') }}</span>
                 <span class="flex items-center gap-1">
-                  <component :is="isDesktopDevice(token.userAgent?.device) ? Monitor : Smartphone" class="w-4 h-4 text-dp-text-muted" />
+                  <component :is="sessionDeviceIcon(token)" class="w-4 h-4 text-dp-text-muted" />
                   {{ token.userAgent?.device || '-' }}
                 </span>
               </div>
@@ -339,7 +333,7 @@ function handleDelete(token: RefreshTokenDto) {
                 </td>
                 <td class="py-3 px-2">
                   <span class="flex items-center gap-1 text-dp-text-primary">
-                    <component :is="isDesktopDevice(token.userAgent?.device) ? Monitor : Smartphone" class="w-4 h-4 text-dp-text-muted" />
+                    <component :is="sessionDeviceIcon(token)" class="w-4 h-4 text-dp-text-muted" />
                     {{ token.userAgent?.device || '-' }}
                   </span>
                 </td>

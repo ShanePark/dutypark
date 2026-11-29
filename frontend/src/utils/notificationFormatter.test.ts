@@ -24,8 +24,8 @@ const templates: Record<string, string> = {
   'notifications.items.todoTaggedFallback.v1': '[{todoTitle}] TODO에 태그되었습니다.',
   'notifications.items.todoStatusTodo.v1': '{actorName}님이 [{todoTitle}] TODO를 할 일로 변경했습니다.',
   'notifications.items.todoStatusTodoFallback.v1': '[{todoTitle}] TODO가 할 일로 변경되었습니다.',
-  'notifications.items.todoStatusInProgress.v1': '{actorName}님이 [{todoTitle}] TODO를 진행중으로 변경했습니다.',
-  'notifications.items.todoStatusInProgressFallback.v1': '[{todoTitle}] TODO가 진행중으로 변경되었습니다.',
+  'notifications.items.todoStatusInProgress.v1': '{actorName}님이 [{todoTitle}] TODO를 진행 중으로 변경했습니다.',
+  'notifications.items.todoStatusInProgressFallback.v1': '[{todoTitle}] TODO가 진행 중으로 변경되었습니다.',
   'notifications.items.todoStatusDone.v1': '{actorName}님이 [{todoTitle}] TODO를 완료 처리했습니다.',
   'notifications.items.todoStatusDoneFallback.v1': '[{todoTitle}] TODO가 완료 처리되었습니다.',
   'notifications.items.inquiryAnswered.v1': '문의 [{subject}]에 답변이 등록되었습니다.',
@@ -251,7 +251,7 @@ describe('notificationFormatter', () => {
             todoTitle: '보고서 정리',
           },
         }),
-        expected: 'Shane님이 [보고서 정리] TODO를 진행중으로 변경했습니다.',
+        expected: 'Shane님이 [보고서 정리] TODO를 진행 중으로 변경했습니다.',
       },
       {
         notification: createNotification({

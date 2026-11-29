@@ -38,6 +38,7 @@ import {
   formatElapsedMinutes,
   hasDestructiveAction,
   isReportOverdue,
+  parseReportSnapshot,
   reportActionOptions,
   toggleReportAction,
 } from './reportModeration'
@@ -131,6 +132,8 @@ const decisionRequest = computed(() => props.report
   : null)
 
 const memoDirty = computed(() => memo.value.trim() !== (props.report?.adminMemo ?? '').trim())
+
+const snapshotEntries = computed(() => parseReportSnapshot(props.report?.contentSnapshot))
 
 const reportedMemberLabel = computed(() =>
   props.report?.reportedMemberName || t('admin.reports.detail.values.unknownAuthor'))
@@ -328,7 +331,15 @@ function historySummary(entry: AdminActionLogDto): string[] {
 
         <section class="rounded-2xl border border-dp-border-primary bg-dp-bg-card p-4">
           <h3 class="text-base font-semibold text-dp-text-primary">{{ t('admin.reports.detail.fields.snapshot') }}</h3>
-          <p class="mt-2 rounded-xl bg-dp-bg-tertiary p-3 text-sm whitespace-pre-wrap break-words text-dp-text-primary">{{ report.contentSnapshot }}</p>
+          <dl v-if="snapshotEntries" class="mt-2 space-y-2 rounded-xl bg-dp-bg-tertiary p-3 text-sm">
+            <div v-for="entry in snapshotEntries" :key="entry.field" class="grid gap-0.5 sm:grid-cols-[7rem_minmax(0,1fr)] sm:gap-3">
+              <dt class="text-xs font-semibold text-dp-text-muted sm:pt-0.5">{{ t(`admin.reports.detail.snapshotFields.${entry.field}`) }}</dt>
+              <dd v-if="entry.valueKey" class="text-dp-text-primary">{{ t(`admin.reports.detail.snapshotFields.${entry.valueKey}`) }}</dd>
+              <dd v-else-if="entry.value" class="whitespace-pre-wrap break-words text-dp-text-primary">{{ entry.value }}</dd>
+              <dd v-else class="text-dp-text-muted">{{ t('admin.reports.detail.snapshotFields.empty') }}</dd>
+            </div>
+          </dl>
+          <p v-else class="mt-2 rounded-xl bg-dp-bg-tertiary p-3 text-sm whitespace-pre-wrap break-words text-dp-text-primary">{{ report.contentSnapshot }}</p>
           <p v-if="report.scheduleVersion != null" class="mt-2 text-sm text-dp-text-secondary">{{ t('admin.reports.detail.evidence.versionLabel', { version: report.scheduleVersion }) }}</p>
           <details v-if="report.scheduleEvidence" class="mt-3">
             <summary class="cursor-pointer text-sm font-semibold text-dp-text-primary">{{ t('admin.reports.detail.evidence.versionHistory') }}</summary>

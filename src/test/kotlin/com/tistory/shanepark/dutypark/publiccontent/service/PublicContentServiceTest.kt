@@ -8,6 +8,7 @@ import org.junit.jupiter.api.assertDoesNotThrow
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.springframework.core.io.ClassPathResource
+import tools.jackson.databind.JsonNode
 import tools.jackson.module.kotlin.readValue
 import java.security.MessageDigest
 
@@ -85,6 +86,15 @@ class PublicContentServiceTest {
         }
 
         assertThat(visualShape("ko")).isEqualTo(visualShape("en"))
+    }
+
+    @Test
+    fun `ko guide copy uses the standard spacing and 해 주세요 form`() {
+        val ko = ClassPathResource("public-content/guide.json").inputStream.use { jsonMapper.readTree(it) }
+            .path("locales").path("ko")
+        val violations = textValues(ko).filter { Regex("할일|진행중|변경사항|해주세요|해보세요").containsMatchIn(it) }
+
+        assertThat(violations).isEmpty()
     }
 
     @Test
@@ -190,6 +200,12 @@ class PublicContentServiceTest {
         assertDoesNotThrow {
             service.validateContent("f${supplementaryLetter}uck")
         }
+    }
+
+    private fun textValues(node: JsonNode): List<String> = when {
+        node.isString -> listOf(node.asString())
+        node.isContainer -> node.values().flatMap(::textValues)
+        else -> emptyList()
     }
 
     private fun sha256(path: String): String {

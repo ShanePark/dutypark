@@ -51,6 +51,15 @@ describe('stream C copy style', () => {
     }
   })
 
+  // The templates keep their quoting, but the spacing rule has no rendering contract to break.
+  it('ko notification templates use the standard spacing', () => {
+    const templates: Array<[string, string]> = []
+    collect(ko.notifications, 'notifications', templates)
+    for (const [path, value] of templates) {
+      expect(value, `${path}: use the standard spacing`).not.toMatch(/할일|진행중|변경사항|로딩중/)
+    }
+  })
+
   it('en strings use the single ellipsis and straight quotes', () => {
     for (const [path, value] of strings(en as Record<string, unknown>)) {
       expect(value, `${path}: use the single ellipsis character`).not.toMatch(/\.\.\./)

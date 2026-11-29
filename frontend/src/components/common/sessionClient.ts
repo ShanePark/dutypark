@@ -1,4 +1,4 @@
-import { AppWindow, Globe } from '@lucide/vue'
+import { AppWindow, Globe, Monitor, MonitorSmartphone, Smartphone, Tablet } from '@lucide/vue'
 import type { RefreshTokenDto } from '@/types'
 
 /**
@@ -23,6 +23,22 @@ export function sessionClientLabelKey(token: SessionClientSource): string {
 export function sessionClientName(token: SessionClientSource, t: (key: string) => string): string {
   if (isAppSession(token)) return t('member.sessions.iosApp')
   return token.userAgent?.browser || '-'
+}
+
+const DESKTOP_OS = /^(mac ?os|windows|linux|ubuntu|fedora|debian|chrome ?os)/i
+const DESKTOP_DEVICE = /^(apple macintosh|desktop|linux desktop|chromebook)$/i
+
+/**
+ * The backend's parser (YAUAA) names Macs "Apple Macintosh" and Windows PCs "Desktop", so the device field
+ * alone cannot tell a desktop from a phone; the OS decides, and the device name only separates tablets.
+ */
+export function sessionDeviceIcon(token: Pick<RefreshTokenDto, 'userAgent'>) {
+  const os = token.userAgent?.os ?? ''
+  const device = token.userAgent?.device ?? ''
+  if (/ipad|tablet/i.test(device) || /^ipados/i.test(os)) return Tablet
+  if (/^(ios|android)/i.test(os)) return Smartphone
+  if (DESKTOP_OS.test(os) || DESKTOP_DEVICE.test(device)) return Monitor
+  return MonitorSmartphone
 }
 
 function expandIpv6(address: string): string[] | null {

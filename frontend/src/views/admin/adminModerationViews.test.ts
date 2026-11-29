@@ -30,6 +30,10 @@ function functionBody(source: string, name: string): string {
 }
 
 describe('AdminReportListView', () => {
+  it('shows the snapshot preview without its stored Korean label', () => {
+    expect(reportListView).toContain('{{ reportSnapshotPreview(report.snapshotPreview) }}')
+  })
+
   it('offers the admin status filters and keeps the filter state in the URL query', () => {
     for (const value of ['OPEN', 'RESOLVED', 'DISMISSED', 'CANCELED', 'ALL']) {
       expect(reportListView).toContain(`value: '${value}'`)
@@ -190,6 +194,13 @@ describe('AdminReportDetailModal', () => {
 
   it('renders the snapshot verbatim with its line breaks', () => {
     expect(reportDetailModal).toContain('whitespace-pre-wrap break-words text-dp-text-primary">{{ report.contentSnapshot }}')
+  })
+
+  it('shows a known snapshot format as localized fields and falls back to the raw text otherwise', () => {
+    expect(reportDetailModal).toContain('parseReportSnapshot(props.report?.contentSnapshot)')
+    expect(reportDetailModal).toContain('<dl v-if="snapshotEntries"')
+    expect(reportDetailModal).toContain("t(`admin.reports.detail.snapshotFields.${entry.field}`)")
+    expect(reportDetailModal).toContain('<p v-else class="mt-2 rounded-xl bg-dp-bg-tertiary')
   })
 })
 

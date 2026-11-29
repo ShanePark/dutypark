@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { Loader2, LogOut, Monitor, Smartphone } from '@lucide/vue'
+import { Loader2, LogOut } from '@lucide/vue'
 import adminMembersApi from '@/api/adminMembers'
 import type { AdminMemberSession } from '@/types/adminMembers'
 import { useSwal } from '@/composables/useSwal'
 import LoadingState from '@/components/common/LoadingState.vue'
 import ErrorState from '@/components/common/ErrorState.vue'
-import { formatSessionIp, sessionClientIcon, sessionClientName } from '@/components/common/sessionClient'
+import { formatSessionIp, sessionClientIcon, sessionClientName, sessionDeviceIcon } from '@/components/common/sessionClient'
 import { createLatestRequestTracker } from '@/views/admin/moderationListState'
 import { formatMemberActivity, memberActionErrorMessage } from './adminMemberPresentation'
 
@@ -91,11 +91,6 @@ function collapse() {
 
 function deviceLine(session: AdminMemberSession): string {
   return [session.userAgent?.device || '-', sessionClientName(session, t)].join(' · ')
-}
-
-/** The user-side list treats the parser's "Other" device as a desktop. */
-function isDesktop(session: AdminMemberSession): boolean {
-  return session.userAgent?.device === 'Other'
 }
 
 async function endSession(session: AdminMemberSession) {
@@ -191,7 +186,7 @@ watch(
       <ul class="admin-session-list" :aria-busy="loading">
         <li v-for="session in sessions" :key="session.id" class="flex items-center gap-3 py-2.5">
           <span class="flex w-8 h-8 flex-shrink-0 items-center justify-center rounded-full bg-dp-bg-tertiary text-dp-text-secondary">
-            <component :is="isDesktop(session) ? Monitor : Smartphone" class="w-4 h-4" aria-hidden="true" />
+            <component :is="sessionDeviceIcon(session)" class="w-4 h-4" aria-hidden="true" />
           </span>
           <div class="flex-1 min-w-0">
             <p class="flex items-center gap-1.5 text-sm font-medium text-dp-text-primary">

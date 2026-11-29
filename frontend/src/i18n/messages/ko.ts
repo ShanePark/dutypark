@@ -560,10 +560,10 @@ export default {
         v1: '[{todoTitle}] TODO가 할 일로 변경되었습니다.',
       },
       todoStatusInProgress: {
-        v1: '{actorName}님이 [{todoTitle}] TODO를 진행중으로 변경했습니다.',
+        v1: '{actorName}님이 [{todoTitle}] TODO를 진행 중으로 변경했습니다.',
       },
       todoStatusInProgressFallback: {
-        v1: '[{todoTitle}] TODO가 진행중으로 변경되었습니다.',
+        v1: '[{todoTitle}] TODO가 진행 중으로 변경되었습니다.',
       },
       todoStatusDone: {
         v1: '{actorName}님이 [{todoTitle}] TODO를 완료 처리했습니다.',
@@ -2275,6 +2275,16 @@ export default {
           none: '-',
           unknownAuthor: '작성자 특정 불가 (공동 편집)',
           canceled: '신고자가 신고를 철회했습니다.',
+        },
+        snapshotFields: {
+          name: '이름',
+          profilePhoto: '프로필 사진',
+          title: '제목',
+          content: '내용',
+          attachments: '첨부',
+          present: '있음',
+          none: '없음',
+          empty: '(비어 있음)',
         },
         targetLink: {
           member: '회원 관리에서 보기',
