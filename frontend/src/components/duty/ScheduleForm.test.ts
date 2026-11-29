@@ -31,8 +31,8 @@ describe('ScheduleForm start and end rows', () => {
 
   it('marks a broken range on both dates and both times', () => {
     // The field turns `invalid` into aria-invalid itself, which is what paints the warning border.
-    expect(scheduleForm.match(/:invalid="isTimeRangeInvalid"/g) ?? []).toHaveLength(2)
-    expect(scheduleForm.match(/:aria-invalid="isTimeRangeInvalid"/g) ?? []).toHaveLength(2)
+    expect(scheduleForm.match(/:invalid="showTimeRangeInvalid"/g) ?? []).toHaveLength(2)
+    expect(scheduleForm.match(/:aria-invalid="showTimeRangeInvalid"/g) ?? []).toHaveLength(2)
   })
 
   it('drops the rule that only hid the native date picker button', () => {

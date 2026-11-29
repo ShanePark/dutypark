@@ -5,6 +5,11 @@ import dutyCalendarContent from './DutyCalendarContent.vue?raw'
 import calendarGrid from '../common/CalendarGrid.vue?raw'
 
 describe('schedule time inline display', () => {
+  it('shows the last edit time in the shared display format (A7)', () => {
+    expect(scheduleList).toContain('{{ formatDisplayDateTime(schedule.lastEditedAt) }}')
+    expect(scheduleList).not.toContain('toLocaleString()')
+  })
+
   it('keeps the day-detail time beside the schedule title', () => {
     expect(scheduleList).toMatch(
       /<span class="schedule-primary-title[^"]*">[\s\S]*?<span v-if="formatScheduleTime\(schedule\)" class="schedule-primary-time[^"]*">[\s\S]*?\{\{ formatScheduleTime\(schedule\) \}\}[\s\S]*?<\/span>[\s\S]*?<\/span>/

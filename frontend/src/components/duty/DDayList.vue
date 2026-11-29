@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { Lock, Plus, Star } from '@lucide/vue'
+import { CalendarClock, Lock, Plus, Star } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
-import { parseDateOnly } from '@/utils/date'
+import { formatDisplayDate } from '@/utils/date'
 import type { LocalDDay } from '@/views/duty/dutyViewTypes'
 
 const props = defineProps<{
@@ -16,7 +16,7 @@ const emit = defineEmits<{
   (e: 'add'): void
 }>()
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
 
 // State only changes colour; every row keeps the same geometry.
 function stateClass(calc: number): string {
@@ -24,12 +24,6 @@ function stateClass(calc: number): string {
   if (calc <= 3) return 'dday-row--urgent'
   if (calc <= 14) return 'dday-row--soon'
   return 'dday-row--future'
-}
-
-function formatDate(dateStr: string): string {
-  const [year = '', month = '', day = ''] = dateStr.split('-')
-  const weekday = parseDateOnly(dateStr).toLocaleDateString(locale.value, { weekday: 'short' })
-  return `${year}.${month}.${day} (${weekday})`
 }
 
 function isPinned(dday: LocalDDay): boolean {
@@ -82,7 +76,7 @@ function isPinned(dday: LocalDDay): boolean {
             <Lock v-if="dday.isPrivate" class="dday-row__lock-icon" aria-hidden="true" />
           </span>
           <span class="dday-row__title" data-testid="dday-title" :title="dday.title">{{ dday.title }}</span>
-          <span class="dday-row__date" data-testid="dday-date">{{ formatDate(dday.date) }}</span>
+          <span class="dday-row__date" data-testid="dday-date">{{ formatDisplayDate(dday.date) }}</span>
         </button>
         <button
           type="button"
@@ -97,6 +91,20 @@ function isPinned(dday: LocalDDay): boolean {
         </button>
       </li>
     </ul>
+
+    <div v-else-if="isMyCalendar" class="dday-empty m-only" data-testid="dday-empty">
+      <CalendarClock class="dday-empty__icon" aria-hidden="true" />
+      <p class="dday-empty__text">{{ t('duty.ddayList.empty') }}</p>
+      <button
+        type="button"
+        class="dday-empty__add"
+        data-testid="dday-empty-add"
+        @click="emit('add')"
+      >
+        <Plus class="dday-section__add-icon" aria-hidden="true" />
+        <span>{{ t('duty.ddayList.add') }}</span>
+      </button>
+    </div>
   </section>
 </template>
 
@@ -161,6 +169,51 @@ function isPinned(dday: LocalDDay): boolean {
   border: 1px solid var(--dp-border-primary);
   border-radius: 6px;
   background: var(--dp-bg-card);
+}
+
+/* Phone only (`m-only`): an empty list keeps the section from looking broken. */
+.dday-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1.25rem 1rem;
+  border: 1px solid var(--dp-border-primary);
+  border-radius: 6px;
+  background: var(--dp-bg-card);
+  text-align: center;
+}
+
+.dday-empty__icon {
+  width: 24px;
+  height: 24px;
+  color: var(--dp-text-muted);
+}
+
+.dday-empty__text {
+  margin: 0;
+  font-size: 14px;
+  color: var(--dp-text-secondary);
+}
+
+.dday-empty__add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--dp-border-secondary);
+  border-radius: 8px;
+  color: var(--dp-text-primary);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dday-empty__add:focus-visible {
+  outline: 2px solid var(--dp-accent);
+  outline-offset: 2px;
 }
 
 /* Mobile (<640px): D-N | lock | title over date | star, fixed 58px row. */

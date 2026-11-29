@@ -24,6 +24,8 @@ const mocks = vi.hoisted(() => ({
   showError: vi.fn(),
   confirm: vi.fn(),
   confirmDelete: vi.fn(),
+  confirmAction: vi.fn(),
+  scheduleComplete: vi.fn(),
   toastSuccess: vi.fn(),
   toastInfo: vi.fn(),
   ddayApi: {
@@ -94,6 +96,7 @@ vi.mock('@/composables/useSwal', () => ({
     showError: mocks.showError,
     confirm: mocks.confirm,
     confirmDelete: mocks.confirmDelete,
+    confirmAction: mocks.confirmAction,
     toastSuccess: mocks.toastSuccess,
     toastInfo: mocks.toastInfo,
   }),
@@ -122,6 +125,8 @@ vi.mock('@lucide/vue', async () => {
     RotateCcw: icon,
     Lock: icon,
     Unlock: icon,
+    AlertCircle: icon,
+    AlertTriangle: icon,
   }
 })
 
@@ -187,10 +192,16 @@ vi.mock('@/components/duty/DDayDetailModal.vue', async () => {
       emits: ['close', 'edit', 'delete', 'toggle-pin'],
       setup(props, { emit }) {
         return () => props.isOpen && props.dday
-          ? h('button', {
-            'data-test': 'dday-edit',
-            onClick: () => emit('edit', props.dday),
-          }, 'edit')
+          ? h('div', [
+            h('button', {
+              'data-test': 'dday-edit',
+              onClick: () => emit('edit', props.dday),
+            }, 'edit'),
+            h('button', {
+              'data-test': 'dday-delete',
+              onClick: () => emit('delete', props.dday),
+            }, 'delete'),
+          ])
           : null
       },
     }),
@@ -209,8 +220,8 @@ vi.mock('@/components/duty/DayDetailModal.vue', () => ({
     emits: ['create-schedule', 'edit-schedule'],
     setup(props, { emit }) {
       return () => h('div', { 'data-test': 'day-detail', 'data-open': props.isOpen }, [
-        h('button', { 'data-test': 'create-schedule', onClick: () => emit('create-schedule', scheduleData) }),
-        h('button', { 'data-test': 'edit-schedule', onClick: () => emit('edit-schedule', { ...scheduleData, id: 'existing-id' }) }),
+        h('button', { 'data-test': 'create-schedule', onClick: () => emit('create-schedule', { ...scheduleData, complete: mocks.scheduleComplete }) }),
+        h('button', { 'data-test': 'edit-schedule', onClick: () => emit('edit-schedule', { ...scheduleData, id: 'existing-id', complete: mocks.scheduleComplete }) }),
       ])
     },
   }),
@@ -450,6 +461,11 @@ function saveButton(root: HostNode): HostNode {
   return node
 }
 
+function inlineError(root: HostNode): string | null {
+  const node = findHostNode(root, candidate => candidate.props.role === 'alert')
+  return node ? hostText(node).trim() : null
+}
+
 function enterTitle(root: HostNode, title: string) {
   triggerHost(titleInput(root), 'onInput', { target: { value: title } })
 }
@@ -544,7 +560,8 @@ describe('DutyView D-Day saves', () => {
 
     expect(mocks.filterStore.isBlocked).toHaveBeenCalledWith('금지')
     expect(mocks.ddayApi.saveDDay).not.toHaveBeenCalled()
-    expect(mocks.showError).toHaveBeenCalledWith('client-filtered-message')
+    expect(mocks.showError).not.toHaveBeenCalled()
+    expect(inlineError(mounted.root)).toBe('client-filtered-message')
     expect(titleInput(mounted.root).value).toBe('금지')
     closeMounted(mounted)
   })
@@ -582,9 +599,52 @@ describe('DutyView D-Day saves', () => {
     triggerHost(saveButton(mounted.root), 'onClick')
     await flush()
 
-    expect(mocks.showError).toHaveBeenCalledWith('server-filtered-message')
+    expect(mocks.showError).not.toHaveBeenCalled()
+    expect(inlineError(mounted.root)).toBe('server-filtered-message')
     expect(titleInput(mounted.root).value).toBe('서버 차단')
     expect(saveButton(mounted.root).props.disabled).toBe(false)
+    closeMounted(mounted)
+  })
+
+  it('clears the inline save error on the next edit and on the next attempt', async () => {
+    mocks.ddayApi.saveDDay.mockRejectedValueOnce({ status: 400, code: 'contentFilter.blocked' })
+    const mounted = await mountDutyView()
+    openAddModal(mounted.root)
+    await flush()
+    enterTitle(mounted.root, '서버 차단')
+    triggerHost(saveButton(mounted.root), 'onClick')
+    await flush()
+    expect(inlineError(mounted.root)).toBe('server-filtered-message')
+
+    enterTitle(mounted.root, '서버 차단 수정')
+    await flush()
+    expect(inlineError(mounted.root)).toBeNull()
+
+    mocks.ddayApi.saveDDay.mockRejectedValueOnce({ status: 400, code: 'contentFilter.blocked' })
+    triggerHost(saveButton(mounted.root), 'onClick')
+    await flush()
+    expect(inlineError(mounted.root)).toBe('server-filtered-message')
+    closeMounted(mounted)
+  })
+
+  it('starts a reopened D-Day form without the previous save error', async () => {
+    mocks.ddayApi.saveDDay.mockRejectedValueOnce({ status: 400, code: 'contentFilter.blocked' })
+    const mounted = await mountDutyView()
+    openAddModal(mounted.root)
+    await flush()
+    enterTitle(mounted.root, '서버 차단')
+    triggerHost(saveButton(mounted.root), 'onClick')
+    await flush()
+    expect(inlineError(mounted.root)).toBe('server-filtered-message')
+
+    const cancel = findHostNode(mounted.root, node =>
+      node.type === 'button' && hostText(node).includes('common.actions.cancel'))
+    if (!cancel) throw new Error('Could not find the D-Day cancel button')
+    triggerHost(cancel, 'onClick')
+    await flush()
+    openAddModal(mounted.root)
+    await flush()
+    expect(inlineError(mounted.root)).toBeNull()
     closeMounted(mounted)
   })
 
@@ -1174,9 +1234,91 @@ describe('DutyView schedule save outcomes', () => {
     const mounted = await mountDutyView()
     triggerHost(nodeByDataTest(mounted.root, 'create-schedule'), 'onClick')
     await flush()
-    expect(mocks.showError).toHaveBeenCalledWith('duty.schedule.messages.createFailed')
+    expect(mocks.scheduleComplete).toHaveBeenCalledWith(false, 'duty.schedule.messages.createFailed')
+    expect(mocks.showError).not.toHaveBeenCalled()
     expect(mocks.toastInfo).not.toHaveBeenCalled()
     expect(mocks.toastSuccess).not.toHaveBeenCalled()
+    closeMounted(mounted)
+  })
+
+  it('tells the editor that a new schedule was saved so it can close', async () => {
+    mocks.scheduleApi.saveSchedule.mockResolvedValue({ id: 'new-id', created: true })
+    const mounted = await mountDutyView()
+    triggerHost(nodeByDataTest(mounted.root, 'create-schedule'), 'onClick')
+    await flush()
+    expect(mocks.scheduleComplete).toHaveBeenCalledWith(true)
+    closeMounted(mounted)
+  })
+
+  it.each([
+    [409, 'duty.schedule.messages.versionConflict'],
+    [500, 'duty.schedule.messages.updateFailed'],
+  ])('hands an update failure (%s) to the editor to show inline', async (status, message) => {
+    mocks.scheduleApi.saveSchedule.mockRejectedValue({ response: { status } })
+    const mounted = await mountDutyView()
+    triggerHost(nodeByDataTest(mounted.root, 'edit-schedule'), 'onClick')
+    await flush()
+    expect(mocks.scheduleComplete).toHaveBeenCalledWith(false, message)
+    expect(mocks.showError).not.toHaveBeenCalled()
+    closeMounted(mounted)
+  })
+})
+
+describe('DutyView confirmations', () => {
+  it('asks which D-Day to delete through the shared confirmation', async () => {
+    mocks.ddayApi.getMyDDays.mockResolvedValue({ data: [makeDDay({ id: 7, title: '이전 제목' })] })
+    mocks.confirmAction.mockResolvedValue(true)
+    mocks.ddayApi.deleteDDay.mockResolvedValue({})
+    const mounted = await mountDutyView()
+    triggerHost(nodeByDataTest(mounted.root, 'dday-open-7'), 'onClick')
+    await flush()
+    triggerHost(nodeByDataTest(mounted.root, 'dday-delete'), 'onClick')
+    await flush()
+
+    expect(mocks.confirmAction).toHaveBeenCalledWith({
+      title: 'duty.dday.messages.deleteTitle',
+      message: 'duty.dday.messages.deleteConfirm',
+      params: { title: '이전 제목' },
+      confirmLabel: 'common.actions.delete',
+      destructive: true,
+    })
+    expect(mocks.confirmDelete).not.toHaveBeenCalled()
+    expect(mocks.ddayApi.deleteDDay).toHaveBeenCalledWith(7)
+    closeMounted(mounted)
+  })
+
+  it('keeps the D-Day when the confirmation is cancelled', async () => {
+    mocks.ddayApi.getMyDDays.mockResolvedValue({ data: [makeDDay({ id: 7 })] })
+    mocks.confirmAction.mockResolvedValue(false)
+    const mounted = await mountDutyView()
+    triggerHost(nodeByDataTest(mounted.root, 'dday-open-7'), 'onClick')
+    await flush()
+    triggerHost(nodeByDataTest(mounted.root, 'dday-delete'), 'onClick')
+    await flush()
+    expect(mocks.ddayApi.deleteDDay).not.toHaveBeenCalled()
+    closeMounted(mounted)
+  })
+})
+
+describe('DutyView load states', () => {
+  it('shows the shared error state with a retry when the view fails to load', async () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
+    mocks.dutyApi.getDuties.mockRejectedValueOnce(new Error('duties unavailable'))
+    const mounted = await mountDutyView()
+
+    const alert = findHostNode(mounted.root, node => node.props.role === 'alert')
+    expect(alert).not.toBeNull()
+    expect(hostText(alert!)).toContain('duty.view.loadDutiesFailed')
+    const retry = findHostNode(alert!, node => node.type === 'button')
+    expect(retry).not.toBeNull()
+    expect(hostText(retry!)).toContain('duty.view.retry')
+
+    const requests = mocks.dutyApi.getDuties.mock.calls.length
+    triggerHost(retry!, 'onClick')
+    await flush()
+    expect(mocks.dutyApi.getDuties).toHaveBeenCalledTimes(requests + 1)
+    expect(findHostNode(mounted.root, node => node.props.role === 'alert')).toBeNull()
+    consoleError.mockRestore()
     closeMounted(mounted)
   })
 })

@@ -432,16 +432,17 @@ export default {
       detailRequired: 'Please describe the problem when you choose Other.',
       alsoBlock: 'Block this user',
       submit: 'Submit report',
-      submitting: 'Submitting...',
+      submitting: 'Submitting…',
     },
+    versionLabel: 'Reported version {version}',
     messages: {
       submitted: 'Your report was received. We will review it within 24 hours.',
       submitFailed: 'Failed to submit the report.',
     },
     login: {
-      title: 'Login required',
+      title: 'Log in?',
       message: 'You need to log in to report.',
-      confirm: 'Go to login',
+      confirm: 'Log in',
     },
     block: {
       title: 'Block this user?',
@@ -1321,10 +1322,10 @@ export default {
   duty: {
     common: {
       off: 'Off',
-      uploading: 'Uploading...',
+      uploading: 'Uploading…',
     },
     view: {
-      loading: 'Loading calendar...',
+      loading: 'Loading calendar…',
       retry: 'Retry',
       loadDataFailed: 'Failed to load calendar data.',
       loadDutiesFailed: 'Failed to load duties.',
@@ -1360,7 +1361,7 @@ export default {
       focusedDay: '{month}/{day}',
       prevDay: 'Previous day',
       nextDay: 'Next day',
-      loading: 'Loading duty types...',
+      loading: 'Loading duty types…',
       empty: 'No duty types available.',
       compare: 'Compare duties',
       editMode: 'Edit mode',
@@ -1372,7 +1373,8 @@ export default {
     dday: {
       messages: {
         saveFailed: 'Failed to save the D-Day.',
-        deleteConfirm: 'Delete the D-Day "{title}"?',
+        deleteTitle: 'Delete D-Day?',
+        deleteConfirm: 'Delete the D-Day "{title}"? This cannot be undone.',
         deleteFailed: 'Failed to delete the D-Day.',
       },
     },
@@ -1382,6 +1384,7 @@ export default {
       add: 'Add D-Day',
       pinToCalendar: 'Pin to calendar',
       unpin: 'Unpin',
+      empty: 'No D-Days',
     },
     ddayModal: {
       addTitle: 'Add D-Day',
@@ -1401,7 +1404,7 @@ export default {
         plusWeek: '+7 days',
       },
       save: 'Save',
-      saving: 'Saving...',
+      saving: 'Saving…',
     },
     ddayDetail: {
       title: 'D-Day details',
@@ -1454,7 +1457,8 @@ export default {
         createFailed: 'Failed to save the schedule.',
         updateFailed: 'Failed to update the schedule.',
         versionConflict: 'Someone else changed this schedule. Your input is kept. Check the latest schedule before editing again.',
-        deleteConfirm: 'Delete the schedule “{title}”?',
+        deleteTitle: 'Delete schedule?',
+        deleteConfirm: 'Delete "{title}"? Deleted schedules cannot be restored.',
         deleted: 'The schedule has been deleted.',
         deleteFailed: 'Failed to delete the schedule.',
         reordered: 'The schedule order has been updated.',
@@ -1476,11 +1480,9 @@ export default {
       failed: 'Failed to search schedules.',
     },
     untagConfirm: {
-      title: 'Remove tag',
-      message: 'Remove the schedule “{title}” from your calendar?',
-      warning1: 'The schedule will remain on the owner’s calendar.',
-      warning2: 'Only your tag will be removed.',
-      action: 'Remove tag',
+      title: 'Remove your tag?',
+      message: 'Remove yourself from "{title}"? The schedule remains on its owner\'s calendar.',
+      action: 'Remove',
     },
     todo: {
       status: {
@@ -1517,7 +1519,7 @@ export default {
         owner: 'Owner',
         taggedTodo: 'Tagged task',
         taggedFriends: 'Tagged friends',
-        loadingAttachments: 'Loading attachments...',
+        loadingAttachments: 'Loading attachments…',
       },
       messages: {
         updateFailed: 'Failed to update the to-do.',
@@ -1525,10 +1527,11 @@ export default {
         reopenFailed: 'Failed to reopen the to-do.',
         statusChanged: 'The status has been updated.',
         statusChangeFailed: 'Failed to update the status.',
-        deleteConfirm: 'Delete the to-do “{title}”?',
+        deleteTitle: 'Delete to-do?',
+        deleteConfirm: 'Delete the to-do "{title}"? Deleted to-dos cannot be restored.',
         deleteFailed: 'Failed to delete the to-do.',
-        untagTitle: 'Remove tag',
-        untagConfirm: 'Remove the to-do “{title}” from your list?',
+        untagTitle: 'Remove your tag?',
+        untagConfirm: 'Remove yourself from the to-do "{title}"? It is removed from your list only.',
         untagged: 'The to-do tag has been removed.',
         untagFailed: 'Failed to remove the to-do tag.',
       },

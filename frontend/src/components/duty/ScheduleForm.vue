@@ -35,13 +35,14 @@ export function endFollowingStart(
 </script>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { Check, Clock, X } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 import FileUploader from '@/components/common/FileUploader.vue'
 import CharacterCounter from '@/components/common/CharacterCounter.vue'
 import FriendTagSelector from '@/components/common/FriendTagSelector.vue'
 import DatePickerField from '@/components/common/DatePickerField.vue'
+import { useTouchedFields } from '@/composables/useTouchedFields'
 import type { NormalizedAttachment, TaggableFriend } from '@/types'
 import type { CalendarVisibility } from '@/utils/visibility'
 
@@ -145,6 +146,15 @@ const isTimeRangeInvalid = computed(() =>
   isRangeInvalid(props.form.startDateTime, props.form.endDateTime)
 )
 
+// A5: a field shows as invalid only once the user has left it empty or changed the range.
+const { touch, showInvalid } = useTouchedFields<'title' | 'range'>()
+watch(() => props.form.content, (content) => {
+  if (!content.trim()) touch('title')
+})
+watch(() => [props.form.startDateTime, props.form.endDateTime], () => touch('range'))
+const showTitleInvalid = computed(() => showInvalid('title', isTitleMissing.value))
+const showTimeRangeInvalid = computed(() => showInvalid('range', isTimeRangeInvalid.value))
+
 function getSessionId() {
   return fileUploaderRef.value?.getSessionId() || null
 }
@@ -187,7 +197,8 @@ defineExpose({
           maxlength="50"
           class="schedule-form__input schedule-form__input--with-counter w-full px-3 py-1.5 sm:py-2 rounded-lg focus:ring-2 focus:ring-dp-accent focus:border-transparent form-control"
           :placeholder="t('duty.schedule.placeholders.title')"
-          :aria-invalid="isTitleMissing"
+          :aria-invalid="showTitleInvalid"
+          @blur="touch('title')"
         />
         <div class="schedule-form__counter pointer-events-none absolute right-2 top-1/2 -translate-y-1/2">
           <CharacterCounter :current="form.content.length" :max="50" />
@@ -210,7 +221,7 @@ defineExpose({
       <DatePickerField
         v-else
         v-model="startDate"
-        :invalid="isTimeRangeInvalid"
+        :invalid="showTimeRangeInvalid"
         :aria-label="t('duty.schedule.fields.startDateTime')"
         class="schedule-form__date"
         @backdrop-dismiss="emit('date-picker-backdrop-dismiss')"
@@ -222,8 +233,8 @@ defineExpose({
             type="time"
             :aria-label="t('duty.schedule.fields.startDateTime')"
             class="schedule-form__input schedule-form__time px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg focus:ring-2 focus:ring-dp-accent focus:border-transparent form-control"
-            :class="{ 'schedule-form__input--invalid': isTimeRangeInvalid }"
-            :aria-invalid="isTimeRangeInvalid"
+            :class="{ 'schedule-form__input--invalid': showTimeRangeInvalid }"
+            :aria-invalid="showTimeRangeInvalid"
           />
           <button
             type="button"
@@ -250,7 +261,7 @@ defineExpose({
         mode="range"
         :range-start="startDate"
         :min="startDate"
-        :invalid="isTimeRangeInvalid"
+        :invalid="showTimeRangeInvalid"
         :aria-label="t('duty.schedule.fields.endDateTime')"
         class="schedule-form__date"
         @backdrop-dismiss="emit('date-picker-backdrop-dismiss')"
@@ -262,8 +273,8 @@ defineExpose({
             type="time"
             :aria-label="t('duty.schedule.fields.endDateTime')"
             class="schedule-form__input schedule-form__time px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg focus:ring-2 focus:ring-dp-accent focus:border-transparent form-control"
-            :class="{ 'schedule-form__input--invalid': isTimeRangeInvalid }"
-            :aria-invalid="isTimeRangeInvalid"
+            :class="{ 'schedule-form__input--invalid': showTimeRangeInvalid }"
+            :aria-invalid="showTimeRangeInvalid"
           />
           <button
             type="button"

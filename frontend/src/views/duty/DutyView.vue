@@ -9,7 +9,6 @@ import { resolveApiCodeMessage, resolveApiErrorMessage } from '@/utils/resolveAp
 import { buildDutyTypeCounts } from '@/utils/dutyTypeCounts'
 import { isOwnedCalendarSchedule } from '@/utils/schedulePermissions'
 import { buildLoginRoute } from '@/utils/redirect'
-import { Loader2 } from '@lucide/vue'
 
 import DayDetailModal from '@/components/duty/DayDetailModal.vue'
 import TodoDetailModal from '@/components/duty/TodoDetailModal.vue'
@@ -23,6 +22,8 @@ import DutyCalendarContent from '@/components/duty/DutyCalendarContent.vue'
 import DDayList from '@/components/duty/DDayList.vue'
 import YearMonthPicker from '@/components/common/YearMonthPicker.vue'
 import ReportModal from '@/components/common/ReportModal.vue'
+import LoadingState from '@/components/common/LoadingState.vue'
+import ErrorState from '@/components/common/ErrorState.vue'
 
 import { todoApi } from '@/api/todo'
 import { dutyApi } from '@/api/duty'
@@ -41,7 +42,7 @@ import { useContentFilterStore } from '@/stores/contentFilter'
 const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
-const { showError, confirm, confirmDelete, toastSuccess, toastInfo } = useSwal()
+const { showError, confirmAction, toastSuccess, toastInfo } = useSwal()
 const contentFilterStore = useContentFilterStore()
 const { goBack } = useNavigateBack()
 const { t } = useI18n()
@@ -109,6 +110,8 @@ const isDDayModalOpen = ref(false)
 const isDDayDetailModalOpen = ref(false)
 const isDDayEditFromDetail = ref(false)
 const isSavingDDay = ref(false)
+// A5: a failed D-Day save is shown inline in the modal, which keeps the user's input.
+const ddaySaveError = ref<string | null>(null)
 const isSearchResultModalOpen = ref(false)
 const isOtherDutiesModalOpen = ref(false)
 
@@ -1008,6 +1011,7 @@ function openDDayDetail(dday: LocalDDay) {
 
 function openDDayModal(dday?: LocalDDay) {
   selectedDDay.value = dday || null
+  ddaySaveError.value = null
   isDDayModalOpen.value = true
 }
 
@@ -1028,12 +1032,13 @@ function handleDDayTogglePin(dday: LocalDDay) {
 
 async function handleDDaySave(dday: { id?: number; title: string; date: string; isPrivate: boolean }) {
   if (isSavingDDay.value) return
+  ddaySaveError.value = null
 
   // Private D-Days are not shared UGC and are intentionally exempt from the
   // client-side community-content check. The API applies the same policy to
   // public D-Days as a final server-side guard.
   if (!dday.isPrivate && contentFilterStore.isBlocked(dday.title)) {
-    showError(t('contentFilter.blocked'))
+    ddaySaveError.value = t('contentFilter.blocked')
     return
   }
 
@@ -1070,9 +1075,9 @@ async function handleDDaySave(dday: { id?: number; title: string; date: string; 
     succeeded = true
   } catch (error) {
     console.error('Failed to save D-Day:', error)
-    showError(resolveApiErrorMessage(error, {
+    ddaySaveError.value = resolveApiErrorMessage(error, {
       fallbackKey: 'duty.dday.messages.saveFailed',
-    }, t))
+    }, t)
   } finally {
     isSavingDDay.value = false
   }
@@ -1088,7 +1093,13 @@ async function handleDDaySave(dday: { id?: number; title: string; date: string; 
 }
 
 async function deleteDDay(dday: LocalDDay) {
-  if (!await confirmDelete(t('duty.dday.messages.deleteConfirm', { title: dday.title }))) return
+  if (!await confirmAction({
+    title: 'duty.dday.messages.deleteTitle',
+    message: 'duty.dday.messages.deleteConfirm',
+    params: { title: dday.title },
+    confirmLabel: 'common.actions.delete',
+    destructive: true,
+  })) return
 
   try {
     await ddayApi.deleteDDay(dday.id)
@@ -1163,7 +1174,13 @@ async function handleTodoStatusChange(status: TodoStatus) {
 
 async function handleTodoDelete(todo: Pick<LocalTodo, 'id' | 'title'>) {
   if (pendingTodoStatusIds.value.has(todo.id)) return
-  if (!await confirmDelete(t('duty.todo.messages.deleteConfirm', { title: todo.title }))) return
+  if (!await confirmAction({
+    title: 'duty.todo.messages.deleteTitle',
+    message: 'duty.todo.messages.deleteConfirm',
+    params: { title: todo.title },
+    confirmLabel: 'common.actions.delete',
+    destructive: true,
+  })) return
   if (pendingTodoStatusIds.value.has(todo.id)) return
   const fromDetailModal = isTodoDetailModalOpen.value
   pendingTodoStatusIds.value.add(todo.id)
@@ -1184,7 +1201,13 @@ async function handleTodoDelete(todo: Pick<LocalTodo, 'id' | 'title'>) {
 
 async function handleTodoUntagSelf(todo: Pick<LocalTodo, 'id' | 'title'>) {
   if (pendingTodoStatusIds.value.has(todo.id)) return
-  if (!await confirm(t('duty.todo.messages.untagConfirm', { title: todo.title }), t('duty.todo.messages.untagTitle'))) return
+  if (!await confirmAction({
+    title: 'duty.todo.messages.untagTitle',
+    message: 'duty.todo.messages.untagConfirm',
+    params: { title: todo.title },
+    confirmLabel: 'duty.untagConfirm.action',
+    destructive: true,
+  })) return
   if (pendingTodoStatusIds.value.has(todo.id)) return
 
   pendingTodoStatusIds.value.add(todo.id)
@@ -1378,7 +1401,8 @@ async function loadFriends() {
 interface ScheduleSaveData {
   ownerMemberId?: number
   expectedVersion?: number
-  complete?: (saved: boolean) => void
+  /** Settles the editor: it closes on success and shows `errorMessage` inline on failure. */
+  complete?: (saved: boolean, errorMessage?: string) => void
   id?: string
   content: string
   description: string
@@ -1408,6 +1432,7 @@ async function handleCreateSchedule(data: ScheduleSaveData) {
       aiTimeParsingRequested: data.aiTimeParsingRequested,
     })
     await loadSchedules()
+    data.complete?.(true)
     if (result.created === false) {
       toastInfo(t('duty.schedule.messages.duplicate'))
     } else {
@@ -1415,7 +1440,7 @@ async function handleCreateSchedule(data: ScheduleSaveData) {
     }
   } catch (error) {
     console.error('Failed to create schedule:', error)
-    showError(t('duty.schedule.messages.createFailed'))
+    data.complete?.(false, t('duty.schedule.messages.createFailed'))
   }
 }
 
@@ -1442,13 +1467,18 @@ async function handleEditSchedule(data: ScheduleSaveData) {
   } catch (error) {
     const status = (error as { response?: { status?: number } }).response?.status
     if (status === 409) await loadSchedules()
-    data.complete?.(false)
-    showError(t(status === 409 ? 'duty.schedule.messages.versionConflict' : 'duty.schedule.messages.updateFailed'))
+    data.complete?.(false, t(status === 409 ? 'duty.schedule.messages.versionConflict' : 'duty.schedule.messages.updateFailed'))
   }
 }
 
 async function handleDeleteSchedule(schedule: Pick<Schedule, 'id' | 'content'>) {
-  if (!await confirmDelete(t('duty.schedule.messages.deleteConfirm', { title: schedule.content }))) return
+  if (!await confirmAction({
+    title: 'duty.schedule.messages.deleteTitle',
+    message: 'duty.schedule.messages.deleteConfirm',
+    params: { title: schedule.content },
+    confirmLabel: 'common.actions.delete',
+    destructive: true,
+  })) return
 
   try {
     await scheduleApi.deleteSchedule(schedule.id)
@@ -1495,7 +1525,11 @@ const canReportSelectedTodo = computed(
 async function requireLogin(): Promise<boolean> {
   if (isLoggedIn.value) return true
 
-  if (await confirm(t('report.login.message'), t('report.login.title'), t('report.login.confirm'))) {
+  if (await confirmAction({
+    title: 'report.login.title',
+    message: 'report.login.message',
+    confirmLabel: 'report.login.confirm',
+  })) {
     router.push(buildLoginRoute(route.fullPath))
   }
   return false
@@ -1584,7 +1618,12 @@ async function refreshAfterBlock() {
 
 async function handleBlockMember() {
   if (!isLoggedIn.value || isMyCalendar.value) return
-  if (!await confirm(t('report.block.message'), t('report.block.title'), t('report.block.confirm'))) return
+  if (!await confirmAction({
+    title: 'report.block.title',
+    message: 'report.block.message',
+    confirmLabel: 'report.block.confirm',
+    destructive: true,
+  })) return
 
   try {
     await blockApi.block(memberId.value)
@@ -1675,20 +1714,15 @@ async function showExcelUploadModal() {
 
 <template>
   <div class="max-w-4xl mx-auto px-2 sm:px-4 py-2 sm:py-4">
-    <div v-if="isLoading" class="flex items-center justify-center py-20">
-      <Loader2 class="w-8 h-8 text-dp-accent animate-spin" />
-      <span class="ml-2 text-dp-text-secondary">{{ t('duty.view.loading') }}</span>
-    </div>
+    <LoadingState v-if="isLoading" :label="t('duty.view.loading')" />
 
-    <div v-else-if="loadError" class="border rounded-lg p-4 mb-4" :style="{ backgroundColor: 'var(--dp-danger-bg)', borderColor: 'var(--dp-danger-border)' }">
-      <p class="text-dp-danger">{{ loadError }}</p>
-      <button
-        @click="loadDuties"
-        class="mt-2 px-4 py-2 bg-dp-danger text-dp-text-on-dark rounded hover:bg-dp-danger-hover transition cursor-pointer"
-      >
-        {{ t('duty.view.retry') }}
-      </button>
-    </div>
+    <ErrorState
+      v-else-if="loadError"
+      :message="loadError"
+      :retry-label="t('duty.view.retry')"
+      :retrying="isLoadingDuties"
+      @retry="loadDuties"
+    />
 
     <template v-else>
     <DutyHeaderControls
@@ -1845,6 +1879,7 @@ async function showExcelUploadModal() {
       :is-open="isDDayModalOpen"
       :dday="selectedDDay"
       :is-submitting="isSavingDDay"
+      :error="ddaySaveError"
       @close="isDDayModalOpen = false; if (isDDayEditFromDetail) { isDDayDetailModalOpen = true; isDDayEditFromDetail = false; }"
       @save="handleDDaySave"
     />

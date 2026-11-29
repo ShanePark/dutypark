@@ -3,7 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { X, ChevronLeft, ChevronRight, Calendar, Paperclip, Loader2 } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 import BaseModal from '@/components/common/BaseModal.vue'
-import { formatDateRange } from '@/utils/date'
+import { formatDisplayDateRange } from '@/utils/date'
 
 interface SearchResult {
   id: string
@@ -152,7 +152,7 @@ const pagesToShow = computed(() => {
               </p>
               <div class="flex items-center gap-1 mt-2 text-sm text-dp-text-muted">
                 <Calendar class="w-4 h-4" />
-                {{ formatDateRange(result.startDateTime, result.endDateTime) }}
+                {{ formatDisplayDateRange(result.startDateTime, result.endDateTime) }}
               </div>
             </div>
           </div>

@@ -1,8 +1,27 @@
 import { describe, expect, it } from 'vitest'
 import reportModal from './ReportModal.vue?raw'
 import { REPORT_DETAIL_MAX_LENGTH, REPORT_REASONS } from '@/types/report'
+import en from '@/i18n/messages/en'
+import ko from '@/i18n/messages/ko'
+
+function readMessage(messages: object, path: string): unknown {
+  return path.split('.').reduce<unknown>((current, segment) => {
+    if (typeof current !== 'object' || current === null) return undefined
+    return (current as Record<string, unknown>)[segment]
+  }, messages)
+}
 
 describe('ReportModal', () => {
+  it.each(Object.entries({ ko, en }))('%s resolves every literal key the sheet shows', (_locale, messages) => {
+    // A missing key renders raw (e.g. "report.versionLabel"), so each one must exist.
+    const keys = [...reportModal.matchAll(/\bt\('([\w.]+)'/g)].map((match) => match[1]!)
+    expect(keys).toContain('report.versionLabel')
+    for (const key of keys) {
+      expect(readMessage(messages, key), `missing ${key}`).toEqual(expect.any(String))
+    }
+    expect(String(readMessage(messages, 'report.versionLabel'))).toContain('{version}')
+  })
+
   it('offers every report reason as a radio option', () => {
     expect(REPORT_REASONS).toEqual([
       'SPAM',

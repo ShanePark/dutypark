@@ -3,7 +3,8 @@ import { computed } from 'vue'
 import { X, Star, Pencil, Trash2, Lock, CalendarCheck } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 import BaseModal from '@/components/common/BaseModal.vue'
-import { parseDateOnly } from '@/utils/date'
+import ToggleSwitch from '@/components/common/ToggleSwitch.vue'
+import { formatDisplayDate } from '@/utils/date'
 
 interface DDay {
   id: number
@@ -23,7 +24,7 @@ interface Props {
 
 const props = defineProps<Props>()
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
 
 const emit = defineEmits<{
   (e: 'close'): void
@@ -54,16 +55,16 @@ function handleTogglePin() {
   }
 }
 
-// Format date to Korean style
-const formattedDate = computed(() => {
+const formattedDate = computed(() => (props.dday ? formatDisplayDate(props.dday.date) : ''))
+
+// Phones follow the D-Day list's colour rule (DDayList `stateClass`); desktop keeps the badges above.
+const ddayPhoneBadgeClass = computed(() => {
   if (!props.dday) return ''
-  const date = parseDateOnly(props.dday.date)
-  return date.toLocaleDateString(locale.value, {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-    weekday: 'long',
-  })
+  const calc = props.dday.calc
+  if (calc < 0) return 'dday-detail-badge--past'
+  if (calc <= 3) return 'dday-detail-badge--urgent'
+  if (calc <= 14) return 'dday-detail-badge--soon'
+  return 'dday-detail-badge--future'
 })
 
 // Get D-Day badge color based on calc value
@@ -109,8 +110,8 @@ const ddayBadgeClass = computed(() => {
       <div class="modal-body-form-lg">
         <div class="flex items-center justify-center">
           <div
-            class="inline-flex items-center px-6 py-3 rounded-full text-2xl font-bold shadow-lg"
-            :class="ddayBadgeClass"
+            class="dday-detail-badge inline-flex items-center px-6 py-3 rounded-full text-2xl font-bold shadow-lg"
+            :class="[ddayBadgeClass, ddayPhoneBadgeClass]"
           >
             {{ dday.dDayText }}
           </div>
@@ -147,9 +148,15 @@ const ddayBadgeClass = computed(() => {
               {{ t('duty.ddayDetail.pin') }}
             </span>
           </div>
+          <ToggleSwitch
+            class="m-only"
+            :model-value="isPinned"
+            :label="t('duty.ddayDetail.pin')"
+            @update:model-value="handleTogglePin"
+          />
           <button
             @click="handleTogglePin"
-            class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors cursor-pointer"
+            class="m-hidden relative inline-flex h-6 w-11 items-center rounded-full transition-colors cursor-pointer"
             :class="isPinned ? 'bg-dp-warning' : 'bg-dp-border-secondary'"
           >
             <span
@@ -160,28 +167,28 @@ const ddayBadgeClass = computed(() => {
         </div>
       </div>
 
-      <div class="modal-actions modal-actions-between modal-footer-safe">
+      <div class="modal-actions modal-actions-between modal-footer-safe" :class="{ 'm-hidden': !canEdit }">
         <div class="flex gap-2">
           <button
             v-if="canEdit"
             @click="handleEdit"
-            class="flex items-center gap-1.5 px-3 py-2 rounded-lg transition btn-outline cursor-pointer"
+            class="m-btn m-btn-outline flex items-center gap-1.5 px-3 py-2 rounded-lg transition btn-outline cursor-pointer"
           >
             <Pencil class="w-4 h-4" />
-            {{ t('duty.ddayDetail.edit') }}
+            <span>{{ t('duty.ddayDetail.edit') }}</span>
           </button>
           <button
             v-if="canEdit"
             @click="handleDelete"
-            class="flex items-center gap-1.5 px-3 py-2 rounded-lg text-dp-danger border border-dp-danger-border hover:bg-dp-danger-soft transition cursor-pointer"
+            class="m-btn m-btn-danger flex items-center gap-1.5 px-3 py-2 rounded-lg text-dp-danger border border-dp-danger-border hover:bg-dp-danger-soft transition cursor-pointer"
           >
             <Trash2 class="w-4 h-4" />
-            {{ t('common.actions.delete') }}
+            <span>{{ t('common.actions.delete') }}</span>
           </button>
         </div>
         <button
           @click="handleClose"
-          class="px-4 py-2 rounded-lg transition btn-outline cursor-pointer"
+          class="m-hidden px-4 py-2 rounded-lg transition btn-outline cursor-pointer"
         >
           {{ t('common.actions.close') }}
         </button>
@@ -189,3 +196,43 @@ const ddayBadgeClass = computed(() => {
     </template>
   </BaseModal>
 </template>
+
+<style scoped>
+/* B1: a 12% tint of the list's state colour, so the text keeps its contrast. */
+@media (max-width: 639px) {
+  .dday-detail-badge {
+    box-shadow: none;
+    animation: none;
+  }
+
+  .dday-detail-badge--urgent {
+    color: var(--dp-danger-hover);
+    background: color-mix(in srgb, var(--dp-danger-hover) 12%, transparent);
+  }
+
+  .dday-detail-badge--soon {
+    color: var(--dp-warning-hover);
+    background: color-mix(in srgb, var(--dp-warning-hover) 12%, transparent);
+  }
+
+  .dday-detail-badge--past {
+    color: var(--dp-text-muted);
+    background: color-mix(in srgb, var(--dp-text-muted) 12%, transparent);
+  }
+
+  .dday-detail-badge--future {
+    color: var(--dp-text-primary);
+    background: var(--dp-bg-tertiary);
+  }
+
+  :global(.dark .dday-detail-badge--urgent) {
+    color: color-mix(in srgb, var(--dp-danger) 70%, white);
+    background: color-mix(in srgb, var(--dp-danger) 18%, transparent);
+  }
+
+  :global(.dark .dday-detail-badge--soon) {
+    color: color-mix(in srgb, var(--dp-warning) 85%, white);
+    background: color-mix(in srgb, var(--dp-warning) 18%, transparent);
+  }
+}
+</style>

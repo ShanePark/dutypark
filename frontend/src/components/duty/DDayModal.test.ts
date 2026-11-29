@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { h, nextTick, reactive } from 'vue'
+import ddayModalSource from './DDayModal.vue?raw'
 import {
   createHostWrapper,
   findHostNode,
@@ -58,12 +59,15 @@ vi.mock('@/components/common/DatePickerField.vue', async () => {
   const { defineComponent, h } = await import('vue')
   return {
     default: defineComponent({
-      props: { modelValue: String, disabled: Boolean },
-      setup(props) {
+      props: { modelValue: String, disabled: Boolean, invalid: Boolean },
+      emits: ['update:modelValue'],
+      setup(props, { emit }) {
         return () => h('button', {
           type: 'button',
           disabled: props.disabled,
           'data-test': 'date-picker',
+          'data-invalid': props.invalid,
+          onClear: () => emit('update:modelValue', ''),
         })
       },
     }),
@@ -86,6 +90,7 @@ vi.mock('@lucide/vue', async () => {
     Lock: icon,
     Unlock: icon,
     Loader2: icon,
+    AlertCircle: icon,
   }
 })
 
@@ -113,10 +118,12 @@ function mountDday() {
   const state = reactive<{
     isOpen: boolean
     isSubmitting: boolean
+    error: string | null
     dday: null | { id?: number; title: string; date: string; isPrivate: boolean }
   }>({
     isOpen: false,
     isSubmitting: false,
+    error: null,
     dday: null,
   })
   const saved: Array<{ id?: number; title: string; date: string; isPrivate: boolean }> = []
@@ -124,6 +131,7 @@ function mountDday() {
   const wrapper = createHostWrapper(() => h(DDayModal, {
     isOpen: state.isOpen,
     isSubmitting: state.isSubmitting,
+    error: state.error,
     dday: state.dday,
     onSave: (dday) => {
       saved.push(dday)
@@ -170,5 +178,92 @@ describe('DDayModal save state', () => {
     mounted.state.isSubmitting = false
     await flush()
     expect(buttonByClass(mounted.root, 'bg-dp-accent').props.disabled).toBe(false)
+  })
+})
+
+function datePicker(root: HostNode): HostNode {
+  const node = findHostNode(root, (candidate) => candidate.props['data-test'] === 'date-picker')
+  if (!node) throw new Error('Could not find the date picker')
+  return node
+}
+
+function inlineError(root: HostNode): string | null {
+  const node = findHostNode(root, (candidate) => candidate.props.role === 'alert')
+  return node ? hostText(node).trim() : null
+}
+
+describe('DDayModal validation and errors (A5)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
+
+  it('opens without invalid chrome and keeps save disabled until the title is filled', async () => {
+    const mounted = mountDday()
+    await flush()
+
+    expect(textInput(mounted.root).props['aria-invalid']).toBe(false)
+    expect(datePicker(mounted.root).props['data-invalid']).toBe(false)
+    expect(buttonByClass(mounted.root, 'bg-dp-accent').props.disabled).toBe(true)
+  })
+
+  it('marks the title invalid once it is left empty or cleared', async () => {
+    const mounted = mountDday()
+    await flush()
+
+    triggerHost(textInput(mounted.root), 'onBlur')
+    await flush()
+    expect(textInput(mounted.root).props['aria-invalid']).toBe(true)
+
+    triggerHost(textInput(mounted.root), 'onInput', { target: { value: '여행' } })
+    await flush()
+    expect(textInput(mounted.root).props['aria-invalid']).toBe(false)
+  })
+
+  it('marks a cleared date invalid', async () => {
+    const mounted = mountDday()
+    await flush()
+
+    triggerHost(datePicker(mounted.root), 'onClear')
+    await flush()
+    expect(datePicker(mounted.root).props['data-invalid']).toBe(true)
+  })
+
+  it('shows a save failure inline and clears it when the user edits', async () => {
+    const mounted = mountDday()
+    await flush()
+    triggerHost(textInput(mounted.root), 'onInput', { target: { value: '여행' } })
+    await flush()
+    expect(inlineError(mounted.root)).toBeNull()
+
+    mounted.state.error = 'save failed'
+    await flush()
+    expect(inlineError(mounted.root)).toBe('save failed')
+
+    triggerHost(textInput(mounted.root), 'onInput', { target: { value: '여행 2' } })
+    await flush()
+    expect(inlineError(mounted.root)).toBeNull()
+  })
+
+  it('labels the footer dismiss as cancel, never close (A1)', async () => {
+    const mounted = mountDday()
+    await flush()
+    const buttons = [] as string[]
+    const collect = (node: HostNode) => {
+      if (node.type === 'button') buttons.push(hostText(node).trim())
+      node.children.forEach(collect)
+    }
+    collect(mounted.root)
+    expect(buttons).toContain('common.actions.cancel')
+    expect(buttons).not.toContain('common.actions.close')
+  })
+
+  it('uses the shared switch for privacy on phones and keeps the desktop toggle', () => {
+    expect(ddayModalSource).toContain("import ToggleSwitch from '@/components/common/ToggleSwitch.vue'")
+    expect(ddayModalSource).toMatch(/<ToggleSwitch[^>]*class="m-only"/)
+    expect(ddayModalSource).toMatch(/class="m-hidden relative inline-flex h-6 w-11/)
+  })
+
+  it('never offers a delete action in the editor (B1)', () => {
+    expect(ddayModalSource).not.toMatch(/emit\('delete'|Trash2|common\.actions\.delete/)
   })
 })
