@@ -563,10 +563,13 @@ struct TeamView: View {
             let day = page.days[index]
             return page.duties.first { $0.year == day.year && $0.month == day.month && $0.day == day.day }
         }
+        let today = CalendarDateSupport.calendar.dateComponents([.year, .month, .day], from: Date())
         let ribbonDays = page.visibleIndices.map { index in
-            DPCalendarSpanRibbonDay(
+            let day = page.days[index]
+            return DPCalendarSpanRibbonDay(
                 dutyColor: duties[index - firstIndex]?.dutyColor,
-                isCurrentMonth: page.days[index].month == page.key.month
+                isCurrentMonth: day.month == page.key.month,
+                isToday: day.year == today.year && day.month == today.month && day.day == today.day
             )
         }
         return LazyVGrid(

@@ -298,8 +298,13 @@ struct GuestPublicCalendarView: View {
             daysFromStart: \.daysFromStart,
             totalDays: \.totalDays
         )
+        let today = CalendarDateSupport.calendar.dateComponents([.year, .month, .day], from: Date())
         let ribbonDays = visibleCalendarDays.map {
-            DPCalendarSpanRibbonDay(dutyColor: $0.duty?.dutyColor, isCurrentMonth: $0.cell.isCurrentMonth)
+            DPCalendarSpanRibbonDay(
+                dutyColor: $0.duty?.dutyColor,
+                isCurrentMonth: $0.cell.isCurrentMonth,
+                isToday: $0.cell.year == today.year && $0.cell.month == today.month && $0.cell.day == today.day
+            )
         }
         return VStack(spacing: DPCalendarCellStyle.gutterWidth) {
             DPCalendarWeekdayRow(

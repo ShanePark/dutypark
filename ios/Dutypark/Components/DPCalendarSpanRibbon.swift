@@ -156,17 +156,25 @@ nonisolated enum DPCalendarSpanRibbon {
 
     /// The stretch of a band each covered day owns, in the band's own coordinates: its
     /// tile and half of the gutter on either side, so the band changes colour in the
-    /// middle of a gutter, under the centre of that gutter's divider.
+    /// middle of a gutter, under the centre of that gutter's divider. `todayIndex` is the
+    /// covered day, if any, that is today (see `gutters`).
     static func daySpans(
         bandWidth: CGFloat,
         columnCount: Int,
         isTrueStart: Bool,
-        isTrueEnd: Bool
+        isTrueEnd: Bool,
+        todayIndex: Int? = nil
     ) -> [Range<CGFloat>] {
         guard columnCount > 0 else { return [] }
         let gutter = DPCalendarCellStyle.gutterWidth
-        let splits = gutterStarts(bandWidth: bandWidth, columnCount: columnCount, isTrueStart: isTrueStart, isTrueEnd: isTrueEnd)
-            .map { $0 + gutter / 2 }
+        let splits = gutterStarts(
+            bandWidth: bandWidth,
+            columnCount: columnCount,
+            isTrueStart: isTrueStart,
+            isTrueEnd: isTrueEnd,
+            todayIndex: todayIndex
+        )
+        .map { $0 + gutter / 2 }
         // A band not yet measured is narrower than its gutters; its spans collapse to empty
         // rather than form inverted ranges.
         let width = max(0, bandWidth)
@@ -176,32 +184,49 @@ nonisolated enum DPCalendarSpanRibbon {
 
     /// The gutters between the tiles a band covers, in the band's own coordinates: where it
     /// draws a divider, so the gutter line above and below the band runs on through it.
+    /// Today's lifted card overhangs its tile on the sides facing other days, so a gutter
+    /// beside today (`todayIndex`) moves out to the card's edge: no divider or neighbouring
+    /// colour shows inside the card.
     static func gutters(
         bandWidth: CGFloat,
         columnCount: Int,
         isTrueStart: Bool,
-        isTrueEnd: Bool
+        isTrueEnd: Bool,
+        todayIndex: Int? = nil
     ) -> [Range<CGFloat>] {
         let width = max(0, bandWidth)
-        return gutterStarts(bandWidth: bandWidth, columnCount: columnCount, isTrueStart: isTrueStart, isTrueEnd: isTrueEnd)
-            .map { start in
-                let lower = min(max(start, 0), width)
-                return lower..<min(max(start + DPCalendarCellStyle.gutterWidth, lower), width)
-            }
+        return gutterStarts(
+            bandWidth: bandWidth,
+            columnCount: columnCount,
+            isTrueStart: isTrueStart,
+            isTrueEnd: isTrueEnd,
+            todayIndex: todayIndex
+        )
+        .map { start in
+            let lower = min(max(start, 0), width)
+            return lower..<min(max(start + DPCalendarCellStyle.gutterWidth, lower), width)
+        }
     }
 
     private static func gutterStarts(
         bandWidth: CGFloat,
         columnCount: Int,
         isTrueStart: Bool,
-        isTrueEnd: Bool
+        isTrueEnd: Bool,
+        todayIndex: Int?
     ) -> [CGFloat] {
         guard columnCount > 1 else { return [] }
         let gutter = DPCalendarCellStyle.gutterWidth
         let leading = isTrueStart ? edgeInset : 0
         let insets = leading + (isTrueEnd ? edgeInset : 0)
         let tileWidth = (bandWidth + insets - CGFloat(columnCount - 1) * gutter) / CGFloat(columnCount)
-        return (1..<columnCount).map { CGFloat($0) * (tileWidth + gutter) - gutter - leading }
+        let overhang = DPCalendarTodayLift.overhang * tileWidth
+        return (1..<columnCount).map { index in
+            let start = CGFloat(index) * (tileWidth + gutter) - gutter - leading
+            if index == todayIndex { return start - overhang }
+            if index - 1 == todayIndex { return start + overhang }
+            return start
+        }
     }
 }
 
@@ -209,6 +234,8 @@ nonisolated enum DPCalendarSpanRibbon {
 nonisolated struct DPCalendarSpanRibbonDay: Equatable {
     let dutyColor: String?
     let isCurrentMonth: Bool
+    /// Today's lifted card moves the band's boundaries beside it out to the card's edges.
+    var isToday = false
 
     /// The days of the week row that holds `index` in a month grid of seven-day rows.
     static func week(containing index: Int, in days: [DPCalendarSpanRibbonDay]) -> [DPCalendarSpanRibbonDay] {
@@ -689,7 +716,8 @@ struct DPCalendarSpanRibbonBand<Title: View>: View {
             bandWidth: width,
             columnCount: days.count,
             isTrueStart: isTrueStart,
-            isTrueEnd: isTrueEnd
+            isTrueEnd: isTrueEnd,
+            todayIndex: days.firstIndex(where: \.isToday)
         )
         return zip(days, ranges).map { ($0, $1) }
     }
@@ -702,7 +730,8 @@ struct DPCalendarSpanRibbonBand<Title: View>: View {
             bandWidth: width,
             columnCount: days.count,
             isTrueStart: isTrueStart,
-            isTrueEnd: isTrueEnd
+            isTrueEnd: isTrueEnd,
+            todayIndex: days.firstIndex(where: \.isToday)
         )
         return gutters.enumerated().flatMap { index, gutter -> [(day: DPCalendarSpanRibbonDay, range: Range<CGFloat>)] in
             guard days.indices.contains(index + 1), seams.indices.contains(index) else { return [] }

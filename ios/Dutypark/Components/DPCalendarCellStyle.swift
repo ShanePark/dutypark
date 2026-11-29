@@ -421,6 +421,8 @@ nonisolated enum DPCalendarTileRing: Equatable {
 nonisolated enum DPCalendarTodayLift {
     /// The web's phone lift (1.03), which keeps the card clear of the next row's date.
     static let scale: CGFloat = 1.03
+    /// The share of its tile's length the card grows by on each side facing another day.
+    static let overhang = (scale - 1) / 2
     static let cornerRadius: CGFloat = 8
     /// The web's `0 8px 20px rgb(0 0 0 / 35%)`.
     static let shadowOpacity = 0.35
@@ -459,8 +461,7 @@ nonisolated enum DPCalendarTodayLift {
     /// another day grows by half the lift's growth, as on a mid-grid card, and each side
     /// on a grid edge stands in by `edgeInset`.
     static func liftedFrame(_ frame: CGRect, placement: Placement) -> CGRect {
-        let grow = (scale - 1) / 2
-        func side(standsIn: Bool, length: CGFloat) -> CGFloat { standsIn ? -edgeInset : grow * length }
+        func side(standsIn: Bool, length: CGFloat) -> CGFloat { standsIn ? -edgeInset : overhang * length }
         let leading = side(standsIn: placement.shift.width > 0, length: frame.width)
         let trailing = side(standsIn: placement.shift.width < 0, length: frame.width)
         let top = side(standsIn: placement.shift.height > 0, length: frame.height)
