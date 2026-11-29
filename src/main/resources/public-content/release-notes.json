@@ -40,6 +40,13 @@
         }
       },
       "entries": {
+        "pr-452": {
+          "title": "할 일 상세와 업데이트 내역 정리",
+          "changes": [
+            "할 일 상세 화면에서 작성자, 담당자, 태그된 친구를 모두 같은 모양으로 보여 주고, 담당자 체크는 할 일 카드에만 표시합니다.",
+            "업데이트 내역을 제목과 짧은 변경 목록으로 간결하게 정리했습니다."
+          ]
+        },
         "pr-451": {
           "title": "할 일 담당자 표시 정리",
           "changes": [
@@ -2220,6 +2227,13 @@
         }
       },
       "entries": {
+        "pr-452": {
+          "title": "Tidier to-do detail and release notes",
+          "changes": [
+            "The to-do detail shows the author, assignees and tagged friends in one consistent style, and the assignee check appears only on to-do cards.",
+            "Release notes are now a title and a short list of changes."
+          ]
+        },
         "pr-451": {
           "title": "Assignees in the to-do detail",
           "changes": [
@@ -4363,6 +4377,20 @@
     }
   },
   "items": [
+    {
+      "id": "pr-452",
+      "version": "2026.11.30.02",
+      "date": "2026-11-30",
+      "pr": 452,
+      "url": "https://github.com/ShanePark/dutypark/pull/452",
+      "category": "improvement",
+      "areas": [
+        "todo",
+        "guide",
+        "ui",
+        "localization"
+      ]
+    },
     {
       "id": "pr-451",
       "version": "2026.11.30",
