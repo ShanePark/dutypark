@@ -35,7 +35,7 @@
           "schedule": "일정",
           "security": "보안",
           "team": "팀",
-          "todo": "Todo",
+          "todo": "할 일",
           "ui": "화면"
         }
       },
@@ -2536,7 +2536,7 @@
           "schedule": "Schedule",
           "security": "Security",
           "team": "Team",
-          "todo": "Todo",
+          "todo": "To-do",
           "ui": "UI"
         }
       },
