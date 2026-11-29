@@ -17,6 +17,8 @@ import org.junit.jupiter.api.Test
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.mock.web.MockMultipartFile
+import org.springframework.test.context.transaction.TestTransaction
+import org.springframework.transaction.support.TransactionSynchronizationUtils
 import java.nio.file.Files
 import java.nio.file.Path
 import javax.imageio.ImageIO
@@ -515,6 +517,78 @@ class ProfilePhotoServiceTest : DutyparkIntegrationTest() {
             profilePhotoService.setProfilePhoto(loginMember, file)
         }.isInstanceOf(IllegalArgumentException::class.java)
             .hasMessageContaining("image")
+    }
+
+    @Test
+    fun `removeProfilePhotoByAdmin keeps legacy profile files when the transaction rolls back`() {
+        val member = TestData.member
+        val legacy = createLegacyProfilePhoto(member.id!!)
+
+        profilePhotoService.removeProfilePhotoByAdmin(
+            memberRepository.findById(member.id!!).orElseThrow(),
+            loginMember(member),
+        )
+        em.flush()
+
+        assertThat(attachmentRepository.findById(legacy.attachmentId)).isEmpty
+        assertThat(legacy.original).exists()
+        assertThat(legacy.thumbnail).exists()
+
+        TestTransaction.flagForRollback()
+        TestTransaction.end()
+
+        assertThat(legacy.original).exists()
+        assertThat(legacy.thumbnail).exists()
+    }
+
+    @Test
+    fun `removeProfilePhotoByAdmin deletes legacy profile files after commit`() {
+        val member = TestData.member
+        val legacy = createLegacyProfilePhoto(member.id!!)
+
+        profilePhotoService.removeProfilePhotoByAdmin(
+            memberRepository.findById(member.id!!).orElseThrow(),
+            loginMember(member),
+        )
+        em.flush()
+
+        TransactionSynchronizationUtils.triggerAfterCommit()
+
+        assertThat(legacy.original).doesNotExist()
+        assertThat(legacy.thumbnail).doesNotExist()
+    }
+
+    private data class LegacyProfilePhoto(val attachmentId: java.util.UUID, val original: Path, val thumbnail: Path)
+
+    private fun createLegacyProfilePhoto(memberId: Long): LegacyProfilePhoto {
+        val storedFilename = "legacy-photo.jpg"
+        val thumbnailFilename = "thumb-legacy-photo.png"
+        val profileDir = storagePathResolver.getStorageRoot().resolve("PROFILE/$memberId")
+        createdDirectories.add(profileDir)
+        Files.createDirectories(profileDir)
+        val original = Files.writeString(profileDir.resolve(storedFilename), "legacy original")
+        val thumbnail = Files.writeString(profileDir.resolve(thumbnailFilename), "legacy thumbnail")
+
+        val attachment = attachmentRepository.save(
+            Attachment(
+                contextType = AttachmentContextType.PROFILE,
+                contextId = memberId.toString(),
+                uploadSessionId = null,
+                originalFilename = "profile.jpg",
+                storedFilename = storedFilename,
+                contentType = "image/jpeg",
+                size = 16,
+                storagePath = profileDir.toString(),
+                createdBy = memberId,
+            ).also {
+                it.thumbnailFilename = thumbnailFilename
+                it.thumbnailContentType = "image/png"
+                it.thumbnailStatus = ThumbnailStatus.COMPLETED
+            }
+        )
+        em.flush()
+        em.clear()
+        return LegacyProfilePhoto(attachment.id, original, thumbnail)
     }
 
     private fun createTestPngImage(): ByteArray {

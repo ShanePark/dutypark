@@ -311,7 +311,7 @@ class NotificationEventListener(
                 referenceType = referenceType,
                 referenceId = referenceId,
                 payload = payload,
-            )
+            ) ?: return
             notificationId = notification.id
             sendPushNotification(notification, NotificationDto.of(notification, payload))
         } catch (e: Exception) {

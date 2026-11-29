@@ -51,7 +51,7 @@ class ScheduleUpdateNotificationListener(
                 referenceType = NotificationReferenceType.SCHEDULE,
                 referenceId = event.scheduleId.toString(),
                 payload = payload,
-            )
+            ) ?: return@forEach
             notification.eventKey = eventKey
             eventPublisher.publishEvent(ScheduleUpdateNotificationPersistedEvent(notification.id, payload))
         }

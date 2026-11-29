@@ -29,7 +29,7 @@ class ReportEvidenceService(
     /** A failed copy never blocks the report: the text snapshot is still recorded. */
     fun copyProfilePhoto(report: ContentReport, member: Member) {
         val memberId = member.id ?: return
-        if (!member.hasProfilePhoto()) return
+        // No hasProfilePhoto() guard: a legacy PROFILE attachment is still served as the member's photo.
         try {
             val source = profilePhotoService.getProfilePhotoPath(memberId) ?: return
             if (!Files.isRegularFile(source)) return

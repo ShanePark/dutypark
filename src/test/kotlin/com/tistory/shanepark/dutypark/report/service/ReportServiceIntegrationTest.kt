@@ -129,6 +129,36 @@ class ReportServiceIntegrationTest : DutyparkIntegrationTest() {
     }
 
     @Test
+    fun `report member copies a legacy profile attachment photo as evidence`() {
+        val reported = reload(TestData.member2)
+        val profileDir = storagePathResolver.getStorageRoot().resolve("PROFILE/${reported.id}")
+        Files.createDirectories(profileDir)
+        Files.write(profileDir.resolve("legacy-evidence-source.jpg"), byteArrayOf(4, 5, 6))
+        attachmentRepository.save(
+            Attachment(
+                contextType = AttachmentContextType.PROFILE,
+                contextId = reported.id.toString(),
+                uploadSessionId = null,
+                originalFilename = "profile.jpg",
+                storedFilename = "legacy-evidence-source.jpg",
+                contentType = "image/jpeg",
+                size = 3,
+                storagePath = profileDir.toString(),
+                createdBy = reported.id!!,
+            )
+        )
+        flushAndClear()
+
+        val result = reportService.createReport(TestData.member.id!!, memberReportRequest(TestData.member2))
+        flushAndClear()
+
+        val report = contentReportRepository.findById(result.id).orElseThrow()
+        assertThat(report.snapshotPhotoPath).isEqualTo("REPORT_EVIDENCE/${result.id}/photo.jpg")
+        val copy = storagePathResolver.getStorageRoot().resolve(report.snapshotPhotoPath!!)
+        assertThat(Files.readAllBytes(copy)).containsExactly(4, 5, 6)
+    }
+
+    @Test
     fun `report member without a photo file stores no evidence copy`() {
         val reported = reload(TestData.member2)
         reported.profilePhotoPath = "PROFILE/${reported.id}/missing.png"

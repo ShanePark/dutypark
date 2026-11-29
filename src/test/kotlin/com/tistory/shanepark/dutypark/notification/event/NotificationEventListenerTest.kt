@@ -1,5 +1,6 @@
 package com.tistory.shanepark.dutypark.notification.event
 
+import ch.qos.logback.classic.Level
 import ch.qos.logback.classic.Logger
 import ch.qos.logback.classic.spi.ILoggingEvent
 import ch.qos.logback.core.read.ListAppender
@@ -616,6 +617,29 @@ class NotificationEventListenerTest {
             .contains("friend_request_sent", "10", "FRIEND_REQUEST_RECEIVED", "3", "2", "Actor Name")
             .doesNotContain("push.example", "private-endpoint")
         assertThat(event.throwableProxy).isNull()
+    }
+
+    @Test
+    fun `sends no push when the notification is skipped as a repeat`() {
+        val actor = memberWithId(2L, "actor")
+        val todoId = UUID.randomUUID()
+        whenever(memberRepository.findById(actor.id!!)).thenReturn(Optional.of(actor))
+        // createNotification is left unstubbed, so the mock returns null: the skipped result.
+        val logger = LoggerFactory.getLogger(NotificationEventListener::class.java) as Logger
+        val appender = ListAppender<ILoggingEvent>().apply { start() }
+        logger.addAppender(appender)
+
+        try {
+            listener.handleTodoAssigned(
+                TodoAssignedEvent(todoId = todoId, actorId = actor.id!!, assignedMemberId = 3L, todoTitle = "title")
+            )
+        } finally {
+            logger.detachAppender(appender)
+        }
+
+        verifyNoInteractions(webPushService)
+        verifyNoInteractions(apnsPushService)
+        assertThat(appender.list.filter { it.level == Level.ERROR }).isEmpty()
     }
 
     @Test

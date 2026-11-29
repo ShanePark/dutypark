@@ -26,11 +26,13 @@ class SignupTrackingBoundary(
 
     fun backfilledCreatedDate(): LocalDateTime? {
         resolved?.let { return it.value }
+        // A failed lookup is not cached, so a transient database error does not hide the boundary
+        // until restart.
         val value = try {
             detect()
         } catch (e: Exception) {
             log.info("Signup tracking boundary unavailable: {}", e.message)
-            null
+            return null
         }
         resolved = Resolved(value)
         return value

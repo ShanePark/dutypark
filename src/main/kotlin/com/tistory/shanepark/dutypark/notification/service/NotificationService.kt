@@ -19,6 +19,10 @@ import org.springframework.data.domain.PageImpl
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import java.time.Clock
+import java.time.Duration
+import java.time.LocalDateTime
+import java.time.ZoneId
 import java.util.UUID
 
 @Service
@@ -29,8 +33,29 @@ class NotificationService(
     private val friendRequestRepository: FriendRequestRepository,
     private val notificationPayloadCodec: NotificationPayloadCodec,
     private val scheduleChangesService: ScheduleNotificationChangesService,
+    private val clock: Clock,
 ) {
     private val log = logger()
+
+    companion object {
+        val REPEAT_COOLDOWN: Duration = Duration.ofMinutes(10)
+
+        /** Toggling a tag or assignee off and on again would otherwise notify on every toggle. */
+        private val REFERENCE_COOLDOWN_TYPES = setOf(
+            NotificationType.SCHEDULE_TAGGED,
+            NotificationType.TODO_TAGGED,
+            NotificationType.TODO_ASSIGNED,
+        )
+
+        /**
+         * Cancelling and resending a request creates a new request id each time, so these repeat per
+         * actor and member pair rather than per reference.
+         */
+        private val PAIR_COOLDOWN_TYPES = setOf(
+            NotificationType.FRIEND_REQUEST_RECEIVED,
+            NotificationType.FAMILY_REQUEST_RECEIVED,
+        )
+    }
 
     @Transactional(readOnly = true)
     fun getUnreadNotifications(memberId: Long): List<NotificationDto> {
@@ -106,11 +131,27 @@ class NotificationService(
         referenceType: NotificationReferenceType?,
         referenceId: String?,
         payload: NotificationPayload
-    ): Notification {
+    ): Notification? {
         val member = memberRepository.findById(memberId).orElseThrow {
             NoSuchElementException("Member not found: $memberId")
         }
         notificationPayloadCodec.ensureCompatible(type, payload)
+        if (isRepeatWithinCooldown(memberId, type, actorId, referenceType, referenceId)) {
+            log.info(
+                "Notification skipped as a repeat: {}",
+                auditContext(
+                    mapOf(
+                        "event" to "notification_repeat_skipped",
+                        "memberId" to memberId,
+                        "actorMemberId" to actorId,
+                        "notificationType" to type,
+                        "referenceType" to referenceType,
+                        "referenceId" to referenceId,
+                    )
+                ),
+            )
+            return null
+        }
 
         val notification = Notification(
             member = member,
@@ -130,6 +171,29 @@ class NotificationService(
                 "referenceType" to referenceType, "referenceId" to referenceId),
         )
         return saved
+    }
+
+    private fun isRepeatWithinCooldown(
+        memberId: Long,
+        type: NotificationType,
+        actorId: Long?,
+        referenceType: NotificationReferenceType?,
+        referenceId: String?,
+    ): Boolean {
+        if (actorId == null) return false
+        // created_date is stamped in the system default zone.
+        val cutoff = LocalDateTime.now(clock.withZone(ZoneId.systemDefault())).minus(REPEAT_COOLDOWN)
+        return when (type) {
+            in REFERENCE_COOLDOWN_TYPES ->
+                notificationRepository.existsByMemberIdAndTypeAndActorIdAndReferenceTypeAndReferenceIdAndCreatedDateAfter(
+                    memberId, type, actorId, referenceType, referenceId, cutoff,
+                )
+            in PAIR_COOLDOWN_TYPES ->
+                notificationRepository.existsByMemberIdAndTypeAndActorIdAndCreatedDateAfter(
+                    memberId, type, actorId, cutoff,
+                )
+            else -> false
+        }
     }
 
     private fun toDto(memberId: Long, notification: Notification, source: String): NotificationDto {

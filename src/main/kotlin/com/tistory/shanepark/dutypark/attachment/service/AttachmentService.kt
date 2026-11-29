@@ -168,6 +168,34 @@ class AttachmentService(
         actor: AuditActor? = null,
         reason: String = "unspecified"
     ) {
+        deleteAttachmentFiles(attachment)
+        deleteAttachmentRecord(attachment, actor, reason)
+    }
+
+    /**
+     * Removes only the record. The caller deletes the files with [deleteAttachmentFiles], for example
+     * after its transaction commits.
+     */
+    fun deleteAttachmentRecord(
+        attachment: Attachment,
+        actor: AuditActor?,
+        reason: String,
+    ) {
+        attachmentRepository.delete(attachment)
+        log.auditEventAfterCommit(
+            event = "attachment.deleted",
+            actor = actor,
+            target = attachmentAuditTarget(attachment, actor),
+            details = mapOf(
+                "originalFilename" to attachment.originalFilename,
+                "storedFilename" to attachment.storedFilename,
+                "size" to attachment.size,
+                "reason" to reason
+            )
+        )
+    }
+
+    fun deleteAttachmentFiles(attachment: Attachment) {
         val filePath = pathResolver.resolveFilePath(
             attachment.contextType,
             attachment.contextId,
@@ -186,19 +214,6 @@ class AttachmentService(
             )
             fileSystemService.deleteFile(thumbnailPath)
         }
-
-        attachmentRepository.delete(attachment)
-        log.auditEventAfterCommit(
-            event = "attachment.deleted",
-            actor = actor,
-            target = attachmentAuditTarget(attachment, actor),
-            details = mapOf(
-                "originalFilename" to attachment.originalFilename,
-                "storedFilename" to attachment.storedFilename,
-                "size" to attachment.size,
-                "reason" to reason
-            )
-        )
     }
 
     fun finalizeSession(

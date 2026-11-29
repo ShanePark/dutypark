@@ -39,25 +39,56 @@ class SignupTrackingBoundaryTest {
         assertThat(boundary.isBeforeTracking(backfilled)).isFalse()
     }
 
+    @Test
+    fun `retries the lookup after a database error instead of caching the failure`() {
+        val jdbc = database(withHistory = false)
+        insertMembers(jdbc, backfilled, 3)
+        val boundary = SignupTrackingBoundary(jdbc)
+
+        assertThat(boundary.backfilledCreatedDate()).isNull()
+
+        createHistory(jdbc)
+
+        assertThat(boundary.backfilledCreatedDate()).isEqualTo(backfilled)
+        assertThat(boundary.isBeforeTracking(backfilled)).isTrue()
+    }
+
+    @Test
+    fun `keeps a resolved boundary once the lookup has succeeded`() {
+        val jdbc = database(withHistory = true)
+        insertMembers(jdbc, backfilled, 3)
+        val boundary = SignupTrackingBoundary(jdbc)
+
+        assertThat(boundary.backfilledCreatedDate()).isEqualTo(backfilled)
+
+        jdbc.execute("DROP TABLE flyway_schema_history")
+
+        assertThat(boundary.backfilledCreatedDate()).isEqualTo(backfilled)
+    }
+
     private fun database(withHistory: Boolean): JdbcTemplate {
         val dataSource = DriverManagerDataSource("jdbc:h2:mem:signup-${UUID.randomUUID()};DB_CLOSE_DELAY=-1", "sa", "")
         val jdbc = JdbcTemplate(dataSource)
         jdbc.execute("CREATE TABLE member (id BIGINT AUTO_INCREMENT PRIMARY KEY, created_date TIMESTAMP)")
         if (withHistory) {
-            jdbc.execute(
-                "CREATE TABLE flyway_schema_history (version VARCHAR(50), success BOOLEAN, installed_on TIMESTAMP)"
-            )
-            jdbc.update(
-                "INSERT INTO flyway_schema_history (version, success, installed_on) VALUES (?, TRUE, ?)",
-                SignupTrackingBoundary.BACKFILL_VERSION,
-                Timestamp.valueOf(installedOn),
-            )
-            jdbc.update(
-                "INSERT INTO flyway_schema_history (version, success, installed_on) VALUES ('2.2.9', TRUE, ?)",
-                Timestamp.valueOf(installedOn.plusDays(1)),
-            )
+            createHistory(jdbc)
         }
         return jdbc
+    }
+
+    private fun createHistory(jdbc: JdbcTemplate) {
+        jdbc.execute(
+            "CREATE TABLE flyway_schema_history (version VARCHAR(50), success BOOLEAN, installed_on TIMESTAMP)"
+        )
+        jdbc.update(
+            "INSERT INTO flyway_schema_history (version, success, installed_on) VALUES (?, TRUE, ?)",
+            SignupTrackingBoundary.BACKFILL_VERSION,
+            Timestamp.valueOf(installedOn),
+        )
+        jdbc.update(
+            "INSERT INTO flyway_schema_history (version, success, installed_on) VALUES ('2.2.9', TRUE, ?)",
+            Timestamp.valueOf(installedOn.plusDays(1)),
+        )
     }
 
     private fun insertMembers(jdbc: JdbcTemplate, createdDate: LocalDateTime, count: Int) {
