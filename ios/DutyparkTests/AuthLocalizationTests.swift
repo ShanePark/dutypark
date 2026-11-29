@@ -7,7 +7,7 @@ struct AuthLocalizationTests {
     func knownOAuthErrorsReadTheServerErrorCatalog() {
         #expect(
             errorCopy("auth.oauth.mobile.callback.invalid", locale: .korean)
-                == "소셜 로그인 응답이 올바르지 않습니다. 다시 시도해주세요."
+                == "소셜 로그인 응답이 올바르지 않습니다. 다시 시도해 주세요."
         )
         #expect(
             errorCopy("auth.oauth.mobile.callback.invalid", locale: .english)
@@ -15,7 +15,7 @@ struct AuthLocalizationTests {
         )
         #expect(
             errorCopy("auth.apple.credential.invalid", locale: .korean)
-                == "Apple 로그인 응답이 올바르지 않거나 만료되었습니다. 다시 시도해주세요."
+                == "Apple 로그인 응답이 올바르지 않거나 만료되었습니다. 다시 시도해 주세요."
         )
         #expect(
             errorCopy("auth.apple.credential.invalid", locale: .english)

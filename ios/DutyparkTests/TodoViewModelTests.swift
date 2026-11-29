@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 import Testing
 import UIKit
 @testable import Dutypark
@@ -575,6 +576,16 @@ struct TodoViewModelTests {
         #expect(!addClosure.contains("selectStatus("))
     }
 
+    /// The web's add card is `border: 2px dashed var(--dp-accent-border)`: half-strength
+    /// accent in light mode and the full accent in dark mode, drawn with the drop target's dash.
+    @Test
+    func addCardBorderMatchesTheWebDashedAccentBorder() {
+        #expect(TodoBoardLayout.dashedBorder.lineWidth == 2)
+        #expect(TodoBoardLayout.dashedBorder.dash == [7, 5])
+        #expect(TodoBoardLayout.addCardBorderOpacity(for: .light) == 0.5)
+        #expect(TodoBoardLayout.addCardBorderOpacity(for: .dark) == 1)
+    }
+
     @Test
     func nonEmptyColumnsOfferACompactDashedAddCardAfterTheLastCard() throws {
         let root = URL(fileURLWithPath: #filePath)
@@ -608,7 +619,10 @@ struct TodoViewModelTests {
         #expect(addCard.contains("DPColor.backgroundCard.opacity(0.6)"))
         // The card takes its column's tint, so an empty Done column is not drawn in To do's blue.
         #expect(addCard.contains(".foregroundStyle(tint)"))
-        #expect(addCard.contains("tint.opacity(0.25), style: StrokeStyle(lineWidth: DPChrome.borderWidth, dash: [5])"))
+        // The web outlines the card with a 2px dash in `--dp-accent-border`; the card keeps
+        // its column's tint at that strength and shares the drop target's dash.
+        #expect(addCard.contains(".stroke(tint.opacity(TodoBoardLayout.addCardBorderOpacity(for: colorScheme)), style: TodoBoardLayout.dashedBorder)"))
+        #expect(column.contains("style: TodoBoardLayout.dashedBorder"))
         #expect(!addCard.contains("DPColor.accent"))
         #expect(addCard.contains("RoundedRectangle(cornerRadius: DPRadius.large)"))
         #expect(addCard.contains("HStack(spacing: 6)"))

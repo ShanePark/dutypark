@@ -2,7 +2,7 @@ import Foundation
 import Testing
 
 /// The shared copy style in docs/design/shared-i18n.md ("Copy style") for the Home, Social,
-/// Todo, Settings, Support, Notifications, OAuth, Attachments and root catalogs: every locale
+/// Todo, Settings, Support, Notifications, OAuth, Attachments, Errors and root catalogs: every locale
 /// keeps straight quotes and the single-character ellipsis; Korean also asks with `~할까요?`,
 /// spaces `해 주세요` and follows the standard spacing.
 struct SharedCopyStyleTests {
@@ -19,7 +19,8 @@ struct SharedCopyStyleTests {
         "Dutypark/Resources/Notifications.xcstrings",
         "Dutypark/Resources/OAuth.xcstrings",
         "Dutypark/Resources/Attachments.xcstrings",
-        "Dutypark/Resources/Localizable.xcstrings"
+        "Dutypark/Resources/Localizable.xcstrings",
+        "Dutypark/Resources/Errors.xcstrings"
     ])
     func catalogFollowsTheSharedCopyStyle(path: String) throws {
         let catalog = try #require(

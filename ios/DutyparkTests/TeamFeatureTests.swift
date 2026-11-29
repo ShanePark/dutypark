@@ -2664,7 +2664,7 @@ struct TeamFeatureTests {
             return variations.values.flatMap { ($0 as? [String: Any] ?? [:]).values.flatMap { values($0) } }
         }
         let shared = ["...", "“", "”", "[%"]
-        let koreanOnly = ["시겠습니까", "해주세요", "할일", "진행중", "이번달", "전체공개", "변경사항"]
+        let koreanOnly = ["시겠습니까", "해주세요", "해보세요", "할일", "진행중", "이번달", "전체공개", "변경사항"]
         for (key, entry) in strings {
             let localizations = entry["localizations"] as? [String: Any] ?? [:]
             for value in values(localizations["ko"]) {

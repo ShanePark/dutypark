@@ -319,6 +319,16 @@ nonisolated enum NotificationPresentation {
         return formatter.localizedString(from: components)
     }
 
+    /// Report and moderation notices are whole sentences with no screen behind them that
+    /// repeats the wording, so they get three lines wherever a row shows them.
+    static func messageLineLimit(for type: NotificationType, ordinaryLineLimit: Int) -> Int? {
+        switch type {
+        case .scheduleUpdated: nil
+        case .reportReviewed, .profileNameReset: max(ordinaryLineLimit, 3)
+        default: ordinaryLineLimit
+        }
+    }
+
     /// Matches the locale-specific absolute timestamp shown beside relative time on the web list.
     static func absoluteDate(
         _ date: Date,
@@ -401,7 +411,7 @@ struct NotificationMessageText: View {
         VStack(alignment: .leading, spacing: 4) {
             Text(String(lines[0]))
                 .font(notification.isRead ? DPTypography.label : DPFont.bold(size: 14, relativeTo: .subheadline))
-                .lineLimit(notification.type == .scheduleUpdated ? nil : ordinaryLineLimit)
+                .lineLimit(NotificationPresentation.messageLineLimit(for: notification.type, ordinaryLineLimit: ordinaryLineLimit))
             if notification.type == .scheduleUpdated, lines.count > 1 {
                 Text(String(lines[1]))
                     .font(DPTypography.label)

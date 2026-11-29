@@ -173,7 +173,6 @@ struct RootTabView: View {
     @State private var morePath: [MoreDestination] = []
     @State private var todoTarget: TodoID?
     @State private var settingsDestination: SettingsDestination?
-    @State private var supportTab: SupportTab = .form
     @State private var supportPresentationID = 0
     // Bumped when the profile photo changes so the cached avatar in the "more" tab is
     // refetched instead of showing the replaced image.
@@ -725,14 +724,15 @@ struct RootTabView: View {
             }
         case .guide:
             PublicGuideView()
-        case .support:
+        case .support(let route):
             SupportView(
                 isSignedIn: authenticatedMember != nil,
-                initialTab: supportTab
+                initialTab: route.tab
             )
-            // The screen owns its tab once it exists, so a notification arriving while
-            // support is already open has to rebuild it to land on the history tab.
-            .id(supportPresentationID)
+            // The screen owns its tab once it exists, so only a new route may rebuild it.
+            // Root state read here can lag behind the push, and a later re-render would
+            // then rebuild the screen and drop the tab the member picked.
+            .id(route)
         case .myInfo:
             MyInfoView(
                 onProfilePhotoChanged: {
@@ -769,15 +769,15 @@ struct RootTabView: View {
             for: destination,
             requested: settingsDestination
         )
-        self.supportTab = RootNavigationPolicy.supportTab(
+        let entry = RootNavigationPolicy.moreStackEntry(
             for: destination,
-            requested: supportTab
+            supportTab: supportTab,
+            lastSupportPresentationID: supportPresentationID
         )
-        supportPresentationID = RootNavigationPolicy.supportPresentationID(
-            for: destination,
-            current: supportPresentationID
-        )
-        morePath = [destination]
+        if case .support(let route) = entry {
+            supportPresentationID = route.presentationID
+        }
+        morePath = [entry]
         selectedTab = .more
     }
 
@@ -919,7 +919,7 @@ struct RootTabView: View {
             selectedTab = .todo
             return true
         case .support(let tab):
-            openMore(.support, supportTab: tab)
+            openMore(.support(), supportTab: tab)
             return true
         case .myInfo:
             openMore(.myInfo)
@@ -1067,7 +1067,7 @@ nonisolated enum RootNavigationPolicy {
         case .guide:
             .guide
         case .support:
-            .support
+            .support()
         case .settings:
             .settings
         case .logout:
@@ -1084,22 +1084,22 @@ nonisolated enum RootNavigationPolicy {
         destination == .settings ? requested : nil
     }
 
-    // Only an explicit request asks for one of the history tabs; every other way into
-    // support opens the inquiry form, so a stale request cannot follow the member.
-    static func supportTab(
+    /// The entry a route pushes onto the "more" stack. Support carries its route in the
+    /// entry: only an explicit request opens a history tab, so a stale request cannot
+    /// follow the member, and every route gets a new presentation ID, so reopening
+    /// rebuilds the screen even when the requested tab has not changed.
+    static func moreStackEntry(
         for destination: MoreDestination,
-        requested: SupportTab?
-    ) -> SupportTab {
-        destination == .support ? (requested ?? .form) : .form
-    }
-
-    /// Reopening support must rebuild its state even when the requested tab has not
-    /// changed, because the member may have switched tabs since the previous route.
-    static func supportPresentationID(
-        for destination: MoreDestination,
-        current: Int
-    ) -> Int {
-        destination == .support ? current &+ 1 : current
+        supportTab requested: SupportTab?,
+        lastSupportPresentationID: Int
+    ) -> MoreDestination {
+        guard case .support = destination else { return destination }
+        return .support(
+            SupportRoute(
+                tab: requested ?? .form,
+                presentationID: lastSupportPresentationID &+ 1
+            )
+        )
     }
 
     static func scheduleMemberID(
@@ -1233,10 +1233,18 @@ nonisolated enum MoreDestination: Hashable, Sendable {
     case friends
     case notifications
     case guide
-    case support
+    case support(SupportRoute = SupportRoute())
     case myInfo
     case settings
     case memberCalendar(MemberCalendarRoute)
+}
+
+/// The support screen's entry on the "more" stack. The destination reads its tab and
+/// identity from here because the entry is the one value it is guaranteed to see
+/// current when the screen is pushed.
+nonisolated struct SupportRoute: Hashable, Sendable {
+    var tab: SupportTab = .form
+    var presentationID = 0
 }
 
 /// A member calendar pushed onto a tab's navigation stack. It carries the deep-link
@@ -1269,7 +1277,7 @@ nonisolated enum RootMoreDeepLinkPolicy {
         // Support is not a preference document, so it opens directly under More
         // instead of going through the settings screen.
         if components == ["support"] {
-            return .support
+            return .support()
         }
         guard components.first == "member" else { return nil }
         return .myInfo
@@ -1287,7 +1295,7 @@ nonisolated enum RootMoreDeepLinkPolicy {
         from url: URL,
         allowedHost: String = "dutypark.o-r.kr"
     ) -> SupportTab? {
-        guard destination(from: url, allowedHost: allowedHost) == .support,
+        guard case .support = destination(from: url, allowedHost: allowedHost),
               let requested = URLComponents(url: url, resolvingAgainstBaseURL: false)?
                 .queryItems?
                 .first(where: { $0.name == "tab" })?
@@ -1310,17 +1318,24 @@ private struct ImpersonationBanner: View {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(RootChromeLocalization.localizable("auth.impersonation.active"))
                         .font(DPFont.bold(size: 12, relativeTo: .caption))
+                        .lineLimit(2)
                     if let remaining = session.impersonationRemainingTime(at: context.date) {
                         Text(RootChromeLocalization.impersonationRemaining(Self.duration(remaining)))
                         .font(DPFont.light(size: 11, relativeTo: .caption2).monospacedDigit())
                     }
                 }
                 Spacer(minLength: 4)
-                Button(RootChromeLocalization.settings("settings.managed.restore")) {
+                // The way back is the one action here, so its label is never cut;
+                // the status text wraps instead.
+                Button {
                     Task { await session.restoreOriginalAccount() }
+                } label: {
+                    Text(RootChromeLocalization.settings("settings.managed.restore"))
+                        .font(DPTypography.label)
                 }
                 .buttonStyle(DPOutlineButtonStyle())
-                .lineLimit(1)
+                .fixedSize()
+                .layoutPriority(1)
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 6)

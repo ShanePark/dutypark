@@ -619,6 +619,15 @@ struct SupportFeatureTests {
             #expect(SupportLocalization.text(MyReportPresentation.statusKey(status), locale: .english) == english)
         }
 
+        // The result line repeats the reporter notification from R4 word for word.
+        #expect(
+            SupportLocalization.text("support.reports.statusDescription.resolved", locale: .korean)
+                == "신고하신 내용을 검토해 조치했습니다."
+        )
+        #expect(
+            SupportLocalization.text("support.reports.statusDescription.resolved", locale: .english)
+                == "We reviewed your report and took action."
+        )
         #expect(
             SupportLocalization.text("support.reports.statusDescription.dismissed", locale: .korean)
                 == "검토했지만 조치할 사항을 찾지 못했습니다."
@@ -648,6 +657,29 @@ struct SupportFeatureTests {
             let description = SupportLocalization.text(MyReportPresentation.statusDescriptionKey(status), locale: .korean)
             #expect(!description.contains("이용약관"), "\(status): \(description)")
         }
+    }
+
+    /// The result line used to share its row with the handled date, so the Korean
+    /// sentence wrapped after a few words. The date now sits on its own line below it.
+    @Test
+    func theReportResultLineTakesTheFullWidth() throws {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+        let source = try String(
+            contentsOf: root.appending(path: "Dutypark/Features/Support/MyReportListView.swift"),
+            encoding: .utf8
+        )
+        let result = try #require(source.range(of: "MyReportPresentation.statusDescriptionKey(report.status)"))
+        let date = try #require(
+            source.range(of: "MyInquiryPresentation.date(resolvedAt)", range: result.upperBound..<source.endIndex)
+        )
+        let resultBlockStart = try #require(
+            source.range(of: "VStack(alignment: .leading", options: .backwards, range: source.startIndex..<result.lowerBound)
+        )
+        let between = String(source[resultBlockStart.lowerBound..<date.lowerBound])
+        #expect(!between.contains("HStack"))
+        #expect(!between.contains("Spacer("))
     }
 
     /// A withdrawal only takes back a review that has not happened yet, so every other

@@ -216,18 +216,17 @@ struct MyReportListView: View {
             Divider()
                 .overlay(DPColor.borderPrimary)
 
+            // The result sentence gets the full width; the date sits on its own line so it
+            // never squeezes the sentence into an early wrap.
             VStack(alignment: .leading, spacing: DPSpacing.extraSmall) {
-                HStack(alignment: .firstTextBaseline, spacing: DPSpacing.small) {
-                    Text(verbatim: SupportLocalization.text(MyReportPresentation.statusDescriptionKey(report.status)))
-                        .font(DPTypography.supporting)
-                        .foregroundStyle(DPColor.textPrimary)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Spacer(minLength: 0)
-                    if let resolvedAt = report.resolvedAt {
-                        Text(verbatim: MyInquiryPresentation.date(resolvedAt))
-                            .font(DPTypography.caption)
-                            .foregroundStyle(DPColor.textMuted)
-                    }
+                Text(verbatim: SupportLocalization.text(MyReportPresentation.statusDescriptionKey(report.status)))
+                    .font(DPTypography.supporting)
+                    .foregroundStyle(DPColor.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let resolvedAt = report.resolvedAt {
+                    Text(verbatim: MyInquiryPresentation.date(resolvedAt))
+                        .font(DPTypography.caption)
+                        .foregroundStyle(DPColor.textMuted)
                 }
 
                 if MyReportPresentation.showsPrivacyNotice(report) {

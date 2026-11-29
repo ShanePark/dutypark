@@ -62,7 +62,7 @@
     "team.create.namePlaceholder" : {"localizations":{"en":{"stringUnit":{"state":"translated","value":"Enter a team name"}},"ko":{"stringUnit":{"state":"translated","value":"팀 이름을 입력하세요"}}}},
     "team.create.nameLength" : {"localizations":{"en":{"stringUnit":{"state":"translated","value":"2–20 characters"}},"ko":{"stringUnit":{"state":"translated","value":"2~20자"}}}},
     "team.create.description" : {"localizations":{"en":{"stringUnit":{"state":"translated","value":"Description (optional)"}},"ko":{"stringUnit":{"state":"translated","value":"팀 설명(선택)"}}}},
-    "team.create.descriptionPlaceholder" : {"localizations":{"en":{"stringUnit":{"state":"translated","value":"Describe your team"}},"ko":{"stringUnit":{"state":"translated","value":"팀을 소개해보세요"}}}},
+    "team.create.descriptionPlaceholder" : {"localizations":{"en":{"stringUnit":{"state":"translated","value":"Describe your team"}},"ko":{"stringUnit":{"state":"translated","value":"팀을 소개해 보세요"}}}},
     "team.create.descriptionLength" : {"localizations":{"en":{"stringUnit":{"state":"translated","value":"Up to 50 characters"}},"ko":{"stringUnit":{"state":"translated","value":"최대 50자"}}}},
     "team.create.checkName" : {"localizations":{"en":{"stringUnit":{"state":"translated","value":"Check availability"}},"ko":{"stringUnit":{"state":"translated","value":"중복 확인"}}}},
     "team.create.nameAvailable" : {"localizations":{"en":{"stringUnit":{"state":"translated","value":"This name is available."}},"ko":{"stringUnit":{"state":"translated","value":"사용할 수 있는 팀 이름입니다."}}}},

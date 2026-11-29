@@ -243,10 +243,116 @@ struct NotificationFeatureTests {
 
     @Test
     func onlyAnExplicitSupportRequestOpensTheHistoryTab() {
-        #expect(RootNavigationPolicy.supportTab(for: .support, requested: .history) == .history)
-        #expect(RootNavigationPolicy.supportTab(for: .support, requested: nil) == .form)
+        #expect(
+            RootNavigationPolicy.moreStackEntry(
+                for: .support(),
+                supportTab: .history,
+                lastSupportPresentationID: 0
+            ) == .support(SupportRoute(tab: .history, presentationID: 1))
+        )
+        #expect(
+            RootNavigationPolicy.moreStackEntry(
+                for: .support(),
+                supportTab: nil,
+                lastSupportPresentationID: 0
+            ) == .support(SupportRoute(tab: .form, presentationID: 1))
+        )
+        // A route already carried by the destination is replaced, never reused.
+        #expect(
+            RootNavigationPolicy.moreStackEntry(
+                for: .support(SupportRoute(tab: .history, presentationID: 9)),
+                supportTab: nil,
+                lastSupportPresentationID: 2
+            ) == .support(SupportRoute(tab: .form, presentationID: 3))
+        )
         // A stale history request must not follow the member into an unrelated screen.
-        #expect(RootNavigationPolicy.supportTab(for: .settings, requested: .history) == .form)
+        #expect(
+            RootNavigationPolicy.moreStackEntry(
+                for: .settings,
+                supportTab: .history,
+                lastSupportPresentationID: 0
+            ) == .settings
+        )
+    }
+
+    /// A `navigationDestination` closure can run with root state from before the route
+    /// was written, so the pushed screen used to start from a stale presentation ID and
+    /// was rebuilt, back on the form, by the next unrelated re-render of the root. The
+    /// stack entry is the only value the destination is guaranteed to see current.
+    @Test
+    func supportScreenTakesItsTabAndIdentityFromItsStackEntry() throws {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+        let source = try String(
+            contentsOf: root.appending(path: "Dutypark/App/RootTabView.swift"),
+            encoding: .utf8
+        )
+        let destinationStart = try #require(
+            source.range(of: "private func moreDestinationView(_ destination: MoreDestination)")
+        )
+        let destinationEnd = try #require(
+            source.range(of: "case .myInfo:", range: destinationStart.upperBound..<source.endIndex)
+        )
+        let destination = String(source[destinationStart.upperBound..<destinationEnd.lowerBound])
+
+        #expect(destination.contains("case .support(let route):"))
+        #expect(destination.contains("initialTab: route.tab"))
+        #expect(destination.contains(".id(route)"))
+        #expect(!destination.contains("supportPresentationID"))
+        #expect(!source.contains("@State private var supportTab"))
+    }
+
+    /// Report and moderation notices are whole sentences with nothing to tap through to
+    /// for the rest, so they wrap to three lines in the dropdown and the full list alike,
+    /// like the web list on phones. Schedule changes keep their own unlimited layout.
+    @Test
+    func reportAndModerationNoticesWrapToThreeLines() {
+        for ordinary in [1, 2] {
+            #expect(NotificationPresentation.messageLineLimit(for: .reportReviewed, ordinaryLineLimit: ordinary) == 3)
+            #expect(NotificationPresentation.messageLineLimit(for: .profileNameReset, ordinaryLineLimit: ordinary) == 3)
+            #expect(NotificationPresentation.messageLineLimit(for: .friendRequestReceived, ordinaryLineLimit: ordinary) == ordinary)
+            #expect(NotificationPresentation.messageLineLimit(for: .inquiryAnswered, ordinaryLineLimit: ordinary) == ordinary)
+            #expect(NotificationPresentation.messageLineLimit(for: .scheduleUpdated, ordinaryLineLimit: ordinary) == nil)
+        }
+    }
+
+    @Test
+    func notificationMessageTextTakesItsLineLimitFromThePresentationRule() throws {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+        let source = try String(
+            contentsOf: root.appending(path: "Dutypark/Features/Notifications/NotificationPresentation.swift"),
+            encoding: .utf8
+        )
+        let start = try #require(source.range(of: "struct NotificationMessageText: View"))
+        let view = String(source[start.lowerBound...])
+        #expect(view.contains(".lineLimit(NotificationPresentation.messageLineLimit(for: notification.type, ordinaryLineLimit: ordinaryLineLimit))"))
+    }
+
+    /// At 375pt the English restore button used to be truncated to "Return to my acc…".
+    /// The button keeps its full label and the status text gives way instead.
+    @Test
+    func impersonationBannerNeverTruncatesTheRestoreButton() throws {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+        let source = try String(
+            contentsOf: root.appending(path: "Dutypark/App/RootTabView.swift"),
+            encoding: .utf8
+        )
+        let start = try #require(source.range(of: "private struct ImpersonationBanner: View"))
+        let end = try #require(source.range(of: "private static func duration", range: start.upperBound..<source.endIndex))
+        let banner = String(source[start.lowerBound..<end.lowerBound])
+        let button = try #require(banner.range(of: #"RootChromeLocalization.settings("settings.managed.restore")"#))
+        let afterButton = String(banner[button.upperBound...])
+        // A compact label leaves the status text room to stay whole beside it.
+        #expect(afterButton.contains(".font(DPTypography.label)"))
+        #expect(afterButton.contains(".fixedSize()"))
+        #expect(afterButton.contains(".layoutPriority(1)"))
+        #expect(!afterButton.contains(".lineLimit(1)"))
+        #expect(banner.contains(".lineLimit(2)"))
     }
 
     @Test
@@ -281,23 +387,21 @@ struct NotificationFeatureTests {
 
     @Test
     func reopeningSupportAdvancesThePresentationIDEvenWhenTheRequestedTabIsUnchanged() {
-        let firstOpen = RootNavigationPolicy.supportPresentationID(
-            for: .support,
-            current: 0
+        let firstOpen = RootNavigationPolicy.moreStackEntry(
+            for: .support(),
+            supportTab: .reports,
+            lastSupportPresentationID: 0
         )
-        let secondOpen = RootNavigationPolicy.supportPresentationID(
-            for: .support,
-            current: firstOpen
+        let secondOpen = RootNavigationPolicy.moreStackEntry(
+            for: .support(),
+            supportTab: .reports,
+            lastSupportPresentationID: 1
         )
 
-        #expect(firstOpen == 1)
-        #expect(secondOpen == 2)
-        #expect(
-            RootNavigationPolicy.supportPresentationID(
-                for: .settings,
-                current: secondOpen
-            ) == secondOpen
-        )
+        #expect(firstOpen == .support(SupportRoute(tab: .reports, presentationID: 1)))
+        #expect(secondOpen == .support(SupportRoute(tab: .reports, presentationID: 2)))
+        // Distinct entries give the pushed screen distinct identities.
+        #expect(firstOpen != secondOpen)
     }
 
     @Test

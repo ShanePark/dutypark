@@ -18,6 +18,14 @@ enum TodoBoardLayout {
     static let dragPushAnimationDuration = 0.1
     static let dragAutoScrollDuration: TimeInterval = 0.3
     static let dragAutoScrollInterval = Duration.milliseconds(300)
+    /// One dash for the drop target and the add card, matching the web's 2px dashed outline.
+    static let dashedBorder = StrokeStyle(lineWidth: 2, dash: [7, 5])
+
+    /// The web draws the add card in `--dp-accent-border`, which is the accent at about half
+    /// strength in light mode and the full accent in dark mode.
+    static func addCardBorderOpacity(for colorScheme: ColorScheme) -> Double {
+        colorScheme == .dark ? 1 : 0.5
+    }
 
     static func mobileColumnWidth(in containerWidth: CGFloat) -> CGFloat {
         containerWidth * mobileColumnWidthRatio
@@ -1421,7 +1429,7 @@ private struct TodoKanbanColumn: View {
             RoundedRectangle(cornerRadius: TodoBoardLayout.columnRadius)
                 .stroke(
                     dragTargetStatus == status ? status.color : .clear,
-                    style: StrokeStyle(lineWidth: 2, dash: [7, 5])
+                    style: TodoBoardLayout.dashedBorder
                 )
                 .allowsHitTesting(false)
         )
@@ -1691,6 +1699,8 @@ private struct TodoColumnAddCard: View {
     let tint: Color
     let action: () -> Void
 
+    @Environment(\.colorScheme) private var colorScheme
+
     var body: some View {
         Button(action: action) {
             label
@@ -1700,7 +1710,7 @@ private struct TodoColumnAddCard: View {
                 .clipShape(RoundedRectangle(cornerRadius: DPRadius.large))
                 .overlay(
                     RoundedRectangle(cornerRadius: DPRadius.large)
-                        .stroke(tint.opacity(0.25), style: StrokeStyle(lineWidth: DPChrome.borderWidth, dash: [5]))
+                        .stroke(tint.opacity(TodoBoardLayout.addCardBorderOpacity(for: colorScheme)), style: TodoBoardLayout.dashedBorder)
                 )
         }
         .buttonStyle(.plain)

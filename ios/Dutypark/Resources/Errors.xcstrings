@@ -18,19 +18,19 @@
     "auth.apple.configurationUnavailable": {
       "localizations": {
         "en": { "stringUnit": { "state": "translated", "value": "Sign in with Apple is not available yet. Please try another sign-in method." } },
-        "ko": { "stringUnit": { "state": "translated", "value": "Apple 로그인을 아직 사용할 수 없습니다. 다른 로그인 방법을 이용해주세요." } }
+        "ko": { "stringUnit": { "state": "translated", "value": "Apple 로그인을 아직 사용할 수 없습니다. 다른 로그인 방법을 이용해 주세요." } }
       }
     },
     "auth.apple.credential.invalid": {
       "localizations": {
         "en": { "stringUnit": { "state": "translated", "value": "The Apple sign-in response is invalid or expired. Please try again." } },
-        "ko": { "stringUnit": { "state": "translated", "value": "Apple 로그인 응답이 올바르지 않거나 만료되었습니다. 다시 시도해주세요." } }
+        "ko": { "stringUnit": { "state": "translated", "value": "Apple 로그인 응답이 올바르지 않거나 만료되었습니다. 다시 시도해 주세요." } }
       }
     },
     "auth.apple.provider.unavailable": {
       "localizations": {
         "en": { "stringUnit": { "state": "translated", "value": "Apple sign-in is temporarily unavailable. Please try again later." } },
-        "ko": { "stringUnit": { "state": "translated", "value": "Apple 로그인을 일시적으로 사용할 수 없습니다. 잠시 후 다시 시도해주세요." } }
+        "ko": { "stringUnit": { "state": "translated", "value": "Apple 로그인을 일시적으로 사용할 수 없습니다. 잠시 후 다시 시도해 주세요." } }
       }
     },
     "auth.oauth.socialAccountAlreadyLinked": {
@@ -42,13 +42,13 @@
     "auth.oauth.mobile.authorizationUrl.invalid": {
       "localizations": {
         "en": { "stringUnit": { "state": "translated", "value": "Could not start social login. Please try again." } },
-        "ko": { "stringUnit": { "state": "translated", "value": "소셜 로그인을 시작하지 못했습니다. 다시 시도해주세요." } }
+        "ko": { "stringUnit": { "state": "translated", "value": "소셜 로그인을 시작하지 못했습니다. 다시 시도해 주세요." } }
       }
     },
     "auth.oauth.mobile.callback.invalid": {
       "localizations": {
         "en": { "stringUnit": { "state": "translated", "value": "The social login response is invalid. Please try again." } },
-        "ko": { "stringUnit": { "state": "translated", "value": "소셜 로그인 응답이 올바르지 않습니다. 다시 시도해주세요." } }
+        "ko": { "stringUnit": { "state": "translated", "value": "소셜 로그인 응답이 올바르지 않습니다. 다시 시도해 주세요." } }
       }
     },
     "auth.oauth.mobile.callback.notAllowed": {
@@ -60,13 +60,13 @@
     "auth.oauth.mobile.code.invalid": {
       "localizations": {
         "en": { "stringUnit": { "state": "translated", "value": "The social login code is invalid or expired. Please start again." } },
-        "ko": { "stringUnit": { "state": "translated", "value": "소셜 로그인 코드가 올바르지 않거나 만료되었습니다. 처음부터 다시 시도해주세요." } }
+        "ko": { "stringUnit": { "state": "translated", "value": "소셜 로그인 코드가 올바르지 않거나 만료되었습니다. 처음부터 다시 시도해 주세요." } }
       }
     },
     "auth.oauth.mobile.pkce.invalid": {
       "localizations": {
         "en": { "stringUnit": { "state": "translated", "value": "Social login security verification failed. Please start again." } },
-        "ko": { "stringUnit": { "state": "translated", "value": "소셜 로그인 보안 확인에 실패했습니다. 처음부터 다시 시도해주세요." } }
+        "ko": { "stringUnit": { "state": "translated", "value": "소셜 로그인 보안 확인에 실패했습니다. 처음부터 다시 시도해 주세요." } }
       }
     },
     "auth.oauth.mobile.provider.invalid": {
@@ -78,49 +78,49 @@
     "auth.oauth.mobile.provider.failed": {
       "localizations": {
         "en": { "stringUnit": { "state": "translated", "value": "The social login provider could not complete authentication. Please try again." } },
-        "ko": { "stringUnit": { "state": "translated", "value": "소셜 로그인 제공자 인증에 실패했습니다. 다시 시도해주세요." } }
+        "ko": { "stringUnit": { "state": "translated", "value": "소셜 로그인 제공자 인증에 실패했습니다. 다시 시도해 주세요." } }
       }
     },
     "auth.oauth.mobile.provider.unavailable": {
       "localizations": {
         "en": { "stringUnit": { "state": "translated", "value": "This social login provider is temporarily unavailable. Please try again later." } },
-        "ko": { "stringUnit": { "state": "translated", "value": "소셜 로그인 제공자를 일시적으로 사용할 수 없습니다. 잠시 후 다시 시도해주세요." } }
+        "ko": { "stringUnit": { "state": "translated", "value": "소셜 로그인 제공자를 일시적으로 사용할 수 없습니다. 잠시 후 다시 시도해 주세요." } }
       }
     },
     "auth.oauth.mobile.provider.required": {
       "localizations": {
         "en": { "stringUnit": { "state": "translated", "value": "Choose a social login provider." } },
-        "ko": { "stringUnit": { "state": "translated", "value": "소셜 로그인 제공자를 선택해주세요." } }
+        "ko": { "stringUnit": { "state": "translated", "value": "소셜 로그인 제공자를 선택해 주세요." } }
       }
     },
     "auth.oauth.mobile.native.accessToken.required": {
       "localizations": {
         "en": { "stringUnit": { "state": "translated", "value": "The social login response is missing a required token. Please try again." } },
-        "ko": { "stringUnit": { "state": "translated", "value": "소셜 로그인 응답에 필요한 토큰이 없습니다. 다시 시도해주세요." } }
+        "ko": { "stringUnit": { "state": "translated", "value": "소셜 로그인 응답에 필요한 토큰이 없습니다. 다시 시도해 주세요." } }
       }
     },
     "auth.oauth.mobile.native.accessToken.unexpected": {
       "localizations": {
         "en": { "stringUnit": { "state": "translated", "value": "The social login response contains an unexpected token. Please try again." } },
-        "ko": { "stringUnit": { "state": "translated", "value": "소셜 로그인 응답에 예상하지 못한 토큰이 있습니다. 다시 시도해주세요." } }
+        "ko": { "stringUnit": { "state": "translated", "value": "소셜 로그인 응답에 예상하지 못한 토큰이 있습니다. 다시 시도해 주세요." } }
       }
     },
     "auth.oauth.mobile.native.refreshToken.required": {
       "localizations": {
         "en": { "stringUnit": { "state": "translated", "value": "The social login response is missing a required refresh token. Please try again." } },
-        "ko": { "stringUnit": { "state": "translated", "value": "소셜 로그인 응답에 필요한 갱신 토큰이 없습니다. 다시 시도해주세요." } }
+        "ko": { "stringUnit": { "state": "translated", "value": "소셜 로그인 응답에 필요한 갱신 토큰이 없습니다. 다시 시도해 주세요." } }
       }
     },
     "auth.oauth.mobile.native.refreshToken.unexpected": {
       "localizations": {
         "en": { "stringUnit": { "state": "translated", "value": "The social login response contains an unexpected refresh token. Please try again." } },
-        "ko": { "stringUnit": { "state": "translated", "value": "소셜 로그인 응답에 예상하지 못한 갱신 토큰이 있습니다. 다시 시도해주세요." } }
+        "ko": { "stringUnit": { "state": "translated", "value": "소셜 로그인 응답에 예상하지 못한 갱신 토큰이 있습니다. 다시 시도해 주세요." } }
       }
     },
     "auth.oauth.mobile.native.token.tooLong": {
       "localizations": {
         "en": { "stringUnit": { "state": "translated", "value": "The social login response is too large. Please try again." } },
-        "ko": { "stringUnit": { "state": "translated", "value": "소셜 로그인 응답이 너무 큽니다. 다시 시도해주세요." } }
+        "ko": { "stringUnit": { "state": "translated", "value": "소셜 로그인 응답이 너무 큽니다. 다시 시도해 주세요." } }
       }
     },
     "auth.oauth.mobile.purpose.invalid": {
@@ -132,13 +132,13 @@
     "auth.oauth.mobile.state.invalid": {
       "localizations": {
         "en": { "stringUnit": { "state": "translated", "value": "The social login session is invalid or expired. Please start again." } },
-        "ko": { "stringUnit": { "state": "translated", "value": "소셜 로그인 세션이 올바르지 않거나 만료되었습니다. 처음부터 다시 시도해주세요." } }
+        "ko": { "stringUnit": { "state": "translated", "value": "소셜 로그인 세션이 올바르지 않거나 만료되었습니다. 처음부터 다시 시도해 주세요." } }
       }
     },
     "provider_failed": {
       "localizations": {
         "en": { "stringUnit": { "state": "translated", "value": "The social login provider could not complete authentication. Please try again." } },
-        "ko": { "stringUnit": { "state": "translated", "value": "소셜 로그인 제공자 인증에 실패했습니다. 다시 시도해주세요." } }
+        "ko": { "stringUnit": { "state": "translated", "value": "소셜 로그인 제공자 인증에 실패했습니다. 다시 시도해 주세요." } }
       }
     },
     "attachment.context.missing": {
@@ -809,7 +809,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "D-DAY 제목은 1자 이상 30자 이하로 입력해주세요."
+            "value": "D-DAY 제목은 1자 이상 30자 이하로 입력해 주세요."
           }
         }
       }
@@ -857,7 +857,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "선택한 근무 유형을 사용할 수 없습니다. 팀 설정을 확인해주세요."
+            "value": "선택한 근무 유형을 사용할 수 없습니다. 팀 설정을 확인해 주세요."
           }
         }
       }
@@ -905,7 +905,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "근무 요일을 하나 이상 선택해주세요."
+            "value": "근무 요일을 하나 이상 선택해 주세요."
           }
         }
       }
@@ -1001,7 +1001,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "먼저 일괄 업로드 템플릿을 선택해주세요."
+            "value": "먼저 일괄 업로드 템플릿을 선택해 주세요."
           }
         }
       }
@@ -1065,7 +1065,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "근무명은 1자 이상 10자 이하로 입력해주세요."
+            "value": "근무명은 1자 이상 10자 이하로 입력해 주세요."
           }
         }
       }
@@ -1241,7 +1241,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "문의를 너무 많이 보냈습니다. 잠시 후 다시 시도해주세요."
+            "value": "문의를 너무 많이 보냈습니다. 잠시 후 다시 시도해 주세요."
           }
         }
       }
@@ -1385,7 +1385,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "사유가 기타이면 상세 내용을 입력해주세요."
+            "value": "사유가 기타이면 상세 내용을 입력해 주세요."
           }
         }
       }
@@ -1481,7 +1481,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "사용자명은 1자 이상 20자 이하로 입력해주세요."
+            "value": "사용자명은 1자 이상 20자 이하로 입력해 주세요."
           }
         }
       }
@@ -1721,7 +1721,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "오류가 발생했습니다. 다시 시도해주세요."
+            "value": "오류가 발생했습니다. 다시 시도해 주세요."
           }
         }
       }
@@ -1737,7 +1737,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "연결할 수 없습니다. 네트워크를 확인한 후 다시 시도해주세요."
+            "value": "연결할 수 없습니다. 네트워크를 확인한 후 다시 시도해 주세요."
           }
         }
       }

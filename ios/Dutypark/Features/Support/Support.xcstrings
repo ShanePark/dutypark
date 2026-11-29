@@ -1062,13 +1062,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "We reviewed your report and took the action it needed."
+            "value" : "We reviewed your report and took action."
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "검토 후 필요한 조치를 완료했습니다."
+            "value" : "신고하신 내용을 검토해 조치했습니다."
           }
         }
       }

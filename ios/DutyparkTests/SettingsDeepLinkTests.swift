@@ -22,7 +22,7 @@ final class SettingsDeepLinkTests: XCTestCase {
         XCTAssertEqual(moreRoute("https://dutypark.o-r.kr/privacy"), .settings)
         XCTAssertEqual(moreRoute("https://dutypark.o-r.kr/member"), .myInfo)
         XCTAssertEqual(moreRoute("https://dutypark.o-r.kr/member/edit"), .myInfo)
-        XCTAssertEqual(moreRoute("https://dutypark.o-r.kr/support"), .support)
+        XCTAssertEqual(moreRoute("https://dutypark.o-r.kr/support"), .support())
     }
 
     func testRejectsUntrustedOrUnknownMoreRoutes() {
