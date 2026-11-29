@@ -69,6 +69,7 @@ class PublicContentControllerTest {
             .andExpect(jsonPath("$.page").value(1))
             .andExpect(jsonPath("$.size").value(5))
             .andExpect(jsonPath("$.items.length()").value(5))
+            .andExpect(jsonPath("$.items[0].summary").value(""))
             .andExpect(jsonPath("$.labels.title").value("업데이트 내역"))
             .andExpect(jsonPath("$.labels.count").value("총 {count}개의 업데이트 내역"))
             .andExpect(jsonPath("$.labels.loadMore").value("더보기"))

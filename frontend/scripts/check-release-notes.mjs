@@ -11,6 +11,9 @@ const areas = [
   'admin', 'attachments', 'auth', 'calendar', 'dashboard', 'docs', 'duty', 'friends', 'guide', 'infra',
   'localization', 'maintenance', 'notifications', 'policy', 'profile', 'schedule', 'security', 'team', 'todo', 'ui',
 ]
+const maxChanges = 3
+// Entries up to this PR predate the three-change limit and keep their longer lists.
+const lastPrWithoutChangeLimit = 440
 
 function fail(message) {
   console.error(message)
@@ -90,12 +93,16 @@ if (releaseNotes) {
     if (missing.length > 0) fail(`${locale}: missing release note entries: ${missing.join(', ')}`)
     if (extra.length > 0) fail(`${locale}: extra release note entries: ${extra.join(', ')}`)
 
-    for (const id of ids) {
+    for (const item of items) {
+      const id = item.id
       const copy = entries[id]
       if (!copy) continue
-      if (!isNonEmptyString(copy.title) || !isNonEmptyString(copy.summary)) fail(`${locale}:${id}: title and summary are required.`)
+      if (!isNonEmptyString(copy.title)) fail(`${locale}:${id}: title is required.`)
+      if (Object.hasOwn(copy, 'summary')) fail(`${locale}:${id}: remove summary; put its point in the first change.`)
       if (!Array.isArray(copy.changes) || copy.changes.length === 0 || !copy.changes.every(isNonEmptyString)) {
         fail(`${locale}:${id}: at least one non-empty change is required.`)
+      } else if (item.pr > lastPrWithoutChangeLimit && copy.changes.length > maxChanges) {
+        fail(`${locale}:${id}: use at most ${maxChanges} changes.`)
       }
     }
   }

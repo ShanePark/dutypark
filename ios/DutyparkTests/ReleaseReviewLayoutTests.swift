@@ -123,7 +123,6 @@ struct ReleaseReviewLayoutTests {
                 category: "improvement",
                 areas: areas,
                 title: "Title",
-                summary: "Summary",
                 changes: []
             )
             let labels = PublicReleaseNoteLabels(

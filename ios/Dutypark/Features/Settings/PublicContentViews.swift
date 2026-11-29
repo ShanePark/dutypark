@@ -386,11 +386,6 @@ private struct PublicReleaseNoteCard: View {
                 Spacer(minLength: 0)
             }
 
-            Text(verbatim: note.summary)
-                .font(DPTypography.body)
-                .foregroundStyle(DPColor.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
-
             ForEach(Array(note.changes.enumerated()), id: \.offset) { _, change in
                 HStack(alignment: .firstTextBaseline, spacing: DPSpacing.small) {
                     Image(systemName: "checkmark.circle.fill")

@@ -52,7 +52,6 @@ function note(id: string): ReleaseNoteItem {
     category: 'feature',
     areas: ['web'],
     title: `Title ${id}`,
-    summary: `Summary ${id}`,
     changes: [`Change ${id}`],
   }
 }

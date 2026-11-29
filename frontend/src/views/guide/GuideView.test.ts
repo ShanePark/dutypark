@@ -26,6 +26,15 @@ describe('guide page tabs', () => {
     expect(guideView).toContain('loadMoreReleaseNotes')
   })
 
+  it('shows each release note as its title above the changes list, without a summary', () => {
+    const title = guideView.indexOf('{{ note.title }}')
+    const changes = guideView.indexOf('v-for="(change, changeIndex) in note.changes"')
+
+    expect(title).toBeGreaterThan(-1)
+    expect(title).toBeLessThan(changes)
+    expect(guideView).not.toContain('note.summary')
+  })
+
   it('labels the tabs like the iOS guide picker', () => {
     expect(ko.guide.tabs).toEqual({ guide: '이용 안내', releaseNotes: '업데이트 내역' })
     expect(en.guide.tabs).toEqual({ guide: 'Guide', releaseNotes: 'Release notes' })

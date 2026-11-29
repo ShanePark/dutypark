@@ -69,7 +69,6 @@ export interface ReleaseNoteItem {
   category: ReleaseNoteCategory
   areas: string[]
   title: string
-  summary: string
   changes: string[]
 }
 
