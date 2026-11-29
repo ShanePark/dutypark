@@ -488,9 +488,10 @@ function handleDayClick(day: CalendarDay, index: number) {
   --calendar-gutter: var(--dp-border-primary);
   --calendar-surface: var(--dp-calendar-cell-prev-next);
   --calendar-today-halo: #fff;
-  /* Today's card grows 3.5% on inner sides (a 1.07 card); on a grid edge it sits
-     1.5px in, so its 1.5px halo lands flush on the clipped edge and corners. */
-  --calendar-lift-grow: -3.5%;
+  /* Today's card grows 1.5% on inner sides (a 1.03 card), which keeps it clear of
+     the next row's date on a phone; on a grid edge it sits 1.5px in, so its 1.5px
+     halo lands flush on the clipped edge and corners. */
+  --calendar-lift-grow: -1.5%;
   --calendar-lift-edge: 1.5px;
   /* Phones use the 1pt iOS gutter. */
   --calendar-gap: 1px;
@@ -975,6 +976,8 @@ function handleDayClick(day: CalendarDay, index: number) {
 
 @media (min-width: 640px) {
   .calendar-grid {
+    /* Larger tiles take the fuller 1.07 lift. */
+    --calendar-lift-grow: -3.5%;
     --calendar-gap: 2px;
     --calendar-pad-x: 8px;
 

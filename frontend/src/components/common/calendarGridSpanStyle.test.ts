@@ -269,12 +269,16 @@ describe('today lifted card', () => {
     expect(shared?.[2]).not.toContain('transform')
   })
 
-  // Inner sides grow 3.5% (a 1.07 card); on a grid edge the card sits 1.5px in,
-  // so its 1.5px halo lands flush on the grid's clipped edge and corners.
+  // Inner sides grow 1.5% on phones (a 1.03 card, clear of the next date) and 3.5%
+  // from 640px (a 1.07 card); on a grid edge the card sits 1.5px in, so its 1.5px
+  // halo lands flush on the grid's clipped edge and corners.
   it('grows inner sides and sets the halo flush on the grid edges', () => {
     const grid = ruleBody(baseBlock, '.calendar-grid')
-    expect(grid).toContain('--calendar-lift-grow: -3.5%')
+    expect(grid).toContain('--calendar-lift-grow: -1.5%')
     expect(grid).toContain('--calendar-lift-edge: 1.5px')
+    const desktopGrid = ruleBody(desktopBlock, '.calendar-grid')
+    expect(desktopGrid).toContain('--calendar-lift-grow: -3.5%')
+    expect(desktopGrid).not.toContain('--calendar-lift-edge')
   })
 
   it('circles today\'s date in red with a white numeral', () => {
