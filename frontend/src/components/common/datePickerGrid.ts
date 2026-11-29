@@ -1,4 +1,4 @@
-import { formatDateOnly, parseDateOnly } from '@/utils/date'
+import { formatDateOnly, formatDisplayDate, parseDateOnly } from '@/utils/date'
 
 /** One cell of the popover's month grid. */
 export interface DatePickerDay {
@@ -217,12 +217,12 @@ export function formatMonthDayLabel(year: number, month: number, day: number, lo
   )
 }
 
-/** The text on the field itself; empty for an unset or unparseable value. */
+/** The text on the field itself, in the shared display format; empty for an unset or unparseable value. */
 export function formatFieldValue(modelValue: string, locale: string): string {
   if (!isIsoDate(modelValue)) {
     return ''
   }
-  return formatWith(modelValue, locale, { year: 'numeric', month: '2-digit', day: '2-digit' })
+  return formatDisplayDate(modelValue, locale)
 }
 
 /** The accessible name of a day button, so a screen reader reads more than a bare number. */

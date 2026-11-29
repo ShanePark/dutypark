@@ -350,6 +350,8 @@ export default {
       yearLabel: '{year}',
       thisMonth: 'This month ({date})',
       goToThisMonth: 'This month',
+      pickerTitle: 'Select month',
+      currentMonthShort: 'This month',
     },
     datePicker: {
       placeholder: 'Select date',
@@ -376,6 +378,13 @@ export default {
     relativeTime: {
       justNow: 'just now',
     },
+    states: {
+      loading: 'Loading…',
+      loadFailed: "Couldn't load.",
+    },
+    network: {
+      local: 'Local',
+    },
     messages: {
       copyFailed: 'Failed to copy',
     },
@@ -384,6 +393,7 @@ export default {
     notFound: {
       message: 'Page not found',
     },
+    saveFailed: "Couldn't save. Please try again.",
   },
   apiErrors,
   dutyAbbreviation: {
@@ -1752,6 +1762,7 @@ export default {
     clearSelectionAria: 'Clear selected friends',
     clearTitle: 'Clear selection',
     clearConfirm: 'Clear all {count} selected friend tags?',
+    clearAction: 'Clear',
     scrollPrevAria: 'Show previous friends',
     scrollNextAria: 'Show next friends',
     emptyTitle: 'No friends found',

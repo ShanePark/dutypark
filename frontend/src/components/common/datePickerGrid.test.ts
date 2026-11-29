@@ -274,9 +274,9 @@ describe('locale-aware text', () => {
     expect(formatMonthDayLabel(2026, 9, 2, 'en')).toBe('Sep 2')
   })
 
-  it('shows the field value in the active locale and nothing at all when empty', () => {
-    expect(formatFieldValue('2026-08-20', 'ko')).toBe('2026. 08. 20.')
-    expect(formatFieldValue('2026-08-20', 'en')).toBe('08/20/2026')
+  it('shows the field value in the shared display format and nothing at all when empty', () => {
+    expect(formatFieldValue('2026-08-20', 'ko')).toBe('2026.08.20 (목)')
+    expect(formatFieldValue('2026-08-20', 'en')).toBe('2026.08.20 (Thu)')
     expect(formatFieldValue('', 'ko')).toBe('')
     expect(formatFieldValue('not-a-date', 'ko')).toBe('')
   })

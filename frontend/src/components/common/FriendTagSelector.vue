@@ -34,7 +34,7 @@ const emit = defineEmits<{
 }>()
 
 const { t, locale } = useI18n()
-const { confirm } = useSwal()
+const { confirmAction } = useSwal()
 const searchQuery = ref('')
 const isInternallyExpanded = ref(props.modelValue.length > 0)
 const isExpanded = computed(() => props.alwaysExpanded || isInternallyExpanded.value)
@@ -92,10 +92,11 @@ async function clearSelection() {
     return
   }
 
-  if (!await confirm(
-    t('friendTagSelector.clearConfirm', { count: selectedCount.value }),
-    t('friendTagSelector.clearTitle'),
-  )) {
+  if (!await confirmAction({
+    title: 'friendTagSelector.clearConfirm',
+    params: { count: selectedCount.value },
+    confirmLabel: 'friendTagSelector.clearAction',
+  })) {
     return
   }
 

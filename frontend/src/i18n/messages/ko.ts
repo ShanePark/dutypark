@@ -352,6 +352,8 @@ export default {
       yearLabel: '{year}년',
       thisMonth: '이번달 ({date})',
       goToThisMonth: '이번달',
+      pickerTitle: '연월 선택',
+      currentMonthShort: '이번 달',
     },
     datePicker: {
       placeholder: '날짜 선택',
@@ -378,6 +380,13 @@ export default {
     relativeTime: {
       justNow: '방금 전',
     },
+    states: {
+      loading: '불러오는 중…',
+      loadFailed: '불러오지 못했습니다.',
+    },
+    network: {
+      local: '로컬',
+    },
     messages: {
       copyFailed: '복사에 실패했습니다',
     },
@@ -386,6 +395,7 @@ export default {
     notFound: {
       message: '페이지를 찾을 수 없습니다',
     },
+    saveFailed: '저장하지 못했습니다. 다시 시도해 주세요.',
   },
   apiErrors,
   dutyAbbreviation: {
@@ -1656,7 +1666,8 @@ export default {
     removeTagAria: '{name} 태그 해제',
     clearSelectionAria: '선택한 친구 지우기',
     clearTitle: '선택 초기화',
-    clearConfirm: '선택한 친구 태그 {count}개를 모두 지우시겠습니까?',
+    clearConfirm: '선택한 친구 태그 {count}개를 모두 지울까요?',
+    clearAction: '지우기',
     scrollPrevAria: '이전 친구 보기',
     scrollNextAria: '다음 친구 보기',
     emptyTitle: '표시할 친구가 없습니다.',
