@@ -397,7 +397,6 @@ watch(
             </div>
 
             <h3 class="mb-2 text-base font-semibold text-dp-text-primary">{{ note.title }}</h3>
-            <p class="mb-3 text-sm leading-6 text-dp-text-secondary">{{ note.summary }}</p>
 
             <ul class="mb-3 ml-5 list-disc space-y-1.5 text-sm leading-6 text-dp-text-secondary">
               <li v-for="(change, changeIndex) in note.changes" :key="changeIndex">{{ change }}</li>

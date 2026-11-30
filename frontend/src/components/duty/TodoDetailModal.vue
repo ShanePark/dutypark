@@ -260,17 +260,12 @@ async function loadAttachments() {
 
 const isTaggedTodo = computed(() => props.todo?.isTagged ?? false)
 
-const assignedIds = computed(() => memberIdsOf(props.todo?.assignees))
-
 const taggedOwnerMembers = computed(() => {
   if (!props.todo?.isTagged) return []
 
   if (props.todo.taggedByMember?.name) {
     const ownerId = props.todo.taggedByMember.id
-    return [{
-      ...toDisplayTagMember(props.todo.taggedByMember, `todo-owner-${ownerId ?? props.todo.id}`),
-      isAssignee: ownerId != null && assignedIds.value.includes(ownerId),
-    }]
+    return [toDisplayTagMember(props.todo.taggedByMember, `todo-owner-${ownerId ?? props.todo.id}`)]
   }
 
   if (!props.todo.owner) {
@@ -296,7 +291,6 @@ function selfCandidate(id: number, name: string): AssigneeCandidate {
 }
 
 // Read-only: only the owner changes assignees, through the edit form. The viewer's chip reads "Me".
-// The row title already says they are assignees, so the chips go without the check badge.
 const assigneeMembers = computed(() => {
   if (!props.todo) return []
   const todoId = props.todo.id
@@ -312,13 +306,10 @@ const todoTagMembers = computed(() => {
   if (!props.todo) return []
   const todoId = props.todo.id
 
-  // Every tag stays listed; an assignee wears the check badge.
+  // Every tag stays listed, assignees included.
   return props.todo.tags
     .filter((tag) => tag.name)
-    .map((tag, index) => ({
-      ...toDisplayTagMember(tag, `todo-tag-${tag.id ?? `${todoId}-${index}`}`),
-      isAssignee: tag.id != null && assignedIds.value.includes(tag.id),
-    }))
+    .map((tag, index) => toDisplayTagMember(tag, `todo-tag-${tag.id ?? `${todoId}-${index}`}`))
 })
 
 // Friends are tagged first; only the owner and the tagged members, in tag order, can be assigned.
@@ -515,22 +506,23 @@ function onUploadError(message: string) {
             </span>
           </div>
 
+          <!-- Every people chip here is plain (neutral, no check badge): the assignee row already
+               names the assignees, so the badge and accent that mark them on cards would repeat it. -->
           <div v-if="taggedOwnerMembers.length > 0" class="space-y-2">
             <div class="text-xs font-semibold text-dp-text-muted">{{ t('duty.todo.labels.owner') }}</div>
             <div class="flex flex-wrap items-center gap-2">
-              <MemberTagChips :members="taggedOwnerMembers" density="compact" />
+              <MemberTagChips :members="taggedOwnerMembers" density="compact" tone="neutral" />
               <span class="text-xs text-dp-text-muted">{{ t('duty.todo.labels.taggedTodo') }}</span>
             </div>
           </div>
 
           <div v-if="assigneeMembers.length > 0" class="space-y-2">
             <div class="text-xs font-semibold text-dp-text-muted">{{ t('duty.todo.labels.assignees') }}</div>
-            <MemberTagChips :members="assigneeMembers" density="compact" />
+            <MemberTagChips :members="assigneeMembers" density="compact" tone="neutral" />
           </div>
 
           <div v-if="todoTagMembers.length > 0" class="space-y-2">
             <div class="text-xs font-semibold text-dp-text-muted">{{ t('duty.todo.labels.taggedFriends') }}</div>
-            <!-- Neutral, so the tags read apart from the accent assignee chips above. -->
             <MemberTagChips :members="todoTagMembers" density="compact" tone="neutral" />
           </div>
 

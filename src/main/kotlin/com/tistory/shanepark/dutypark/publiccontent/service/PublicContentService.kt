@@ -13,6 +13,7 @@ import com.tistory.shanepark.dutypark.publiccontent.domain.ReleaseNotesResponse
 import com.tistory.shanepark.dutypark.publiccontent.domain.ReleaseNotesSource
 import org.springframework.core.io.ClassPathResource
 import org.springframework.stereotype.Service
+import tools.jackson.databind.DeserializationFeature
 import tools.jackson.databind.json.JsonMapper
 import tools.jackson.module.kotlin.readValue
 import java.security.MessageDigest
@@ -23,13 +24,14 @@ class PublicContentService(
     private val jsonMapper: JsonMapper,
 ) {
 
-    private val guideResource = load<GuideContentSource>(GUIDE_RESOURCE).also { validateGuide(it.content) }
-    private val releaseNotesResource = load<ReleaseNotesSource>(RELEASE_NOTES_RESOURCE).also {
-        validateReleaseNotes(it.content)
-    }
-    private val bannedWordsResource = load<BannedWordsSource>(BANNED_WORDS_RESOURCE).let { loaded ->
-        loaded.copy(content = loaded.content.copy(words = loaded.content.words.map(::normalizeForMatching)))
-    }.also { validateBannedWords(it.content) }
+    private val guideResource = load(GUIDE_RESOURCE) { jsonMapper.readValue<GuideContentSource>(it) }
+        .also { validateGuide(it.content) }
+    private val releaseNotesResource = load(RELEASE_NOTES_RESOURCE, ::readReleaseNotes)
+    private val bannedWordsResource = load(BANNED_WORDS_RESOURCE) { jsonMapper.readValue<BannedWordsSource>(it) }
+        .let { loaded ->
+            loaded.copy(content = loaded.content.copy(words = loaded.content.words.map(::normalizeForMatching)))
+        }
+        .also { validateBannedWords(it.content) }
 
     fun getGuide(locale: String): GuideContentResponse {
         val guide = guideResource.content
@@ -85,7 +87,7 @@ class PublicContentService(
                 category = metadata.category,
                 areas = metadata.areas,
                 title = copy.title,
-                summary = copy.summary,
+                summary = "",
                 changes = copy.changes,
             )
         }
@@ -130,10 +132,20 @@ class PublicContentService(
         }
     }
 
-    private inline fun <reified T> load(path: String): LoadedResource<T> = try {
+    /**
+     * Unknown fields fail the read so a retired field such as an entry `summary` cannot linger in the file
+     * unnoticed.
+     */
+    internal fun readReleaseNotes(bytes: ByteArray): ReleaseNotesSource =
+        jsonMapper.readerFor(ReleaseNotesSource::class.java)
+            .with(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+            .readValue<ReleaseNotesSource>(bytes)
+            .also(::validateReleaseNotes)
+
+    private fun <T> load(path: String, parse: (ByteArray) -> T): LoadedResource<T> = try {
         val bytes = ClassPathResource(path).inputStream.use { it.readBytes() }
         LoadedResource(
-            content = jsonMapper.readValue<T>(bytes.inputStream()),
+            content = parse(bytes),
             contentVersion = MessageDigest.getInstance("SHA-256")
                 .digest(bytes)
                 .joinToString("") { byte -> "%02x".format(byte) },
@@ -252,7 +264,7 @@ class PublicContentService(
             check(locale.labels.count.isNotBlank() && locale.labels.loadMore.isNotBlank())
             check(locale.labels.pr.isNotBlank() && locale.labels.areas.isNotBlank())
             locale.entries.values.forEach { copy ->
-                check(copy.title.isNotBlank() && copy.summary.isNotBlank())
+                check(copy.title.isNotBlank())
                 check(copy.changes.isNotEmpty() && copy.changes.all(String::isNotBlank))
             }
             check(source.items.all { locale.labels.categoryLabels[it.category].isNullOrBlank().not() })

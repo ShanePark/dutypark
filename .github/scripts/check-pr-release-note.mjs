@@ -3,6 +3,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const locales = ['en', 'ko']
+const maxChanges = 3
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const repositoryRoot = path.resolve(__dirname, '..', '..')
 const releaseNotesPath = path.join(repositoryRoot, 'src', 'main', 'resources', 'public-content', 'release-notes.json')
@@ -41,11 +42,13 @@ for (const locale of locales) {
   if (!copy) fail(`Missing ${locale} release note copy for PR #${prNumber} in ${releaseNotesPath}.`)
   if (
     typeof copy.title !== 'string' || !copy.title.trim() ||
-    typeof copy.summary !== 'string' || !copy.summary.trim() ||
-    !Array.isArray(copy.changes) || copy.changes.length === 0 ||
+    !Array.isArray(copy.changes) || copy.changes.length === 0 || copy.changes.length > maxChanges ||
     copy.changes.some(change => typeof change !== 'string' || !change.trim())
   ) {
-    fail(`${locale} release note copy for PR #${prNumber} must include title, summary, and at least one change.`)
+    fail(`${locale} release note copy for PR #${prNumber} must include a title and one to ${maxChanges} changes.`)
+  }
+  if (Object.hasOwn(copy, 'summary')) {
+    fail(`${locale} release note copy for PR #${prNumber} must not include summary; put its point in the first change.`)
   }
 }
 

@@ -386,11 +386,6 @@ private struct PublicReleaseNoteCard: View {
                 Spacer(minLength: 0)
             }
 
-            Text(verbatim: note.summary)
-                .font(DPTypography.body)
-                .foregroundStyle(DPColor.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
-
             ForEach(Array(note.changes.enumerated()), id: \.offset) { _, change in
                 HStack(alignment: .firstTextBaseline, spacing: DPSpacing.small) {
                     Image(systemName: "checkmark.circle.fill")
@@ -405,39 +400,7 @@ private struct PublicReleaseNoteCard: View {
                 .accessibilityElement(children: .combine)
             }
 
-            HStack(spacing: DPSpacing.small) {
-                Text(verbatim: note.date.replacingOccurrences(of: "-", with: "."))
-                    .font(DPTypography.caption)
-                    .foregroundStyle(DPColor.textMuted)
-
-                Text(verbatim: labels?.categoryLabels[note.category] ?? note.category)
-                    .font(DPTypography.caption)
-                    .foregroundStyle(presentation.tone.color)
-
-                if !note.areas.isEmpty {
-                    Text(verbatim: [
-                        labels?.areas,
-                        note.areas.map { labels?.areaLabels[$0] ?? $0 }.joined(separator: " · "),
-                    ].compactMap { $0 }.joined(separator: ": "))
-                        .font(DPTypography.caption)
-                        .foregroundStyle(DPColor.textMuted)
-                        .lineLimit(2)
-                }
-
-                Spacer(minLength: 0)
-
-                if let url = note.externalURL {
-                    Link(destination: url) {
-                        Label(
-                            labels?.prText(note.pr) ?? String(note.pr),
-                            systemImage: "arrow.up.right.square"
-                        )
-                            .font(DPTypography.caption)
-                            .frame(minHeight: DPSize.minimumTouchTarget)
-                    }
-                    .accessibilityIdentifier("releaseNotes.pr.\(note.pr)")
-                }
-            }
+            PublicReleaseNoteFooter(note: note, labels: labels)
         }
         .padding(DPSpacing.medium)
         .background(DPColor.backgroundCard, in: RoundedRectangle(cornerRadius: DPRadius.large))
@@ -447,6 +410,60 @@ private struct PublicReleaseNoteCard: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("releaseNotes.item.\(note.id)")
+    }
+}
+
+/// The card's closing lines: date, category and the PR link, then the areas on a line of
+/// their own so a long list wraps across the card instead of squeezing between them.
+struct PublicReleaseNoteFooter: View {
+    let note: PublicReleaseNote
+    let labels: PublicReleaseNoteLabels?
+
+    var body: some View {
+        let presentation = PublicContentPresentation.releaseCategory(note.category)
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: DPSpacing.small) {
+                Text(verbatim: note.date.replacingOccurrences(of: "-", with: "."))
+                    .font(DPTypography.caption)
+                    .foregroundStyle(DPColor.textMuted)
+
+                Text(verbatim: labels?.categoryLabels[note.category] ?? note.category)
+                    .font(DPTypography.caption)
+                    .foregroundStyle(presentation.tone.color)
+
+                Spacer(minLength: 0)
+
+                if let url = note.externalURL {
+                    PublicReleaseNotePRLink(url: url, text: labels?.prText(note.pr) ?? String(note.pr))
+                        .accessibilityIdentifier("releaseNotes.pr.\(note.pr)")
+                }
+            }
+
+            if !note.areas.isEmpty {
+                Text(verbatim: [
+                    labels?.areas,
+                    note.areas.map { labels?.areaLabels[$0] ?? $0 }.joined(separator: " · "),
+                ].compactMap { $0 }.joined(separator: ": "))
+                    .font(DPTypography.caption)
+                    .foregroundStyle(DPColor.textMuted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+}
+
+struct PublicReleaseNotePRLink: View {
+    let url: URL
+    let text: String
+
+    var body: some View {
+        Link(destination: url) {
+            Label(text, systemImage: "arrow.up.right.square")
+                .font(DPTypography.caption)
+                .lineLimit(1)
+                .fixedSize()
+                .frame(minHeight: DPSize.minimumTouchTarget)
+        }
     }
 }
 

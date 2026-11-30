@@ -37,10 +37,7 @@ function readCanonicalReleaseNotes() {
 function releaseNotesFromInAppEntry(note, pr) {
   const changes = note.changes.map(change => `- ${change}`).join('\n')
 
-  return `## Summary
-- ${note.summary}
-
-## Changes
+  return `## Changes
 ${changes}
 
 ## Pull Request
@@ -120,7 +117,6 @@ if (!inAppReleaseNoteMeta?.version) {
 
 if (
   !inAppReleaseNote?.title ||
-  !inAppReleaseNote?.summary ||
   !Array.isArray(inAppReleaseNote.changes) ||
   inAppReleaseNote.changes.length === 0
 ) {

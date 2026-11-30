@@ -62,7 +62,6 @@ const releaseNotes = {
       category: 'feature' as const,
       areas: ['web'],
       title: 'Native content',
-      summary: 'Share public content across clients.',
       changes: ['Added a public content API.'],
     },
   ],

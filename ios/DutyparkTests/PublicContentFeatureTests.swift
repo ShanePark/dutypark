@@ -35,7 +35,7 @@ struct PublicContentFeatureTests {
             "categoryLabels":{"feature":"기능"},"areaLabels":{"guide":"이용 안내"}},
           "items":[{"id":"pr-403","version":"1.0.0","date":"2026-08-15","pr":403,
             "url":"https://github.com/shanepark/dutypark/pull/403","category":"feature","areas":["guide"],
-            "title":"네이티브 앱","summary":"앱을 출시합니다.","changes":["SwiftUI 화면을 제공합니다."]}],
+            "title":"네이티브 앱","changes":["SwiftUI 화면을 제공합니다."]}],
           "page":0,"size":5,"totalElements":6,"totalPages":2,"hasNext":true
         }
         """#.utf8))
@@ -45,6 +45,23 @@ struct PublicContentFeatureTests {
         #expect(page.labels.prText(403) == "PR #403")
         #expect(page.items.first?.pr == 403)
         #expect(page.hasNext)
+    }
+
+    /// Release notes no longer carry a summary; the server still sends an empty one for older
+    /// apps, so the entry must decode whether the field is absent or empty.
+    @Test(
+        "Release note entries decode with or without the retired summary field",
+        arguments: [#""title":"Native app","#, #""title":"Native app","summary":"","#]
+    )
+    func decodesReleaseNoteWithoutSummary(titleAndSummary: String) throws {
+        let note = try JSONDecoder().decode(PublicReleaseNote.self, from: Data("""
+        {"id":"pr-403","version":"1.0.0","date":"2026-08-15","pr":403,
+         "url":"https://github.com/shanepark/dutypark/pull/403","category":"feature","areas":["guide"],
+         \(titleAndSummary)"changes":["Ships SwiftUI screens."]}
+        """.utf8))
+
+        #expect(note.title == "Native app")
+        #expect(note.changes == ["Ships SwiftUI screens."])
     }
 
     @Test("Guide locale follows the explicit app language and supported device fallback")
@@ -348,7 +365,6 @@ struct PublicContentFeatureTests {
                     category: "feature",
                     areas: ["guide"],
                     title: id,
-                    summary: "Summary",
                     changes: ["Change"]
                 ),
             ],

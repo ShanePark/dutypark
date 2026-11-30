@@ -219,8 +219,8 @@ describe('TodoDetailModal assignees', () => {
   })
 
   // The detail only shows who is assigned; the owner changes assignees in the edit form.
-  // The row title already says they are assignees, so its chips carry no check badge.
-  it('shows only the actual assignees as unbadged chips, the viewer as Me', async () => {
+  // It has its own assignee row, so every people chip is plain: neutral, with no check badge.
+  it('shows only the actual assignees as plain chips, the viewer as Me', async () => {
     const ownedTodo: DetailTodo = {
       ...todo,
       tags: [{ id: 7, name: 'Kim' }, { id: 3, name: 'Lee' }],
@@ -235,11 +235,11 @@ describe('TodoDetailModal assignees', () => {
     expect(ids(assigneeChips!.props.members)).toEqual([1, 7])
     expect(names(assigneeChips!.props.members)).toEqual(['duty.todo.labels.me', 'Kim'])
     expect(assigneeFlags(assigneeChips!)).toEqual([false, false])
-    expect(assigneeChips!.props.tone).toBeUndefined()
+    expect(assigneeChips!.props.tone).toBe('neutral')
 
-    // An assignee stays among the tagged friends, wearing the check badge.
+    // An assignee stays among the tagged friends, as a plain chip.
     expect(ids(tagChips!.props.members)).toEqual([7, 3])
-    expect(assigneeFlags(tagChips!)).toEqual([true, false])
+    expect(assigneeFlags(tagChips!)).toEqual([false, false])
     expect(hostText(root)).toContain('duty.todo.labels.taggedFriends')
   })
 
@@ -253,8 +253,7 @@ describe('TodoDetailModal assignees', () => {
     expect(assigneeFlags(chips[0]!)).toEqual([false])
   })
 
-  // Tagged friends wear the neutral tone so they read apart from the assignee chips above.
-  it('shows tagged friends as neutral chips and badges the owner chip when the owner is assigned', async () => {
+  it('shows the owner, assignee and tag rows as plain neutral chips even when the owner is assigned', async () => {
     const taggedTodo: DetailTodo = {
       ...todo,
       isTagged: true,
@@ -265,9 +264,10 @@ describe('TodoDetailModal assignees', () => {
     }
     const { root } = await mountDetail(false, { todo: taggedTodo, currentMemberId: 1 })
     const [ownerChips, assigneeChips, tagChips] = findHostNodes(root, node => node.type === 'member-tag-chips')
-    expect(ownerChips!.props.tone).toBeUndefined()
-    expect(assigneeFlags(ownerChips!)).toEqual([true])
+    expect(ownerChips!.props.tone).toBe('neutral')
+    expect(assigneeFlags(ownerChips!)).toEqual([false])
     expect(ids(assigneeChips!.props.members)).toEqual([9])
+    expect(assigneeChips!.props.tone).toBe('neutral')
     expect(tagChips!.props.tone).toBe('neutral')
 
     const unassigned = await mountDetail(false, { todo: { ...taggedTodo, assignees: [] }, currentMemberId: 1 })
@@ -292,7 +292,8 @@ describe('TodoDetailModal assignees', () => {
     expect(chips.map(chip => ids(chip.props.members))).toEqual([[9], [9, 1, 3], [1, 3, 4]])
     expect(names(chips[1]!.props.members)).toEqual(['Owner', 'duty.todo.labels.me', 'Lee'])
     expect(assigneeFlags(chips[1]!)).toEqual([false, false, false])
-    expect(assigneeFlags(chips[2]!)).toEqual([true, true, false])
+    expect(assigneeFlags(chips[2]!)).toEqual([false, false, false])
+    expect(chips.map(chip => chip.props.tone)).toEqual(['neutral', 'neutral', 'neutral'])
   })
 
   it('edit mode offers the owner then the tags, in tag order, as assignees', async () => {

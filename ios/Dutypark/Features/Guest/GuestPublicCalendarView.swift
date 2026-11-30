@@ -65,6 +65,7 @@ struct GuestPublicCalendarView: View {
             }
         }
         .background(DPColor.backgroundPrimary)
+        // A member's name runs to 20 characters; the centred title's width cap would truncate it.
         .navigationTitle(model.member?.name ?? GuestLocalization.text("guest.calendar.title"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

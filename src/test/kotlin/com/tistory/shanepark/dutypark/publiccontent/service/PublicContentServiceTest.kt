@@ -9,6 +9,8 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.springframework.core.io.ClassPathResource
 import tools.jackson.databind.JsonNode
+import tools.jackson.databind.exc.UnrecognizedPropertyException
+import tools.jackson.databind.node.ObjectNode
 import tools.jackson.module.kotlin.readValue
 import java.security.MessageDigest
 
@@ -125,6 +127,25 @@ class PublicContentServiceTest {
         assertThat(componentNote.title).contains("@Component")
         assertThat(componentNote.title).doesNotContain("{'@'}")
         assertThat(allNotes.flatMap { it.changes }).anyMatch { it.contains("{memberId}") }
+    }
+
+    @Test
+    fun `release notes keep an empty summary in every API item`() {
+        val items = listOf("ko", "en").flatMap { locale -> service.getReleaseNotes(locale, 0, 50).items }
+
+        assertThat(items).isNotEmpty
+        assertThat(items).allMatch { it.summary == "" }
+    }
+
+    @Test
+    fun `release notes source rejects a summary in an entry`() {
+        val source = ClassPathResource("public-content/release-notes.json").inputStream.use { jsonMapper.readTree(it) }
+        val latestId = canonicalReleaseNotes.items.first().id
+        (source.at("/locales/ko/entries/$latestId") as ObjectNode).put("summary", "Legacy summary")
+
+        assertThrows<UnrecognizedPropertyException> {
+            service.readReleaseNotes(jsonMapper.writeValueAsBytes(source))
+        }
     }
 
     @Test

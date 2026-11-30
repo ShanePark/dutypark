@@ -57,8 +57,7 @@ struct SocialView: View {
         // The screen names itself once, in the navigation bar it is pushed under, and
         // hangs its actions there as well. Pushed from the dashboard that bar held a
         // back button and nothing else, while the content below repeated the name.
-        .navigationTitle(social("social.title"))
-        .navigationBarTitleDisplayMode(.inline)
+        .dpCenteredNavigationTitle(social("social.title"))
         .toolbar { headerActions }
         .task { await viewModel.load() }
         .refreshable { await viewModel.refresh() }
@@ -238,7 +237,7 @@ struct SocialView: View {
     @ToolbarContentBuilder
     private var headerActions: some ToolbarContent {
         ToolbarItemGroup(placement: .topBarTrailing) {
-            DPHelpButton(label: social("social.help.open")) {
+            DPHelpButton(label: social("social.help.open"), inNavigationBar: true) {
                 withoutPresentationAnimation { isHelpPresented = true }
             }
             .accessibilityIdentifier("social.help")
@@ -248,8 +247,6 @@ struct SocialView: View {
                 withoutPresentationAnimation { isSearchPresented = true }
             } label: {
                 Image(systemName: "person.badge.plus")
-                    .frame(minWidth: DPSize.minimumTouchTarget, minHeight: DPSize.minimumTouchTarget)
-                    .contentShape(Rectangle())
             }
             .accessibilityLabel(social("social.action.addFriend"))
             .accessibilityIdentifier("social.addFriend")

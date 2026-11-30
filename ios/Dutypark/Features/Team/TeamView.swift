@@ -1502,7 +1502,7 @@ private struct TeamCreationView: View {
                         if description.isEmpty {
                             Text("team.create.descriptionPlaceholder", tableName: "Team")
                                 .font(DPTypography.body)
-                                .foregroundStyle(DPColor.textMuted)
+                                .foregroundStyle(DPColor.textPlaceholder)
                                 .padding(.horizontal, DPChrome.inputHorizontalPadding)
                                 .padding(.vertical, DPChrome.inputVerticalPadding)
                                 .allowsHitTesting(false)

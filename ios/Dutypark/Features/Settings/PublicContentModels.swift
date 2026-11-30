@@ -84,7 +84,6 @@ nonisolated struct PublicReleaseNote: Decodable, Equatable, Identifiable, Sendab
     let category: String
     let areas: [String]
     let title: String
-    let summary: String
     let changes: [String]
 
     var externalURL: URL? {

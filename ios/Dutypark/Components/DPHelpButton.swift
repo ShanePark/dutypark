@@ -20,17 +20,18 @@ enum DPHelpChrome {
 }
 
 private struct DPHelpButtonStyle: ButtonStyle {
+    let inNavigationBar: Bool
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
         let enabled = isEnabled
+        // A bar item already supplies the 44pt target; framing the glyph inside it pads
+        // the item twice and leaves the screen's title too little room to stay centred.
+        let minimumTarget: CGFloat? = inNavigationBar ? nil : DPSize.minimumTouchTarget
         return configuration.label
             .font(.system(size: DPHelpChrome.iconSize, weight: .medium))
             .foregroundStyle(DPColor.accent)
-            .frame(
-                minWidth: DPSize.minimumTouchTarget,
-                minHeight: DPSize.minimumTouchTarget
-            )
+            .frame(minWidth: minimumTarget, minHeight: minimumTarget)
             .contentShape(Rectangle())
             .opacity(configuration.isPressed ? DPHelpChrome.pressedOpacity : 1)
             .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
@@ -53,13 +54,14 @@ private struct DPHelpButtonStyle: ButtonStyle {
 /// which screen the help is about.
 struct DPHelpButton: View {
     let label: String
+    var inNavigationBar = false
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             Image(systemName: DPHelpChrome.systemImage)
         }
-        .buttonStyle(DPHelpButtonStyle())
+        .buttonStyle(DPHelpButtonStyle(inNavigationBar: inNavigationBar))
         .accessibilityLabel(label)
     }
 }

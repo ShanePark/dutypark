@@ -66,6 +66,7 @@ data class ReleaseNoteItem(
     val category: String,
     val areas: List<String>,
     val title: String,
+    /** Always "": shipped iOS apps (1.3.3, 1.4.0) decode it as a required String. New clients ignore it. */
     val summary: String,
     val changes: List<String>,
 )
@@ -148,7 +149,6 @@ internal data class ReleaseNoteMetadata(
 
 internal data class ReleaseNoteCopy(
     val title: String,
-    val summary: String,
     val changes: List<String>,
 )
 
