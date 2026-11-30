@@ -48,6 +48,7 @@ class AppleNativeOAuthServiceTest {
             verifier, provider, secrets, replay, credentials, social, members, signups, auth, reauth
         )
         whenever(secrets.clientId()).thenReturn("io.github.shanepark.dutypark")
+        whenever(secrets.nativeClientIds()).thenReturn(listOf("io.github.shanepark.dutypark", DEV_CLIENT_ID))
         whenever(secrets.create("io.github.shanepark.dutypark")).thenReturn("client-secret")
         whenever(verifier.verify(eq(IDENTITY_TOKEN), eq(RAW_NONCE), eq("io.github.shanepark.dutypark"), eq(true)))
             .thenReturn(VerifiedAppleIdentity(SUBJECT, 1_800_000_000))
@@ -350,8 +351,72 @@ class AppleNativeOAuthServiceTest {
     }
 
     @Test
+    fun `release app identity token is exchanged with the primary client id`() {
+        whenever(verifier.claimedAudiences(IDENTITY_TOKEN)).thenReturn(setOf("io.github.shanepark.dutypark"))
+        whenever(social.findMemberByProviderAndSocialId(any(), eq(SUBJECT))).thenReturn(null)
+        whenever(signups.save(any<MemberSsoRegister>()))
+            .thenAnswer { it.arguments[0] as MemberSsoRegister }
+
+        service.exchange(request(), null, servletRequest)
+
+        verify(verifier).verify(IDENTITY_TOKEN, RAW_NONCE, "io.github.shanepark.dutypark", true)
+        verify(provider).exchange(AUTHORIZATION_CODE, "io.github.shanepark.dutypark", "client-secret", null)
+        verify(credentials).upsert(SUBJECT, "refresh-token", "io.github.shanepark.dutypark")
+        verify(secrets, never()).create(DEV_CLIENT_ID)
+    }
+
+    @Test
+    fun `dev app identity token is verified exchanged and stored with the dev client id`() {
+        stubDevExchange()
+        whenever(social.findMemberByProviderAndSocialId(any(), eq(SUBJECT))).thenReturn(null)
+        whenever(signups.save(any<MemberSsoRegister>()))
+            .thenAnswer { it.arguments[0] as MemberSsoRegister }
+
+        val result = service.exchange(request(), null, servletRequest)
+
+        assertThat(result.response.signupRequired).isTrue()
+        verify(verifier).verify(IDENTITY_TOKEN, RAW_NONCE, DEV_CLIENT_ID, true)
+        verify(provider).exchange(AUTHORIZATION_CODE, DEV_CLIENT_ID, "dev-client-secret", null)
+        verify(verifier).verify(EXCHANGE_ID_TOKEN, null, DEV_CLIENT_ID, false)
+        verify(credentials).upsert(SUBJECT, "dev-refresh-token", DEV_CLIENT_ID)
+        verify(secrets, never()).create("io.github.shanepark.dutypark")
+    }
+
+    @Test
+    fun `dev app link failure revokes the new credential with the dev client id`() {
+        stubDevExchange()
+        val member = activeMember()
+        val conflict = SocialAccountAlreadyLinkedException(SsoType.APPLE)
+        stubActiveLinkMember(member)
+        whenever(social.link(member, SsoType.APPLE, SUBJECT)).thenThrow(conflict)
+
+        val thrown = assertThrows<SocialAccountAlreadyLinkedException> {
+            service.exchange(request(MobileOAuthPurpose.LINK), loginMember(), servletRequest)
+        }
+
+        assertThat(thrown).isSameAs(conflict)
+        verify(provider).revoke("dev-refresh-token", DEV_CLIENT_ID, "dev-client-secret")
+    }
+
+    @Test
+    fun `identity token for an unknown audience is rejected before provider exchange`() {
+        whenever(verifier.claimedAudiences(IDENTITY_TOKEN)).thenReturn(setOf("com.example.other"))
+        whenever(verifier.verify(IDENTITY_TOKEN, RAW_NONCE, "io.github.shanepark.dutypark", true))
+            .thenThrow(AppleOAuthException("auth.apple.credential.invalid"))
+
+        val exception = assertThrows<AppleOAuthException> { service.exchange(request(), null, servletRequest) }
+
+        assertThat(exception.message).isEqualTo("auth.apple.credential.invalid")
+        verify(verifier, never()).verify(eq(IDENTITY_TOKEN), any(), eq("com.example.other"), any())
+        verify(secrets, never()).create("com.example.other")
+        verifyNoInteractions(provider, replay)
+        verify(credentials, never()).upsert(any(), any(), any())
+    }
+
+    @Test
     fun `configuration is checked before token verification or provider network`() {
         whenever(secrets.clientId()).thenThrow(AppleOAuthException("auth.apple.configurationUnavailable", 503))
+        whenever(secrets.nativeClientIds()).thenThrow(AppleOAuthException("auth.apple.configurationUnavailable", 503))
 
         val exception = assertThrows<AppleOAuthException> { service.exchange(request(), null, servletRequest) }
 
@@ -395,6 +460,17 @@ class AppleNativeOAuthServiceTest {
             .thenReturn(VerifiedAppleIdentity(SUBJECT, 1_800_000_000))
     }
 
+    private fun stubDevExchange() {
+        whenever(verifier.claimedAudiences(IDENTITY_TOKEN)).thenReturn(setOf(DEV_CLIENT_ID))
+        whenever(secrets.create(DEV_CLIENT_ID)).thenReturn("dev-client-secret")
+        whenever(verifier.verify(IDENTITY_TOKEN, RAW_NONCE, DEV_CLIENT_ID, true))
+            .thenReturn(VerifiedAppleIdentity(SUBJECT, 1_800_000_000))
+        whenever(provider.exchange(AUTHORIZATION_CODE, DEV_CLIENT_ID, "dev-client-secret", null))
+            .thenReturn(AppleTokenResponse(refresh_token = "dev-refresh-token", id_token = EXCHANGE_ID_TOKEN))
+        whenever(verifier.verify(EXCHANGE_ID_TOKEN, null, DEV_CLIENT_ID, false))
+            .thenReturn(VerifiedAppleIdentity(SUBJECT, 1_800_000_000))
+    }
+
     private fun activeMember(): Member = mock {
         on { id } doReturn 7L
         on { status } doReturn MemberStatus.ACTIVE
@@ -421,6 +497,7 @@ class AppleNativeOAuthServiceTest {
         private const val RAW_NONCE = "raw-nonce-value-that-is-long-enough"
         private const val SUBJECT = "apple-subject"
         private const val WEB_CLIENT_ID = "io.github.shanepark.dutypark.web"
+        private const val DEV_CLIENT_ID = "io.github.shanepark.dutypark.dev"
         private const val WEB_REDIRECT_URI = "https://dutypark.com/auth/apple/callback"
     }
 }

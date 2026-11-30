@@ -53,6 +53,34 @@ class AppleIdentityTokenVerifierTest {
     }
 
     @Test
+    fun `verifies dev app identity token only against the dev app audience`() {
+        whenever(provider.jwks()).thenReturn(AppleJwks(listOf(jwk(keys))))
+        val verifier = verifier()
+        val devToken = token(keys, audience = DEV_CLIENT_ID, nonce = sha256Hex(RAW_NONCE))
+
+        val result = verifier.verify(devToken, RAW_NONCE, DEV_CLIENT_ID)
+
+        assertThat(result.subject).isEqualTo("apple-subject")
+        val exception = assertThrows<AppleOAuthException> { verifier.verify(devToken, RAW_NONCE, CLIENT_ID) }
+        assertThat(exception.message).isEqualTo("auth.apple.credential.invalid")
+    }
+
+    @Test
+    fun `reads claimed audiences without trusting the token`() {
+        val verifier = verifier()
+        val forged = token(
+            KeyPairGenerator.getInstance("RSA").apply { initialize(2048) }.generateKeyPair(),
+            audience = DEV_CLIENT_ID,
+            nonce = sha256Hex(RAW_NONCE),
+        )
+
+        assertThat(verifier.claimedAudiences(forged)).containsExactly(DEV_CLIENT_ID)
+        assertThat(verifier.claimedAudiences("not-a-jwt")).isEmpty()
+        assertThat(verifier.claimedAudiences("a.%%%.c")).isEmpty()
+        verify(provider, times(0)).jwks()
+    }
+
+    @Test
     fun `rejects invalid nonce audience issuer expiration future issued-at and signature`() {
         val otherKeys = KeyPairGenerator.getInstance("RSA").apply { initialize(2048) }.generateKeyPair()
         val cases = listOf(
@@ -163,6 +191,7 @@ class AppleIdentityTokenVerifierTest {
 
     companion object {
         private const val CLIENT_ID = "io.github.shanepark.dutypark"
+        private const val DEV_CLIENT_ID = "io.github.shanepark.dutypark.dev"
         private const val RAW_NONCE = "raw-nonce-value-that-is-long-enough"
     }
 }

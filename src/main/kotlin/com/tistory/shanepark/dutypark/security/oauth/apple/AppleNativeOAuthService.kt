@@ -50,9 +50,17 @@ class AppleNativeOAuthService(
             request,
             loginMember,
             servletRequest,
-            clientSecretFactory.clientId(),
+            nativeClientId(request.identityToken),
             null,
         )
+    }
+
+    // Each iOS app sends its own bundle id as the token audience. An audience outside the native
+    // client ids falls back to the primary one, whose verification then rejects the token.
+    private fun nativeClientId(identityToken: String): String {
+        val nativeClientIds = clientSecretFactory.nativeClientIds()
+        val claimedAudiences = tokenVerifier.claimedAudiences(identityToken)
+        return nativeClientIds.firstOrNull { it in claimedAudiences } ?: nativeClientIds.first()
     }
 
     @Transactional

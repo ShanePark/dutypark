@@ -1,7 +1,7 @@
 package com.tistory.shanepark.dutypark.push.apns.service
 
+import com.tistory.shanepark.dutypark.common.exceptions.BadRequestException
 import com.tistory.shanepark.dutypark.common.exceptions.ForbiddenException
-
 import com.tistory.shanepark.dutypark.member.domain.entity.Member
 import com.tistory.shanepark.dutypark.member.repository.RefreshTokenRepository
 import com.tistory.shanepark.dutypark.push.apns.domain.entity.ApnsInstallation
@@ -12,8 +12,11 @@ import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
+import org.mockito.kotlin.any
 import org.mockito.kotlin.argumentCaptor
 import org.mockito.kotlin.mock
+import org.mockito.kotlin.never
+import org.mockito.kotlin.times
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 import org.mockito.junit.jupiter.MockitoExtension
@@ -24,7 +27,11 @@ import java.time.LocalDateTime
 class ApnsInstallationServiceTest {
     private val repository: ApnsInstallationRepository = mock()
     private val refreshTokenRepository: RefreshTokenRepository = mock()
-    private val service = ApnsInstallationService(repository, refreshTokenRepository)
+    private val service = ApnsInstallationService(
+        repository,
+        refreshTokenRepository,
+        listOf(RELEASE_BUNDLE_ID, DEV_BUNDLE_ID),
+    )
 
     @Test
     fun `register stores a new device token for refresh session`() {
@@ -57,6 +64,45 @@ class ApnsInstallationServiceTest {
         assertThat(installation.refreshToken).isSameAs(currentRefreshToken)
         assertThat(installation.sandbox).isFalse()
         verify(repository).save(installation)
+    }
+
+    @Test
+    fun `register stores an allowed bundle id and defaults a missing one to the release app`() {
+        val refreshToken = validRefreshToken(Member("member", "member@duty.park", "password"), memberId = 1L)
+        whenever(refreshTokenRepository.findByToken("refresh-token")).thenReturn(refreshToken)
+        whenever(repository.findByDeviceToken(any())).thenReturn(null)
+
+        service.register(loginMember(1L), "refresh-token", "dev-token", sandbox = true, bundleId = DEV_BUNDLE_ID)
+        service.register(loginMember(1L), "refresh-token", "release-token", sandbox = false, bundleId = null)
+
+        val captor = argumentCaptor<ApnsInstallation>()
+        verify(repository, times(2)).save(captor.capture())
+        assertThat(captor.firstValue.bundleId).isEqualTo(DEV_BUNDLE_ID)
+        assertThat(captor.secondValue.bundleId).isEqualTo(RELEASE_BUNDLE_ID)
+    }
+
+    @Test
+    fun `register switches the bundle id of an existing device token`() {
+        val refreshToken = validRefreshToken(Member("member", "member@duty.park", "password"), memberId = 1L)
+        val installation = ApnsInstallation(refreshToken, "device-token", sandbox = false)
+        whenever(refreshTokenRepository.findByToken("refresh-token")).thenReturn(refreshToken)
+        whenever(repository.findByDeviceToken("device-token")).thenReturn(installation)
+
+        service.register(loginMember(1L), "refresh-token", "device-token", sandbox = true, bundleId = DEV_BUNDLE_ID)
+
+        assertThat(installation.bundleId).isEqualTo(DEV_BUNDLE_ID)
+        assertThat(installation.sandbox).isTrue()
+    }
+
+    @Test
+    fun `register rejects a bundle id outside the allow-list`() {
+        val refreshToken = validRefreshToken(Member("member", "member@duty.park", "password"), memberId = 1L)
+        whenever(refreshTokenRepository.findByToken("refresh-token")).thenReturn(refreshToken)
+
+        assertThatThrownBy {
+            service.register(loginMember(1L), "refresh-token", "device-token", sandbox = false, bundleId = "com.example.other")
+        }.isInstanceOf(BadRequestException::class.java)
+        verify(repository, never()).save(any())
     }
 
     @Test
@@ -123,4 +169,9 @@ class ApnsInstallationServiceTest {
     }
 
     private fun loginMember(id: Long) = LoginMember(id = id, name = "member-$id")
+
+    private companion object {
+        const val RELEASE_BUNDLE_ID = "io.github.shanepark.dutypark"
+        const val DEV_BUNDLE_ID = "io.github.shanepark.dutypark.dev"
+    }
 }

@@ -124,6 +124,34 @@ class ApnsPushServiceTest {
     }
 
     @Test
+    fun `sender uses the installation bundle id as the topic`() {
+        val httpClient: HttpClient = successfulHttpClient()
+        whenever(repository.findAllDeliverableByMemberId(any(), any())).thenReturn(
+            listOf(
+                ApnsInstallation(refreshToken(), "dev-token", sandbox = true, bundleId = "io.github.shanepark.dutypark.dev"),
+                ApnsInstallation(refreshToken(), "release-token", sandbox = false),
+            )
+        )
+
+        enabledService(httpClient).sendToMember(
+            1L,
+            PushNotificationPayload(type = NotificationType.FRIEND_REQUEST_RECEIVED),
+        )
+
+        val captor = argumentCaptor<HttpRequest>()
+        verify(httpClient, times(2)).sendAsync(captor.capture(), any<HttpResponse.BodyHandler<String>>())
+        val topicsByToken = captor.allValues.associate {
+            it.uri().path.substringAfterLast('/') to it.headers().firstValue("apns-topic").orElseThrow()
+        }
+        assertThat(topicsByToken).containsExactlyInAnyOrderEntriesOf(
+            mapOf(
+                "dev-token" to "io.github.shanepark.dutypark.dev",
+                "release-token" to "io.github.shanepark.dutypark",
+            )
+        )
+    }
+
+    @Test
     fun `sender removes only installation rejected as unregistered`() {
         val httpClient: HttpClient = mock()
         val response: HttpResponse<String> = mock()

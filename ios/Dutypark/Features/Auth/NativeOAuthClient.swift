@@ -330,9 +330,15 @@ nonisolated struct OAuthNativeConfiguration: Equatable, Sendable {
     let naverAppName: String
 
     /// A provider-specific scheme prevents Naver's app callback from being
-    /// mistaken for Dutypark's existing browser OAuth callback.
-    static let naverCallbackScheme = "io.github.shanepark.dutypark.naver"
+    /// mistaken for Dutypark's existing browser OAuth callback. It follows the
+    /// bundle ID, as `CFBundleURLTypes` does, so the Release and Debug apps
+    /// each receive only their own callback.
+    static let naverCallbackScheme = naverCallbackScheme(bundleIdentifier: Bundle.main.bundleIdentifier)
     static let naverCallbackHost = "thirdPartyLoginResult"
+
+    static func naverCallbackScheme(bundleIdentifier: String?) -> String {
+        "\(bundleIdentifier ?? "io.github.shanepark.dutypark").naver"
+    }
 
     init(
         kakaoNativeAppKey: String?,

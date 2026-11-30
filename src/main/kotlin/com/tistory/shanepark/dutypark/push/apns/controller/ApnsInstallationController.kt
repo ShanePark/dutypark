@@ -28,7 +28,13 @@ class ApnsInstallationController(
     ): ResponseEntity<Map<String, Boolean>> {
         val refreshToken = cookieService.extractRefreshToken(servletRequest.cookies)
             ?: throw ForbiddenException("auth.refresh.invalid")
-        apnsInstallationService.register(loginMember, refreshToken, request.deviceToken, request.sandbox)
+        apnsInstallationService.register(
+            loginMember,
+            refreshToken,
+            request.deviceToken,
+            request.sandbox,
+            request.bundleId,
+        )
         return ResponseEntity.ok(mapOf("success" to true))
     }
 

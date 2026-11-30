@@ -76,6 +76,22 @@ class AppleIdentityTokenVerifier(
         return VerifiedAppleIdentity(subject, expiration)
     }
 
+    /**
+     * Reads `aud` without verifying the token. Use it only to choose which allowed client id to
+     * verify against; [verify] still enforces that audience.
+     */
+    fun claimedAudiences(token: String): Set<String> {
+        val parts = token.split('.')
+        if (parts.size != 3) return emptySet()
+        val audience = try {
+            objectMapper.readTree(String(Base64.getUrlDecoder().decode(parts[1]), StandardCharsets.UTF_8)).get("aud")
+        } catch (_: Exception) {
+            return emptySet()
+        } ?: return emptySet()
+        if (!audience.isArray) return setOf(audience.asString())
+        return (0 until audience.size()).mapTo(mutableSetOf()) { audience.get(it).asString() }
+    }
+
     @Synchronized
     private fun findKey(kid: String): AppleJwk? {
         val now = clock.instant().epochSecond

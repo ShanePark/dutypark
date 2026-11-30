@@ -41,7 +41,63 @@ class ApnsInstallationControllerTest : RestDocsTest() {
         assertThat(installation?.refreshToken?.id).isEqualTo(refreshToken.id)
         assertThat(installation?.refreshToken?.member?.id).isEqualTo(TestData.member.id)
         assertThat(installation?.sandbox).isTrue()
+        assertThat(installation?.bundleId).isEqualTo(RELEASE_BUNDLE_ID)
     }
+
+    @Test
+    fun `register stores the development bundle id`() {
+        val refreshToken = refreshTokenService.createRefreshToken(TestData.member.id!!, null, null)
+        register(refreshToken.token, """{"deviceToken":"device-token","sandbox":true,"bundleId":"$DEV_BUNDLE_ID"}""")
+            .andExpect { status { isOk() } }
+
+        assertThat(apnsInstallationRepository.findByDeviceToken("device-token")?.bundleId).isEqualTo(DEV_BUNDLE_ID)
+    }
+
+    @Test
+    fun `register treats a null bundle id as the release app`() {
+        val refreshToken = refreshTokenService.createRefreshToken(TestData.member.id!!, null, null)
+        register(refreshToken.token, """{"deviceToken":"device-token","bundleId":null}""")
+            .andExpect { status { isOk() } }
+
+        assertThat(apnsInstallationRepository.findByDeviceToken("device-token")?.bundleId).isEqualTo(RELEASE_BUNDLE_ID)
+    }
+
+    @Test
+    fun `register rejects a bundle id outside the allow-list`() {
+        val refreshToken = refreshTokenService.createRefreshToken(TestData.member.id!!, null, null)
+        register(refreshToken.token, """{"deviceToken":"device-token","bundleId":"com.example.other"}""")
+            .andExpect {
+                status { isBadRequest() }
+                jsonPath("$.code") { value("common.badRequest") }
+            }
+
+        assertThat(apnsInstallationRepository.findByDeviceToken("device-token")).isNull()
+    }
+
+    @Test
+    fun `registering a token again switches its bundle id and sandbox`() {
+        val refreshToken = refreshTokenService.createRefreshToken(TestData.member.id!!, null, null)
+        register(refreshToken.token, """{"deviceToken":"device-token","sandbox":true,"bundleId":"$DEV_BUNDLE_ID"}""")
+            .andExpect { status { isOk() } }
+        assertThat(apnsInstallationRepository.findByDeviceToken("device-token")?.bundleId).isEqualTo(DEV_BUNDLE_ID)
+
+        register(refreshToken.token, """{"deviceToken":"device-token","sandbox":false}""")
+            .andExpect { status { isOk() } }
+
+        val installation = apnsInstallationRepository.findByDeviceToken("device-token")
+        assertThat(installation?.bundleId).isEqualTo(RELEASE_BUNDLE_ID)
+        assertThat(installation?.sandbox).isFalse()
+    }
+
+    private fun register(refreshToken: String, body: String) =
+        mockMvc.post("/api/auth/push/apns/register") {
+            cookie(
+                Cookie(CookieService.ACCESS_TOKEN_COOKIE, getJwt(TestData.member)),
+                Cookie(CookieService.REFRESH_TOKEN_COOKIE, refreshToken),
+            )
+            contentType = MediaType.APPLICATION_JSON
+            content = body
+        }
 
     @Test
     fun `unregister removes only current refresh session installation`() {
@@ -141,5 +197,10 @@ class ApnsInstallationControllerTest : RestDocsTest() {
         em.clear()
 
         assertThat(apnsInstallationRepository.findByDeviceToken("device-token")).isNull()
+    }
+
+    private companion object {
+        const val RELEASE_BUNDLE_ID = "io.github.shanepark.dutypark"
+        const val DEV_BUNDLE_ID = "io.github.shanepark.dutypark.dev"
     }
 }

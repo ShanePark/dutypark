@@ -50,7 +50,7 @@ class AppleCredentialServiceTest {
             .thenReturn(null)
         whenever(repository.findByProviderAndSocialIdAndClientId(SsoType.APPLE, "subject", WEB_CLIENT_ID))
             .thenReturn(null)
-        whenever(secrets.isNativeClientId(NATIVE_CLIENT_ID)).thenReturn(true)
+        whenever(secrets.isPrimaryClientId(NATIVE_CLIENT_ID)).thenReturn(true)
         whenever(cipher.encrypt("native-refresh")).thenReturn("native-encrypted")
         whenever(cipher.encrypt("web-refresh")).thenReturn("web-encrypted")
         whenever(repository.saveAndFlush(any<AppleOAuthCredential>()))
@@ -72,7 +72,7 @@ class AppleCredentialServiceTest {
         whenever(
             repository.findByProviderAndSocialIdAndClientId(SsoType.APPLE, "subject", NATIVE_CLIENT_ID)
         ).thenReturn(null)
-        whenever(secrets.isNativeClientId(NATIVE_CLIENT_ID)).thenReturn(true)
+        whenever(secrets.isPrimaryClientId(NATIVE_CLIENT_ID)).thenReturn(true)
         whenever(repository.findByProviderAndSocialIdAndClientIdIsNull(SsoType.APPLE, "subject"))
             .thenReturn(legacy)
         whenever(cipher.encrypt("new-refresh-token")).thenReturn("new-encrypted-token")
@@ -189,6 +189,40 @@ class AppleCredentialServiceTest {
     }
 
     @Test
+    fun `dev app upsert never claims a legacy release credential`() {
+        val realSecrets = AppleClientSecretFactory(clock, NATIVE_CLIENT_ID, "", "", "")
+        val service = AppleCredentialService(repository, cipher, provider, realSecrets, clock)
+        whenever(repository.findByProviderAndSocialIdAndClientId(SsoType.APPLE, "subject", DEV_CLIENT_ID))
+            .thenReturn(null)
+        whenever(repository.findByProviderAndSocialIdAndClientIdIsNull(SsoType.APPLE, "subject"))
+            .thenReturn(credential(clientId = null))
+        whenever(cipher.encrypt("dev-refresh")).thenReturn("dev-encrypted")
+        whenever(repository.saveAndFlush(any<AppleOAuthCredential>()))
+            .thenAnswer { it.arguments[0] as AppleOAuthCredential }
+
+        service.upsert("subject", "dev-refresh", DEV_CLIENT_ID)
+
+        val saved = argumentCaptor<AppleOAuthCredential>()
+        verify(repository).saveAndFlush(saved.capture())
+        assertThat(saved.firstValue.clientId).isEqualTo(DEV_CLIENT_ID)
+        verify(repository, never()).findByProviderAndSocialIdAndClientIdIsNull(any(), any())
+    }
+
+    @Test
+    fun `revoke uses the dev client id stored on a dev app credential`() {
+        val dev = credential(clientId = DEV_CLIENT_ID, encryptedRefreshToken = "dev-encrypted")
+        whenever(repository.findAllByProviderAndSocialId(SsoType.APPLE, "subject")).thenReturn(listOf(dev))
+        whenever(cipher.decrypt("dev-encrypted")).thenReturn("dev-refresh")
+        whenever(secrets.create(DEV_CLIENT_ID)).thenReturn("dev-secret")
+
+        service.revokeAndDelete("subject")
+
+        verify(provider).revoke("dev-refresh", DEV_CLIENT_ID, "dev-secret")
+        verify(secrets, never()).clientId()
+        verify(repository).deleteAll(listOf(dev))
+    }
+
+    @Test
     fun `legacy credential without client id falls back to native client id during revoke`() {
         val legacy = credential(clientId = null)
         whenever(repository.findAllByProviderAndSocialId(SsoType.APPLE, "subject")).thenReturn(listOf(legacy))
@@ -216,5 +250,6 @@ class AppleCredentialServiceTest {
     companion object {
         private const val NATIVE_CLIENT_ID = "io.github.shanepark.dutypark"
         private const val WEB_CLIENT_ID = "io.github.shanepark.dutypark.web"
+        private const val DEV_CLIENT_ID = "io.github.shanepark.dutypark.dev"
     }
 }

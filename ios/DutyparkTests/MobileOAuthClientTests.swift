@@ -107,6 +107,30 @@ final class MobileOAuthClientTests: XCTestCase {
         XCTAssertEqual(callback.host, OAuthNativeConfiguration.naverCallbackHost)
     }
 
+    /// The release and development apps register different Naver schemes, so each one
+    /// must listen on the scheme its own bundle declares.
+    func testNaverCallbackSchemeFollowsTheHostBundleIdentifier() throws {
+        let bundleIdentifier = try XCTUnwrap(Bundle.main.bundleIdentifier)
+        XCTAssertEqual(OAuthNativeConfiguration.naverCallbackScheme, "\(bundleIdentifier).naver")
+
+        let urlTypes = try XCTUnwrap(
+            Bundle.main.object(forInfoDictionaryKey: "CFBundleURLTypes") as? [[String: Any]]
+        )
+        let schemes = urlTypes.flatMap { $0["CFBundleURLSchemes"] as? [String] ?? [] }
+        XCTAssertTrue(schemes.contains(OAuthNativeConfiguration.naverCallbackScheme), "\(schemes)")
+    }
+
+    func testNaverCallbackSchemeAppendsNaverToTheBundleIdentifier() {
+        XCTAssertEqual(
+            OAuthNativeConfiguration.naverCallbackScheme(bundleIdentifier: "io.github.shanepark.dutypark"),
+            "io.github.shanepark.dutypark.naver"
+        )
+        XCTAssertEqual(
+            OAuthNativeConfiguration.naverCallbackScheme(bundleIdentifier: "io.github.shanepark.dutypark.dev"),
+            "io.github.shanepark.dutypark.dev.naver"
+        )
+    }
+
     func testNativeSDKCancellationErrorsMapToCancellation() {
         XCTAssertEqual(
             NativeOAuthErrorMapping.kakao(SdkError(reason: .Cancelled)),

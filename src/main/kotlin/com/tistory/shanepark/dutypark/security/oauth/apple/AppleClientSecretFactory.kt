@@ -18,11 +18,18 @@ class AppleClientSecretFactory(
     @param:Value("\${oauth.apple.team-id:}") private val teamId: String,
     @param:Value("\${oauth.apple.key-id:}") private val keyId: String,
     @param:Value("\${oauth.apple.private-key:}") private val privateKeyPem: String,
+    @param:Value("\${oauth.apple.additional-native-client-ids:$DEFAULT_ADDITIONAL_NATIVE_CLIENT_IDS}")
+    private val additionalNativeClientIds: List<String> = DEFAULT_ADDITIONAL_NATIVE_CLIENT_IDS.split(','),
 ) {
     fun clientId(): String = clientId.takeIf(String::isNotBlank)
         ?: throw AppleOAuthException("auth.apple.configurationUnavailable", 503)
 
-    fun isNativeClientId(candidate: String): Boolean = clientId.isNotBlank() && clientId == candidate
+    /** The primary client id first, then other iOS app bundle ids grouped with it for Sign in with Apple. */
+    fun nativeClientIds(): List<String> =
+        (listOf(clientId()) + additionalNativeClientIds.map(String::trim).filter(String::isNotBlank)).distinct()
+
+    /** Credentials stored before client ids were recorded all belong to the primary client id. */
+    fun isPrimaryClientId(candidate: String): Boolean = clientId.isNotBlank() && clientId == candidate
 
     fun create(): String = create(clientId())
 
@@ -62,6 +69,7 @@ class AppleClientSecretFactory(
     }
 
     companion object {
+        const val DEFAULT_ADDITIONAL_NATIVE_CLIENT_IDS = "io.github.shanepark.dutypark.dev"
         private val CLIENT_SECRET_TTL: Duration = Duration.ofMinutes(10)
     }
 }

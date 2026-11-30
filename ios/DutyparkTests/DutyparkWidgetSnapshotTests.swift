@@ -4,6 +4,29 @@ import XCTest
 
 @MainActor
 final class DutyparkWidgetSnapshotTests: XCTestCase {
+    /// The test host is the Debug app, whose App Group keeps its snapshots apart from
+    /// the release app's.
+    func testSnapshotStoreUsesTheAppGroupFromTheHostInfoPlist() {
+        let declared = Bundle.main.object(forInfoDictionaryKey: "DutyparkAppGroupIdentifier") as? String
+
+        XCTAssertEqual(declared, "group.io.github.shanepark.dutypark.dev")
+        XCTAssertEqual(DutyparkWidgetSnapshotStore.appGroupIdentifier, declared)
+    }
+
+    /// A bundle without a usable group gets no container rather than another app's group.
+    func testAppGroupIdentifierIgnoresMissingOrUnexpandedInfoPlistValues() {
+        let key = DutyparkWidgetSnapshotStore.appGroupIdentifierInfoKey
+
+        XCTAssertEqual(
+            DutyparkWidgetSnapshotStore.appGroupIdentifier(infoDictionary: [key: " group.example.release "]),
+            "group.example.release"
+        )
+        XCTAssertNil(DutyparkWidgetSnapshotStore.appGroupIdentifier(infoDictionary: nil))
+        XCTAssertNil(DutyparkWidgetSnapshotStore.appGroupIdentifier(infoDictionary: [:]))
+        XCTAssertNil(DutyparkWidgetSnapshotStore.appGroupIdentifier(infoDictionary: [key: ""]))
+        XCTAssertNil(DutyparkWidgetSnapshotStore.appGroupIdentifier(infoDictionary: [key: "$(APP_GROUP_ID)"]))
+    }
+
     func testWidgetLanguageStorePersistsOnlySupportedLanguageCodesAndReportsChanges() {
         let root = FileManager.default.temporaryDirectory
             .appendingPathComponent("dutypark-widget-language-\(UUID().uuidString)", isDirectory: true)

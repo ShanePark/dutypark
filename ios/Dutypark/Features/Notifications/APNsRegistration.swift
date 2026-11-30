@@ -106,6 +106,8 @@ nonisolated struct APNsRegistrationAPI: APNsRegistrationAPIProtocol {
     private struct RegistrationRequest: Encodable, Sendable {
         let deviceToken: String
         let sandbox: Bool
+        /// Selects the APNs topic on the server; the Debug app has its own bundle ID.
+        let bundleId: String?
     }
 
     private struct UnregistrationRequest: Encodable, Sendable {
@@ -127,7 +129,11 @@ nonisolated struct APNsRegistrationAPI: APNsRegistrationAPIProtocol {
         let _: SuccessResponse = try await client.request(
             "auth/push/apns/register",
             method: .post,
-            body: RegistrationRequest(deviceToken: deviceToken, sandbox: sandbox),
+            body: RegistrationRequest(
+                deviceToken: deviceToken,
+                sandbox: sandbox,
+                bundleId: Bundle.main.bundleIdentifier
+            ),
             authenticationFailureHandling: .deferred
         )
     }

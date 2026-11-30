@@ -77,6 +77,7 @@ dutypark:
     team-id: "${APNS_TEAM_ID:}"
     key-id: "${APNS_KEY_ID:}"
     private-key: "${APNS_PRIVATE_KEY:}"
+    bundle-ids: "${APNS_BUNDLE_IDS:io.github.shanepark.dutypark,io.github.shanepark.dutypark.dev}"
   login:
     rate-limit:
       max-attempts: ${LOGIN_MAX_ATTEMPTS:5}
@@ -110,6 +111,7 @@ dutypark:
 oauth:
   apple:
     client-id: "${APPLE_CLIENT_ID:}"
+    additional-native-client-ids: "${APPLE_ADDITIONAL_NATIVE_CLIENT_IDS:io.github.shanepark.dutypark.dev}"
     web-client-id: "${APPLE_WEB_CLIENT_ID:}"
     web-redirect-uri: "${APPLE_WEB_REDIRECT_URI:}"
     team-id: "${APPLE_TEAM_ID:}"

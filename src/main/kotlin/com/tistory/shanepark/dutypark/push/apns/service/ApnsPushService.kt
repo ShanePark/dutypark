@@ -97,7 +97,7 @@ class ApnsPushService @Autowired constructor(
             .uri(URI.create("https://$host/3/device/${installation.deviceToken}"))
             .timeout(Duration.ofSeconds(10))
             .header("authorization", authorization)
-            .header("apns-topic", TOPIC)
+            .header("apns-topic", installation.bundleId)
             .header("apns-push-type", "alert")
             .header("apns-priority", "10")
             .POST(HttpRequest.BodyPublishers.ofString(body))
@@ -360,7 +360,6 @@ class ApnsPushService @Autowired constructor(
     )
 
     companion object {
-        private const val TOPIC = "io.github.shanepark.dutypark"
         private const val SANDBOX_HOST = "api.sandbox.push.apple.com"
         private const val PRODUCTION_HOST = "api.push.apple.com"
         private const val UNKNOWN_RESPONSE_VALUE = "unknown"

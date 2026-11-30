@@ -6,3 +6,6 @@ KAKAO_NATIVE_CALLBACK_SCHEME = kakao$(KAKAO_NATIVE_APP_KEY)
 NAVER_CLIENT_ID = <Naver client ID>
 NAVER_CLIENT_SECRET = <Naver client secret>
 NAVER_APP_NAME = Dutypark
+
+// Debug builds use the .dev bundle ID, which needs its own Kakao native app key.
+KAKAO_NATIVE_APP_KEY[config=Debug] = <Kakao native app key for io.github.shanepark.dutypark.dev>

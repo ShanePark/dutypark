@@ -28,4 +28,11 @@ class ApnsInstallation(
 
     @Column(name = "sandbox", nullable = false)
     var sandbox: Boolean = false,
-) : EntityBase()
+
+    @Column(name = "bundle_id", nullable = false)
+    var bundleId: String = RELEASE_BUNDLE_ID,
+) : EntityBase() {
+    companion object {
+        const val RELEASE_BUNDLE_ID = "io.github.shanepark.dutypark"
+    }
+}

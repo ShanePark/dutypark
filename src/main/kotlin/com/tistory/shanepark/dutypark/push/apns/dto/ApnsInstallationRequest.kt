@@ -9,4 +9,6 @@ data class ApnsInstallationRequest(
     val deviceToken: String,
 
     val sandbox: Boolean = false,
+
+    val bundleId: String? = null,
 )

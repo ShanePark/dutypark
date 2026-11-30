@@ -301,10 +301,7 @@ nonisolated final class DutyparkWidgetLanguageStore: @unchecked Sendable {
         rootURL: URL? = nil,
         fileManager: FileManager = .default
     ) {
-        self.rootURL = rootURL
-            ?? fileManager.containerURL(
-                forSecurityApplicationGroupIdentifier: DutyparkWidgetSnapshotStore.appGroupIdentifier
-            )
+        self.rootURL = rootURL ?? DutyparkWidgetSnapshotStore.defaultRootURL(fileManager: fileManager)
         self.fileManager = fileManager
     }
 
@@ -383,7 +380,11 @@ nonisolated final class DutyparkWidgetLanguageStore: @unchecked Sendable {
 /// generation before removing the file, so a late calendar request from a prior
 /// account/session cannot recreate widget data after logout.
 nonisolated final class DutyparkWidgetSnapshotStore: @unchecked Sendable {
-    static let appGroupIdentifier = "group.io.github.shanepark.dutypark"
+    static let appGroupIdentifierInfoKey = "DutyparkAppGroupIdentifier"
+    /// The Release and Debug apps declare different groups through `APP_GROUP_ID`.
+    /// Without a usable value the stores have no container and stay empty rather
+    /// than fall back to the other app's group.
+    static let appGroupIdentifier = appGroupIdentifier(infoDictionary: Bundle.main.infoDictionary)
     private static let accountsDirectoryName = "accounts"
     private static let activeAccountFileName = "active-account.json"
 
@@ -407,7 +408,20 @@ nonisolated final class DutyparkWidgetSnapshotStore: @unchecked Sendable {
     nonisolated static func defaultRootURL(
         fileManager: FileManager = .default
     ) -> URL? {
-        fileManager.containerURL(forSecurityApplicationGroupIdentifier: appGroupIdentifier)
+        appGroupIdentifier.flatMap {
+            fileManager.containerURL(forSecurityApplicationGroupIdentifier: $0)
+        }
+    }
+
+    nonisolated static func appGroupIdentifier(infoDictionary: [String: Any]?) -> String? {
+        guard let value = (infoDictionary?[appGroupIdentifierInfoKey] as? String)?
+            .trimmingCharacters(in: .whitespacesAndNewlines),
+            !value.isEmpty,
+            !value.contains("$(")
+        else {
+            return nil
+        }
+        return value
     }
 
     /// Binds future writes to the authenticated account/session. Existing data for

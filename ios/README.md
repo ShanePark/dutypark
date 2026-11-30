@@ -31,6 +31,19 @@ Keep the `KAKAO_NATIVE_CALLBACK_SCHEME` line from the example file so the
 Kakao URL scheme matches the app key. The app also declares the provider query
 schemes required to detect installed apps.
 
+Debug builds use a separate development identity so they install beside the
+TestFlight / App Store app: bundle ID `io.github.shanepark.dutypark.dev`
+(widgets `io.github.shanepark.dutypark.dev.widgets`), display name
+`Dutypark Dev`, the `AppIconDev` icon, and the App Group
+`group.io.github.shanepark.dutypark.dev`. The Naver scheme follows the bundle
+ID (`$(PRODUCT_BUNDLE_IDENTIFIER).naver`), so the Naver console lists
+`io.github.shanepark.dutypark.dev.naver` as a second iOS URL scheme. A Kakao
+native app key accepts one bundle ID, so the Kakao app has a second native app
+key whose bundle ID is `io.github.shanepark.dutypark.dev`; set it as
+`KAKAO_NATIVE_APP_KEY[config=Debug]` in `OAuth.local.xcconfig`. Both keys
+belong to the same Kakao app, so the server's `KAKAO_APP_ID` check and the
+Kakao user ID are the same for both builds. Release keeps the identity above.
+
 The Kakao SDK is initialized with `KakaoSDK.initSDK` and the Naver SDK with
 `NidOAuth.initialize` during app launch. The Naver client secret is used only
 inside the Naver SDK; the native exchange sends its refresh token to the
@@ -120,8 +133,11 @@ the size when adding the widget from the Home Screen widget gallery; on iOS
 versions that support resizing, the widget's Home Screen menu also offers the
 supported sizes.
 
-The app and the extension share the App Group
-`group.io.github.shanepark.dutypark`. The app saves monthly duty snapshots in
+The app and the extension share the App Group from the `APP_GROUP_ID` build
+setting: `group.io.github.shanepark.dutypark` in Release and
+`group.io.github.shanepark.dutypark.dev` in Debug. Both entitlements files use
+it, and the Info.plist key `DutyparkAppGroupIdentifier` exposes it to Swift.
+The app saves monthly duty snapshots in
 that container, and the widget reads the current month's snapshot without
 its own login session or network request. Server changes become visible after
 the app next opens online and refreshes the current month, or after a calendar
@@ -132,6 +148,7 @@ widget data and requests a widget reload.
 Before signing for a device or TestFlight, register the App Group and enable
 it for both `io.github.shanepark.dutypark` and the extension App ID
 `io.github.shanepark.dutypark.widgets`, then refresh their provisioning profiles.
+A Debug device build needs the same for the `.dev` App IDs and App Group.
 
 ## Opening and Verification
 
@@ -163,12 +180,14 @@ xcodebuild \
 The commands above intentionally disable signing and therefore cannot verify an
 App Group container. For simulator-only inspection, make a local ad-hoc build
 with `CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=-`, copy the product, and
-re-sign the extension before the app with the App Group-only entitlements. This
+re-sign the extension before the app with the App Group-only entitlements. The
+entitlements files hold `$(APP_GROUP_ID)`, which `codesign` does not expand, so
+the commands write the Debug group into a temporary entitlements file. This
 keeps the local product launchable while registering the shared container; it
 does not replace device or TestFlight signing. `xcrun simctl get_app_container
-<device-udid> io.github.shanepark.dutypark groups` should then list
-`group.io.github.shanepark.dutypark`, and `xcrun simctl launch <device-udid>
-io.github.shanepark.dutypark` should return a process ID.
+<device-udid> io.github.shanepark.dutypark.dev groups` should then list
+`group.io.github.shanepark.dutypark.dev`, and `xcrun simctl launch <device-udid>
+io.github.shanepark.dutypark.dev` should return a process ID.
 
 ```sh
 SIGNED_DERIVED_DATA=/tmp/dutypark-widget-signed-required
@@ -180,15 +199,28 @@ xcodebuild -project Dutypark.xcodeproj -scheme Dutypark \
   CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- build
 ditto "$SIGNED_DERIVED_DATA/Build/Products/Debug-iphonesimulator/Dutypark.app" \
   "$LOCAL_SIGNED_APP/Dutypark.app"
+APP_GROUP_ENTITLEMENTS="$LOCAL_SIGNED_APP/app-group.entitlements"
+cat > "$APP_GROUP_ENTITLEMENTS" <<'PLIST'
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>com.apple.security.application-groups</key>
+	<array>
+		<string>group.io.github.shanepark.dutypark.dev</string>
+	</array>
+</dict>
+</plist>
+PLIST
 codesign --force --sign - \
-  --entitlements DutyparkWidgets/DutyparkWidgets.entitlements \
+  --entitlements "$APP_GROUP_ENTITLEMENTS" \
   "$LOCAL_SIGNED_APP/Dutypark.app/PlugIns/DutyparkWidgets.appex"
 codesign --force --sign - \
-  --entitlements DutyparkWidgets/DutyparkWidgets.entitlements \
+  --entitlements "$APP_GROUP_ENTITLEMENTS" \
   "$LOCAL_SIGNED_APP/Dutypark.app"
 xcrun simctl install "$DEVICE_UDID" "$LOCAL_SIGNED_APP/Dutypark.app"
-xcrun simctl get_app_container "$DEVICE_UDID" io.github.shanepark.dutypark groups
-xcrun simctl launch "$DEVICE_UDID" io.github.shanepark.dutypark
+xcrun simctl get_app_container "$DEVICE_UDID" io.github.shanepark.dutypark.dev groups
+xcrun simctl launch "$DEVICE_UDID" io.github.shanepark.dutypark.dev
 ```
 
 ### TestFlight Upload

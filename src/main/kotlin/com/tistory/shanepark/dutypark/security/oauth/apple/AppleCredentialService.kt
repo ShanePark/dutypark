@@ -23,7 +23,7 @@ class AppleCredentialService(
         val now = LocalDateTime.now(clock)
         val encrypted = cipher.encrypt(refreshToken)
         val credential = repository.findByProviderAndSocialIdAndClientId(SsoType.APPLE, subject, clientId)
-            ?: if (clientSecretFactory.isNativeClientId(clientId)) {
+            ?: if (clientSecretFactory.isPrimaryClientId(clientId)) {
                 repository.findByProviderAndSocialIdAndClientIdIsNull(SsoType.APPLE, subject)
             } else {
                 null
