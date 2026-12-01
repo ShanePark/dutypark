@@ -135,7 +135,7 @@ describe('cascade layer structure', () => {
   it('layers every class rule before the vendor overrides', () => {
     const unlayered = cssRules(styles)
       .filter(rule => rule.offset < vendorIndex && rule.selectors.some(selector => /\.[_a-zA-Z-]/.test(selector)))
-      .filter(rule => rule.layer !== 'base' && rule.layer !== 'components')
+      .filter(rule => !['base', 'components', 'utilities'].includes(rule.layer ?? ''))
       .map(rule => rule.selectors.join(', '))
     expect(unlayered).toEqual([])
   })
@@ -149,6 +149,87 @@ describe('cascade layer structure', () => {
   })
 })
 
+/** A Tailwind compiler for `css`, with `@import 'tailwindcss'` read from node_modules. */
+async function tailwindCompiler(css: string) {
+  const tailwindIndex = require.resolve('tailwindcss/index.css')
+  return compile(css, {
+    base: process.cwd(),
+    loadStylesheet: async () => ({
+      path: tailwindIndex,
+      base: dirname(tailwindIndex),
+      content: readFileSync(tailwindIndex, 'utf8'),
+    }),
+  })
+}
+
+/** Selects an element in an interaction or form state, so a rule for it only applies in that state. */
+const STATE_PSEUDO = /:(hover|active|focus-visible|focus-within|focus|disabled)(?![\w-])/g
+const STATE_ATTRIBUTE = /\[(readonly|disabled|aria-[\w-]+)[^\]]*\]/g
+const isStateSelector = (selector: string) => new RegExp(STATE_PSEUDO.source).test(selector)
+  || new RegExp(STATE_ATTRIBUTE.source).test(selector)
+
+interface CompiledRule {
+  selectors: string[]
+  layer: string | null
+  properties: string[]
+}
+
+/**
+ * Every rule of Tailwind's output for `style.css`, with `@apply` expanded and nested `&:hover`
+ * selectors resolved. `properties` are the rule's own declarations, custom properties excluded.
+ */
+function compiledRules(source: string): CompiledRule[] {
+  const css = source.replace(/\/\*[\s\S]*?\*\//g, '')
+  const found: CompiledRule[] = []
+  const stack: { prelude: string; start: number; selectors: string[] | null; layer: string | null; skip: boolean }[] = []
+  let preludeStart = 0
+  for (let index = 0; index < css.length; index++) {
+    const char = css[index]
+    if (char === ';') preludeStart = index + 1
+    if (char === '{') {
+      const prelude = css.slice(preludeStart, index).trim()
+      const parent = stack.at(-1)
+      let selectors = parent?.selectors ?? null
+      let layer = parent?.layer ?? null
+      if (prelude.startsWith('@layer ')) layer = prelude.slice('@layer '.length).trim()
+      else if (!prelude.startsWith('@')) {
+        const parts = prelude.split(',').map(part => part.trim())
+        selectors = selectors
+          ? selectors.flatMap(outer => parts.map(part => (part.includes('&') ? part.replaceAll('&', outer) : `${outer} ${part}`)))
+          : parts
+      }
+      const skip = (parent?.skip ?? false) || /^@(keyframes|font-face|property|theme)\b/.test(prelude)
+      stack.push({ prelude, start: index + 1, selectors, layer, skip })
+      preludeStart = index + 1
+    }
+    if (char === '}') {
+      const block = stack.pop()!
+      if (block.selectors && !block.skip) {
+        let body = css.slice(block.start, index)
+        for (let previous = ''; previous !== body;) {
+          previous = body
+          body = body.replace(/[^{};]*\{[^{}]*\}/g, '')
+        }
+        const properties = body.split(';').map(declaration => declaration.split(':')[0]!.trim())
+          .filter(property => property && !property.startsWith('--'))
+        if (properties.length) found.push({ selectors: block.selectors, layer: block.layer, properties })
+      }
+      preludeStart = index + 1
+    }
+  }
+  return found
+}
+
+/** The element a selector styles, without its state: `.a:hover .b:not(:disabled)::before` → `.b::before`. */
+function subjectKey(selector: string) {
+  return selector
+    .replace(/:(not|has|is|where)\([^()]*\)/g, '')
+    .split(/\s*[\s>+~]\s*/)
+    .at(-1)!
+    .replace(STATE_PSEUDO, '')
+    .replace(STATE_ATTRIBUTE, '')
+}
+
 function definedClasses(source: string) {
   const css = source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/url\([^)]*\)/g, '')
   return new Set([...css.matchAll(/\.(-?[_a-zA-Z][\w-]*)/g)].map(match => match[1]!))
@@ -161,18 +242,42 @@ describe('custom class names', () => {
     const names = new Set([...definedClasses(styles), ...definedClasses(introStyles)])
     const themeStart = styles.indexOf('@theme {')
     const theme = styles.slice(themeStart, styles.indexOf('\n}\n', themeStart) + 2)
-    const tailwindIndex = require.resolve('tailwindcss/index.css')
-    const compiler = await compile(`@import 'tailwindcss';\n${theme}`, {
-      base: process.cwd(),
-      loadStylesheet: async () => ({
-        path: tailwindIndex,
-        base: dirname(tailwindIndex),
-        content: readFileSync(tailwindIndex, 'utf8'),
-      }),
-    })
+    const compiler = await tailwindCompiler(`@import 'tailwindcss';\n${theme}`)
     const generated = compiler.build([...names])
     const collisions = [...names].filter(name => generated.includes(`.${name.replace(/[^\w-]/g, '\\$&')}`))
     expect(collisions).toEqual([])
+  })
+})
+
+// G4: utilities outrank @layer components, so a component's `:hover` rule cannot paint over a
+// `bg-*` on the same element. `.hover-interactive:hover` lost to `bg-dp-bg-tertiary` that way.
+// A state rule that sets a property its element's base rules leave to utilities therefore sits in
+// @layer utilities, where `.x:hover` (0,2,0) beats `bg-*` (0,1,0) and follows Tailwind's `hover:bg-*`.
+describe('interaction state rules', () => {
+  const rules = tailwindCompiler(styles).then(compiler => compiledRules(compiler.build([])))
+
+  it('sit in @layer utilities when they set a property their base rule leaves to utilities', async () => {
+    const components = (await rules).filter(rule => rule.layer === 'components')
+    const baseProperties = new Map<string, Set<string>>()
+    for (const rule of components) {
+      for (const selector of rule.selectors.filter(selector => !isStateSelector(selector))) {
+        const properties = baseProperties.get(subjectKey(selector)) ?? new Set<string>()
+        rule.properties.forEach(property => properties.add(property))
+        baseProperties.set(subjectKey(selector), properties)
+      }
+    }
+    const setByBase = (selector: string, property: string) => [...baseProperties.get(subjectKey(selector)) ?? []]
+      // A shorthand covers its longhands (`border` → `border-color`), but not radius or offset.
+      .some(base => property === base || (property.startsWith(`${base}-`) && !/radius|offset/.test(property)))
+    const misplaced = components.flatMap(rule => rule.selectors.filter(isStateSelector).flatMap(selector =>
+      rule.properties.filter(property => !setByBase(selector, property)).map(property => `${selector} { ${property} }`)))
+    expect([...new Set(misplaced)]).toEqual([])
+  })
+
+  it('are the only rules in the utilities layer', async () => {
+    const utilities = (await rules).filter(rule => rule.layer === 'utilities')
+    expect(utilities.length).toBeGreaterThan(0)
+    expect(utilities.flatMap(rule => rule.selectors.filter(selector => !isStateSelector(selector)))).toEqual([])
   })
 })
 
@@ -190,7 +295,7 @@ describe('shared component classes', () => {
 
   it('are all used by a component, view or script', () => {
     const sources = sourceFiles(resolve(process.cwd(), 'src')).map(file => readFileSync(file, 'utf8')).join('\n')
-    const layered = cssRules(styles).filter(rule => rule.layer === 'components')
+    const layered = cssRules(styles).filter(rule => rule.layer === 'components' || rule.layer === 'utilities')
     expect(layered.length).toBeGreaterThan(0)
     const names = new Set(layered.flatMap(rule => [...definedClasses(rule.selectors.join(','))]))
     const unused = [...names].filter(name =>

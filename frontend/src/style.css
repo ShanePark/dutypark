@@ -367,7 +367,7 @@ html.dark {
 }
 
 .btn-primary {
-    @apply bg-dp-accent text-dp-text-on-dark hover:bg-dp-accent-hover disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply bg-dp-accent text-dp-text-on-dark hover:bg-dp-accent-hover;
 }
 
 .btn-outline {
@@ -395,16 +395,10 @@ html.dark {
 
 /* Form Controls */
 .form-control {
-    @apply w-full px-3 py-2 rounded-lg focus:ring-2 focus:ring-dp-accent focus:border-transparent;
+    @apply w-full px-3 py-2 rounded-lg focus:border-transparent;
     background-color: var(--dp-bg-input);
     border: 1px solid var(--dp-border-input);
     color: var(--dp-text-primary);
-}
-
-.form-control:disabled,
-.form-control[readonly] {
-    @apply cursor-not-allowed;
-    background-color: var(--dp-bg-tertiary);
 }
 
 .form-control[aria-invalid="true"],
@@ -413,36 +407,18 @@ html.dark {
     border-color: var(--dp-warning);
 }
 
-.form-control[aria-invalid="true"]:focus,
-.form-control-neutral[aria-invalid="true"]:focus,
-.form-control-card[aria-invalid="true"]:focus {
-    --tw-ring-color: var(--dp-warning);
-}
-
 .form-control-neutral {
-    @apply w-full px-3 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-dp-text-primary focus:border-transparent;
+    @apply w-full px-3 py-2 rounded-lg focus:border-transparent;
     background-color: var(--dp-bg-input);
     border: 1px solid var(--dp-border-input);
     color: var(--dp-text-primary);
 }
 
-.form-control-neutral:disabled,
-.form-control-neutral[readonly] {
-    @apply cursor-not-allowed;
-    background-color: var(--dp-bg-tertiary);
-}
-
 .form-control-card {
-    @apply w-full px-3 py-3 sm:py-2 min-h-11 rounded-lg focus:outline-none focus:ring-2 focus:ring-dp-accent;
+    @apply w-full px-3 py-3 sm:py-2 min-h-11 rounded-lg;
     background-color: var(--dp-bg-primary);
     border: 1px solid var(--dp-border-primary);
     color: var(--dp-text-primary);
-}
-
-.form-control-card:disabled,
-.form-control-card[readonly] {
-    @apply cursor-not-allowed;
-    background-color: var(--dp-bg-tertiary);
 }
 
 .form-label {
@@ -791,13 +767,6 @@ html.dark {
     border: 1px solid var(--dp-border-secondary);
 }
 
-.duty-type-btn:not(.duty-type-btn-selected):hover {
-    background-color: var(--dp-bg-hover);
-    border-color: var(--dp-border-hover);
-    transform: translateY(-1px);
-    box-shadow: var(--dp-shadow-sm);
-}
-
 /* Selected state */
 .duty-type-btn-selected {
     border-color: var(--dp-accent) !important;
@@ -809,29 +778,9 @@ html.dark {
     transition: all 0.15s ease;
 }
 
-.hover-bg-light:hover {
-    background-color: var(--dp-bg-hover);
-}
-
 /* Interactive hover effect for clickable items */
 .hover-interactive {
     transition: all 0.15s ease;
-}
-
-.hover-interactive:hover {
-    background-color: var(--dp-bg-hover);
-    transform: translateY(-1px);
-    /* brightness still applies when an inline :style background overrides
-       the background-color above */
-    filter: brightness(0.97);
-}
-
-.dark .hover-interactive:hover {
-    filter: brightness(1.12);
-}
-
-.hover-interactive:active {
-    transform: translateY(0);
 }
 
 /* For buttons whose colors come from inline :style — filter/shadow/transform
@@ -840,29 +789,10 @@ html.dark {
     transition: all 0.15s ease;
 }
 
-.hover-lift:hover:not(:disabled) {
-    filter: brightness(0.96);
-    box-shadow: var(--dp-shadow-md);
-    transform: translateY(-1px);
-}
-
-.hover-lift:active:not(:disabled) {
-    transform: translateY(0);
-}
-
-.dark .hover-lift:hover:not(:disabled) {
-    filter: brightness(1.15);
-}
-
 /* Close button hover effect */
 .hover-close-btn {
     transition: all 0.15s ease;
     border-radius: 9999px;
-}
-
-.hover-close-btn:hover {
-    background-color: var(--dp-bg-hover);
-    color: var(--dp-text-primary);
 }
 
 /* A1: the leading back control of a nested modal editor, styled like the close button. */
@@ -873,26 +803,9 @@ html.dark {
     color: var(--dp-text-primary);
 }
 
-.modal-back-btn:hover:not(:disabled) {
-    background-color: var(--dp-bg-hover);
-}
-
-.modal-back-btn:disabled {
-    @apply cursor-not-allowed opacity-50;
-}
-
 /* Icon button hover effect */
 .hover-icon-btn {
     transition: all 0.15s ease;
-}
-
-.hover-icon-btn:hover {
-    background-color: var(--dp-bg-hover);
-    color: var(--dp-text-primary);
-}
-
-.hover-icon-btn:active {
-    transform: scale(0.95);
 }
 
 /* Card selection hover effect */
@@ -900,40 +813,15 @@ html.dark {
     transition: all 0.15s ease;
 }
 
-.hover-card-select:hover {
-    background-color: var(--dp-bg-hover);
-    border-color: var(--dp-border-secondary);
-    box-shadow: var(--dp-shadow-md);
-}
-
 /* Danger hover effect (for delete buttons) */
 .hover-danger {
     transition: all 0.15s ease;
-}
-
-.hover-danger:hover {
-    background-color: var(--dp-danger-bg);
-    color: var(--dp-danger-hover);
 }
 
 /* Calendar Navigation Buttons */
 .calendar-nav-btn {
     transition: all 0.15s ease;
     color: var(--dp-text-secondary);
-}
-
-/* Hover only on real pointers — on touch it sticks after a tap and the arrow
-   keeps looking pressed until something else is tapped */
-@media (hover: hover) and (pointer: fine) {
-    .calendar-nav-btn:hover {
-        background-color: var(--dp-bg-hover);
-        color: var(--dp-text-primary);
-        transform: scale(1.05);
-    }
-}
-
-.calendar-nav-btn:active {
-    transform: scale(0.95);
 }
 
 /* Calendar month capsule: previous / year-month / next as one control. Each arrow keeps
@@ -1014,21 +902,8 @@ html.dark {
         box-shadow: 0 0 0 1px var(--dp-accent-border), 0 1px 2px rgb(0 0 0 / 0.05), 0 2px 8px rgb(0 0 0 / 0.04);
     }
 
-    .calendar-nav-month:hover .calendar-nav-month-chevron {
-        color: var(--dp-accent);
-        transform: translateY(1px);
-    }
-
     .calendar-nav-arrow:hover::before {
         background-color: var(--dp-accent-bg-hover);
-    }
-
-    .calendar-nav-arrow-prev:hover .calendar-nav-arrow-icon {
-        transform: translateX(-1px);
-    }
-
-    .calendar-nav-arrow-next:hover .calendar-nav-arrow-icon {
-        transform: translateX(1px);
     }
 }
 
@@ -1039,20 +914,6 @@ html.dark {
 
 .calendar-nav-group:has(.calendar-nav-month:active) {
     background-color: var(--dp-accent-bg-hover);
-}
-
-.calendar-nav-arrow:focus-visible,
-.calendar-nav-month:focus-visible {
-    outline: none;
-}
-
-.calendar-nav-arrow:focus-visible::before {
-    box-shadow: 0 0 0 2px var(--dp-accent);
-}
-
-.calendar-nav-month:focus-visible {
-    border-radius: 0.5rem;
-    box-shadow: inset 0 0 0 2px var(--dp-accent);
 }
 
 /* The duty header has to fit the member identity, month controls and search slot on
@@ -1119,11 +980,6 @@ html.dark {
     color: var(--dp-accent);
 }
 
-.duty-header-search-icon:focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 2px var(--dp-accent);
-}
-
 /* "This month" speech bubble, pinned below the year-month button */
 .this-month-bubble {
     position: absolute;
@@ -1169,15 +1025,6 @@ html.dark {
     }
 }
 
-.this-month-bubble:active {
-    transform: scale(0.94);
-}
-
-.this-month-bubble:focus-visible {
-    outline: 2px solid var(--dp-accent);
-    outline-offset: 2px;
-}
-
 /* Tail sits near the left edge and points up at the year-month text; its centre (0.75rem)
    is what `left` on the bubble aligns with the label */
 .this-month-bubble-tail {
@@ -1220,16 +1067,6 @@ html.dark {
         width: 0.8125rem;
         height: 0.8125rem;
     }
-}
-
-/* Month Selection Button */
-.month-btn:hover {
-    background-color: var(--dp-bg-hover);
-}
-
-/* Close Button */
-.close-btn:hover {
-    background-color: var(--dp-bg-hover);
 }
 
 /* ====================================
@@ -1334,10 +1171,6 @@ html.dark {
     }
 }
 
-.duty-quick-btn:hover .duty-quick-btn-inner {
-    filter: brightness(1.1);
-}
-
 /* Current duty type for focused day - only style */
 .duty-quick-btn-active .duty-quick-btn-inner {
     box-shadow:
@@ -1413,7 +1246,196 @@ html.dark {
 .prose tbody tr:nth-child(even) {
     background-color: var(--dp-bg-secondary);
 }
+}
 
+/* Interaction states that paint over utilities.
+   Utilities outrank @layer components, so a component state rule loses to a plain utility on the
+   same element: `.hover-interactive:hover` could not replace `bg-dp-bg-tertiary`. A state rule
+   that sets a property its element's base rules leave to utilities or inline styles therefore
+   lives here, after Tailwind's own utilities: `.x:hover` (0,2,0) beats `bg-*` (0,1,0) and wins
+   the tie with `hover:bg-*` on source order. Base rules stay in @layer components.
+   style.test.ts (G4) enforces this. */
+@layer utilities {
+/* Buttons */
+.btn-primary:disabled {
+    @apply cursor-not-allowed opacity-50;
+}
+
+/* Form Controls */
+.form-control:focus {
+    @apply ring-2 ring-dp-accent;
+}
+
+.form-control-neutral:focus {
+    @apply outline-none ring-2 ring-dp-text-primary;
+}
+
+.form-control-card:focus {
+    @apply outline-none ring-2 ring-dp-accent;
+}
+
+.form-control[aria-invalid="true"]:focus,
+.form-control-neutral[aria-invalid="true"]:focus,
+.form-control-card[aria-invalid="true"]:focus {
+    --tw-ring-color: var(--dp-warning);
+}
+
+.form-control:disabled,
+.form-control[readonly],
+.form-control-neutral:disabled,
+.form-control-neutral[readonly],
+.form-control-card:disabled,
+.form-control-card[readonly] {
+    @apply cursor-not-allowed;
+    background-color: var(--dp-bg-tertiary);
+}
+
+/* Duty Type Button (in DayDetailModal) */
+.duty-type-btn:not(.duty-type-btn-selected):hover {
+    background-color: var(--dp-bg-hover);
+    border-color: var(--dp-border-hover);
+    transform: translateY(-1px);
+    box-shadow: var(--dp-shadow-sm);
+}
+
+/* Hover helpers */
+.hover-bg-light:hover {
+    background-color: var(--dp-bg-hover);
+}
+
+.hover-interactive:hover {
+    background-color: var(--dp-bg-hover);
+    transform: translateY(-1px);
+    /* brightness still applies when an inline :style background overrides
+       the background-color above */
+    filter: brightness(0.97);
+}
+
+.dark .hover-interactive:hover {
+    filter: brightness(1.12);
+}
+
+.hover-interactive:active {
+    transform: translateY(0);
+}
+
+.hover-lift:hover:not(:disabled) {
+    filter: brightness(0.96);
+    box-shadow: var(--dp-shadow-md);
+    transform: translateY(-1px);
+}
+
+.hover-lift:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+.dark .hover-lift:hover:not(:disabled) {
+    filter: brightness(1.15);
+}
+
+.hover-close-btn:hover {
+    background-color: var(--dp-bg-hover);
+    color: var(--dp-text-primary);
+}
+
+.modal-back-btn:hover:not(:disabled) {
+    background-color: var(--dp-bg-hover);
+}
+
+.modal-back-btn:disabled {
+    @apply cursor-not-allowed opacity-50;
+}
+
+.hover-icon-btn:hover {
+    background-color: var(--dp-bg-hover);
+    color: var(--dp-text-primary);
+}
+
+.hover-icon-btn:active {
+    transform: scale(0.95);
+}
+
+.hover-card-select:hover {
+    background-color: var(--dp-bg-hover);
+    border-color: var(--dp-border-secondary);
+    box-shadow: var(--dp-shadow-md);
+}
+
+.hover-danger:hover {
+    background-color: var(--dp-danger-bg);
+    color: var(--dp-danger-hover);
+}
+
+.month-btn:hover {
+    background-color: var(--dp-bg-hover);
+}
+
+.close-btn:hover {
+    background-color: var(--dp-bg-hover);
+}
+
+/* Calendar Navigation */
+/* Hover only on real pointers — on touch it sticks after a tap and the arrow
+   keeps looking pressed until something else is tapped */
+@media (hover: hover) and (pointer: fine) {
+    .calendar-nav-btn:hover {
+        background-color: var(--dp-bg-hover);
+        color: var(--dp-text-primary);
+        transform: scale(1.05);
+    }
+
+    .calendar-nav-month:hover .calendar-nav-month-chevron {
+        color: var(--dp-accent);
+        transform: translateY(1px);
+    }
+
+    .calendar-nav-arrow-prev:hover .calendar-nav-arrow-icon {
+        transform: translateX(-1px);
+    }
+
+    .calendar-nav-arrow-next:hover .calendar-nav-arrow-icon {
+        transform: translateX(1px);
+    }
+}
+
+.calendar-nav-btn:active {
+    transform: scale(0.95);
+}
+
+.calendar-nav-arrow:focus-visible,
+.calendar-nav-month:focus-visible {
+    outline: none;
+}
+
+.calendar-nav-arrow:focus-visible::before {
+    box-shadow: 0 0 0 2px var(--dp-accent);
+}
+
+.calendar-nav-month:focus-visible {
+    border-radius: 0.5rem;
+    box-shadow: inset 0 0 0 2px var(--dp-accent);
+}
+
+.duty-header-search-icon:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--dp-accent);
+}
+
+.this-month-bubble:active {
+    transform: scale(0.94);
+}
+
+.this-month-bubble:focus-visible {
+    outline: 2px solid var(--dp-accent);
+    outline-offset: 2px;
+}
+
+/* Duty quick buttons */
+.duty-quick-btn:hover .duty-quick-btn-inner {
+    filter: brightness(1.1);
+}
+
+/* Prose */
 .prose tbody tr:hover {
     background-color: var(--dp-bg-hover);
 }

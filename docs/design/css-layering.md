@@ -60,8 +60,31 @@ Decided 2026-12-01 from phone mockups (390×844, ko and en, light and dark).
 - `SocialAccountConnectionModal` footer: only the full-width "연결 해제 / Disconnect" action. Drop "닫기 / Close"; the header X dismisses (A1 rule 2, and iOS has no footer here). The SweetAlert confirm after it stays.
 - Delete the template's `flex-col-reverse sm:flex-row` on both footers, so layering cannot turn them into stacked footers.
 
+### D7. Interaction states that paint over utilities live in `@layer utilities`
+Decided 2026-12-01 after a regression from `046061b8` (WP3).
+- **What broke.** WP3 moved the helper state rules into `@layer components` together with their classes. Utilities outrank that layer, so a `bg-*`, `text-*`, `ring-*` or `cursor-*` utility on the same element now beat the helper's `:hover` (or `:focus`, `:disabled`) rule. Before WP3 the unlayered helper won.
+  - Example: `.hover-interactive:hover` no longer turned `bg-dp-bg-tertiary` buttons grey on hover.
+  - Affected sites included the admin inquiry and report filters, the admin team Close button, the friend search rows, the `TeamView` duty-type cards, and the `ScheduleList` icon and delete buttons.
+- **Decision.** Keep the layered architecture. A state rule moves into one `@layer utilities` block, placed just before the vendor marker, when it sets a property that its element's base rules do not set.
+  - A base rule is a rule in `@layer components` whose selector names no state.
+  - Inside the utilities layer, `.x:hover` (0,2,0) beats `bg-*` (0,1,0) on specificity.
+  - It ties with Tailwind's `hover:bg-*` (0,2,0), and wins on source order because the block follows Tailwind's generated utilities. That is the pre-WP3 result.
+- **What moves.**
+  - The `hover-*` helpers, `.modal-back-btn`, `.month-btn` and `.close-btn` states.
+  - The `.btn-primary:disabled` and `.form-control*` focus, invalid-focus, disabled and readonly states.
+  - The `.duty-type-btn` hover.
+  - The calendar navigation hover, active and focus-visible rules, and the `.this-month-bubble` active and focus-visible rules.
+  - `.duty-header-search-icon:focus-visible`, the `.duty-quick-btn` hover filter and `.prose tbody tr:hover`.
+- **What stays in `@layer components`.**
+  - The helpers' base rules, including their `transition`. D5 stays as decided.
+  - State rules that only change properties their own base rules already set, such as the `.btn-*` hover background and the `.form-control[aria-invalid]` border. A utility on the element already beats the base value there, so the state rule cannot lose to a utility that would not also have beaten the base.
+- **Pixels.** Only the pre-WP3 state behaviour comes back. Two of the restored states:
+  - `FriendSearchModal`'s current page button (`bg-dp-accent` plus `.hover-bg-light`) again turns grey on hover, as it did before WP3. Whether it should is a separate UX question, and the rule does not special-case it.
+  - `EmptyState`'s action button gets `cursor: not-allowed` from `.btn-primary:disabled` again. It has no disabled binding, so this cannot render today.
+
 ## Rules after this change
 - Shared classes go in `@layer components` in `style.css`. A utility on the same element overrides them, so `max-sm:`, `sm:` and plain utilities work without `!`.
+- Interaction state rules (`:hover`, `:active`, `:focus*`, `:disabled`, `[readonly]`, `[disabled]`, `[aria-*]`) that set a property their element's base rules leave to utilities go in the `@layer utilities` block before the vendor marker (D7). That block holds nothing else. Base rules, including transitions, stay in `@layer components`.
 - Only vendor overrides and the phone block are unlayered. They sit at the end of `style.css`, in that order, each after a marker comment.
 - New phone-only tweaks on a single element use `max-sm:` utilities. Use the phone block only to change a component class or many sites at once.
 - Do not name a custom class like a Tailwind utility. Do not add classes that nothing uses.
@@ -100,6 +123,8 @@ Concurrent work packages never edit the same file. `style.css` and `style.test.t
 ### Conflict analyzer
 - The audit's analyzer is in `/private/tmp/claude-501/-Users-shane-Documents-GitHub-dutypark/6f763cf0-06f6-498a-b1bf-79c22836b6b5/scratchpad/audit/`. It lives in a session scratchpad that can be cleared, so the WP3 owner copies the folder somewhere stable first.
 - It compiles `style.css` with Tailwind and scans every template and TS class string. For each element it lists the properties where a global or scoped class and a utility both set a value. It covers shorthands, breakpoints, pseudo-states, dark mode, `!` and dynamic `:class`. Rules inside a non-utility layer are skipped, so after WP3 it reports only unlayered (scoped, vendor, phone) conflicts.
+- **Known gap.** The analyzer compares a class's pseudo-state rules only with utilities under the same pseudo-state. It never compared a component `:hover` rule with a plain `bg-*` on the same element, and it skipped layered rules. That is why the WP3 gate missed the D7 regression.
+- `cascade.mjs` in the same folder closes the gap. It resolves the full cascade (layer, `!important`, specificity, source order) for every element, in each state, theme and width, and diffs two compiled stylesheets: `node cascade.mjs flat.a.css flat.b.css out.json`. Use it whenever a change moves rules between layers.
 - It loads `@tailwindcss/node`, `@tailwindcss/oxide`, `lightningcss`, `postcss` and `@vue/compiler-sfc` from `frontend/node_modules`. These are transitive dependencies, which is why it is a manual tool and not a test.
 - Run it from that folder:
   ```sh
@@ -169,7 +194,7 @@ Add these to `style.test.ts` in WP3. They read source text like the existing tes
 
 - **G1. Layer structure.**
   - Scan `style.css` with a brace-depth scanner (extend the existing `declarationsFor` helpers).
-  - Every rule with a class selector before the vendor marker must sit inside `@layer base` or `@layer components`.
+  - Every rule with a class selector before the vendor marker must sit inside `@layer base`, `@layer components` or, for D7 state rules, `@layer utilities`.
   - Every unlayered rule between the vendor marker and the phone marker must name a vendor class (`.swal2-`, `.colored-toast`, `.pcr-`, `.pickr`, `.sortable-`).
   - The existing "phone block is last, no `@layer` after its marker" test stays.
 - **G2. No custom class reuses a utility name.**
@@ -178,6 +203,11 @@ Add these to `style.test.ts` in WP3. They read source text like the existing tes
   - Fail if Tailwind generates a rule for any of them. This catches `row-7`, `cursor-pointer`, `text-dp-text-on-dark-*` and the `line-clamp-2` case.
   - Scoped blocks are out of scope: their `.hidden` in `FileUploader` and `ImageCropModal` only touches plain `class="hidden"` elements.
 - **G3. No unused global classes.**
-  - Every class defined inside `@layer components` must appear as a whole token in some `src/**/*.{vue,ts}` file other than tests.
+  - Every class defined inside `@layer components` or `@layer utilities` must appear as a whole token in some `src/**/*.{vue,ts}` file other than tests.
   - Allow the prefixes that are built at runtime: `modal-size-`, `modal-height-`, `modal-overlay-padding-`, `dday-badge-upcoming-`.
+- **G4. Interaction state rules (D7).** Added 2026-12-01 with D7.
+  - Compile `style.css` with the G2 compiler and read the generated rules, with nesting resolved and each rule's layer recorded.
+  - For every state rule in `@layer components`, take its subject element: the last compound selector, with the state pseudo-classes and attributes removed.
+  - Every property the rule sets must also be set by a non-state `@layer components` rule for the same subject. A shorthand covers its longhands (`border` covers `border-color`), except radius and offset.
+  - The `@layer utilities` block must contain only state rules.
 - **Not added: a conflict test.** Once global classes are layered, a template utility can only be blocked by a scoped class or by the phone block. G1 keeps that set small, and the analyzer above checks it when a work package needs it. Running the analyzer in CI would mean adding `postcss`, `lightningcss` and `@vue/compiler-sfc` as direct dev dependencies. That needs its own approval and is not part of this plan.
