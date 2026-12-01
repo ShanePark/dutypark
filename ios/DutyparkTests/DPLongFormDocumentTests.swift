@@ -110,6 +110,23 @@ struct DPLongFormDocumentTests {
         #expect(!signup.contains("private func policyText("))
     }
 
+    @Test @MainActor
+    func settingsPolicyFootersNameTheVersionAndEffectiveDate() throws {
+        let sourceRoot = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .appending(path: "Dutypark/Features")
+        let settings = try String(
+            contentsOf: sourceRoot.appending(path: "Settings/SettingsView.swift"),
+            encoding: .utf8
+        )
+
+        #expect(!settings.contains("Text(\"\\(policy.version) · \\(policy.effectiveDate.rawValue)\")"))
+        #expect(settings.components(separatedBy: "SettingsLocalization.format(\"settings.policy.meta\"").count - 1 == 2)
+        #expect(SettingsLocalization.string("settings.policy.meta", locale: Locale(identifier: "en")) == "Version %1$@ · Effective %2$@")
+        #expect(SettingsLocalization.string("settings.policy.meta", locale: Locale(identifier: "ko")) == GuestLocalization.text("guest.policy.version", locale: Locale(identifier: "ko")))
+    }
+
     @Test
     func rendererKeepsSelectionWrappingAndBlockAccessibilityContracts() throws {
         let component = try String(

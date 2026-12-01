@@ -2977,6 +2977,22 @@
         }
       }
     },
+    "settings.policy.meta" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version %1$@ · Effective %2$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "버전 %1$@ · 시행일 %2$@"
+          }
+        }
+      }
+    },
     "settings.policy.privacy" : {
       "localizations" : {
         "en" : {
