@@ -468,23 +468,30 @@ struct CalendarFlatDesignTests {
         #expect(DPCalendarSpanRibbon.segmentOrigin(slotWidth: slot, columnsFromStart: 2) == -2 * pitch)
     }
 
-    /// Today's weekday header keeps the header surface: strong ink and a 2pt ink underline
-    /// instead of a red fill.
+    /// Today's weekday header is filled with the accent and inked white in both themes,
+    /// with no underline: the lifted first-week card would hide a bottom rule.
     @Test
-    func todaysWeekdayHeaderIsInkWithAnUnderline() throws {
+    func todaysWeekdayHeaderIsAccentFilledWithWhiteInk() throws {
         for index in 0..<7 {
             let ink = DPCalendarCellStyle.weekdayHeaderInk(index, isToday: true)
-            #expect(rgba(ink, .light) == rgba(hex: 0x111827))
-            #expect(rgba(ink, .dark) == rgba(hex: 0xF9FAFB))
+            let fill = DPCalendarCellStyle.weekdayHeaderFill(isToday: true)
+            for style in [UIUserInterfaceStyle.light, .dark] {
+                #expect(rgba(ink, style) == rgba(hex: 0xFFFFFF))
+                #expect(rgba(fill, style) == rgba(hex: 0x3B82F6))
+            }
             let plain = DPCalendarCellStyle.weekdayHeaderInk(index, isToday: false)
             #expect(rgba(plain, .light) == rgba(DPCalendarCellStyle.weekdayColor(index), .light))
         }
-        #expect(DPCalendarCellStyle.todayWeekdayUnderlineWidth == 2)
+        let plainFill = DPCalendarCellStyle.weekdayHeaderFill(isToday: false)
+        for style in [UIUserInterfaceStyle.light, .dark] {
+            #expect(rgba(plainFill, style) == rgba(DPCalendarCellStyle.weekdayHeaderBackground, style))
+        }
         let header = try declaration(
             named: "nonisolated struct DPCalendarWeekdayHeaderCell: View",
             in: source("Dutypark/Components/DPCalendarCellStyle.swift")
         )
-        #expect(header.contains(".background(DPCalendarCellStyle.weekdayHeaderBackground)"))
+        #expect(header.contains(".background(DPCalendarCellStyle.weekdayHeaderFill(isToday: isToday))"))
+        #expect(!header.contains(".overlay(alignment: .bottom)"))
         #expect(!header.contains("Color.white"))
     }
 

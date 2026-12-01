@@ -171,12 +171,14 @@ nonisolated enum DPCalendarCellStyle {
         return DPColor.textSecondary
     }
 
-    /// Today's column header is inked like body text and underlined, rather than filled
-    /// with a colour a duty could also use.
-    static let todayWeekdayUnderlineWidth: CGFloat = 2
+    /// Today's column header is filled with the accent and inked white. A bottom rule would
+    /// sit under today's lifted card in the first week.
+    static func weekdayHeaderFill(isToday: Bool) -> Color {
+        isToday ? DPColor.accent : weekdayHeaderBackground
+    }
 
     static func weekdayHeaderInk(_ index: Int, isToday: Bool) -> Color {
-        isToday ? DPColor.textPrimary : weekdayColor(index)
+        isToday ? DPColor.textOnDark : weekdayColor(index)
     }
 
     /// The weekday header column marked for today, only while today's month is shown.
@@ -281,14 +283,7 @@ nonisolated struct DPCalendarWeekdayHeaderCell: View {
             .font(DPFont.bold(size: DPCalendarCellStyle.weekdayFontSize, relativeTo: .caption))
             .foregroundStyle(DPCalendarCellStyle.weekdayHeaderInk(weekdayIndex, isToday: isToday))
             .frame(maxWidth: .infinity, minHeight: DPCalendarCellStyle.weekdayHeaderHeight)
-            .background(DPCalendarCellStyle.weekdayHeaderBackground)
-            .overlay(alignment: .bottom) {
-                if isToday {
-                    DPColor.textPrimary
-                        .frame(height: DPCalendarCellStyle.todayWeekdayUnderlineWidth)
-                        .accessibilityHidden(true)
-                }
-            }
+            .background(DPCalendarCellStyle.weekdayHeaderFill(isToday: isToday))
     }
 }
 

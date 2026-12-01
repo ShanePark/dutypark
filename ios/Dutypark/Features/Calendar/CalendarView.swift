@@ -138,7 +138,7 @@ struct CalendarMonthBodyClip: Shape {
 }
 
 struct CalendarWeekdayStrip: View {
-    /// Today's column, filled red only while today's month is shown.
+    /// Today's column, filled with the accent only while today's month is shown.
     var todayIndex: Int?
 
     var body: some View {
