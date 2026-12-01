@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { defineComponent, nextTick } from 'vue'
-import { findHostNode, hostText, mountHost, triggerHost, type HostNode } from '@/test/hostRenderer'
+import { defineComponent, nextTick, reactive } from 'vue'
+import { findHostNode, findHostNodes, hostText, mountHost, triggerHost, type HostNode } from '@/test/hostRenderer'
 import { MEMBER_NAME_MAX_LENGTH } from '@/utils/signupName'
 
 const mocks = vi.hoisted(() => ({
@@ -10,6 +10,7 @@ const mocks = vi.hoisted(() => ({
   replace: vi.fn(),
   showError: vi.fn(),
 }))
+const localeStore = vi.hoisted(() => ({ locale: 'ko' as 'ko' | 'en' }))
 
 vi.mock('vue-i18n', () => ({
   useI18n: () => ({
@@ -23,6 +24,10 @@ vi.mock('vue-router', () => ({
 vi.mock('@/api/auth', () => ({ authApi: { ssoSignup: mocks.ssoSignup } }))
 vi.mock('@/api/policy', () => ({ policyApi: { getCurrentPolicies: mocks.getCurrentPolicies } }))
 vi.mock('@/stores/auth', () => ({ useAuthStore: () => ({ checkAuth: mocks.checkAuth }) }))
+vi.mock('@/stores/locale', () => {
+  const store = reactive(localeStore)
+  return { useLocaleStore: () => store }
+})
 vi.mock('@/stores/contentFilter', () => ({ useContentFilterStore: () => ({ isBlocked: () => false }) }))
 vi.mock('@/composables/useSwal', () => ({ useSwal: () => ({ showError: mocks.showError }) }))
 vi.mock('@/utils/policyMarkdown', () => ({ renderPolicyMarkdown: (content: string) => content }))
@@ -52,6 +57,7 @@ describe('SsoSignupView name pre-fill', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     historyState = null
+    localeStore.locale = 'ko'
     vi.stubGlobal('window', { history: { get state() { return historyState } } })
     mocks.getCurrentPolicies.mockResolvedValue(policies)
     mocks.ssoSignup.mockResolvedValue({ expiresIn: 3600 })
@@ -162,6 +168,36 @@ describe('SsoSignupView name pre-fill', () => {
       username: 'John Kim',
       termAgree: true,
       privacyAgree: true,
+    }))
+  })
+
+  it('reloads the policy previews in the new language and signs up with the same versions', async () => {
+    mocks.getCurrentPolicies.mockImplementation(async (locale: string) => ({
+      terms: { version: 't1', content: `terms-${locale}` },
+      privacy: { version: 'p1', content: `privacy-${locale}` },
+    }))
+    const root = await mountSignup()
+    const previews = () => findHostNodes(root, (node) => typeof node.props.innerHTML === 'string')
+      .map((node) => node.props.innerHTML)
+    expect(mocks.getCurrentPolicies).toHaveBeenCalledWith('ko')
+    expect(previews()).toEqual(['terms-ko', 'privacy-ko'])
+
+    const { useLocaleStore } = await import('@/stores/locale')
+    useLocaleStore().locale = 'en'
+    await flush()
+
+    expect(mocks.getCurrentPolicies).toHaveBeenLastCalledWith('en')
+    expect(previews()).toEqual(['terms-en', 'privacy-en'])
+
+    check(root, 'termAgree')
+    check(root, 'privacyAgree')
+    await flush()
+    triggerHost(findHostNode(root, (node) => node.type === 'form')!, 'onSubmit', { preventDefault: vi.fn() })
+    await flush()
+
+    expect(mocks.ssoSignup).toHaveBeenCalledWith(expect.objectContaining({
+      termsVersion: 't1',
+      privacyVersion: 'p1',
     }))
   })
 })

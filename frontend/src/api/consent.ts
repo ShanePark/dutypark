@@ -1,5 +1,6 @@
 import apiClient from './client'
 import type { PolicyDto } from './policy'
+import type { SupportedLocale } from '@/i18n/localeUtils'
 
 export interface AiScheduleParsingConsentDto {
   consented: boolean
@@ -13,23 +14,27 @@ export interface AiScheduleParsingConsentDto {
 }
 
 export const aiScheduleParsingConsentApi = {
-  async getCurrent(): Promise<AiScheduleParsingConsentDto> {
-    const response = await apiClient.get<AiScheduleParsingConsentDto>('/consents/ai-schedule-parsing')
+  async getCurrent(locale: SupportedLocale): Promise<AiScheduleParsingConsentDto> {
+    const response = await apiClient.get<AiScheduleParsingConsentDto>('/consents/ai-schedule-parsing', {
+      params: { locale },
+    })
     return response.data
   },
 
-  async grant(policyVersion: string): Promise<AiScheduleParsingConsentDto> {
+  async grant(policyVersion: string, locale: SupportedLocale): Promise<AiScheduleParsingConsentDto> {
     const response = await apiClient.put<AiScheduleParsingConsentDto>(
       '/consents/ai-schedule-parsing',
       { consented: true, policyVersion },
+      { params: { locale } },
     )
     return response.data
   },
 
-  async revoke(): Promise<AiScheduleParsingConsentDto> {
+  async revoke(locale: SupportedLocale): Promise<AiScheduleParsingConsentDto> {
     const response = await apiClient.put<AiScheduleParsingConsentDto>(
       '/consents/ai-schedule-parsing',
       { consented: false },
+      { params: { locale } },
     )
     return response.data
   },

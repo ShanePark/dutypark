@@ -3,6 +3,7 @@ import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/stores/auth'
 import { useAiScheduleConsentStore } from '@/stores/aiScheduleConsent'
+import { useLocaleStore } from '@/stores/locale'
 import { useSwal } from '@/composables/useSwal'
 import AiSchedulePolicyModal from '@/components/common/AiSchedulePolicyModal.vue'
 import ToggleSwitch from '@/components/common/ToggleSwitch.vue'
@@ -11,6 +12,7 @@ import { BrainCircuit } from '@lucide/vue'
 
 const authStore = useAuthStore()
 const aiConsentStore = useAiScheduleConsentStore()
+const localeStore = useLocaleStore()
 const { t } = useI18n()
 const { showError, toastSuccess } = useSwal()
 
@@ -107,6 +109,11 @@ watch(
     else void loadAiConsent()
   },
 )
+
+// The store treats a policy cached in another locale as a miss, so this reloads only the text.
+watch(() => localeStore.locale, () => {
+  void loadAiConsent()
+})
 
 onMounted(() => {
   window.addEventListener('focus', refreshAiConsentOnReturn)

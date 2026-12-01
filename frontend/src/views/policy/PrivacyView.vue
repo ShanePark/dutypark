@@ -1,27 +1,16 @@
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { policyApi, type PolicyDto } from '@/api/policy'
+import { policyApi } from '@/api/policy'
+import { useLocalizedResource } from '@/composables/useLocalizedResource'
 import { renderPolicyMarkdown } from '@/utils/policyMarkdown'
 
 const { t } = useI18n()
-const policy = ref<PolicyDto | null>(null)
-const isLoading = ref(true)
-const error = ref('')
+const { data: policy, isLoading, error } = useLocalizedResource(locale => policyApi.getPolicy('PRIVACY', locale))
 
 const renderedContent = computed(() => {
   if (!policy.value?.content) return ''
   return renderPolicyMarkdown(policy.value.content)
-})
-
-onMounted(async () => {
-  try {
-    policy.value = await policyApi.getPolicy('PRIVACY')
-  } catch {
-    error.value = t('policy.privacy.loadError')
-  } finally {
-    isLoading.value = false
-  }
 })
 </script>
 
@@ -45,7 +34,7 @@ onMounted(async () => {
         </div>
 
         <div v-else-if="error" class="text-center py-12">
-          <p class="text-dp-text-muted">{{ error }}</p>
+          <p class="text-dp-text-muted">{{ t('policy.privacy.loadError') }}</p>
         </div>
 
         <div v-else-if="policy" class="prose max-w-none text-dp-text-secondary" v-html="renderedContent">
