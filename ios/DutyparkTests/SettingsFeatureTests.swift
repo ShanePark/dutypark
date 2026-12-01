@@ -45,6 +45,37 @@ struct SettingsFeatureTests {
         }
     }
 
+    @Test(arguments: ["ko", "en"])
+    func currentPoliciesAreRequestedInTheAppLanguage(locale: String) async throws {
+        defer { SettingsURLProtocolStub.handler = nil }
+        let recorder = SettingsRequestRecorder()
+        SettingsURLProtocolStub.handler = { request in
+            recorder.record(request)
+            return (
+                HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!,
+                Data(#"{"terms":null,"privacy":null}"#.utf8)
+            )
+        }
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [SettingsURLProtocolStub.self]
+        let service = SettingsService(
+            client: APIClient(
+                baseURL: URL(string: "https://dutypark.test/api/")!,
+                session: URLSession(configuration: configuration)
+            ),
+            locale: { locale }
+        )
+
+        _ = try await service.policies()
+
+        let request = try #require(recorder.requests.first)
+        #expect(request.url?.path == "/api/policies/current")
+        #expect(
+            URLComponents(url: request.url!, resolvingAgainstBaseURL: false)?.queryItems
+                == [URLQueryItem(name: "locale", value: locale)]
+        )
+    }
+
     @Test
     func supportsKoreanAndEnglishLanguageChoices() {
         #expect(AppLanguage.allCases.map(\.rawValue) == ["ko", "en"])

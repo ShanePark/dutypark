@@ -228,15 +228,18 @@ final class MobileOAuthClient {
     private let client: APIClient
     private let webAuthenticator: OAuthWebAuthenticating
     private let nativeOAuth: NativeOAuthAuthenticating
+    private let locale: @Sendable () -> String
 
     init(
         client: APIClient = .shared,
         webAuthenticator: OAuthWebAuthenticating = OAuthWebAuthenticationSession(),
-        nativeOAuth: NativeOAuthAuthenticating = NativeOAuthClient()
+        nativeOAuth: NativeOAuthAuthenticating = NativeOAuthClient(),
+        locale: @escaping @Sendable () -> String = { PublicContentLocaleResolver.current }
     ) {
         self.client = client
         self.webAuthenticator = webAuthenticator
         self.nativeOAuth = nativeOAuth
+        self.locale = locale
     }
 
     func login(provider: OAuthProvider) async throws -> MobileOAuthLoginOutcome {
@@ -354,7 +357,7 @@ final class MobileOAuthClient {
     }
 
     func currentPolicies() async throws -> CurrentPoliciesDTO {
-        try await client.request("policies/current")
+        try await client.request("policies/current", queryItems: [URLQueryItem(name: "locale", value: locale())])
     }
 
     func signup(_ request: SsoSignupRequest) async throws {

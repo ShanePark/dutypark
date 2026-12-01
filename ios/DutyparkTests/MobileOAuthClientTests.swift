@@ -526,6 +526,26 @@ final class MobileOAuthClientTests: XCTestCase {
         }
     }
 
+    @MainActor
+    func testSignupPoliciesAreRequestedInTheAppLanguage() async throws {
+        for locale in ["ko", "en"] {
+            let recorder = OAuthRequestRecorder()
+            OAuthURLProtocolStub.handler = { request in
+                try recorder.response(for: request)
+            }
+            let client = MobileOAuthClient(client: makeClient(), locale: { locale })
+
+            _ = try await client.currentPolicies()
+
+            let request = try XCTUnwrap(recorder.requests.first)
+            XCTAssertEqual(request.url?.path, "/api/policies/current")
+            XCTAssertEqual(
+                URLComponents(url: request.url!, resolvingAgainstBaseURL: false)?.queryItems,
+                [URLQueryItem(name: "locale", value: locale)]
+            )
+        }
+    }
+
     private func makeClient() -> APIClient {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.protocolClasses = [OAuthURLProtocolStub.self]

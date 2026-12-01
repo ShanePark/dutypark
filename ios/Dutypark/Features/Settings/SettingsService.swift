@@ -210,9 +210,14 @@ nonisolated protocol AccountDeletionServicing: Sendable {
 
 nonisolated struct SettingsService: AccountDeletionServicing, AccountDeletionStatusServicing, Sendable {
     private let client: APIClient
+    private let locale: @Sendable () -> String
 
-    init(client: APIClient = .shared) {
+    init(
+        client: APIClient = .shared,
+        locale: @escaping @Sendable () -> String = { PublicContentLocaleResolver.current }
+    ) {
         self.client = client
+        self.locale = locale
     }
 
     func member() async throws -> MemberDTO {
@@ -251,7 +256,7 @@ nonisolated struct SettingsService: AccountDeletionServicing, AccountDeletionSta
     }
 
     func policies() async throws -> CurrentPoliciesDTO {
-        try await client.request("policies/current")
+        try await client.request("policies/current", queryItems: [URLQueryItem(name: "locale", value: locale())])
     }
 
     func dutyPattern() async throws -> DutyPatternDTO {

@@ -83,6 +83,43 @@ struct AIScheduleParsingConsentTests {
         #expect(Self.jsonBody(bodies[2])["policyVersion"] == nil)
     }
 
+    @Test(arguments: ["ko", "en"])
+    func serviceRequestsTheEmbeddedPolicyInTheAppLanguage(locale: String) async throws {
+        let recorder = AIConsentRequestRecorder()
+        AIConsentURLProtocolStub.handler = { request in
+            recorder.record(request, body: nil)
+            return (
+                HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!,
+                Self.responseData(consented: true, needsRenewal: false)
+            )
+        }
+        defer { AIConsentURLProtocolStub.handler = nil }
+
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [AIConsentURLProtocolStub.self]
+        let service = AIScheduleParsingConsentService(
+            client: APIClient(
+                baseURL: URL(string: "https://dutypark.test/api/")!,
+                session: URLSession(configuration: configuration)
+            ),
+            locale: { locale }
+        )
+
+        _ = try await service.status()
+        _ = try await service.update(consented: true, policyVersion: "2026-08-13")
+
+        let requests = recorder.requests
+        #expect(requests.map(\.httpMethod) == ["GET", "PUT"])
+        #expect(requests.map { Self.query($0) } == [["locale": locale], ["locale": locale]])
+    }
+
+    private static func query(_ request: URLRequest) -> [String: String] {
+        guard let url = request.url,
+              let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems
+        else { return [:] }
+        return Dictionary(uniqueKeysWithValues: items.map { ($0.name, $0.value ?? "") })
+    }
+
     @Test
     func accountScopeClearsPreviousMembersServerState() async {
         let service = AIConsentServiceMock(statusResponse: Self.response(consented: true))

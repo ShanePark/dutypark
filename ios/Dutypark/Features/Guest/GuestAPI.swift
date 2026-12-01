@@ -12,9 +12,14 @@ nonisolated protocol GuestAPIProtocol: Sendable {
 
 nonisolated final class GuestAPI: GuestAPIProtocol, Sendable {
     private let client: APIClient
+    private let locale: @Sendable () -> String
 
-    init(client: APIClient = .shared) {
+    init(
+        client: APIClient = .shared,
+        locale: @escaping @Sendable () -> String = { PublicContentLocaleResolver.current }
+    ) {
         self.client = client
+        self.locale = locale
     }
 
     func member(id: MemberID) async throws -> MemberPreviewDTO {
@@ -54,7 +59,7 @@ nonisolated final class GuestAPI: GuestAPIProtocol, Sendable {
         case .aiScheduleParsing: "ai-schedule-parsing"
         case .unknown(let value): value.lowercased()
         }
-        return try await get("policies/\(path)")
+        return try await get("policies/\(path)", queryItems: [URLQueryItem(name: "locale", value: locale())])
     }
 
     private func get<Response: Decodable & Sendable>(

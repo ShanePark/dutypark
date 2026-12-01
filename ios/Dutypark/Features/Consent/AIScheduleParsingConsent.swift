@@ -89,13 +89,18 @@ nonisolated protocol AIScheduleParsingConsentServicing: Sendable {
 
 nonisolated struct AIScheduleParsingConsentService: AIScheduleParsingConsentServicing, Sendable {
     private let client: APIClient
+    private let locale: @Sendable () -> String
 
-    init(client: APIClient = .shared) {
+    init(
+        client: APIClient = .shared,
+        locale: @escaping @Sendable () -> String = { PublicContentLocaleResolver.current }
+    ) {
         self.client = client
+        self.locale = locale
     }
 
     func status() async throws -> AIScheduleParsingConsentResponse {
-        try await client.request("consents/ai-schedule-parsing")
+        try await client.request("consents/ai-schedule-parsing", queryItems: [URLQueryItem(name: "locale", value: locale())])
     }
 
     func update(
@@ -109,6 +114,7 @@ nonisolated struct AIScheduleParsingConsentService: AIScheduleParsingConsentServ
         let data = try await client.data(
             "consents/ai-schedule-parsing",
             method: .put,
+            queryItems: [URLQueryItem(name: "locale", value: locale())],
             body: body,
             headers: ["Content-Type": "application/json"]
         )
