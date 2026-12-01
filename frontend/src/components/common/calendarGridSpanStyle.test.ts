@@ -308,11 +308,12 @@ describe('today lifted card', () => {
     expect(ruleBody(baseBlock, '.calendar-day--today')).not.toContain('transform')
   })
 
-  it('underlines today\'s weekday in strong ink instead of filling it', () => {
+  it('fills today\'s weekday with the accent and white text instead of underlining it', () => {
     const header = ruleBody(baseBlock, '.calendar-weekday--today')
-    expect(header).not.toContain('background')
-    expect(header).toContain('color: var(--dp-text-primary) !important')
-    expect(header).toContain('box-shadow: inset 0 -2px 0 var(--dp-text-primary)')
+    expect(header).toContain('background: var(--dp-accent)')
+    expect(header).toContain('color: var(--dp-text-on-dark) !important')
+    expect(header).not.toContain('box-shadow')
+    expect(style).not.toContain('inset 0 -2px 0')
   })
 
   it('redraws the selection ring on the card', () => {

@@ -540,8 +540,8 @@ function handleDayClick(day: CalendarDay, index: number) {
 }
 
 .calendar-weekday--today {
-  color: var(--dp-text-primary) !important;
-  box-shadow: inset 0 -2px 0 var(--dp-text-primary);
+  background: var(--dp-accent);
+  color: var(--dp-text-on-dark) !important;
 }
 
 .calendar-day {
