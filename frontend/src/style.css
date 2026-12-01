@@ -1386,8 +1386,12 @@ html.dark {
     color: var(--dp-accent-hover);
 }
 
+.prose .policy-table-scroll {
+    @apply my-4 overflow-x-auto;
+}
+
 .prose table {
-    @apply w-full border-collapse text-sm my-4;
+    @apply w-full border-collapse text-sm;
 }
 
 .prose thead {

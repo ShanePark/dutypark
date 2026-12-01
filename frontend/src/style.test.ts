@@ -108,6 +108,10 @@ describe('unlayered rules that would beat utilities', () => {
     expect(declarationsFor('.prose a:hover')).toContain('color: var(--dp-accent-hover)')
   })
 
+  it('scrolls a wide policy table inside its own box instead of the page', () => {
+    expect(declarationsFor('.prose .policy-table-scroll')).toMatch(/\boverflow-x-auto\b|overflow-x:\s*auto/)
+  })
+
   // Preflight removes list markers and the typography plugin is not installed, so policy lists lost theirs.
   it('shows list markers in rendered policy markdown', () => {
     expect(declarationsFor('.prose ul')).toMatch(/list-style(-type)?:\s*disc/)

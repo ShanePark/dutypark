@@ -37,6 +37,11 @@ class PolicyMarkdownRenderer extends Renderer {
   override image(_token: Tokens.Image): string {
     return ''
   }
+
+  // Policy tables are wider than a phone; scroll them in their own box so the page does not.
+  override table(token: Tokens.Table): string {
+    return `<div class="policy-table-scroll">${super.table(token)}</div>\n`
+  }
 }
 
 const renderer = new PolicyMarkdownRenderer()
