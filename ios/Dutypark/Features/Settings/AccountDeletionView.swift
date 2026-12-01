@@ -660,8 +660,11 @@ struct AccountDeletionView: View {
                 .dpInputChrome(isFocused: focusedField == .password)
                 .accessibilityIdentifier("accountDeletion.password")
                 .id(Field.password)
-                Button(SettingsLocalization.string("settings.accountDeletion.reauth.passwordAction")) {
+                Button {
                     Task { await model.reauthenticateWithPassword() }
+                } label: {
+                    SettingsLocalization.text("settings.accountDeletion.reauth.passwordAction")
+                        .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(DPPrimaryButtonStyle())
                 .disabled(model.password.isEmpty || model.isWorking)
