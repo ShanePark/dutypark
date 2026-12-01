@@ -185,6 +185,8 @@ struct LoginView: View {
                                 .foregroundStyle(DPColor.textMuted)
                                 .multilineTextAlignment(.center)
                                 .fixedSize(horizontal: false, vertical: true)
+                                // Without priority the flexible rules take an equal share and squeeze the hint into a narrow column.
+                                .layoutPriority(1)
                             Rectangle().fill(DPColor.borderPrimary).frame(minWidth: 16, maxHeight: 1)
                         }
                         .padding(.vertical, 4)
