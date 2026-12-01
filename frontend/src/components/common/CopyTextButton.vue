@@ -75,8 +75,8 @@ onUnmounted(() => {
 <template>
   <button
     type="button"
-    class="copy-text-btn p-1.5 rounded-lg hover-icon-btn cursor-pointer"
-    :class="copied ? 'text-dp-success' : 'text-dp-text-muted'"
+    class="copy-text-btn p-1.5 rounded-lg cursor-pointer"
+    :class="copied ? 'text-dp-success' : 'text-dp-text-muted hover-icon-btn'"
     :title="buttonLabel"
     :aria-label="buttonLabel"
     @click.stop="handleCopy"
