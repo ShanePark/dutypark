@@ -1927,7 +1927,7 @@ export default {
           title: '한국어',
         },
       },
-      sectionTitle: '앱 언어 설정',
+      sectionTitle: '언어 설정',
       updateFailed: '앱 언어 설정을 저장하지 못했습니다.',
     },
     logout: '로그아웃',
@@ -2118,11 +2118,11 @@ export default {
       options: {
         family: {
           description: '가족으로 등록된 사용자만 볼 수 있습니다',
-          label: '가족만',
+          label: '가족 공개',
         },
         friends: {
           description: '친구로 등록된 사용자만 볼 수 있습니다',
-          label: '친구만',
+          label: '친구 공개',
         },
         private: {
           description: '나만 볼 수 있습니다',

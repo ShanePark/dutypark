@@ -27,21 +27,25 @@
   "visibility.labels.family": {
     "ko": "가족 공개",
     "en": "Family",
-    "web": ["visibility.labels.family"]
+    "web": ["member.visibility.options.family.label", "visibility.labels.family"],
+    "ios": ["Calendar/calendar.visibility.family", "Settings/settings.visibility.family"]
   },
   "visibility.labels.friends": {
     "ko": "친구 공개",
     "en": "Friends",
-    "web": ["visibility.labels.friends"]
+    "web": ["member.visibility.options.friends.label", "visibility.labels.friends"],
+    "ios": ["Calendar/calendar.visibility.friends", "Settings/settings.visibility.friends"]
   },
   "visibility.labels.private": {
     "ko": "비공개",
     "en": "Private",
-    "web": ["visibility.labels.private"]
+    "web": ["member.visibility.options.private.label", "visibility.labels.private"],
+    "ios": ["Calendar/calendar.visibility.private", "Settings/settings.visibility.private"]
   },
   "visibility.labels.public": {
     "ko": "전체 공개",
     "en": "Public",
-    "web": ["visibility.labels.public"]
+    "web": ["member.visibility.options.public.label", "visibility.labels.public"],
+    "ios": ["Calendar/calendar.visibility.public", "Settings/settings.visibility.public"]
   }
 }

@@ -1927,7 +1927,7 @@ export default {
           title: '한국어',
         },
       },
-      sectionTitle: 'App language',
+      sectionTitle: 'Language',
       updateFailed: "Couldn't update the app language.",
     },
     logout: 'Sign out',
@@ -2118,11 +2118,11 @@ export default {
       options: {
         family: {
           description: 'Only family connections can view your schedule.',
-          label: 'Family only',
+          label: 'Family',
         },
         friends: {
           description: 'Only confirmed friends can view your schedule.',
-          label: 'Friends only',
+          label: 'Friends',
         },
         private: {
           description: 'Only you can view your schedule.',
@@ -2130,7 +2130,7 @@ export default {
         },
         public: {
           description: 'Anyone can view your schedule.',
-          label: 'Everyone',
+          label: 'Public',
         },
       },
       sectionTitle: 'Calendar visibility',

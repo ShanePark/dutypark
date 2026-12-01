@@ -23,6 +23,7 @@ const MEMBER_SECTION_MARKERS = [
 const SETTINGS_SECTION_MARKERS = [
   'member.theme.sectionTitle',
   'member.push.sectionTitle',
+  'member.language.sectionTitle',
 ]
 
 /** Account-stored preferences belong to the account page, not the device settings page. */
