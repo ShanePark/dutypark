@@ -1576,48 +1576,8 @@ body:not(.swal2-toast-shown) .swal2-container {
     border: 1px solid var(--dp-border-primary);
 }
 
-.swal2-popup.swal2-toast .swal2-icon {
-    display: flex !important;
-    @apply m-0 mr-2;
-    width: 20px !important;
-    height: 20px !important;
-    border: none !important;
-}
-
-.swal2-popup.swal2-toast .swal2-icon .swal2-icon-content {
-    font-size: 14px !important;
-}
-
 .swal2-popup.swal2-toast .swal2-title {
     @apply text-sm font-medium;
-}
-
-.swal2-popup.swal2-toast .swal2-icon.swal2-success {
-    @apply text-dp-success;
-}
-
-.swal2-popup.swal2-toast .swal2-icon.swal2-success .swal2-success-ring {
-    @apply border-dp-success-border;
-}
-
-.swal2-popup.swal2-toast .swal2-icon.swal2-success [class^='swal2-success-line'] {
-    @apply bg-dp-success;
-}
-
-.swal2-popup.swal2-toast .swal2-icon.swal2-error {
-    @apply text-dp-danger;
-}
-
-.swal2-popup.swal2-toast .swal2-icon.swal2-error [class^='swal2-x-mark-line'] {
-    @apply bg-dp-danger;
-}
-
-.swal2-popup.swal2-toast .swal2-icon.swal2-info {
-    @apply text-dp-accent;
-}
-
-.swal2-popup.swal2-toast .swal2-icon.swal2-info .swal2-icon-content {
-    @apply text-dp-accent;
 }
 
 /* Toast container z-index. Toasts start below the app header (h-12, sm:h-14) so they never cover the bell. */

@@ -17,6 +17,18 @@ describe('SweetAlert2 container styles', () => {
   })
 })
 
+describe('SweetAlert2 toast styles', () => {
+  // Toasts fire with no icon, so SweetAlert2 hides the icon box with an inline display: none.
+  // Forcing a display on it kept an empty icon column that indented every toast message.
+  it('lets SweetAlert2 hide the toast icon box', () => {
+    const forced = cssRules(styles)
+      .filter(rule => rule.selectors.some(selector => /\.swal2-toast\b.*\.swal2-icon\b/.test(selector)))
+      .filter(rule => /(^|[;\s])display\s*:/.test(rule.declarations))
+      .map(rule => rule.selectors.join(', '))
+    expect(forced).toEqual([])
+  })
+})
+
 describe('Calendar search highlight styles', () => {
   it('leaves the highlight flash to the calendar grid instead of a global cell glow', () => {
     expect(styles).not.toContain('highlight-pulse-glow')
