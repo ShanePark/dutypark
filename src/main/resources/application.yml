@@ -1,8 +1,9 @@
 spring:
   servlet:
     multipart:
-      max-file-size: 50MB
-      max-request-size: 50MB
+      # Same as nginx client_max_body_size 10M (data/nginx.conf), so a request the proxy forwards is never rejected here.
+      max-file-size: 10MB
+      max-request-size: 10MB
   datasource:
     url: ${DB_URL:jdbc:mysql://localhost:3306/dutypark}
     username: ${DB_USERNAME:dutypark}
@@ -99,7 +100,9 @@ dutypark:
   log.path: "/dutypark/logs"
   storage:
     root: /dutypark/storage
-    max-file-size: 50MB
+    # 10 MiB proxy body limit minus 64 KiB for the multipart envelope (boundaries, part headers, form fields).
+    # Clients use the same limit: frontend/src/api/attachment.ts.
+    max-file-size: 10176KB
     blacklist-ext:
       - exe
       - bat

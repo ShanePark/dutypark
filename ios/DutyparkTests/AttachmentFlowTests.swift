@@ -36,6 +36,12 @@ struct AttachmentFlowTests {
     }
 
     @Test
+    func uploadPolicyMatchesServerStoredFileLimit() {
+        // `dutypark.storage.max-file-size: 10176KB` in application.yml, and `attachmentValidation` on the web.
+        #expect(AttachmentUploadPolicy.safeMaximumBytes == 10 * 1_024 * 1_024 - 64 * 1_024)
+    }
+
+    @Test
     func uploadPolicyAcceptsOneByteBelowLimitAndRejectsExactLimit() throws {
         let accepted = try AttachmentUploadFile(
             filename: "accepted.bin",

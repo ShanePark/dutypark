@@ -308,9 +308,13 @@ vi.mock('@/components/duty/DutyTypesBar.vue', () => ({
       isLoadingDuties: Boolean,
       dutyTypesWithCount: Array,
     },
-    emits: ['toggle-batch-edit', 'update:focusedDay', 'quick-duty-change'],
+    emits: ['toggle-batch-edit', 'update:focusedDay', 'quick-duty-change', 'show-excel-upload-modal'],
     setup(props, { emit }) {
       return () => h('div', { 'data-test': 'duty-loading', 'data-loading': props.isLoadingDuties, 'data-counts': JSON.stringify(props.dutyTypesWithCount) }, [
+        h('button', {
+          'data-test': 'show-excel-upload',
+          onClick: () => emit('show-excel-upload-modal'),
+        }, 'excel upload'),
         h('button', {
           'data-test': 'toggle-batch-edit',
           onClick: () => emit('toggle-batch-edit', !props.batchEditMode),
@@ -1381,6 +1385,24 @@ describe('DutyView load states', () => {
     expect(mocks.dutyApi.getDuties).toHaveBeenCalledTimes(requests + 1)
     expect(findHostNode(mounted.root, node => node.props.role === 'alert')).toBeNull()
     consoleError.mockRestore()
+    closeMounted(mounted)
+  })
+})
+
+describe('DutyView Excel upload', () => {
+  it('rejects a file over the upload limit before sending it', async () => {
+    mocks.memberApi.getMyInfo.mockResolvedValue({ data: { id: 1, name: 'Tester', teamId: 5 } })
+    mocks.dutyApi.getTeam.mockResolvedValue({ dutyTypes: [], dutyBatchTemplate: { fileExtensions: ['.xlsx'] } })
+    const tooLarge = { name: 'duty.xlsx', size: 10 * 1024 * 1024 - 64 * 1024 + 1 } as File
+    mocks.swal.fire.mockResolvedValue({ value: tooLarge })
+    const mounted = await mountDutyView()
+
+    triggerHost(nodeByDataTest(mounted.root, 'show-excel-upload'), 'onClick')
+    await flush()
+
+    expect(mocks.swal.fire).toHaveBeenCalled()
+    expect(mocks.dutyApi.uploadDutyBatch).not.toHaveBeenCalled()
+    expect(mocks.showError).toHaveBeenCalledWith('attachmentValidation.tooLargeFile', 'duty.excelUpload.failureTitle')
     closeMounted(mounted)
   })
 })

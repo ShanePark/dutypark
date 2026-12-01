@@ -40,7 +40,7 @@ class StoragePropertiesTest {
     fun `should use values from application yml when not overridden`() {
         val properties = mapOf(
             "dutypark.storage.root" to "/dutypark/storage",
-            "dutypark.storage.max-file-size" to "50MB",
+            "dutypark.storage.max-file-size" to "10176KB",
             "dutypark.storage.blacklist-ext[0]" to "exe",
             "dutypark.storage.blacklist-ext[1]" to "bat",
             "dutypark.storage.blacklist-ext[2]" to "cmd",
@@ -57,7 +57,7 @@ class StoragePropertiesTest {
         val storageProperties = bound.get()
 
         assertThat(storageProperties.root).isEqualTo("/dutypark/storage")
-        assertThat(storageProperties.maxFileSize).isEqualTo(DataSize.ofMegabytes(50))
+        assertThat(storageProperties.maxFileSize).isEqualTo(DataSize.ofKilobytes(10176))
         assertThat(storageProperties.blacklistExt).containsExactly("exe", "bat", "cmd", "sh")
         assertThat(storageProperties.thumbnail.maxSide).isEqualTo(200)
         assertThat(storageProperties.sessionExpirationHours).isEqualTo(24)

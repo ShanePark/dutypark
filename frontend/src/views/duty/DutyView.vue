@@ -31,6 +31,7 @@ import { ddayApi, memberApi, friendApi } from '@/api/member'
 import { scheduleApi, type ScheduleDto } from '@/api/schedule'
 import { reportApi } from '@/api/report'
 import { blockApi } from '@/api/block'
+import { validateFile } from '@/api/attachment'
 import type { ReportSubmission, ReportTarget } from '@/types/report'
 import type { DutyCalendarDay, TeamDto, DDayDto, DDaySaveDto, HolidayDto, TaggableFriend, Todo as TodoDto, TodoStatus } from '@/types'
 import { compareDDays } from '@/utils/ddaySort'
@@ -1686,6 +1687,11 @@ async function showExcelUploadModal() {
   })
 
   if (!file) return
+  const validation = validateFile(file)
+  if (!validation.valid) {
+    showError(validation.message ?? t('duty.excelUpload.failed'), t('duty.excelUpload.failureTitle'))
+    return
+  }
 
   try {
     const result = await dutyApi.uploadDutyBatch(
