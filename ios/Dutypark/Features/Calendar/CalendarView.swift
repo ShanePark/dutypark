@@ -118,12 +118,22 @@ struct CalendarMonthPageTrack<Page: Identifiable, Content: View>: View {
                 content(page, index)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(width: width, height: height, alignment: .top)
-                    .clipped()
+                    .clipShape(CalendarMonthBodyClip())
             }
         }
         .offset(x: offset)
         .frame(width: width, height: height, alignment: .topLeading)
-        .clipped()
+        .clipShape(CalendarMonthBodyClip())
+    }
+}
+
+/// Cuts a month body off at its sides and bottom, but leaves the weekday strip's height
+/// open above it: today's lifted card in the first week rises over the strip, as it
+/// rises over the week above in any other week. The grid's rounded clip bounds it there.
+struct CalendarMonthBodyClip: Shape {
+    nonisolated func path(in rect: CGRect) -> Path {
+        let reach = DPCalendarCellStyle.weekdayHeaderHeight + DPCalendarCellStyle.gutterWidth
+        return Path(CGRect(x: rect.minX, y: rect.minY - reach, width: rect.width, height: rect.height + reach))
     }
 }
 
@@ -1308,7 +1318,7 @@ struct CalendarView: View {
             }
         }
         .background(DPCalendarCellStyle.gutterColor)
-        .clipped()
+        .clipShape(CalendarMonthBodyClip())
         // A plain DragGesture claimed every drag that passed its minimum distance,
         // so a scroll that set off with the slightest sideways lean never reached
         // the page underneath. This one takes sideways drags and nothing else.
@@ -1353,7 +1363,6 @@ struct CalendarView: View {
                 let cell = CalendarDayCell(
                     day: day,
                     weekday: index % 7,
-                    isFirstRow: index < 7,
                     isLastRow: index / 7 == (days.count - 1) / 7,
                     comparedDuties: comparedDutyRows[index],
                     spanLanes: spanLanes[index],
@@ -2117,7 +2126,6 @@ private struct CalendarDateSpotlight: View {
 private struct CalendarDayCell: View {
     let day: CalendarDayContent
     let weekday: Int
-    let isFirstRow: Bool
     let isLastRow: Bool
     /// The month's compared-duty rows for this day; `nil` keeps an empty row.
     let comparedDuties: [ComparedDuty?]
@@ -2144,7 +2152,6 @@ private struct CalendarDayCell: View {
             hasHoliday: !hidesDetails && !day.holidays.isEmpty,
             highlight: highlightBorder,
             ribbonColumn: !hidesDetails && DPCalendarSpanLanes.startsRibbon(spanLanes, column: weekday) ? weekday : nil,
-            isFirstRow: isFirstRow,
             isLastRow: isLastRow
         ) {
             if let label = pinLabel {
@@ -2280,7 +2287,7 @@ private struct CalendarDayCell: View {
 
 
     private var liftPlacement: DPCalendarTodayLift.Placement {
-        DPCalendarTodayLift.placement(column: weekday, isFirstRow: isFirstRow, isLastRow: isLastRow)
+        DPCalendarTodayLift.placement(column: weekday, isLastRow: isLastRow)
     }
 
     private var pinLabel: String? {

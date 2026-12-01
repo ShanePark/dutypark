@@ -542,7 +542,7 @@ struct TeamView: View {
             }
         }
         .background(DPCalendarCellStyle.gutterColor)
-        .clipped()
+        .clipShape(CalendarMonthBodyClip())
         .dpHorizontalPan(
             isEnabled: !isCalendarZoomActive,
             onChanged: followMonthSwipe,
@@ -589,7 +589,6 @@ struct TeamView: View {
                             ? page.schedules[index]
                             : [],
                         weekdayIndex: index % 7,
-                        isFirstRow: index - firstIndex < 7,
                         isLastRow: (index - firstIndex) / 7 == (page.visibleIndices.count - 1) / 7,
                         spanLanes: spanLanes[index - firstIndex],
                         weekDays: DPCalendarSpanRibbonDay.week(containing: index - firstIndex, in: ribbonDays),
@@ -937,7 +936,6 @@ private struct TeamCalendarDayCell: View {
     let holidays: [HolidayDTO]
     let schedules: [TeamScheduleDTO]
     let weekdayIndex: Int
-    let isFirstRow: Bool
     let isLastRow: Bool
     let spanLanes: [DPCalendarSpanLanes.Placement<TeamScheduleDTO>?]
     let weekDays: [DPCalendarSpanRibbonDay]
@@ -955,7 +953,6 @@ private struct TeamCalendarDayCell: View {
                 hasHoliday: !holidays.isEmpty,
                 highlight: isSelected ? DPColor.accent : nil,
                 ribbonColumn: ribbonColumn,
-                isFirstRow: isFirstRow,
                 isLastRow: isLastRow
             ) {
                 EmptyView()
