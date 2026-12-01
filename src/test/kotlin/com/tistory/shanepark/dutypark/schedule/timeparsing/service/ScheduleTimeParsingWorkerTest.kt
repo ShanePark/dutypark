@@ -1,6 +1,11 @@
 import ch.qos.logback.classic.Logger
 import ch.qos.logback.classic.spi.ILoggingEvent
 import ch.qos.logback.core.read.ListAppender
+import com.openai.core.http.Headers
+import com.openai.errors.BadRequestException
+import com.openai.errors.InternalServerException
+import com.openai.errors.OpenAIIoException
+import com.openai.errors.RateLimitException
 import com.tistory.shanepark.dutypark.common.slack.SlackEvent
 import com.tistory.shanepark.dutypark.common.slack.SlackEventLevel
 import com.tistory.shanepark.dutypark.common.slack.notifier.SlackEventNotifier
@@ -19,6 +24,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.EnumSource
+import org.junit.jupiter.params.provider.MethodSource
 import org.mockito.InjectMocks
 import org.mockito.Mock
 import org.mockito.Mockito.*
@@ -29,6 +35,8 @@ import org.mockito.kotlin.argumentCaptor
 import org.mockito.kotlin.whenever
 import org.slf4j.LoggerFactory
 import org.springframework.test.util.ReflectionTestUtils
+import java.net.SocketTimeoutException
+import java.time.Duration
 import java.time.LocalDateTime
 import java.util.*
 
@@ -722,6 +730,109 @@ class ScheduleTimeParsingWorkerTest {
 
         assertThat(schedule.parsingTimeStatus).isEqualTo(ParsingTimeStatus.FAILED)
         verify(slackEventNotifier, never()).send(any())
+    }
+
+
+    @ParameterizedTest
+    @MethodSource("transientFailures")
+    fun `transient AI failure keeps schedule waiting and reserves a delayed retry without alerting`(failure: Exception) {
+        val schedule = createSchedule()
+        val task = ScheduleTimeParsingTask(schedule)
+        whenever(scheduleRepository.findById(schedule.id)).thenReturn(Optional.of(schedule))
+        whenever(scheduleTimeParsingService.parseScheduleTime(anyOrNull())).thenThrow(failure)
+
+        val aiAttempted = worker.run(task)
+
+        assertThat(aiAttempted).isTrue()
+        assertThat(schedule.parsingTimeStatus).isEqualTo(ParsingTimeStatus.WAIT)
+        assertThat(task.takePendingRetryDelay()).isEqualTo(Duration.ofMinutes(1))
+        verify(scheduleRepository, never()).updateParsingStatusIfCurrent(any(), any(), any(), any())
+        verify(slackEventNotifier, never()).send(any())
+    }
+
+    @Test
+    fun `transient AI failure after the last delayed retry marks FAILED and alerts with status and attempt`() {
+        val schedule = createSchedule()
+        val task = ScheduleTimeParsingTask(schedule)
+        repeat(3) { task.reserveTransientRetry() }
+        task.takePendingRetryDelay()
+        whenever(scheduleRepository.findById(schedule.id)).thenReturn(Optional.of(schedule))
+        whenever(scheduleTimeParsingService.parseScheduleTime(anyOrNull())).thenThrow(serverError(503))
+        val eventCaptor = argumentCaptor<SlackEvent>()
+        val logger = LoggerFactory.getLogger(ScheduleTimeParsingWorker::class.java) as Logger
+        val appender = ListAppender<ILoggingEvent>().apply { start() }
+        logger.addAppender(appender)
+
+        try {
+            worker.run(task)
+        } finally {
+            logger.detachAppender(appender)
+            appender.stop()
+        }
+
+        assertThat(schedule.parsingTimeStatus).isEqualTo(ParsingTimeStatus.FAILED)
+        assertThat(task.takePendingRetryDelay()).isNull()
+        verify(slackEventNotifier).send(eventCaptor.capture())
+        assertThat(eventCaptor.firstValue).isEqualTo(
+            SlackEvent(
+                emoji = "⚠️",
+                title = "LLM time parsing failed",
+                headline = "REQUEST_EXCEPTION",
+                chips = listOf("HTTP 503", "attempt 4"),
+                level = SlackEventLevel.ALERT,
+            )
+        )
+        assertThat(appender.list.single().formattedMessage)
+            .contains("\"statusCode\":503")
+            .contains("\"attempt\":4")
+    }
+
+    @Test
+    fun `non-transient client error fails immediately and alerts with status and attempt`() {
+        val schedule = createSchedule()
+        val task = ScheduleTimeParsingTask(schedule)
+        whenever(scheduleRepository.findById(schedule.id)).thenReturn(Optional.of(schedule))
+        whenever(scheduleTimeParsingService.parseScheduleTime(anyOrNull()))
+            .thenThrow(BadRequestException.builder().headers(Headers.builder().build()).build())
+        val eventCaptor = argumentCaptor<SlackEvent>()
+
+        worker.run(task)
+
+        assertThat(schedule.parsingTimeStatus).isEqualTo(ParsingTimeStatus.FAILED)
+        assertThat(task.takePendingRetryDelay()).isNull()
+        verify(slackEventNotifier).send(eventCaptor.capture())
+        assertThat(eventCaptor.firstValue.chips).containsExactly("HTTP 400", "attempt 1")
+    }
+
+    @Test
+    fun `unexpected exception without HTTP status alerts with attempt only`() {
+        val schedule = createSchedule()
+        val task = ScheduleTimeParsingTask(schedule)
+        whenever(scheduleRepository.findById(schedule.id)).thenReturn(Optional.of(schedule))
+        whenever(scheduleTimeParsingService.parseScheduleTime(anyOrNull()))
+            .thenThrow(IllegalStateException("unexpected"))
+        val eventCaptor = argumentCaptor<SlackEvent>()
+
+        worker.run(task)
+
+        assertThat(task.takePendingRetryDelay()).isNull()
+        verify(slackEventNotifier).send(eventCaptor.capture())
+        assertThat(eventCaptor.firstValue.chips).containsExactly("attempt 1")
+    }
+
+    companion object {
+        private fun serverError(statusCode: Int) = InternalServerException.builder()
+            .statusCode(statusCode)
+            .headers(Headers.builder().build())
+            .build()
+
+        @JvmStatic
+        fun transientFailures(): List<Exception> = listOf(
+            serverError(500),
+            serverError(503),
+            RateLimitException.builder().headers(Headers.builder().build()).build(),
+            OpenAIIoException("Request failed", SocketTimeoutException("timeout")),
+        )
     }
 
 }

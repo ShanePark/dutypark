@@ -24,9 +24,10 @@ spring:
   ai:
     openai:
       api-key: "${GEMINI_API_KEY:EMPTY}"
-      # Spring AI 2 delegates transient retries to the OpenAI client. Nine retries
-      # preserve the previous ten total attempts from Spring AI's retry template.
-      max-retries: 9
+      # Spring AI 2 delegates transient retries to the OpenAI client. Two retries only
+      # absorb brief blips; longer outages are retried by the schedule time parsing
+      # queue after 1, 10 and 60 minutes.
+      max-retries: 2
       chat:
         base-url: "https://generativelanguage.googleapis.com/v1beta/openai/"
         timeout: ${AI_CHAT_READ_TIMEOUT:120s}

@@ -10,6 +10,7 @@ import com.tistory.shanepark.dutypark.schedule.domain.enums.ParsingTimeStatus
 import com.tistory.shanepark.dutypark.schedule.domain.enums.ParsingTimeStatus.PARSED
 import com.tistory.shanepark.dutypark.schedule.domain.enums.ParsingTimeStatus.WAIT
 import com.tistory.shanepark.dutypark.schedule.repository.ScheduleRepository
+import com.tistory.shanepark.dutypark.schedule.timeparsing.domain.ScheduleTimeParsingTask
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -32,6 +33,9 @@ import org.slf4j.LoggerFactory
 import org.springframework.test.util.ReflectionTestUtils
 import org.springframework.transaction.support.TransactionSynchronizationManager
 import java.time.LocalDateTime
+import java.util.concurrent.RunnableScheduledFuture
+import java.util.concurrent.ScheduledThreadPoolExecutor
+import java.util.concurrent.TimeUnit
 
 @ExtendWith(MockitoExtension::class)
 class ScheduleTimeParsingQueueManagerTest {
@@ -265,6 +269,68 @@ class ScheduleTimeParsingQueueManagerTest {
         verify(worker, never()).run(any())
         assertEquals(2, queueManager.queueSize())
     }
+
+    @Test
+    fun `transient failure re-enqueues the same task through the queue after the reserved delay`() {
+        val schedule = makeSchedule()
+        val runTasks = mutableListOf<ScheduleTimeParsingTask>()
+        whenever(worker.run(any())).thenAnswer { invocation ->
+            val task = invocation.getArgument<ScheduleTimeParsingTask>(0)
+            runTasks += task
+            task.reserveTransientRetry()
+            true
+        }
+        queueManager.addTask(schedule)
+
+        ReflectionTestUtils.invokeMethod<Unit>(queueManager, "run")
+
+        assertEquals(0, queueManager.queueSize())
+        val pendingRetry = retryScheduler().queue.single() as RunnableScheduledFuture<*>
+        assertThat(pendingRetry.getDelay(TimeUnit.SECONDS)).isBetween(55L, 60L)
+
+        pendingRetry.run()
+
+        assertEquals(1, queueManager.queueSize())
+        ReflectionTestUtils.invokeMethod<Unit>(queueManager, "run")
+        assertThat(runTasks).hasSize(2)
+        assertThat(runTasks[1]).isSameAs(runTasks[0])
+        assertThat(runTasks[1].attempt).isEqualTo(3)
+    }
+
+    @Test
+    fun `shutdown drops pending delayed retries and leaves the schedule for startup recovery`() {
+        whenever(worker.run(any())).thenAnswer { invocation ->
+            invocation.getArgument<ScheduleTimeParsingTask>(0).reserveTransientRetry()
+            true
+        }
+        queueManager.addTask(makeSchedule())
+        ReflectionTestUtils.invokeMethod<Unit>(queueManager, "run")
+        val pendingRetry = retryScheduler().queue.single() as RunnableScheduledFuture<*>
+
+        queueManager.shutdown()
+        pendingRetry.run()
+
+        assertThat(retryScheduler().isShutdown).isTrue()
+        assertEquals(0, queueManager.queueSize())
+    }
+
+    @Test
+    fun `transient failure reported while shutting down does not schedule a retry`() {
+        whenever(worker.run(any())).thenAnswer { invocation ->
+            invocation.getArgument<ScheduleTimeParsingTask>(0).reserveTransientRetry()
+            queueManager.shutdown()
+            true
+        }
+        queueManager.addTask(makeSchedule())
+
+        ReflectionTestUtils.invokeMethod<Unit>(queueManager, "run")
+
+        assertThat(retryScheduler().queue).isEmpty()
+        assertEquals(0, queueManager.queueSize())
+    }
+
+    private fun retryScheduler(): ScheduledThreadPoolExecutor =
+        ReflectionTestUtils.getField(queueManager, "retryScheduler") as ScheduledThreadPoolExecutor
 
     private fun makeSchedule(
         parsingTimeStatus: ParsingTimeStatus = WAIT,
