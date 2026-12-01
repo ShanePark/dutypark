@@ -53,7 +53,7 @@ class PublicContentServiceTest {
         assertThat(guide.sections.first { it.id == "settings" }.cards.map { it.id })
             .containsExactly("theme", "push", "language")
         assertThat(guide.sections.sumOf { it.cards.size }).isEqualTo(59)
-        assertThat(guide.sections.sumOf { section -> section.cards.sumOf { it.items.size } }).isEqualTo(185)
+        assertThat(guide.sections.sumOf { section -> section.cards.sumOf { it.items.size } }).isEqualTo(189)
     }
 
     @Test
