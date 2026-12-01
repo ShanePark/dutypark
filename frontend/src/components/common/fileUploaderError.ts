@@ -15,11 +15,41 @@ type FileUploaderErrorResponse = {
   body?: FileUploaderErrorBody
 }
 
+// @uppy/xhr-upload passes the raw XMLHttpRequest to `upload-error`, which has no `body`.
+type FileUploaderXhrResponse = {
+  status?: number
+  response?: unknown
+}
+
+function readXhrBody(response: unknown): FileUploaderErrorBody | undefined {
+  // Read `response` rather than `responseText`, which throws when responseType is 'json'.
+  if (typeof response === 'string') {
+    try {
+      const parsed: unknown = JSON.parse(response)
+      return parsed !== null && typeof parsed === 'object' ? parsed as FileUploaderErrorBody : undefined
+    } catch {
+      return undefined
+    }
+  }
+  return response !== null && typeof response === 'object' ? response as FileUploaderErrorBody : undefined
+}
+
+function toErrorResponse(
+  response: FileUploaderErrorResponse | FileUploaderXhrResponse | null | undefined,
+): FileUploaderErrorResponse | undefined {
+  if (!response) return undefined
+  if ('body' in response) return response
+  if ('response' in response) return { status: response.status, body: readXhrBody(response.response) }
+  return { status: response.status }
+}
+
 export function resolveFileUploaderErrorMessage(
   fileName: string | undefined,
-  response: FileUploaderErrorResponse | null | undefined,
+  rawResponse: FileUploaderErrorResponse | FileUploaderXhrResponse | null | undefined,
   t: FileUploaderTranslate,
 ): string {
+  const response = toErrorResponse(rawResponse)
+
   if (response?.status === 413) {
     return attachmentValidation.tooLargeMessage(fileName)
   }

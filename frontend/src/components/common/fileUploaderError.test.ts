@@ -90,4 +90,70 @@ describe('resolveFileUploaderErrorMessage', () => {
       t,
     )
   })
+
+  describe('raw XMLHttpRequest from @uppy/xhr-upload upload-error', () => {
+    it('returns blocked-extension copy from a JSON responseText', () => {
+      mocks.blockedExtensionMessage.mockReturnValue('report.exe is blocked')
+      const xhr = {
+        status: 400,
+        responseType: '',
+        response: '{"status":400,"code":"attachment.extension.blocked"}',
+        responseText: '{"status":400,"code":"attachment.extension.blocked"}',
+      }
+
+      const message = resolveFileUploaderErrorMessage('report.exe', xhr, t)
+
+      expect(message).toBe('report.exe is blocked')
+      expect(mocks.blockedExtensionMessage).toHaveBeenCalledWith('report.exe')
+      expect(mocks.resolveApiCodeMessage).not.toHaveBeenCalled()
+    })
+
+    it('reads the body when the response is already parsed JSON', () => {
+      mocks.resolveApiCodeMessage.mockReturnValue('Upload failed from code')
+      const body = { status: 400, code: 'attachment.upload.failed' }
+      const xhr = { status: 400, responseType: 'json', response: body }
+
+      const message = resolveFileUploaderErrorMessage('report.txt', xhr, t)
+
+      expect(message).toBe('Upload failed from code')
+      expect(mocks.resolveApiCodeMessage).toHaveBeenCalledWith(
+        body,
+        { fallbackKey: 'fileUploader.uploadFailed' },
+        t,
+      )
+    })
+
+    it('passes server error codes from responseText to API code resolution', () => {
+      mocks.resolveApiCodeMessage.mockReturnValue('Session expired')
+      const xhr = {
+        status: 400,
+        responseType: '',
+        response: '{"code":"attachment.session.expired"}',
+        responseText: '{"code":"attachment.session.expired"}',
+      }
+
+      const message = resolveFileUploaderErrorMessage('report.txt', xhr, t)
+
+      expect(message).toBe('Session expired')
+      expect(mocks.resolveApiCodeMessage).toHaveBeenCalledWith(
+        { code: 'attachment.session.expired' },
+        { fallbackKey: 'fileUploader.uploadFailed' },
+        t,
+      )
+    })
+
+    it('uses the generic fallback for a non-JSON response body', () => {
+      mocks.resolveApiCodeMessage.mockReturnValue('fileUploader.uploadFailed')
+      const xhr = { status: 502, responseType: '', response: '<html>Bad Gateway</html>', responseText: '<html>Bad Gateway</html>' }
+
+      const message = resolveFileUploaderErrorMessage('report.txt', xhr, t)
+
+      expect(message).toBe('fileUploader.uploadFailed')
+      expect(mocks.resolveApiCodeMessage).toHaveBeenCalledWith(
+        undefined,
+        { fallbackKey: 'fileUploader.uploadFailed' },
+        t,
+      )
+    })
+  })
 })
