@@ -10,8 +10,9 @@ import type {
 
 // Validation configuration
 export const attachmentValidation = {
-  maxFileSizeBytes: 50 * 1024 * 1024, // 50MB
-  maxFileSizeLabel: '50MB',
+  // Matches dutypark.storage.max-file-size: the proxy's 10 MiB body limit minus 64 KiB for the multipart envelope.
+  maxFileSizeBytes: 10 * 1024 * 1024 - 64 * 1024,
+  maxFileSizeLabel: '10MB',
   tooLargeMessage(filename?: string): string {
     return filename
       ? translateGlobal('attachmentValidation.tooLargeFile', { filename, size: this.maxFileSizeLabel })

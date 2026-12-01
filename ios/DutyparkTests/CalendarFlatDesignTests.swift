@@ -268,13 +268,15 @@ struct CalendarFlatDesignTests {
         #expect(rgba(DPCalendarTodayLift.haloColor, .dark) == rgba(hex: 0x111827))
     }
 
-    /// A card on the grid's edge stands in by its halo, so the halo sits flush on the edge
-    /// and the grid's clip never cuts it. The content, scaled like any today's, is centred
-    /// on that narrower card: scaled about the quarter point and moved half the inset.
+    /// A card on the grid's side or bottom edge stands in by its halo, so the halo sits
+    /// flush on the edge and the grid's clip never cuts it. The content, scaled like any
+    /// today's, is centred on that narrower card: scaled about the quarter point and moved
+    /// half the inset. The first week faces the weekday strip, not an edge, so it rises
+    /// over the strip as any other week rises over the week above.
     @Test
     func theLiftGrowsInwardFromTheGridEdges() {
-        func placement(_ column: Int, first: Bool = false, last: Bool = false) -> DPCalendarTodayLift.Placement {
-            DPCalendarTodayLift.placement(column: column, isFirstRow: first, isLastRow: last)
+        func placement(_ column: Int, last: Bool = false) -> DPCalendarTodayLift.Placement {
+            DPCalendarTodayLift.placement(column: column, isLastRow: last)
         }
         let inset = DPCalendarTodayLift.edgeInset
         let half = inset / 2
@@ -282,29 +284,27 @@ struct CalendarFlatDesignTests {
         #expect(placement(3) == .init(anchor: .center, shift: .zero))
         #expect(placement(0) == .init(anchor: UnitPoint(x: 0.25, y: 0.5), shift: CGSize(width: half, height: 0)))
         #expect(placement(6) == .init(anchor: UnitPoint(x: 0.75, y: 0.5), shift: CGSize(width: -half, height: 0)))
-        #expect(placement(3, first: true) == .init(anchor: UnitPoint(x: 0.5, y: 0.25), shift: CGSize(width: 0, height: half)))
         #expect(placement(3, last: true) == .init(anchor: UnitPoint(x: 0.5, y: 0.75), shift: CGSize(width: 0, height: -half)))
         #expect(placement(0, last: true) == .init(anchor: UnitPoint(x: 0.25, y: 0.75), shift: CGSize(width: half, height: -half)))
-        #expect(placement(6, first: true) == .init(anchor: UnitPoint(x: 0.75, y: 0.25), shift: CGSize(width: -half, height: half)))
 
         let tile = CGRect(x: 10, y: 20, width: 100, height: 50)
-        let corner = DPCalendarTodayLift.liftedFrame(tile, placement: placement(0, first: true))
-        expect(corner, near: CGRect(x: 10 + inset, y: 20 + inset, width: 101.5 - inset, height: 50.75 - inset))
+        let corner = DPCalendarTodayLift.liftedFrame(tile, placement: placement(0))
+        expect(corner, near: CGRect(x: 10 + inset, y: 19.25, width: 101.5 - inset, height: 51.5))
         let centred = DPCalendarTodayLift.liftedFrame(tile, placement: placement(3))
         expect(centred, near: CGRect(x: 8.5, y: 19.25, width: 103, height: 51.5))
 
         // The card is drawn inside the lifted tile, so the lift lands it on `liftedFrame`, and
         // the content is centred on it.
         for column in [0, 3, 6] {
-            for (first, last) in [(false, false), (true, false), (false, true)] {
-                let lift = placement(column, first: first, last: last)
+            for last in [false, true] {
+                let lift = placement(column, last: last)
                 let card = DPCalendarTodayLift.liftedFrame(tile, placement: lift)
                 let drawn = DPCalendarTodayLift.unlifted(card, in: tile, placement: lift)
                 expect(lifted(drawn, in: tile, by: lift), near: card)
                 let content = lifted(tile, in: tile, by: lift)
                 #expect(abs(content.width - tile.width * DPCalendarTodayLift.scale) < 0.0001)
                 #expect(abs(content.midX - card.midX) < 0.0001, "column \(column) content is centred")
-                #expect(abs(content.midY - card.midY) < 0.0001, "first \(first), last \(last) content is centred")
+                #expect(abs(content.midY - card.midY) < 0.0001, "last \(last) content is centred")
             }
         }
     }
@@ -338,15 +338,15 @@ struct CalendarFlatDesignTests {
         let grow = (DPCalendarTodayLift.scale - 1) / 2
         let tolerance: CGFloat = 0.0001
         for column in [0, 3, 6] {
-            for (first, last) in [(false, false), (true, false), (false, true)] {
+            for last in [false, true] {
                 let card = DPCalendarTodayLift.liftedFrame(
                     tile,
-                    placement: DPCalendarTodayLift.placement(column: column, isFirstRow: first, isLastRow: last)
+                    placement: DPCalendarTodayLift.placement(column: column, isLastRow: last)
                 )
-                let at = "column \(column), first \(first), last \(last): \(card)"
+                let at = "column \(column), last \(last): \(card)"
                 let leading = column == 0 ? -halo : grow * tile.width
                 let trailing = column == 6 ? -halo : grow * tile.width
-                let top = first ? -halo : grow * tile.height
+                let top = grow * tile.height
                 let bottom = last ? -halo : grow * tile.height
                 #expect(abs((tile.minX - card.minX) - leading) < tolerance, "\(at) leading side")
                 #expect(abs((card.maxX - tile.maxX) - trailing) < tolerance, "\(at) trailing side")
@@ -358,15 +358,22 @@ struct CalendarFlatDesignTests {
 
     /// Wherever today falls in a month grid, its card, halo and rounded corners stay inside
     /// the grid's rounded clip, the halo flush on each edge it meets, and the card still
-    /// grows past its tile on every side that faces another day.
+    /// grows past its tile on every side that faces another day or the weekday strip.
     @Test
     func aLiftedCardKeepsItsHaloClearOfEveryGridEdge() {
         let gutter = DPCalendarCellStyle.gutterWidth
         let tolerance: CGFloat = 0.001
         let halo = DPCalendarTodayLift.haloWidth
         let rows = 5
+        // The weekday strip and its gutter sit above the first week, inside the grid.
+        let strip = DPCalendarCellStyle.weekdayHeaderHeight + gutter
         for (width, height) in [(CGFloat(52.4), CGFloat(64)), (47, 140)] {
-            let grid = CGRect(x: 0, y: 0, width: width * 7 + gutter * 6, height: height * CGFloat(rows) + gutter * CGFloat(rows - 1))
+            let grid = CGRect(
+                x: 0,
+                y: -strip,
+                width: width * 7 + gutter * 6,
+                height: strip + height * CGFloat(rows) + gutter * CGFloat(rows - 1)
+            )
             for row in 0..<rows {
                 for column in 0..<7 {
                     let tile = CGRect(
@@ -375,22 +382,17 @@ struct CalendarFlatDesignTests {
                         width: width,
                         height: height
                     )
-                    let placement = DPCalendarTodayLift.placement(
-                        column: column,
-                        isFirstRow: row == 0,
-                        isLastRow: row == rows - 1
-                    )
+                    let placement = DPCalendarTodayLift.placement(column: column, isLastRow: row == rows - 1)
                     let card = DPCalendarTodayLift.liftedFrame(tile, placement: placement)
                     let ring = card.insetBy(dx: -halo, dy: -halo)
                     let at = "column \(column), row \(row), \(width)x\(height)"
                     #expect(grid.insetBy(dx: -tolerance, dy: -tolerance).contains(ring), "\(at): \(ring)")
                     if column == 0 { #expect(abs(ring.minX - grid.minX) < tolerance, "\(at) is flush on the leading edge") }
                     if column == 6 { #expect(abs(ring.maxX - grid.maxX) < tolerance, "\(at) is flush on the trailing edge") }
-                    if row == 0 { #expect(abs(ring.minY - grid.minY) < tolerance, "\(at) is flush on the top edge") }
                     if row == rows - 1 { #expect(abs(ring.maxY - grid.maxY) < tolerance, "\(at) is flush on the bottom edge") }
                     if column > 0 { #expect(card.minX < tile.minX, "\(at) grows toward the previous day") }
                     if column < 6 { #expect(card.maxX > tile.maxX, "\(at) grows toward the next day") }
-                    if row > 0 { #expect(card.minY < tile.minY, "\(at) grows toward the week above") }
+                    #expect(card.minY < tile.minY, "\(at) grows toward the week or weekday strip above")
                     if row < rows - 1 { #expect(card.maxY > tile.maxY, "\(at) grows toward the week below") }
                     expectRoundedCorners(of: ring, inside: grid, at)
                 }
@@ -452,7 +454,7 @@ struct CalendarFlatDesignTests {
             DPCalendarSpanRibbon.todaySlice(
                 card: card,
                 startsHere: startsHere,
-                lift: DPCalendarTodayLift.placement(column: column, isFirstRow: false, isLastRow: false)
+                lift: DPCalendarTodayLift.placement(column: column, isLastRow: false)
             )
         }
         #expect(slice(3, startsHere: false) == .init(minX: card.minX, maxX: card.maxX))
@@ -466,23 +468,30 @@ struct CalendarFlatDesignTests {
         #expect(DPCalendarSpanRibbon.segmentOrigin(slotWidth: slot, columnsFromStart: 2) == -2 * pitch)
     }
 
-    /// Today's weekday header keeps the header surface: strong ink and a 2pt ink underline
-    /// instead of a red fill.
+    /// Today's weekday header is filled with the accent and inked white in both themes,
+    /// with no underline: the lifted first-week card would hide a bottom rule.
     @Test
-    func todaysWeekdayHeaderIsInkWithAnUnderline() throws {
+    func todaysWeekdayHeaderIsAccentFilledWithWhiteInk() throws {
         for index in 0..<7 {
             let ink = DPCalendarCellStyle.weekdayHeaderInk(index, isToday: true)
-            #expect(rgba(ink, .light) == rgba(hex: 0x111827))
-            #expect(rgba(ink, .dark) == rgba(hex: 0xF9FAFB))
+            let fill = DPCalendarCellStyle.weekdayHeaderFill(isToday: true)
+            for style in [UIUserInterfaceStyle.light, .dark] {
+                #expect(rgba(ink, style) == rgba(hex: 0xFFFFFF))
+                #expect(rgba(fill, style) == rgba(hex: 0x3B82F6))
+            }
             let plain = DPCalendarCellStyle.weekdayHeaderInk(index, isToday: false)
             #expect(rgba(plain, .light) == rgba(DPCalendarCellStyle.weekdayColor(index), .light))
         }
-        #expect(DPCalendarCellStyle.todayWeekdayUnderlineWidth == 2)
+        let plainFill = DPCalendarCellStyle.weekdayHeaderFill(isToday: false)
+        for style in [UIUserInterfaceStyle.light, .dark] {
+            #expect(rgba(plainFill, style) == rgba(DPCalendarCellStyle.weekdayHeaderBackground, style))
+        }
         let header = try declaration(
             named: "nonisolated struct DPCalendarWeekdayHeaderCell: View",
             in: source("Dutypark/Components/DPCalendarCellStyle.swift")
         )
-        #expect(header.contains(".background(DPCalendarCellStyle.weekdayHeaderBackground)"))
+        #expect(header.contains(".background(DPCalendarCellStyle.weekdayHeaderFill(isToday: isToday))"))
+        #expect(!header.contains(".overlay(alignment: .bottom)"))
         #expect(!header.contains("Color.white"))
     }
 

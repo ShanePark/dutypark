@@ -1154,7 +1154,7 @@ onMounted(async () => {
       </div>
       <div class="modal-body-form-lg">
         <div>
-          <label class="form-label text-dp-text-primary">{{ t('member.password.currentLabel') }}</label>
+          <label class="form-label">{{ t('member.password.currentLabel') }}</label>
           <input
             v-model="passwordForm.currentPassword"
             type="password"
@@ -1170,7 +1170,7 @@ onMounted(async () => {
           </p>
         </div>
         <div>
-          <label class="form-label text-dp-text-primary">{{ t('member.password.newLabel') }}</label>
+          <label class="form-label">{{ t('member.password.newLabel') }}</label>
           <input
             v-model="passwordForm.newPassword"
             type="password"
@@ -1186,7 +1186,7 @@ onMounted(async () => {
           </p>
         </div>
         <div>
-          <label class="form-label text-dp-text-primary">{{ t('member.password.confirmLabel') }}</label>
+          <label class="form-label">{{ t('member.password.confirmLabel') }}</label>
           <input
             v-model="passwordForm.confirmPassword"
             type="password"
@@ -1203,7 +1203,7 @@ onMounted(async () => {
         </div>
       </div>
       <InlineErrorMessage :message="passwordSaveError" />
-      <div class="modal-actions modal-footer-safe sm:px-6 sm:py-6">
+      <div class="modal-actions modal-footer-safe">
         <button
           @click="showPasswordModal = false"
           :disabled="changingPassword"
@@ -1240,7 +1240,7 @@ onMounted(async () => {
       </div>
       <div class="modal-body-form-lg">
         <div>
-          <label for="member-name-input" class="form-label text-dp-text-primary">
+          <label for="member-name-input" class="form-label">
             {{ t('member.profile.name') }}
             <CharacterCounter :current="nameDraft.length" :max="MEMBER_NAME_MAX_LENGTH" />
           </label>
@@ -1261,7 +1261,7 @@ onMounted(async () => {
         </div>
       </div>
       <InlineErrorMessage :message="nameSaveError" />
-      <div class="modal-actions modal-footer-safe sm:px-6 sm:py-6">
+      <div class="modal-actions modal-footer-safe">
         <button
           @click="showNameModal = false"
           :disabled="savingName"
@@ -1301,7 +1301,7 @@ onMounted(async () => {
           {{ t('member.auxiliary.description') }}
         </p>
         <div>
-          <label class="form-label text-dp-text-primary">{{ t('member.auxiliary.nameLabel') }}</label>
+          <label class="form-label">{{ t('member.auxiliary.nameLabel') }}</label>
           <input
             v-model="auxiliaryName"
             type="text"
@@ -1314,7 +1314,7 @@ onMounted(async () => {
         </div>
       </div>
       <InlineErrorMessage :message="auxiliarySaveError" />
-      <div class="modal-actions modal-footer-safe sm:px-6 sm:py-6">
+      <div class="modal-actions modal-footer-safe">
         <button
           @click="showAuxiliaryModal = false"
           :disabled="creatingAuxiliary"

@@ -2977,6 +2977,22 @@
         }
       }
     },
+    "settings.policy.meta" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version %1$@ · Effective %2$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "버전 %1$@ · 시행일 %2$@"
+          }
+        }
+      }
+    },
     "settings.policy.privacy" : {
       "localizations" : {
         "en" : {
@@ -4188,7 +4204,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "가족"
+            "value" : "가족 공개"
           }
         }
       }
@@ -4236,7 +4252,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "친구"
+            "value" : "친구 공개"
           }
         }
       }
@@ -4342,13 +4358,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Only me"
+            "value" : "Private"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "나만 보기"
+            "value" : "비공개"
           }
         }
       }
@@ -4374,7 +4390,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Everyone"
+            "value" : "Public"
           }
         },
         "ko" : {

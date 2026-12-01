@@ -459,26 +459,6 @@
     "en": "Due to-dos",
     "ios": ["Calendar/calendar.todo.title"]
   },
-  "Calendar/calendar.visibility.family": {
-    "ko": "가족",
-    "en": "Family",
-    "ios": ["Calendar/calendar.visibility.family"]
-  },
-  "Calendar/calendar.visibility.friends": {
-    "ko": "친구",
-    "en": "Friends",
-    "ios": ["Calendar/calendar.visibility.friends"]
-  },
-  "Calendar/calendar.visibility.private": {
-    "ko": "비공개",
-    "en": "Private",
-    "ios": ["Calendar/calendar.visibility.private"]
-  },
-  "Calendar/calendar.visibility.public": {
-    "ko": "전체 공개",
-    "en": "Public",
-    "ios": ["Calendar/calendar.visibility.public"]
-  },
   "Calendar/calendar.weekday.fri": {
     "ko": "금",
     "en": "Fri",

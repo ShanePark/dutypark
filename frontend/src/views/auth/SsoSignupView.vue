@@ -3,7 +3,8 @@ import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { authApi } from '@/api/auth'
-import { policyApi, type CurrentPoliciesDto } from '@/api/policy'
+import { policyApi } from '@/api/policy'
+import { useLocalizedResource } from '@/composables/useLocalizedResource'
 import { useAuthStore } from '@/stores/auth'
 import { useSwal } from '@/composables/useSwal'
 import { useContentFilterStore } from '@/stores/contentFilter'
@@ -29,8 +30,12 @@ const username = ref(initialUsername)
 const termAgree = ref(false)
 const privacyAgree = ref(false)
 const isLoading = ref(false)
-const isPoliciesLoading = ref(true)
-const policies = ref<CurrentPoliciesDto | null>(null)
+// Policy versions are the same in every locale, so a locale switch only swaps the preview text.
+const { data: policies, error: policiesError } = useLocalizedResource(
+  locale => policyApi.getCurrentPolicies(locale),
+  { enabled: () => !!uuid.value },
+)
+const isPoliciesLoading = computed(() => policies.value === null && policiesError.value === null)
 const policyModal = ref<'terms' | 'privacy' | null>(null)
 const usernameInput = ref<HTMLInputElement | null>(null)
 const redirectTarget = computed(() => getSafeRedirect(route.query.redirect))
@@ -123,7 +128,7 @@ const isFormValid = computed(() => {
   )
 })
 
-onMounted(async () => {
+onMounted(() => {
   // Parse uuid from query parameter
   const uuidParam = route.query.uuid
   if (typeof uuidParam === 'string' && uuidParam) {
@@ -131,16 +136,6 @@ onMounted(async () => {
   } else {
     showError(t('auth.ssoSignup.errors.invalidAccess'))
     router.replace('/auth/login')
-    return
-  }
-
-  // Fetch policies from API
-  try {
-    policies.value = await policyApi.getCurrentPolicies()
-  } catch {
-    // policies remain null, which will show error in template
-  } finally {
-    isPoliciesLoading.value = false
   }
 })
 
@@ -261,7 +256,7 @@ async function handleSubmit() {
             </div>
             <div
               v-else
-              class="w-full h-32 sm:h-48 px-3 py-2 rounded-lg overflow-y-auto prose prose-sm max-w-none"
+              class="w-full h-32 sm:h-48 px-3 py-2 rounded-lg overflow-y-auto prose max-w-none"
               :style="{
                 border: '1px solid var(--dp-border-input)',
                 backgroundColor: 'var(--dp-bg-tertiary)',
@@ -321,7 +316,7 @@ async function handleSubmit() {
             </div>
             <div
               v-else
-              class="w-full h-32 sm:h-48 px-3 py-2 rounded-lg overflow-y-auto prose prose-sm max-w-none"
+              class="w-full h-32 sm:h-48 px-3 py-2 rounded-lg overflow-y-auto prose max-w-none"
               :style="{
                 border: '1px solid var(--dp-border-input)',
                 backgroundColor: 'var(--dp-bg-tertiary)',

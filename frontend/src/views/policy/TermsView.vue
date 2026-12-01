@@ -1,27 +1,16 @@
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { policyApi, type PolicyDto } from '@/api/policy'
+import { policyApi } from '@/api/policy'
+import { useLocalizedResource } from '@/composables/useLocalizedResource'
 import { renderPolicyMarkdown } from '@/utils/policyMarkdown'
 
 const { t } = useI18n()
-const policy = ref<PolicyDto | null>(null)
-const isLoading = ref(true)
-const error = ref('')
+const { data: policy, isLoading, error } = useLocalizedResource(locale => policyApi.getPolicy('TERMS', locale))
 
 const renderedContent = computed(() => {
   if (!policy.value?.content) return ''
   return renderPolicyMarkdown(policy.value.content)
-})
-
-onMounted(async () => {
-  try {
-    policy.value = await policyApi.getPolicy('TERMS')
-  } catch {
-    error.value = t('policy.terms.loadError')
-  } finally {
-    isLoading.value = false
-  }
 })
 </script>
 
@@ -45,10 +34,10 @@ onMounted(async () => {
         </div>
 
         <div v-else-if="error" class="text-center py-12">
-          <p class="text-dp-text-muted">{{ error }}</p>
+          <p class="text-dp-text-muted">{{ t('policy.terms.loadError') }}</p>
         </div>
 
-        <div v-else-if="policy" class="prose prose-sm sm:prose-base max-w-none text-dp-text-secondary" v-html="renderedContent">
+        <div v-else-if="policy" class="prose max-w-none text-dp-text-secondary" v-html="renderedContent">
         </div>
 
         <div v-else class="text-center py-12">

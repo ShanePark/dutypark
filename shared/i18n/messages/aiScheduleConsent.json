@@ -68,7 +68,7 @@
     "ko": "버전 {version} · 시행일 {date}",
     "en": "Version {version} · Effective {date}",
     "web": ["aiScheduleConsent.policyMeta", "apiErrors.aiScheduleConsent.policyMeta"],
-    "ios": ["Guest/guest.policy.version"],
+    "ios": ["Guest/guest.policy.version", "Settings/settings.policy.meta"],
     "iosArgs": ["version", "date"]
   },
   "aiScheduleConsent.policyTitle": {

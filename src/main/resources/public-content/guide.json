@@ -146,9 +146,9 @@
               "id": "login",
               "title": "로그인과 가입",
               "items": [
-                "카카오, 네이버, Apple 계정으로 로그인합니다. 처음 로그인하면 사용할 이름(1~20자)을 정하고 이용약관과 개인정보처리방침에 동의해 가입합니다.",
+                "카카오, 네이버, Apple 계정으로 로그인하며, 처음이라면 같은 버튼으로 바로 가입합니다. 가입할 때는 미리 채워진 이름(1~20자)을 확인하거나 바꾸고 이용약관과 개인정보처리방침에 동의합니다. 이름은 나중에 내 정보에서 바꿀 수 있습니다.",
                 "비밀번호가 설정된 계정은 이메일과 비밀번호로도 로그인할 수 있으며, '아이디 저장'을 켜면 이메일이 기억됩니다.",
-                "로그인하지 않아도 이용 안내, 문의·지원, 이용약관·개인정보처리방침과 시간표를 '누구나'에게 공개한 사람의 달력을 볼 수 있습니다."
+                "로그인하지 않아도 이용 안내, 문의·지원, 이용약관·개인정보처리방침과 시간표를 '전체 공개'로 설정한 사람의 달력을 볼 수 있습니다."
               ]
             },
             {
@@ -157,7 +157,7 @@
               "items": [
                 "화면 아래 탭으로 홈 · 달력 · 할 일 · 팀 · 더보기를 오갑니다.",
                 "더보기 맨 위 프로필 카드를 누르면 내 정보로 이동하고, 그 아래에 친구 관리, 알림, 이용 안내, 문의·지원, 설정, 로그아웃이 있습니다.",
-                "더보기 맨 아래에 이용약관 · 개인정보처리방침 · 앱 버전이 작게 표시됩니다.",
+                "더보기 맨 아래에 이용약관과 개인정보처리방침 링크가 있으며, (iOS) 앱 버전도 함께 표시됩니다.",
                 "(웹) 위쪽 헤더에 언어, 테마, 알림 버튼이 있으며, 브라우저에서 홈 화면에 추가하면 앱처럼 설치해 쓸 수 있습니다."
               ]
             },
@@ -182,7 +182,7 @@
               "title": "오늘의 정보",
               "items": [
                 "오늘 날짜와 오늘 내 근무가 표시됩니다.",
-                "오늘 일정이 시간과 함께 표시되며, 여러 날에 걸친 일정은 [2/3]처럼 며칠째인지 함께 보입니다.",
+                "오늘 일정이 시간과 함께 표시되며, 여러 날에 걸친 일정은 (2/3)처럼 며칠째인지 함께 보입니다.",
                 "친구가 나를 태그한 일정은 \"(by 이름)\" 형태로 함께 표시됩니다.",
                 "내 카드를 누르면 내 달력으로 이동합니다."
               ]
@@ -209,7 +209,7 @@
               "title": "달력 이동",
               "items": [
                 "위쪽의 ‹ › 버튼으로 달을 옮기고, 연월을 누르면 원하는 연도와 달로 바로 이동할 수 있습니다.",
-                "달력을 좌우로 밀어도 달이 바뀌며, 다른 달을 보고 있을 때는 '이번달' 버튼으로 바로 돌아올 수 있습니다.",
+                "달력을 좌우로 밀어도 달이 바뀌며, 다른 달을 보고 있을 때는 '이번 달' 버튼으로 바로 돌아올 수 있습니다.",
                 "오늘 날짜는 동그라미로, 공휴일은 날짜 옆에 이름으로 표시됩니다."
               ]
             },
@@ -237,7 +237,7 @@
               "title": "일정 추가와 수정",
               "items": [
                 "날짜를 누르고 '일정 추가'를 선택해 새 일정을 만듭니다.",
-                "제목(최대 50자), 시작·종료 날짜와 선택 입력인 시간, 상세 내용, 공개 범위, 첨부파일을 입력할 수 있습니다. (iOS) 사진 보관함, 카메라, 파일에서 첨부할 수 있습니다.",
+                "제목(최대 50자), 시작·종료 날짜와 선택 입력인 시간, 상세 내용, 공개 범위, 첨부파일(파일당 10MB 미만)을 입력할 수 있습니다. (iOS) 사진 보관함, 카메라, 파일에서 첨부할 수 있습니다.",
                 "내 달력에서는 친구를 태그할 수 있으며, 태그된 친구의 달력에도 일정이 표시됩니다. 태그된 친구는 자기 달력에서 태그를 제거할 수 있습니다.",
                 "날짜 상세에서 일정을 수정하거나 삭제할 수 있고, (웹) 손잡이를 끌어 같은 날 일정의 순서를 바꿀 수 있습니다.",
                 "다른 사람의 일정이 부적절하면 일정 메뉴에서 신고할 수 있습니다."
@@ -267,9 +267,9 @@
               "id": "visibility",
               "title": "일정 공개 범위",
               "items": [
-                "전체공개: 내 달력을 볼 수 있는 모든 사람이 볼 수 있습니다.",
-                "친구공개: 친구로 등록된 사용자만 볼 수 있습니다.",
-                "가족공개: 가족으로 등록된 사용자만 볼 수 있습니다.",
+                "전체 공개: 내 달력을 볼 수 있는 모든 사람이 볼 수 있습니다.",
+                "친구 공개: 친구로 등록된 사용자만 볼 수 있습니다.",
+                "가족 공개: 가족으로 등록된 사용자만 볼 수 있습니다.",
                 "비공개: 나만 볼 수 있으며 달력에 자물쇠 아이콘이 표시됩니다.",
                 "달력 자체를 누가 볼 수 있는지는 내 정보 > 시간표 공개 설정에서 정합니다."
               ]
@@ -296,7 +296,7 @@
               "id": "todo",
               "title": "할 일 마감일 표시",
               "items": [
-                "마감일이 있는 할 일·진행 중 상태의 할 일은 내 달력의 마감일 칸에 표시됩니다.",
+                "할 일 또는 진행 중 상태이면서 마감일이 있는 할 일은 내 달력의 마감일 칸에 표시됩니다.",
                 "누르면 할 일 상세가 열려 상태를 바꾸거나 수정할 수 있습니다. (웹) '보드' 버튼으로 할 일 보드로 이동할 수 있습니다."
               ]
             },
@@ -313,7 +313,7 @@
               "id": "together",
               "title": "함께 보기",
               "items": [
-                "내 달력의 '함께 보기'(iOS: '근무 함께 보기')로 친구를 최대 3명까지 골라 친구들의 근무를 내 달력 위에 함께 표시합니다.",
+                "내 달력의 '근무 함께 보기'(휴대폰에서는 사람 아이콘)로 친구를 최대 3명까지 골라 친구들의 근무를 내 달력 위에 함께 표시합니다.",
                 "근무가 겹치거나 함께 쉬는 날을 찾기 좋으며, 팀에 소속되지 않은 친구는 선택할 수 없습니다.",
                 "(웹) '함께 보기 끄기'로 바로 끌 수 있고, (iOS) 선택 화면의 '초기화'로 선택을 비울 수 있습니다."
               ]
@@ -324,7 +324,7 @@
               "items": [
                 "홈, 친구 관리, 팀 화면에서 사람을 누르면 그 사람의 달력을 볼 수 있습니다.",
                 "상대의 시간표 공개 설정에 따라 달력을 볼 수 있는지가 정해지고, 일정은 공개 범위가 허용된 것만 보입니다. 같은 팀원의 근무는 공개 설정과 관계없이 볼 수 있습니다.",
-                "다른 사람 달력에서 '함께 보기'(iOS: '내 근무 보기')를 켜면 내 근무도 함께 표시됩니다.",
+                "다른 사람 달력에서 (웹) '근무 함께 보기', (iOS) '내 근무 보기' 아이콘을 누르면 내 근무도 함께 표시됩니다.",
                 "이름을 누르면 나오는 메뉴에서 그 사용자를 신고하거나 차단할 수 있습니다."
               ]
             }
@@ -341,16 +341,16 @@
               "items": [
                 "할 일에는 아직 시작하지 않은 일, 진행 중에는 지금 하고 있는 일, 완료에는 끝낸 일이 모이며 열마다 개수가 표시됩니다.",
                 "넓은 화면에서는 세 열이 나란히 보이고, 휴대폰에서는 위쪽 상태 탭을 누르거나 좌우로 밀어 열을 오갑니다.",
-                "마감일이 있는 할 일·진행 중 상태의 할 일은 내 달력에도 표시됩니다."
+                "할 일 또는 진행 중 상태이면서 마감일이 있는 할 일은 내 달력에도 표시됩니다."
               ]
             },
             {
               "id": "add",
               "title": "할 일 추가",
               "items": [
-                "각 열 머리의 + 버튼이나 빈 열에 보이는 추가 버튼을 눌러 그 상태로 바로 할 일을 추가합니다.",
-                "제목(최대 50자), 상태, 내용, 마감일, 친구 태그, 첨부파일을 입력할 수 있습니다.",
-                "(iOS) 오프라인에서도 태그와 첨부파일 없이 할 일을 추가할 수 있으며, 연결되면 자동으로 동기화됩니다."
+                "각 열 머리의 + 버튼이나 열 맨 아래의 추가 버튼을 눌러 그 상태로 바로 할 일을 추가합니다.",
+                "제목(최대 50자), 상태, 내용, 마감일, 친구 태그, 담당자, 첨부파일을 입력할 수 있습니다. 담당자는 작성자가 나와 태그한 친구 중에서 여러 명 지정할 수 있으며, 태그를 빼면 담당자에서도 빠집니다.",
+                "(iOS) 오프라인에서도 태그, 담당자, 첨부파일 없이 할 일을 추가할 수 있으며, 연결되면 자동으로 동기화됩니다."
               ]
             },
             {
@@ -366,8 +366,8 @@
               "id": "detail",
               "title": "상세와 수정",
               "items": [
-                "카드에는 제목, 내용 미리보기, 첨부 여부, 태그, 마감일이 표시되며, 마감일이 지나면 기한 초과로 강조됩니다.",
-                "카드를 누르면 내용, 마감일, 첨부파일, 태그된 친구를 확인할 수 있습니다.",
+                "카드에는 제목, 내용 미리보기, 첨부 여부, 태그, 마감일이 표시되며, 담당자로 지정된 사람은 태그에 체크 표시가 붙습니다. 마감일이 지나면 기한 초과로 강조됩니다.",
+                "카드를 누르면 내용, 마감일, 첨부파일과 작성자, 담당자, 태그된 친구를 확인할 수 있습니다.",
                 "내가 만든 할 일은 수정하거나 삭제할 수 있으며, 삭제하면 첨부파일도 함께 삭제됩니다."
               ]
             },
@@ -375,7 +375,7 @@
               "id": "tags",
               "title": "친구와 함께하는 할 일",
               "items": [
-                "친구를 태그하면 그 친구의 보드에도 할 일이 나타나고, 작성자와 태그된 친구 모두 상태를 바꿀 수 있습니다.",
+                "친구를 태그하면 그 친구의 보드에도 할 일이 나타나고, 작성자와 태그된 친구(담당자 포함) 모두 상태를 바꿀 수 있습니다.",
                 "함께하는 할 일의 상태가 바뀌면 관련된 사람에게 알림이 갑니다.",
                 "태그된 친구는 자기 보드에서 태그를 제거할 수 있고, 부적절한 할 일은 신고할 수 있습니다."
               ]
@@ -443,9 +443,9 @@
               "id": "members",
               "title": "멤버 관리",
               "items": [
-                "팀 관리 > 팀 멤버에서 '멤버 추가'로 이름을 검색해 다른 팀에 소속되지 않은 사용자를 추가합니다.",
+                "팀 관리 > 팀 멤버에서 '팀원 추가'로 이름을 검색해 다른 팀에 소속되지 않은 사용자를 추가합니다.",
                 "팀원을 팀에서 제외할 수 있습니다.",
-                "팀 대표는 멤버 목록에서 매니저 지정, 권한 취소, 대표 위임을 할 수 있습니다."
+                "팀 대표는 멤버 목록에서 매니저 지정, 매니저 해제, 대표 위임을 할 수 있습니다."
               ]
             },
             {
@@ -488,7 +488,7 @@
               "title": "친구 요청 관리",
               "items": [
                 "받은 친구·가족 요청을 승인하거나 거절할 수 있습니다.",
-                "보낸 요청은 대기 중으로 표시되며 '요청 취소'로 취소할 수 있습니다.",
+                "보낸 요청은 대기 중으로 표시되며 '요청 철회'로 철회할 수 있습니다.",
                 "새 요청이 있으면 배지로 알려줍니다. (웹) 더보기 탭과 친구 관리 메뉴에, (iOS) 홈의 종 아이콘에 표시됩니다."
               ]
             },
@@ -497,7 +497,7 @@
               "title": "가족 등록",
               "items": [
                 "친구 카드의 메뉴(iOS: '관리')에서 '가족 등록'을 선택해 가족 요청을 보내고, 상대가 승인하면 가족이 됩니다.",
-                "가족은 집 아이콘으로 표시되며, '가족공개' 일정과 '가족만'으로 공개된 달력을 볼 수 있습니다.",
+                "가족은 집 아이콘으로 표시되며, '가족 공개'로 설정된 일정과 달력을 볼 수 있습니다.",
                 "가족만 관리 권한을 위임받을 수 있습니다.",
                 "'가족에서 제외'를 선택해도 친구 관계는 유지됩니다."
               ]
@@ -524,7 +524,7 @@
               "items": [
                 "친구 카드 메뉴나 상대 달력의 이름 메뉴에서 차단할 수 있습니다. 차단하면 친구 관계가 해제되고 서로의 달력, 검색, 친구 요청, 알림이 막히며, 같은 팀 근무표는 계속 보입니다.",
                 "친구 관리의 '차단한 사용자'에서 차단을 해제할 수 있으며, 해제해도 친구 관계는 복구되지 않습니다.",
-                "상대 달력의 이름 메뉴, 일정 메뉴, 할 일 메뉴에서 신고할 수 있습니다. 사유(스팸·광고, 괴롭힘·비방, 부적절한 콘텐츠, 사칭, 기타)를 고르고 신고와 함께 차단할 수도 있습니다.",
+                "상대 달력의 이름 메뉴, 일정 메뉴, 할 일 메뉴에서 신고할 수 있습니다. 사유(스팸·광고, 괴롭힘·비방, 음란물 또는 부적절한 콘텐츠, 사칭, 기타)를 고르고 신고와 함께 차단할 수도 있습니다.",
                 "신고는 24시간 이내에 확인하며, 처리 상태는 문의·지원 > 내 신고에서 볼 수 있습니다."
               ]
             }
@@ -533,7 +533,7 @@
         {
           "id": "notifications",
           "title": "알림",
-          "summary": "친구 요청, 태그, 할 일 상태 변경, 문의 답변 같은 소식을 알림과 푸시 알림으로 받아볼 수 있습니다.",
+          "summary": "친구 요청, 태그, 일정 수정, 할 일 담당자 지정과 상태 변경, 문의 답변, 신고 결과 같은 소식을 알림과 푸시 알림으로 받아볼 수 있습니다.",
           "cards": [
             {
               "id": "list",
@@ -552,7 +552,11 @@
                 "친구·가족 요청을 받았거나 내 요청이 수락되었을 때",
                 "친구가 나를 일정이나 할 일에 태그했을 때",
                 "함께하는 할 일의 상태가 바뀌었을 때",
-                "내 문의에 답변이 등록되었을 때"
+                "내 문의에 답변이 등록되었을 때",
+                "태그로 함께하는 일정을 다른 사람이 수정했을 때(바뀐 내용이 알림에 표시됩니다)",
+                "할 일의 담당자로 지정되었을 때",
+                "내 신고의 검토가 끝났을 때",
+                "운영 정책에 따라 내 이름이 초기화되었을 때"
               ]
             },
             {
@@ -584,8 +588,8 @@
               "id": "reports",
               "title": "내 신고",
               "items": [
-                "'내 신고'에서 신고한 내용과 처리 상태(접수됨, 조치 완료, 조치 없음, 취소됨)를 볼 수 있습니다.",
-                "아직 처리되지 않은 신고는 '신고 취소'로 취소할 수 있습니다.",
+                "'내 신고'에서 신고한 내용과 처리 상태(접수됨, 조치 완료, 조치 없음, 철회됨)를 볼 수 있습니다.",
+                "아직 처리되지 않은 신고는 '신고 철회'로 철회할 수 있습니다. 신고와 함께 한 차단은 그대로 유지됩니다.",
                 "신고·차단 방법과 처리 기준은 문의·지원 화면의 안내와 이용약관에서 확인할 수 있습니다."
               ]
             }
@@ -633,7 +637,7 @@
               "items": [
                 "프로필 사진을 올리면 홈, 친구 목록 등에 표시됩니다. (iOS) 카메라로 바로 찍을 수도 있습니다.",
                 "사진을 고른 뒤 자르기 영역을 조정할 수 있고, '기본 이미지로 변경'으로 사진을 지울 수 있습니다.",
-                "기본 정보에서 이름, 소속 팀, 이메일을 확인할 수 있습니다."
+                "기본 정보에서 이름, 소속 팀, 이메일을 확인하고, '이름 변경'으로 이름(1~20자)을 바꿀 수 있습니다."
               ]
             },
             {
@@ -650,9 +654,9 @@
               "id": "visibility",
               "title": "시간표 공개 설정",
               "items": [
-                "누구나: 로그인하지 않은 사람을 포함해 모두가 내 달력을 볼 수 있습니다.",
-                "친구만: 친구로 등록된 사용자만 볼 수 있습니다.",
-                "가족만: 가족으로 등록된 사용자만 볼 수 있습니다.",
+                "전체 공개: 로그인하지 않은 사람을 포함해 모두가 내 달력을 볼 수 있습니다.",
+                "친구 공개: 친구로 등록된 사용자만 볼 수 있습니다.",
+                "가족 공개: 가족으로 등록된 사용자만 볼 수 있습니다.",
                 "비공개: 나만 볼 수 있습니다.",
                 "같은 팀원은 이 설정과 관계없이 내 근무를 볼 수 있고, 일정은 각 일정의 공개 범위를 따릅니다."
               ]
@@ -693,11 +697,11 @@
             },
             {
               "id": "social",
-              "title": "소셜 계정 연동",
+              "title": "소셜 계정 연결",
               "items": [
-                "카카오, 네이버, Apple 계정을 연동하면 그 계정으로 로그인할 수 있으며, 연동된 계정은 \"연동됨\"으로 표시됩니다.",
-                "연동 관리에서 연동을 해제할 수 있지만, 연동된 소셜 계정이 최소 1개는 남아 있어야 합니다.",
-                "다른 계정을 관리하는 중에는 연동을 해제할 수 없습니다."
+                "카카오, 네이버, Apple 계정을 연결하면 그 계정으로 로그인할 수 있으며, 연결된 계정은 '연결됨'으로 표시됩니다.",
+                "'카카오 연결 관리'처럼 각 서비스의 연결 관리에서 연결을 해제할 수 있지만, 연결된 소셜 계정이 최소 1개는 남아 있어야 합니다.",
+                "다른 계정을 관리하는 중에는 연결을 해제할 수 없습니다."
               ]
             },
             {
@@ -739,7 +743,7 @@
               "title": "오프라인 사용",
               "items": [
                 "최근에 온라인으로 확인된 계정은 인터넷이 없어도 저장된 달력과 할 일 보드를 볼 수 있습니다. 홈, 친구, 팀, 알림은 연결이 필요합니다.",
-                "오프라인에서는 제목·상세·시간만 있는 일정과 태그·첨부파일 없는 할 일을 새로 만들 수 있으며, 연결되면 자동으로 동기화됩니다.",
+                "오프라인에서는 제목·상세·시간만 있는 일정과 태그·담당자·첨부파일 없는 할 일을 새로 만들 수 있으며, 연결되면 자동으로 동기화됩니다.",
                 "수정, 삭제, 태그, 첨부파일, AI 시간 인식, 근무 변경은 인터넷 연결이 필요합니다."
               ]
             },
@@ -773,9 +777,9 @@
               "id": "login",
               "title": "Signing in and signing up",
               "items": [
-                "Sign in with Kakao, Naver, or Apple. On your first sign-in, choose a name (1–20 characters) and agree to the Terms and Privacy Policy to create your account.",
+                "Sign in with Kakao, Naver, or Apple; if you are new, the same buttons create your account. On your first sign-in, check or edit the suggested name (1–20 characters) and agree to the Terms and Privacy Policy. You can change your name later in My info.",
                 "Accounts with a password can also sign in with email and password; turn on “Remember email” to keep your email filled in.",
-                "Without signing in, you can still read this guide, contact support, read the Terms and Privacy Policy, and view calendars shared with “Everyone”."
+                "Without signing in, you can still read this guide, contact support, read the Terms and Privacy Policy, and view calendars set to “Public”."
               ]
             },
             {
@@ -784,7 +788,7 @@
               "items": [
                 "Use the tabs at the bottom to move between Home, Calendar, To-do, Team, and More.",
                 "In More, tap the profile card at the top to open My info. Below it are Friends, Notifications, Guide, Support, Settings, and Log out.",
-                "A small footer at the bottom of More links to the Terms and Privacy Policy and shows the app version.",
+                "At the bottom of More are links to the Terms and Privacy Policy; (iOS) the app version is shown there too.",
                 "(Web) The header has language, theme, and notification buttons, and you can add Dutypark to your home screen from the browser to use it like an app."
               ]
             },
@@ -809,7 +813,7 @@
               "title": "Today at a glance",
               "items": [
                 "Today’s date and your duty for today are shown.",
-                "Today’s schedules are listed with their times; multi-day schedules show which day it is, like [2/3].",
+                "Today’s schedules are listed with their times; multi-day schedules show which day it is, like (2/3).",
                 "Schedules a friend tagged you in appear with “(by name)”.",
                 "Tap your card to open your calendar."
               ]
@@ -864,7 +868,7 @@
               "title": "Adding and editing schedules",
               "items": [
                 "Tap a date and choose “Add schedule”.",
-                "Enter a title (up to 50 characters), start and end dates with optional times, details, visibility, and attachments. (iOS) Attach from your photo library, the camera, or Files.",
+                "Enter a title (up to 50 characters), start and end dates with optional times, details, visibility, and attachments (under 10 MB per file). (iOS) Attach from your photo library, the camera, or Files.",
                 "On your own calendar you can tag friends; the schedule then also appears on their calendars, and they can remove the tag from theirs.",
                 "Edit or delete schedules in the day view. (Web) Drag the handle to reorder schedules within a day.",
                 "If someone else’s schedule is inappropriate, report it from the schedule’s menu."
@@ -940,7 +944,7 @@
               "id": "together",
               "title": "Comparing duties",
               "items": [
-                "On your calendar, use “Compare duties” to choose up to 3 friends and show their duties on top of yours.",
+                "On your calendar, use “Compare duties” (the people icon on phones) to choose up to 3 friends and show their duties on top of yours.",
                 "It makes it easy to find days when your duties overlap or you are both off. Friends without a team cannot be selected.",
                 "(Web) Turn it off with “Turn off view together”. (iOS) Clear the selection with “Reset” in the picker."
               ]
@@ -951,7 +955,7 @@
               "items": [
                 "Tap a person on Home, in Friends, or in Team to view their calendar.",
                 "Whether you can open a calendar depends on that person’s calendar visibility, and you only see schedules their visibility allows. Duties of your teammates are always visible.",
-                "On someone else’s calendar, turn on “Compare duties” (iOS: “My duties”) to show your own duties as well.",
+                "On someone else’s calendar, tap (Web) “Compare duties” or the (iOS) “My duties” icon to show your own duties as well.",
                 "Tap their name to open a menu where you can report or block that user."
               ]
             }
@@ -975,9 +979,9 @@
               "id": "add",
               "title": "Adding to-dos",
               "items": [
-                "Tap + in a column header, or the add button shown in an empty column, to add a to-do with that status.",
-                "Enter a title (up to 50 characters), status, content, due date, tagged friends, and attachments.",
-                "(iOS) You can add to-dos without tags or attachments while offline; they sync automatically when you are back online."
+                "Tap + in a column header, or the add button at the bottom of a column, to add a to-do with that status.",
+                "Enter a title (up to 50 characters), status, content, due date, tagged friends, assignees, and attachments. The creator can assign themselves and any tagged friends, and removing a tag also unassigns that friend.",
+                "(iOS) You can add to-dos without tags, assignees, or attachments while offline; they sync automatically when you are back online."
               ]
             },
             {
@@ -993,8 +997,8 @@
               "id": "detail",
               "title": "Details and editing",
               "items": [
-                "Cards show the title, a content preview, an attachment icon, tags, and the due date; overdue to-dos are highlighted.",
-                "Tap a card to see its content, due date, attachments, and tagged friends.",
+                "Cards show the title, a content preview, an attachment icon, tags (assignees are marked with a check), and the due date; overdue to-dos are highlighted.",
+                "Tap a card to see its content, due date, attachments, owner, assignees, and tagged friends.",
                 "You can edit or delete to-dos you created; deleting one also deletes its attachments."
               ]
             },
@@ -1002,7 +1006,7 @@
               "id": "tags",
               "title": "Shared to-dos",
               "items": [
-                "When you tag friends, the to-do also appears on their boards, and both you and they can change its status.",
+                "When you tag friends, the to-do also appears on their boards, and both you and they (assignees included) can change its status.",
                 "When the status of a shared to-do changes, the other people involved are notified.",
                 "Tagged friends can remove the tag from their own board, and can report an inappropriate to-do."
               ]
@@ -1072,7 +1076,7 @@
               "items": [
                 "In Manage team > Team members, use “Add member” to search by name and add someone who is not already in a team.",
                 "You can remove a member from the team.",
-                "From the member list, the team lead can make someone a manager, remove the role, or transfer the lead."
+                "From the member list, the team lead can make someone a manager, remove a manager, or transfer the lead."
               ]
             },
             {
@@ -1115,7 +1119,7 @@
               "title": "Friend requests",
               "items": [
                 "Accept or decline friend and family requests you receive.",
-                "Requests you sent show as pending and can be withdrawn with “Cancel request”.",
+                "Requests you sent show as pending and can be withdrawn with “Withdraw request”.",
                 "New requests are shown with a badge: (Web) on the More tab and the Friends menu; (iOS) on the bell on Home."
               ]
             },
@@ -1124,7 +1128,7 @@
               "title": "Family",
               "items": [
                 "Choose “Add as family” from a friend card’s menu (iOS: “Manage”) to send a family request; you become family once they accept.",
-                "Family members are marked with a house icon and can see family-only schedules and calendars.",
+                "Family members are marked with a house icon and can see schedules and calendars set to “Family”.",
                 "Only family members can be given delegated management.",
                 "Removing someone from family keeps you friends."
               ]
@@ -1151,7 +1155,7 @@
               "items": [
                 "Block someone from a friend card’s menu or the name menu on their calendar. Blocking ends the friendship and stops calendars, search, friend requests, and notifications between you; team duty rosters stay visible.",
                 "Unblock people in “Blocked users” in Friends; unblocking does not restore the friendship.",
-                "Report from the name menu on someone’s calendar, a schedule’s menu, or a to-do’s menu. Choose a reason (spam, harassment, inappropriate content, impersonation, or other), and you can block the user at the same time.",
+                "Report from the name menu on someone’s calendar, a schedule’s menu, or a to-do’s menu. Choose a reason (spam or advertising, harassment or abuse, sexual or inappropriate content, impersonation, or other), and you can block the user at the same time.",
                 "Reports are reviewed within 24 hours, and you can follow their status in Support > Reports."
               ]
             }
@@ -1160,7 +1164,7 @@
         {
           "id": "notifications",
           "title": "Notifications",
-          "summary": "Get notified, in the app and by push, about friend requests, tags, to-do status changes, and replies to your inquiries.",
+          "summary": "Get notified, in the app and by push, about friend requests, tags, schedule edits, to-do assignments and status changes, replies to your inquiries, and report results.",
           "cards": [
             {
               "id": "list",
@@ -1179,7 +1183,11 @@
                 "When you receive a friend or family request, or yours is accepted",
                 "When a friend tags you in a schedule or a to-do",
                 "When the status of a shared to-do changes",
-                "When your inquiry receives a reply"
+                "When your inquiry receives a reply",
+                "When someone else edits a schedule you share through tags (the changes are shown in the notification)",
+                "When you are assigned to a to-do",
+                "When your report has been reviewed",
+                "When your name is reset under the community policy"
               ]
             },
             {
@@ -1212,7 +1220,7 @@
               "title": "Your reports",
               "items": [
                 "“Reports” lists what you reported and its status: received, action taken, no action, or withdrawn.",
-                "Use “Withdraw report” to withdraw a report that has not been handled yet.",
+                "Use “Withdraw report” to withdraw a report that has not been handled yet. Any block you made with it stays in place.",
                 "How reporting and blocking work, and how reports are handled, are explained on the Support screen and in the Terms."
               ]
             }
@@ -1260,7 +1268,7 @@
               "items": [
                 "Your profile photo appears on Home, in friends lists, and elsewhere. (iOS) You can also take one with the camera.",
                 "Adjust the crop after choosing a photo, or use “Use default image” to remove it.",
-                "The profile section shows your name, team, and email."
+                "The profile section shows your name, team, and email; use “Change name” to change your name (1–20 characters)."
               ]
             },
             {
@@ -1277,7 +1285,7 @@
               "id": "visibility",
               "title": "Calendar visibility",
               "items": [
-                "Everyone: anyone, including people who are not signed in, can view your calendar.",
+                "Public: anyone, including people who are not signed in, can view your calendar.",
                 "Friends: only your friends can view it.",
                 "Family: only family members can view it.",
                 "Private: only you can view it.",
@@ -1320,10 +1328,10 @@
             },
             {
               "id": "social",
-              "title": "Social sign-in",
+              "title": "Connected accounts",
               "items": [
-                "Link Kakao, Naver, or Apple to sign in with them; linked accounts are shown as “Connected”.",
-                "You can disconnect an account from its connection settings, but at least one social account must stay linked.",
+                "Connect Kakao, Naver, or Apple to sign in with them; connected accounts are shown as “Connected”.",
+                "Disconnect a service from its manage option, such as “Manage Kakao”, but at least one social account must stay connected.",
                 "You cannot disconnect accounts while acting as another account."
               ]
             },
@@ -1366,7 +1374,7 @@
               "title": "Offline use",
               "items": [
                 "A recently verified account can open its saved calendar and to-do board without a connection. Home, Friends, Team, and Notifications need a connection.",
-                "Offline, you can create schedules with a title, details, and times, and to-dos without tags or attachments; they sync automatically when you reconnect.",
+                "Offline, you can create schedules with a title, details, and times, and to-dos without tags, assignees, or attachments; they sync automatically when you reconnect.",
                 "Editing, deleting, tags, attachments, AI time recognition, and duty changes need a connection."
               ]
             },

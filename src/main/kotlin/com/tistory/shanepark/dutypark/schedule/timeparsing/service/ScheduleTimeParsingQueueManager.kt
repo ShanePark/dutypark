@@ -14,11 +14,13 @@ import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Component
 import org.springframework.transaction.support.TransactionSynchronization
 import org.springframework.transaction.support.TransactionSynchronizationManager
+import java.time.Duration
 import java.time.LocalDateTime
 import java.util.*
 import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.concurrent.Executors
 import java.util.concurrent.RejectedExecutionException
+import java.util.concurrent.ScheduledThreadPoolExecutor
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 
@@ -33,6 +35,7 @@ class ScheduleTimeParsingQueueManager(
 ) {
     private val log = logger()
     private val executorService = Executors.newSingleThreadExecutor()
+    private val retryScheduler = ScheduledThreadPoolExecutor(1)
     private val queue = ConcurrentLinkedQueue<ScheduleTimeParsingTask>()
     private val isRunning = AtomicBoolean(false)
     private val isShuttingDown = AtomicBoolean(false)
@@ -146,6 +149,7 @@ class ScheduleTimeParsingQueueManager(
                 if (worker.run(task)) {
                     recordCompletion()
                 }
+                task.takePendingRetryDelay()?.let { delay -> scheduleRetry(task, delay) }
             } catch (e: Exception) {
                 log.error(
                     "Unexpected schedule time parsing failure: {}",
@@ -179,9 +183,20 @@ class ScheduleTimeParsingQueueManager(
         }
     }
 
+    // The same task goes back through the queue so rate limits, consent and generation checks apply again.
+    private fun scheduleRetry(task: ScheduleTimeParsingTask, delay: Duration) {
+        if (isShuttingDown.get()) return
+        try {
+            retryScheduler.schedule({ enqueue(task) }, delay.toMillis(), TimeUnit.MILLISECONDS)
+        } catch (e: RejectedExecutionException) {
+            if (!isShuttingDown.get()) throw e
+        }
+    }
+
     @PreDestroy
     fun shutdown() {
         isShuttingDown.set(true)
+        retryScheduler.shutdownNow()
         executorService.shutdownNow()
         if (!executorService.awaitTermination(5, TimeUnit.SECONDS)) {
             log.warn("Schedule time parsing executor did not stop within 5 seconds")

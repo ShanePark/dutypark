@@ -169,7 +169,7 @@ const pagesToShow = computed(() => {
 
     <div
       v-if="pageInfo.totalPages > 1"
-      class="modal-actions modal-actions-center modal-footer-safe px-3 sm:px-4 overflow-x-auto"
+      class="modal-actions modal-actions-center modal-footer-safe overflow-x-auto"
     >
       <button
         @click="emit('changePage', currentPage - 2)"

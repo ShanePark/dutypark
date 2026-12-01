@@ -81,7 +81,7 @@ function handleGoToThisMonth() {
       </button>
     </div>
 
-    <div class="modal-body-form-compact !space-y-0">
+    <div class="modal-body-form-compact space-y-0">
       <div class="year-month-picker__year-nav m-only flex items-center justify-between mb-3 text-dp-accent">
         <button
           type="button"

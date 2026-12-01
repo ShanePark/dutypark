@@ -171,12 +171,14 @@ nonisolated enum DPCalendarCellStyle {
         return DPColor.textSecondary
     }
 
-    /// Today's column header is inked like body text and underlined, rather than filled
-    /// with a colour a duty could also use.
-    static let todayWeekdayUnderlineWidth: CGFloat = 2
+    /// Today's column header is filled with the accent and inked white. A bottom rule would
+    /// sit under today's lifted card in the first week.
+    static func weekdayHeaderFill(isToday: Bool) -> Color {
+        isToday ? DPColor.accent : weekdayHeaderBackground
+    }
 
     static func weekdayHeaderInk(_ index: Int, isToday: Bool) -> Color {
-        isToday ? DPColor.textPrimary : weekdayColor(index)
+        isToday ? DPColor.textOnDark : weekdayColor(index)
     }
 
     /// The weekday header column marked for today, only while today's month is shown.
@@ -281,14 +283,7 @@ nonisolated struct DPCalendarWeekdayHeaderCell: View {
             .font(DPFont.bold(size: DPCalendarCellStyle.weekdayFontSize, relativeTo: .caption))
             .foregroundStyle(DPCalendarCellStyle.weekdayHeaderInk(weekdayIndex, isToday: isToday))
             .frame(maxWidth: .infinity, minHeight: DPCalendarCellStyle.weekdayHeaderHeight)
-            .background(DPCalendarCellStyle.weekdayHeaderBackground)
-            .overlay(alignment: .bottom) {
-                if isToday {
-                    DPColor.textPrimary
-                        .frame(height: DPCalendarCellStyle.todayWeekdayUnderlineWidth)
-                        .accessibilityHidden(true)
-                }
-            }
+            .background(DPCalendarCellStyle.weekdayHeaderFill(isToday: isToday))
     }
 }
 
@@ -320,8 +315,7 @@ nonisolated struct DPCalendarDayTile<Accessory: View, Content: View>: View {
     var highlight: Color?
     /// The tile's column when it draws a ribbon that reaches over the next tiles of its row.
     var ribbonColumn: Int?
-    /// Where the grid's edges are, so a lifted today grows away from them.
-    var isFirstRow = false
+    /// Where the grid's bottom edge is, so a lifted today grows away from it.
     var isLastRow = false
     @ViewBuilder var accessory: () -> Accessory
     @ViewBuilder var content: () -> Content
@@ -385,7 +379,7 @@ nonisolated struct DPCalendarDayTile<Accessory: View, Content: View>: View {
     }
 
     private var liftPlacement: DPCalendarTodayLift.Placement {
-        DPCalendarTodayLift.placement(column: weekdayIndex, isFirstRow: isFirstRow, isLastRow: isLastRow)
+        DPCalendarTodayLift.placement(column: weekdayIndex, isLastRow: isLastRow)
     }
 
     private var ring: DPCalendarTileRing {
@@ -447,10 +441,12 @@ nonisolated enum DPCalendarTodayLift {
     /// On a grid edge the card stands in by `edgeInset`, where the grid's clip would
     /// otherwise cut it, so it is narrower there than the uniformly scaled content. The
     /// content is centred on that card (scaled about the quarter point, moved half the
-    /// inset), so its padding keeps the date inside the card on both sides.
-    static func placement(column: Int, isFirstRow: Bool, isLastRow: Bool) -> Placement {
+    /// inset), so its padding keeps the date inside the card on both sides. The first
+    /// week faces the weekday strip, not an edge, so its card rises over the strip as
+    /// any other week's rises over the week above.
+    static func placement(column: Int, isLastRow: Bool) -> Placement {
         let x: CGFloat = column == 0 ? 1 : column == 6 ? -1 : 0
-        let y: CGFloat = isFirstRow == isLastRow ? 0 : isFirstRow ? 1 : -1
+        let y: CGFloat = isLastRow ? -1 : 0
         return Placement(
             anchor: UnitPoint(x: 0.5 - x / 4, y: 0.5 - y / 4),
             shift: CGSize(width: x * edgeInset / 2, height: y * edgeInset / 2)

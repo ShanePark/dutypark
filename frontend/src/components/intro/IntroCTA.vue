@@ -72,7 +72,7 @@ const buttonStyle = computed(() => {
       </h2>
 
       <p
-        class="mb-8"
+        class="mb-8 break-keep"
         :style="{ ...descStyle, color: 'var(--dp-text-secondary)' }"
       >
         {{ t('intro.cta.descriptionLine1') }}<br>

@@ -125,8 +125,8 @@ function handleKeywordInput(event: Event) {
 
           <template v-for="page in totalPages" :key="page">
             <button
-              class="w-10 h-10 rounded-xl border font-medium hover-bg-light cursor-pointer"
-              :class="page - 1 === currentPage ? 'bg-dp-accent text-dp-text-on-dark border-dp-accent' : ''"
+              class="w-10 h-10 rounded-xl border font-medium cursor-pointer"
+              :class="page - 1 === currentPage ? 'bg-dp-accent text-dp-text-on-dark border-dp-accent' : 'hover-bg-light'"
               :style="page - 1 !== currentPage ? { borderColor: 'var(--dp-border-primary)' } : {}"
               @click="emit('changePage', page - 1)"
             >

@@ -832,9 +832,10 @@
     "web": ["member.language.options.ko.title"]
   },
   "member.language.sectionTitle": {
-    "ko": "앱 언어 설정",
-    "en": "App language",
-    "web": ["member.language.sectionTitle"]
+    "ko": "언어 설정",
+    "en": "Language",
+    "web": ["member.language.sectionTitle"],
+    "ios": ["Settings/settings.language.title"]
   },
   "member.language.updateFailed": {
     "ko": "앱 언어 설정을 저장하지 못했습니다.",
@@ -1626,21 +1627,11 @@
     "web": ["member.visibility.options.family.description"],
     "ios": ["Settings/settings.visibility.family.description"]
   },
-  "member.visibility.options.family.label": {
-    "ko": "가족만",
-    "en": "Family only",
-    "web": ["member.visibility.options.family.label"]
-  },
   "member.visibility.options.friends.description": {
     "ko": "친구로 등록된 사용자만 볼 수 있습니다",
     "en": "Only confirmed friends can view your schedule.",
     "web": ["member.visibility.options.friends.description"],
     "ios": ["Settings/settings.visibility.friends.description"]
-  },
-  "member.visibility.options.friends.label": {
-    "ko": "친구만",
-    "en": "Friends only",
-    "web": ["member.visibility.options.friends.label"]
   },
   "member.visibility.options.private.description": {
     "ko": "나만 볼 수 있습니다",
@@ -1648,22 +1639,11 @@
     "web": ["member.visibility.options.private.description"],
     "ios": ["Settings/settings.visibility.private.description"]
   },
-  "member.visibility.options.private.label": {
-    "ko": "비공개",
-    "en": "Private",
-    "web": ["member.visibility.options.private.label"]
-  },
   "member.visibility.options.public.description": {
     "ko": "모든 사용자가 내 시간표를 볼 수 있습니다",
     "en": "Anyone can view your schedule.",
     "web": ["member.visibility.options.public.description"],
     "ios": ["Settings/settings.visibility.public.description"]
-  },
-  "member.visibility.options.public.label": {
-    "ko": "전체 공개",
-    "en": "Everyone",
-    "web": ["member.visibility.options.public.label"],
-    "ios": ["Settings/settings.visibility.public"]
   },
   "member.visibility.sectionTitle": {
     "ko": "시간표 공개 설정",

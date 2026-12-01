@@ -979,7 +979,7 @@ onMounted(() => {
       <!-- On phones every row lays out from one label column, like the personal schedule form. -->
       <div class="modal-body-form team-schedule-form">
         <div class="team-schedule-form__row">
-          <label class="form-label text-dp-text-primary team-schedule-form__label" for="team-schedule-content">
+          <label class="form-label team-schedule-form__label" for="team-schedule-content">
             {{ t('team.view.schedule.modal.contentLabel') }}
             <CharacterCounter class="m-hidden" :current="scheduleForm.content.length" :max="50" />
           </label>
@@ -1001,7 +1001,7 @@ onMounted(() => {
         </div>
 
         <div class="team-schedule-form__row team-schedule-form__row--top">
-          <label class="form-label text-dp-text-primary team-schedule-form__label" for="team-schedule-description">
+          <label class="form-label team-schedule-form__label" for="team-schedule-description">
             {{ t('team.view.schedule.modal.descriptionLabel') }}
           </label>
           <textarea
@@ -1015,7 +1015,7 @@ onMounted(() => {
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 team-schedule-form__dates">
           <div class="team-schedule-form__row">
-            <label class="form-label text-dp-text-primary team-schedule-form__label">
+            <label class="form-label team-schedule-form__label">
               {{ t('team.view.schedule.modal.startDate') }}
             </label>
             <DatePickerField
@@ -1026,7 +1026,7 @@ onMounted(() => {
             />
           </div>
           <div class="team-schedule-form__row">
-            <label class="form-label text-dp-text-primary team-schedule-form__label">
+            <label class="form-label team-schedule-form__label">
               {{ t('team.view.schedule.modal.endDate') }}
             </label>
             <!-- Range mode makes the anchor the floor, so `invalid` is left for what the control

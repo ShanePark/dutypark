@@ -109,6 +109,18 @@ describe('BatchUploadModal', () => {
     expect(inlineErrorText(root)).toBeNull()
   })
 
+  it('rejects a file over the upload limit before sending it', async () => {
+    const { root } = mountBatch()
+    const tooLarge = { name: 'duty.xlsx', size: 10 * 1024 * 1024 - 64 * 1024 + 1 } as File
+    triggerHost(fileInput(root), 'onChange', { target: { files: [tooLarge] } })
+    await settle()
+    triggerHost(buttonWithText(root, 'common.actions.upload')!, 'onClick')
+    await settle()
+
+    expect(mocks.teamApi.uploadDutyBatch).not.toHaveBeenCalled()
+    expect(inlineErrorText(root)).toBe('attachmentValidation.tooLargeFile')
+  })
+
   it('shows an unsuccessful result inline', async () => {
     mocks.teamApi.uploadDutyBatch.mockResolvedValue({ data: { result: false } })
     const { root } = mountBatch()

@@ -46,9 +46,8 @@ function close() {
     :is-open="isOpen"
     size="sm"
     height="fit"
-    overlay-padding="none"
-    overlay-class="!items-end sm:!items-center"
-    panel-class="w-full !rounded-t-2xl !rounded-b-none border border-dp-border-primary sm:!rounded-2xl"
+    rounded
+    panel-class="border border-dp-border-primary"
     :aria-labelledby="titleId"
     :aria-describedby="canUnlink ? descriptionId : `${descriptionId} ${restrictionId}`"
     :close-on-backdrop="!busy"
@@ -117,18 +116,10 @@ function close() {
         </div>
       </div>
 
-      <div class="modal-actions modal-footer-safe flex-col-reverse sm:flex-row sm:justify-end">
+      <div class="modal-actions modal-footer-safe">
         <button
           type="button"
-          class="min-h-11 w-full rounded-lg bg-dp-bg-tertiary px-4 py-2.5 font-medium text-dp-text-primary transition hover:bg-dp-bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-accent-ring disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
-          :disabled="busy"
-          @click="close"
-        >
-          {{ t('common.actions.close') }}
-        </button>
-        <button
-          type="button"
-          class="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-dp-danger px-4 py-2.5 font-medium text-dp-text-on-dark transition hover:bg-dp-danger-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-danger disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+          class="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-dp-danger px-4 py-2.5 font-medium text-dp-text-on-dark transition hover:bg-dp-danger-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-danger disabled:cursor-not-allowed disabled:opacity-50"
           :disabled="busy || !canUnlink"
           :aria-describedby="canUnlink ? undefined : restrictionId"
           @click="emit('unlink')"

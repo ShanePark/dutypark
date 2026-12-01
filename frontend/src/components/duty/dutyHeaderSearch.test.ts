@@ -15,8 +15,11 @@ describe('duty header search', () => {
     expect(button).toContain('sm:hidden')
     expect(button).toContain(`@click="emit('open-search-modal')"`)
     expect(button).toContain('<Search')
-    // The icon's own unlayered display rule outranks sm:hidden, so CSS must hide it too.
-    expect(styles).toMatch(/@media \(min-width: 640px\) \{\s*\.duty-header-search-icon \{\s*display: none;/)
+    // The icon's display rule is layered, so sm:hidden hides it without a duplicate CSS rule.
+    const rule = styles.indexOf('.duty-header-search-icon {')
+    expect(rule).toBeGreaterThan(styles.indexOf('@layer components {'))
+    expect(rule).toBeLessThan(styles.indexOf('/* Vendor overrides:'))
+    expect(styles).not.toMatch(/@media \(min-width: 640px\) \{\s*\.duty-header-search-icon \{/)
   })
 
   it('keeps the inline search field for the wider layout only', () => {

@@ -100,7 +100,7 @@ private struct PublicGuideContentView: View {
     }
 
     private var locale: String {
-        PublicContentLocaleResolver.locale(languageCode: AppLocalization.locale.identifier)
+        PublicContentLocaleResolver.current
     }
 
     private func guide(_ content: PublicGuideContent) -> some View {
@@ -296,7 +296,7 @@ struct PublicReleaseNotesView: View {
     }
 
     private var locale: String {
-        PublicContentLocaleResolver.locale(languageCode: AppLocalization.locale.identifier)
+        PublicContentLocaleResolver.current
     }
 
     private var notes: some View {

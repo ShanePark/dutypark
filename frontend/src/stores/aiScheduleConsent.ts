@@ -4,10 +4,14 @@ import {
   aiScheduleParsingConsentApi,
   type AiScheduleParsingConsentDto,
 } from '@/api/consent'
+import { useLocaleStore, type SupportedLocale } from '@/stores/locale'
 
 export const useAiScheduleConsentStore = defineStore('aiScheduleConsent', () => {
+  const localeStore = useLocaleStore()
   const memberId = ref<number | null>(null)
   const consent = ref<AiScheduleParsingConsentDto | null>(null)
+  // Locale of the embedded policy text in `consent`; a cache in another locale counts as a miss.
+  const consentLocale = ref<SupportedLocale | null>(null)
   const isLoading = ref(false)
   const isSaving = ref(false)
   const loadFailed = ref(false)
@@ -15,6 +19,7 @@ export const useAiScheduleConsentStore = defineStore('aiScheduleConsent', () => 
   let requestSequence = 0
   let inFlightLoad: {
     memberId: number
+    locale: SupportedLocale
     promise: Promise<AiScheduleParsingConsentDto>
   } | null = null
 
@@ -26,6 +31,7 @@ export const useAiScheduleConsentStore = defineStore('aiScheduleConsent', () => 
     requestSequence += 1
     memberId.value = nextMemberId
     consent.value = null
+    consentLocale.value = null
     isLoading.value = false
     isSaving.value = false
     loadFailed.value = false
@@ -41,16 +47,22 @@ export const useAiScheduleConsentStore = defineStore('aiScheduleConsent', () => 
       reset(nextMemberId)
     }
 
-    if (inFlightLoad?.memberId === nextMemberId) return inFlightLoad.promise
-    if (consent.value && !force) return Promise.resolve(consent.value)
+    const locale = localeStore.locale
+    if (inFlightLoad?.memberId === nextMemberId && inFlightLoad.locale === locale) {
+      return inFlightLoad.promise
+    }
+    if (consent.value && consentLocale.value === locale && !force) {
+      return Promise.resolve(consent.value)
+    }
 
     const sequence = ++requestSequence
     isLoading.value = true
     loadFailed.value = false
-    const promise: Promise<AiScheduleParsingConsentDto> = aiScheduleParsingConsentApi.getCurrent()
+    const promise: Promise<AiScheduleParsingConsentDto> = aiScheduleParsingConsentApi.getCurrent(locale)
       .then((response) => {
         if (memberId.value === nextMemberId && requestSequence === sequence) {
           consent.value = response
+          consentLocale.value = locale
           lastSuccessfulAt.value = Date.now()
         }
         return response
@@ -68,7 +80,7 @@ export const useAiScheduleConsentStore = defineStore('aiScheduleConsent', () => 
         }
       })
 
-    inFlightLoad = { memberId: nextMemberId, promise }
+    inFlightLoad = { memberId: nextMemberId, locale, promise }
     return promise
   }
 
@@ -80,6 +92,7 @@ export const useAiScheduleConsentStore = defineStore('aiScheduleConsent', () => 
     const cachedConsent = consent.value
     const isFresh = memberId.value === nextMemberId
       && cachedConsent !== null
+      && consentLocale.value === localeStore.locale
       && lastSuccessfulAt.value !== null
       && Date.now() - lastSuccessfulAt.value < freshnessWindow
 
@@ -94,11 +107,13 @@ export const useAiScheduleConsentStore = defineStore('aiScheduleConsent', () => 
     const version = consent.value?.policy.version
     if (!version) throw new Error('AI schedule parsing policy is unavailable')
 
+    const locale = localeStore.locale
     isSaving.value = true
     try {
-      const response = await aiScheduleParsingConsentApi.grant(version)
+      const response = await aiScheduleParsingConsentApi.grant(version, locale)
       if (memberId.value === nextMemberId) {
         consent.value = response
+        consentLocale.value = locale
         lastSuccessfulAt.value = Date.now()
         loadFailed.value = false
       }
@@ -110,11 +125,13 @@ export const useAiScheduleConsentStore = defineStore('aiScheduleConsent', () => 
 
   async function revoke(nextMemberId: number) {
     if (memberId.value !== nextMemberId) reset(nextMemberId)
+    const locale = localeStore.locale
     isSaving.value = true
     try {
-      const response = await aiScheduleParsingConsentApi.revoke()
+      const response = await aiScheduleParsingConsentApi.revoke(locale)
       if (memberId.value === nextMemberId) {
         consent.value = response
+        consentLocale.value = locale
         lastSuccessfulAt.value = Date.now()
         loadFailed.value = false
       }

@@ -399,6 +399,25 @@ final class GuestAPIRequestTests: XCTestCase {
         }
     }
 
+    func testPolicyRequestsAskForTheAppLanguage() async throws {
+        GuestURLProtocolStub.handler = { request in
+            let query = URLComponents(url: request.url!, resolvingAgainstBaseURL: false)?.queryItems
+            let locale = query?.first { $0.name == "locale" }?.value ?? ""
+            return Self.response(
+                request,
+                status: 200,
+                body: #"{"policyType":"TERMS","version":"2026-08-12","content":"\#(request.url!.path) \#(locale)","effectiveDate":"2026-08-12"}"#
+            )
+        }
+
+        let english = try await GuestAPI(client: makeClient(), locale: { "en" }).policy(.terms)
+        let korean = try await GuestAPI(client: makeClient(), locale: { "ko" })
+            .policy(.aiScheduleParsing)
+
+        XCTAssertEqual(english.content, "/api/policies/terms en")
+        XCTAssertEqual(korean.content, "/api/policies/ai-schedule-parsing ko")
+    }
+
     private func makeClient() -> APIClient {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.protocolClasses = [GuestURLProtocolStub.self]

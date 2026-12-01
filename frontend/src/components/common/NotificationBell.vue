@@ -85,7 +85,7 @@ onUnmounted(() => {
     <Bell class="w-5 h-5 bell-icon" />
     <span
       v-if="notificationStore.hasUnread"
-      class="notification-badge absolute top-1 right-1 min-w-[18px] h-[18px] px-1 flex items-center justify-center text-xs font-bold rounded-full"
+      class="notification-badge absolute top-1 right-1 min-w-[18px] h-[18px] px-1 flex items-center justify-center font-bold rounded-full"
     >
       {{ notificationStore.unreadCountDisplay }}
     </span>

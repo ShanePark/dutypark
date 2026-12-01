@@ -11,11 +11,13 @@ vi.mock('@/api/consent', () => ({
 
 import { aiScheduleParsingConsentApi } from '@/api/consent'
 import { useAiScheduleConsentStore } from './aiScheduleConsent'
+import { useLocaleStore } from './locale'
 
 function dto(
   consented = false,
   needsRenewal = false,
   previouslyConsentedToCurrentPolicy = consented,
+  content = 'policy',
 ) {
   return {
     consented,
@@ -28,7 +30,7 @@ function dto(
     policy: {
       policyType: 'AI_SCHEDULE_PARSING' as const,
       version: 'v2',
-      content: 'policy',
+      content,
       effectiveDate: '2026-08-13',
     },
   }
@@ -48,8 +50,75 @@ describe('AI schedule parsing consent store', () => {
     await store.loadForMember(7)
     await store.grant(7)
 
-    expect(aiScheduleParsingConsentApi.grant).toHaveBeenCalledWith('v2')
+    expect(aiScheduleParsingConsentApi.grant).toHaveBeenCalledWith('v2', 'ko')
     expect(store.isCurrent).toBe(true)
+  })
+
+  it('requests the policy, grants and revokes in the current UI locale', async () => {
+    vi.mocked(aiScheduleParsingConsentApi.getCurrent).mockResolvedValue(dto())
+    vi.mocked(aiScheduleParsingConsentApi.grant).mockResolvedValue(dto(true))
+    vi.mocked(aiScheduleParsingConsentApi.revoke).mockResolvedValue(dto(false, false, true))
+    useLocaleStore().locale = 'en'
+    const store = useAiScheduleConsentStore()
+
+    await store.loadForMember(7)
+    await store.grant(7)
+    await store.revoke(7)
+
+    expect(aiScheduleParsingConsentApi.getCurrent).toHaveBeenCalledWith('en')
+    expect(aiScheduleParsingConsentApi.grant).toHaveBeenCalledWith('v2', 'en')
+    expect(aiScheduleParsingConsentApi.revoke).toHaveBeenCalledWith('en')
+  })
+
+  it('reloads a cached policy that was loaded in another locale', async () => {
+    vi.mocked(aiScheduleParsingConsentApi.getCurrent)
+      .mockResolvedValueOnce(dto(false, false, false, '정책'))
+      .mockResolvedValueOnce(dto(false, false, false, 'Policy'))
+    const localeStore = useLocaleStore()
+    const store = useAiScheduleConsentStore()
+
+    await store.loadForMember(7)
+    await store.loadForMember(7)
+    expect(aiScheduleParsingConsentApi.getCurrent).toHaveBeenCalledOnce()
+
+    localeStore.locale = 'en'
+    await store.loadForMember(7)
+
+    expect(aiScheduleParsingConsentApi.getCurrent).toHaveBeenLastCalledWith('en')
+    expect(store.consent?.policy.content).toBe('Policy')
+  })
+
+  it('treats a fresh cache from another locale as stale', async () => {
+    vi.mocked(aiScheduleParsingConsentApi.getCurrent).mockResolvedValue(dto())
+    const localeStore = useLocaleStore()
+    const store = useAiScheduleConsentStore()
+
+    await store.loadForMember(7)
+    localeStore.locale = 'en'
+    await store.refreshIfStaleForMember(7, 30_000)
+
+    expect(aiScheduleParsingConsentApi.getCurrent).toHaveBeenCalledTimes(2)
+    expect(aiScheduleParsingConsentApi.getCurrent).toHaveBeenLastCalledWith('en')
+  })
+
+  it('ignores a pending response for the previous locale', async () => {
+    let resolveKorean!: (value: ReturnType<typeof dto>) => void
+    vi.mocked(aiScheduleParsingConsentApi.getCurrent)
+      .mockReturnValueOnce(new Promise((resolve) => {
+        resolveKorean = resolve
+      }))
+      .mockResolvedValueOnce(dto(false, false, false, 'Policy'))
+    const localeStore = useLocaleStore()
+    const store = useAiScheduleConsentStore()
+
+    const korean = store.loadForMember(7)
+    localeStore.locale = 'en'
+    await store.loadForMember(7)
+    resolveKorean(dto(false, false, false, '정책'))
+    await korean
+
+    expect(store.consent?.policy.content).toBe('Policy')
+    expect(store.isLoading).toBe(false)
   })
 
   it('revokes the current account', async () => {

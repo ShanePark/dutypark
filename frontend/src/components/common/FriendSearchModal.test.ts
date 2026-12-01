@@ -84,3 +84,16 @@ describe.each([
     expect(goToPage).not.toContain('searchKeyword.value')
   })
 })
+
+// A hover background on the current page would hide its on-accent page number.
+describe('FriendSearchModal pager', () => {
+  it('applies the hover background only to pages other than the current one', () => {
+    const loopStart = template.indexOf('v-for="page in totalPages"')
+    const button = template.slice(template.indexOf('<button', loopStart), template.indexOf('>', template.indexOf('@click', loopStart)))
+
+    expect(button).not.toMatch(/(^|\s)class="[^"]*hover-bg-light/)
+    expect(button).toContain(
+      ":class=\"page - 1 === currentPage ? 'bg-dp-accent text-dp-text-on-dark border-dp-accent' : 'hover-bg-light'\"",
+    )
+  })
+})

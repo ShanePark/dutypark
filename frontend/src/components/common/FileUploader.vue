@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, shallowRef, onMounted, onUnmounted, watch, computed, nextTick } from 'vue'
 import { useI18n } from 'vue-i18n'
-import Uppy from '@uppy/core'
+import Uppy, { RestrictionError } from '@uppy/core'
 import XHRUpload from '@uppy/xhr-upload'
 import { Upload, X, FileIcon, Image, Loader2, ZoomIn } from '@lucide/vue'
 import type {
@@ -20,6 +20,7 @@ import {
   fetchAuthenticatedImage,
 } from '@/api/attachment'
 import { resolveFileUploaderErrorMessage } from './fileUploaderError'
+import { shouldRetryAttachmentUpload } from './fileUploaderRetry'
 import {
   extractClipboardImageFiles,
   extractDroppedFiles,
@@ -151,7 +152,10 @@ function addFileToUppy(file: File) {
       data: file,
     })
   } catch (e) {
-    console.error('Failed to add file:', e)
+    // Uppy reports restriction errors through 'restriction-failed' before throwing them.
+    if (!(e instanceof RestrictionError)) {
+      console.error('Failed to add file:', e)
+    }
   }
 }
 
@@ -317,6 +321,7 @@ function setupUppy() {
     formData: true,
     bundle: false,
     withCredentials: true,
+    shouldRetry: shouldRetryAttachmentUpload,
   })
 
   uppyInstance.on('file-added', (file) => {

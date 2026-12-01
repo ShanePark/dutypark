@@ -6,6 +6,7 @@ import InlineErrorMessage from '@/components/common/InlineErrorMessage.vue'
 import { useTouchedFields } from '@/composables/useTouchedFields'
 import { useSwal } from '@/composables/useSwal'
 import { teamApi } from '@/api/team'
+import { validateFile } from '@/api/attachment'
 import { resolveApiCodeMessage, resolveApiErrorMessage } from '@/utils/resolveApiError'
 import { X, Loader2 } from '@lucide/vue'
 
@@ -76,6 +77,11 @@ async function uploadBatch() {
   }
   if (isPeriodInvalid.value) {
     showWarning(t('team.batchUpload.validation.period'))
+    return
+  }
+  const validation = validateFile(batchForm.value.file)
+  if (!validation.valid) {
+    uploadError.value = validation.message ?? t('team.batchUpload.failed')
     return
   }
 

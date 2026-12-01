@@ -126,7 +126,7 @@ onUnmounted(() => {
     <div
       v-if="showSuggestion"
       ref="suggestionRef"
-      class="locale-suggestion absolute right-0 top-full mt-2 w-[18rem] max-w-[calc(100vw-1.5rem)] sm:w-80 rounded-2xl shadow-lg border z-50 p-3"
+      class="locale-suggestion absolute right-0 top-full mt-2 max-w-[calc(100vw-1.5rem)] rounded-2xl shadow-lg border z-50 p-3"
       :style="suggestionStyle"
     >
       <div class="flex items-start gap-3">

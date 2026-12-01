@@ -475,13 +475,66 @@ final class CalendarMonthSwipeTests: XCTestCase {
         XCTAssertTrue(stripDeclaration.contains("DPCalendarWeekdayHeaderCell"))
         XCTAssertTrue(trackDeclaration.contains("HStack(spacing: 0)"))
         XCTAssertTrue(trackDeclaration.contains(".frame(width: width, height: height, alignment: .topLeading)"))
-        XCTAssertTrue(trackDeclaration.contains(".clipped()"))
-        XCTAssertTrue(pagerDeclaration.contains(".clipped()"))
+        XCTAssertTrue(trackDeclaration.contains(".clipShape(CalendarMonthBodyClip())"))
+        XCTAssertTrue(pagerDeclaration.contains(".clipShape(CalendarMonthBodyClip())"))
+        XCTAssertFalse(pagerDeclaration.contains(".clipped()"), "A plain clip cuts today's card off the weekday strip")
         XCTAssertTrue(pagerDeclaration.contains("CalendarMonthBodyHeightsPreferenceKey"))
         XCTAssertTrue(pagerDeclaration.contains("monthTransition?.viewport.height"))
         XCTAssertTrue(pagerDeclaration.contains("viewport: CalendarMonthBodyViewport(sourceHeight: max("))
         XCTAssertTrue(source.contains(".accessibilityHidden(!isInteractive)"))
         XCTAssertTrue(source.contains("monthTransition = nil\n                monthTrackOffset = 0\n                isSlidingMonth = false\n                isSwipingMonth = false"))
+    }
+
+    func testTheTeamMonthBodyLeavesTodaysCardOpenAboveToo() throws {
+        let source = try String(
+            contentsOf: URL(fileURLWithPath: #filePath)
+                .deletingLastPathComponent()
+                .deletingLastPathComponent()
+                .appending(path: "Dutypark/Features/Team/TeamView.swift"),
+            encoding: .utf8
+        )
+        let start = try XCTUnwrap(source.range(of: "private var monthBodyPager: some View"))
+        let end = try XCTUnwrap(source.range(of: "private func calendarMonthBody("))
+        let pager = source[start.lowerBound..<end.lowerBound]
+        XCTAssertTrue(pager.contains(".clipShape(CalendarMonthBodyClip())"))
+        XCTAssertFalse(pager.contains(".clipped()"), "A plain clip cuts today's card off the weekday strip")
+    }
+
+    /// The first week's lifted today rises over the weekday strip above the month body, so
+    /// the track keeps what a page draws above its top, up to the strip, while the
+    /// neighbouring months and anything below the body stay cut off.
+    @MainActor
+    func testTheMonthTrackKeepsWhatAPageDrawsAboveItsTop() throws {
+        let strip = DPCalendarCellStyle.weekdayHeaderHeight + DPCalendarCellStyle.gutterWidth
+        let fixture = ZStack(alignment: .topLeading) {
+            Color.blue
+            CalendarMonthPageTrack(
+                pages: [-1, 0, 1].map(CalendarMonthLayoutPage.init(id:)),
+                width: 100,
+                height: 50,
+                offset: -100
+            ) { _, _ in
+                // Taller than the track, and rising 10pt above its top like today's card.
+                Color.red
+                    .frame(height: 60)
+                    .overlay(alignment: .top) { Color.green.frame(height: 10).offset(y: -10) }
+            }
+            .offset(x: 100, y: strip)
+        }
+        .frame(width: 300, height: strip + 70)
+
+        let renderer = ImageRenderer(content: fixture)
+        renderer.scale = 1
+        let image = try XCTUnwrap(renderer.cgImage)
+        let pixels = try RenderedPixels(image)
+
+        XCTAssertEqual(pixels.color(x: 150, y: Int(strip) - 5), .green, "The card's rise over the strip is kept")
+        XCTAssertEqual(pixels.color(x: 150, y: Int(strip) + 25), .red)
+        XCTAssertEqual(pixels.color(x: 50, y: Int(strip) + 25), .blue, "The previous month stays cut off")
+        XCTAssertEqual(pixels.color(x: 250, y: Int(strip) + 25), .blue, "The next month stays cut off")
+        XCTAssertEqual(pixels.color(x: 50, y: Int(strip) - 5), .blue, "The previous month's rise stays cut off")
+        XCTAssertEqual(pixels.color(x: 250, y: Int(strip) - 5), .blue, "The next month's rise stays cut off")
+        XCTAssertEqual(pixels.color(x: 150, y: Int(strip) + 55), .blue, "A page taller than the track is cut at its bottom")
     }
 
     @MainActor
@@ -809,5 +862,43 @@ private struct CalendarGridReuseFixture: View {
             }
             .padding(.horizontal, DPSpacing.small)
         }
+    }
+}
+
+/// The dominant primary colour of each pixel of a rendered image.
+private struct RenderedPixels {
+    enum Primary: Equatable { case red, green, blue, other }
+
+    private let width: Int
+    private let bytes: [UInt8]
+
+    init(_ image: CGImage) throws {
+        width = image.width
+        var buffer = [UInt8](repeating: 0, count: image.width * image.height * 4)
+        let drawn = buffer.withUnsafeMutableBytes { raw -> Bool in
+            guard let context = CGContext(
+                data: raw.baseAddress,
+                width: image.width,
+                height: image.height,
+                bitsPerComponent: 8,
+                bytesPerRow: image.width * 4,
+                space: CGColorSpaceCreateDeviceRGB(),
+                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+            ) else { return false }
+            context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+            return true
+        }
+        guard drawn else { throw CocoaError(.featureUnsupported) }
+        bytes = buffer
+    }
+
+    /// `y` counts down from the image's top, as SwiftUI lays it out.
+    func color(x: Int, y: Int) -> Primary {
+        let offset = (y * width + x) * 4
+        let (r, g, b) = (Int(bytes[offset]), Int(bytes[offset + 1]), Int(bytes[offset + 2]))
+        if r > 150 && g < 100 && b < 100 { return .red }
+        if g > 120 && r < 100 && b < 120 { return .green }
+        if b > 150 && r < 100 && g < 150 { return .blue }
+        return .other
     }
 }

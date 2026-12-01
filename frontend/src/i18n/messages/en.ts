@@ -1043,6 +1043,7 @@ export default {
         apple: 'Continue with Apple',
         kakao: 'Continue with Kakao',
         naver: 'Continue with Naver',
+        signupHint: 'New here? You can sign up with these too.',
       },
       submit: 'Sign in',
       submitting: 'Signing in…',
@@ -1151,9 +1152,6 @@ export default {
       rangeHint: 'Select an end date',
       rangeStart: 'Start',
       today: 'Today',
-    },
-    labels: {
-      or: 'or',
     },
     messages: {
       copyFailed: "Couldn't copy",
@@ -1657,7 +1655,7 @@ export default {
   intro: {
     cta: {
       descriptionLine1: 'Your schedule is more than just work.',
-      descriptionLine2: 'Start right now with KakaoTalk.',
+      descriptionLine2: 'Start right now with your Kakao, Naver, or Apple account.',
       guide: 'Explore features first',
       login: 'Sign in / Sign up',
       title: 'Stay connected with the people you care about',
@@ -1929,7 +1927,7 @@ export default {
           title: '한국어',
         },
       },
-      sectionTitle: 'App language',
+      sectionTitle: 'Language',
       updateFailed: "Couldn't update the app language.",
     },
     logout: 'Sign out',
@@ -2120,11 +2118,11 @@ export default {
       options: {
         family: {
           description: 'Only family connections can view your schedule.',
-          label: 'Family only',
+          label: 'Family',
         },
         friends: {
           description: 'Only confirmed friends can view your schedule.',
-          label: 'Friends only',
+          label: 'Friends',
         },
         private: {
           description: 'Only you can view your schedule.',
@@ -2132,7 +2130,7 @@ export default {
         },
         public: {
           description: 'Anyone can view your schedule.',
-          label: 'Everyone',
+          label: 'Public',
         },
       },
       sectionTitle: 'Calendar visibility',

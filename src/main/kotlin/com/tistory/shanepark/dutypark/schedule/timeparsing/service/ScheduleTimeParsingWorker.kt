@@ -1,5 +1,8 @@
 package com.tistory.shanepark.dutypark.schedule.timeparsing.service
 
+import com.openai.errors.OpenAIIoException
+import com.openai.errors.OpenAIRetryableException
+import com.openai.errors.OpenAIServiceException
 import com.tistory.shanepark.dutypark.common.config.logger
 import com.tistory.shanepark.dutypark.common.logging.auditContext
 import com.tistory.shanepark.dutypark.common.slack.SlackEvent
@@ -60,17 +63,29 @@ class ScheduleTimeParsingWorker(
                 log.info("AI parsing interrupted during shutdown: {}", auditContext(parsingLogContext(task, schedule)))
                 return false
             }
-            log.error(
-                "AI parsing failed: {}",
-                auditContext(
-                    parsingLogContext(task, schedule) + mapOf(
-                        "exceptionType" to e.javaClass.simpleName,
-                        "causeType" to e.cause?.javaClass?.simpleName,
-                    )
-                ),
+            val statusCode = e.httpStatusCode()
+            val failureContext = parsingLogContext(task, schedule) + mapOf(
+                "exceptionType" to e.javaClass.simpleName,
+                "causeType" to e.cause?.javaClass?.simpleName,
+                "statusCode" to statusCode,
+                "attempt" to task.attempt,
             )
+            if (e.isTransientAiFailure()) {
+                val retryDelay = task.reserveTransientRetry()
+                if (retryDelay != null) {
+                    log.warn(
+                        "AI parsing failed transiently, retry scheduled: {}",
+                        auditContext(failureContext + mapOf("retryDelay" to retryDelay.toString())),
+                    )
+                    return true
+                }
+            }
+            log.error("AI parsing failed: {}", auditContext(failureContext))
             if (updateStatusIfCurrent(task, schedule, FAILED)) {
-                notifyLlmError(failureKind = "REQUEST_EXCEPTION")
+                notifyLlmError(
+                    failureKind = "REQUEST_EXCEPTION",
+                    chips = listOfNotNull(statusCode?.let { "HTTP $it" }, "attempt ${task.attempt}"),
+                )
             }
             return true
         }
@@ -125,6 +140,18 @@ class ScheduleTimeParsingWorker(
         }
         return false
     }
+
+    private fun Throwable.httpStatusCode(): Int? =
+        causeChain().filterIsInstance<OpenAIServiceException>().firstOrNull()?.statusCode()
+
+    // 429, 5xx and network failures (including timeouts) usually clear up on their own, unlike other 4xx.
+    private fun Throwable.isTransientAiFailure(): Boolean = causeChain().any {
+        it is OpenAIIoException ||
+            it is OpenAIRetryableException ||
+            (it is OpenAIServiceException && (it.statusCode() == 429 || it.statusCode() >= 500))
+    }
+
+    private fun Throwable.causeChain(): Sequence<Throwable> = generateSequence(this) { it.cause }.take(10)
 
     private fun parsingLogContext(task: ScheduleTimeParsingTask, schedule: Schedule): Map<String, Any?> = mapOf(
         "scheduleId" to task.scheduleId,
@@ -233,12 +260,13 @@ class ScheduleTimeParsingWorker(
         return updated
     }
 
-    private fun notifyLlmError(failureKind: String) {
+    private fun notifyLlmError(failureKind: String, chips: List<String> = emptyList()) {
         slackEventNotifier.send(
             SlackEvent(
                 emoji = "⚠️",
                 title = "LLM time parsing failed",
                 headline = failureKind,
+                chips = chips,
                 level = SlackEventLevel.ALERT,
             )
         )

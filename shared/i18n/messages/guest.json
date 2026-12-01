@@ -131,8 +131,8 @@
     "ios": ["Guest/guest.calendar.weekday.wed"]
   },
   "Guest/guest.cta.description": {
-    "ko": "당신의 일정은 단순한 근무 그 이상이니까요. 카카오톡으로 지금 바로 시작하세요.",
-    "en": "Your schedule is more than just work. Start right now with KakaoTalk.",
+    "ko": "당신의 일정은 단순한 근무 그 이상이니까요. 카카오·네이버·Apple 계정으로 지금 바로 시작하세요.",
+    "en": "Your schedule is more than just work. Start right now with your Kakao, Naver, or Apple account.",
     "ios": ["Guest/guest.cta.description"]
   },
   "Guest/guest.feature.dday.description": {

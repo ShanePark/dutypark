@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue'
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import BaseModal from '@/components/common/BaseModal.vue'
 import { policyApi, type CurrentPoliciesDto } from '@/api/policy'
+import { useLocalizedResource } from '@/composables/useLocalizedResource'
 import { renderPolicyMarkdown } from '@/utils/policyMarkdown'
 
 const props = defineProps<{
@@ -15,8 +16,11 @@ const emit = defineEmits<{
   close: []
 }>()
 
-const localPolicies = ref<CurrentPoliciesDto | null>(null)
-const isLoading = ref(false)
+// Fetched only while open and only when the parent does not supply the policies.
+const { data: localPolicies, isLoading } = useLocalizedResource(
+  locale => policyApi.getCurrentPolicies(locale),
+  { enabled: () => !!props.type && !props.policies },
+)
 
 const effectivePolicies = computed(() => props.policies ?? localPolicies.value)
 
@@ -37,19 +41,6 @@ const modalContent = computed(() => {
   }
   return effectivePolicies.value.privacy?.content ? renderPolicyMarkdown(effectivePolicies.value.privacy.content) : ''
 })
-
-watch(() => props.type, async (newType) => {
-  if (newType && !effectivePolicies.value) {
-    isLoading.value = true
-    try {
-      localPolicies.value = await policyApi.getCurrentPolicies()
-    } catch {
-      // Silently fail
-    } finally {
-      isLoading.value = false
-    }
-  }
-}, { immediate: true })
 
 function close() {
   emit('close')
@@ -79,7 +70,7 @@ function close() {
         </div>
         <!-- Modal Body -->
         <div
-          class="flex-1 overflow-y-auto p-6 prose prose-sm sm:prose-base max-w-none text-dp-text-secondary"
+          class="flex-1 overflow-y-auto p-6 prose max-w-none text-dp-text-secondary"
         >
           <div v-if="isLoading" class="flex items-center justify-center h-32">
             <div class="flex flex-col items-center">

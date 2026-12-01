@@ -92,7 +92,13 @@ nonisolated struct PublicReleaseNote: Decodable, Equatable, Identifiable, Sendab
     }
 }
 
+/// Resolves the `ko`/`en` value that the server's localized endpoints (public content and
+/// policies) accept.
 nonisolated enum PublicContentLocaleResolver {
+    static var current: String {
+        locale(languageCode: AppLocalization.locale.identifier)
+    }
+
     static func locale(
         languageCode: String,
         preferredLanguages: [String] = Locale.preferredLanguages

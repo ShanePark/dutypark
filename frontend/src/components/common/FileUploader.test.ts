@@ -47,4 +47,13 @@ describe('FileUploader interaction contract', () => {
     expect(fileUploader).toContain('pointer-events: none')
     expect(fileUploader).toContain("t('fileUploader.dropOverlay')")
   })
+
+  it('retries uploads only when a retry can help', () => {
+    expect(fileUploader).toContain("import { shouldRetryAttachmentUpload } from './fileUploaderRetry'")
+    expect(fileUploader).toContain('shouldRetry: shouldRetryAttachmentUpload,')
+  })
+
+  it('does not log restriction errors that restriction-failed already reports', () => {
+    expect(fileUploader).toContain('if (!(e instanceof RestrictionError))')
+  })
 })

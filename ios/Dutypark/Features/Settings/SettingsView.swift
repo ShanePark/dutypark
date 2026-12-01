@@ -788,7 +788,7 @@ private struct PolicyView: View {
                 VStack(alignment: .leading, spacing: 16) {
                     DPLongFormDocument(content: policy.content)
                     Divider()
-                    Text("\(policy.version) · \(policy.effectiveDate.rawValue)")
+                    Text(verbatim: SettingsLocalization.format("settings.policy.meta", policy.version, policy.effectiveDate.rawValue))
                         .font(DPTypography.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -993,7 +993,7 @@ struct AIScheduleConsentPolicyView: View {
                         DPLongFormDocument(content: policy.content)
 
                         Divider()
-                        Text("\(policy.version) · \(policy.effectiveDate.rawValue)")
+                        Text(verbatim: SettingsLocalization.format("settings.policy.meta", policy.version, policy.effectiveDate.rawValue))
                             .font(DPTypography.caption)
                             .foregroundStyle(DPColor.textMuted)
                     }

@@ -5,6 +5,7 @@ import com.tistory.shanepark.dutypark.schedule.domain.entity.Schedule
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
+import java.time.Duration
 import java.time.LocalDateTime
 
 class ScheduleTimeParsingTaskTest {
@@ -114,6 +115,27 @@ class ScheduleTimeParsingTaskTest {
         val expired = task.isExpired(schedule)
 
         assertThat(expired).isFalse
+    }
+
+    @Test
+    fun `transient retries wait 1, 10 and 60 minutes and then run out`() {
+        val task = ScheduleTimeParsingTask(scheduleWithMember())
+        val delays = mutableListOf<Duration?>()
+
+        assertThat(task.attempt).isEqualTo(1)
+        repeat(4) {
+            delays += task.reserveTransientRetry()
+            assertThat(task.takePendingRetryDelay()).isEqualTo(delays.last())
+        }
+
+        assertThat(delays).containsExactly(
+            Duration.ofMinutes(1),
+            Duration.ofMinutes(10),
+            Duration.ofMinutes(60),
+            null,
+        )
+        assertThat(task.attempt).isEqualTo(4)
+        assertThat(task.takePendingRetryDelay()).isNull()
     }
 
     private fun scheduleWithMember(): Schedule {

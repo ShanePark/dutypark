@@ -9,16 +9,6 @@
     "en": "Couldn't sign in with your social account. Please try again.",
     "ios": ["OAuth/auth.oauth.error"]
   },
-  "OAuth/auth.oauth.kakao": {
-    "ko": "카카오 로그인",
-    "en": "Continue with Kakao",
-    "ios": ["OAuth/auth.oauth.kakao"]
-  },
-  "OAuth/auth.oauth.naver": {
-    "ko": "네이버 로그인",
-    "en": "Continue with Naver",
-    "ios": ["OAuth/auth.oauth.naver"]
-  },
   "OAuth/auth.oauth.signup.agree": {
     "ko": "동의합니다 (필수)",
     "en": "I agree (required)",

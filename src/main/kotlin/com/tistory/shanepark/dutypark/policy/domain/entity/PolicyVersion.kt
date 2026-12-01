@@ -24,6 +24,10 @@ class PolicyVersion(
     @Column(name = "effective_date", nullable = false)
     val effectiveDate: LocalDate,
 
+    /** English translation; null for versions published before English bodies existed. */
+    @Column(name = "content_en", columnDefinition = "TEXT")
+    val contentEn: String? = null,
+
     @Column(name = "created_at", nullable = false)
     val createdAt: LocalDateTime = LocalDateTime.now()
 ) {

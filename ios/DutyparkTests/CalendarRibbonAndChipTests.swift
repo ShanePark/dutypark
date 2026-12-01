@@ -434,7 +434,7 @@ struct CalendarSpanRibbonGutterTests {
         func card(index: Int, column: Int, isTrueStart: Bool) -> CGRect {
             let leading = isTrueStart ? inset : 0
             let frame = CGRect(x: CGFloat(index) * (tile + gutter) - leading, y: 0, width: tile, height: 80)
-            let placement = DPCalendarTodayLift.placement(column: column, isFirstRow: false, isLastRow: false)
+            let placement = DPCalendarTodayLift.placement(column: column, isLastRow: false)
             return DPCalendarTodayLift.liftedFrame(frame, placement: placement)
         }
 

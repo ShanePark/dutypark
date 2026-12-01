@@ -334,11 +334,6 @@
     "en": "Follows the iPhone language. Change it in iOS Settings.",
     "ios": ["Settings/settings.language.systemHint"]
   },
-  "Settings/settings.language.title": {
-    "ko": "언어 설정",
-    "en": "Language",
-    "ios": ["Settings/settings.language.title"]
-  },
   "Settings/settings.loading": {
     "ko": "설정을 불러오는 중…",
     "en": "Loading settings…",
@@ -779,20 +774,10 @@
     "en": "No friends can view it yet.",
     "ios": ["Settings/settings.visibility.emptyFriends"]
   },
-  "Settings/settings.visibility.family": {
-    "ko": "가족",
-    "en": "Family",
-    "ios": ["Settings/settings.visibility.family"]
-  },
   "Settings/settings.visibility.familyAudience": {
     "ko": "가족 공개 대상",
     "en": "Family members",
     "ios": ["Settings/settings.visibility.familyAudience"]
-  },
-  "Settings/settings.visibility.friends": {
-    "ko": "친구",
-    "en": "Friends",
-    "ios": ["Settings/settings.visibility.friends"]
   },
   "Settings/settings.visibility.friendsAudience": {
     "ko": "친구 공개 대상",
@@ -803,11 +788,6 @@
     "ko": "공개 범위",
     "en": "Visibility",
     "ios": ["Settings/settings.visibility.label"]
-  },
-  "Settings/settings.visibility.private": {
-    "ko": "나만 보기",
-    "en": "Only me",
-    "ios": ["Settings/settings.visibility.private"]
   },
   "Settings/settings.visibility.updated": {
     "ko": "공개 범위를 변경했습니다.",

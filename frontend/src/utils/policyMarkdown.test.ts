@@ -18,6 +18,17 @@ describe('renderPolicyMarkdown', () => {
     expect(rendered).toContain('<li>first</li>')
   })
 
+  // A policy table is wider than a phone; only the table should scroll sideways, not the page.
+  it('wraps each table in a horizontal scroll container', () => {
+    const rendered = renderPolicyMarkdown([
+      '| Item | Basis |',
+      '|------|-------|',
+      '| AI_SCHEDULE_PARSING | consent |',
+    ].join('\n'))
+
+    expect(rendered).toMatch(/^<div class="policy-table-scroll"><table>[\s\S]*<\/table>\s*<\/div>/)
+  })
+
   it('removes executable HTML and unsafe URLs', () => {
     const rendered = renderPolicyMarkdown([
       '<script>alert(1)</script>',

@@ -373,11 +373,13 @@ describe('CalendarGrid day states', () => {
   })
 
   // The grid clips its rounded edges, so on a grid edge the card pulls in to keep
-  // its halo clear of the clip, and grows outward only on its inner sides.
+  // its halo clear of the clip, and grows outward only on its inner sides. The
+  // first week faces the weekday row, not an edge, so its card rises over that row.
   const E = 'var(--calendar-lift-edge)'
   const G = 'var(--calendar-lift-grow)'
   it.each([
-    { name: 'first row, left column', today: { month: 11, day: 1 }, index: 0, inset: [E, G, G, E] },
+    { name: 'first row, left column', today: { month: 11, day: 1 }, index: 0, inset: [G, G, G, E] },
+    { name: 'first row, inner day', today: { month: 11, day: 4 }, index: 3, inset: [G, G, G, G] },
     { name: 'inner day', today: { month: 11, day: 12 }, index: 11, inset: [G, G, G, G] },
     { name: 'right column', today: { month: 11, day: 28 }, index: 27, inset: [G, E, G, G] },
     { name: 'last row', today: { month: 11, day: 30 }, index: 29, inset: [G, G, E, G] },

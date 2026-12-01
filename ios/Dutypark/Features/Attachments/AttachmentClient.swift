@@ -19,8 +19,10 @@ nonisolated struct AttachmentUploadFile: Equatable, Sendable {
 }
 
 nonisolated enum AttachmentUploadPolicy {
-    /// The application server accepts 50 MB, but the production proxy currently accepts requests below 10 MB.
-    static let safeMaximumBytes = 10 * 1_024 * 1_024
+    /// The production proxy and the application server accept request bodies up to 10 MiB.
+    /// The server stores files up to 10 MiB minus 64 KiB for the multipart envelope and
+    /// answers a larger one with `attachment.size.exceeded`. The web uses the same limit.
+    static let safeMaximumBytes = 10 * 1_024 * 1_024 - 64 * 1_024
 
     /// Keep decoded camera images bounded before converting HEIF/HEIC to JPEG.
     /// The resulting 2048px image remains sharp in the attachment gallery

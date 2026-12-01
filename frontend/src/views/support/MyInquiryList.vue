@@ -75,7 +75,7 @@ onMounted(() => loadInquiries(0))
     </div>
 
     <template v-else>
-      <div v-if="isEmpty" class="card card-body py-10 text-center">
+      <div v-if="isEmpty" class="card card-body text-center">
         <Inbox class="mx-auto h-10 w-10 text-dp-text-muted opacity-60" />
         <p class="mt-3 text-sm text-dp-text-secondary">{{ t('support.history.empty') }}</p>
         <button

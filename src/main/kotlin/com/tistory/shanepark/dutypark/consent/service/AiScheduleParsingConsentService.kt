@@ -11,6 +11,7 @@ import com.tistory.shanepark.dutypark.consent.repository.AiScheduleParsingConsen
 import com.tistory.shanepark.dutypark.member.repository.MemberRepository
 import com.tistory.shanepark.dutypark.policy.domain.dto.PolicyDto
 import com.tistory.shanepark.dutypark.policy.domain.entity.PolicyVersion
+import com.tistory.shanepark.dutypark.policy.domain.enums.PolicyLocale
 import com.tistory.shanepark.dutypark.policy.domain.enums.PolicyType
 import com.tistory.shanepark.dutypark.policy.service.PolicyService
 import com.tistory.shanepark.dutypark.security.domain.dto.LoginMember
@@ -26,12 +27,13 @@ class AiScheduleParsingConsentService(
 ) {
     private val log = logger()
 
-    fun getConsent(memberId: Long): AiScheduleParsingConsentResponse {
+    fun getConsent(memberId: Long, locale: PolicyLocale = PolicyLocale.KO): AiScheduleParsingConsentResponse {
         val currentPolicy = requireCurrentPolicy()
         return response(
             memberId,
             currentPolicy,
             consentEventRepository.findTopByMember_IdOrderByCreatedAtDescIdDesc(memberId),
+            locale,
         )
     }
 
@@ -49,6 +51,7 @@ class AiScheduleParsingConsentService(
         ipAddress: String?,
         userAgent: String?,
         loginMember: LoginMember? = null,
+        locale: PolicyLocale = PolicyLocale.KO,
     ): AiScheduleParsingConsentResponse {
         val currentPolicy = requireCurrentPolicy()
         if (consented && policyVersion != currentPolicy.version) {
@@ -63,7 +66,7 @@ class AiScheduleParsingConsentService(
         val isSameState = latestEvent?.eventType == requestedType &&
             (!consented || latestEvent.policyVersion == currentPolicy.version)
         if (isSameState) {
-            return response(memberId, currentPolicy, latestEvent)
+            return response(memberId, currentPolicy, latestEvent, locale)
         }
 
         val previousState = mapOf(
@@ -86,7 +89,7 @@ class AiScheduleParsingConsentService(
             before = previousState,
             after = mapOf("eventType" to savedEvent.eventType, "policyVersion" to savedEvent.policyVersion),
         )
-        return response(memberId, currentPolicy, savedEvent)
+        return response(memberId, currentPolicy, savedEvent, locale)
     }
 
     private fun requireCurrentPolicy(): PolicyVersion =
@@ -97,6 +100,7 @@ class AiScheduleParsingConsentService(
         memberId: Long,
         currentPolicy: PolicyVersion,
         latestEvent: AiScheduleParsingConsentEvent?,
+        locale: PolicyLocale,
     ): AiScheduleParsingConsentResponse {
         val consented = latestEvent?.eventType == AiScheduleParsingConsentEventType.GRANTED
         val previouslyConsentedToCurrentPolicy =
@@ -107,7 +111,7 @@ class AiScheduleParsingConsentService(
                     currentPolicy.version,
                 )
         return AiScheduleParsingConsentResponse(
-            policy = PolicyDto.from(currentPolicy),
+            policy = PolicyDto.from(currentPolicy, locale),
             consented = consented,
             previouslyConsentedToCurrentPolicy = previouslyConsentedToCurrentPolicy,
             currentPolicyVersion = currentPolicy.version,

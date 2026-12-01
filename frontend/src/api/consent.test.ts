@@ -26,27 +26,32 @@ const response = {
 describe('AI schedule parsing consent API', () => {
   beforeEach(() => vi.clearAllMocks())
 
-  it('reads the current account consent', async () => {
+  it('reads the current account consent with the policy in the given locale', async () => {
     vi.mocked(apiClient.get).mockResolvedValue({ data: response })
-    await expect(aiScheduleParsingConsentApi.getCurrent()).resolves.toBe(response)
-    expect(apiClient.get).toHaveBeenCalledWith('/consents/ai-schedule-parsing')
+    await expect(aiScheduleParsingConsentApi.getCurrent('en')).resolves.toBe(response)
+    expect(apiClient.get).toHaveBeenCalledWith('/consents/ai-schedule-parsing', {
+      params: { locale: 'en' },
+    })
     expect(response.previouslyConsentedToCurrentPolicy).toBe(false)
   })
 
   it('grants only the displayed policy version', async () => {
     vi.mocked(apiClient.put).mockResolvedValue({ data: { ...response, consented: true } })
-    await aiScheduleParsingConsentApi.grant('2026-08-13')
-    expect(apiClient.put).toHaveBeenCalledWith('/consents/ai-schedule-parsing', {
-      consented: true,
-      policyVersion: '2026-08-13',
-    })
+    await aiScheduleParsingConsentApi.grant('2026-08-13', 'en')
+    expect(apiClient.put).toHaveBeenCalledWith(
+      '/consents/ai-schedule-parsing',
+      { consented: true, policyVersion: '2026-08-13' },
+      { params: { locale: 'en' } },
+    )
   })
 
   it('revokes without inventing a policy version', async () => {
     vi.mocked(apiClient.put).mockResolvedValue({ data: response })
-    await aiScheduleParsingConsentApi.revoke()
-    expect(apiClient.put).toHaveBeenCalledWith('/consents/ai-schedule-parsing', {
-      consented: false,
-    })
+    await aiScheduleParsingConsentApi.revoke('ko')
+    expect(apiClient.put).toHaveBeenCalledWith(
+      '/consents/ai-schedule-parsing',
+      { consented: false },
+      { params: { locale: 'ko' } },
+    )
   })
 })

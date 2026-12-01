@@ -195,7 +195,7 @@ defineExpose({
           v-model="form.content"
           type="text"
           maxlength="50"
-          class="schedule-form__input schedule-form__input--with-counter w-full px-3 py-1.5 sm:py-2 rounded-lg focus:ring-2 focus:ring-dp-accent focus:border-transparent form-control"
+          class="schedule-form__input schedule-form__input--with-counter w-full sm:py-2 rounded-lg focus:ring-2 focus:ring-dp-accent form-control"
           :placeholder="t('duty.schedule.placeholders.title')"
           :aria-invalid="showTitleInvalid"
           @blur="touch('title')"
@@ -235,7 +235,7 @@ defineExpose({
             v-model="startTime"
             type="time"
             :aria-label="t('duty.schedule.fields.startDateTime')"
-            class="schedule-form__input schedule-form__time px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg focus:ring-2 focus:ring-dp-accent focus:border-transparent form-control"
+            class="schedule-form__input schedule-form__time sm:px-3 sm:py-2 rounded-lg focus:ring-2 focus:ring-dp-accent form-control"
             :class="{ 'schedule-form__input--invalid': showTimeRangeInvalid }"
             :aria-invalid="showTimeRangeInvalid"
           />
@@ -275,7 +275,7 @@ defineExpose({
             v-model="endTime"
             type="time"
             :aria-label="t('duty.schedule.fields.endDateTime')"
-            class="schedule-form__input schedule-form__time px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg focus:ring-2 focus:ring-dp-accent focus:border-transparent form-control"
+            class="schedule-form__input schedule-form__time sm:px-3 sm:py-2 rounded-lg focus:ring-2 focus:ring-dp-accent form-control"
             :class="{ 'schedule-form__input--invalid': showTimeRangeInvalid }"
             :aria-invalid="showTimeRangeInvalid"
           />
@@ -307,7 +307,7 @@ defineExpose({
       <textarea
         v-model="form.description"
         rows="2"
-        class="schedule-form__input schedule-form__textarea schedule-form__control w-full px-3 py-1.5 sm:py-2 rounded-lg focus:ring-2 focus:ring-dp-accent focus:border-transparent form-control"
+        class="schedule-form__input schedule-form__textarea schedule-form__control w-full px-3 sm:py-2 rounded-lg focus:ring-2 focus:ring-dp-accent form-control"
         :placeholder="t('duty.schedule.placeholders.description')"
       ></textarea>
     </div>

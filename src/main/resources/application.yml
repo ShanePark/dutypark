@@ -1,8 +1,9 @@
 spring:
   servlet:
     multipart:
-      max-file-size: 50MB
-      max-request-size: 50MB
+      # Same as nginx client_max_body_size 10M (data/nginx.conf), so a request the proxy forwards is never rejected here.
+      max-file-size: 10MB
+      max-request-size: 10MB
   datasource:
     url: ${DB_URL:jdbc:mysql://localhost:3306/dutypark}
     username: ${DB_USERNAME:dutypark}
@@ -24,9 +25,10 @@ spring:
   ai:
     openai:
       api-key: "${GEMINI_API_KEY:EMPTY}"
-      # Spring AI 2 delegates transient retries to the OpenAI client. Nine retries
-      # preserve the previous ten total attempts from Spring AI's retry template.
-      max-retries: 9
+      # Spring AI 2 delegates transient retries to the OpenAI client. Two retries only
+      # absorb brief blips; longer outages are retried by the schedule time parsing
+      # queue after 1, 10 and 60 minutes.
+      max-retries: 2
       chat:
         base-url: "https://generativelanguage.googleapis.com/v1beta/openai/"
         timeout: ${AI_CHAT_READ_TIMEOUT:120s}
@@ -98,7 +100,9 @@ dutypark:
   log.path: "/dutypark/logs"
   storage:
     root: /dutypark/storage
-    max-file-size: 50MB
+    # 10 MiB proxy body limit minus 64 KiB for the multipart envelope (boundaries, part headers, form fields).
+    # Clients use the same limit: frontend/src/api/attachment.ts.
+    max-file-size: 10176KB
     blacklist-ext:
       - exe
       - bat

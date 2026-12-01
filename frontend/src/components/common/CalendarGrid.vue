@@ -346,8 +346,9 @@ function getHolidayColor(day: CalendarDay, holiday: HolidayDto): string {
   return 'var(--calendar-ink-muted)'
 }
 
-// The grid clips its rounded edges, so on a grid edge (or under the weekday row)
-// today's card pulls in and grows outward only on its inner sides.
+// The grid clips its rounded edges, so on a grid edge today's card pulls in and
+// grows outward only on its inner sides. The first week faces the weekday row, not
+// an edge, so its card rises over that row like any week's over the week above.
 function getDayLiftStyle(day: CalendarDay, index: number): Record<string, string> | null {
   if (!isToday(day)) return null
   const column = index % 7
@@ -358,7 +359,7 @@ function getDayLiftStyle(day: CalendarDay, index: number): Record<string, string
     // Only the card paints the tile, so that gap shows the gutter, not a sliver of tile.
     backgroundColor: 'transparent',
     '--calendar-lift-fill': getFillColor(day) ?? (isCurrentMonth(day) ? 'var(--dp-calendar-cell-bg)' : 'var(--calendar-surface)'),
-    '--calendar-lift-inset': [row === 0, column === 6, row === lastRow, column === 0].map(side).join(' '),
+    '--calendar-lift-inset': [false, column === 6, row === lastRow, column === 0].map(side).join(' '),
   }
 }
 
@@ -539,8 +540,8 @@ function handleDayClick(day: CalendarDay, index: number) {
 }
 
 .calendar-weekday--today {
-  color: var(--dp-text-primary) !important;
-  box-shadow: inset 0 -2px 0 var(--dp-text-primary);
+  background: var(--dp-accent);
+  color: var(--dp-text-on-dark) !important;
 }
 
 .calendar-day {

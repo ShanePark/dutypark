@@ -40,6 +40,14 @@
         }
       },
       "entries": {
+        "pr-453": {
+          "title": "영어 약관과 오늘 요일 강조",
+          "changes": [
+            "영어로 사용할 때 이용약관, 개인정보 처리방침, AI 일정 분석 안내를 영어로 볼 수 있습니다.",
+            "캘린더에서 오늘 요일을 배경색으로 강조하고, 첫 주에 있는 오늘 카드도 다른 주처럼 위로 떠오릅니다.",
+            "올릴 수 없는 첨부파일은 계속 다시 시도하지 않고 이유를 알려 주며, 화면의 버튼과 강조 상태가 제대로 보이도록 고쳤습니다."
+          ]
+        },
         "pr-452": {
           "title": "할 일 상세와 업데이트 내역 정리",
           "changes": [
@@ -2227,6 +2235,14 @@
         }
       },
       "entries": {
+        "pr-453": {
+          "title": "English policies and today's weekday",
+          "changes": [
+            "In English, the Terms, Privacy Policy and AI schedule parsing notice are shown in English.",
+            "The calendar fills today's weekday with the accent color, and today's card rises in the first week like in other weeks.",
+            "Attachments that can't be uploaded stop retrying and tell you why, and buttons and highlights display correctly again."
+          ]
+        },
         "pr-452": {
           "title": "Tidier to-do detail and release notes",
           "changes": [
@@ -4377,6 +4393,20 @@
     }
   },
   "items": [
+    {
+      "id": "pr-453",
+      "version": "2026.12.02",
+      "date": "2026-12-02",
+      "pr": 453,
+      "url": "https://github.com/ShanePark/dutypark/pull/453",
+      "category": "improvement",
+      "areas": [
+        "policy",
+        "localization",
+        "calendar",
+        "attachments"
+      ]
+    },
     {
       "id": "pr-452",
       "version": "2026.11.30.02",
