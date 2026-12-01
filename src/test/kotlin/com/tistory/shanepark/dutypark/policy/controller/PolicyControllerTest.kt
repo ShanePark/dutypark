@@ -145,5 +145,95 @@ class PolicyControllerTest : DutyparkIntegrationTest() {
             .andExpect(jsonPath("$.policyType").value("AI_SCHEDULE_PARSING"))
     }
 
+    @Test
+    fun `current policies default to Korean and return English for locale en`() {
+        saveTranslatedPolicies()
+
+        listOf(
+            MockMvcRequestBuilders.get("/api/policies/current"),
+            MockMvcRequestBuilders.get("/api/policies/current").param("locale", "ko"),
+        ).forEach { request ->
+            mockMvc.perform(request)
+                .andExpect(status().isOk)
+                .andExpect(jsonPath("$.terms.content").value("약관"))
+                .andExpect(jsonPath("$.privacy.content").value("개인정보"))
+        }
+
+        mockMvc.perform(MockMvcRequestBuilders.get("/api/policies/current").param("locale", "en"))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.terms.content").value("Terms"))
+            .andExpect(jsonPath("$.terms.version").value("2026-08-20"))
+            .andExpect(jsonPath("$.terms.effectiveDate").value("2026-08-20"))
+            .andExpect(jsonPath("$.privacy.content").value("Privacy"))
+            .andExpect(jsonPath("$.privacy.version").value("2026-08-19"))
+    }
+
+    @Test
+    fun `policy by type returns English for locale en and Korean otherwise`() {
+        saveTranslatedPolicies()
+
+        mockMvc.perform(MockMvcRequestBuilders.get("/api/policies/terms").param("locale", "en"))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.content").value("Terms"))
+            .andExpect(jsonPath("$.version").value("2026-08-20"))
+        mockMvc.perform(MockMvcRequestBuilders.get("/api/policies/terms"))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.content").value("약관"))
+            .andExpect(jsonPath("$.version").value("2026-08-20"))
+    }
+
+    @Test
+    fun `locale en falls back to Korean when the policy has no English body`() {
+        policyVersionRepository.save(
+            PolicyVersion(
+                policyType = PolicyType.TERMS,
+                version = "2026-01-01",
+                content = "한국어 약관",
+                effectiveDate = LocalDate.of(2026, 1, 1),
+            )
+        )
+
+        mockMvc.perform(MockMvcRequestBuilders.get("/api/policies/terms").param("locale", "en"))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.content").value("한국어 약관"))
+        mockMvc.perform(MockMvcRequestBuilders.get("/api/policies/current").param("locale", "en"))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.terms.content").value("한국어 약관"))
+    }
+
+    @Test
+    fun `unsupported locale is a bad request`() {
+        saveTranslatedPolicies()
+
+        listOf("/api/policies/current", "/api/policies/terms").forEach { path ->
+            listOf("ja", "EN", "").forEach { locale ->
+                mockMvc.perform(MockMvcRequestBuilders.get(path).param("locale", locale))
+                    .andExpect(status().isBadRequest)
+                    .andExpect(jsonPath("$.code").value("common.badRequest"))
+            }
+        }
+    }
+
+    private fun saveTranslatedPolicies() {
+        policyVersionRepository.save(
+            PolicyVersion(
+                policyType = PolicyType.TERMS,
+                version = "2026-08-20",
+                content = "약관",
+                contentEn = "Terms",
+                effectiveDate = LocalDate.of(2026, 8, 20),
+            )
+        )
+        policyVersionRepository.save(
+            PolicyVersion(
+                policyType = PolicyType.PRIVACY,
+                version = "2026-08-19",
+                content = "개인정보",
+                contentEn = "Privacy",
+                effectiveDate = LocalDate.of(2026, 8, 19),
+            )
+        )
+    }
+
     private fun today(): LocalDate = LocalDate.now(clock.withZone(ZoneId.of("Asia/Seoul")))
 }

@@ -204,6 +204,73 @@ class AiScheduleParsingConsentControllerTest : RestDocsTest() {
         }
     }
 
+    @Test
+    fun `GET and PUT embed the English policy for locale en`() {
+        saveCurrentPolicy(contentEn = "AI schedule parsing policy in English")
+
+        mockMvc.get("/api/consents/ai-schedule-parsing?locale=en") {
+            header(HttpHeaders.AUTHORIZATION, "Bearer ${getJwt(TestData.member)}")
+        }.andExpect {
+            status { isOk() }
+            jsonPath("$.policy.content") { value("AI schedule parsing policy in English") }
+            jsonPath("$.policy.version") { value("2026-08-13") }
+            jsonPath("$.currentPolicyVersion") { value("2026-08-13") }
+        }
+
+        mockMvc.put("/api/consents/ai-schedule-parsing?locale=en") {
+            header(HttpHeaders.AUTHORIZATION, "Bearer ${getJwt(TestData.member)}")
+            contentType = MediaType.APPLICATION_JSON
+            content = """{"consented":true,"policyVersion":"2026-08-13"}"""
+        }.andExpect {
+            status { isOk() }
+            jsonPath("$.consented") { value(true) }
+            jsonPath("$.policy.content") { value("AI schedule parsing policy in English") }
+        }
+        assertThat(consentEventRepository.findAll().single().policyVersion).isEqualTo("2026-08-13")
+
+        listOf("", "?locale=ko").forEach { query ->
+            mockMvc.get("/api/consents/ai-schedule-parsing$query") {
+                header(HttpHeaders.AUTHORIZATION, "Bearer ${getJwt(TestData.member)}")
+            }.andExpect {
+                status { isOk() }
+                jsonPath("$.policy.content") { value("AI schedule parsing policy") }
+            }
+        }
+    }
+
+    @Test
+    fun `GET with locale en falls back to Korean without an English body`() {
+        saveCurrentPolicy()
+
+        mockMvc.get("/api/consents/ai-schedule-parsing?locale=en") {
+            header(HttpHeaders.AUTHORIZATION, "Bearer ${getJwt(TestData.member)}")
+        }.andExpect {
+            status { isOk() }
+            jsonPath("$.policy.content") { value("AI schedule parsing policy") }
+        }
+    }
+
+    @Test
+    fun `unsupported locale is a bad request and records nothing`() {
+        saveCurrentPolicy(contentEn = "AI schedule parsing policy in English")
+
+        mockMvc.get("/api/consents/ai-schedule-parsing?locale=ja") {
+            header(HttpHeaders.AUTHORIZATION, "Bearer ${getJwt(TestData.member)}")
+        }.andExpect {
+            status { isBadRequest() }
+            jsonPath("$.code") { value("common.badRequest") }
+        }
+        mockMvc.put("/api/consents/ai-schedule-parsing?locale=ja") {
+            header(HttpHeaders.AUTHORIZATION, "Bearer ${getJwt(TestData.member)}")
+            contentType = MediaType.APPLICATION_JSON
+            content = """{"consented":true,"policyVersion":"2026-08-13"}"""
+        }.andExpect {
+            status { isBadRequest() }
+            jsonPath("$.code") { value("common.badRequest") }
+        }
+        assertThat(consentEventRepository.findAll()).isEmpty()
+    }
+
     private fun putConsent(consented: Boolean, policyVersion: String?) {
         val versionField = policyVersion?.let { ",\"policyVersion\":\"$it\"" }.orEmpty()
         mockMvc.put("/api/consents/ai-schedule-parsing") {
@@ -215,12 +282,13 @@ class AiScheduleParsingConsentControllerTest : RestDocsTest() {
 
     private fun today(): LocalDate = LocalDate.now(clock.withZone(ZoneId.of("Asia/Seoul")))
 
-    private fun saveCurrentPolicy() {
+    private fun saveCurrentPolicy(contentEn: String? = null) {
         policyVersionRepository.save(
             PolicyVersion(
                 policyType = PolicyType.AI_SCHEDULE_PARSING,
                 version = "2026-08-13",
                 content = "AI schedule parsing policy",
+                contentEn = contentEn,
                 effectiveDate = LocalDate.of(2026, 8, 13),
             )
         )
