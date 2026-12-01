@@ -269,7 +269,7 @@ async function setVisibility(value: CalendarVisibility) {
         </button>
       </div>
     </div>
-    <div class="modal-actions modal-footer-safe sm:px-6 sm:py-6">
+    <div class="modal-actions modal-footer-safe">
       <button
         @click="showVisibilityModal = false"
         class="w-full px-4 py-3 sm:py-2 min-h-11 rounded-lg font-medium hover-interactive cursor-pointer bg-dp-bg-tertiary text-dp-text-primary"

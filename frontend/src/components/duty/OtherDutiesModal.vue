@@ -135,7 +135,7 @@ function handleClear() {
       {{ t('duty.otherDuties.description', { count: maxSelections }) }}
     </div>
 
-    <div class="modal-body-form-compact !space-y-0 max-h-[calc(90dvh-180px)] sm:max-h-[calc(90vh-180px)]">
+    <div class="modal-body-form-compact max-h-[min(580px,calc(90dvh-180px))] space-y-0">
       <div v-if="friends.length === 0" class="text-center py-8 text-dp-text-muted">
         {{ t('duty.otherDuties.empty') }}
       </div>

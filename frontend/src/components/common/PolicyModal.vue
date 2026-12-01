@@ -79,7 +79,7 @@ function close() {
         </div>
         <!-- Modal Body -->
         <div
-          class="flex-1 overflow-y-auto p-6 prose prose-sm sm:prose-base max-w-none text-dp-text-secondary"
+          class="flex-1 overflow-y-auto p-6 prose max-w-none text-dp-text-secondary"
         >
           <div v-if="isLoading" class="flex items-center justify-center h-32">
             <div class="flex flex-col items-center">

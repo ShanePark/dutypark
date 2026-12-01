@@ -109,7 +109,7 @@ function handleOverlayClick() {
       <div
         v-if="visible"
         :class="[
-          'notification-dropdown fixed right-4 sm:right-4 md:right-auto md:left-1/2 md:translate-x-[min(calc(50vw-12rem),8rem)] w-[calc(100vw-2rem)] sm:w-96 max-w-96 rounded-lg shadow-lg z-50 overflow-hidden',
+          'notification-dropdown fixed right-4 sm:right-4 md:right-auto md:left-1/2 md:translate-x-[min(calc(50vw-12rem),8rem)] w-[calc(100vw-2rem)] sm:w-96 max-w-96 rounded-lg z-50 overflow-hidden',
           authStore.isImpersonating ? 'top-[6.5rem]' : 'top-16'
         ]"
         @click.stop

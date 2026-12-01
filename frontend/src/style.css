@@ -108,6 +108,7 @@
     --color-naver-text: #ffffff;
 }
 
+@layer base {
 /* ====================================
    Dark Mode CSS Variables
    ==================================== */
@@ -338,14 +339,6 @@ body {
     transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-a {
-    @apply no-underline text-inherit;
-}
-
-a:hover {
-    @apply no-underline text-inherit;
-}
-
 /* Dark mode transition for smoother theme switching */
 html {
     /* Keep centered content in place when a modal locks body scrolling. */
@@ -357,6 +350,13 @@ html.dark {
     color-scheme: dark;
 }
 
+/* Vue Cloak */
+[v-cloak] {
+    @apply hidden;
+}
+}
+
+@layer components {
 /* ====================================
    Component Classes
    ==================================== */
@@ -370,23 +370,6 @@ html.dark {
     @apply bg-dp-accent text-dp-text-on-dark hover:bg-dp-accent-hover disabled:opacity-50 disabled:cursor-not-allowed;
 }
 
-.btn-secondary {
-    @apply text-dp-text-primary hover:bg-dp-bg-tertiary;
-    background-color: var(--dp-bg-tertiary);
-}
-
-.dark .btn-secondary {
-    @apply text-dp-text-muted hover:bg-dp-surface-strong-hover;
-}
-
-.btn-success {
-    @apply bg-dp-success text-dp-text-on-dark hover:bg-dp-success-hover;
-}
-
-.btn-danger {
-    @apply bg-dp-danger text-dp-text-on-dark hover:bg-dp-danger-hover;
-}
-
 .btn-outline {
     @apply border bg-dp-bg-primary text-dp-text-secondary hover:bg-dp-bg-hover;
     border-color: var(--dp-border-primary);
@@ -396,18 +379,6 @@ html.dark {
     background-color: var(--dp-bg-tertiary);
     color: var(--dp-text-secondary);
     @apply hover:bg-dp-surface-strong-hover;
-}
-
-.btn-kakao {
-    background-color: var(--color-kakao);
-    color: var(--color-kakao-text);
-    @apply hover:brightness-95;
-}
-
-.btn-naver {
-    background-color: var(--color-naver);
-    color: var(--color-naver-text);
-    @apply hover:brightness-95;
 }
 
 /* Cards */
@@ -479,85 +450,6 @@ html.dark {
     color: var(--dp-text-secondary);
 }
 
-/* Calendar Grid (7 columns) */
-.row-7 {
-    @apply flex flex-wrap;
-}
-
-.row-7 > * {
-    width: 14.28571428571429%;
-}
-
-/* Day Grid */
-.day-grid .day-cell {
-    @apply min-h-[9vw] p-0 pb-1 break-all;
-    background-color: var(--dp-calendar-cell-bg);
-    border: 1px solid var(--dp-border-secondary);
-}
-
-.day-grid .day-cell.has-schedule {
-    @apply brightness-90;
-}
-
-.dark .day-grid .day-cell.has-schedule {
-    @apply brightness-110;
-}
-
-.day-grid .day-cell.month-prev,
-.day-grid .day-cell.month-next {
-    @apply opacity-60;
-    background-color: var(--dp-calendar-cell-prev-next);
-}
-
-.day-grid .day-cell.today {
-    @apply border-3 border-dp-danger-border;
-}
-
-/* Day of Week Header */
-.day-of-week {
-    @apply mt-4;
-    background-color: var(--dp-calendar-header-bg);
-}
-
-.day-of-week > div {
-    @apply text-center p-2;
-    border: 1px solid var(--dp-border-secondary);
-    color: var(--dp-text-primary);
-}
-
-/* Sunday (1st column) */
-.day-of-week > div:nth-child(7n+1),
-.day-grid > div:nth-child(7n+1) .day-number {
-    @apply text-dp-danger;
-}
-
-/* Saturday (7th column) */
-.day-of-week > div:nth-child(7n),
-.day-grid > div:not(.holiday):nth-child(7n) .day-number {
-    @apply text-dp-accent;
-}
-
-/* Holiday */
-.day-grid .holiday .day-number {
-    @apply text-dp-danger;
-}
-
-/* Todo Items */
-.todo-item {
-    @apply flex-none flex items-center rounded-lg shadow-sm ml-2 transition-colors duration-300 relative select-none cursor-pointer;
-    background-color: var(--dp-bg-tertiary);
-    border: 1px solid var(--dp-border-primary);
-}
-
-.todo-item:hover {
-    background-color: var(--dp-bg-hover);
-}
-
-.todo-item .handle {
-    @apply p-1 cursor-grab text-xl flex items-center justify-center;
-    border-right: 1px solid var(--dp-border-primary);
-}
-
 /* Dashboard panel headers */
 .dashboard-panel-header {
     position: relative;
@@ -599,22 +491,6 @@ html.dark {
 
 .friend-card:active {
     background-color: var(--dp-bg-tertiary);
-}
-
-/* Friend icon styles */
-.friend-icon-family {
-    background: linear-gradient(to bottom right, var(--dp-bg-tertiary), var(--dp-bg-secondary));
-    color: var(--dp-text-secondary);
-}
-
-.friend-icon-regular {
-    background: linear-gradient(to bottom right, var(--dp-bg-tertiary), var(--dp-bg-secondary));
-    color: var(--dp-text-muted);
-}
-
-/* Friend schedule item */
-.friend-schedule-item {
-    color: var(--dp-text-secondary);
 }
 
 /* D-Day Badge Colors */
@@ -662,22 +538,6 @@ html.dark {
     }
 }
 
-/* Sortable (Drag & Drop) */
-.sortable-ghost {
-    @apply opacity-100 outline outline-2 outline-dp-accent -outline-offset-2 shadow-lg rounded-lg;
-    background-color: var(--dp-accent-bg);
-}
-
-.sortable-fallback {
-    @apply fixed z-[1060] opacity-90 outline outline-2 outline-dp-accent -outline-offset-2 shadow-xl rounded-lg;
-    background-color: var(--dp-accent-bg);
-    transition: none !important;
-}
-
-.sortable-chosen {
-    @apply border-dp-accent-border shadow-sm;
-}
-
 /* Friend section - prevent hover effects while sorting */
 .friend-section-sorting .friend-card:hover {
     background-color: inherit;
@@ -687,26 +547,6 @@ html.dark {
     .friend-card {
         transition: none;
     }
-}
-
-/* Attachment Gallery */
-.attachment-gallery {
-    @apply flex flex-wrap gap-3;
-}
-
-.attachment-tile {
-    @apply relative flex-none w-[120px] h-[120px] mb-12;
-}
-
-.attachment-thumb {
-    @apply w-full aspect-square rounded-xl border border-dashed flex items-center justify-center overflow-hidden relative transition-all duration-200;
-    background-color: var(--dp-bg-tertiary);
-    border-color: var(--dp-border-secondary);
-}
-
-.attachment-thumb.drag-over {
-    @apply border-dp-accent-border border-2 scale-105;
-    background-color: var(--dp-accent-bg);
 }
 
 /* Modal */
@@ -784,12 +624,6 @@ html.dark {
     border-bottom: 1px solid var(--dp-border-primary);
 }
 
-.modal-header-compact {
-    @apply flex items-center justify-between px-4 py-2.5 flex-shrink-0;
-    background-color: var(--dp-bg-tertiary);
-    border-bottom: 1px solid var(--dp-border-primary);
-}
-
 .modal-header-stack {
     @apply p-3 sm:p-4 flex-shrink-0 space-y-3;
     background-color: var(--dp-bg-tertiary);
@@ -859,13 +693,6 @@ html.dark {
     @apply w-4 h-4 flex-shrink-0 mt-0.5;
 }
 
-@media (max-width: 639px) {
-    .modal-footer-safe {
-        padding-bottom: 1rem;
-        padding-bottom: max(1rem, calc(env(safe-area-inset-bottom) - 0.25rem));
-    }
-}
-
 @media (min-width: 640px) {
     .modal-overlay-padding-nav-safe {
         padding:
@@ -923,34 +750,6 @@ html.dark {
     }
 }
 
-/* Todo Button Group */
-.todo-btn-list:hover {
-    background-color: var(--dp-accent-bg) !important;
-}
-
-.todo-btn-list:hover svg,
-.todo-btn-list:hover span {
-    color: var(--dp-accent) !important;
-}
-
-/* Footer Navigation */
-.footer-nav {
-    @apply fixed bottom-0 left-0 right-0 text-dp-text-on-dark z-50;
-    background-color: var(--dp-bg-footer);
-}
-
-.footer-nav-item {
-    @apply relative inline-block py-4 transition-colors duration-200;
-}
-
-.footer-nav-item:hover {
-    @apply bg-dp-overlay-light/10;
-}
-
-.footer-nav-item.active {
-    @apply bg-dp-overlay-light/20;
-}
-
 /* Footer navigation selection states */
 .footer-nav-active {
     background-color: var(--dp-footer-active-bg);
@@ -986,12 +785,6 @@ html.dark {
     color: var(--dp-text-secondary);
 }
 
-/* Duty Type Indicator */
-.duty-type-indicator {
-    @apply ml-1 border-2 p-0.5;
-    border-color: var(--dp-border-primary);
-}
-
 /* Duty Type Button (in DayDetailModal) */
 .duty-type-btn {
     transition: all 0.15s ease;
@@ -1009,23 +802,6 @@ html.dark {
 .duty-type-btn-selected {
     border-color: var(--dp-accent) !important;
     box-shadow: 0 0 0 1px var(--dp-accent), 0 0 0 3px var(--dp-accent-ring);
-}
-
-/* Badge */
-.badge {
-    @apply inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium;
-}
-
-.badge-primary {
-    @apply bg-dp-accent-soft text-dp-accent-hover;
-}
-
-.badge-success {
-    @apply bg-dp-success-soft text-dp-success;
-}
-
-.badge-danger {
-    @apply bg-dp-danger-soft text-dp-danger;
 }
 
 /* Utility Classes */
@@ -1138,44 +914,6 @@ html.dark {
 .hover-danger:hover {
     background-color: var(--dp-danger-bg);
     color: var(--dp-danger-hover);
-}
-
-/* Color picker swatch hover effect */
-.color-picker-swatch {
-    transition: all 0.15s ease;
-}
-
-.color-picker-swatch:hover {
-    transform: scale(1.15);
-    box-shadow: var(--dp-shadow-md);
-}
-
-.text-dp-text-on-dark-strong {
-    color: var(--dp-text-on-dark-strong);
-}
-
-.text-dp-text-on-dark-soft {
-    color: var(--dp-text-on-dark-soft);
-}
-
-.text-dp-text-on-dark-muted {
-    color: var(--dp-text-on-dark-muted);
-}
-
-.text-dp-text-on-dark-dim {
-    color: var(--dp-text-on-dark-dim);
-}
-
-.text-dp-text-on-light {
-    color: var(--dp-text-on-light);
-}
-
-.bg-dp-overlay-scrim {
-    background-color: var(--dp-overlay-scrim);
-}
-
-.bg-dp-overlay-scrim-soft {
-    background-color: var(--dp-overlay-scrim-soft);
 }
 
 /* Calendar Navigation Buttons */
@@ -1386,13 +1124,6 @@ html.dark {
     box-shadow: 0 0 0 2px var(--dp-accent);
 }
 
-/* Unlayered, so this rule (not the template's sm:hidden utility) has to hide it. */
-@media (min-width: 640px) {
-    .duty-header-search-icon {
-        display: none;
-    }
-}
-
 /* "This month" speech bubble, pinned below the year-month button */
 .this-month-bubble {
     position: absolute;
@@ -1501,32 +1232,9 @@ html.dark {
     background-color: var(--dp-bg-hover);
 }
 
-.cursor-pointer {
-    @apply cursor-pointer;
-}
-
-/* Hide scrollbar while keeping scroll functionality */
-.scrollbar-hide {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
-}
-
-.scrollbar-hide::-webkit-scrollbar {
-    display: none;
-}
-
-/* Vue Cloak */
-[v-cloak] {
-    @apply hidden;
-}
-
 /* ====================================
    Color Picker (Pickr)
    ==================================== */
-
-.color-picker-container {
-    @apply flex flex-col gap-4 mt-2;
-}
 
 .color-picker-wrapper {
     @apply flex flex-col gap-2;
@@ -1536,6 +1244,198 @@ html.dark {
     @apply w-full max-w-[300px] rounded-lg;
 }
 
+/* ====================================
+   Friend Request Cards
+   ==================================== */
+
+/* Received friend request card (blue theme) */
+.friend-request-received {
+    background-color: var(--dp-accent-bg);
+    border: 1px solid var(--dp-accent-border);
+}
+
+.friend-request-received .friend-request-name {
+    color: var(--dp-text-primary);
+}
+
+/* Sent friend request card (amber theme) */
+.friend-request-sent {
+    background-color: var(--dp-warning-bg);
+    border: 1px solid var(--dp-warning-border);
+}
+
+.friend-request-sent .friend-request-name {
+    color: var(--dp-text-primary);
+}
+
+/* ====================================
+   Duty Calendar Focus Animation
+   ==================================== */
+
+@keyframes focus-pulse {
+    0%, 100% {
+        box-shadow: 0 0 0 0 color-mix(in srgb, var(--dp-warning) 40%, transparent);
+    }
+    50% {
+        box-shadow: 0 0 0 4px color-mix(in srgb, var(--dp-warning) 20%, transparent);
+    }
+}
+
+.duty-day-focused {
+    outline: 3px solid var(--dp-warning) !important;
+    outline-offset: -3px;
+    animation: focus-pulse 1.5s ease-in-out infinite;
+}
+
+.dark .duty-day-focused {
+    outline-color: color-mix(in srgb, var(--dp-warning) 85%, var(--dp-bg-card)) !important;
+}
+
+/* ====================================
+   Duty Quick Input Buttons
+   ==================================== */
+
+.duty-quick-btn {
+    position: relative;
+    padding: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    border-radius: 10px;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.duty-quick-btn-inner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 10px;
+    min-height: 32px;
+    font-size: 12px;
+    font-weight: 600;
+    border-radius: 8px;
+    background-color: var(--duty-color);
+    color: var(--duty-text);
+    box-shadow:
+        0 2px 4px rgba(0, 0, 0, 0.1),
+        0 4px 8px rgba(0, 0, 0, 0.05),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2),
+        inset 0 -2px 0 rgba(0, 0, 0, 0.1);
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@media (min-width: 640px) {
+    .duty-quick-btn-inner {
+        padding: 8px 14px;
+        min-height: 38px;
+        font-size: 14px;
+        border-radius: 10px;
+    }
+}
+
+.duty-quick-btn:hover .duty-quick-btn-inner {
+    filter: brightness(1.1);
+}
+
+/* Current duty type for focused day - only style */
+.duty-quick-btn-active .duty-quick-btn-inner {
+    box-shadow:
+        0 2px 4px rgba(0, 0, 0, 0.1),
+        0 4px 8px rgba(0, 0, 0, 0.05),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2),
+        inset 0 -2px 0 rgba(0, 0, 0, 0.1),
+        0 0 0 3px var(--dp-warning);
+}
+
+/* ====================================
+   Markdown Prose Styles
+   ==================================== */
+
+.prose p {
+    @apply my-3;
+}
+
+.prose h1, .prose h2, .prose h3, .prose h4 {
+    @apply mt-6 mb-3;
+}
+
+.prose ul, .prose ol {
+    @apply my-2 pl-5;
+}
+
+/* Preflight removes list markers and the typography plugin is not installed. */
+.prose ul {
+    list-style: disc;
+}
+
+.prose ol {
+    list-style: decimal;
+}
+
+.prose li {
+    @apply my-1;
+}
+
+.prose a {
+    @apply underline underline-offset-2;
+    color: var(--dp-accent);
+}
+
+.prose a:hover {
+    color: var(--dp-accent-hover);
+}
+
+.prose table {
+    @apply w-full border-collapse text-sm my-4;
+}
+
+.prose thead {
+    background-color: var(--dp-bg-tertiary);
+}
+
+.prose th {
+    @apply px-3 py-2 text-left font-semibold;
+    border: 1px solid var(--dp-border-primary);
+    color: var(--dp-text-primary);
+}
+
+.prose td {
+    @apply px-3 py-2;
+    border: 1px solid var(--dp-border-primary);
+    color: var(--dp-text-secondary);
+}
+
+.prose tbody tr:nth-child(even) {
+    background-color: var(--dp-bg-secondary);
+}
+
+.prose tbody tr:hover {
+    background-color: var(--dp-bg-hover);
+}
+}
+
+/* Vendor overrides: SortableJS, Pickr, SweetAlert2 and its colored toasts.
+   Unlayered so they beat the vendors' own unlayered CSS. Only rules that name a
+   .sortable-, .pcr-, .pickr, .swal2- or .colored-toast class belong here. */
+
+/* Sortable (Drag & Drop) */
+.sortable-ghost {
+    @apply opacity-100 outline outline-2 outline-dp-accent -outline-offset-2 shadow-lg rounded-lg;
+    background-color: var(--dp-accent-bg);
+}
+
+.sortable-fallback {
+    @apply fixed z-[1060] opacity-90 outline outline-2 outline-dp-accent -outline-offset-2 shadow-xl rounded-lg;
+    background-color: var(--dp-accent-bg);
+    transition: none !important;
+}
+
+.sortable-chosen {
+    @apply border-dp-accent-border shadow-sm;
+}
+
+/* Pickr */
 .pickr {
     @apply relative;
 }
@@ -1772,231 +1672,9 @@ div.swal2-popup.swal2-toast.colored-toast-success .swal2-title::before {
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
-/* ====================================
-   Friend Request Cards
-   ==================================== */
-
-/* Received friend request card (blue theme) */
-.friend-request-received {
-    background-color: var(--dp-accent-bg);
-    border: 1px solid var(--dp-accent-border);
-}
-
-.friend-request-received .friend-request-name {
-    color: var(--dp-text-primary);
-}
-
-/* Sent friend request card (amber theme) */
-.friend-request-sent {
-    background-color: var(--dp-warning-bg);
-    border: 1px solid var(--dp-warning-border);
-}
-
-.friend-request-sent .friend-request-name {
-    color: var(--dp-text-primary);
-}
-
-/* ====================================
-   Duty Calendar Focus Animation
-   ==================================== */
-
-@keyframes focus-pulse {
-    0%, 100% {
-        box-shadow: 0 0 0 0 color-mix(in srgb, var(--dp-warning) 40%, transparent);
-    }
-    50% {
-        box-shadow: 0 0 0 4px color-mix(in srgb, var(--dp-warning) 20%, transparent);
-    }
-}
-
-.duty-day-focused {
-    outline: 3px solid var(--dp-warning) !important;
-    outline-offset: -3px;
-    animation: focus-pulse 1.5s ease-in-out infinite;
-}
-
-.dark .duty-day-focused {
-    outline-color: color-mix(in srgb, var(--dp-warning) 85%, var(--dp-bg-card)) !important;
-}
-
-/* ====================================
-   Duty Quick Input Buttons
-   ==================================== */
-
-.duty-quick-btn {
-    position: relative;
-    padding: 0;
-    border: none;
-    background: transparent;
-    cursor: pointer;
-    border-radius: 10px;
-    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.duty-quick-btn-inner {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 6px 10px;
-    min-height: 32px;
-    font-size: 12px;
-    font-weight: 600;
-    border-radius: 8px;
-    background-color: var(--duty-color);
-    color: var(--duty-text);
-    box-shadow:
-        0 2px 4px rgba(0, 0, 0, 0.1),
-        0 4px 8px rgba(0, 0, 0, 0.05),
-        inset 0 1px 0 rgba(255, 255, 255, 0.2),
-        inset 0 -2px 0 rgba(0, 0, 0, 0.1);
-    border: 1px solid rgba(0, 0, 0, 0.1);
-    transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-@media (min-width: 640px) {
-    .duty-quick-btn-inner {
-        padding: 8px 14px;
-        min-height: 38px;
-        font-size: 14px;
-        border-radius: 10px;
-    }
-}
-
-.duty-quick-btn:hover .duty-quick-btn-inner {
-    filter: brightness(1.1);
-}
-
-/* Current duty type for focused day - only style */
-.duty-quick-btn-active .duty-quick-btn-inner {
-    box-shadow:
-        0 2px 4px rgba(0, 0, 0, 0.1),
-        0 4px 8px rgba(0, 0, 0, 0.05),
-        inset 0 1px 0 rgba(255, 255, 255, 0.2),
-        inset 0 -2px 0 rgba(0, 0, 0, 0.1),
-        0 0 0 3px var(--dp-warning);
-}
-
-/* ====================================
-   Markdown Prose Styles
-   ==================================== */
-
-.prose p {
-    @apply my-3;
-}
-
-.prose h1, .prose h2, .prose h3, .prose h4 {
-    @apply mt-6 mb-3;
-}
-
-.prose ul, .prose ol {
-    @apply my-2 pl-5;
-}
-
-.prose li {
-    @apply my-1;
-}
-
-.prose table {
-    @apply w-full border-collapse text-sm my-4;
-}
-
-.prose thead {
-    background-color: var(--dp-bg-tertiary);
-}
-
-.prose th {
-    @apply px-3 py-2 text-left font-semibold;
-    border: 1px solid var(--dp-border-primary);
-    color: var(--dp-text-primary);
-}
-
-.prose td {
-    @apply px-3 py-2;
-    border: 1px solid var(--dp-border-primary);
-    color: var(--dp-text-secondary);
-}
-
-.prose tbody tr:nth-child(even) {
-    background-color: var(--dp-bg-secondary);
-}
-
-.prose tbody tr:hover {
-    background-color: var(--dp-bg-hover);
-}
-
-/* ====================================
-   Scroll Animation Classes
-   ==================================== */
-
-.scroll-hidden {
-    opacity: 0;
-    transform: translateY(40px);
-    transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
-                transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.scroll-visible {
-    opacity: 1;
-    transform: translateY(0);
-}
-
-.scroll-fade-left {
-    opacity: 0;
-    transform: translateX(-60px);
-    transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
-                transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.scroll-fade-left.scroll-visible {
-    opacity: 1;
-    transform: translateX(0);
-}
-
-.scroll-fade-right {
-    opacity: 0;
-    transform: translateX(60px);
-    transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
-                transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.scroll-fade-right.scroll-visible {
-    opacity: 1;
-    transform: translateX(0);
-}
-
-.scroll-scale {
-    opacity: 0;
-    transform: scale(0.9);
-    transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
-                transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.scroll-scale.scroll-visible {
-    opacity: 1;
-    transform: scale(1);
-}
-
-.stagger-1 { transition-delay: 0.1s; }
-.stagger-2 { transition-delay: 0.2s; }
-.stagger-3 { transition-delay: 0.3s; }
-.stagger-4 { transition-delay: 0.4s; }
-.stagger-5 { transition-delay: 0.5s; }
-.stagger-6 { transition-delay: 0.6s; }
-
-@media (prefers-reduced-motion: reduce) {
-    .scroll-hidden,
-    .scroll-fade-left,
-    .scroll-fade-right,
-    .scroll-scale {
-        transition: none;
-        opacity: 1;
-        transform: none;
-    }
-}
-
 /* Mobile web parity: phone-only overrides (docs/design/mobile-web-parity.md).
-   Keep these two blocks last and unlayered: the component classes above are unlayered
-   too and beat Tailwind utilities, so only a later unlayered rule can override them.
+   Keep these two blocks last and unlayered: an unlayered rule beats every layer, so they
+   override the component classes and any utility on the same element.
    Desktop (>= 640px) must stay pixel-identical, so nothing here may leak past 639px. */
 
 @media (min-width: 640px) {
@@ -2008,6 +1686,12 @@ div.swal2-popup.swal2-toast.colored-toast-success .swal2-title::before {
 @media (max-width: 639px) {
     .m-hidden {
         display: none !important;
+    }
+
+    /* Unlayered so the safe-area inset still beats a padding utility on the footer. */
+    .modal-footer-safe {
+        padding-bottom: 1rem;
+        padding-bottom: max(1rem, calc(env(safe-area-inset-bottom) - 0.25rem));
     }
 
     .m-one-line {
@@ -2119,6 +1803,17 @@ div.swal2-popup.swal2-toast.colored-toast-success .swal2-title::before {
     .m-btn:disabled {
         opacity: 0.5;
         cursor: not-allowed;
+    }
+
+    /* Equal footer halves: a long label wraps between words instead of clipping,
+       like the SweetAlert rule below. The tighter inline padding keeps
+       "Permanently" whole beside an icon at 360px. */
+    .modal-actions .m-btn-wrap {
+        padding: 0.5rem;
+        white-space: normal;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+        line-height: 1.25;
     }
 
     /* W1/A3: SweetAlert confirmations. Every selector excludes toasts. */

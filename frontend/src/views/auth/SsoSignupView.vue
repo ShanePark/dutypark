@@ -261,7 +261,7 @@ async function handleSubmit() {
             </div>
             <div
               v-else
-              class="w-full h-32 sm:h-48 px-3 py-2 rounded-lg overflow-y-auto prose prose-sm max-w-none"
+              class="w-full h-32 sm:h-48 px-3 py-2 rounded-lg overflow-y-auto prose max-w-none"
               :style="{
                 border: '1px solid var(--dp-border-input)',
                 backgroundColor: 'var(--dp-bg-tertiary)',
@@ -321,7 +321,7 @@ async function handleSubmit() {
             </div>
             <div
               v-else
-              class="w-full h-32 sm:h-48 px-3 py-2 rounded-lg overflow-y-auto prose prose-sm max-w-none"
+              class="w-full h-32 sm:h-48 px-3 py-2 rounded-lg overflow-y-auto prose max-w-none"
               :style="{
                 border: '1px solid var(--dp-border-input)',
                 backgroundColor: 'var(--dp-bg-tertiary)',

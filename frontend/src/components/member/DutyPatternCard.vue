@@ -391,7 +391,7 @@ onMounted(loadPattern)
         </button>
       </div>
 
-      <div class="modal-actions modal-footer-safe sm:px-6 sm:py-6">
+      <div class="modal-actions modal-footer-safe">
         <button
           type="button"
           :disabled="saving"

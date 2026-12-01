@@ -10,6 +10,15 @@ function friendOptionOpening() {
   )?.[0] ?? ''
 }
 
+describe('OtherDutiesModal body', () => {
+  it('shrinks with short viewports and is capped at the compact body height', () => {
+    const body = template.match(/<div class="(modal-body-form-compact[^"]*)"/)?.[1] ?? ''
+
+    expect(body.split(' ')).toContain('max-h-[min(580px,calc(90dvh-180px))]')
+    expect(body).not.toMatch(/(^|\s)!/)
+  })
+})
+
 describe('OtherDutiesModal friend options', () => {
   it('uses a semantic button with selection and disabled state', () => {
     const option = friendOptionOpening()

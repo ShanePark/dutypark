@@ -283,10 +283,10 @@ async function saveDutyType() {
       </button>
     </div>
 
-    <div class="modal-body-form-compact !space-y-3">
+    <div class="modal-body-form-compact space-y-3">
       <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)] gap-3">
         <div class="min-w-0">
-          <label for="duty-type-name" class="form-label !flex !min-h-5 !items-center !justify-between !gap-1 !whitespace-nowrap !text-xs">
+          <label for="duty-type-name" class="form-label flex min-h-5 items-center justify-between gap-1 whitespace-nowrap text-xs">
             <span class="inline-flex min-w-0 items-center gap-1 whitespace-nowrap">
               {{ t('team.dutyType.fields.name') }}
               <span
@@ -311,7 +311,7 @@ async function saveDutyType() {
         </div>
 
         <div class="min-w-0">
-          <label for="duty-type-abbreviation" class="form-label !flex !min-h-5 !items-center !justify-between !gap-1 !whitespace-nowrap !text-xs">
+          <label for="duty-type-abbreviation" class="form-label flex min-h-5 items-center justify-between gap-1 whitespace-nowrap text-xs">
             <span class="min-w-0 truncate">{{ t('dutyAbbreviation.label') }}</span>
             <CharacterCounter :current="dutyTypeForm.abbreviation.length" :max="3" />
           </label>
@@ -396,7 +396,7 @@ async function saveDutyType() {
       </div>
 
       <div class="flex items-center gap-3">
-        <label class="form-label mb-0 shrink-0">
+        <label class="form-label shrink-0">
           {{ t('team.dutyType.fields.preview') }}
         </label>
         <div class="flex min-w-0 flex-wrap items-center gap-2">

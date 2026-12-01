@@ -48,7 +48,7 @@ onMounted(async () => {
           <p class="text-dp-text-muted">{{ error }}</p>
         </div>
 
-        <div v-else-if="policy" class="prose prose-sm sm:prose-base max-w-none text-dp-text-secondary" v-html="renderedContent">
+        <div v-else-if="policy" class="prose max-w-none text-dp-text-secondary" v-html="renderedContent">
         </div>
 
         <div v-else class="text-center py-12">

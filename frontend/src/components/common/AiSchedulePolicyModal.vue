@@ -77,7 +77,7 @@ function close() {
         <p class="mt-1">{{ t('aiScheduleConsent.dataFlow') }}</p>
         <p class="mt-1 text-dp-text-muted">{{ t('aiScheduleConsent.optionalDescription') }}</p>
       </section>
-      <div class="prose prose-sm max-w-none text-dp-text-secondary sm:prose-base">
+      <div class="prose max-w-none text-dp-text-secondary">
         <div v-if="content" v-html="content"></div>
         <p v-else>{{ t('policy.unavailable') }}</p>
       </div>

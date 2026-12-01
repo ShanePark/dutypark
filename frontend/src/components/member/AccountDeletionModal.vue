@@ -483,9 +483,8 @@ function receiptRecoveryLabel(): string {
     :is-open="isOpen"
     size="md"
     height="viewport"
-    overlay-padding="none"
-    overlay-class="!items-end sm:!items-center"
-    panel-class="w-full !rounded-t-2xl !rounded-b-none border border-dp-border-primary sm:!rounded-2xl"
+    rounded
+    panel-class="border border-dp-border-primary"
     :aria-labelledby="titleId"
     :aria-describedby="progressId"
     :close-on-backdrop="!working"
@@ -761,11 +760,11 @@ function receiptRecoveryLabel(): string {
         </div>
       </div>
 
-      <div v-if="preview && !requestBlocked" class="modal-actions modal-footer-safe flex-col-reverse sm:flex-row">
+      <div v-if="preview && !requestBlocked" class="modal-actions modal-footer-safe">
         <button
           v-if="step !== 'scope'"
           type="button"
-          class="min-h-11 flex-1 rounded-lg bg-dp-bg-tertiary px-4 font-medium text-dp-text-primary transition hover:bg-dp-bg-hover disabled:cursor-not-allowed disabled:opacity-50"
+          class="m-btn m-btn-outline m-btn-wrap min-h-11 min-w-0 flex-1 rounded-lg border border-transparent bg-dp-bg-tertiary px-4 font-medium text-dp-text-primary transition hover:bg-dp-bg-hover disabled:cursor-not-allowed disabled:opacity-50"
           :disabled="working"
           @click="back"
         >
@@ -774,18 +773,18 @@ function receiptRecoveryLabel(): string {
         <button
           v-if="step === 'finalConfirmation'"
           type="button"
-          class="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-dp-danger px-4 font-medium text-dp-text-on-dark transition hover:bg-dp-danger-hover disabled:cursor-not-allowed disabled:opacity-50"
+          class="m-btn-wrap flex min-h-11 min-w-0 flex-1 items-center justify-center gap-2 rounded-lg border border-transparent bg-dp-danger px-4 font-medium text-dp-text-on-dark transition hover:bg-dp-danger-hover disabled:cursor-not-allowed disabled:opacity-50"
           :disabled="working"
           @click="submit"
         >
-          <Loader2 v-if="working" class="h-4 w-4 animate-spin" aria-hidden="true" />
-          <UserX v-else class="h-4 w-4" aria-hidden="true" />
+          <Loader2 v-if="working" class="h-4 w-4 shrink-0 animate-spin" aria-hidden="true" />
+          <UserX v-else class="h-4 w-4 shrink-0" aria-hidden="true" />
           {{ t('member.accountDeletion.final.action') }}
         </button>
         <button
           v-else
           type="button"
-          class="min-h-11 flex-1 rounded-lg bg-dp-accent px-4 font-medium text-dp-text-on-dark transition hover:bg-dp-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
+          class="m-btn-wrap min-h-11 min-w-0 flex-1 rounded-lg border border-transparent bg-dp-accent px-4 font-medium text-dp-text-on-dark transition hover:bg-dp-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
           :disabled="working || !canContinue"
           @click="next"
         >

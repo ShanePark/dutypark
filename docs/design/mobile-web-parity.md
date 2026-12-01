@@ -38,9 +38,11 @@ Under review. Out of scope for this pass. Edit `ko.ts` and `en.ts` as usual.
 
 ## Breakpoint and CSS rules
 - Phone means `@media (max-width: 639px)`, which is Tailwind `max-sm:`. Desktop means `min-width: 640px` (`sm:`).
-- Component classes in `style.css` such as `.modal-actions`, `.btn-*` and `.modal-header` are unlayered. They always beat Tailwind utilities, so `max-sm:hidden` cannot hide `.modal-actions`.
-  - Put phone overrides in an unlayered `@media (max-width: 639px)` block at the end of `style.css`, with `!important` where needed.
-  - Use `max-sm:` only on elements that have utility classes alone.
+- Component classes in `style.css` such as `.modal-actions`, `.btn-*` and `.modal-header` live in `@layer components`. A utility on the same element overrides them, so `max-sm:`, `sm:` and plain utilities work without `!` (see `css-layering.md`).
+  - Only the vendor overrides and the phone block are unlayered. They sit at the end of `style.css`, in that order, each after a marker comment.
+  - Put a phone-only tweak on a single element in `max-sm:` utilities. Use the phone block only to change a component class or many sites at once; it still beats utilities on the same element.
+  - Do not name a custom class like a Tailwind utility, and do not add classes that nothing uses.
+  - Scoped `<style>` blocks stay unlayered and still beat utilities. Do not put a utility on an element for a property its scoped class already sets.
 - Keep desktop markup. Wrap phone-only replacements in `.m-only`, and wrap desktop-only originals in `.m-hidden`; do not delete them.
 - The test environment has no DOM. Guard every access to `window`, `matchMedia` and `ResizeObserver`.
 

@@ -1,10 +1,14 @@
 /// <reference types="node" />
 
-import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { readdirSync, readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import { dirname, join, resolve } from 'node:path'
+import { compile } from 'tailwindcss'
 import { describe, expect, it } from 'vitest'
 
+const require = createRequire(import.meta.url)
 const styles = readFileSync(resolve(process.cwd(), 'src/style.css'), 'utf8')
+const introStyles = readFileSync(resolve(process.cwd(), 'src/styles/intro.css'), 'utf8')
 
 describe('SweetAlert2 container styles', () => {
   it('only applies the backdrop blur while a non-toast dialog is shown', () => {
@@ -27,6 +31,168 @@ describe('line clamp utilities', () => {
   // notification list never applied. Tailwind already ships .line-clamp-2 with the same declarations.
   it('leaves line-clamp-2 to Tailwind so responsive clamp variants can override it', () => {
     expect(styles).not.toMatch(/^\.line-clamp-2\s*\{/m)
+  })
+})
+
+interface CssRule {
+  selectors: string[]
+  declarations: string
+  /** Name of the innermost `@layer` block, or null when the rule is unlayered. */
+  layer: string | null
+  /** Offset of the rule in the source, for comparing with marker comments. */
+  offset: number
+}
+
+/** Every style rule in `source`, at any depth, skipping keyframe steps and `@font-face`/`@theme` bodies. */
+function cssRules(source: string): CssRule[] {
+  // Blank out comments but keep offsets, so rule offsets line up with marker comments.
+  const css = source.replace(/\/\*[\s\S]*?\*\//g, comment => ' '.repeat(comment.length))
+  const found: CssRule[] = []
+  const stack: { prelude: string; start: number }[] = []
+  let preludeStart = 0
+  for (let index = 0; index < css.length; index++) {
+    const char = css[index]
+    if (char === ';') preludeStart = index + 1
+    if (char === '{') {
+      stack.push({ prelude: css.slice(preludeStart, index).trim(), start: index + 1 })
+      preludeStart = index + 1
+    }
+    if (char === '}') {
+      const block = stack.pop()!
+      const parents = stack.map(entry => entry.prelude)
+      if (!block.prelude.startsWith('@') && !parents.some(parent => /^@(keyframes|font-face|theme)\b/.test(parent))) {
+        const layer = [...parents].reverse().find(parent => parent.startsWith('@layer '))
+        found.push({
+          selectors: block.prelude.split(',').map(part => part.trim()),
+          declarations: css.slice(block.start, index),
+          layer: layer ? layer.slice('@layer '.length).trim() : null,
+          offset: css.lastIndexOf(block.prelude, block.start),
+        })
+      }
+      preludeStart = index + 1
+    }
+  }
+  return found
+}
+
+const PHONE_MARKER = '/* Mobile web parity: phone-only overrides'
+const VENDOR_MARKER = '/* Vendor overrides:'
+
+describe('unlayered rules that would beat utilities', () => {
+  /** Unlayered rules beat every Tailwind layer, whatever their specificity. */
+  const unlayeredRules = () => cssRules(styles).filter(rule => rule.layer === null)
+
+  function declarationsFor(selector: string) {
+    return cssRules(styles)
+      .filter(rule => rule.selectors.includes(selector))
+      .map(rule => rule.declarations)
+      .join('\n')
+  }
+
+  // Unlayered `a` rules overrode `text-dp-accent`, `hover:underline` and friends on every link.
+  // Tailwind's preflight already makes links inherit color and decoration in the base layer.
+  it('leaves link color and decoration to the base layer so link utilities apply', () => {
+    const linkRules = unlayeredRules().filter(rule => rule.selectors.some(selector => /^a(:hover)?$/.test(selector)))
+    expect(linkRules).toEqual([])
+  })
+
+  // An unlayered `.cursor-pointer` beat `disabled:cursor-not-allowed` on disabled buttons.
+  it('leaves cursor-pointer to Tailwind so disabled:cursor-not-allowed can override it', () => {
+    const cursorRules = unlayeredRules().filter(rule => rule.selectors.includes('.cursor-pointer'))
+    expect(cursorRules).toEqual([])
+  })
+
+  it('styles links inside rendered policy markdown', () => {
+    expect(declarationsFor('.prose a')).toContain('color: var(--dp-accent)')
+    expect(declarationsFor('.prose a')).toMatch(/\bunderline\b/)
+    expect(declarationsFor('.prose a:hover')).toContain('color: var(--dp-accent-hover)')
+  })
+
+  // Preflight removes list markers and the typography plugin is not installed, so policy lists lost theirs.
+  it('shows list markers in rendered policy markdown', () => {
+    expect(declarationsFor('.prose ul')).toMatch(/list-style(-type)?:\s*disc/)
+    expect(declarationsFor('.prose ol')).toMatch(/list-style(-type)?:\s*decimal/)
+  })
+})
+
+// G1: shared classes sit in a layer so utilities on the same element override them. Only vendor
+// overrides and the phone block stay unlayered, at the end of the file and in that order.
+describe('cascade layer structure', () => {
+  const vendorIndex = styles.indexOf(VENDOR_MARKER)
+  const phoneIndex = styles.indexOf(PHONE_MARKER)
+  const VENDOR_CLASS = /\.(swal2-|colored-toast|pcr-|pickr|sortable-)/
+
+  it('keeps the vendor overrides between the layered classes and the phone block', () => {
+    expect(vendorIndex).toBeGreaterThan(-1)
+    expect(phoneIndex).toBeGreaterThan(vendorIndex)
+    expect(styles.slice(vendorIndex)).not.toContain('@layer')
+  })
+
+  it('layers every class rule before the vendor overrides', () => {
+    const unlayered = cssRules(styles)
+      .filter(rule => rule.offset < vendorIndex && rule.selectors.some(selector => /\.[_a-zA-Z-]/.test(selector)))
+      .filter(rule => rule.layer !== 'base' && rule.layer !== 'components')
+      .map(rule => rule.selectors.join(', '))
+    expect(unlayered).toEqual([])
+  })
+
+  it('allows only vendor classes in the unlayered vendor section', () => {
+    const strays = cssRules(styles)
+      .filter(rule => rule.offset > vendorIndex && rule.offset < phoneIndex)
+      .filter(rule => rule.layer !== null || !rule.selectors.every(selector => VENDOR_CLASS.test(selector)))
+      .map(rule => rule.selectors.join(', '))
+    expect(strays).toEqual([])
+  })
+})
+
+function definedClasses(source: string) {
+  const css = source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/url\([^)]*\)/g, '')
+  return new Set([...css.matchAll(/\.(-?[_a-zA-Z][\w-]*)/g)].map(match => match[1]!))
+}
+
+// G2: a custom class named like a utility collides with the real utility (row-7, cursor-pointer,
+// text-dp-text-on-dark-*, line-clamp-2 all did), so no class we define may be one Tailwind generates.
+describe('custom class names', () => {
+  it('never reuse a Tailwind utility name', async () => {
+    const names = new Set([...definedClasses(styles), ...definedClasses(introStyles)])
+    const themeStart = styles.indexOf('@theme {')
+    const theme = styles.slice(themeStart, styles.indexOf('\n}\n', themeStart) + 2)
+    const tailwindIndex = require.resolve('tailwindcss/index.css')
+    const compiler = await compile(`@import 'tailwindcss';\n${theme}`, {
+      base: process.cwd(),
+      loadStylesheet: async () => ({
+        path: tailwindIndex,
+        base: dirname(tailwindIndex),
+        content: readFileSync(tailwindIndex, 'utf8'),
+      }),
+    })
+    const generated = compiler.build([...names])
+    const collisions = [...names].filter(name => generated.includes(`.${name.replace(/[^\w-]/g, '\\$&')}`))
+    expect(collisions).toEqual([])
+  })
+})
+
+// G3: every shared class is used somewhere; classes built at runtime are matched by prefix.
+describe('shared component classes', () => {
+  const RUNTIME_PREFIXES = ['modal-size-', 'modal-height-', 'modal-overlay-padding-', 'dday-badge-upcoming-']
+
+  function sourceFiles(dir: string): string[] {
+    return readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
+      const path = join(dir, entry.name)
+      if (entry.isDirectory()) return sourceFiles(path)
+      return /\.(vue|ts)$/.test(entry.name) && !/\.test\.ts$/.test(entry.name) ? [path] : []
+    })
+  }
+
+  it('are all used by a component, view or script', () => {
+    const sources = sourceFiles(resolve(process.cwd(), 'src')).map(file => readFileSync(file, 'utf8')).join('\n')
+    const layered = cssRules(styles).filter(rule => rule.layer === 'components')
+    expect(layered.length).toBeGreaterThan(0)
+    const names = new Set(layered.flatMap(rule => [...definedClasses(rule.selectors.join(','))]))
+    const unused = [...names].filter(name =>
+      !RUNTIME_PREFIXES.some(prefix => name.startsWith(prefix))
+      && !new RegExp(`(^|[^\\w-])${name}([^\\w-]|$)`).test(sources))
+    expect(unused).toEqual([])
   })
 })
 
@@ -57,7 +223,6 @@ describe('member tag chip gloss tokens', () => {
 })
 
 describe('mobile web parity phone block', () => {
-  const PHONE_MARKER = '/* Mobile web parity: phone-only overrides'
   const markerIndex = styles.indexOf(PHONE_MARKER)
 
   /** The body of the first `@media` block with this query at or after `from`. */
@@ -138,6 +303,11 @@ describe('mobile web parity phone block', () => {
     expect(declarationsFor('.m-btn-danger')).toContain('var(--dp-danger)')
     expect(declarationsFor('.m-btn-danger-text')).toContain('color: var(--dp-danger)')
     expect(declarationsFor('.m-btn:disabled')).toContain('opacity: 0.5')
+    // Equal footer halves: a long label wraps between words instead of clipping.
+    const wrap = declarationsFor('.modal-actions .m-btn-wrap')
+    expect(wrap).toContain('white-space: normal')
+    expect(wrap).toContain('word-break: keep-all')
+    expect(wrap).toContain('overflow-wrap: anywhere')
 
     const outsidePhone = styles.slice(0, phone.start) + styles.slice(phone.end)
     expect(outsidePhone).not.toMatch(/\.m-btn/)

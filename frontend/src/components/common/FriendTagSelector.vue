@@ -183,7 +183,7 @@ function getSubtitle(friend: TaggableFriend) {
           v-model="searchQuery"
           type="text"
           inputmode="search"
-          class="form-control friend-tag-selector__search-input w-full rounded-xl"
+          class="form-control friend-tag-selector__search-input w-full"
           :placeholder="t('friendTagSelector.searchPlaceholder')"
           @keydown.esc="searchQuery = ''"
         />
