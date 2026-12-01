@@ -72,16 +72,16 @@ function close() {
         <div
           class="flex-1 overflow-y-auto p-6 prose max-w-none text-dp-text-secondary"
         >
-          <div v-if="isLoading" class="flex items-center justify-center h-32">
+          <div v-if="modalContent" v-html="modalContent"></div>
+          <div v-else-if="isLoading" class="flex items-center justify-center h-32">
             <div class="flex flex-col items-center">
               <div class="animate-spin rounded-full h-6 w-6 border-2 border-dp-accent-border border-t-transparent"></div>
               <p class="mt-3 text-sm text-dp-text-muted">{{ t('policy.loading') }}</p>
             </div>
           </div>
-          <div v-else-if="!modalContent" class="flex items-center justify-center h-32 text-sm">
+          <div v-else class="flex items-center justify-center h-32 text-sm">
             {{ t('policy.unavailable') }}
           </div>
-          <div v-else v-html="modalContent"></div>
         </div>
         <!-- Modal Footer -->
         <div class="modal-footer-safe flex-shrink-0 p-4 border-t border-dp-border-primary">

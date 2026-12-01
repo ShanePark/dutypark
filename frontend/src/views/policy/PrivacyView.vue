@@ -28,16 +28,16 @@ const renderedContent = computed(() => {
           {{ t('policy.privacy.title') }}
         </h1>
 
-        <div v-if="isLoading" class="flex flex-col items-center justify-center py-12">
+        <div v-if="policy" class="prose max-w-none text-dp-text-secondary" v-html="renderedContent">
+        </div>
+
+        <div v-else-if="isLoading" class="flex flex-col items-center justify-center py-12">
           <div class="animate-spin rounded-full h-8 w-8 border-2 border-dp-accent-border border-t-transparent"></div>
           <p class="mt-3 text-sm text-dp-text-muted">{{ t('policy.loading') }}</p>
         </div>
 
         <div v-else-if="error" class="text-center py-12">
           <p class="text-dp-text-muted">{{ t('policy.privacy.loadError') }}</p>
-        </div>
-
-        <div v-else-if="policy" class="prose max-w-none text-dp-text-secondary" v-html="renderedContent">
         </div>
 
         <div v-else class="text-center py-12">
