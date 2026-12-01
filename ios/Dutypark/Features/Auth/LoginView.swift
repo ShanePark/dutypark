@@ -179,17 +179,19 @@ struct LoginView: View {
                         .accessibilityIdentifier("login.submit")
 
                         HStack(spacing: 16) {
-                            Rectangle().fill(DPColor.borderPrimary).frame(height: 1)
-                            Text("auth.login.or")
+                            Rectangle().fill(DPColor.borderPrimary).frame(minWidth: 16, maxHeight: 1)
+                            Text(verbatim: oauthString("auth.oauth.signupHint"))
                                 .font(DPTypography.supporting)
                                 .foregroundStyle(DPColor.textMuted)
-                            Rectangle().fill(DPColor.borderPrimary).frame(height: 1)
+                                .multilineTextAlignment(.center)
+                                .fixedSize(horizontal: false, vertical: true)
+                            Rectangle().fill(DPColor.borderPrimary).frame(minWidth: 16, maxHeight: 1)
                         }
                         .padding(.vertical, 4)
 
                         VStack(spacing: 12) {
                             SignInWithAppleButton(
-                                .signIn,
+                                .continue,
                                 onRequest: prepareAppleSignIn,
                                 onCompletion: completeAppleSignIn
                             )

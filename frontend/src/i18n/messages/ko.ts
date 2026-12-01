@@ -1040,9 +1040,10 @@ export default {
       passwordPlaceholder: '비밀번호',
       rememberMe: '아이디 저장',
       social: {
-        apple: 'Apple로 로그인',
-        kakao: '카카오 로그인',
-        naver: '네이버 로그인',
+        apple: 'Apple로 계속하기',
+        kakao: '카카오로 시작하기',
+        naver: '네이버로 시작하기',
+        signupHint: '처음이라면 바로 가입할 수 있어요',
       },
       submit: '로그인',
       submitting: '로그인 중…',
@@ -1151,9 +1152,6 @@ export default {
       rangeHint: '종료 날짜를 선택하세요',
       rangeStart: '시작',
       today: '오늘',
-    },
-    labels: {
-      or: '또는',
     },
     messages: {
       copyFailed: '복사에 실패했습니다',
@@ -1657,7 +1655,7 @@ export default {
   intro: {
     cta: {
       descriptionLine1: '당신의 일정은 단순한 근무 그 이상이니까요.',
-      descriptionLine2: '카카오톡으로 지금 바로 시작하세요.',
+      descriptionLine2: '카카오·네이버·Apple 계정으로 지금 바로 시작하세요.',
       guide: '먼저 기능 둘러보기',
       login: '로그인 / 회원가입',
       title: '소중한 사람들과 연결되세요',

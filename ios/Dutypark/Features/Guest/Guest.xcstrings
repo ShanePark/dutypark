@@ -534,13 +534,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your schedule is more than just work. Start right now with KakaoTalk."
+            "value" : "Your schedule is more than just work. Start right now with your Kakao, Naver, or Apple account."
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "당신의 일정은 단순한 근무 그 이상이니까요. 카카오톡으로 지금 바로 시작하세요."
+            "value" : "당신의 일정은 단순한 근무 그 이상이니까요. 카카오·네이버·Apple 계정으로 지금 바로 시작하세요."
           }
         }
       }

@@ -5,8 +5,8 @@
     "web": ["intro.cta.descriptionLine1"]
   },
   "intro.cta.descriptionLine2": {
-    "ko": "카카오톡으로 지금 바로 시작하세요.",
-    "en": "Start right now with KakaoTalk.",
+    "ko": "카카오·네이버·Apple 계정으로 지금 바로 시작하세요.",
+    "en": "Start right now with your Kakao, Naver, or Apple account.",
     "web": ["intro.cta.descriptionLine2"]
   },
   "intro.cta.guide": {

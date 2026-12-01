@@ -225,22 +225,6 @@
         }
       }
     },
-    "auth.login.or" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "or"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "또는"
-          }
-        }
-      }
-    },
     "auth.login.passwordLabel" : {
       "localizations" : {
         "en" : {

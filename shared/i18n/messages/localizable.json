@@ -20,11 +20,6 @@
     "en": "Couldn't sign in. Check your email and password.",
     "ios": ["Localizable/auth.login.error.invalidCredentials"]
   },
-  "Localizable/auth.login.or": {
-    "ko": "또는",
-    "en": "or",
-    "ios": ["Localizable/auth.login.or"]
-  },
   "Localizable/auth.logout.serverWarning.message": {
     "ko": "서버 세션 종료를 확인하지 못했습니다. 로그인된 다른 기기에서 설정 > 세션을 열어 남아 있는 세션을 종료해 주세요.",
     "en": "Dutypark couldn't confirm that the server session ended. On another signed-in device, open Settings > Sessions to end the remaining session.",

@@ -271,13 +271,10 @@ async function handleAppleRetry() {
             {{ isLoading ? t('auth.login.submitting') : t('auth.login.submit') }}
           </button>
 
-          <div class="relative my-6">
-            <div class="absolute inset-0 flex items-center">
-              <div class="w-full border-t border-dp-border-primary"></div>
-            </div>
-            <div class="relative flex justify-center text-sm">
-              <span class="px-4 bg-dp-bg-card text-dp-text-muted">{{ t('common.labels.or') }}</span>
-            </div>
+          <div class="my-6 flex items-center gap-4 text-sm">
+            <div class="h-px min-w-4 flex-1 bg-dp-border-primary"></div>
+            <span class="text-center text-dp-text-muted">{{ t('auth.login.social.signupHint') }}</span>
+            <div class="h-px min-w-4 flex-1 bg-dp-border-primary"></div>
           </div>
 
           <div class="space-y-3">
@@ -323,7 +320,7 @@ async function handleAppleRetry() {
                   data-color="black"
                   data-border="true"
                   data-border-radius="12"
-                  data-type="sign-in"
+                  data-type="continue"
                   data-mode="center-align"
                   data-width="100%"
                   data-height="52"

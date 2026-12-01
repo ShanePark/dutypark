@@ -12,7 +12,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple로 로그인"
+            "value" : "Apple로 계속하기"
           }
         }
       }
@@ -92,7 +92,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "카카오 로그인"
+            "value" : "카카오로 시작하기"
           }
         }
       }
@@ -108,7 +108,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "네이버 로그인"
+            "value" : "네이버로 시작하기"
           }
         }
       }
@@ -381,6 +381,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "전체보기"
+          }
+        }
+      }
+    },
+    "auth.oauth.signupHint" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New here? You can sign up with these too."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "처음이라면 바로 가입할 수 있어요"
           }
         }
       }

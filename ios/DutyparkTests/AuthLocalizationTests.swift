@@ -95,6 +95,45 @@ struct AuthLocalizationTests {
         )
     }
 
+    // Social buttons both sign members in and start signup for new users.
+    @Test
+    func socialButtonsReadAsSignInOrSignUp() {
+        #expect(oauthCopy("auth.oauth.kakao", locale: .korean) == "카카오로 시작하기")
+        #expect(oauthCopy("auth.oauth.naver", locale: .korean) == "네이버로 시작하기")
+        #expect(oauthCopy("auth.oauth.kakao", locale: .english) == "Continue with Kakao")
+        #expect(oauthCopy("auth.oauth.naver", locale: .english) == "Continue with Naver")
+        #expect(oauthCopy("auth.oauth.signupHint", locale: .korean) == "처음이라면 바로 가입할 수 있어요")
+        #expect(
+            oauthCopy("auth.oauth.signupHint", locale: .english)
+                == "New here? You can sign up with these too."
+        )
+    }
+
+    @Test
+    func guestCallToActionNamesEverySocialProvider() {
+        #expect(
+            AppLocalization.string("guest.cta.description", table: "Guest", locale: .korean)
+                == "당신의 일정은 단순한 근무 그 이상이니까요. 카카오·네이버·Apple 계정으로 지금 바로 시작하세요."
+        )
+        #expect(
+            AppLocalization.string("guest.cta.description", table: "Guest", locale: .english)
+                == "Your schedule is more than just work. Start right now with your Kakao, Naver, or Apple account."
+        )
+    }
+
+    @Test
+    func loginShowsTheSignupHintAndTheContinueWithAppleButton() throws {
+        let sourceURL = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .appending(path: "Dutypark/Features/Auth/LoginView.swift")
+        let source = try String(contentsOf: sourceURL, encoding: .utf8)
+
+        #expect(source.contains("oauthString(\"auth.oauth.signupHint\")"))
+        #expect(!source.contains("\"auth.login.or\""))
+        #expect(source.contains("SignInWithAppleButton(\n                                .continue,"))
+    }
+
     private func errorCopy(_ code: String, locale: Locale) -> String {
         APIErrorLocalization.message(code: code, bundle: AppLocalization.bundle(for: locale))
     }

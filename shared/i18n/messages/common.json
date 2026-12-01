@@ -186,11 +186,6 @@
     "en": "Today",
     "web": ["common.datePicker.today"]
   },
-  "common.labels.or": {
-    "ko": "또는",
-    "en": "or",
-    "web": ["common.labels.or"]
-  },
   "common.messages.copyFailed": {
     "ko": "복사에 실패했습니다",
     "en": "Couldn't copy",
