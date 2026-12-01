@@ -8,6 +8,7 @@ import InlineErrorMessage from '@/components/common/InlineErrorMessage.vue'
 import LoadingState from '@/components/common/LoadingState.vue'
 import ReportPhotoComparison from './ReportPhotoComparison.vue'
 import { formatDisplayDateTime } from '@/utils/date'
+import { getVisibilityLabel } from '@/utils/visibility'
 import type {
   AdminActionLogDto,
   AdminReportDetailDto,
@@ -363,7 +364,7 @@ function historySummary(entry: AdminActionLogDto): string[] {
           <p class="mt-2 font-medium text-dp-text-primary">{{ report.currentScheduleSnapshot.content }}</p>
           <p class="mt-1 whitespace-pre-wrap break-words text-sm text-dp-text-secondary">{{ report.currentScheduleSnapshot.description }}</p>
           <p class="mt-2 text-sm text-dp-text-secondary">{{ formatDateTime(report.currentScheduleSnapshot.startDateTime) }} – {{ formatDateTime(report.currentScheduleSnapshot.endDateTime) }}</p>
-          <p class="text-sm text-dp-text-secondary">{{ report.currentScheduleSnapshot.visibility }} · {{ report.currentScheduleSnapshot.tags.map(member => member.name).join(', ') }}</p>
+          <p class="text-sm text-dp-text-secondary">{{ getVisibilityLabel(report.currentScheduleSnapshot.visibility) }}<template v-if="report.currentScheduleSnapshot.tags.length"> · {{ report.currentScheduleSnapshot.tags.map(member => member.name).join(', ') }}</template></p>
           <ul v-if="report.currentScheduleSnapshot.attachments.length" class="mt-2 list-disc pl-5 text-sm text-dp-text-secondary"><li v-for="attachment in report.currentScheduleSnapshot.attachments" :key="attachment.id">{{ attachment.originalFilename }}</li></ul>
         </section>
 
