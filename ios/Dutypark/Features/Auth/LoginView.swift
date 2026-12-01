@@ -198,6 +198,8 @@ struct LoginView: View {
                                 onCompletion: completeAppleSignIn
                             )
                             .signInWithAppleButtonStyle(colorScheme == .dark ? .white : .black)
+                            // The UIKit-backed button keeps its first style; rebuild it when the appearance changes.
+                            .id(colorScheme)
                             .frame(maxWidth: .infinity, minHeight: 52, maxHeight: 52)
                             .clipShape(RoundedRectangle(cornerRadius: DPRadius.large))
                             .overlay {
