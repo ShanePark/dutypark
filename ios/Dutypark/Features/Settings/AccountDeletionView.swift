@@ -742,7 +742,7 @@ struct AccountDeletionView: View {
                         model.goBack()
                     } label: {
                         SettingsLocalization.text("settings.accountDeletion.back")
-                            .frame(maxWidth: .infinity)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
                     }
                     .buttonStyle(DPOutlineButtonStyle())
                     .disabled(model.isWorking)
@@ -753,7 +753,8 @@ struct AccountDeletionView: View {
                         Task { await deleteAccount() }
                     } label: {
                         SettingsLocalization.text("settings.accountDeletion.final.action")
-                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, DPSpacing.small)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
                     }
                     .buttonStyle(DPDestructiveButtonStyle())
                     .disabled(model.isWorking)
@@ -763,13 +764,17 @@ struct AccountDeletionView: View {
                         model.advance(memberName: memberName)
                     } label: {
                         SettingsLocalization.text("settings.accountDeletion.continue")
-                            .frame(maxWidth: .infinity)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
                     }
                     .buttonStyle(DPPrimaryButtonStyle())
                     .disabled(!canAdvance || model.isWorking)
                     .accessibilityIdentifier("accountDeletion.continue")
                 }
             }
+            // A long label such as "Permanently delete account" wraps; keep it centred and padded,
+            // and keep both buttons as tall as the taller one.
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
             .padding(DPSpacing.compact)
         }
     }
