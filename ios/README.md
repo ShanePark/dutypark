@@ -238,6 +238,9 @@ to App Store Connect. The same config is inherited by the app, tests, and widget
 targets, while the running app displays the built `CFBundleShortVersionString`.
 Release-note metadata keeps its separate `YYYY.MM.DD` changelog version format.
 Artifacts are written under `ios/build/testflight/`, which is ignored by Git.
+The script removes its per-run `DerivedData-<version>-<build>` directory when it
+exits, even after a failed upload, and keeps the archive and export. A
+`DERIVED_DATA_PATH` you pass yourself is left in place.
 
 The command succeeding means that the transport accepted the upload; it does
 not mean that App Store Connect has finished processing or validation. Check
