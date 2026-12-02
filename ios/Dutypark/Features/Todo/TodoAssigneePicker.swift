@@ -1,3 +1,4 @@
+import Combine
 import SwiftUI
 
 /// Someone a to-do can be assigned to.
@@ -36,7 +37,8 @@ nonisolated struct TodoAssigneeCandidate: Identifiable, Equatable, Sendable {
 }
 
 /// Only the to-do's participants — its owner and its tagged members — can be assigned.
-/// Only the owner assigns, through the create and edit form; the detail is read-only.
+/// The owner assigns through the create and edit form; every participant can also change
+/// the assignees from the detail, through `TodoAssigneeEditorView`.
 nonisolated enum TodoAssigneeCandidates {
     /// The form's candidates. Friends are tagged first, so only the account and the tagged
     /// members are offered, in tag order: the to-do's own tags as it lists them, then newly
@@ -212,5 +214,263 @@ struct TodoAssigneePicker: View {
         .opacity(disabled ? 0.6 : 1)
         .accessibilityLabel(name)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+}
+
+/// The detail editor's local selection (R7). Toggles change only this; Done saves it whole.
+nonisolated struct TodoAssigneePickerSelection: Equatable, Sendable {
+    private(set) var selectedIDs: Set<MemberID>
+
+    init(todo: TodoDTO) {
+        selectedIDs = Set(todo.assignees.compactMap(\.id))
+    }
+
+    /// Everyone the editor offers: the participants with a member to assign, author first.
+    static func candidates(from participants: [TodoParticipant]) -> [TodoParticipant] {
+        participants.filter { $0.memberID != nil }
+    }
+
+    mutating func toggle(_ id: MemberID) {
+        if selectedIDs.contains(id) {
+            selectedIDs.remove(id)
+        } else {
+            selectedIDs.insert(id)
+        }
+    }
+
+    func hasChanges(from todo: TodoDTO) -> Bool {
+        selectedIDs != Set(todo.assignees.compactMap(\.id))
+    }
+
+    /// The selection in participant order, as Done sends it.
+    func orderedIDs(in participants: [TodoParticipant]) -> [MemberID] {
+        participants.compactMap(\.memberID).filter(selectedIDs.contains)
+    }
+}
+
+/// Haptics for the detail's assignee editor. A toggle is a discrete value change; the save's
+/// outcome comes from the view model, and Cancel stays silent.
+nonisolated enum TodoAssigneePickerFeedback {
+    static func toggle(isEnabled: Bool) -> DPHapticKind? {
+        isEnabled ? .selection : nil
+    }
+}
+
+/// The detail's in-place assignee editing (R7). It lives as long as the detail, so closing
+/// the detail discards an unsaved selection.
+@MainActor
+final class TodoAssigneeEditor: ObservableObject {
+    enum SaveOutcome: Equatable {
+        case saved
+        /// Done with the saved selection: edit mode ends without a request.
+        case unchanged
+        /// Edit mode stays, with the selection kept; the view model holds the error.
+        case failed
+        /// Not editing, or a save is already in flight.
+        case ignored
+    }
+
+    @Published private(set) var selection: TodoAssigneePickerSelection?
+    @Published private(set) var isSaving = false
+
+    var isEditing: Bool { selection != nil }
+    var selectedIDs: Set<MemberID> { selection?.selectedIDs ?? [] }
+
+    nonisolated static func selectedCountText(_ count: Int, locale: Locale? = nil) -> String {
+        AppLocalization.format(
+            "todo.assigneePicker.selectedCount",
+            table: "Todo",
+            arguments: [Int64(count)],
+            locale: locale
+        )
+    }
+
+    /// Starts from the current assignees.
+    func begin(todo: TodoDTO) {
+        guard selection == nil else { return }
+        selection = TodoAssigneePickerSelection(todo: todo)
+    }
+
+    func toggle(_ id: MemberID, model: TodoViewModel) {
+        guard !isSaving, var current = selection else { return }
+        current.toggle(id)
+        selection = current
+        if let kind = TodoAssigneePickerFeedback.toggle(isEnabled: true) {
+            model.emitHaptic(kind)
+        }
+    }
+
+    func cancel() {
+        guard !isSaving else { return }
+        selection = nil
+    }
+
+    /// Saves the whole selection in one request. The view model gives the outcome feedback.
+    func save(todo: TodoDTO, participants: [TodoParticipant], model: TodoViewModel) async -> SaveOutcome {
+        guard !isSaving, let current = selection else { return .ignored }
+        guard current.hasChanges(from: todo) else {
+            selection = nil
+            return .unchanged
+        }
+        isSaving = true
+        let saved = await model.replaceAssignees(todo: todo, ids: current.orderedIDs(in: participants))
+        isSaving = false
+        guard saved else { return .failed }
+        selection = nil
+        return .saved
+    }
+}
+
+/// The expanded 담당자 row (R7): every participant with a checkbox, then the selected count,
+/// Cancel and Done. Its buttons give no press feedback: toggles tick through the editor, a save
+/// ends in the view model's outcome, and Cancel is silent.
+struct TodoAssigneeEditorView: View {
+    nonisolated static let avatarSize: CGFloat = 32
+
+    @ObservedObject var editor: TodoAssigneeEditor
+    let participants: [TodoParticipant]
+    let isDisabled: Bool
+    let onToggle: (MemberID) -> Void
+    let onCancel: () -> Void
+    let onDone: () -> Void
+
+    private var isLocked: Bool { isDisabled || editor.isSaving }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            VStack(spacing: 2) {
+                ForEach(TodoAssigneePickerSelection.candidates(from: participants)) { participant in
+                    row(participant)
+                }
+            }
+
+            Rectangle()
+                .fill(DPColor.borderPrimary)
+                .frame(height: DPChrome.borderWidth)
+                .padding(.top, DPSpacing.small)
+
+            HStack(spacing: DPSpacing.small) {
+                Text(verbatim: TodoAssigneeEditor.selectedCountText(editor.selectedIDs.count))
+                    .font(DPTypography.caption)
+                    .foregroundStyle(DPColor.textMuted)
+                    .lineLimit(1)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+
+                Button(todoLocalized("common.cancel"), action: onCancel)
+                    .buttonStyle(TodoAssigneeEditorCancelButtonStyle())
+                    .accessibilityIdentifier("todo.detail.assigneeEditor.cancel")
+
+                Button(todoLocalized("common.done"), action: onDone)
+                    .buttonStyle(TodoAssigneeEditorDoneButtonStyle())
+                    .accessibilityIdentifier("todo.detail.assigneeEditor.done")
+            }
+            .disabled(isLocked)
+            .padding(.vertical, DPSpacing.small)
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("todo.detail.assigneeEditor")
+    }
+
+    private func row(_ participant: TodoParticipant) -> some View {
+        let id = participant.memberID ?? 0
+        let isSelected = editor.selectedIDs.contains(id)
+        return Button {
+            onToggle(id)
+        } label: {
+            HStack(spacing: DPSpacing.compact) {
+                DPProfileAvatar(
+                    memberID: participant.memberID,
+                    hasProfilePhoto: participant.hasProfilePhoto,
+                    profilePhotoVersion: participant.profilePhotoVersion,
+                    size: Self.avatarSize
+                )
+                .todoAuthorCrown(
+                    participant.isAuthor,
+                    avatarSize: Self.avatarSize,
+                    ringColor: isSelected ? DPColor.accentSoft : DPColor.backgroundSecondary
+                )
+                .accessibilityHidden(true)
+                Text(verbatim: participant.name)
+                    .font(DPTypography.bodyMedium)
+                    .foregroundStyle(DPColor.textPrimary)
+                    .lineLimit(1)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                checkbox(isSelected: isSelected)
+            }
+            .padding(.horizontal, DPSpacing.small)
+            .frame(minHeight: DPSize.minimumTouchTarget)
+            .background(
+                isSelected ? DPColor.accentSoft : Color.clear,
+                in: RoundedRectangle(cornerRadius: DPRadius.standard)
+            )
+            .contentShape(RoundedRectangle(cornerRadius: DPRadius.standard))
+        }
+        .buttonStyle(.plain)
+        .disabled(isLocked)
+        .opacity(isLocked ? DPChrome.disabledOpacity : 1)
+        // The checkbox carries the assignment, so only the author is named beside the name.
+        .accessibilityLabel(Text(verbatim: TodoParticipantAccessibility.label(for: participant, includesAssignment: false)))
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    private func checkbox(isSelected: Bool) -> some View {
+        RoundedRectangle(cornerRadius: DPRadius.compact)
+            .fill(isSelected ? DPColor.accent : DPColor.backgroundCard)
+            .overlay {
+                if isSelected {
+                    Image(systemName: "checkmark")
+                        .font(.system(size: 12, weight: .bold))
+                        .foregroundStyle(DPColor.textOnDark)
+                } else {
+                    RoundedRectangle(cornerRadius: DPRadius.compact)
+                        .strokeBorder(DPColor.borderInput, lineWidth: 1.5)
+                }
+            }
+            .frame(width: 22, height: 22)
+            .accessibilityHidden(true)
+    }
+}
+
+/// The outline look without the outline style's press haptic: Cancel is silent.
+private struct TodoAssigneeEditorCancelButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(DPTypography.bodyMedium)
+            .foregroundStyle(DPColor.textSecondary)
+            .lineLimit(1)
+            .padding(.horizontal, DPSpacing.medium)
+            .frame(minHeight: DPSize.minimumTouchTarget)
+            .background(
+                RoundedRectangle(cornerRadius: DPRadius.standard)
+                    .fill(configuration.isPressed ? DPColor.backgroundHover : DPColor.backgroundCard)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: DPRadius.standard)
+                    .strokeBorder(DPColor.borderPrimary, lineWidth: DPChrome.borderWidth)
+            )
+            .contentShape(Rectangle())
+            .opacity(isEnabled ? 1 : DPChrome.disabledOpacity)
+    }
+}
+
+/// The primary accent fill, without a press haptic of its own.
+private struct TodoAssigneeEditorDoneButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(DPFont.bold(size: 15, relativeTo: .body))
+            .foregroundStyle(DPColor.textOnDark)
+            .lineLimit(1)
+            .padding(.horizontal, DPSpacing.medium)
+            .frame(minHeight: DPSize.minimumTouchTarget)
+            .background(
+                RoundedRectangle(cornerRadius: DPRadius.standard)
+                    .fill(configuration.isPressed ? DPColor.accentHover : DPColor.accent)
+            )
+            .contentShape(Rectangle())
+            .opacity(isEnabled ? 1 : DPChrome.disabledOpacity)
     }
 }

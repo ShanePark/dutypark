@@ -9,11 +9,6 @@
     "en": "Complete",
     "ios": ["Todo/todo.action.complete"]
   },
-  "Todo/todo.action.leaveTag": {
-    "ko": "내 태그 해제",
-    "en": "Remove my tag",
-    "ios": ["Todo/todo.action.leaveTag"]
-  },
   "Todo/todo.action.more": {
     "ko": "더보기",
     "en": "More",
@@ -65,14 +60,9 @@
     "en": "Discard",
     "ios": ["Todo/todo.confirm.discardAction"]
   },
-  "Todo/todo.confirm.leaveAction": {
-    "ko": "해제",
-    "en": "Remove",
-    "ios": ["Todo/todo.confirm.leaveAction"]
-  },
   "Todo/todo.confirm.leaveMessage": {
-    "ko": "이 할 일이 내 보드에서 제거됩니다.",
-    "en": "This to-do will be removed from your board.",
+    "ko": "이 할 일이 내 목록에서 사라지고, 담당자였다면 담당도 해제됩니다.",
+    "en": "This to-do will leave your list, and you'll be unassigned if you were an assignee.",
     "ios": ["Todo/todo.confirm.leaveMessage"]
   },
   "Todo/todo.drag.dropHere": {
@@ -104,11 +94,6 @@
     "ko": "할 일을 추가하지 못했습니다.",
     "en": "Couldn't add the to-do.",
     "ios": ["Todo/todo.error.create"]
-  },
-  "Todo/todo.error.leaveTag": {
-    "ko": "태그를 해제하지 못했습니다.",
-    "en": "Couldn't remove your tag.",
-    "ios": ["Todo/todo.error.leaveTag"]
   },
   "Todo/todo.error.load": {
     "ko": "할 일을 불러오지 못했습니다.",
@@ -149,11 +134,6 @@
     "ko": "마감일",
     "en": "Due date",
     "ios": ["Todo/todo.field.dueDate"]
-  },
-  "Todo/todo.field.owner": {
-    "ko": "작성자",
-    "en": "Owner",
-    "ios": ["Todo/todo.field.owner"]
   },
   "Todo/todo.field.setDueDate": {
     "ko": "마감일 설정",

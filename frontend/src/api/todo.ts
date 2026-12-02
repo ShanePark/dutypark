@@ -62,6 +62,12 @@ export const todoApi = {
     return response.data
   },
 
+  // Replaces the whole assignee list; every id must already be a participant.
+  replaceAssignees: async (id: string, assigneeIds: number[]): Promise<Todo> => {
+    const response = await apiClient.put<Todo>(`/todos/${id}/assignees`, { assigneeIds })
+    return response.data
+  },
+
   deleteTodo: async (id: string): Promise<void> => {
     await apiClient.delete(`/todos/${id}`)
   },

@@ -14,7 +14,8 @@
   "common.actions.change": {
     "ko": "변경",
     "en": "Change",
-    "web": ["common.actions.change"]
+    "web": ["common.actions.change"],
+    "ios": ["Todo/todo.action.change"]
   },
   "common.actions.close": {
     "ko": "닫기",
@@ -43,6 +44,12 @@
     "en": "Delete",
     "web": ["common.actions.delete"],
     "ios": ["Attachments/attachment.action.delete", "Calendar/calendar.delete", "Notifications/notifications.common.delete", "Team/team.common.delete", "Todo/todo.action.delete"]
+  },
+  "common.actions.done": {
+    "ko": "완료",
+    "en": "Done",
+    "web": ["common.actions.done"],
+    "ios": ["Social/social.action.done", "Todo/common.done"]
   },
   "common.actions.download": {
     "ko": "다운로드",

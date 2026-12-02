@@ -1,5 +1,6 @@
 package com.tistory.shanepark.dutypark.todo.service
 
+import com.tistory.shanepark.dutypark.common.exceptions.BadRequestException
 import com.tistory.shanepark.dutypark.common.exceptions.ForbiddenException
 
 import com.tistory.shanepark.dutypark.attachment.domain.entity.Attachment
@@ -2509,6 +2510,172 @@ class TodoServiceTest {
         assertTrue(todo.assignedMembers().isEmpty())
     }
 
+    // ========== Replace Assignees Tests ==========
+
+    @Test
+    fun `replaceAssignees loads the todo with a pessimistic write lookup`() {
+        val tagged = memberWithId(2L)
+        val todo = ownedTodoWithTags(plain = listOf(tagged))
+        stubReplace(todo)
+
+        clearInvocations(todoRepository)
+        todoService.replaceAssignees(loginMember, todo.id, listOf(tagged.id!!))
+
+        verify(todoRepository).findByIdForUpdate(todo.id)
+    }
+
+    @Test
+    fun `owner replaces assignees with a tagged member and themself`() {
+        val tagged = memberWithId(2L)
+        val other = memberWithId(3L)
+        val todo = ownedTodoWithTags(plain = listOf(tagged, other))
+        stubReplace(todo)
+
+        val response = todoService.replaceAssignees(
+            loginMember, todo.id, listOf(tagged.id!!, member.id!!, tagged.id!!)
+        )
+
+        assertTrue(todo.ownerAssigned)
+        assertTrue(todo.isAssigned(tagged))
+        assertFalse(todo.isAssigned(other))
+        assertEquals(listOf(member.id, 2L), response.assignees.map { it.id })
+        assertTrue(response.isAssignedToMe)
+        assertEquals(
+            listOf(TodoAssignedEvent(todo.id, member.id!!, tagged.id!!, "task")),
+            publishedEvents().filterIsInstance<TodoAssignedEvent>()
+        )
+        assertTrue(publishedEvents().none { it is TodoTaggedEvent })
+    }
+
+    @Test
+    fun `tagged member assigns another tagged member and the owner and both are notified`() {
+        val owner = memberWithId(2L)
+        val other = memberWithId(3L)
+        val todo = taggedTodo(owner, member, other)
+        stubReplace(todo)
+
+        val response = todoService.replaceAssignees(loginMember, todo.id, listOf(other.id!!, owner.id!!))
+
+        assertTrue(todo.ownerAssigned)
+        assertTrue(todo.isAssigned(other))
+        assertFalse(todo.isAssigned(member))
+        assertEquals(listOf(2L, 3L), response.assignees.map { it.id })
+        assertFalse(response.isAssignedToMe)
+        assertEquals(
+            listOf(
+                TodoAssignedEvent(todo.id, member.id!!, owner.id!!, "task"),
+                TodoAssignedEvent(todo.id, member.id!!, other.id!!, "task"),
+            ),
+            publishedEvents().filterIsInstance<TodoAssignedEvent>()
+        )
+    }
+
+    @Test
+    fun `tagged member assigning themself publishes no event`() {
+        val owner = memberWithId(2L)
+        val todo = taggedTodo(owner, member)
+        stubReplace(todo)
+
+        val response = todoService.replaceAssignees(loginMember, todo.id, listOf(member.id!!))
+
+        assertTrue(todo.isAssigned(member))
+        assertFalse(todo.ownerAssigned)
+        assertTrue(response.isAssignedToMe)
+        assertEquals(listOf(member.id), response.assignees.map { it.id })
+        assertTrue(publishedEvents().none { it is TodoAssignedEvent })
+    }
+
+    @Test
+    fun `replaceAssignees with an empty list clears every assignment without events`() {
+        val owner = memberWithId(2L)
+        val other = memberWithId(3L)
+        val todo = taggedTodo(owner, member, other)
+        todo.ownerAssigned = true
+        todo.setAssigned(member, true)
+        todo.setAssigned(other, true)
+        stubReplace(todo)
+
+        val response = todoService.replaceAssignees(loginMember, todo.id, emptyList())
+
+        assertFalse(todo.ownerAssigned)
+        assertTrue(todo.tags.none { it.assigned })
+        assertTrue(response.assignees.isEmpty())
+        assertFalse(response.isAssignedToMe)
+        assertTrue(publishedEvents().isEmpty())
+    }
+
+    @Test
+    fun `replaceAssignees does not renotify members who stay assigned`() {
+        val owner = memberWithId(2L)
+        val kept = memberWithId(3L)
+        val added = memberWithId(4L)
+        val todo = taggedTodo(owner, member, kept, added)
+        todo.ownerAssigned = true
+        todo.setAssigned(kept, true)
+        stubReplace(todo)
+
+        todoService.replaceAssignees(loginMember, todo.id, listOf(owner.id!!, kept.id!!, added.id!!))
+
+        assertEquals(
+            listOf(4L),
+            publishedEvents().filterIsInstance<TodoAssignedEvent>().map { it.assignedMemberId }
+        )
+    }
+
+    @Test
+    fun `replaceAssignees rejects a non participant id and changes nothing`() {
+        val tagged = memberWithId(2L)
+        val assigned = memberWithId(3L)
+        val todo = ownedTodoWithTags(assigned = listOf(assigned), plain = listOf(tagged))
+        stubReplace(todo)
+
+        val exception = assertThrows<BadRequestException> {
+            todoService.replaceAssignees(loginMember, todo.id, listOf(member.id!!, tagged.id!!, 99L))
+        }
+
+        assertEquals("todo.assignee.notParticipant", exception.message)
+        assertFalse(todo.ownerAssigned)
+        assertFalse(todo.isAssigned(tagged))
+        assertTrue(todo.isAssigned(assigned))
+        assertTrue(publishedEvents().isEmpty())
+    }
+
+    @Test
+    fun `replaceAssignees by a non participant is rejected and changes nothing`() {
+        val owner = memberWithId(2L)
+        val tagged = memberWithId(3L)
+        val todo = Todo(owner, "task", "content", 0)
+        todo.addTag(tagged)
+        stubReplace(todo)
+
+        val exception = assertThrows<IllegalArgumentException> {
+            todoService.replaceAssignees(loginMember, todo.id, listOf(owner.id!!, tagged.id!!))
+        }
+
+        assertEquals("Todo assignment is not allowed", exception.message)
+        assertFalse(todo.ownerAssigned)
+        assertFalse(todo.isAssigned(tagged))
+        assertTrue(publishedEvents().isEmpty())
+    }
+
+    @Test
+    fun `replaceAssignees keeps tags tag order and position unchanged`() {
+        val owner = memberWithId(2L)
+        val first = memberWithId(3L)
+        val second = memberWithId(4L)
+        val todo = taggedTodo(owner, second, member, first)
+        todo.tags.forEachIndexed { index, tag -> tag.tagOrder = 10 + index }
+        todo.position = 7
+        stubReplace(todo)
+
+        todoService.replaceAssignees(loginMember, todo.id, listOf(first.id!!, second.id!!))
+
+        assertEquals(listOf(4L, 1L, 3L), todo.tags.map { it.member.id })
+        assertEquals(listOf(10, 11, 12), todo.tags.map { it.tagOrder })
+        assertEquals(7, todo.position)
+        verifyNoInteractions(friendService)
+    }
+
     private fun publishedEvents(): List<Any?> =
         mockingDetails(eventPublisher).invocations
             .filter { it.method.name == "publishEvent" }
@@ -2542,6 +2709,18 @@ class TodoServiceTest {
             `when`(memberRepository.findById(it.id!!)).thenReturn(Optional.of(it))
             `when`(friendService.isFriend(member, it)).thenReturn(true)
         }
+    }
+
+    /** A todo owned by [owner] with [tagged] tagged in the given order. */
+    private fun taggedTodo(owner: Member, vararg tagged: Member): Todo {
+        val todo = Todo(owner, "task", "content", 0)
+        tagged.forEach(todo::addTag)
+        return todo
+    }
+
+    private fun stubReplace(todo: Todo) {
+        `when`(memberRepository.findById(loginMember.id)).thenReturn(Optional.of(member))
+        `when`(todoRepository.findByIdForUpdate(todo.id)).thenReturn(Optional.of(todo))
     }
 
     private fun stubAssignment(todo: Todo, target: Member) {

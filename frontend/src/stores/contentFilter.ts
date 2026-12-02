@@ -3,36 +3,28 @@ import { ref } from 'vue'
 import { publicContentApi } from '@/api/publicContent'
 import { findBannedWord } from '@/utils/contentFilter'
 
-const BANNED_WORDS_CACHE_KEY = 'dp-banned-words'
+// Earlier versions persisted the list here. It stays in memory now so the raw words never sit in a
+// browser's storage, where a user inspecting the site could stumble on them.
+const LEGACY_BANNED_WORDS_CACHE_KEY = 'dp-banned-words'
 
-function loadCachedWords(): string[] {
+function removeLegacyCache() {
   try {
-    const cached = localStorage.getItem(BANNED_WORDS_CACHE_KEY)
-    if (!cached) return []
-    const parsed: unknown = JSON.parse(cached)
-    return Array.isArray(parsed) ? parsed.filter((word): word is string => typeof word === 'string') : []
+    localStorage.removeItem(LEGACY_BANNED_WORDS_CACHE_KEY)
   } catch {
-    return []
-  }
-}
-
-function saveCachedWords(words: string[]) {
-  try {
-    localStorage.setItem(BANNED_WORDS_CACHE_KEY, JSON.stringify(words))
-  } catch {
-    // A full or unavailable storage only costs the next cold start its cached list.
+    // Unavailable storage holds no legacy list to remove.
   }
 }
 
 export const useContentFilterStore = defineStore('contentFilter', () => {
-  const words = ref<string[]>(loadCachedWords())
+  removeLegacyCache()
+  const words = ref<string[]>([])
   let inFlight: Promise<void> | null = null
 
   /**
-   * Serves the cached list immediately and refreshes it once per session, so a list update reaches the web
-   * without a redeploy. A cold start with no cache and no network leaves the list empty, and an empty list
-   * blocks nothing. The server remains the final guard for supported shared mutations such as public
-   * D-Days and duty types, while client-only paths remain fail-open until this list is available.
+   * Fetches the list once per page load, so a list update reaches the web without a redeploy. Until the
+   * response arrives, or when it fails, the list is empty and blocks nothing. The server remains the final
+   * guard for supported shared mutations such as public D-Days and duty types, while client-only paths
+   * remain fail-open until this list is available.
    */
   function load(): Promise<void> {
     if (inFlight) return inFlight
@@ -41,10 +33,9 @@ export const useContentFilterStore = defineStore('contentFilter', () => {
       .getBannedWords()
       .then((content) => {
         words.value = content.words
-        saveCachedWords(content.words)
       })
       .catch(() => {
-        // Keep whatever the cache already provided.
+        // Keep whatever an earlier load already provided.
       })
       .finally(() => {
         inFlight = null

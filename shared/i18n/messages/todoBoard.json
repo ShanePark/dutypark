@@ -20,11 +20,6 @@
     "en": "Click to add a to-do",
     "web": ["todoBoard.actions.clickToAdd"]
   },
-  "todoBoard.actions.untag": {
-    "ko": "제거",
-    "en": "Remove",
-    "web": ["todoBoard.actions.untag"]
-  },
   "todoBoard.loading": {
     "ko": "로딩 중…",
     "en": "Loading…",
@@ -126,26 +121,6 @@
     "en": "Couldn't update the order.",
     "web": ["todoBoard.messages.reorderFailed"],
     "ios": ["Team/team.dutyType.messages.orderFailed"]
-  },
-  "todoBoard.messages.untagConfirm": {
-    "ko": "\"{title}\" 할 일이 내 보드에서 제거됩니다.",
-    "en": "The to-do \"{title}\" will be removed from your board.",
-    "web": ["todoBoard.messages.untagConfirm"]
-  },
-  "todoBoard.messages.untagFailed": {
-    "ko": "태그 제거에 실패했습니다.",
-    "en": "Couldn't remove the tag.",
-    "web": ["todoBoard.messages.untagFailed"]
-  },
-  "todoBoard.messages.untagSuccess": {
-    "ko": "할 일 태그가 제거되었습니다.",
-    "en": "To-do tag removed.",
-    "web": ["todoBoard.messages.untagSuccess"]
-  },
-  "todoBoard.messages.untagTitle": {
-    "ko": "태그를 제거할까요?",
-    "en": "Remove the tag?",
-    "web": ["todoBoard.messages.untagTitle"]
   },
   "todoBoard.messages.updateFailed": {
     "ko": "할 일 수정에 실패했습니다.",

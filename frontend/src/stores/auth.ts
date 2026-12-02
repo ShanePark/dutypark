@@ -111,7 +111,6 @@ export const useAuthStore = defineStore('auth', () => {
           user.value = null
           saveCachedUser(null)
           sessionCheckFailed.value = true
-          saveExplicitLoginRequired(true)
           return
         }
       }
@@ -123,16 +122,12 @@ export const useAuthStore = defineStore('auth', () => {
           status = await authApi.getStatus()
         } catch (error) {
           sessionCheckFailed.value = isTransientSessionError(error)
-          saveExplicitLoginRequired(sessionCheckFailed.value)
           status = null
         }
       }
 
       user.value = status
       saveCachedUser(status)
-      if (!sessionCheckFailed.value) {
-        saveExplicitLoginRequired(false)
-      }
     } finally {
       isLoading.value = false
       isInitialized.value = true
@@ -247,7 +242,6 @@ export const useAuthStore = defineStore('auth', () => {
         sessionCheckFailed.value = false
       } else if (isTransientSessionError(error)) {
         sessionCheckFailed.value = true
-        saveExplicitLoginRequired(true)
       }
       throw error
     } finally {

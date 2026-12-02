@@ -167,7 +167,8 @@ describe('schedule and to-do overflow actions', () => {
     expect(overflowMenu).toContain("align: 'left'")
     expect(overflowMenu).toContain("placement: 'below'")
     expect(scheduleList).toContain('align="right"')
-    expect(todoDetailModal).toContain('align="right"')
+    // The to-do report menu picks its side from where its trigger sits (TodoDetailModal.behavior.test.ts).
+    expect(todoDetailModal).toContain(':align="reportMenuAlign"')
     // The member menu takes the defaults, so it stays where it was.
     expect(dutyHeaderControls).not.toContain('align="right"')
     expect(dutyHeaderControls).not.toContain('placement=')

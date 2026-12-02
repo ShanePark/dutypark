@@ -1215,7 +1215,7 @@ async function handleTodoUntagSelf(todo: Pick<LocalTodo, 'id' | 'title'>) {
     title: 'duty.todo.messages.untagTitle',
     message: 'duty.todo.messages.untagConfirm',
     params: { title: todo.title },
-    confirmLabel: 'duty.untagConfirm.action',
+    confirmLabel: 'duty.todo.messages.untagAction',
     destructive: true,
   })) return
   if (pendingTodoStatusIds.value.has(todo.id)) return
@@ -1897,6 +1897,7 @@ async function showExcelUploadModal() {
       @untag-self="handleTodoUntagSelf"
       @report="openTodoReport"
       @back-to-list="handleTodoBackToList"
+      @assignees-updated="applyTodoUpdate"
     />
 
     <DDayModal

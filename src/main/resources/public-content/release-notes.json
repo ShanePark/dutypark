@@ -40,6 +40,14 @@
         }
       },
       "entries": {
+        "pr-454": {
+          "title": "이슈처럼 보는 할 일 상세",
+          "changes": [
+            "할 일 상세를 본문과 상태·마감일·담당자·참여자 속성으로 나눠 보여 줍니다.",
+            "참여자 누구나 상세 화면에서 바로 담당자를 바꿀 수 있고, 새로 지정된 사람에게만 알림이 갑니다.",
+            "iOS 할 일 보드에서 카드 글자가 열 아래로 비치던 문제와 웹에서 잠시 연결이 끊긴 뒤 새로고침해도 로그인이 풀리던 문제를 고쳤습니다."
+          ]
+        },
         "pr-453": {
           "title": "영어 약관과 오늘 요일 강조",
           "changes": [
@@ -2235,6 +2243,14 @@
         }
       },
       "entries": {
+        "pr-454": {
+          "title": "Issue-style to-do detail",
+          "changes": [
+            "The to-do detail separates the description from its status, due date, assignees and participants.",
+            "Any participant can change assignees right in the detail, and only newly assigned people are notified.",
+            "On iOS, card text no longer shows below board columns, and on the web a reload after a brief connection problem keeps you signed in."
+          ]
+        },
         "pr-453": {
           "title": "English policies and today's weekday",
           "changes": [
@@ -4393,6 +4409,19 @@
     }
   },
   "items": [
+    {
+      "id": "pr-454",
+      "version": "2026.12.02.02",
+      "date": "2026-12-02",
+      "pr": 454,
+      "url": "https://github.com/ShanePark/dutypark/pull/454",
+      "category": "improvement",
+      "areas": [
+        "todo",
+        "notifications",
+        "ui"
+      ]
+    },
     {
       "id": "pr-453",
       "version": "2026.12.02",

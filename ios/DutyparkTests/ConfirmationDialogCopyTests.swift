@@ -35,8 +35,8 @@ final class ConfirmationDialogCopyTests: XCTestCase {
         // Todo
         Expected(table: "Todo", key: "todo.confirm.deleteTitle", ko: "할 일을 삭제할까요?", en: "Delete this to-do?"),
         Expected(table: "Todo", key: "todo.action.delete", ko: "삭제", en: "Delete"),
-        Expected(table: "Todo", key: "todo.confirm.leaveTitle", ko: "내 태그를 해제할까요?", en: "Remove your tag?"),
-        Expected(table: "Todo", key: "todo.confirm.leaveAction", ko: "해제", en: "Remove"),
+        Expected(table: "Todo", key: "todo.confirm.leaveTitle", ko: "참여를 취소할까요?", en: "Leave this to-do?"),
+        Expected(table: "Todo", key: "todo.confirm.leaveAction", ko: "참여 취소", en: "Leave"),
         Expected(table: "Todo", key: "todo.confirm.discardTitle", ko: "변경 사항을 버릴까요?", en: "Discard changes?"),
         Expected(table: "Todo", key: "todo.confirm.discardAction", ko: "버리기", en: "Discard"),
         Expected(table: "Todo", key: "todo.confirm.clearCompletedTitle", ko: "완료 항목을 정리할까요?", en: "Clear completed items?"),

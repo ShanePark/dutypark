@@ -432,7 +432,7 @@ struct TodoViewModelTests {
     }
 
     @Test
-    func todoDetailFooterOwnActionsIncludeStatusEditAndDelete() throws {
+    func todoDetailFooterOwnActionsAreEditAndDeleteWithoutStatus() throws {
         let root = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent()
             .deletingLastPathComponent()
@@ -451,11 +451,17 @@ struct TodoViewModelTests {
         let footerStart = try #require(
             source.range(of: "private var footer: some View", range: headerStart.upperBound..<source.endIndex)
         )
+        let footerEnd = try #require(
+            source.range(of: "private var reportMenu: some View", range: footerStart.upperBound..<source.endIndex)
+        )
         let header = String(source[headerStart.lowerBound..<headerEnd.lowerBound])
-        let footer = String(source[footerStart.lowerBound..<source.endIndex])
+        let footer = String(source[footerStart.lowerBound..<footerEnd.lowerBound])
 
-        #expect(!header.contains("statusAction"))
-        #expect(footer.contains("statusAction"))
+        #expect(!header.contains("statusMenu"))
+        // The status menu sits in the property table's 상태 row (R3), not in the footer (R8).
+        #expect(!footer.contains("statusMenu"))
+        #expect(!footer.contains("statusControl"))
+        #expect(!footer.contains("statusAction"))
         #expect(footer.contains(#"title: todoLocalized("common.edit")"#))
         #expect(footer.contains(#"title: todoLocalized("todo.action.delete")"#))
         #expect(footer.contains(#"title: todoLocalized("todo.action.leaveTag")"#))
@@ -1104,9 +1110,11 @@ struct TodoViewModelTests {
             encoding: .utf8
         )
 
-        #expect(source.contains(
-            ".frame(maxWidth: .infinity, minHeight: DPSize.minimumTouchTarget)"
-        ))
+        for name in ["TodoModalBorderedAction", "TodoModalDestructiveAction", "TodoModalLeaveAction"] {
+            let start = try #require(source.range(of: "private struct \(name): View"))
+            let action = String(source[start.lowerBound...].prefix(900))
+            #expect(action.contains(".frame(maxWidth: .infinity)"), "\(name) fills its share of the footer")
+        }
     }
 
     @Test
@@ -1128,6 +1136,20 @@ struct TodoViewModelTests {
             "todo.error.load",
             "todo.error.clearCompleted",
             "todo.success.clearCompletedTitle",
+            "todo.detail.createdBy",
+            "todo.detail.authorSelf",
+            "todo.detail.due",
+            "todo.detail.participantsCount",
+            "todo.detail.participantsSummary",
+            "todo.detail.participantsSummaryOthers",
+            "todo.detail.authorBadge",
+            "todo.detail.assignedBadge",
+            "todo.action.assign",
+            "todo.action.change",
+            "todo.assigneePicker.selectedCount",
+            "todo.error.replaceAssignees",
+            "common.cancel",
+            "common.done",
             "common.close",
             "common.edit",
             "common.save"
@@ -1798,6 +1820,10 @@ private actor FakeTodoRepository: TodoRepository {
     }
 
     func leaveTag(id: TodoID) async throws {}
+
+    func replaceAssignees(id: TodoID, assigneeIDs: [MemberID]) async throws -> TodoDTO {
+        try todo(id: id)
+    }
 
     func clearCompleted(todoIDs: [TodoID]) async throws -> TodoCompletedCleanupResponse {
         completedCleanupIDs = todoIDs

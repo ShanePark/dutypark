@@ -30,9 +30,23 @@ describe('todo bulk cleanup API contract', () => {
 })
 
 describe('todo assignee API contract', () => {
-  // Assignees change only through the owner's create and edit form.
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
+
+  // Assignees change as a whole list, never one member at a time.
   it('has no inline assign or unassign calls', () => {
     expect(todoApi).not.toHaveProperty('assign')
     expect(todoApi).not.toHaveProperty('unassign')
+  })
+
+  it('replaces the whole assignee list in one request and returns the updated to-do', async () => {
+    const updated = { id: 't1', assignees: [{ id: 1, name: 'Me' }, { id: 7, name: 'Kim' }] }
+    vi.mocked(apiClient.put).mockResolvedValue({ data: updated })
+
+    await expect(todoApi.replaceAssignees('t1', [1, 7])).resolves.toEqual(updated)
+
+    expect(apiClient.put).toHaveBeenCalledTimes(1)
+    expect(apiClient.put).toHaveBeenCalledWith('/todos/t1/assignees', { assigneeIds: [1, 7] })
   })
 })

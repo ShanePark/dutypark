@@ -136,59 +136,19 @@ struct TodoMemberTagTests {
         ])
     }
 
-    /// The detail's author row is a plain chip: the row titles name the roles, so an
-    /// assigned author goes without the badge.
+    /// The detail's assignee rows are plain: the row title names the role, so no chip is
+    /// badged, while the card on the same to-do still badges its assignees.
     @Test
-    func detailAuthorRowShowsTheAuthorUnbadged() throws {
-        let owner = member(7, "박태호")
-        let assigned = makeTodo(
-            isTagged: true, owner: "박태호", taggedByMember: owner,
-            tags: [member(42, "나")], assignees: [owner]
-        )
-        #expect(TodoMemberTagAdapter.detailAuthorItems(of: assigned) == [DPMemberTagItem(memberID: 7, name: "박태호")])
-        let notAssigned = makeTodo(
-            isTagged: true, owner: "박태호", taggedByMember: owner,
-            tags: [member(42, "나")], assignees: [member(42, "나")]
-        )
-        #expect(TodoMemberTagAdapter.detailAuthorItems(of: notAssigned) == [DPMemberTagItem(memberID: 7, name: "박태호")])
-        let detail = try source(of: "Dutypark/Features/Todo/TodoModalViews.swift")
-        #expect(detail.contains("TodoMemberTagAdapter.detailAuthorItems(of: currentTodo)"))
-    }
-
-    /// The detail's tag row keeps every tagged member, assignees included, as plain chips:
-    /// the assignee row already names them, so nobody is badged here.
-    @Test
-    func detailTagRowKeepsAssigneesUnbadged() throws {
-        let todo = makeTodo(
-            isTagged: true, owner: "박태호", taggedByMember: member(7, "박태호"),
-            tags: [member(42, "나"), member(3, "이동현"), member(6, "박재현")],
-            assignees: [member(7, "박태호"), member(3, "이동현")]
-        )
-        #expect(TodoMemberTagAdapter.detailTagItems(of: todo) == [
-            DPMemberTagItem(memberID: 42, name: "나"),
-            DPMemberTagItem(memberID: 3, name: "이동현"),
-            DPMemberTagItem(memberID: 6, name: "박재현"),
-        ])
-        let detail = try source(of: "Dutypark/Features/Todo/TodoModalViews.swift")
-        #expect(detail.contains("TodoMemberTagAdapter.detailTagItems(of: currentTodo)"))
-    }
-
-    /// Every people row in the detail draws the same neutral chip: no badge, no author
-    /// outline, the same size, whatever role the row names.
-    @Test
-    func detailPeopleRowsDrawTheSamePlainChip() {
+    func detailAssigneeRowsDrawPlainItems() {
         let owner = member(7, "박태호")
         let todo = makeTodo(
             isTagged: true, owner: "박태호", taggedByMember: owner,
             tags: [member(42, "나"), member(3, "이동현")],
             assignees: [owner, member(42, "나"), member(3, "이동현")]
         )
-        let rows = TodoMemberTagAdapter.detailAuthorItems(of: todo)
-            + TodoMemberTagAdapter.detailAssigneeItems(of: todo, accountID: 42)
-            + TodoMemberTagAdapter.detailTagItems(of: todo)
-        #expect(rows.count == 6)
+        let rows = TodoMemberTagAdapter.detailAssigneeItems(of: todo, accountID: 42)
+        #expect(rows.count == 3)
         #expect(rows.allSatisfy { $0.highlightRole == nil && !$0.isAuthor })
-        // The card on the same to-do still badges its assignees.
         #expect(TodoMemberTagAdapter.cardItems(of: todo, accountID: 42).allSatisfy { $0.highlightRole != nil })
     }
 
@@ -299,10 +259,9 @@ struct TodoMemberTagTests {
         #expect(!source.contains("todo.field.assigneeShort"))
     }
 
-    /// The detail's assignee row is read-only: only the members actually assigned, the
-    /// account named "me". The row title already says they are assignees, so no chip is
-    /// badged. Nobody assigned, no row. Only the owner changes assignees, through the edit
-    /// form, so the detail mounts no picker and makes no assignment call.
+    /// The detail's assignee row lists only the members actually assigned, the account
+    /// named "me", unbadged. Every participant changes them through the detail's picker
+    /// sheet (R6), which saves the whole list at once rather than per member.
     @Test
     func detailAssigneeRowShowsOnlyTheAssigneesUnbadged() throws {
         let me = todoLocalized("todo.field.me")
@@ -333,7 +292,7 @@ struct TodoMemberTagTests {
 
         let detail = try source(of: "Dutypark/Features/Todo/TodoModalViews.swift")
         #expect(detail.contains("TodoMemberTagAdapter.detailAssigneeItems(of: currentTodo, accountID: accountID)"))
-        #expect(!detail.contains("TodoAssigneePicker("))
+        #expect(detail.contains("TodoAssigneeEditorView("))
         #expect(!detail.contains("setAssignment"))
     }
 
@@ -375,8 +334,8 @@ struct TodoMemberTagTests {
         let assignees = try #require(source.range(of: "TodoFormSection(title: todoLocalized(\"todo.field.assignees\"))"))
         #expect(tags.lowerBound < assignees.lowerBound)
         #expect(source.contains("todoLocalized(\"todo.field.assigneeTagHint\")"))
-        #expect(todoLocalized("todo.field.assigneeTagHint", locale: Locale(identifier: "ko")) == "친구를 태그하면 담당자로 지정할 수 있습니다.")
-        #expect(todoLocalized("todo.field.assigneeTagHint", locale: Locale(identifier: "en")) == "Tag friends to assign them.")
+        #expect(todoLocalized("todo.field.assigneeTagHint", locale: Locale(identifier: "ko")) == "참여자를 추가하면 담당자로 지정할 수 있습니다.")
+        #expect(todoLocalized("todo.field.assigneeTagHint", locale: Locale(identifier: "en")) == "Add participants to assign them.")
     }
 
     /// The account's own pill wears the account's photo, as its card chip does: the
@@ -429,19 +388,22 @@ struct TodoMemberTagTests {
     }
 
     @Test
-    func taggedTodoExposesStatusAndUntagActionsInTheFooter() throws {
+    func taggedTodoFooterHoldsLeaveAndReportButNotStatus() throws {
         let source = try source(of: "Dutypark/Features/Todo/TodoModalViews.swift")
 
         let footerStart = try #require(source.range(of: "private var footer: some View"))
         let footerEnd = try #require(
             source.range(
-                of: "private struct TodoModalBorderedAction",
+                of: "private var reportMenu: some View",
                 range: footerStart.upperBound..<source.endIndex
             )
         )
         let footer = String(source[footerStart.lowerBound..<footerEnd.lowerBound])
 
-        #expect(footer.contains("statusAction"))
+        // The status menu moved to the property table's status row (R3, R8).
+        #expect(!footer.contains("statusMenu"))
+        #expect(!footer.contains("statusControl"))
+        #expect(!footer.contains("statusAction"))
         #expect(footer.contains("if currentTodo.isTagged"))
         #expect(footer.contains(#"title: todoLocalized("todo.action.leaveTag")"#))
         #expect(footer.contains("reportMenu"))
@@ -464,12 +426,11 @@ struct TodoMemberTagTests {
         let source = try source(of: "Dutypark/Features/Todo/TodoModalViews.swift")
         let actionsStart = try #require(source.range(of: "private var secondaryActions: some View"))
         let menuStart = try #require(source.range(of: "private var reportMenu: some View"))
-        let labelStart = try #require(source.range(of: "private struct TodoModalFooterActionLabel: View"))
+        let labelStart = try #require(source.range(of: "private struct TodoDetailStatusMenuLabel: View"))
         let editStart = try #require(source.range(of: "private struct TodoModalBorderedAction: View"))
         let destructiveStart = try #require(source.range(of: "private struct TodoModalDestructiveAction: View"))
         let actions = String(source[actionsStart.lowerBound..<menuStart.lowerBound])
         let menu = String(source[menuStart.lowerBound..<labelStart.lowerBound])
-        let label = String(source[labelStart.lowerBound..<editStart.lowerBound])
         let edit = String(source[editStart.lowerBound..<destructiveStart.lowerBound])
 
         #expect(edit.contains(".buttonStyle(DPOutlineButtonStyle())"))
@@ -478,7 +439,6 @@ struct TodoMemberTagTests {
         #expect(edit.contains(".minimumScaleFactor(0.8)"))
         #expect(!actions.contains("color: DPColor.accent"), "Edit is neutral, not blue")
         #expect(!actions.contains("model.emitHaptic("), "The outline styles own the press feedback")
-        #expect(label.contains(".font(DPTypography.bodyMedium)"), "The status action matches its neighbours' size")
         #expect(menu.contains(".stroke(DPColor.borderPrimary, lineWidth: DPChrome.borderWidth)"))
         #expect(menu.contains("RoundedRectangle(cornerRadius: DPRadius.standard)"))
     }

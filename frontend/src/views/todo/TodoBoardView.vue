@@ -326,6 +326,22 @@ function collectOrderedIds(container: Element | null): string[] {
   return orderedIds
 }
 
+// Swaps in a to-do whose status did not change, such as after an assignee change, keeping its place.
+function applyTodoUpdate(updatedTodo: Todo) {
+  if (selectedTodo.value?.id === updatedTodo.id) {
+    selectedTodo.value = updatedTodo
+  }
+  const currentBoard = board.value
+  if (!currentBoard) return
+  const replace = (todos: Todo[]) => todos.map((todo) => todo.id === updatedTodo.id ? updatedTodo : todo)
+  board.value = {
+    ...currentBoard,
+    todo: replace(currentBoard.todo),
+    inProgress: replace(currentBoard.inProgress),
+    done: replace(currentBoard.done),
+  }
+}
+
 function reconcileTodoStatus(updatedTodo: Todo, orderedIds: string[] = []) {
   // Keep the successful PATCH response visible immediately. The board refresh
   // below is still useful for canonical ordering and other viewers, but it is
@@ -1014,6 +1030,7 @@ onBeforeUnmount(() => {
       @untag-self="handleUntagSelf"
       @report="openTodoReport"
       @back-to-list="handleBackToList"
+      @assignees-updated="applyTodoUpdate"
     />
 
     <ReportModal

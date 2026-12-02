@@ -916,6 +916,16 @@ final class TodoViewModel: ObservableObject {
         }
     }
 
+    /// Saves the picker's whole selection. An unchanged selection makes no request and
+    /// stays silent; otherwise the outcome feedback comes from `performMutation`.
+    func replaceAssignees(todo: TodoDTO, ids: [MemberID]) async -> Bool {
+        guard Set(ids) != Set(todo.assignees.compactMap(\.id)) else { return true }
+        guard ensureOnlineMutationAllowed() else { return false }
+        return await performMutation(errorKey: "todo.error.replaceAssignees", expectedTodoID: todo.uuid) {
+            try await repository.replaceAssignees(id: todo.uuid, assigneeIDs: ids)
+        }
+    }
+
     @discardableResult
     func clearCompleted(todoIDs: [TodoID]) async -> TodoCompletedCleanupResponse? {
         guard !todoIDs.isEmpty, !isSaving else { return nil }

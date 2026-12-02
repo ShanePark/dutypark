@@ -553,7 +553,7 @@ function onUploadError(message: string) {
           </div>
 
           <div v-if="friends.length > 0 || tagFriendIds.length > 0" class="todo-add-modal-side-section">
-            <label class="form-label">{{ t('duty.todo.fields.friendTag') }}</label>
+            <label class="form-label">{{ t('duty.todo.fields.participants') }}</label>
             <FriendTagSelector
               v-model="tagFriendIds"
               :friends="friends"

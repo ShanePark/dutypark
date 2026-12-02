@@ -72,7 +72,10 @@ describe('auth store redirect handling', async () => {
     authFailureHandler = null
     impersonationExpiredHandler = null
     localStorageMock.getItem.mockReset()
-    localStorageMock.getItem.mockReturnValue(null)
+    const storage = new Map<string, string>()
+    localStorageMock.getItem.mockImplementation(key => storage.get(key) ?? null)
+    localStorageMock.setItem.mockImplementation((key: string, value: string) => storage.set(key, value))
+    localStorageMock.removeItem.mockImplementation((key: string) => storage.delete(key))
     localStorageMock.setItem.mockClear()
     localStorageMock.removeItem.mockClear()
     vi.mocked(authApi.login).mockReset()
@@ -144,10 +147,7 @@ describe('auth store redirect handling', async () => {
     [{ code: 'ECONNABORTED' }, 'timeout'],
     [{ response: { status: 503 } }, 'server error'],
   ])('uses a safe guest state when the startup session check fails due to %s (%s)', async (error, _label) => {
-    localStorageMock.getItem.mockImplementation((key: string) => {
-      if (key === 'dp-login-member') return JSON.stringify(member)
-      return null
-    })
+    localStorageMock.setItem('dp-login-member', JSON.stringify(member))
     vi.mocked(authApi.getStatus).mockRejectedValue(error)
     const store = useAuthStore()
 
@@ -157,10 +157,15 @@ describe('auth store redirect handling', async () => {
     expect(store.user).toBeNull()
     expect(store.isLoggedIn).toBe(false)
     expect(store.sessionCheckFailed).toBe(true)
-    expect(localStorageMock.setItem).toHaveBeenCalledWith('dp-session-recovery-login-required', 'true')
-    expect(localStorageMock.removeItem).not.toHaveBeenCalledWith('dp-session-recovery-login-required')
     expect(authApi.refresh).not.toHaveBeenCalled()
     expect(localStorageMock.removeItem).toHaveBeenCalledWith('dp-login-member')
+
+    vi.mocked(authApi.getStatus).mockResolvedValue(member)
+    setActivePinia(createPinia())
+    const reloadedStore = useAuthStore()
+    await reloadedStore.initialize()
+    expect(reloadedStore.user).toEqual(member)
+    expect(reloadedStore.sessionCheckFailed).toBe(false)
   })
 
   it('treats an invalid or missing refresh session as a normal guest state', async () => {
@@ -175,7 +180,7 @@ describe('auth store redirect handling', async () => {
     expect(authApi.refresh).toHaveBeenCalledTimes(1)
   })
 
-  it('surfaces a transient refresh failure without silently authenticating after recovery', async () => {
+  it('stays in guest state after a transient refresh failure and retries on reload', async () => {
     vi.mocked(authApi.getStatus).mockResolvedValueOnce(null)
     vi.mocked(authApi.refresh).mockRejectedValue({ response: { status: 500 } })
     const store = useAuthStore()
@@ -184,19 +189,40 @@ describe('auth store redirect handling', async () => {
 
     expect(store.isLoggedIn).toBe(false)
     expect(store.sessionCheckFailed).toBe(true)
-    expect(localStorageMock.setItem).toHaveBeenCalledWith('dp-session-recovery-login-required', 'true')
-    expect(localStorageMock.removeItem).not.toHaveBeenCalledWith('dp-session-recovery-login-required')
 
-    vi.mocked(authApi.getStatus).mockResolvedValue(member)
-    vi.mocked(authApi.refresh).mockResolvedValue({ expiresIn: 3600 })
+    vi.mocked(authApi.getStatus).mockResolvedValueOnce(null).mockResolvedValueOnce(member)
+    vi.mocked(authApi.refresh).mockResolvedValueOnce({ expiresIn: 3600 })
     await store.initialize()
 
     expect(store.isLoggedIn).toBe(false)
     expect(authApi.getStatus).toHaveBeenCalledTimes(1)
     expect(authApi.refresh).toHaveBeenCalledTimes(1)
+
+    setActivePinia(createPinia())
+    const reloadedStore = useAuthStore()
+    await reloadedStore.initialize()
+    expect(authApi.refresh).toHaveBeenCalledTimes(2)
+    expect(authApi.getStatus).toHaveBeenCalledTimes(3)
+    expect(reloadedStore.user).toEqual(member)
+    expect(reloadedStore.sessionCheckFailed).toBe(false)
   })
 
-  it('keeps the recovered browser in guest state across reloads until explicit login', async () => {
+  it('rechecks the session on reload after a transient checkAuth failure', async () => {
+    const store = useAuthStore()
+    const error = { code: 'ERR_NETWORK' }
+    vi.mocked(authApi.getStatus).mockRejectedValueOnce(error).mockResolvedValue(member)
+
+    await expect(store.checkAuth()).rejects.toEqual(error)
+    expect(store.sessionCheckFailed).toBe(true)
+
+    setActivePinia(createPinia())
+    const reloadedStore = useAuthStore()
+    await reloadedStore.initialize()
+    expect(reloadedStore.user).toEqual(member)
+    expect(reloadedStore.sessionCheckFailed).toBe(false)
+  })
+
+  it('keeps a browser with an existing explicit-login requirement in guest state on reload', async () => {
     localStorageMock.getItem.mockImplementation((key: string) => {
       if (key === 'dp-login-member') return JSON.stringify(member)
       if (key === 'dp-session-recovery-login-required') return 'true'
