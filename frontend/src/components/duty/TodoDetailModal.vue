@@ -532,7 +532,8 @@ function saveEdit() {
 }
 
 async function handleClose() {
-  if (isHandlingClose || isUploading.value) return
+  // A late assignee response would land on whichever to-do is open by then.
+  if (isHandlingClose || isUploading.value || isSavingAssignees.value) return
   isHandlingClose = true
   try {
     if (hasUnsavedEditChanges() && !(await confirmDiscardChanges())) return
@@ -604,7 +605,7 @@ function onUploadError(message: string) {
           type="button"
           @click="handleClose"
           class="p-2 hover-close-btn rounded-full transition flex-shrink-0 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
-          :disabled="isUploading"
+          :disabled="isUploading || isSavingAssignees"
           :aria-label="t('common.actions.close')"
           :title="t('common.actions.close')"
         >
@@ -682,7 +683,6 @@ function onUploadError(message: string) {
                   :ref="setAssigneeTrigger"
                   type="button"
                   class="todo-detail-change-button -mr-1 min-h-11 shrink-0 px-3"
-                  :aria-expanded="isEditingAssignees"
                   :disabled="statusChangePending"
                   @click="startAssigneeEdit"
                 >{{ t('common.actions.change') }}</button>
@@ -692,7 +692,6 @@ function onUploadError(message: string) {
                 :ref="setAssigneeTrigger"
                 type="button"
                 class="todo-detail-assign-button flex min-h-11 w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-dashed border-dp-accent-border bg-dp-accent-soft px-3 text-sm font-bold text-dp-accent transition hover:bg-dp-accent-soft-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-accent-ring disabled:cursor-not-allowed disabled:opacity-50"
-                :aria-expanded="isEditingAssignees"
                 :disabled="statusChangePending"
                 @click="startAssigneeEdit"
               >
@@ -786,7 +785,6 @@ function onUploadError(message: string) {
                 :ref="setAssigneeTrigger"
                 type="button"
                 class="todo-detail-change-button -mr-2 min-h-8 px-2"
-                :aria-expanded="isEditingAssignees"
                 :disabled="statusChangePending"
                 @click="startAssigneeEdit"
               >{{ t('common.actions.change') }}</button>
@@ -821,7 +819,6 @@ function onUploadError(message: string) {
               :ref="setAssigneeTrigger"
               type="button"
               class="todo-detail-assign-button flex min-h-10 w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-dashed border-dp-accent-border bg-dp-accent-soft px-3 text-sm font-bold text-dp-accent transition hover:bg-dp-accent-soft-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-accent-ring disabled:cursor-not-allowed disabled:opacity-50"
-              :aria-expanded="isEditingAssignees"
               :disabled="statusChangePending"
               @click="startAssigneeEdit"
             >
@@ -942,7 +939,8 @@ function onUploadError(message: string) {
             <button
               v-if="showBackToList"
               @click="emit('backToList')"
-              class="flex min-h-11 w-full items-center justify-center gap-1 px-3 py-2 text-sm rounded-lg transition btn-outline cursor-pointer sm:w-auto sm:flex-none"
+              :disabled="isSavingAssignees"
+              class="flex min-h-11 w-full items-center justify-center gap-1 px-3 py-2 text-sm rounded-lg transition btn-outline cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto sm:flex-none"
               :title="t('duty.todo.actions.backToList')"
             >
               <List class="w-4 h-4" />
@@ -962,7 +960,7 @@ function onUploadError(message: string) {
                   type="button"
                   class="todo-detail-primary-action flex min-h-11 min-w-0 w-full cursor-pointer items-center justify-center gap-1 rounded-lg border border-dp-danger-border bg-dp-danger-soft px-3 py-2 text-center text-sm font-bold text-dp-danger transition hover:bg-dp-danger-soft-hover disabled:cursor-not-allowed disabled:opacity-50"
                   @click="emit('untagSelf', { id: todo.id, title: todo.title })"
-                  :disabled="statusChangePending"
+                  :disabled="statusChangePending || isSavingAssignees"
                 >
                   <X class="h-4 w-4 flex-shrink-0" />
                   <span class="min-w-0 whitespace-normal break-words text-center leading-tight">{{ t('duty.todo.actions.removeTag') }}</span>
@@ -971,7 +969,7 @@ function onUploadError(message: string) {
                 <template v-if="!isTaggedTodo">
                   <button
                     @click="enterEditMode"
-                    :disabled="statusChangePending"
+                    :disabled="statusChangePending || isSavingAssignees"
                     class="todo-detail-primary-action flex min-h-11 min-w-0 w-full cursor-pointer items-center justify-center gap-1 rounded-lg border border-dp-accent-border px-3 py-2 text-center text-sm text-dp-accent transition hover:bg-dp-accent-soft disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <Pencil class="w-4 h-4 flex-shrink-0" />
@@ -979,7 +977,7 @@ function onUploadError(message: string) {
                   </button>
                   <button
                     @click="emit('delete', { id: todo.id, title: todo.title })"
-                    :disabled="statusChangePending"
+                    :disabled="statusChangePending || isSavingAssignees"
                     class="todo-detail-primary-action flex min-h-11 min-w-0 w-full cursor-pointer items-center justify-center gap-1 rounded-lg border border-dp-danger-border px-3 py-2 text-center text-sm text-dp-danger transition hover:bg-dp-danger-soft disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <Trash2 class="w-4 h-4 flex-shrink-0" />

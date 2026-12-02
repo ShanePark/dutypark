@@ -346,7 +346,8 @@ describe('TodoDetailModal assignees', () => {
     expect(String(assign.props.class)).toContain('border-dp-accent-border')
     expect(String(assign.props.class)).toContain('bg-dp-accent-soft')
     expect(String(assign.props.class)).toContain('text-dp-accent')
-    expect(assign.props['aria-expanded']).toBe(false)
+    // It hides while editing, so it never reports an expanded state.
+    expect(assign.props['aria-expanded']).toBeUndefined()
 
     triggerHost(assign, 'onClick')
     await settle()
@@ -366,7 +367,7 @@ describe('TodoDetailModal assignees', () => {
     it(`edits in place from Change for ${viewer}, with every participant and the assignees checked`, async () => {
       const { root } = await mountDetail(false, { todo: detail, currentMemberId: 1 })
       const change = changeButton(root)!
-      expect(change.props['aria-expanded']).toBe(false)
+      expect(change.props['aria-expanded']).toBeUndefined()
       expect(editor(root)).toBeNull()
 
       triggerHost(change, 'onClick')
@@ -502,6 +503,56 @@ describe('TodoDetailModal assignees', () => {
     expect(mocks.showError).not.toHaveBeenCalled()
     expect(hostFocusedNode()).toBe(changeButton(root))
   })
+
+  // A late response would otherwise finish the edit on, or report its failure over, whichever
+  // to-do is open by then.
+  it('cannot be closed while assignees save, and closes normally once the save settles', async () => {
+    let reject!: (error: unknown) => void
+    mocks.replaceAssignees.mockReturnValue(new Promise((_, fail) => { reject = fail }))
+    const { root, state } = await mountDetail(false, { todo: ownedTodo, currentMemberId: 1, showBackToList: true })
+    triggerHost(changeButton(root)!, 'onClick')
+    await settle()
+    triggerHost(rows(root)[2]!, 'onClick')
+    triggerHost(buttonWithText(root, 'common.actions.done')!, 'onClick')
+    await settle()
+
+    expect(closeButton(root).props.disabled).toBe(true)
+    expect(buttonWithText(root, 'duty.todo.actions.list')!.props.disabled).toBe(true)
+    triggerHost(closeButton(root), 'onClick')
+    await settle()
+    expect(state.closed).toBe(0)
+    expect(editor(root)).not.toBeNull()
+
+    reject(new Error('nope'))
+    await settle()
+    expect(closeButton(root).props.disabled).toBe(false)
+    triggerHost(closeButton(root), 'onClick')
+    await settle()
+    expect(state.closed).toBe(1)
+  })
+
+  for (const [viewer, detail, actions] of [
+    ['the owner', ownedTodo, ['duty.todo.actions.edit', 'common.actions.delete']],
+    ['a tagged viewer', taggedTodo, ['duty.todo.actions.removeTag']],
+  ] as const) {
+    it(`disables the footer actions for ${viewer} while assignees save`, async () => {
+      let resolve!: (value: unknown) => void
+      mocks.replaceAssignees.mockReturnValue(new Promise(done => { resolve = done }))
+      const { root } = await mountDetail(false, { todo: detail, currentMemberId: 1 })
+      for (const label of actions) expect(buttonWithText(root, label)!.props.disabled).toBe(false)
+
+      triggerHost(changeButton(root)!, 'onClick')
+      await settle()
+      triggerHost(rows(root)[2]!, 'onClick')
+      triggerHost(buttonWithText(root, 'common.actions.done')!, 'onClick')
+      await settle()
+      for (const label of actions) expect(buttonWithText(root, label)!.props.disabled).toBe(true)
+
+      resolve(detail)
+      await settle()
+      for (const label of actions) expect(buttonWithText(root, label)!.props.disabled).toBe(false)
+    })
+  }
 
   it('shows the saved assignees from the response once the parent applies it', async () => {
     const updated = { ...ownedTodo, assignees: [{ id: 3, name: 'Lee' }] }
@@ -800,7 +851,7 @@ describe('TodoDetailModal assignee editing on a phone', () => {
   it('expands the assignee row in place, across the table, and hides the participants row', async () => {
     const { root } = await mountDetail(false, { todo: detail, currentMemberId: 1 })
     const change = buttonWithText(root, 'common.actions.change')!
-    expect(change.props['aria-expanded']).toBe(false)
+    expect(change.props['aria-expanded']).toBeUndefined()
     expect(String(change.props.class)).toContain('min-h-11')
     expect(byClass(root, 'todo-detail-participants-button')).not.toBeNull()
 

@@ -84,7 +84,7 @@ describe('TodoDetailModal status changes', () => {
   })
 
   it('expands the remaining detail actions across the mobile footer', () => {
-    expect(todoDetailModal).toMatch(/v-if="showBackToList"[\s\S]*?class="flex min-h-11 w-full items-center justify-center gap-1 px-3 py-2 text-sm rounded-lg transition btn-outline cursor-pointer sm:w-auto sm:flex-none"/)
+    expect(todoDetailModal).toMatch(/v-if="showBackToList"[\s\S]*?class="flex min-h-11 w-full items-center justify-center gap-1 px-3 py-2 text-sm rounded-lg transition btn-outline cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto sm:flex-none"/)
     expect(todoDetailModal).toMatch(/class="todo-detail-footer-actions flex min-w-0 w-full items-stretch justify-end gap-2 sm:w-auto sm:flex-none"/)
     expect(todoDetailModal).toMatch(/@click="enterEditMode"[\s\S]*?class="todo-detail-primary-action flex min-h-11/)
     expect(todoDetailModal).toMatch(/emit\('delete'[\s\S]*?class="todo-detail-primary-action flex min-h-11/)
