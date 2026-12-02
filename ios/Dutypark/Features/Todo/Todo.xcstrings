@@ -33,6 +33,22 @@
         }
       }
     },
+    "common.done" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "완료"
+          }
+        }
+      }
+    },
     "common.edit" : {
       "localizations" : {
         "en" : {
@@ -113,6 +129,38 @@
         }
       }
     },
+    "todo.action.assign" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assign"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "담당자 지정"
+          }
+        }
+      }
+    },
+    "todo.action.change" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "변경"
+          }
+        }
+      }
+    },
     "todo.action.clearCompleted" : {
       "localizations" : {
         "en" : {
@@ -166,13 +214,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Remove my tag"
+            "value" : "Leave to-do"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "내 태그 해제"
+            "value" : "참여 취소"
           }
         }
       }
@@ -269,6 +317,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "상태 변경"
+          }
+        }
+      }
+    },
+    "todo.assigneePicker.selectedCount" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld selected"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld명 선택"
           }
         }
       }
@@ -422,13 +486,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Remove"
+            "value" : "Leave"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "해제"
+            "value" : "참여 취소"
           }
         }
       }
@@ -438,13 +502,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This to-do will be removed from your board."
+            "value" : "This to-do will leave your list, and you'll be unassigned if you were an assignee."
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 할 일이 내 보드에서 제거됩니다."
+            "value" : "이 할 일이 내 목록에서 사라지고, 담당자였다면 담당도 해제됩니다."
           }
         }
       }
@@ -454,13 +518,153 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Remove your tag?"
+            "value" : "Leave this to-do?"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "내 태그를 해제할까요?"
+            "value" : "참여를 취소할까요?"
+          }
+        }
+      }
+    },
+    "todo.detail.assignedBadge" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assigned"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "담당"
+          }
+        }
+      }
+    },
+    "todo.detail.authorBadge" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Author"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "작성"
+          }
+        }
+      }
+    },
+    "todo.detail.authorSelf" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "you"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "나"
+          }
+        }
+      }
+    },
+    "todo.detail.createdBy" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Created by %1$@ · %2$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@ 작성"
+          }
+        }
+      }
+    },
+    "todo.detail.due" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Due"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "마감일"
+          }
+        }
+      }
+    },
+    "todo.detail.participantsCount" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Participants %lld"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "참여자 %lld"
+          }
+        }
+      }
+    },
+    "todo.detail.participantsSummary" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ and %2$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 외 %2$@"
+          }
+        }
+      }
+    },
+    "todo.detail.participantsSummaryOthers" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld other"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld others"
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld명"
           }
         }
       }
@@ -614,13 +818,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Couldn't remove your tag."
+            "value" : "Couldn't leave the to-do."
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "태그를 해제하지 못했습니다."
+            "value" : "참여를 취소하지 못했습니다."
           }
         }
       }
@@ -705,6 +909,22 @@
         }
       }
     },
+    "todo.error.replaceAssignees" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't change assignees."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "담당자를 바꾸지 못했습니다."
+          }
+        }
+      }
+    },
     "todo.error.status" : {
       "localizations" : {
         "en" : {
@@ -774,13 +994,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tag friends to assign them."
+            "value" : "Add participants to assign them."
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "친구를 태그하면 담당자로 지정할 수 있습니다."
+            "value" : "참여자를 추가하면 담당자로 지정할 수 있습니다."
           }
         }
       }
@@ -849,22 +1069,6 @@
         }
       }
     },
-    "todo.field.owner" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Owner"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "작성자"
-          }
-        }
-      }
-    },
     "todo.field.setDueDate" : {
       "localizations" : {
         "en" : {
@@ -902,13 +1106,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tagged friends"
+            "value" : "Participants"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "태그된 친구"
+            "value" : "참여자"
           }
         }
       }

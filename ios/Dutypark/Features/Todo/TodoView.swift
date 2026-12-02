@@ -2135,14 +2135,7 @@ nonisolated enum TodoMemberTagAdapter {
         return author + assigned + tagged
     }
 
-    /// The detail's people rows draw plain chips: each row's title names the role, so no
-    /// chip is badged. The author row holds the author.
-    static func detailAuthorItems(of todo: TodoDTO) -> [DPMemberTagItem] {
-        guard todo.isTagged else { return [] }
-        return items(of: todo)
-    }
-
-    /// The detail's assignee row: only the assigned members, the account named "me".
+    /// The detail's assignee row: only the assigned members, the account named "me", unbadged.
     static func detailAssigneeItems(of todo: TodoDTO, accountID: MemberID?) -> [DPMemberTagItem] {
         todo.assignees.map { assignee in
             guard let accountID, assignee.id == accountID else { return DPMemberTagItem(assignee) }
@@ -2155,9 +2148,62 @@ nonisolated enum TodoMemberTagAdapter {
         }
     }
 
-    /// The detail's tag row: every tagged member, assignees included.
-    static func detailTagItems(of todo: TodoDTO) -> [DPMemberTagItem] {
-        todo.tags.map { DPMemberTagItem($0) }
+    /// Everyone involved (R4): the author first, then every tagged member in tag order,
+    /// the account included and named "me". Each person appears once. The account's photo
+    /// comes from its profile, else the to-do's own record of it; when neither is known it
+    /// stays unknown, so the avatar still asks for one.
+    static func detailParticipants(
+        of todo: TodoDTO,
+        accountID: MemberID?,
+        accountPhoto: DPAccountProfilePhoto? = nil
+    ) -> [TodoParticipant] {
+        let assignedIDs = Set(todo.assignees.compactMap(\.id))
+        let records = todo.assignees + todo.tags
+        func participant(_ member: MemberPreviewDTO, isAuthor: Bool) -> TodoParticipant {
+            guard let accountID, member.id == accountID else {
+                return TodoParticipant(
+                    memberID: member.id,
+                    name: member.name,
+                    hasProfilePhoto: member.hasProfilePhoto,
+                    profilePhotoVersion: member.profilePhotoVersion,
+                    isAuthor: isAuthor,
+                    isAssigned: member.id.map(assignedIDs.contains) ?? false
+                )
+            }
+            return account(accountID, isAuthor: isAuthor)
+        }
+        func account(_ accountID: MemberID, isAuthor: Bool) -> TodoParticipant {
+            let record = records.first { $0.id == accountID }
+            return TodoParticipant(
+                memberID: accountID,
+                name: todoLocalized("todo.field.me"),
+                hasProfilePhoto: accountPhoto?.hasProfilePhoto ?? record?.hasProfilePhoto,
+                profilePhotoVersion: accountPhoto?.profilePhotoVersion ?? record?.profilePhotoVersion ?? 0,
+                isAuthor: isAuthor,
+                isAssigned: assignedIDs.contains(accountID)
+            )
+        }
+
+        let author: TodoParticipant
+        if todo.isTagged {
+            // An older shared to-do remembers its author by name alone.
+            author = todo.taggedByMember.map { participant($0, isAuthor: true) }
+                ?? TodoParticipant(memberID: nil, name: todo.owner, isAuthor: true)
+        } else if let accountID {
+            author = account(accountID, isAuthor: true)
+        } else {
+            author = TodoParticipant(memberID: nil, name: todo.owner, isAuthor: true)
+        }
+
+        var participants = [author]
+        var seenIDs = Set([author.memberID].compactMap { $0 })
+        for tag in todo.tags {
+            if let id = tag.id {
+                guard seenIDs.insert(id).inserted else { continue }
+            }
+            participants.append(participant(tag, isAuthor: false))
+        }
+        return participants
     }
 
     private static func authored(_ item: DPMemberTagItem) -> DPMemberTagItem {
@@ -2934,3 +2980,4 @@ extension TodoStatus {
         }
     }
 }
+

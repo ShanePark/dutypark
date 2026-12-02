@@ -4,6 +4,8 @@ This is the only source of truth for the feature. It records the product decisio
 
 Written 2026-11-29 against `dev` at `9a76f6b5`.
 
+> **Partly superseded (2026-12-02):** `docs/design/todo-detail-redesign.md` replaces D5, D11 and the detail-view parts of D7 and D10. Every participant can now change assignees from the detail view.
+
 ---
 
 ## 0. How to use this document

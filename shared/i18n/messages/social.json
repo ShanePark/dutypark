@@ -19,11 +19,6 @@
     "en": "Cancel",
     "ios": ["Social/social.action.cancelDialog"]
   },
-  "Social/social.action.done": {
-    "ko": "완료",
-    "en": "Done",
-    "ios": ["Social/social.action.done"]
-  },
   "Social/social.action.manage": {
     "ko": "관리",
     "en": "Manage",

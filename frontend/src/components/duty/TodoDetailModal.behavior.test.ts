@@ -1,40 +1,81 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick, reactive } from 'vue'
-import { createHostWrapper, findHostNode, findHostNodes, hostText, mountHost, triggerHost, type HostNode } from '@/test/hostRenderer'
+import { createHostWrapper, findHostNode, findHostNodes, hostFocusedNode, hostText, mountHost, triggerHost, type HostNode } from '@/test/hostRenderer'
 import type { TodoStatus } from '@/types'
 
 const mocks = vi.hoisted(() => ({
   confirmAction: vi.fn(),
+  showError: vi.fn(),
   listAttachments: vi.fn(),
+  replaceAssignees: vi.fn(),
+  isPhone: { value: false },
+  // The active Escape handlers, most recent last, as useEscapeKey keeps them.
+  escapeStack: [] as Array<() => void>,
 }))
+vi.mock('sweetalert2', () => ({ default: { isVisible: () => false, getPopup: () => null } }))
+vi.mock('@/composables/useEscapeKey', async () => {
+  const { onUnmounted, watch } = await import('vue')
+  const remove = (handler: () => void) => {
+    const index = mocks.escapeStack.indexOf(handler)
+    if (index > -1) mocks.escapeStack.splice(index, 1)
+  }
+  return {
+    useEscapeKey: (active: { value: boolean }, handler: () => void) => {
+      watch(() => active.value, (on) => {
+        remove(handler)
+        if (on) mocks.escapeStack.push(handler)
+      }, { immediate: true })
+      onUnmounted(() => remove(handler))
+    },
+  }
+})
+function pressEscape() {
+  mocks.escapeStack.at(-1)?.()
+}
 vi.mock('@/i18n', () => ({ translateGlobal: (key: string) => key, getCurrentLocale: () => 'ko' }))
-vi.mock('vue-i18n', () => ({ useI18n: () => ({ t: (key: string) => key, locale: { value: 'ko' } }) }))
+// The key, then any parameters, so the tests can read what each message is given.
+const translate = (key: string, params?: Record<string, unknown>) => params
+  ? `${key}(${Object.entries(params).map(([name, value]) => `${name}=${value}`).join(',')})`
+  : key
+vi.mock('vue-i18n', () => ({ useI18n: () => ({ t: translate, locale: { value: 'ko' } }) }))
 vi.mock('@/composables/useSwal', () => ({
-  useSwal: () => ({ showWarning: vi.fn(), showError: vi.fn(), confirmAction: mocks.confirmAction }),
+  useSwal: () => ({ showWarning: vi.fn(), showError: mocks.showError, confirmAction: mocks.confirmAction }),
 }))
+vi.mock('@/composables/useIsPhone', async () => {
+  const { ref } = await import('vue')
+  return { useIsPhone: () => ref(mocks.isPhone.value) }
+})
+vi.mock('@/api/todo', () => ({ todoApi: { replaceAssignees: mocks.replaceAssignees } }))
 vi.mock('@/composables/useSaveShortcut', () => ({ useSaveShortcut: () => {} }))
 vi.mock('@/api/attachment', () => ({ attachmentApi: { listAttachments: mocks.listAttachments } }))
 vi.mock('@lucide/vue', () => {
   const icon = defineComponent({ setup: () => () => h('span') })
   return {
     X: icon, MoreHorizontal: icon, Pencil: icon, Siren: icon, Trash2: icon, List: icon,
-    Calendar: icon, Clock: icon, CheckCircle2: icon, ChevronLeft: icon,
+    Calendar: icon, Clock: icon, CheckCircle2: icon, ChevronLeft: icon, ChevronRight: icon, Plus: icon, Check: icon,
   }
 })
-vi.mock('@/components/common/BaseModal.vue', () => ({
-  default: defineComponent({
-    props: ['isOpen'],
-    setup: (props, { slots }) => () => props.isOpen ? h('dialog', slots.default?.()) : null,
-  }),
-}))
+// Like the real modal, Escape closes it unless something opened later takes the key.
+vi.mock('@/components/common/BaseModal.vue', async () => {
+  const { toRef } = await import('vue')
+  const { useEscapeKey } = await import('@/composables/useEscapeKey')
+  return {
+    default: defineComponent({
+      props: ['isOpen'],
+      emits: ['close'],
+      setup: (props, { slots, emit }) => {
+        useEscapeKey(toRef(props, 'isOpen'), () => emit('close'))
+        return () => props.isOpen ? h('dialog', slots.default?.()) : null
+      },
+    }),
+  }
+})
 for (const path of [
-  '@/components/common/OverflowMenu.vue',
   '@/components/common/AttachmentGrid.vue',
   '@/components/common/CharacterCounter.vue',
   '@/components/common/DatePickerField.vue',
   '@/components/common/SaveShortcutHint.vue',
   '@/components/common/CopyTextButton.vue',
-  '@/components/todo/TodoStatusPicker.vue',
 ]) {
   vi.doMock(path, () => ({ default: defineComponent({ setup: () => () => null }) }))
 }
@@ -43,6 +84,10 @@ for (const [path, tag] of [
   ['@/components/common/FriendTagSelector.vue', 'friend-tag-selector'],
   ['@/components/common/MemberTagChips.vue', 'member-tag-chips'],
   ['@/components/todo/TodoAssigneePicker.vue', 'todo-assignee-picker'],
+  ['@/components/todo/TodoParticipantsSheet.vue', 'todo-participants-sheet'],
+  ['@/components/common/ProfileAvatar.vue', 'profile-avatar'],
+  ['@/components/todo/TodoStatusPicker.vue', 'todo-status-picker'],
+  ['@/components/common/OverflowMenu.vue', 'overflow-menu'],
 ] as const) {
   vi.doMock(path, () => ({
     default: defineComponent({
@@ -88,13 +133,19 @@ async function settle() {
   await nextTick()
 }
 async function mountDetail(startInEditMode = false, extraProps: Record<string, unknown> = {}) {
-  const state = reactive({ isOpen: false, closed: 0, updates: [] as Array<Record<string, unknown>> })
+  const state = reactive({
+    isOpen: false,
+    closed: 0,
+    updates: [] as Array<Record<string, unknown>>,
+    assigneeUpdates: [] as Array<Record<string, unknown>>,
+  })
   const mounted = mountHost(createHostWrapper(() => h(TodoDetailModal, {
     isOpen: state.isOpen,
     todo,
     startInEditMode,
     onClose: () => { state.closed += 1; state.isOpen = false },
     onUpdate: (data: Record<string, unknown>) => { state.updates.push(data) },
+    onAssigneesUpdated: (data: Record<string, unknown>) => { state.assigneeUpdates.push(data) },
     ...extraProps,
   })))
   apps.push(mounted.app)
@@ -113,9 +164,6 @@ function editButton(root: HostNode) {
 }
 function titleInput(root: HostNode) {
   return findHostNode(root, node => node.type === 'input' && node.props.type === 'text')!
-}
-function assigneeFlags(chips: HostNode) {
-  return (chips.props.members as Array<{ isAssignee?: boolean }>).map(member => member.isAssignee === true)
 }
 function closeButton(root: HostNode) {
   return findHostNode(root, node => node.type === 'button' && node.props['aria-label'] === 'common.actions.close')!
@@ -214,86 +262,327 @@ const names = (members: unknown) => (members as Array<{ name: string }>).map(mem
 describe('TodoDetailModal assignees', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    mocks.isPhone.value = false
     mocks.listAttachments.mockResolvedValue([])
     mocks.confirmAction.mockResolvedValue(true)
   })
 
-  // The detail only shows who is assigned; the owner changes assignees in the edit form.
-  // It has its own assignee row, so every people chip is plain: neutral, with no check badge.
-  it('shows only the actual assignees as plain chips, the viewer as Me', async () => {
-    const ownedTodo: DetailTodo = {
-      ...todo,
-      tags: [{ id: 7, name: 'Kim' }, { id: 3, name: 'Lee' }],
-      assignees: [{ id: 1, name: 'Me' }, { id: 7, name: 'Kim' }],
-      isAssignedToMe: true,
-    }
+  const ownedTodo: DetailTodo = {
+    ...todo,
+    tags: [{ id: 7, name: 'Kim' }, { id: 3, name: 'Lee' }],
+    assignees: [{ id: 1, name: 'Me' }, { id: 7, name: 'Kim' }],
+    isAssignedToMe: true,
+  }
+  const taggedTodo: DetailTodo = {
+    ...todo,
+    isTagged: true,
+    owner: 'Owner',
+    taggedByMember: { id: 9, name: 'Owner' },
+    // A repeated id must still list the person once.
+    tags: [{ id: 1, name: 'Me' }, { id: 4, name: 'Park' }, { id: 9, name: 'Owner' }],
+    assignees: [{ id: 9, name: 'Owner' }, { id: 1, name: 'Me' }],
+  }
+  const listNames = (list: HostNode | null) => findHostNodes(list!, node => node.type === 'li')
+    .map(item => hostText(item).trim())
+  const listIds = (list: HostNode | null) => findHostNodes(list!, node => node.type === 'profile-avatar')
+    .map(avatar => avatar.props.memberId)
+  const changeButton = (root: HostNode) => buttonWithText(root, 'common.actions.change')
+  const assignButton = (root: HostNode) => buttonWithText(root, 'duty.todo.actions.assign')
+  const editor = (root: HostNode) => byClass(root, 'todo-assignee-editor')
+  const rows = (root: HostNode) => findHostNodes(editor(root)!, node => node.type === 'button' && node.props.role === 'checkbox')
+  const rowIds = (root: HostNode) => rows(root).map(row => findHostNode(row, node => node.type === 'profile-avatar')!.props.memberId)
+  const checkedIds = (root: HostNode) => rows(root)
+    .filter(row => row.props['aria-checked'] === true)
+    .map(row => findHostNode(row, node => node.type === 'profile-avatar')!.props.memberId)
+
+  it('names the author and the creation time in the header, with no author row', async () => {
+    const own = await mountDetail(false, { todo: ownedTodo, currentMemberId: 1 })
+    const ownText = hostText(own.root)
+    expect(ownText).toContain('duty.todo.labels.createdBy(name=duty.todo.labels.authorSelf,dateTime=2026.01.11 (일) 10:02)')
+    expect(ownText).not.toContain('duty.todo.labels.owner')
+    expect(ownText).not.toContain('duty.todo.labels.taggedTodo')
+
+    const tagged = await mountDetail(false, { todo: taggedTodo, currentMemberId: 1 })
+    const taggedText = hostText(tagged.root)
+    expect(taggedText).toContain('duty.todo.labels.createdBy(name=Owner,dateTime=2026.01.11 (일) 10:02)')
+    expect(taggedText).not.toContain('duty.todo.labels.owner')
+    expect(taggedText).not.toContain('duty.todo.labels.taggedTodo')
+    expect(findHostNodes(tagged.root, node => node.type === 'member-tag-chips')).toHaveLength(0)
+  })
+
+  it('lists only the assignees, the viewer as Me, and every participant once with the author first', async () => {
     const { root } = await mountDetail(false, { todo: ownedTodo, currentMemberId: 1, canChangeStatus: true })
 
     expect(findHostNode(root, node => node.type === 'todo-assignee-picker')).toBeNull()
-    expect(hostText(root)).toContain('duty.todo.labels.assignees')
-    const [assigneeChips, tagChips] = findHostNodes(root, node => node.type === 'member-tag-chips')
-    expect(ids(assigneeChips!.props.members)).toEqual([1, 7])
-    expect(names(assigneeChips!.props.members)).toEqual(['duty.todo.labels.me', 'Kim'])
-    expect(assigneeFlags(assigneeChips!)).toEqual([false, false])
-    expect(assigneeChips!.props.tone).toBe('neutral')
+    const assignees = byClass(root, 'todo-detail-assignees')
+    expect(listIds(assignees)).toEqual([1, 7])
+    expect(listNames(assignees)).toEqual(['duty.todo.labels.me', 'Kim'])
 
-    // An assignee stays among the tagged friends, as a plain chip.
-    expect(ids(tagChips!.props.members)).toEqual([7, 3])
-    expect(assigneeFlags(tagChips!)).toEqual([false, false])
-    expect(hostText(root)).toContain('duty.todo.labels.taggedFriends')
+    const participants = byClass(root, 'todo-detail-participants')
+    expect(listIds(participants)).toEqual([1, 7, 3])
+    expect(listNames(participants)).toEqual(['duty.todo.labels.meduty.todo.labels.authorBadge', 'Kim', 'Lee'])
+    expect(hostText(root)).toContain('duty.todo.labels.participantsCount(count=3)')
+    // Assignees stay plain participants on desktop.
+    expect(hostText(participants!)).not.toContain('duty.todo.labels.assignedBadge')
   })
 
-  it('hides the assignee row when nobody is assigned', async () => {
-    const ownedTodo: DetailTodo = { ...todo, tags: [{ id: 7, name: 'Kim' }], assignees: [] }
-    const { root } = await mountDetail(false, { todo: ownedTodo, currentMemberId: 1, canChangeStatus: true })
-
-    expect(hostText(root)).not.toContain('duty.todo.labels.assignees')
-    const chips = findHostNodes(root, node => node.type === 'member-tag-chips')
-    expect(chips.map(chip => ids(chip.props.members))).toEqual([[7]])
-    expect(assigneeFlags(chips[0]!)).toEqual([false])
-  })
-
-  it('shows the owner, assignee and tag rows as plain neutral chips even when the owner is assigned', async () => {
-    const taggedTodo: DetailTodo = {
-      ...todo,
-      isTagged: true,
-      owner: 'Owner',
-      taggedByMember: { id: 9, name: 'Owner' },
-      tags: [{ id: 1, name: 'Me' }, { id: 4, name: 'Park' }],
-      assignees: [{ id: 9, name: 'Owner' }],
-    }
+  it('shows the tagged viewer the author first, then the tags, each person once', async () => {
     const { root } = await mountDetail(false, { todo: taggedTodo, currentMemberId: 1 })
-    const [ownerChips, assigneeChips, tagChips] = findHostNodes(root, node => node.type === 'member-tag-chips')
-    expect(ownerChips!.props.tone).toBe('neutral')
-    expect(assigneeFlags(ownerChips!)).toEqual([false])
-    expect(ids(assigneeChips!.props.members)).toEqual([9])
-    expect(assigneeChips!.props.tone).toBe('neutral')
-    expect(tagChips!.props.tone).toBe('neutral')
 
-    const unassigned = await mountDetail(false, { todo: { ...taggedTodo, assignees: [] }, currentMemberId: 1 })
-    const unassignedChips = findHostNodes(unassigned.root, node => node.type === 'member-tag-chips')
-    expect(unassignedChips).toHaveLength(2)
-    expect(assigneeFlags(unassignedChips[0]!)).toEqual([false])
+    expect(listNames(byClass(root, 'todo-detail-assignees'))).toEqual(['Owner', 'duty.todo.labels.me'])
+    const participants = byClass(root, 'todo-detail-participants')
+    expect(listIds(participants)).toEqual([9, 1, 4])
+    expect(listNames(participants)).toEqual(['Ownerduty.todo.labels.authorBadge', 'duty.todo.labels.me', 'Park'])
+    expect(hostText(root)).toContain('duty.todo.labels.participantsCount(count=3)')
   })
 
-  it('tagged viewer sees the assignees, the viewer as Me, and every tag', async () => {
-    const taggedTodo: DetailTodo = {
-      ...todo,
-      isTagged: true,
-      owner: 'Owner',
-      taggedByMember: { id: 9, name: 'Owner' },
-      tags: [{ id: 1, name: 'Me' }, { id: 3, name: 'Lee' }, { id: 4, name: 'Park' }],
-      assignees: [{ id: 9, name: 'Owner' }, { id: 1, name: 'Me' }, { id: 3, name: 'Lee' }],
-    }
-    const { root } = await mountDetail(false, { todo: taggedTodo, currentMemberId: 1, canChangeStatus: false })
+  it('offers only an assign button when nobody is assigned, which enters the same in-place editor', async () => {
+    const { root } = await mountDetail(false, { todo: { ...ownedTodo, assignees: [], isAssignedToMe: false }, currentMemberId: 1 })
 
-    expect(findHostNode(root, node => node.type === 'todo-assignee-picker')).toBeNull()
-    const chips = findHostNodes(root, node => node.type === 'member-tag-chips')
-    expect(chips.map(chip => ids(chip.props.members))).toEqual([[9], [9, 1, 3], [1, 3, 4]])
-    expect(names(chips[1]!.props.members)).toEqual(['Owner', 'duty.todo.labels.me', 'Lee'])
-    expect(assigneeFlags(chips[1]!)).toEqual([false, false, false])
-    expect(assigneeFlags(chips[2]!)).toEqual([false, false, false])
-    expect(chips.map(chip => chip.props.tone)).toEqual(['neutral', 'neutral', 'neutral'])
+    expect(byClass(root, 'todo-detail-assignees')).toBeNull()
+    expect(changeButton(root)).toBeNull()
+    const assign = assignButton(root)!
+    expect(String(assign.props.class)).toContain('border-dashed')
+    expect(String(assign.props.class)).toContain('border-dp-accent-border')
+    expect(String(assign.props.class)).toContain('bg-dp-accent-soft')
+    expect(String(assign.props.class)).toContain('text-dp-accent')
+    expect(assign.props['aria-expanded']).toBe(false)
+
+    triggerHost(assign, 'onClick')
+    await settle()
+    expect(editor(root)).not.toBeNull()
+    expect(assignButton(root)).toBeNull()
+    expect(rowIds(root)).toEqual([1, 7, 3])
+    expect(checkedIds(root)).toEqual([])
+    expect(hostFocusedNode()).toBe(rows(root)[0])
+
+    triggerHost(buttonWithText(root, 'common.actions.cancel')!, 'onClick')
+    await settle()
+    expect(editor(root)).toBeNull()
+    expect(hostFocusedNode()).toBe(assignButton(root))
+  })
+
+  for (const [viewer, detail] of [['the owner', ownedTodo], ['a tagged viewer', taggedTodo]] as const) {
+    it(`edits in place from Change for ${viewer}, with every participant and the assignees checked`, async () => {
+      const { root } = await mountDetail(false, { todo: detail, currentMemberId: 1 })
+      const change = changeButton(root)!
+      expect(change.props['aria-expanded']).toBe(false)
+      expect(editor(root)).toBeNull()
+
+      triggerHost(change, 'onClick')
+      await settle()
+      // The checklist replaces the assignee rows in the side column, and Change hides.
+      expect(editor(findHostNode(root, node => node.type === 'aside')!)).not.toBeNull()
+      expect(changeButton(root)).toBeNull()
+      expect(byClass(root, 'todo-detail-assignees')).toBeNull()
+      expect(rowIds(root)).toEqual(detail === ownedTodo ? [1, 7, 3] : [9, 1, 4])
+      expect(rows(root).map(row => hostText(row).includes('duty.todo.labels.authorBadge'))).toEqual([true, false, false])
+      expect(checkedIds(root)).toEqual(ids(detail.assignees))
+      expect(hostFocusedNode()).toBe(rows(root)[0])
+      expect(mocks.replaceAssignees).not.toHaveBeenCalled()
+    })
+  }
+
+  it('hides the participants section while editing, since the checklist lists everyone', async () => {
+    const { root } = await mountDetail(false, { todo: ownedTodo, currentMemberId: 1 })
+    expect(byClass(root, 'todo-detail-participants')).not.toBeNull()
+    triggerHost(changeButton(root)!, 'onClick')
+    await settle()
+    expect(byClass(root, 'todo-detail-participants')).toBeNull()
+    expect(hostText(root)).not.toContain('duty.todo.labels.participantsCount')
+
+    triggerHost(buttonWithText(root, 'common.actions.cancel')!, 'onClick')
+    await settle()
+    expect(byClass(root, 'todo-detail-participants')).not.toBeNull()
+  })
+
+  it('opens nothing on top of the detail: no picker dialog, popover or overlay', async () => {
+    const { root } = await mountDetail(false, { todo: ownedTodo, currentMemberId: 1 })
+    triggerHost(changeButton(root)!, 'onClick')
+    await settle()
+    expect(findHostNode(root, node => node.props.role === 'dialog' || node.props['aria-modal'] != null)).toBeNull()
+    expect(findHostNode(root, node => /overlay|popover|chooser/.test(String(node.props.class ?? '')))).toBeNull()
+  })
+
+  it('toggles locally and leaves without a request when the selection is unchanged', async () => {
+    const { root, state } = await mountDetail(false, { todo: ownedTodo, currentMemberId: 1 })
+    triggerHost(changeButton(root)!, 'onClick')
+    await settle()
+    // Checking and unchecking Lee is still the saved selection.
+    triggerHost(rows(root)[2]!, 'onClick')
+    await settle()
+    expect(checkedIds(root)).toEqual([1, 7, 3])
+    triggerHost(rows(root)[2]!, 'onClick')
+    await settle()
+    triggerHost(buttonWithText(root, 'common.actions.done')!, 'onClick')
+    await settle()
+
+    expect(editor(root)).toBeNull()
+    expect(mocks.replaceAssignees).not.toHaveBeenCalled()
+    expect(state.assigneeUpdates).toEqual([])
+    expect(hostFocusedNode()).toBe(changeButton(root))
+  })
+
+  it('discards the edit through Cancel, and starts again from the saved assignees', async () => {
+    const { root, state } = await mountDetail(false, { todo: ownedTodo, currentMemberId: 1 })
+    triggerHost(changeButton(root)!, 'onClick')
+    await settle()
+    triggerHost(rows(root)[2]!, 'onClick')
+    triggerHost(buttonWithText(root, 'common.actions.cancel')!, 'onClick')
+    await settle()
+    expect(editor(root)).toBeNull()
+    expect(listIds(byClass(root, 'todo-detail-assignees'))).toEqual([1, 7])
+    expect(hostFocusedNode()).toBe(changeButton(root))
+
+    triggerHost(changeButton(root)!, 'onClick')
+    await settle()
+    expect(checkedIds(root)).toEqual([1, 7])
+    expect(mocks.replaceAssignees).not.toHaveBeenCalled()
+    expect(state.closed).toBe(0)
+  })
+
+  it('cancels the edit on Escape without closing the modal; the next Escape closes it', async () => {
+    const { root, state } = await mountDetail(false, { todo: ownedTodo, currentMemberId: 1 })
+    triggerHost(changeButton(root)!, 'onClick')
+    await settle()
+    triggerHost(rows(root)[2]!, 'onClick')
+    pressEscape()
+    await settle()
+    expect(editor(root)).toBeNull()
+    expect(state.closed).toBe(0)
+    expect(mocks.replaceAssignees).not.toHaveBeenCalled()
+    expect(hostFocusedNode()).toBe(changeButton(root))
+
+    pressEscape()
+    await settle()
+    expect(state.closed).toBe(1)
+  })
+
+  it('discards the edit when the modal closes', async () => {
+    const { root, state } = await mountDetail(false, { todo: ownedTodo, currentMemberId: 1 })
+    triggerHost(changeButton(root)!, 'onClick')
+    await settle()
+    triggerHost(rows(root)[2]!, 'onClick')
+    triggerHost(closeButton(root), 'onClick')
+    await settle()
+    expect(state.closed).toBe(1)
+
+    state.isOpen = true
+    await settle()
+    expect(editor(root)).toBeNull()
+    expect(mocks.replaceAssignees).not.toHaveBeenCalled()
+  })
+
+  it('saves the new list in one request, disabled while saving, then leaves edit mode', async () => {
+    let resolve!: (value: unknown) => void
+    mocks.replaceAssignees.mockReturnValue(new Promise(done => { resolve = done }))
+    const { root, state } = await mountDetail(false, { todo: ownedTodo, currentMemberId: 1 })
+    triggerHost(changeButton(root)!, 'onClick')
+    await settle()
+    triggerHost(rows(root)[1]!, 'onClick')
+    triggerHost(rows(root)[2]!, 'onClick')
+    triggerHost(buttonWithText(root, 'common.actions.done')!, 'onClick')
+    await settle()
+
+    expect(mocks.replaceAssignees).toHaveBeenCalledTimes(1)
+    expect(mocks.replaceAssignees).toHaveBeenCalledWith('t1', [1, 3])
+    expect(editor(root)).not.toBeNull()
+    for (const row of rows(root)) expect(row.props.disabled).toBe(true)
+    expect(buttonWithText(root, 'common.actions.done')!.props.disabled).toBe(true)
+    expect(buttonWithText(root, 'common.actions.cancel')!.props.disabled).toBe(true)
+    pressEscape()
+    expect(state.closed).toBe(0)
+
+    const updated = { ...ownedTodo, assignees: [{ id: 1, name: 'Me' }, { id: 3, name: 'Lee' }] }
+    resolve(updated)
+    await settle()
+    expect(mocks.replaceAssignees).toHaveBeenCalledTimes(1)
+    expect(state.assigneeUpdates).toEqual([updated])
+    expect(editor(root)).toBeNull()
+    expect(mocks.showError).not.toHaveBeenCalled()
+    expect(hostFocusedNode()).toBe(changeButton(root))
+  })
+
+  it('shows the saved assignees from the response once the parent applies it', async () => {
+    const updated = { ...ownedTodo, assignees: [{ id: 3, name: 'Lee' }] }
+    mocks.replaceAssignees.mockResolvedValue(updated)
+    const state = reactive({ isOpen: false, todo: ownedTodo as DetailTodo })
+    const mounted = mountHost(createHostWrapper(() => h(TodoDetailModal, {
+      isOpen: state.isOpen,
+      todo: state.todo,
+      currentMemberId: 1,
+      onAssigneesUpdated: (next: DetailTodo) => { state.todo = next },
+    })))
+    apps.push(mounted.app)
+    state.isOpen = true
+    await settle()
+    const root = mounted.root
+
+    triggerHost(changeButton(root)!, 'onClick')
+    await settle()
+    triggerHost(rows(root)[0]!, 'onClick')
+    triggerHost(rows(root)[1]!, 'onClick')
+    triggerHost(rows(root)[2]!, 'onClick')
+    triggerHost(buttonWithText(root, 'common.actions.done')!, 'onClick')
+    await settle()
+    expect(listIds(byClass(root, 'todo-detail-assignees'))).toEqual([3])
+  })
+
+  it('returns focus to the assign button when the save left nobody assigned', async () => {
+    const state = reactive({ isOpen: false, todo: ownedTodo as DetailTodo })
+    mocks.replaceAssignees.mockResolvedValue({ ...ownedTodo, assignees: [] })
+    const mounted = mountHost(createHostWrapper(() => h(TodoDetailModal, {
+      isOpen: state.isOpen,
+      todo: state.todo,
+      currentMemberId: 1,
+      onAssigneesUpdated: (next: DetailTodo) => { state.todo = next },
+    })))
+    apps.push(mounted.app)
+    state.isOpen = true
+    await settle()
+    const root = mounted.root
+
+    triggerHost(changeButton(root)!, 'onClick')
+    await settle()
+    triggerHost(rows(root)[0]!, 'onClick')
+    triggerHost(rows(root)[1]!, 'onClick')
+    triggerHost(buttonWithText(root, 'common.actions.done')!, 'onClick')
+    await settle()
+    expect(mocks.replaceAssignees).toHaveBeenCalledWith('t1', [])
+    expect(changeButton(root)).toBeNull()
+    expect(hostFocusedNode()).toBe(assignButton(root))
+  })
+
+  it('stays in edit mode with the selection kept and shows the error when the save fails', async () => {
+    mocks.replaceAssignees.mockRejectedValue(new Error('nope'))
+    const { root, state } = await mountDetail(false, { todo: ownedTodo, currentMemberId: 1 })
+    triggerHost(changeButton(root)!, 'onClick')
+    await settle()
+    triggerHost(rows(root)[0]!, 'onClick')
+    triggerHost(rows(root)[1]!, 'onClick')
+    triggerHost(rows(root)[2]!, 'onClick')
+    triggerHost(buttonWithText(root, 'common.actions.done')!, 'onClick')
+    await settle()
+
+    expect(mocks.showError).toHaveBeenCalledWith('duty.todo.messages.replaceAssigneesFailed')
+    expect(editor(root)).not.toBeNull()
+    expect(checkedIds(root)).toEqual([3])
+    expect(rows(root)[0]!.props.disabled).toBe(false)
+    expect(buttonWithText(root, 'common.actions.done')!.props.disabled).toBe(false)
+    expect(state.assigneeUpdates).toEqual([])
+  })
+
+  it('disables Change while a status change is pending', async () => {
+    const { root } = await mountDetail(false, { todo: ownedTodo, currentMemberId: 1, statusChangePending: true })
+    expect(changeButton(root)!.props.disabled).toBe(true)
+  })
+
+  it('shows the due date and the status in the side column', async () => {
+    const { root } = await mountDetail(false, { todo: ownedTodo, currentMemberId: 1 })
+    const aside = findHostNode(root, node => node.type === 'aside')!
+    expect(hostText(aside)).toContain('duty.todo.fields.status')
+    expect(hostText(aside)).toContain('duty.todo.labels.due')
+    expect(hostText(aside)).toContain('2026.04.08 (수)')
   })
 
   it('edit mode offers the owner then the tags, in tag order, as assignees', async () => {
@@ -422,5 +711,264 @@ describe('TodoDetailModal attachments', () => {
     state.todo = { ...owned, title: 'Saved' }
     await settle()
     expect(mocks.listAttachments).toHaveBeenCalledTimes(2)
+  })
+})
+
+describe('TodoDetailModal on a phone', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mocks.isPhone.value = true
+    mocks.listAttachments.mockResolvedValue([])
+  })
+  afterEach(() => { mocks.isPhone.value = false })
+
+  const people = (count: number) => Array.from({ length: count }, (_, index) => ({ id: 10 + index, name: `P${index}` }))
+  const participantsButton = (root: HostNode) => byClass(root, 'todo-detail-participants-button')!
+  const sheet = (root: HostNode) => findHostNode(root, node => node.type === 'todo-participants-sheet')!
+
+  it('shows the properties as a label-left table instead of a side column', async () => {
+    const { root } = await mountDetail(false, {
+      todo: { ...todo, tags: people(2), assignees: [{ id: 10, name: 'P0' }] },
+      currentMemberId: 1,
+    })
+    expect(findHostNode(root, node => node.type === 'aside')).toBeNull()
+    const table = findHostNode(root, node => node.type === 'dl')!
+    expect(findHostNodes(table, node => node.type === 'dt').map(term => hostText(term).trim())).toEqual([
+      'duty.todo.fields.status',
+      'duty.todo.labels.due',
+      'duty.todo.fields.assignees',
+      'duty.todo.fields.participants',
+    ])
+  })
+
+  it('collapses the participants into one button with at most four avatars and a summary', async () => {
+    const { root } = await mountDetail(false, {
+      todo: { ...todo, tags: people(5), assignees: [{ id: 11, name: 'P1' }] },
+      currentMemberId: 1,
+    })
+    const button = participantsButton(root)
+    expect(button.type).toBe('button')
+    expect(button.props['aria-haspopup']).toBe('dialog')
+    expect(findHostNodes(button, node => node.type === 'profile-avatar').map(avatar => avatar.props.memberId))
+      .toEqual([1, 10, 11, 12])
+    expect(hostText(button)).toContain(
+      'duty.todo.labels.participantsSummary(name=duty.todo.labels.me,others=duty.todo.labels.participantsSummaryOthers(count=5))',
+    )
+    expect(byClass(root, 'todo-detail-participants')).toBeNull()
+
+    expect(sheet(root).props.open).toBe(false)
+    triggerHost(button, 'onClick')
+    await settle()
+    expect(sheet(root).props.open).toBe(true)
+    expect(ids(sheet(root).props.participants)).toEqual([1, 10, 11, 12, 13, 14])
+    expect(sheet(root).props.assigneeIds).toEqual([11])
+    expect(participantsButton(root).props['aria-expanded']).toBe(true)
+
+    triggerHost(sheet(root), 'onClose')
+    await settle()
+    expect(sheet(root).props.open).toBe(false)
+  })
+
+  it('summarises a to-do without tags as just the author', async () => {
+    const { root } = await mountDetail(false, {
+      todo: { ...todo, isTagged: true, owner: 'Owner', taggedByMember: { id: 9, name: 'Owner' }, tags: [{ id: 1, name: 'Me' }] },
+      currentMemberId: 1,
+    })
+    expect(hostText(participantsButton(root))).toContain('duty.todo.labels.participantsSummary(name=Owner,others=duty.todo.labels.participantsSummaryOthers(count=1))')
+
+    const alone = await mountDetail(false, { todo: { ...todo, tags: [] }, currentMemberId: 1 })
+    expect(hostText(participantsButton(alone.root)).trim()).toBe('duty.todo.labels.me')
+  })
+})
+
+describe('TodoDetailModal assignee editing on a phone', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mocks.isPhone.value = true
+    mocks.listAttachments.mockResolvedValue([])
+  })
+  afterEach(() => { mocks.isPhone.value = false })
+
+  const detail: DetailTodo = {
+    ...todo,
+    tags: [{ id: 7, name: 'Kim' }, { id: 3, name: 'Lee' }],
+    assignees: [{ id: 7, name: 'Kim' }],
+  }
+  const assigneeRow = (root: HostNode) => findHostNodes(root, node => node.type === 'div' && String(node.props.class ?? '').split(/\s+/).includes('todo-detail-property'))
+    .find(row => hostText(findHostNode(row, node => node.type === 'dt')!).trim() === 'duty.todo.fields.assignees')!
+
+  it('expands the assignee row in place, across the table, and hides the participants row', async () => {
+    const { root } = await mountDetail(false, { todo: detail, currentMemberId: 1 })
+    const change = buttonWithText(root, 'common.actions.change')!
+    expect(change.props['aria-expanded']).toBe(false)
+    expect(String(change.props.class)).toContain('min-h-11')
+    expect(byClass(root, 'todo-detail-participants-button')).not.toBeNull()
+
+    triggerHost(change, 'onClick')
+    await settle()
+    const row = assigneeRow(root)
+    expect(String(row.props.class)).toContain('todo-detail-property--editing')
+    const editor = byClass(row, 'todo-assignee-editor')!
+    const checkboxes = findHostNodes(editor, node => node.type === 'button' && node.props.role === 'checkbox')
+    expect(checkboxes.map(box => findHostNode(box, node => node.type === 'profile-avatar')!.props.memberId)).toEqual([1, 7, 3])
+    expect(checkboxes.map(box => box.props['aria-checked'])).toEqual([false, true, false])
+    expect(hostFocusedNode()).toBe(checkboxes[0])
+    expect(buttonWithText(root, 'common.actions.change')).toBeNull()
+    expect(byClass(root, 'todo-detail-participants-button')).toBeNull()
+    expect(findHostNodes(root, node => node.type === 'dt').map(term => hostText(term).trim()))
+      .not.toContain('duty.todo.fields.participants')
+
+    triggerHost(buttonWithText(root, 'common.actions.cancel')!, 'onClick')
+    await settle()
+    expect(String(assigneeRow(root).props.class)).not.toContain('todo-detail-property--editing')
+    expect(byClass(root, 'todo-detail-participants-button')).not.toBeNull()
+    expect(hostFocusedNode()).toBe(buttonWithText(root, 'common.actions.change'))
+  })
+})
+
+// Status lives only in the side column (desktop) or the property table (phone); the footer
+// holds just the actions.
+describe('TodoDetailModal status placement', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mocks.listAttachments.mockResolvedValue([])
+  })
+  afterEach(() => { mocks.isPhone.value = false })
+
+  const pickers = (root: HostNode) => findHostNodes(root, node => node.type === 'todo-status-picker')
+  const footer = (root: HostNode) => byClass(root, 'modal-footer-safe')!
+  const taggedTodo: DetailTodo = {
+    ...todo, isTagged: true, owner: 'Owner', taggedByMember: { id: 9, name: 'Owner' }, tags: [{ id: 1, name: 'Me' }],
+  }
+
+  for (const [viewer, viewerTodo] of [['owner', todo], ['tagged viewer', taggedTodo]] as const) {
+    it(`shows one status picker, in the side column and not the footer, for the ${viewer}`, async () => {
+      const { root } = await mountDetail(false, { todo: viewerTodo, currentMemberId: 1, canChangeStatus: true })
+      const aside = findHostNode(root, node => node.type === 'aside')!
+      expect(pickers(root)).toHaveLength(1)
+      expect(pickers(aside)).toHaveLength(1)
+      expect(pickers(footer(root))).toHaveLength(0)
+      expect(hostText(footer(root))).not.toContain('duty.todo.status.')
+    })
+  }
+
+  it('shows one status picker, in the phone property table and not the footer', async () => {
+    mocks.isPhone.value = true
+    const { root } = await mountDetail(false, { todo: taggedTodo, currentMemberId: 1, canChangeStatus: true })
+    const table = findHostNode(root, node => node.type === 'dl')!
+    expect(pickers(root)).toHaveLength(1)
+    expect(pickers(table)).toHaveLength(1)
+    expect(pickers(footer(root))).toHaveLength(0)
+  })
+
+  it('shows a read-only status only in the side column when the status cannot change', async () => {
+    const { root } = await mountDetail(false, {
+      todo: { ...todo, status: 'DONE', completedDate: '2026-04-09T09:00:00' },
+      currentMemberId: 1,
+      canChangeStatus: false,
+    })
+    const aside = findHostNode(root, node => node.type === 'aside')!
+    expect(pickers(root)).toHaveLength(0)
+    expect(hostText(aside)).toContain('duty.todo.status.done (2026.04.09 (목))')
+    expect(hostText(footer(root))).not.toContain('duty.todo.status.')
+  })
+
+  it('changes the status through the side-column picker and disables it while pending', async () => {
+    const changes: TodoStatus[] = []
+    const { root } = await mountDetail(false, {
+      currentMemberId: 1,
+      canChangeStatus: true,
+      'onStatus-change': (status: TodoStatus) => { changes.push(status) },
+    })
+    const picker = pickers(root)[0]!
+    expect(picker.props.status).toBe('TODO')
+    expect(picker.props.disabled).toBe(false)
+    triggerHost(picker, 'onChange', 'DONE')
+    expect(changes).toEqual(['DONE'])
+
+    const pending = await mountDetail(false, { currentMemberId: 1, canChangeStatus: true, statusChangePending: true })
+    expect(pickers(pending.root)[0]!.props.disabled).toBe(true)
+  })
+
+  it('shows no status control while editing', async () => {
+    const { root } = await mountDetail(true, { currentMemberId: 1, canChangeStatus: true })
+    expect(pickers(root)).toHaveLength(0)
+    expect(hostText(footer(root))).not.toContain('duty.todo.status.')
+  })
+})
+
+describe('TodoDetailModal footer and forms', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mocks.isPhone.value = false
+    mocks.listAttachments.mockResolvedValue([])
+  })
+
+  it('gives a tagged viewer only the danger-styled leave action', async () => {
+    const { root } = await mountDetail(false, {
+      todo: { ...todo, isTagged: true, owner: 'Owner', taggedByMember: { id: 9, name: 'Owner' }, tags: [{ id: 1, name: 'Me' }] },
+      currentMemberId: 1,
+    })
+    const leave = buttonWithText(root, 'duty.todo.actions.removeTag')!
+    for (const className of ['text-dp-danger', 'bg-dp-danger-soft', 'border-dp-danger-border']) {
+      expect(String(leave.props.class)).toContain(className)
+    }
+    expect(buttonWithText(root, 'duty.todo.actions.edit')).toBeNull()
+    expect(buttonWithText(root, 'common.actions.delete')).toBeNull()
+  })
+
+  it('right-aligns the owner actions on wider screens even without the back button', async () => {
+    const owner = await mountDetail(false, { currentMemberId: 1 })
+    expect(String(byClass(owner.root, 'todo-detail-footer-actions')!.props.class)).toContain('sm:ml-auto')
+
+    // The tagged viewer's footer stays as it is.
+    const tagged = await mountDetail(false, {
+      todo: { ...todo, isTagged: true, owner: 'Owner', taggedByMember: { id: 9, name: 'Owner' }, tags: [{ id: 1, name: 'Me' }] },
+      currentMemberId: 1,
+    })
+    expect(String(byClass(tagged.root, 'todo-detail-footer-actions')!.props.class)).not.toContain('sm:ml-auto')
+  })
+
+  it('opens the report menu toward the inside of the modal from wherever its trigger sits', async () => {
+    const taggedTodo = { ...todo, isTagged: true, owner: 'Owner', taggedByMember: { id: 9, name: 'Owner' }, tags: [{ id: 1, name: 'Me' }] }
+    const menuAlign = (root: HostNode) => findHostNode(root, node => node.type === 'overflow-menu')!.props.align
+
+    // Without the back button the tagged viewer's actions start at the left edge.
+    const left = await mountDetail(false, { todo: taggedTodo, currentMemberId: 1, canReport: true, showBackToList: false })
+    expect(menuAlign(left.root)).toBe('left')
+
+    // The back button pushes them to the right edge.
+    const right = await mountDetail(false, { todo: taggedTodo, currentMemberId: 1, canReport: true, showBackToList: true })
+    expect(menuAlign(right.root)).toBe('right')
+
+    // A phone footer spans the width, so the trigger is at the right edge.
+    mocks.isPhone.value = true
+    try {
+      const phone = await mountDetail(false, { todo: taggedTodo, currentMemberId: 1, canReport: true, showBackToList: false })
+      expect(menuAlign(phone.root)).toBe('right')
+    } finally {
+      mocks.isPhone.value = false
+    }
+  })
+
+  it('lets the desktop body grow with the side column, so its padding and background reach the end of the scroll', async () => {
+    const { root } = await mountDetail(false, { currentMemberId: 1 })
+    const body = byClass(root, 'todo-detail-body')!
+    // A stretched flex row stops at the scroll box; a grid row grows with the taller column.
+    expect(String(body.props.class).split(/\s+/)).toContain('grid')
+    expect(String(body.props.class)).not.toContain('items-stretch')
+  })
+
+  it('gives the owner edit and delete and no leave action', async () => {
+    const { root } = await mountDetail(false, { currentMemberId: 1 })
+    expect(buttonWithText(root, 'duty.todo.actions.edit')).not.toBeNull()
+    expect(buttonWithText(root, 'common.actions.delete')).not.toBeNull()
+    expect(buttonWithText(root, 'duty.todo.actions.removeTag')).toBeNull()
+  })
+
+  it('labels the tag field Participants in the edit form', async () => {
+    const { root } = await mountDetail(true, { friends: [friend(7, 'Kim', 1)], currentMemberId: 1 })
+    expect(hostText(root)).toContain('duty.todo.fields.participants')
+    expect(hostText(root)).not.toContain('duty.todo.fields.friendTag')
   })
 })

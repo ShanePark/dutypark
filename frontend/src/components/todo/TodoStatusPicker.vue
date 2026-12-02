@@ -8,7 +8,6 @@ import type { TodoStatus } from '@/types'
 const props = defineProps<{
   status: TodoStatus
   compact?: boolean
-  footer?: boolean
   disabled?: boolean
 }>()
 
@@ -34,10 +33,6 @@ const statusOptions = computed<Array<{ value: TodoStatus; label: string; icon: C
 
 const currentStatusLabel = computed(() => {
   return statusOptions.value.find((option) => option.value === props.status)?.label ?? props.status
-})
-
-const triggerLabel = computed(() => {
-  return props.footer ? t('duty.todo.actions.changeStatus') : currentStatusLabel.value
 })
 
 function positionMenu() {
@@ -180,10 +175,7 @@ onUnmounted(() => {
   <div
     ref="pickerRef"
     class="todo-status-picker"
-    :class="{
-      'todo-status-picker--compact': compact,
-      'todo-status-picker--footer': footer,
-    }"
+    :class="{ 'todo-status-picker--compact': compact }"
   >
     <button
       ref="triggerRef"
@@ -191,10 +183,7 @@ onUnmounted(() => {
       class="todo-status-picker-trigger"
       :class="[
         `todo-status-picker-trigger--${status.toLowerCase().replace('_', '-')}`,
-        {
-          'todo-status-picker-trigger--compact': compact,
-          'todo-status-picker-trigger--footer': footer,
-        },
+        { 'todo-status-picker-trigger--compact': compact },
       ]"
       :aria-label="`${t('duty.todo.actions.changeStatus')}: ${currentStatusLabel}`"
       :title="`${t('duty.todo.actions.changeStatus')}: ${currentStatusLabel}`"
@@ -217,7 +206,7 @@ onUnmounted(() => {
         </span>
       </template>
       <template v-else>
-        <span class="todo-status-picker-label">{{ triggerLabel }}</span>
+        <span class="todo-status-picker-label">{{ currentStatusLabel }}</span>
         <Loader2
           v-if="disabled"
           class="todo-status-picker-spinner"
@@ -298,25 +287,6 @@ onUnmounted(() => {
   line-height: 1.2;
   cursor: pointer;
   transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
-}
-
-.todo-status-picker--footer {
-  width: 100%;
-  min-width: 0;
-}
-
-.todo-status-picker-trigger--footer {
-  width: 100%;
-  min-width: 0;
-  padding-inline: 0.5rem;
-  border-radius: 0.5rem;
-}
-
-@media (min-width: 640px) {
-  .todo-status-picker--footer,
-  .todo-status-picker-trigger--footer {
-    width: auto;
-  }
 }
 
 .todo-status-picker-trigger:focus-visible {
@@ -430,16 +400,6 @@ onUnmounted(() => {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.todo-status-picker-trigger--footer .todo-status-picker-label {
-  min-width: 0;
-  overflow: visible;
-  overflow-wrap: anywhere;
-  text-overflow: clip;
-  white-space: normal;
-  text-align: center;
-  line-height: 1.15;
 }
 
 .todo-status-picker-chevron {

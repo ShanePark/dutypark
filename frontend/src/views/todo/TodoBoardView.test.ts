@@ -346,11 +346,11 @@ describe('todo board mobile drag navigation', () => {
       expect(handler).toContain('destructive: true')
     }
     expect(ko.todoBoard.messages.deleteTitle).toBe('할 일을 삭제할까요?')
-    expect(ko.todoBoard.messages.untagTitle).toBe('태그를 제거할까요?')
+    expect(ko.todoBoard.messages.untagTitle).toBe('참여를 취소할까요?')
     expect(ko.todoBoard.messages.deleteConfirm).toBe('"{title}" 할 일을 삭제합니다.')
-    expect(ko.todoBoard.messages.untagConfirm).toBe('"{title}" 할 일이 내 보드에서 제거됩니다.')
+    expect(ko.todoBoard.messages.untagConfirm).toBe('"{title}" 할 일이 내 목록에서 사라지고, 담당자였다면 담당도 해제됩니다.')
     expect(en.todoBoard.messages.deleteTitle).toBe('Delete this to-do?')
-    expect(en.todoBoard.messages.untagTitle).toBe('Remove the tag?')
+    expect(en.todoBoard.messages.untagTitle).toBe('Leave this to-do?')
   })
 
   it('uses the spaced status wording and keeps the phone status chips on one line', () => {

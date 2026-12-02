@@ -47,6 +47,46 @@ enum TodoDestructiveConfirmation: Equatable, Identifiable {
     }
 }
 
+/// The detail header's muted line (R2): `{author} · {date time} 작성`, naming the viewer's
+/// own to-do as theirs.
+nonisolated enum TodoDetailHeader {
+    static func createdBy(_ todo: TodoDTO, timestamp: String, locale: Locale? = nil) -> String {
+        let author = todo.isTagged ? todo.owner : todoLocalized("todo.detail.authorSelf", locale: locale)
+        return AppLocalization.format(
+            "todo.detail.createdBy",
+            table: "Todo",
+            arguments: [author, timestamp],
+            locale: locale
+        )
+    }
+}
+
+/// The phone property table's horizontal budget (R3, R5). The view lays out with these
+/// values, so a test can check that the participants summary fits on the narrowest phone.
+nonisolated enum TodoDetailPropertyLayout {
+    // Literal values: the spacing tokens are main-actor isolated.
+    static let bodyInset: CGFloat = 16
+    static let tableInset: CGFloat = 10
+    static let columnSpacing: CGFloat = 10
+    static let summaryLeadingSpacing: CGFloat = 6
+    static let summaryTrailingSpacing: CGFloat = 6
+
+    /// The width left for the participants summary beside its label, the avatar stack and the chevron.
+    static func participantsSummaryWidth(
+        panelWidth: CGFloat,
+        labelWidth: CGFloat,
+        chevronWidth: CGFloat,
+        avatarCount: Int
+    ) -> CGFloat {
+        let valueWidth = panelWidth - 2 * (bodyInset + tableInset) - labelWidth - columnSpacing
+        return valueWidth
+            - TodoParticipantAvatarStack.width(count: avatarCount)
+            - summaryLeadingSpacing
+            - summaryTrailingSpacing
+            - chevronWidth
+    }
+}
+
 nonisolated enum TodoConfirmationPolicy {
     static func canBegin(isConfirming: Bool, isSaving: Bool) -> Bool {
         !isConfirming && !isSaving
@@ -79,7 +119,10 @@ struct TodoDetailModal: View {
     @State private var reportCanDismiss = true
     @State private var dismissesAfterReportedBlock = false
     @State private var isChangingStatus = false
+    @State private var showingParticipants = false
+    @StateObject private var assigneeEditor = TodoAssigneeEditor()
     @StateObject private var gallery: AttachmentGalleryModel
+    @Environment(\.dpAccountProfilePhoto) private var accountPhoto
 
     init(
         model: TodoViewModel,
@@ -215,6 +258,16 @@ struct TodoDetailModal: View {
         }
         .accessibilityIdentifier("todo.detail")
         .todoModalErrorAlert(model)
+        .sheet(isPresented: $showingParticipants) {
+            TodoParticipantsSheet(
+                participants: participants,
+                maximumHeight: maximumPanelHeight,
+                dismiss: { showingParticipants = false }
+            )
+            .presentationDragIndicator(.visible)
+            .presentationCornerRadius(DPRadius.extraLarge)
+            .presentationBackground(DPColor.backgroundCard)
+        }
     }
 
     private func performConfirmation(
@@ -283,8 +336,11 @@ struct TodoDetailModal: View {
 
     private var header: some View {
         DPModalHeader(Text(todo.title), onClose: dismiss) {
-            Label(TodoDisplayDate.timestamp(todo.createdDate), systemImage: "clock")
-            .lineLimit(1)
+            Text(verbatim: TodoDetailHeader.createdBy(
+                currentTodo,
+                timestamp: TodoDisplayDate.timestamp(currentTodo.createdDate)
+            ))
+            .lineLimit(2)
             .font(DPTypography.caption)
             .foregroundStyle(DPColor.textMuted)
         }
@@ -303,7 +359,18 @@ struct TodoDetailModal: View {
         currentTodo.status
     }
 
-    private var statusAction: some View {
+    /// The 상태 row's value (R3): the status menu while the viewer can change it online,
+    /// otherwise a read-only badge.
+    @ViewBuilder
+    private var statusControl: some View {
+        if model.canPerformOnlineMutations {
+            statusMenu
+        } else {
+            statusBadge
+        }
+    }
+
+    private var statusMenu: some View {
         Menu {
             ForEach(TodoStatus.boardStatuses, id: \.rawValue) { destination in
                 Button {
@@ -317,9 +384,8 @@ struct TodoDetailModal: View {
                 .disabled(destination == currentStatus || statusChangeIsBlocked)
             }
         } label: {
-            TodoModalFooterActionLabel(
-                title: todoLocalized("todo.action.status"),
-                systemImage: "arrow.left.arrow.right",
+            TodoDetailStatusMenuLabel(
+                title: todoLocalized(currentStatus.titleKey),
                 color: currentStatus.color,
                 isLoading: isChangingStatus
             )
@@ -352,43 +418,7 @@ struct TodoDetailModal: View {
 
     private var detailBody: some View {
         VStack(alignment: .leading, spacing: DPSpacing.medium) {
-            if let dueDate = todo.dueDate {
-                Label {
-                    Text(todoLocalized("todo.field.dueDate") + ": " + TodoDisplayDate.dueDate(dueDate))
-                } icon: {
-                    Image(systemName: "calendar")
-                }
-                .font(DPTypography.supporting)
-                .foregroundStyle(todo.isOverdue ? DPColor.danger : DPColor.textSecondary)
-            }
-
-            // Read the board's copy so a saved edit shows at once.
-            if currentTodo.isTagged {
-                peopleRow(title: todoLocalized("todo.field.owner")) {
-                    ForEach(TodoMemberTagAdapter.detailAuthorItems(of: currentTodo)) { item in
-                        DPMemberTagChip(item: item, size: .regular)
-                    }
-                }
-            }
-
-            // Read-only: only the owner changes assignees, through the edit form.
-            let assigneeItems = TodoMemberTagAdapter.detailAssigneeItems(of: currentTodo, accountID: accountID)
-            if !assigneeItems.isEmpty {
-                peopleRow(title: todoLocalized("todo.field.assignees")) {
-                    ForEach(assigneeItems) { item in
-                        DPMemberTagChip(item: item, size: .regular)
-                    }
-                }
-            }
-
-            let tagItems = TodoMemberTagAdapter.detailTagItems(of: currentTodo)
-            if !tagItems.isEmpty {
-                peopleRow(title: todoLocalized("todo.field.tags")) {
-                    ForEach(tagItems) { item in
-                        DPMemberTagChip(item: item, size: .regular)
-                    }
-                }
-            }
+            propertyTable
 
             if !todo.content.isEmpty {
                 Text(todo.content)
@@ -406,53 +436,239 @@ struct TodoDetailModal: View {
                 AttachmentGallery(model: gallery)
             }
         }
-        .padding(DPSpacing.medium)
+        .padding(TodoDetailPropertyLayout.bodyInset)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private func peopleTitle(_ title: String) -> some View {
-        Text(title)
-            .font(DPFont.bold(size: 12, relativeTo: .caption))
-            .foregroundStyle(DPColor.textMuted)
+    /// Everyone involved, author first (R4). Read from the board's copy so a save shows at once.
+    private var participants: [TodoParticipant] {
+        TodoMemberTagAdapter.detailParticipants(of: currentTodo, accountID: accountID, accountPhoto: accountPhoto)
     }
 
-    private func peopleRow<Content: View>(
-        title: String,
-        @ViewBuilder content: () -> Content
-    ) -> some View {
-        VStack(alignment: .leading, spacing: DPSpacing.small) {
-            peopleTitle(title)
-            TodoModalFlowLayout(spacing: DPSpacing.small) {
-                content()
+    /// The phone's label-left property table (R3). The 상태 row holds the one status control;
+    /// the footer keeps only the actions (R8).
+    private var propertyTable: some View {
+        Grid(alignment: .leading, horizontalSpacing: TodoDetailPropertyLayout.columnSpacing, verticalSpacing: 0) {
+            propertyRow(todoLocalized("todo.field.status")) {
+                statusControl
+            }
+            if let dueDate = currentTodo.dueDate {
+                propertyDivider
+                propertyRow(todoLocalized("todo.detail.due")) {
+                    Text(verbatim: TodoDisplayDate.dueDate(dueDate))
+                        .font(DPTypography.label)
+                        .foregroundStyle(currentTodo.isOverdue ? DPColor.danger : DPColor.textPrimary)
+                }
+            }
+            propertyDivider
+            // R7: the 담당자 row expands in place into the checklist, which lists every
+            // participant, so the collapsed 참여자 row steps aside while editing.
+            if assigneeEditor.isEditing {
+                GridRow {
+                    propertyLabel(todoLocalized("todo.field.assignees"))
+                        .padding(.top, DPSpacing.compact)
+                        .padding(.bottom, DPSpacing.small)
+                    Color.clear.frame(height: 0)
+                }
+                // Keeps the label column as wide as it is with the 참여자 row, so the
+                // values above do not shift while editing.
+                GridRow {
+                    propertyLabel(todoLocalized("todo.field.tags"))
+                        .frame(height: 0)
+                        .hidden()
+                    Color.clear.frame(height: 0)
+                }
+                TodoAssigneeEditorView(
+                    editor: assigneeEditor,
+                    participants: participants,
+                    isDisabled: model.isSaving,
+                    onToggle: { assigneeEditor.toggle($0, model: model) },
+                    onCancel: { assigneeEditor.cancel() },
+                    onDone: saveAssignees
+                )
+                .gridCellColumns(2)
+            } else {
+                propertyRow(todoLocalized("todo.field.assignees")) {
+                    assigneesValue
+                }
+                propertyDivider
+                propertyRow(todoLocalized("todo.field.tags")) {
+                    participantsValue
+                }
             }
         }
+        .padding(.horizontal, TodoDetailPropertyLayout.tableInset)
+        .padding(.vertical, DPSpacing.extraSmall)
+        .background(DPColor.backgroundSecondary, in: RoundedRectangle(cornerRadius: DPRadius.large))
+        .overlay(
+            RoundedRectangle(cornerRadius: DPRadius.large)
+                .strokeBorder(DPColor.borderPrimary, lineWidth: DPChrome.borderWidth)
+        )
+    }
+
+    private func propertyRow<Value: View>(
+        _ title: String,
+        @ViewBuilder value: () -> Value
+    ) -> some View {
+        GridRow(alignment: .top) {
+            propertyLabel(title)
+                .frame(minHeight: DPSize.minimumTouchTarget)
+            value()
+                .frame(maxWidth: .infinity, minHeight: DPSize.minimumTouchTarget, alignment: .leading)
+        }
+    }
+
+    private func propertyLabel(_ title: String) -> some View {
+        Text(verbatim: title)
+            .font(DPFont.bold(size: 12, relativeTo: .caption))
+            .foregroundStyle(DPColor.textMuted)
+            .lineLimit(1)
+            .fixedSize()
+    }
+
+    private var propertyDivider: some View {
+        Rectangle()
+            .fill(DPColor.borderPrimary)
+            .frame(height: DPChrome.borderWidth)
+            .gridCellColumns(2)
+    }
+
+    private var statusBadge: some View {
+        HStack(spacing: DPSpacing.small) {
+            Circle()
+                .fill(currentStatus.color)
+                .frame(width: 8, height: 8)
+                .accessibilityHidden(true)
+            Text(verbatim: todoLocalized(currentStatus.titleKey))
+                .font(DPTypography.label)
+                .foregroundStyle(DPColor.textPrimary)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    /// The assignees with 변경, or only + 담당자 지정 when nobody is assigned (R9). Either one
+    /// edits them in place (R7). Every participant can change them (R6); offline the editor
+    /// opens and Done reports why it cannot save (Q6).
+    @ViewBuilder
+    private var assigneesValue: some View {
+        let assigneeItems = TodoMemberTagAdapter.detailAssigneeItems(of: currentTodo, accountID: accountID)
+        if assigneeItems.isEmpty {
+            Button(action: beginAssigneeEditing) {
+                Label(todoLocalized("todo.action.assign"), systemImage: "plus")
+                    .font(DPFont.bold(size: 13, relativeTo: .footnote))
+                    .foregroundStyle(DPColor.accent)
+                    .padding(.horizontal, DPSpacing.compact)
+                    .frame(minHeight: 36)
+                    .background(DPColor.accentSoft, in: RoundedRectangle(cornerRadius: DPRadius.standard))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: DPRadius.standard)
+                            .strokeBorder(
+                                DPColor.accentBorder,
+                                style: StrokeStyle(lineWidth: DPChrome.borderWidth, dash: [4, 3])
+                            )
+                    )
+                    .frame(minHeight: DPSize.minimumTouchTarget)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .disabled(model.isSaving)
+            .accessibilityIdentifier("todo.detail.assign")
+        } else {
+            HStack(alignment: .top, spacing: DPSpacing.small) {
+                TodoModalFlowLayout(spacing: DPSpacing.small) {
+                    ForEach(assigneeItems) { item in
+                        HStack(spacing: 6) {
+                            DPProfileAvatar(
+                                memberID: item.memberID,
+                                hasProfilePhoto: item.hasProfilePhoto,
+                                profilePhotoVersion: item.profilePhotoVersion,
+                                size: 24
+                            )
+                            .accessibilityHidden(true)
+                            Text(verbatim: item.name)
+                                .font(DPTypography.label)
+                                .foregroundStyle(DPColor.textPrimary)
+                                .lineLimit(1)
+                        }
+                        .frame(minHeight: 28)
+                    }
+                }
+                .padding(.vertical, 8)
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+                Button(action: beginAssigneeEditing) {
+                    Text(verbatim: todoLocalized("todo.action.change"))
+                        .font(DPFont.bold(size: 13, relativeTo: .footnote))
+                        .foregroundStyle(DPColor.accent)
+                        .padding(.horizontal, DPSpacing.small)
+                        .frame(minWidth: DPSize.minimumTouchTarget, minHeight: DPSize.minimumTouchTarget)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .disabled(model.isSaving)
+                .accessibilityIdentifier("todo.detail.changeAssignees")
+            }
+        }
+    }
+
+    /// One button: the avatar stack, the summary and a chevron open the participants sheet (R5).
+    /// The gaps follow `TodoDetailPropertyLayout`, so "Me and 4 others" fits on a 375pt phone.
+    private var participantsValue: some View {
+        let summary = TodoParticipantSummary.text(for: participants)
+        return Button(action: openParticipants) {
+            HStack(spacing: 0) {
+                TodoParticipantAvatarStack(participants: participants)
+                Text(verbatim: summary)
+                    .font(DPTypography.label)
+                    .foregroundStyle(DPColor.textPrimary)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+                    .padding(.leading, TodoDetailPropertyLayout.summaryLeadingSpacing)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(DPColor.textMuted)
+                    .padding(.leading, TodoDetailPropertyLayout.summaryTrailingSpacing)
+                    .accessibilityHidden(true)
+            }
+            .frame(minHeight: DPSize.minimumTouchTarget)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(verbatim: todoLocalized("todo.field.tags")))
+        .accessibilityValue(Text(verbatim: summary))
+        .accessibilityIdentifier("todo.detail.participants")
+    }
+
+    /// Entering edit mode changes no value and opens nothing, so it is silent.
+    private func beginAssigneeEditing() {
+        guard !model.isSaving else { return }
+        assigneeEditor.begin(todo: currentTodo)
+    }
+
+    private func saveAssignees() {
+        Task {
+            let outcome = await assigneeEditor.save(todo: currentTodo, participants: participants, model: model)
+            if outcome == .saved {
+                await onTodoChanged()
+            }
+        }
+    }
+
+    private func openParticipants() {
+        model.emitHaptic(.routine)
+        showingParticipants = true
     }
 
     private var footer: some View {
-        ViewThatFits(in: .horizontal) {
-            // Measure the natural width of every action before choosing the
-            // compact row. This keeps localized labels at their normal size;
-            // when they do not fit, the stacked layout below gets the full
-            // panel width instead of shrinking or truncating a label.
-            HStack(spacing: DPSpacing.small) {
-                statusAction
-                    .fixedSize(horizontal: true, vertical: false)
-                secondaryActions
-                    .fixedSize(horizontal: true, vertical: false)
-            }
-
-            VStack(spacing: DPSpacing.small) {
-                statusAction
-                secondaryActions
-            }
-        }
-        .padding(DPSpacing.compact)
+        secondaryActions
+            .padding(DPSpacing.compact)
     }
 
     private var secondaryActions: some View {
         HStack(spacing: DPSpacing.small) {
             if currentTodo.isTagged {
-                TodoModalDestructiveAction(
+                TodoModalLeaveAction(
                     title: todoLocalized("todo.action.leaveTag"),
                     systemImage: "xmark",
                     action: { confirmation = .leaveTag }
@@ -466,7 +682,11 @@ struct TodoDetailModal: View {
                     title: todoLocalized("common.edit"),
                     systemImage: "pencil",
                     isLoading: isLoadingEditAttachments,
-                    action: { showingEdit = true }
+                    action: {
+                        // The form owns the assignees from here; an unsaved edit is discarded.
+                        assigneeEditor.cancel()
+                        showingEdit = true
+                    }
                 )
                 .disabled(
                     statusChangeIsBlocked
@@ -526,39 +746,44 @@ struct TodoDetailModal: View {
 
 }
 
-private struct TodoModalFooterActionLabel: View {
+/// The 상태 row's menu button: the status dot, its label and a chevron in a bordered field.
+/// While a change is pending the dot gives way to a spinner.
+private struct TodoDetailStatusMenuLabel: View {
     @Environment(\.isEnabled) private var isEnabled
 
     let title: String
-    let systemImage: String
     let color: Color
     let isLoading: Bool
 
     var body: some View {
-        Group {
+        HStack(spacing: DPSpacing.small) {
             if isLoading {
-                HStack(spacing: DPSpacing.extraSmall) {
-                    ProgressView()
-                        .controlSize(.small)
-                    Text(title)
-                }
+                ProgressView()
+                    .controlSize(.mini)
             } else {
-                Label(title, systemImage: systemImage)
+                Circle()
+                    .fill(color)
+                    .frame(width: 8, height: 8)
+                    .accessibilityHidden(true)
             }
+            Text(verbatim: title)
+                .font(DPTypography.label)
+                .foregroundStyle(DPColor.textPrimary)
+                .lineLimit(1)
+            Image(systemName: "chevron.down")
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(DPColor.textMuted)
+                .accessibilityHidden(true)
         }
-        .font(DPTypography.bodyMedium)
-        .lineLimit(2)
-        .multilineTextAlignment(.center)
-        .fixedSize(horizontal: false, vertical: true)
-        .foregroundStyle(color)
-        .padding(.horizontal, DPSpacing.small)
-        .frame(maxWidth: .infinity, minHeight: DPSize.minimumTouchTarget)
-        .background(DPColor.backgroundCard)
-        .clipShape(RoundedRectangle(cornerRadius: DPRadius.standard))
+        .padding(.horizontal, DPSpacing.compact)
+        .frame(minHeight: 36)
+        .background(DPColor.backgroundCard, in: RoundedRectangle(cornerRadius: DPRadius.standard))
         .overlay(
             RoundedRectangle(cornerRadius: DPRadius.standard)
-                .stroke(color.opacity(0.55), lineWidth: DPChrome.borderWidth)
+                .strokeBorder(DPColor.borderPrimary, lineWidth: DPChrome.borderWidth)
         )
+        .frame(minHeight: DPSize.minimumTouchTarget)
+        .contentShape(Rectangle())
         .opacity(isEnabled ? 1 : DPChrome.disabledOpacity)
     }
 }
@@ -581,7 +806,7 @@ private struct TodoModalBorderedAction: View {
                         Text(title)
                     }
                 } else {
-                    Label(title, systemImage: systemImage)
+                    TodoModalActionContent(title: title, systemImage: systemImage)
                 }
             }
             .lineLimit(1)
@@ -602,12 +827,50 @@ private struct TodoModalDestructiveAction: View {
 
     var body: some View {
         Button(action: action) {
-            Label(title, systemImage: systemImage)
+            TodoModalActionContent(title: title, systemImage: systemImage)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
                 .frame(maxWidth: .infinity)
         }
         .buttonStyle(DPDestructiveOutlineButtonStyle())
+    }
+}
+
+/// Leaving a shared to-do reads as a warning at rest (R8): danger text on the danger tint.
+/// It only opens a confirmation, and the style emits the `.warning` press feedback.
+private struct TodoModalLeaveAction: View {
+    let title: String
+    let systemImage: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Label(title, systemImage: systemImage)
+                .font(DPFont.bold(size: 16, relativeTo: .body))
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(DPDestructiveOutlineButtonStyle(isTinted: true))
+    }
+}
+
+/// The icon and title shared by Edit and Delete. Each symbol gets the same fixed box, so a
+/// taller glyph such as the trash can cannot push its title off the neighbouring baseline.
+private struct TodoModalActionContent: View {
+    static let iconSize: CGFloat = 20
+
+    let title: String
+    let systemImage: String
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Image(systemName: systemImage)
+                .font(.system(size: 15, weight: .regular))
+                .frame(width: TodoModalActionContent.iconSize, height: TodoModalActionContent.iconSize)
+                .accessibilityHidden(true)
+            Text(title)
+        }
     }
 }
 

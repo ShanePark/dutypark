@@ -168,6 +168,11 @@ nonisolated struct TodoPositionUpdateRequest: Codable, Equatable, Sendable {
     let orderedIds: [TodoID]
 }
 
+/// Replaces the whole assignee list in one request; every id must be a participant.
+nonisolated struct TodoAssigneesRequest: Codable, Equatable, Sendable {
+    let assigneeIds: [MemberID]
+}
+
 nonisolated struct TodoCompletedCleanupRequest: Codable, Equatable, Sendable {
     let todoIds: [TodoID]
 }

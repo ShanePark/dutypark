@@ -12,11 +12,20 @@ export type HostNode = {
   addEventListener: (event: string, handler: (payload: unknown) => void) => void
   removeEventListener: (event: string, handler: (payload: unknown) => void) => void
   listeners: Map<string, Set<(payload: unknown) => void>>
+  /** Records the node as focused; read it back with `hostFocusedNode()`. */
+  focus: () => void
+}
+
+let focusedNode: HostNode | null = null
+
+/** The host node most recently focused through its `focus()`, as `document.activeElement` would be. */
+export function hostFocusedNode(): HostNode | null {
+  return focusedNode
 }
 
 function createHostNode(type: string, props: HostProps = {}): HostNode {
   const listeners = new Map<string, Set<(payload: unknown) => void>>()
-  return {
+  const node: HostNode = {
     type,
     props,
     children: [],
@@ -30,7 +39,11 @@ function createHostNode(type: string, props: HostProps = {}): HostNode {
     removeEventListener(event, handler) {
       listeners.get(event)?.delete(handler)
     },
+    focus() {
+      focusedNode = node
+    },
   }
+  return node
 }
 
 const rendererOptions: RendererOptions<HostNode, HostNode> = {
@@ -107,6 +120,26 @@ export function mountHost(
   }
   app.mount(root)
   return { root, app }
+}
+
+/**
+ * Like `mountHost`, but `<Teleport to="body">` mounts its children into the returned `body`
+ * instead of dropping them, for components that render outside their own subtree.
+ */
+export function mountHostWithBody(
+  component: Component,
+  props: Record<string, unknown> = {},
+): { root: HostNode; body: HostNode; app: ReturnType<typeof renderer.createApp> } {
+  const root = createHostNode('root')
+  const body = createHostNode('body')
+  const bodyRenderer = createRenderer<HostNode, HostNode>({
+    ...rendererOptions,
+    querySelector: (selector: string) => selector === 'body' ? body : null,
+  })
+  const app = bodyRenderer.createApp(component, props)
+  app.provide(Symbol.for('v-scx'), { modules: new Set<string>() })
+  app.mount(root)
+  return { root, body, app }
 }
 
 export function createHostWrapper(

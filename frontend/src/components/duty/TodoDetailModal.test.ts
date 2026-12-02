@@ -3,6 +3,7 @@ import todoDetailModal from './TodoDetailModal.vue?raw'
 import todoStatusPicker from '@/components/todo/TodoStatusPicker.vue?raw'
 import dutyView from '@/views/duty/DutyView.vue?raw'
 import todoBoardView from '@/views/todo/TodoBoardView.vue?raw'
+import todoAddModal from './TodoAddModal.vue?raw'
 
 describe('TodoDetailModal status changes', () => {
   it('gives the dialog an accessible title and labels the close action', () => {
@@ -13,12 +14,21 @@ describe('TodoDetailModal status changes', () => {
     )
   })
 
-  it('keeps the status control in the footer instead of beside the title', () => {
+  it('keeps the status control in the side column instead of beside the title or in the footer', () => {
     expect(todoDetailModal).toContain('TodoStatusPicker')
     expect(todoDetailModal).toContain('canChangeStatus')
     expect(todoDetailModal).toContain("emit('status-change', $event)")
-    expect(todoDetailModal).toContain(':footer="true"')
-    const headerBlock = todoDetailModal.match(/<div class="modal-header">[\s\S]*?<\/div>\s*<div class="modal-body-form-compact">/)?.[0] ?? ''
+    expect(todoDetailModal).not.toContain(':footer="true"')
+    const footerStart = todoDetailModal.indexOf("'modal-footer-safe'")
+    const footerBlock = todoDetailModal.slice(footerStart, todoDetailModal.indexOf('<TodoParticipantsSheet', footerStart))
+    expect(footerStart).toBeGreaterThan(-1)
+    expect(footerBlock).not.toContain('TodoStatusPicker')
+    expect(footerBlock).not.toContain('getStatusLabel(todo.status)')
+    expect(footerBlock).not.toContain('statusText')
+    const headerStart = todoDetailModal.indexOf('<div class="modal-header">')
+    const headerBlock = todoDetailModal.slice(headerStart, todoDetailModal.indexOf('todo-detail-body', headerStart))
+    expect(headerStart).toBeGreaterThan(-1)
+    expect(headerBlock).toContain('todo-detail-modal-title')
     expect(headerBlock).not.toContain('TodoStatusPicker')
     expect(headerBlock).not.toContain('getStatusLabel(todo.status)')
     expect(todoDetailModal).not.toContain('editStatus')
@@ -43,33 +53,28 @@ describe('TodoDetailModal status changes', () => {
     expect(todoDetailModal).toContain("emit('delete'")
   })
 
-  it('exposes status, edit, and delete as direct owner actions', () => {
-    expect(todoDetailModal).toMatch(/<TodoStatusPicker[\s\S]*?:footer="true"[\s\S]*?class="todo-detail-primary-action min-w-0"/)
+  it('exposes edit and delete as direct owner actions', () => {
     expect(todoDetailModal).toMatch(/@click="enterEditMode"[\s\S]*?class="todo-detail-primary-action flex min-h-11/)
     expect(todoDetailModal).toMatch(/@click="emit\('delete', \{ id: todo\.id, title: todo\.title \}\)"[\s\S]*?class="todo-detail-primary-action flex min-h-11/)
   })
 
-  it('keeps tagged todo removal visible beside the status action', () => {
-    expect(todoDetailModal).toMatch(/<TodoStatusPicker[\s\S]*?v-if="canChangeStatus && !isEditMode"/)
+  it('keeps tagged todo removal visible in the footer', () => {
     expect(todoDetailModal).toMatch(/@click="emit\('untagSelf', \{ id: todo\.id, title: todo\.title \}\)"[\s\S]*?class="todo-detail-primary-action flex min-h-11/)
     expect(todoDetailModal).toContain('<OverflowMenu\n                v-if="canReport"')
     expect(todoDetailModal).not.toMatch(/<OverflowMenu[\s\S]*?emit\('untagSelf'/)
   })
 
-  // Below sm the three owner actions share a 375px row, so each column first takes its
-  // content width and "Change status" stays on one line; from sm up they are equal again.
-  it('keeps primary footer actions equal-width from sm up while reserving report for its own trigger', () => {
+  it('keeps primary footer actions equal-width while reserving report for its own trigger', () => {
     expect(todoDetailModal).toContain('todo-detail-footer-actions')
     expect(todoDetailModal).toContain('todo-detail-primary-actions')
-    expect(todoDetailModal).toContain("isTaggedTodo ? 'grid-cols-2' : 'grid-cols-[repeat(3,minmax(0,auto))] sm:grid-cols-3'")
+    expect(todoDetailModal).toContain("isTaggedTodo ? 'grid-cols-1' : 'grid-cols-2'")
     expect(todoDetailModal).toContain('todo-detail-report-trigger')
   })
 
-  it('does not ellipsize the footer status label on narrow mobile widths', () => {
-    expect(todoStatusPicker).toContain('.todo-status-picker-trigger--footer .todo-status-picker-label')
-    expect(todoStatusPicker).toContain('white-space: normal')
-    expect(todoStatusPicker).toContain('text-overflow: clip')
-    expect(todoStatusPicker).toContain('overflow-wrap: anywhere')
+  // The phone property table shows the plain picker, so its trigger must stay a 44px target.
+  it('keeps the status picker a 44px touch target and drops the footer variant', () => {
+    expect(todoStatusPicker).toMatch(/\.todo-status-picker-trigger \{[^}]*min-height: 2\.75rem;/)
+    expect(todoStatusPicker).not.toContain('footer')
   })
 
   it('keeps the footer visible while long content scrolls in the body', () => {
@@ -123,7 +128,7 @@ describe('TodoDetailModal due date field', () => {
 })
 
 describe('TodoDetailModal assignees in parents', () => {
-  it('passes the signed-in member and changes assignees only through the edit form', () => {
+  it('passes the signed-in member and saves assignees through the edit form or the detail picker', () => {
     for (const view of [dutyView, todoBoardView]) {
       expect(view).toMatch(/<TodoDetailModal[\s\S]*?:current-member-id="[^"]+"/)
       expect(view).not.toContain('@assignment-toggle')
@@ -136,16 +141,35 @@ describe('TodoDetailModal assignees in parents', () => {
     expect(todoBoardView).toMatch(/<TodoAddModal[\s\S]*?:current-member-id="currentMemberId"/)
     expect(dutyView).toContain('assignees: apiTodo.assignees ?? []')
     expect(dutyView).toContain('isAssignedToMe: apiTodo.isAssignedToMe ?? false')
+    // The detail picker saves on its own; the parents only apply the returned to-do.
+    expect(dutyView).toMatch(/<TodoDetailModal[\s\S]*?@assignees-updated="applyTodoUpdate"/)
+    expect(todoBoardView).toMatch(/<TodoDetailModal[\s\S]*?@assignees-updated="applyTodoUpdate"/)
   })
 })
 
-describe('TodoDetailModal people chips', () => {
-  // The detail has its own assignee row, so the card's check badge and accent would only repeat it.
-  it('shows every people chip plain: neutral, with no assignee badge', () => {
-    const chips = todoDetailModal.match(/<MemberTagChips[^>]*>/g) ?? []
-    expect(chips).toHaveLength(3)
-    for (const chip of chips) expect(chip).toContain('tone="neutral"')
+describe('TodoDetailModal leave and participant copy in parents', () => {
+  it('confirms leaving a to-do with the to-do\'s own action label', () => {
+    expect(dutyView).toContain("confirmLabel: 'duty.todo.messages.untagAction'")
+    expect(dutyView).not.toContain("confirmLabel: 'duty.untagConfirm.action'")
+    expect(todoBoardView).toContain("confirmLabel: 'todoBoard.actions.untag'")
+  })
+
+  it('labels the tag field Participants in the add form', () => {
+    expect(todoAddModal).toContain("t('duty.todo.fields.participants')")
+    expect(todoAddModal).not.toContain('duty.todo.fields.friendTag')
+    expect(todoDetailModal).not.toContain('duty.todo.fields.friendTag')
+  })
+})
+
+describe('TodoDetailModal people', () => {
+  // People are plain avatar rows: the card's check badge and accent tone would only repeat the
+  // assignee list, and the author row and "tagged to-do" text are gone.
+  it('shows every person plain, with no chips, assignee badge or author row', () => {
+    expect(todoDetailModal).not.toContain('<MemberTagChips')
     expect(todoDetailModal).not.toContain('isAssignee')
+    expect(todoDetailModal).not.toContain('duty.todo.labels.owner')
+    expect(todoDetailModal).not.toContain('duty.todo.labels.taggedTodo')
+    expect(todoDetailModal).toContain('<ProfileAvatar')
   })
 })
 
@@ -160,5 +184,16 @@ describe('TodoDetailModal Me pill photo in parents', () => {
     expect(dutyView).toMatch(
       /<TodoDetailModal[\s\S]*?:current-member-has-profile-photo="isMyCalendar && memberHasProfilePhoto"[\s\S]*?:current-member-profile-photo-version="isMyCalendar \? memberProfilePhotoVersion : 0"/,
     )
+  })
+})
+
+describe('TodoDetailModal phone property table', () => {
+  // A fixed 5.5rem label column cut "Me and 3 others" short at 390px in English.
+  it('sizes the label column to the longest label, lined up across rows', () => {
+    const table = /\.todo-detail-properties \{[\s\S]*?\}/.exec(todoDetailModal)?.[0] ?? ''
+    const row = /\.todo-detail-property \{[\s\S]*?\}/.exec(todoDetailModal)?.[0] ?? ''
+    expect(table).toContain('grid-template-columns: auto minmax(0, 1fr)')
+    expect(row).toContain('grid-template-columns: subgrid')
+    expect(todoDetailModal).not.toContain('5.5rem')
   })
 })

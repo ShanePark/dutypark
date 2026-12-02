@@ -488,6 +488,12 @@
     "web": ["duty.todo.actions.add"],
     "ios": ["Todo/todo.action.add", "Todo/todo.form.createTitle"]
   },
+  "duty.todo.actions.assign": {
+    "ko": "담당자 지정",
+    "en": "Assign",
+    "web": ["duty.todo.actions.assign"],
+    "ios": ["Todo/todo.action.assign"]
+  },
   "duty.todo.actions.backToList": {
     "ko": "보드로",
     "en": "Back to board",
@@ -514,9 +520,10 @@
     "web": ["duty.todo.actions.list"]
   },
   "duty.todo.actions.removeTag": {
-    "ko": "태그 제거",
-    "en": "Remove tag",
-    "web": ["duty.todo.actions.removeTag"]
+    "ko": "참여 취소",
+    "en": "Leave to-do",
+    "web": ["duty.todo.actions.removeTag"],
+    "ios": ["Todo/todo.action.leaveTag"]
   },
   "duty.todo.actions.reopen": {
     "ko": "다시 열기",
@@ -528,6 +535,13 @@
     "en": "Save",
     "web": ["duty.todo.actions.save"]
   },
+  "duty.todo.assigneePicker.selectedCount": {
+    "ko": "{count}명 선택",
+    "en": "{count} selected",
+    "web": ["duty.todo.assigneePicker.selectedCount"],
+    "ios": ["Todo/todo.assigneePicker.selectedCount"],
+    "iosArgs": ["count:lld"]
+  },
   "duty.todo.fields.assignee": {
     "ko": "담당자",
     "en": "Assignee",
@@ -537,7 +551,7 @@
   "duty.todo.fields.assignees": {
     "ko": "담당자",
     "en": "Assignees",
-    "web": ["duty.todo.fields.assignees", "duty.todo.labels.assignees"],
+    "web": ["duty.todo.fields.assignees"],
     "ios": ["Todo/todo.field.assignees"]
   },
   "duty.todo.fields.attachments": {
@@ -555,10 +569,11 @@
     "en": "Due date",
     "web": ["duty.todo.fields.dueDate"]
   },
-  "duty.todo.fields.friendTag": {
-    "ko": "친구 태그",
-    "en": "Friend tags",
-    "web": ["duty.todo.fields.friendTag"]
+  "duty.todo.fields.participants": {
+    "ko": "참여자",
+    "en": "Participants",
+    "web": ["duty.todo.fields.participants"],
+    "ios": ["Todo/todo.field.tags"]
   },
   "duty.todo.fields.status": {
     "ko": "상태",
@@ -570,16 +585,47 @@
     "en": "Title",
     "web": ["duty.todo.fields.title"]
   },
+  "duty.todo.labels.assignedBadge": {
+    "ko": "담당",
+    "en": "Assigned",
+    "web": ["duty.todo.labels.assignedBadge"],
+    "ios": ["Todo/todo.detail.assignedBadge"]
+  },
   "duty.todo.labels.assigneeTagHint": {
-    "ko": "친구를 태그하면 담당자로 지정할 수 있습니다.",
-    "en": "Tag friends to assign them.",
+    "ko": "참여자를 추가하면 담당자로 지정할 수 있습니다.",
+    "en": "Add participants to assign them.",
     "web": ["duty.todo.labels.assigneeTagHint"],
     "ios": ["Todo/todo.field.assigneeTagHint"]
+  },
+  "duty.todo.labels.authorBadge": {
+    "ko": "작성",
+    "en": "Author",
+    "web": ["duty.todo.labels.authorBadge"],
+    "ios": ["Todo/todo.detail.authorBadge"]
+  },
+  "duty.todo.labels.authorSelf": {
+    "ko": "나",
+    "en": "you",
+    "web": ["duty.todo.labels.authorSelf"],
+    "ios": ["Todo/todo.detail.authorSelf"]
   },
   "duty.todo.labels.completed": {
     "ko": "완료",
     "en": "Completed",
     "web": ["duty.todo.labels.completed"]
+  },
+  "duty.todo.labels.createdBy": {
+    "ko": "{name} · {dateTime} 작성",
+    "en": "Created by {name} · {dateTime}",
+    "web": ["duty.todo.labels.createdBy"],
+    "ios": ["Todo/todo.detail.createdBy"],
+    "iosArgs": ["name", "dateTime"]
+  },
+  "duty.todo.labels.due": {
+    "ko": "마감일",
+    "en": "Due",
+    "web": ["duty.todo.labels.due"],
+    "ios": ["Todo/todo.detail.due"]
   },
   "duty.todo.labels.loadingAttachments": {
     "ko": "첨부파일을 불러오는 중…",
@@ -598,21 +644,26 @@
     "en": "Overdue",
     "web": ["duty.todo.labels.overdue"]
   },
-  "duty.todo.labels.owner": {
-    "ko": "작성자",
-    "en": "Owner",
-    "web": ["duty.todo.labels.owner"]
+  "duty.todo.labels.participantsCount": {
+    "ko": "참여자 {count}",
+    "en": "Participants {count}",
+    "web": ["duty.todo.labels.participantsCount"],
+    "ios": ["Todo/todo.detail.participantsCount"],
+    "iosArgs": ["count:lld"]
   },
-  "duty.todo.labels.taggedFriends": {
-    "ko": "태그된 친구",
-    "en": "Tagged friends",
-    "web": ["duty.todo.labels.taggedFriends"],
-    "ios": ["Todo/todo.field.tags"]
+  "duty.todo.labels.participantsSummary": {
+    "ko": "{name} 외 {others}",
+    "en": "{name} and {others}",
+    "web": ["duty.todo.labels.participantsSummary"],
+    "ios": ["Todo/todo.detail.participantsSummary"],
+    "iosArgs": ["name", "others"]
   },
-  "duty.todo.labels.taggedTodo": {
-    "ko": "태그된 할 일",
-    "en": "Tagged to-do",
-    "web": ["duty.todo.labels.taggedTodo"]
+  "duty.todo.labels.participantsSummaryOthers": {
+    "ko": "{count}명",
+    "en": "{count} other | {count} others",
+    "web": ["duty.todo.labels.participantsSummaryOthers"],
+    "ios": ["Todo/todo.detail.participantsSummaryOthers"],
+    "iosArgs": ["count:lld"]
   },
   "duty.todo.messages.completeFailed": {
     "ko": "할 일 완료 처리에 실패했습니다.",
@@ -635,6 +686,12 @@
     "en": "Couldn't reopen the to-do.",
     "web": ["duty.todo.messages.reopenFailed"]
   },
+  "duty.todo.messages.replaceAssigneesFailed": {
+    "ko": "담당자를 바꾸지 못했습니다.",
+    "en": "Couldn't change assignees.",
+    "web": ["duty.todo.messages.replaceAssigneesFailed"],
+    "ios": ["Todo/todo.error.replaceAssignees"]
+  },
   "duty.todo.messages.statusChangeFailed": {
     "ko": "상태 변경에 실패했습니다.",
     "en": "Couldn't update the status.",
@@ -645,25 +702,33 @@
     "en": "The status has been updated.",
     "web": ["duty.todo.messages.statusChanged"]
   },
+  "duty.todo.messages.untagAction": {
+    "ko": "참여 취소",
+    "en": "Leave",
+    "web": ["duty.todo.messages.untagAction", "todoBoard.actions.untag"],
+    "ios": ["Todo/todo.confirm.leaveAction"]
+  },
   "duty.todo.messages.untagConfirm": {
-    "ko": "\"{title}\" 할 일에서 내 태그를 해제할까요? 내 목록에서만 제거됩니다.",
-    "en": "Remove yourself from the to-do \"{title}\"? It is removed from your list only.",
-    "web": ["duty.todo.messages.untagConfirm"]
+    "ko": "\"{title}\" 할 일이 내 목록에서 사라지고, 담당자였다면 담당도 해제됩니다.",
+    "en": "\"{title}\" will leave your list, and you'll be unassigned if you were an assignee.",
+    "web": ["duty.todo.messages.untagConfirm", "todoBoard.messages.untagConfirm"]
   },
   "duty.todo.messages.untagFailed": {
-    "ko": "할 일 태그 제거에 실패했습니다.",
-    "en": "Couldn't remove the to-do tag.",
-    "web": ["duty.todo.messages.untagFailed"]
+    "ko": "참여를 취소하지 못했습니다.",
+    "en": "Couldn't leave the to-do.",
+    "web": ["duty.todo.messages.untagFailed", "todoBoard.messages.untagFailed"],
+    "ios": ["Todo/todo.error.leaveTag"]
   },
   "duty.todo.messages.untagTitle": {
-    "ko": "내 태그를 해제할까요?",
-    "en": "Remove your tag?",
-    "web": ["duty.todo.messages.untagTitle"]
+    "ko": "참여를 취소할까요?",
+    "en": "Leave this to-do?",
+    "web": ["duty.todo.messages.untagTitle", "todoBoard.messages.untagTitle"],
+    "ios": ["Todo/todo.confirm.leaveTitle"]
   },
   "duty.todo.messages.untagged": {
-    "ko": "할 일 태그가 제거되었습니다.",
-    "en": "The to-do tag has been removed.",
-    "web": ["duty.todo.messages.untagged"]
+    "ko": "참여를 취소했습니다.",
+    "en": "You left the to-do.",
+    "web": ["duty.todo.messages.untagged", "todoBoard.messages.untagSuccess"]
   },
   "duty.todo.messages.updateFailed": {
     "ko": "할 일을 수정하지 못했습니다.",
@@ -771,7 +836,7 @@
     "ko": "내 태그를 해제할까요?",
     "en": "Remove your tag?",
     "web": ["duty.untagConfirm.title"],
-    "ios": ["Calendar/calendar.schedule.untag.confirm.title", "Todo/todo.confirm.leaveTitle"]
+    "ios": ["Calendar/calendar.schedule.untag.confirm.title"]
   },
   "duty.view.changeDutyFailed": {
     "ko": "근무 변경에 실패했습니다.",
