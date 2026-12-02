@@ -561,7 +561,7 @@ class TodoControllerTest : RestDocsTest() {
             .andExpect(jsonPath("$.code").value("todo.tag.notFriend"))
     }
 
-    // Only the owner's create and edit form changes assignees; the detail view no longer toggles them.
+    // Assignees change through the owner's form or the replace-all endpoint, never per member.
     @Test
     fun `inline assignee endpoints are gone and leave the assignment unchanged`() {
         val owner = TestData.member
@@ -601,6 +601,102 @@ class TodoControllerTest : RestDocsTest() {
         val refreshed = todoRepository.findById(todo.id).orElseThrow()
         assertThat(refreshed.tags.single().assigned).isFalse()
         assertThat(refreshed.ownerAssigned).isTrue()
+    }
+
+    @Test
+    fun `tagged member replaces assignees`() {
+        val owner = TestData.member
+        val friend = TestData.member2
+        makeThemFriend(owner, friend)
+
+        val todo = todoRepository.save(
+            Todo(
+                member = owner,
+                title = "Assigned Todo",
+                content = "Content",
+                position = 0
+            ).apply { addTag(friend) }
+        )
+        em.flush()
+        em.clear()
+
+        mockMvc.perform(
+            RestDocumentationRequestBuilders.put("/api/todos/{id}/assignees", todo.id)
+                .accept(MediaType.APPLICATION_JSON)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{ "assigneeIds": [${owner.id}, ${friend.id}] }""")
+                .withAuth(friend)
+        )
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.id").value(todo.id.toString()))
+            .andExpect(jsonPath("$.assignees.length()").value(2))
+            .andExpect(jsonPath("$.assignees[0].id").value(owner.id!!))
+            .andExpect(jsonPath("$.assignees[1].id").value(friend.id!!))
+            .andExpect(jsonPath("$.isAssignedToMe").value(true))
+            .andExpect(jsonPath("$.isTagged").value(true))
+            .andDo(
+                document(
+                    "todos/assignees",
+                    pathParameters(
+                        parameterWithName("id").description("Todo ID")
+                    ),
+                    requestFields(
+                        fieldWithPath("assigneeIds").type(JsonFieldType.ARRAY)
+                            .description("담당자 회원 ID 전체 목록 (작성자 또는 태그된 참여자만 가능, 빈 배열이면 모두 해제, 중복 무시)")
+                    ),
+                    responseFields(*todoResponseFields())
+                )
+            )
+
+        em.flush()
+        em.clear()
+        val refreshed = todoRepository.findById(todo.id).orElseThrow()
+        assertThat(refreshed.ownerAssigned).isTrue()
+        assertThat(refreshed.tags.single().assigned).isTrue()
+    }
+
+    @Test
+    fun `replace assignees rejects a non participant caller or id and changes nothing`() {
+        val owner = TestData.member
+        val friend = TestData.member2
+        val stranger = TestData.admin
+        makeThemFriend(owner, friend)
+
+        val todo = todoRepository.save(
+            Todo(
+                member = owner,
+                title = "Assigned Todo",
+                content = "Content",
+                position = 0
+            ).apply { addTag(friend) }
+        )
+        em.flush()
+        em.clear()
+
+        mockMvc.perform(
+            RestDocumentationRequestBuilders.put("/api/todos/{id}/assignees", todo.id)
+                .accept(MediaType.APPLICATION_JSON)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{ "assigneeIds": [${owner.id}] }""")
+                .withAuth(stranger)
+        )
+            .andExpect(status().isBadRequest)
+
+        mockMvc.perform(
+            RestDocumentationRequestBuilders.put("/api/todos/{id}/assignees", todo.id)
+                .accept(MediaType.APPLICATION_JSON)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{ "assigneeIds": [${owner.id}, ${friend.id}, ${stranger.id}] }""")
+                .withAuth(owner)
+        )
+            .andExpect(status().isBadRequest)
+            .andExpect(jsonPath("$.code").value("todo.assignee.notParticipant"))
+
+        em.flush()
+        em.clear()
+        val refreshed = todoRepository.findById(todo.id).orElseThrow()
+        assertThat(refreshed.ownerAssigned).isFalse()
+        assertThat(refreshed.tags.single().assigned).isFalse()
     }
 
     @Test

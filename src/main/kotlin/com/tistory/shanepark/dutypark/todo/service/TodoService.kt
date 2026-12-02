@@ -4,6 +4,7 @@ import com.tistory.shanepark.dutypark.attachment.domain.enums.AttachmentContextT
 import com.tistory.shanepark.dutypark.attachment.repository.AttachmentRepository
 import com.tistory.shanepark.dutypark.attachment.service.AttachmentService
 import com.tistory.shanepark.dutypark.common.config.logger
+import com.tistory.shanepark.dutypark.common.exceptions.BadRequestException
 import com.tistory.shanepark.dutypark.common.exceptions.ForbiddenException
 import com.tistory.shanepark.dutypark.common.logging.AuditActor
 import com.tistory.shanepark.dutypark.common.logging.auditEventAfterCommit
@@ -436,6 +437,25 @@ class TodoService(
             mapOf("taggedMemberId" to member.id, "reason" to "self_removed"))
     }
 
+    /**
+     * Sets the assignees of [todoId] to exactly [assigneeIds]. Any participant may do this, and every
+     * id must already be a participant; tags are never added or removed.
+     */
+    fun replaceAssignees(loginMember: LoginMember, todoId: UUID, assigneeIds: List<Long>): TodoResponse {
+        val member = findMember(loginMember)
+        val todo = findTodoForTagUpdate(todoId)
+        verifyAssignmentPermission(todo, member, loginMember)
+
+        val assigneeSet = assigneeIds.toSet()
+        val participantIds = todo.tags.mapNotNullTo(mutableSetOf(todo.member.id!!)) { it.member.id }
+        // Validate everything before changing anything so a bad id leaves the todo untouched.
+        if (!participantIds.containsAll(assigneeSet)) {
+            throw BadRequestException("todo.assignee.notParticipant")
+        }
+        applyAssignees(todo, assigneeSet, member, loginMember.toAuditActor())
+        return toResponse(todo, member)
+    }
+
     private fun verifyOwnership(todoEntity: Todo, member: Member, loginMember: LoginMember, operation: String) {
         if (todoEntity.member.id != member.id) {
             log.warn(
@@ -477,6 +497,24 @@ class TodoService(
             ),
         )
         throw IllegalArgumentException("Todo status change is not allowed")
+    }
+
+    private fun verifyAssignmentPermission(todoEntity: Todo, member: Member, loginMember: LoginMember) {
+        if (isOwner(todoEntity, member) || isTaggedMember(todoEntity, member)) {
+            return
+        }
+        log.warn(
+            "Todo assignment denied {}",
+            auditContext(
+                mapOf(
+                    "actor" to loginMember.toAuditActor(),
+                    "todoId" to todoEntity.id,
+                    "ownerId" to todoEntity.member.id,
+                    "operation" to "replace_assignees",
+                )
+            ),
+        )
+        throw IllegalArgumentException("Todo assignment is not allowed")
     }
 
     private fun isOwner(todoEntity: Todo, member: Member): Boolean {
@@ -627,11 +665,13 @@ class TodoService(
 
     /**
      * Sets the assignees of [todo] to exactly [assigneeIds]. Every non-owner id must already be
-     * tagged. Members newly assigned by someone else are notified.
+     * tagged. Members newly assigned by someone else are notified, the owner included.
      */
     private fun applyAssignees(todo: Todo, assigneeIds: Set<Long>, actor: Member, auditActor: AuditActor) {
-        if (todo.setAssigned(todo.member, todo.member.id in assigneeIds)) {
-            auditAssignment(todo, todo.member, todo.ownerAssigned, auditActor)
+        val owner = todo.member
+        if (todo.setAssigned(owner, owner.id in assigneeIds)) {
+            auditAssignment(todo, owner, todo.ownerAssigned, auditActor)
+            if (todo.ownerAssigned && owner.id != actor.id) publishTodoAssignedEvent(todo, actor, owner)
         }
         todo.tags.toList().forEach { tag ->
             val target = tag.member

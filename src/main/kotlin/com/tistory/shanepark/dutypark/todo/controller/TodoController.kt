@@ -3,6 +3,7 @@ package com.tistory.shanepark.dutypark.todo.controller
 import com.tistory.shanepark.dutypark.common.domain.dto.CalendarRequestDates
 import com.tistory.shanepark.dutypark.member.domain.annotation.Login
 import com.tistory.shanepark.dutypark.security.domain.dto.LoginMember
+import com.tistory.shanepark.dutypark.todo.domain.dto.TodoAssigneesRequest
 import com.tistory.shanepark.dutypark.todo.domain.dto.TodoBoardResponse
 import com.tistory.shanepark.dutypark.todo.domain.dto.TodoBulkDeleteRequest
 import com.tistory.shanepark.dutypark.todo.domain.dto.TodoBulkDeleteResponse
@@ -115,6 +116,15 @@ class TodoController(
         @PathVariable id: UUID
     ) {
         todoService.untagSelf(loginMember, id)
+    }
+
+    @PutMapping("/{id}/assignees")
+    fun replaceAssignees(
+        @Login loginMember: LoginMember,
+        @PathVariable id: UUID,
+        @RequestBody request: TodoAssigneesRequest
+    ): TodoResponse {
+        return todoService.replaceAssignees(loginMember, id, request.assigneeIds)
     }
 
     @PatchMapping("/position")

@@ -256,6 +256,10 @@ operation::todos/untag-friend[]
 
 operation::todos/untag-self[]
 
+=== REPLACE ASSIGNEES
+
+operation::todos/assignees[]
+
 === UPDATE-POSITION
 
 operation::todos/update-position[]
