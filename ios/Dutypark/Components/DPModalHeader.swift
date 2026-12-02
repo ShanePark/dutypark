@@ -18,6 +18,33 @@ nonisolated struct DPModalHeaderControlState: Equatable, Sendable {
     }
 }
 
+nonisolated enum DPModalHeaderLayout {
+    /// `DPSpacing.extraSmall`, spelled out because the spacing tokens are main-actor isolated.
+    static let titleAccessorySpacing: CGFloat = 4
+}
+
+private extension VerticalAlignment {
+    /// The middle of the title's first line, so the header controls line up with it
+    /// while an accessory hangs below the title.
+    enum DPModalHeaderTitleLine: AlignmentID {
+        static func defaultValue(in context: ViewDimensions) -> CGFloat {
+            context[VerticalAlignment.center]
+        }
+    }
+
+    static let dpModalHeaderTitleLine = VerticalAlignment(DPModalHeaderTitleLine.self)
+}
+
+private struct DPModalHeaderTitleLineGuide: ViewModifier {
+    /// Half the heading's cap height above its baseline: the optical middle of its first line.
+    @ScaledMetric(relativeTo: .headline) private var lineMiddle: CGFloat = 6.3
+
+    func body(content: Content) -> some View {
+        let lineMiddle = lineMiddle
+        return content.alignmentGuide(.dpModalHeaderTitleLine) { $0[.firstTextBaseline] - lineMiddle }
+    }
+}
+
 /// Shared header for custom modals presented with `DPModalOverlay` + `DPModalPanel`.
 ///
 /// The X only reports the tap through `onClose`; the presenting view keeps its own
@@ -53,12 +80,14 @@ struct DPModalHeader<Title: View, Accessory: View>: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: DPSpacing.small) {
-            HStack(spacing: DPSpacing.extraSmall) {
-                if controls.showsBack {
-                    backButton
-                }
+        // With an accessory, the controls align to the title's first line and the accessory
+        // sits right under the title instead of under the 44pt control row.
+        HStack(alignment: hasAccessory ? .dpModalHeaderTitleLine : .center, spacing: DPSpacing.extraSmall) {
+            if controls.showsBack {
+                backButton
+            }
 
+            VStack(alignment: .leading, spacing: DPModalHeaderLayout.titleAccessorySpacing) {
                 title
                     .font(DPTypography.heading)
                     .foregroundStyle(DPColor.textPrimary)
@@ -66,20 +95,23 @@ struct DPModalHeader<Title: View, Accessory: View>: View {
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    .modifier(DPModalHeaderTitleLineGuide())
                     .accessibilityAddTraits(.isHeader)
 
-                trailingControl
+                if hasAccessory {
+                    accessory
+                }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
 
-            if hasAccessory {
-                accessory
-            }
+            trailingControl
         }
         // The 17pt glyphs sit centred in 44pt hit areas, so the outer padding is reduced
         // where a control meets the edge to keep the glyph optically aligned with the title.
         .padding(.leading, controls.showsBack ? DPSpacing.extraSmall : DPSpacing.medium)
         .padding(.trailing, DPSpacing.extraSmall)
-        .padding(.vertical, DPSpacing.small)
+        .padding(.top, DPSpacing.small)
+        .padding(.bottom, hasAccessory ? DPSpacing.compact : DPSpacing.small)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(DPColor.backgroundTertiary)
     }
