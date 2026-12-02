@@ -1134,7 +1134,10 @@ struct TodoView: View {
                                     }
                                 )
                                 .id(status)
-                                .containerRelativeFrame(.vertical)
+                                // containerRelativeFrame resolved against the scroll view's
+                                // shifting safe area during the first layout passes and could
+                                // settle 83pt short, leaving stale card pixels below the column.
+                                .frame(height: proxy.size.height)
                             }
                         }
                         .scrollTargetLayout()
