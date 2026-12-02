@@ -1385,7 +1385,7 @@ export default {
       labels: {
         assignedBadge: '담당',
         assigneeTagHint: '참여자를 추가하면 담당자로 지정할 수 있습니다.',
-        authorBadge: '작성',
+        authorBadge: '작성자',
         authorSelf: '나',
         completed: '완료',
         createdBy: '{name} · {dateTime} 작성',

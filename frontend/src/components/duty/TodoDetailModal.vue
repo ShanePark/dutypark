@@ -28,6 +28,7 @@ import TodoStatusPicker from '@/components/todo/TodoStatusPicker.vue'
 import TodoAssigneePicker, { type AssigneeCandidate } from '@/components/todo/TodoAssigneePicker.vue'
 import TodoAssigneeEditor, { type TodoParticipant } from '@/components/todo/TodoAssigneeEditor.vue'
 import TodoParticipantsSheet from '@/components/todo/TodoParticipantsSheet.vue'
+import TodoParticipantAvatar from '@/components/todo/TodoParticipantAvatar.vue'
 import { attachmentApi } from '@/api/attachment'
 import { todoApi } from '@/api/todo'
 import { useSwal } from '@/composables/useSwal'
@@ -833,21 +834,11 @@ function onUploadError(message: string) {
               <li
                 v-for="person in participants"
                 :key="person.key"
-                class="flex min-w-0 items-center gap-2 text-sm text-dp-text-primary"
+                class="flex min-w-0 items-center gap-2.5 text-sm text-dp-text-primary"
               >
-                <ProfileAvatar
-                  :member-id="person.id"
-                  :name="person.name"
-                  :has-profile-photo="person.hasProfilePhoto"
-                  :profile-photo-version="person.profilePhotoVersion"
-                  size="sm"
-                  aria-hidden="true"
-                />
+                <TodoParticipantAvatar :participant="person" />
                 <span class="min-w-0 truncate">{{ person.name }}</span>
-                <span
-                  v-if="person.isAuthor"
-                  class="shrink-0 rounded-full bg-dp-bg-tertiary px-2 py-0.5 text-[11px] font-bold text-dp-text-secondary"
-                >{{ t('duty.todo.labels.authorBadge') }}</span>
+                <span v-if="person.isAuthor" class="sr-only">{{ t('duty.todo.labels.authorBadge') }}</span>
               </li>
             </ul>
           </section>
@@ -1095,6 +1086,10 @@ function onUploadError(message: string) {
 
 .todo-detail-aside-label {
   margin-bottom: 0.5rem;
+}
+
+.todo-detail-aside {
+  --todo-author-crown-ring: var(--dp-bg-secondary);
 }
 
 .todo-detail-change-button {

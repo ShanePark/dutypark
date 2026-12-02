@@ -24,12 +24,12 @@ vi.mock('@/composables/useEscapeKey', () => ({
 }))
 vi.mock('@lucide/vue', () => {
   const icon = defineComponent({ setup: () => () => h('span') })
-  return { Check: icon }
+  return { Check: icon, Crown: icon }
 })
 vi.mock('@/components/common/ProfileAvatar.vue', () => ({
   default: defineComponent({
-    props: ['memberId', 'name'],
-    setup: props => () => h('profile-avatar', { memberId: props.memberId, name: props.name }),
+    props: ['memberId', 'name', 'size'],
+    setup: props => () => h('profile-avatar', { memberId: props.memberId, name: props.name, size: props.size }),
   }),
 }))
 
@@ -78,6 +78,15 @@ function rows(root: HostNode) {
 function checkedNames(root: HostNode) {
   return rows(root).filter(row => row.props['aria-checked'] === true).map(row => hostText(row).replace('duty.todo.labels.authorBadge', '').trim())
 }
+function classes(node: HostNode) {
+  return String(node.props.class ?? '').split(/\s+/)
+}
+function hasCrown(row: HostNode) {
+  return findHostNode(row, node => classes(node).includes('todo-author-crown')) != null
+}
+function authorLabels(row: HostNode) {
+  return findHostNodes(row, node => node.children.some(child => child.type === '#text' && child.text === 'duty.todo.labels.authorBadge'))
+}
 function buttonWithText(root: HostNode, text: string) {
   return findHostNode(root, node => node.type === 'button' && hostText(node).trim() === text)
 }
@@ -95,8 +104,9 @@ describe('TodoAssigneeEditor', () => {
   it('lists every participant in order, marks the author and pre-checks the assignees', async () => {
     const { root } = await mountEditor([7])
     expect(rows(root).map(row => findHostNode(row, node => node.type === 'profile-avatar')!.props.memberId)).toEqual([1, 7, 3])
-    expect(hostText(rows(root)[0]!)).toContain('duty.todo.labels.authorBadge')
-    expect(hostText(rows(root)[1]!)).not.toContain('duty.todo.labels.authorBadge')
+    expect(rows(root).map(hasCrown)).toEqual([true, false, false])
+    // The author is announced, not shown as a pill.
+    expect(rows(root).map(row => authorLabels(row).map(label => classes(label).includes('sr-only')))).toEqual([[true], [], []])
     expect(checkedNames(root)).toEqual(['Kim'])
     expect(hostText(root)).toContain('duty.todo.assigneePicker.selectedCount(count=1)')
   })

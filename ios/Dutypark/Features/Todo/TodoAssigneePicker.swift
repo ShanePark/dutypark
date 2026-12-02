@@ -325,6 +325,8 @@ final class TodoAssigneeEditor: ObservableObject {
 /// Cancel and Done. Its buttons give no press feedback: toggles tick through the editor, a save
 /// ends in the view model's outcome, and Cancel is silent.
 struct TodoAssigneeEditorView: View {
+    nonisolated static let avatarSize: CGFloat = 32
+
     @ObservedObject var editor: TodoAssigneeEditor
     let participants: [TodoParticipant]
     let isDisabled: Bool
@@ -380,7 +382,12 @@ struct TodoAssigneeEditorView: View {
                     memberID: participant.memberID,
                     hasProfilePhoto: participant.hasProfilePhoto,
                     profilePhotoVersion: participant.profilePhotoVersion,
-                    size: 28
+                    size: Self.avatarSize
+                )
+                .todoAuthorCrown(
+                    participant.isAuthor,
+                    avatarSize: Self.avatarSize,
+                    ringColor: isSelected ? DPColor.accentSoft : DPColor.backgroundSecondary
                 )
                 .accessibilityHidden(true)
                 Text(verbatim: participant.name)
@@ -388,9 +395,6 @@ struct TodoAssigneeEditorView: View {
                     .foregroundStyle(DPColor.textPrimary)
                     .lineLimit(1)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                if participant.isAuthor {
-                    TodoParticipantPill(title: todoLocalized("todo.detail.authorBadge"))
-                }
                 checkbox(isSelected: isSelected)
             }
             .padding(.horizontal, DPSpacing.small)
@@ -404,6 +408,8 @@ struct TodoAssigneeEditorView: View {
         .buttonStyle(.plain)
         .disabled(isLocked)
         .opacity(isLocked ? DPChrome.disabledOpacity : 1)
+        // The checkbox carries the assignment, so only the author is named beside the name.
+        .accessibilityLabel(Text(verbatim: TodoParticipantAccessibility.label(for: participant, includesAssignment: false)))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 

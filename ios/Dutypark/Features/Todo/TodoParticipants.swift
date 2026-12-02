@@ -89,7 +89,7 @@ extension View {
     }
 }
 
-/// A small pill after a participant's name: neutral for the author, accent for an assignee.
+/// A small pill after a participant's name: accent for an assignee, neutral otherwise.
 struct TodoParticipantPill: View {
     let title: String
     var isAccent = false
@@ -109,12 +109,70 @@ struct TodoParticipantPill: View {
     }
 }
 
+/// Marks the author's avatar: a gold crown in a small circle on its top-right edge, ringed in
+/// the surface colour so it reads on light and dark backgrounds. Decorative; each row says
+/// "author" through `TodoParticipantAccessibility` instead.
+struct TodoAuthorCrownBadge: View {
+    let avatarSize: CGFloat
+    var ringColor: Color = DPColor.backgroundCard
+
+    nonisolated static func diameter(avatarSize: CGFloat) -> CGFloat {
+        max(12, (avatarSize * 0.42).rounded())
+    }
+
+    /// Puts the badge's centre on the avatar's circle at 45°, its top-right point.
+    nonisolated static func offset(avatarSize: CGFloat) -> CGSize {
+        let radius = avatarSize / 2
+        let edge = radius * (1 - 1 / 2.squareRoot())
+        let half = diameter(avatarSize: avatarSize) / 2
+        return CGSize(width: avatarSize - edge - half, height: edge - half)
+    }
+
+    var body: some View {
+        let diameter = Self.diameter(avatarSize: avatarSize)
+        Image(systemName: "crown.fill")
+            .font(.system(size: diameter * 0.55, weight: .bold))
+            .foregroundStyle(DPColor.textOnDark)
+            .frame(width: diameter, height: diameter)
+            .background(Circle().fill(DPColor.warning))
+            .background(Circle().fill(ringColor).padding(-max(1.5, diameter * 0.12)))
+            .offset(Self.offset(avatarSize: avatarSize))
+            .accessibilityHidden(true)
+    }
+}
+
+extension View {
+    /// Overlays the author crown on an avatar of `avatarSize`.
+    func todoAuthorCrown(_ isAuthor: Bool, avatarSize: CGFloat, ringColor: Color = DPColor.backgroundCard) -> some View {
+        overlay(alignment: .topLeading) {
+            if isAuthor {
+                TodoAuthorCrownBadge(avatarSize: avatarSize, ringColor: ringColor)
+            }
+        }
+    }
+}
+
+/// What VoiceOver reads for a participant row: the crown is decorative, so the author is
+/// named in words, as is an assignee where the row does not show that otherwise.
+nonisolated enum TodoParticipantAccessibility {
+    static func label(for participant: TodoParticipant, includesAssignment: Bool = true, locale: Locale? = nil) -> String {
+        var parts = [participant.name]
+        if participant.isAuthor {
+            parts.append(todoLocalized("todo.detail.authorBadge", locale: locale))
+        }
+        if includesAssignment && participant.isAssigned {
+            parts.append(todoLocalized("todo.detail.assignedBadge", locale: locale))
+        }
+        return parts.joined(separator: ", ")
+    }
+}
+
 /// Overlapping avatars, each ringed in the surface colour so the overlap reads cleanly.
 /// The ring is drawn outside the avatar's frame, so it takes no width from the summary beside it.
 struct TodoParticipantAvatarStack: View {
-    nonisolated static let avatarSize: CGFloat = 20
+    nonisolated static let avatarSize: CGFloat = 24
     nonisolated static let ringWidth: CGFloat = 1.5
-    nonisolated static let overlap: CGFloat = 8
+    nonisolated static let overlap: CGFloat = 10
 
     let participants: [TodoParticipant]
     var ringColor: Color = DPColor.backgroundSecondary
@@ -126,9 +184,13 @@ struct TodoParticipantAvatarStack: View {
         return shown * avatarSize - (shown - 1) * overlap
     }
 
+    private var shown: [TodoParticipant] {
+        Array(participants.prefix(TodoParticipantSummary.maximumAvatars))
+    }
+
     var body: some View {
         HStack(spacing: -Self.overlap) {
-            ForEach(participants.prefix(TodoParticipantSummary.maximumAvatars)) { participant in
+            ForEach(shown) { participant in
                 DPProfileAvatar(
                     memberID: participant.memberID,
                     hasProfilePhoto: participant.hasProfilePhoto,
@@ -138,12 +200,21 @@ struct TodoParticipantAvatarStack: View {
                 .background(Circle().fill(ringColor).padding(-Self.ringWidth))
             }
         }
+        // Over the whole stack, so the next avatar's overlap does not cover the crown.
+        .overlay(alignment: .topLeading) {
+            if let index = shown.firstIndex(where: \.isAuthor) {
+                TodoAuthorCrownBadge(avatarSize: Self.avatarSize, ringColor: ringColor)
+                    .offset(x: CGFloat(index) * (Self.avatarSize - Self.overlap))
+            }
+        }
         .accessibilityHidden(true)
     }
 }
 
-/// Every participant with their avatar, name and role pills (R5).
+/// Every participant with their avatar (crowned for the author), name and assigned pill (R5).
 struct TodoParticipantsSheet: View {
+    nonisolated static let avatarSize: CGFloat = 40
+
     let participants: [TodoParticipant]
     let maximumHeight: CGFloat
     let dismiss: () -> Void
@@ -191,22 +262,21 @@ struct TodoParticipantsSheet: View {
                 memberID: participant.memberID,
                 hasProfilePhoto: participant.hasProfilePhoto,
                 profilePhotoVersion: participant.profilePhotoVersion,
-                size: 34
+                size: Self.avatarSize
             )
+            .todoAuthorCrown(participant.isAuthor, avatarSize: Self.avatarSize)
             .accessibilityHidden(true)
             Text(verbatim: participant.name)
                 .font(DPTypography.bodyMedium)
                 .foregroundStyle(DPColor.textPrimary)
                 .lineLimit(1)
             Spacer(minLength: DPSpacing.small)
-            if participant.isAuthor {
-                TodoParticipantPill(title: todoLocalized("todo.detail.authorBadge"))
-            }
             if participant.isAssigned {
                 TodoParticipantPill(title: todoLocalized("todo.detail.assignedBadge"), isAccent: true)
             }
         }
-        .frame(minHeight: 56)
-        .accessibilityElement(children: .combine)
+        .frame(minHeight: 60)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: TodoParticipantAccessibility.label(for: participant)))
     }
 }

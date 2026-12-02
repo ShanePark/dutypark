@@ -2,7 +2,7 @@
 import { nextTick, ref, toRef, useId, watch } from 'vue'
 import { X } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
-import ProfileAvatar from '@/components/common/ProfileAvatar.vue'
+import TodoParticipantAvatar from '@/components/todo/TodoParticipantAvatar.vue'
 import { useEscapeKey } from '@/composables/useEscapeKey'
 import type { TodoParticipant } from '@/components/todo/TodoAssigneeEditor.vue'
 
@@ -94,19 +94,9 @@ watch(
           :key="participant.key"
           class="flex min-h-[3.25rem] items-center gap-3 border-t border-dp-border-primary text-sm text-dp-text-primary first:border-t-0"
         >
-          <ProfileAvatar
-            :member-id="participant.id"
-            :name="participant.name"
-            :has-profile-photo="participant.hasProfilePhoto"
-            :profile-photo-version="participant.profilePhotoVersion"
-            size="sm"
-            aria-hidden="true"
-          />
+          <TodoParticipantAvatar :participant="participant" />
           <span class="min-w-0 flex-1 truncate">{{ participant.name }}</span>
-          <span
-            v-if="participant.isAuthor"
-            class="shrink-0 rounded-full bg-dp-bg-tertiary px-2 py-0.5 text-[11px] font-bold text-dp-text-secondary"
-          >{{ t('duty.todo.labels.authorBadge') }}</span>
+          <span v-if="participant.isAuthor" class="sr-only">{{ t('duty.todo.labels.authorBadge') }}</span>
           <span
             v-if="isAssignee(participant)"
             class="shrink-0 rounded-full bg-dp-accent-soft px-2 py-0.5 text-[11px] font-bold text-dp-accent"

@@ -15,12 +15,12 @@ vi.mock('@/composables/useEscapeKey', () => ({
 }))
 vi.mock('@lucide/vue', () => {
   const icon = defineComponent({ setup: () => () => h('span') })
-  return { X: icon }
+  return { X: icon, Crown: icon }
 })
 vi.mock('@/components/common/ProfileAvatar.vue', () => ({
   default: defineComponent({
-    props: ['memberId', 'name'],
-    setup: props => () => h('profile-avatar', { memberId: props.memberId, name: props.name }),
+    props: ['memberId', 'name', 'size'],
+    setup: props => () => h('profile-avatar', { memberId: props.memberId, name: props.name, size: props.size }),
   }),
 }))
 
@@ -58,17 +58,32 @@ async function mountSheet() {
 function rows(body: HostNode) {
   return findHostNodes(body, node => node.type === 'li')
 }
+function classes(node: HostNode) {
+  return String(node.props.class ?? '').split(/\s+/)
+}
+function hasCrown(row: HostNode) {
+  return findHostNode(row, node => classes(node).includes('todo-author-crown')) != null
+}
+function authorLabels(row: HostNode) {
+  return findHostNodes(row, node => node.children.some(child => child.type === '#text' && child.text === 'duty.todo.labels.authorBadge'))
+}
 
 describe('TodoParticipantsSheet', () => {
-  it('lists every participant with the author and assigned pills under a counted title', async () => {
+  it('lists every participant under a counted title, crowning the author and pilling the assignees', async () => {
     const { body } = await mountSheet()
     const dialog = findHostNode(body, node => node.props.role === 'dialog')!
     expect(hostText(dialog)).toContain('duty.todo.labels.participantsCount(count=3)')
     expect(rows(body).map(row => findHostNode(row, node => node.type === 'profile-avatar')!.props.memberId)).toEqual([9, 1, 4])
     expect(rows(body).map(row => [
-      hostText(row).includes('duty.todo.labels.authorBadge'),
+      hasCrown(row),
       hostText(row).includes('duty.todo.labels.assignedBadge'),
     ])).toEqual([[true, true], [false, false], [false, true]])
+    expect(rows(body).map(row => findHostNode(row, node => node.type === 'profile-avatar')!.props.size)).toEqual(['md', 'md', 'md'])
+  })
+
+  it('announces the author only to screen readers instead of a visible pill', async () => {
+    const { body } = await mountSheet()
+    expect(rows(body).map(row => authorLabels(row).map(label => classes(label).includes('sr-only')))).toEqual([[true], [], []])
   })
 
   it('closes from the close button, Escape and an outside click', async () => {

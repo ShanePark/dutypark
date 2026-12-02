@@ -52,7 +52,7 @@ vi.mock('@lucide/vue', () => {
   const icon = defineComponent({ setup: () => () => h('span') })
   return {
     X: icon, MoreHorizontal: icon, Pencil: icon, Siren: icon, Trash2: icon, List: icon,
-    Calendar: icon, Clock: icon, CheckCircle2: icon, ChevronLeft: icon, ChevronRight: icon, Plus: icon, Check: icon,
+    Calendar: icon, Clock: icon, CheckCircle2: icon, ChevronLeft: icon, ChevronRight: icon, Plus: icon, Check: icon, Crown: icon,
   }
 })
 // Like the real modal, Escape closes it unless something opened later takes the key.
@@ -286,6 +286,12 @@ describe('TodoDetailModal assignees', () => {
     .map(item => hostText(item).trim())
   const listIds = (list: HostNode | null) => findHostNodes(list!, node => node.type === 'profile-avatar')
     .map(avatar => avatar.props.memberId)
+  const hasCrown = (row: HostNode) => byClass(row, 'todo-author-crown') != null
+  const listCrowns = (list: HostNode | null) => findHostNodes(list!, node => node.type === 'li').map(hasCrown)
+  // The author label is screen-reader text only; no visible pill remains.
+  const visibleAuthorLabels = (root: HostNode) => findHostNodes(root, node =>
+    node.children.some(child => child.type === '#text' && child.text === 'duty.todo.labels.authorBadge')
+    && !String(node.props.class ?? '').split(/\s+/).includes('sr-only'))
   const changeButton = (root: HostNode) => buttonWithText(root, 'common.actions.change')
   const assignButton = (root: HostNode) => buttonWithText(root, 'duty.todo.actions.assign')
   const editor = (root: HostNode) => byClass(root, 'todo-assignee-editor')
@@ -321,6 +327,11 @@ describe('TodoDetailModal assignees', () => {
     const participants = byClass(root, 'todo-detail-participants')
     expect(listIds(participants)).toEqual([1, 7, 3])
     expect(listNames(participants)).toEqual(['duty.todo.labels.meduty.todo.labels.authorBadge', 'Kim', 'Lee'])
+    expect(listCrowns(participants)).toEqual([true, false, false])
+    expect(visibleAuthorLabels(root)).toEqual([])
+    expect(findHostNodes(participants!, node => node.type === 'profile-avatar').map(avatar => avatar.props.size)).toEqual(['md', 'md', 'md'])
+    // The assignee rows never crown anyone.
+    expect(listCrowns(assignees)).toEqual([false, false])
     expect(hostText(root)).toContain('duty.todo.labels.participantsCount(count=3)')
     // Assignees stay plain participants on desktop.
     expect(hostText(participants!)).not.toContain('duty.todo.labels.assignedBadge')
@@ -333,6 +344,7 @@ describe('TodoDetailModal assignees', () => {
     const participants = byClass(root, 'todo-detail-participants')
     expect(listIds(participants)).toEqual([9, 1, 4])
     expect(listNames(participants)).toEqual(['Ownerduty.todo.labels.authorBadge', 'duty.todo.labels.me', 'Park'])
+    expect(listCrowns(participants)).toEqual([true, false, false])
     expect(hostText(root)).toContain('duty.todo.labels.participantsCount(count=3)')
   })
 
@@ -377,7 +389,8 @@ describe('TodoDetailModal assignees', () => {
       expect(changeButton(root)).toBeNull()
       expect(byClass(root, 'todo-detail-assignees')).toBeNull()
       expect(rowIds(root)).toEqual(detail === ownedTodo ? [1, 7, 3] : [9, 1, 4])
-      expect(rows(root).map(row => hostText(row).includes('duty.todo.labels.authorBadge'))).toEqual([true, false, false])
+      expect(rows(root).map(hasCrown)).toEqual([true, false, false])
+      expect(visibleAuthorLabels(root)).toEqual([])
       expect(checkedIds(root)).toEqual(ids(detail.assignees))
       expect(hostFocusedNode()).toBe(rows(root)[0])
       expect(mocks.replaceAssignees).not.toHaveBeenCalled()

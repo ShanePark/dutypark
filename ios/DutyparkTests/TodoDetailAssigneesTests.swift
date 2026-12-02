@@ -551,7 +551,9 @@ struct TodoDetailAssigneesTests {
         #expect(view.contains(#"todoLocalized("common.done")"#))
         #expect(view.contains("TodoAssigneeEditor.selectedCountText(editor.selectedIDs.count)"))
         #expect(picker.contains(#""todo.assigneePicker.selectedCount""#))
-        #expect(view.contains(#"todoLocalized("todo.detail.authorBadge")"#))
+        #expect(view.contains(".todoAuthorCrown("))
+        #expect(view.contains("TodoParticipantAccessibility.label(for: participant, includesAssignment: false)"))
+        #expect(!view.contains(#"todoLocalized("todo.detail.authorBadge")"#))
     }
 
     /// The count line reads the same as on web.
@@ -677,6 +679,80 @@ struct TodoDetailAssigneesTests {
         let spacer = try #require(row.range(of: "Spacer(minLength: DPSpacing.small)"))
         let firstPill = try #require(row.range(of: "TodoParticipantPill("))
         #expect(spacer.lowerBound < firstPill.lowerBound)
+    }
+
+    // MARK: Author crown
+
+    /// The author is marked by a crown on their avatar, not a text pill, in the participants
+    /// sheet, the collapsed avatar stack and the in-place assignee checklist.
+    @Test
+    func theAuthorWearsACrownInsteadOfAPill() throws {
+        let participants = try source(of: "Dutypark/Features/Todo/TodoParticipants.swift")
+        let picker = try source(of: "Dutypark/Features/Todo/TodoAssigneePicker.swift")
+        for file in [participants, picker] {
+            #expect(!file.contains(#"TodoParticipantPill(title: todoLocalized("todo.detail.authorBadge"))"#))
+        }
+
+        let rowStart = try #require(participants.range(of: "private func row(_ participant: TodoParticipant) -> some View"))
+        let row = String(participants[rowStart.lowerBound...])
+        #expect(row.contains(".todoAuthorCrown(participant.isAuthor, avatarSize: Self.avatarSize)"))
+        #expect(row.contains(#"TodoParticipantPill(title: todoLocalized("todo.detail.assignedBadge"), isAccent: true)"#))
+        #expect(row.contains("TodoParticipantAccessibility.label(for: participant)"))
+
+        let stackStart = try #require(participants.range(of: "struct TodoParticipantAvatarStack: View"))
+        let stack = String(participants[stackStart.lowerBound...].prefix(2_400))
+        #expect(stack.contains("TodoAuthorCrownBadge(avatarSize: Self.avatarSize, ringColor: ringColor)"))
+
+        let badgeStart = try #require(participants.range(of: "struct TodoAuthorCrownBadge: View"))
+        let badge = String(participants[badgeStart.lowerBound...].prefix(1_600))
+        #expect(badge.contains(#"Image(systemName: "crown.fill")"#))
+        #expect(badge.contains("DPColor.warning"))
+        #expect(badge.contains(".accessibilityHidden(true)"))
+    }
+
+    /// The avatars grew with the crown: larger in the sheet and the checklist, and modestly in
+    /// the collapsed row, whose summary still fits (see the narrowest-phone test).
+    @Test
+    func participantAvatarsAreLargerThanBefore() {
+        #expect(TodoParticipantsSheet.avatarSize == 40)
+        #expect(TodoAssigneeEditorView.avatarSize == 32)
+        #expect(TodoParticipantAvatarStack.avatarSize == 24)
+        #expect(TodoParticipantAvatarStack.width(count: 5) == CGFloat(4 * 24 - 3 * 10))
+    }
+
+    /// The crown scales with its avatar and sits centred on the avatar's top-right edge (45°).
+    @Test(arguments: [24.0, 32.0, 40.0] as [CGFloat])
+    func crownScalesWithItsAvatarAndSitsOnTheTopRightEdge(avatarSize: CGFloat) {
+        let diameter = TodoAuthorCrownBadge.diameter(avatarSize: avatarSize)
+        #expect(diameter >= 12)
+        #expect(diameter <= avatarSize / 2)
+        let offset = TodoAuthorCrownBadge.offset(avatarSize: avatarSize)
+        let centre = CGPoint(x: offset.width + diameter / 2, y: offset.height + diameter / 2)
+        let radius = avatarSize / 2
+        let angle = atan2(radius - centre.y, centre.x - radius)
+        #expect(abs(angle - .pi / 4) < 0.001)
+        #expect(abs(hypot(centre.x - radius, centre.y - radius) - radius) < 0.001)
+        #expect(TodoAuthorCrownBadge.diameter(avatarSize: 40) > TodoAuthorCrownBadge.diameter(avatarSize: 24))
+    }
+
+    /// VoiceOver still hears who wrote the to-do: the crown is decorative, so the row names it.
+    @Test(arguments: ["ko", "en"])
+    func participantRowsAnnounceTheAuthorInWords(language: String) {
+        let locale = Locale(identifier: language)
+        let author = todoLocalized("todo.detail.authorBadge", locale: locale)
+        let assigned = todoLocalized("todo.detail.assignedBadge", locale: locale)
+        let authorAndAssignee = TodoParticipant(memberID: 7, name: "박태호", isAuthor: true, isAssigned: true)
+        let assignee = TodoParticipant(memberID: 3, name: "이동현", isAssigned: true)
+        let other = TodoParticipant(memberID: 4, name: "김하나")
+
+        #expect(TodoParticipantAccessibility.label(for: authorAndAssignee, locale: locale) == "박태호, \(author), \(assigned)")
+        #expect(TodoParticipantAccessibility.label(for: assignee, locale: locale) == "이동현, \(assigned)")
+        #expect(TodoParticipantAccessibility.label(for: other, locale: locale) == "김하나")
+        // The checklist's checkbox already says who is assigned.
+        #expect(
+            TodoParticipantAccessibility.label(for: authorAndAssignee, includesAssignment: false, locale: locale)
+                == "박태호, \(author)"
+        )
     }
 
     nonisolated private static func textWidth(_ text: String, font: UIFont) -> CGFloat {

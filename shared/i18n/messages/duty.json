@@ -598,7 +598,7 @@
     "ios": ["Todo/todo.field.assigneeTagHint"]
   },
   "duty.todo.labels.authorBadge": {
-    "ko": "작성",
+    "ko": "작성자",
     "en": "Author",
     "web": ["duty.todo.labels.authorBadge"],
     "ios": ["Todo/todo.detail.authorBadge"]

@@ -3,7 +3,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { Check } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 import Swal from 'sweetalert2'
-import ProfileAvatar from '@/components/common/ProfileAvatar.vue'
+import TodoParticipantAvatar from '@/components/todo/TodoParticipantAvatar.vue'
 import { useEscapeKey } from '@/composables/useEscapeKey'
 
 export interface TodoParticipant {
@@ -112,20 +112,9 @@ watch(
         :class="{ 'bg-dp-accent-soft hover:bg-dp-accent-soft-hover': isChecked(participant.id) }"
         @click="toggle(participant.id)"
       >
-        <ProfileAvatar
-          :member-id="participant.id"
-          :name="participant.name"
-          :has-profile-photo="participant.hasProfilePhoto"
-          :profile-photo-version="participant.profilePhotoVersion"
-          size="sm"
-          aria-hidden="true"
-        />
+        <TodoParticipantAvatar :participant="participant" />
         <span class="min-w-0 flex-1 truncate">{{ participant.name }}</span>
-        <span
-          v-if="participant.isAuthor"
-          class="shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold text-dp-text-secondary"
-          :class="isChecked(participant.id) ? 'bg-dp-bg-card' : 'bg-dp-bg-tertiary'"
-        >{{ t('duty.todo.labels.authorBadge') }}</span>
+        <span v-if="participant.isAuthor" class="sr-only">{{ t('duty.todo.labels.authorBadge') }}</span>
         <span
           class="grid h-5 w-5 shrink-0 place-items-center rounded-md border-2 transition"
           :class="isChecked(participant.id) ? 'border-dp-accent bg-dp-accent text-dp-text-on-dark' : 'border-dp-border-secondary bg-dp-bg-card'"
