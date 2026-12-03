@@ -1647,6 +1647,11 @@ export default {
     nextAria: '다음 이미지',
     position: '{current} / {total}',
     previousAria: '이전 이미지',
+    zoomHint: '휠이나 클릭으로 확대',
+    zoomInAria: '확대',
+    zoomOutAria: '축소',
+    zoomPercent: '{percent}%',
+    zoomResetAria: '확대 초기화',
   },
   impersonation: {
     banner: {

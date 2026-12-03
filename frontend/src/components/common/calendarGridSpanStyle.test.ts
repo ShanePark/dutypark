@@ -255,7 +255,9 @@ describe('today lifted card', () => {
     const lift = ruleBody(baseBlock, '.calendar-day-lift')
     expect(lift).toContain('position: absolute')
     expect(lift).toContain('background: var(--calendar-lift-fill)')
-    expect(lift).toContain('box-shadow: 0 8px 20px rgb(0 0 0 / 35%), 0 0 0 1.5px var(--calendar-today-halo)')
+    expect(lift).toContain(
+      'box-shadow: 0 8px 20px rgb(0 0 0 / 35%), 0 0 0 var(--calendar-today-halo-width) var(--calendar-today-halo)',
+    )
     expect(lift).toContain('pointer-events: none')
     expect(ruleBody(baseBlock, '.calendar-grid')).toContain('--calendar-today-halo: #fff')
     expect(ruleBody(baseBlock, ':global(.dark .calendar-grid)')).toContain('--calendar-today-halo: #111827')
@@ -270,16 +272,19 @@ describe('today lifted card', () => {
   })
 
   // Inner sides grow 1.5% on phones (a 1.03 card, clear of the next date) and 3.5%
-  // from 640px (a 1.07 card); on a grid edge the card sits 1.5px in, so its 1.5px
-  // halo lands flush on the grid's clipped edge and corners. The overhang is a
+  // from 640px (a 1.07 card). The halo is 1.5px on phones, as on iOS, and 2.5px on the
+  // larger tiles from 640px. On a grid edge the card sits in by the halo's width, so
+  // the halo lands flush on the grid's clipped edge and corners. The overhang is a
   // plain number so the bands can size today's stretch to the card.
   it('grows inner sides and sets the halo flush on the grid edges', () => {
     const grid = ruleBody(baseBlock, '.calendar-grid')
     expect(grid).toContain('--calendar-lift-overhang: 0.015')
     expect(grid).toContain('--calendar-lift-grow: calc(var(--calendar-lift-overhang) * -100%)')
-    expect(grid).toContain('--calendar-lift-edge: 1.5px')
+    expect(grid).toContain('--calendar-today-halo-width: 1.5px')
+    expect(grid).toContain('--calendar-lift-edge: var(--calendar-today-halo-width)')
     const desktopGrid = ruleBody(desktopBlock, '.calendar-grid')
     expect(desktopGrid).toContain('--calendar-lift-overhang: 0.035')
+    expect(desktopGrid).toContain('--calendar-today-halo-width: 2.5px')
     expect(desktopGrid).not.toContain('--calendar-lift-grow')
     expect(desktopGrid).not.toContain('--calendar-lift-edge')
   })

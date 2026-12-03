@@ -40,6 +40,13 @@
         }
       },
       "entries": {
+        "pr-455": {
+          "title": "PC 이미지 확대 보기",
+          "changes": [
+            "PC에서 첨부 이미지를 휠이나 클릭으로 확대하고, 확대한 이미지를 끌어서 볼 수 있습니다.",
+            "PC 캘린더에서 오늘 날짜 테두리를 더 두껍게 해 잘 보이도록 했습니다."
+          ]
+        },
         "pr-454": {
           "title": "이슈처럼 보는 할 일 상세",
           "changes": [
@@ -2243,6 +2250,13 @@
         }
       },
       "entries": {
+        "pr-455": {
+          "title": "Zoom images on desktop",
+          "changes": [
+            "On desktop, attached images zoom with the scroll wheel or a click, and you can drag a zoomed image around.",
+            "On desktop, today's calendar card has a thicker outline so it stands out."
+          ]
+        },
         "pr-454": {
           "title": "Issue-style to-do detail",
           "changes": [
@@ -4409,6 +4423,18 @@
     }
   },
   "items": [
+    {
+      "id": "pr-455",
+      "version": "2026.12.03",
+      "date": "2026-12-03",
+      "pr": 455,
+      "url": "https://github.com/ShanePark/dutypark/pull/455",
+      "category": "improvement",
+      "areas": [
+        "attachments",
+        "calendar"
+      ]
+    },
     {
       "id": "pr-454",
       "version": "2026.12.02.02",

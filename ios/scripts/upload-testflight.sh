@@ -72,6 +72,12 @@ derived_data_path="${DERIVED_DATA_PATH:-$build_root/DerivedData-$run_id}"
 
 mkdir -p "$build_root"
 
+# The archive keeps the dSYMs, so the per-run DerivedData (~600 MB) is not needed afterwards.
+# Remove it even when the upload fails; a caller-provided DERIVED_DATA_PATH is left alone.
+if [[ -z "${DERIVED_DATA_PATH:-}" ]]; then
+	trap 'rm -rf -- "$derived_data_path"' EXIT
+fi
+
 printf 'Release version: %s\n' "$marketing_version"
 printf 'Build number: %s\n' "$build_number"
 printf 'Archive path: %s\n' "$archive_path"

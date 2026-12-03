@@ -1647,6 +1647,11 @@ export default {
     nextAria: 'Next image',
     position: '{current} / {total}',
     previousAria: 'Previous image',
+    zoomHint: 'Scroll or click to zoom',
+    zoomInAria: 'Zoom in',
+    zoomOutAria: 'Zoom out',
+    zoomPercent: '{percent}%',
+    zoomResetAria: 'Reset zoom',
   },
   impersonation: {
     banner: {
