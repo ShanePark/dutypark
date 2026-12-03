@@ -28,5 +28,30 @@
     "ko": "이전 이미지",
     "en": "Previous image",
     "web": ["imageViewer.previousAria"]
+  },
+  "imageViewer.zoomHint": {
+    "ko": "휠이나 클릭으로 확대",
+    "en": "Scroll or click to zoom",
+    "web": ["imageViewer.zoomHint"]
+  },
+  "imageViewer.zoomInAria": {
+    "ko": "확대",
+    "en": "Zoom in",
+    "web": ["imageViewer.zoomInAria"]
+  },
+  "imageViewer.zoomOutAria": {
+    "ko": "축소",
+    "en": "Zoom out",
+    "web": ["imageViewer.zoomOutAria"]
+  },
+  "imageViewer.zoomPercent": {
+    "ko": "{percent}%",
+    "en": "{percent}%",
+    "web": ["imageViewer.zoomPercent"]
+  },
+  "imageViewer.zoomResetAria": {
+    "ko": "확대 초기화",
+    "en": "Reset zoom",
+    "web": ["imageViewer.zoomResetAria"]
   }
 }
