@@ -15,7 +15,7 @@
 
 > A social calendar for shifts, schedules, and the people who matter.
 
-Dutypark brings work schedules and everyday plans into one calendar, with sharing controls for friends, family, and teams.
+I built Dutypark after my wife, a shift worker, forgot a shift and showed up late. Now our whole family uses it every day. Dutypark brings work schedules and everyday plans into one calendar, with sharing controls for friends, family, and teams.
 
 ## Highlights
 

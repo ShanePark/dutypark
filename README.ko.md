@@ -6,7 +6,7 @@
 <p align="center">
   <a href="https://apps.apple.com/kr/app/dutypark/id6801560782"><img src="https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/black/ko-kr?size=250x83" width="156" alt="App Store에서 다운로드하기"></a>
   <br>
-  <sub><a href="https://dutypark.o-r.kr/">웹</a>에서도 사용할 수 있습니다</sub>
+  <sub><a href="https://dutypark.o-r.kr/">웹</a>에서도 사용할 수 있어요</sub>
 </p>
 
 # Dutypark
@@ -15,7 +15,7 @@
 
 > 근무와 일정, 소중한 사람들을 위한 소셜 캘린더
 
-Dutypark은 근무표와 일상의 약속을 하나의 캘린더에서 관리하고, 친구·가족·팀과 필요한 일정만 나눌 수 있는 서비스입니다.
+교대근무를 하는 아내가 근무를 깜빡해 지각한 일을 계기로 만든 앱이에요. 지금은 가족 모두가 매일 쓰고 있어요. Dutypark은 근무표와 일상의 약속을 하나의 캘린더에서 관리하고, 친구·가족·팀과 필요한 일정만 나눌 수 있는 서비스예요.
 
 ## 주요 기능
 
@@ -25,7 +25,7 @@ Dutypark은 근무표와 일상의 약속을 하나의 캘린더에서 관리하
 - 할 일, 디데이, 검색, 알림으로 일상을 정리
 - 네이티브 iPhone 앱에서 캐시된 캘린더와 할 일 데이터를 오프라인으로 확인
 
-더 자세한 서비스 소개는 [Dutypark 홈페이지](https://dutypark.o-r.kr/)와 App Store에서 확인할 수 있습니다.
+더 자세한 서비스 소개는 [Dutypark 홈페이지](https://dutypark.o-r.kr/)와 App Store에서 확인할 수 있어요.
 
 ## 저장소 구성
 
@@ -34,11 +34,11 @@ Dutypark은 근무표와 일상의 약속을 하나의 캘린더에서 관리하
 - `ios/` — SwiftUI 기반 네이티브 iPhone 앱
 - `docs/` — 데모, 디자인, App Store 에셋 작업 문서
 
-데이터베이스는 MySQL과 Flyway 마이그레이션을 사용합니다. 플랫폼별 상세 내용은 [`frontend/README.md`](frontend/README.md), [`ios/README.md`](ios/README.md), [`docs/app-store/README.md`](docs/app-store/README.md)를 참고하세요.
+데이터베이스는 MySQL과 Flyway 마이그레이션을 사용해요. 플랫폼별 상세 내용은 [`frontend/README.md`](frontend/README.md), [`ios/README.md`](ios/README.md), [`docs/app-store/README.md`](docs/app-store/README.md)를 참고하세요.
 
 ## 로컬 개발
 
-JDK 25+, Node.js 24.x (LTS), Docker가 필요합니다. iOS 개발에는 Xcode 26+가 추가로 필요합니다.
+JDK 25+, Node.js 24.x (LTS), Docker가 필요해요. iOS 개발에는 Xcode 26+가 추가로 필요해요.
 
 ```bash
 # 터미널 1
@@ -54,7 +54,7 @@ npm install
 npm run dev
 ```
 
-웹 앱은 [http://localhost:5173](http://localhost:5173)에서 실행되며, API 요청을 `http://localhost:8080`의 백엔드로 프록시합니다.
+웹 앱은 [http://localhost:5173](http://localhost:5173)에서 실행되고, API 요청은 `http://localhost:8080`의 백엔드로 프록시해요.
 
 ## 라이선스
 
