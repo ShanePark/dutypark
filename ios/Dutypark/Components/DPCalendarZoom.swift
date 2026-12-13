@@ -41,6 +41,7 @@ nonisolated enum DPCalendarZoomPolicy {
 
 /// Keeps the original grid's layout and environment while UIKit tracks the pinch.
 struct DPCalendarZoom<Content: View>: View {
+    @Environment(\.scenePhase) private var scenePhase
     let resetID: AnyHashable
     @Binding var isActive: Bool
     /// True while a pinch or zoom pan owns the touches. The host applies it as
@@ -103,6 +104,12 @@ struct DPCalendarZoom<Content: View>: View {
                 }
             }
             .onChange(of: resetID) { _, _ in reset() }
+            .onChange(of: scenePhase) { previous, _ in
+                guard previous == .active else { return }
+                cancelPinch()
+                updateScrollLock(false)
+                updateTapSuppression(false)
+            }
             .onDisappear { reset() }
     }
 
@@ -134,6 +141,14 @@ struct DPCalendarZoom<Content: View>: View {
         offset = DPCalendarZoomPolicy.offset(offset, scale: scale, size: size, visibleRect: visibleRect)
     }
 
+    private func cancelPinch() {
+        guard isPinching else { return }
+        scale = pinchStartScale
+        offset = DPCalendarZoomPolicy.offset(pinchStartOffset, scale: scale, size: size, visibleRect: visibleRect)
+        isPinching = false
+        isActive = scale > 1
+    }
+
     private func handlePinch(_ phase: UIGestureRecognizer.State, _ magnification: CGFloat, _ location: CGPoint, _ viewport: CGRect) {
         updateViewport(viewport)
         if phase == .began {
@@ -150,7 +165,9 @@ struct DPCalendarZoom<Content: View>: View {
                 location: location, scale: scale, size: size, visibleRect: visibleRect
             )
         }
-        if phase == .ended || phase == .cancelled || phase == .failed {
+        if phase == .cancelled || phase == .failed {
+            cancelPinch()
+        } else if phase == .ended {
             isPinching = false
             isActive = scale > 1
         }
@@ -194,6 +211,7 @@ private struct DPCalendarZoomBridge: UIViewRepresentable {
         context.coordinator.onViewportChange = onViewportChange
         context.coordinator.resetIfNeeded(for: resetID)
         uiView.attach()
+        context.coordinator.updateScenePhase(context.environment.scenePhase)
     }
 
     func makeCoordinator() -> DPCalendarZoomCoordinator { DPCalendarZoomCoordinator() }
@@ -238,6 +256,7 @@ final class DPCalendarZoomCoordinator: NSObject, UIGestureRecognizerDelegate {
     private var isPanning = false
     private var isResetting = false
     private var resetID: AnyHashable?
+    private var scenePhase: ScenePhase?
     var isZoomed: () -> Bool = { false }
     var onPinch: (UIGestureRecognizer.State, CGFloat, CGPoint, CGRect) -> Void = { _, _, _, _ in }
     var onPan: (UIGestureRecognizer.State, CGPoint, CGRect) -> Void = { _, _, _ in }
@@ -290,6 +309,17 @@ final class DPCalendarZoomCoordinator: NSObject, UIGestureRecognizerDelegate {
     func resetIfNeeded(for id: AnyHashable) {
         defer { resetID = id }
         guard let resetID, resetID != id else { return }
+        resetGestures()
+    }
+
+    func updateScenePhase(_ phase: ScenePhase) {
+        defer { scenePhase = phase }
+        guard let scenePhase, scenePhase != phase else { return }
+        if scenePhase == .active { resetGestures() }
+        if phase == .active { settleIdleOverscroll() }
+    }
+
+    private func resetGestures() {
         isResetting = true
         pinch.isEnabled = false
         pan.isEnabled = false
@@ -312,7 +342,7 @@ final class DPCalendarZoomCoordinator: NSObject, UIGestureRecognizerDelegate {
     }
 
     func handlePinch(state: UIGestureRecognizer.State, scale: CGFloat, location: CGPoint) {
-        guard !isResetting else { return }
+        guard !isResetting, state == .began || isPinching else { return }
         if state == .began {
             isPinching = true
             suppressScrollPan()
@@ -335,7 +365,7 @@ final class DPCalendarZoomCoordinator: NSObject, UIGestureRecognizerDelegate {
     }
 
     func handlePan(state: UIGestureRecognizer.State, translation: CGPoint) {
-        guard !isResetting else { return }
+        guard !isResetting, state == .began || isPanning else { return }
         if state == .began {
             isPanning = true
             suppressScrollPan()
@@ -360,6 +390,20 @@ final class DPCalendarZoomCoordinator: NSObject, UIGestureRecognizerDelegate {
         guard !isPinching, !isPanning, restoresScrollPan else { return }
         restoresScrollPan = false
         scrollView?.panGestureRecognizer.isEnabled = true
+        settleIdleOverscroll()
+    }
+
+    // Taking over a drag can interrupt UIKit's bounce at either edge of the calendar.
+    private func settleIdleOverscroll() {
+        guard let scrollView, !scrollView.isTracking, !scrollView.isDragging, !scrollView.isDecelerating,
+              scrollView.refreshControl?.isRefreshing != true,
+              scrollView.bounds.height > 0, scrollView.contentSize.height > 0 else { return }
+        let insets = scrollView.adjustedContentInset
+        let top = -insets.top
+        let bottom = max(top, scrollView.contentSize.height - scrollView.bounds.height + insets.bottom)
+        let y = scrollView.contentOffset.y
+        guard y < top || y > bottom else { return }
+        scrollView.contentOffset.y = min(max(y, top), bottom)
     }
 
     func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {

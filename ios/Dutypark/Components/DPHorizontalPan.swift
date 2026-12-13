@@ -80,7 +80,7 @@ private struct DPHorizontalPanBridge: UIViewRepresentable {
         context.coordinator.onChanged = onChanged
         context.coordinator.onEnded = onEnded
         context.coordinator.onCancelled = onCancelled
-        context.coordinator.setEnabled(isEnabled, defersCancellation: true)
+        context.coordinator.setEnabled(isEnabled, scenePhase: context.environment.scenePhase, defersCancellation: true)
         uiView.attachGestureIfPossible()
     }
 
@@ -138,7 +138,9 @@ final class DPHorizontalPanCoordinator: NSObject, UIGestureRecognizerDelegate {
     var onChanged: (CGSize) -> Void = { _ in }
     var onEnded: (CGSize, CGSize) -> Void = { _, _ in }
     var onCancelled: (CGSize) -> Void = { _ in }
-    private var axis = DPHorizontalPanPolicy.Axis.undecided
+    // nil means no touch is in flight. Only a fresh begin may start another swipe.
+    private var axis: DPHorizontalPanPolicy.Axis?
+    private var scenePhase: ScenePhase?
     private var isEnabled = true
     private var lastTranslation = CGSize.zero
 
@@ -160,12 +162,13 @@ final class DPHorizontalPanCoordinator: NSObject, UIGestureRecognizerDelegate {
 
     func handlePan(state: UIGestureRecognizer.State, translation: CGPoint, velocity: CGPoint) {
         guard isEnabled else { return }
-        lastTranslation = CGSize(width: translation.x, height: translation.y)
         if state == .began { axis = .undecided }
+        guard axis != nil else { return }
+        lastTranslation = CGSize(width: translation.x, height: translation.y)
         if axis == .undecided { axis = DPHorizontalPanPolicy.axis(for: translation) }
         let isTerminal = DPHorizontalPanPolicy.shouldSendEnd(for: state)
             || DPHorizontalPanPolicy.shouldSendCancel(for: state)
-        defer { if isTerminal { axis = .undecided } }
+        defer { if isTerminal { axis = nil } }
         guard axis == .horizontal else { return }
 
         let size = CGSize(width: translation.x, height: translation.y)
@@ -190,11 +193,14 @@ final class DPHorizontalPanCoordinator: NSObject, UIGestureRecognizerDelegate {
         return anchor.bounds.contains(pan.location(in: anchor))
     }
 
-    func setEnabled(_ enabled: Bool, defersCancellation: Bool = false) {
-        guard isEnabled != enabled else { return }
-        let cancelsHorizontalPan = !enabled && axis == .horizontal
-        axis = .undecided
+    func setEnabled(_ enabled: Bool, scenePhase: ScenePhase = .active, defersCancellation: Bool = false) {
+        let interrupted = self.scenePhase == .active && scenePhase != .active
+        self.scenePhase = scenePhase
+        guard isEnabled != enabled || interrupted else { return }
+        let cancelsHorizontalPan = axis == .horizontal
+        axis = nil
         isEnabled = enabled
+        if interrupted { gesture.isEnabled = false }
         gesture.isEnabled = enabled
         if cancelsHorizontalPan {
             let translation = lastTranslation
