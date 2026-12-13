@@ -24,4 +24,13 @@ interface MemberBlockRepository : JpaRepository<MemberBlock, UUID> {
     )
     fun existsBetween(memberId1: Long, memberId2: Long): Boolean
 
+    @Query(
+        """
+        SELECT CASE WHEN b.blocker.id = :memberId THEN b.blocked.id ELSE b.blocker.id END
+        FROM MemberBlock b
+        WHERE b.blocker.id = :memberId OR b.blocked.id = :memberId
+        """
+    )
+    fun findBlockedEitherWayMemberIds(memberId: Long): Set<Long>
+
 }

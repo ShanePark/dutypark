@@ -552,6 +552,60 @@ class AttachmentServiceTest {
     }
 
     @Test
+    fun `uploadFile rejects an existing TEAM session before writing storage`() {
+        val sessionId = UUID.randomUUID()
+        val session = AttachmentUploadSession(
+            contextType = AttachmentContextType.TEAM,
+            targetContextId = null,
+            ownerId = loginMember.id,
+            expiresAt = Instant.now().plusSeconds(3600)
+        )
+        org.mockito.kotlin.whenever(sessionService.findById(sessionId)).thenReturn(session)
+        val file = MockMultipartFile("file", "test.png", "image/png", "test content".toByteArray())
+
+        assertThatThrownBy { service.uploadFile(loginMember, sessionId, file) }
+            .isInstanceOf(BadRequestException::class.java)
+            .hasMessage("common.badRequest")
+
+        assertThat(fakeFileSpy.writtenFiles).isEmpty()
+        assertThat(attachmentRepository.savedAttachments).isEmpty()
+        assertThat(Files.exists(pathResolver.resolveTemporaryDirectory(sessionId))).isFalse()
+    }
+
+    @Test
+    fun `discardSession still cleans up an existing TEAM session`() {
+        val sessionId = UUID.randomUUID()
+        val session = AttachmentUploadSession(
+            contextType = AttachmentContextType.TEAM,
+            targetContextId = null,
+            ownerId = loginMember.id,
+            expiresAt = clock.instant().plusSeconds(3600)
+        )
+        org.mockito.kotlin.whenever(sessionService.findById(sessionId)).thenReturn(session)
+        val tempDir = pathResolver.resolveTemporaryDirectory(sessionId)
+        Files.createDirectories(tempDir)
+        val attachment = Attachment(
+            contextType = AttachmentContextType.TEAM,
+            contextId = null,
+            uploadSessionId = sessionId,
+            originalFilename = "file1.txt",
+            storedFilename = "stored1.txt",
+            contentType = "text/plain",
+            size = 100,
+            storagePath = tempDir.toString(),
+            orderIndex = 0,
+            createdBy = loginMember.id
+        )
+        attachmentRepository.save(attachment)
+
+        service.discardSession(loginMember, sessionId)
+
+        assertThat(attachmentRepository.findAllByUploadSessionId(sessionId)).isEmpty()
+        assertThat(Files.exists(tempDir)).isFalse()
+        org.mockito.kotlin.verify(sessionService).deleteSession(sessionId)
+    }
+
+    @Test
     fun `discardSession should delete all session attachments and temporary directory`() {
         val sessionId = UUID.randomUUID()
         val session = AttachmentUploadSession(

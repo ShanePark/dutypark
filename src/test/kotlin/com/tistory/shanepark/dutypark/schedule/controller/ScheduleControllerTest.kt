@@ -158,6 +158,51 @@ class ScheduleControllerTest : RestDocsTest() {
     }
 
     @Test
+    fun `schedule description accepts exactly 5000 characters and rejects longer on create and update`() {
+        val member = TestData.member
+        val jwt = getJwt(member)
+        val request = ScheduleSaveDto(
+            memberId = member.id!!,
+            content = "description-limit",
+            description = "a".repeat(5000),
+            startDateTime = fixedDateTime,
+            endDateTime = fixedDateTime.plusHours(1),
+            aiTimeParsingRequested = false,
+        )
+
+        val created = mockMvc.perform(
+            post("/api/schedules")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(request))
+                .header(org.springframework.http.HttpHeaders.AUTHORIZATION, "Bearer $jwt")
+        ).andExpect(status().isOk).andReturn()
+        val savedId = objectMapper.readTree(created.response.contentAsString).get("id").stringValue()
+
+        mockMvc.perform(
+            post("/api/schedules")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(request.copy(content = "too-long", description = "a".repeat(100_000))))
+                .header(org.springframework.http.HttpHeaders.AUTHORIZATION, "Bearer $jwt")
+        ).andExpect(status().isBadRequest)
+            .andExpect(jsonPath("$.code").value("schedule.description.length"))
+
+        mockMvc.perform(
+            post("/api/schedules")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    objectMapper.writeValueAsString(
+                        request.copy(id = java.util.UUID.fromString(savedId), description = "a".repeat(5001))
+                    )
+                )
+                .header(org.springframework.http.HttpHeaders.AUTHORIZATION, "Bearer $jwt")
+        ).andExpect(status().isBadRequest)
+            .andExpect(jsonPath("$.code").value("schedule.description.length"))
+
+        assertThat(scheduleRepository.findAll().filter { it.member.id == member.id }.map { it.description.length })
+            .containsExactly(5000)
+    }
+
+    @Test
     fun `createScheduleTest unauthorized`() {
         val updateScheduleDto = ScheduleSaveDto(
             memberId = 1234,
@@ -522,14 +567,14 @@ class ScheduleControllerTest : RestDocsTest() {
     }
 
     @Test
-    fun `admin can get private member schedules`() {
+    fun `system admin cannot get unrelated private member schedules`() {
         val member = TestData.member
         member.calendarVisibility = com.tistory.shanepark.dutypark.member.domain.enums.Visibility.PRIVATE
         memberRepository.save(member)
         scheduleRepository.save(
             Schedule(
                 member = member,
-                content = "admin visible schedule",
+                content = "private schedule",
                 startDateTime = LocalDateTime.of(2024, 3, 1, 0, 0),
                 endDateTime = LocalDateTime.of(2024, 3, 1, 1, 0),
                 position = 0
@@ -544,7 +589,7 @@ class ScheduleControllerTest : RestDocsTest() {
                 .accept("application/json")
                 .header(org.springframework.http.HttpHeaders.AUTHORIZATION, "Bearer ${getJwt(TestData.admin)}")
         ).andExpect(status().isOk)
-            .andExpect(jsonPath("$..content").value(hasItem("admin visible schedule")))
+            .andExpect(content().json("[]"))
     }
 
     @Test

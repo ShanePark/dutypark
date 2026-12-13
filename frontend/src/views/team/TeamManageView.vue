@@ -778,7 +778,6 @@ onMounted(() => {
       :team-id="teamId"
       v-model:saving="saving"
       @close="closeMemberSearchModal"
-      @member-added="fetchTeam"
     />
 
     <DutyTypeModal

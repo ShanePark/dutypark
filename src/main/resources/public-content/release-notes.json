@@ -40,6 +40,14 @@
         }
       },
       "entries": {
+        "pr-460": {
+          "title": "수락해야 참여하는 팀 초대",
+          "changes": [
+            "팀에 초대받으면 알림에서 수락하거나 거절할 수 있고, 수락해야 팀에 참여합니다.",
+            "친구에게만 공개한 달력은 친구만 볼 수 있도록 고쳤고, 볼 수 없을 때는 이유를 알려 줍니다.",
+            "일정 설명은 5,000자까지 쓸 수 있고, 알림 시간이 시간대와 관계없이 올바르게 표시됩니다."
+          ]
+        },
         "pr-458": {
           "title": "홈에서 보는 친구 근무",
           "changes": [
@@ -2258,6 +2266,14 @@
         }
       },
       "entries": {
+        "pr-460": {
+          "title": "Team invitations you accept",
+          "changes": [
+            "When you're invited to a team, accept or decline it from the notification; you join only after accepting.",
+            "Friends-only calendars are now shown only to friends, and you see why when you can't view one.",
+            "Schedule descriptions can be up to 5,000 characters, and notification times show correctly in every time zone."
+          ]
+        },
         "pr-458": {
           "title": "Friends' shifts on home",
           "changes": [
@@ -4439,6 +4455,20 @@
     }
   },
   "items": [
+    {
+      "id": "pr-460",
+      "version": "2026.12.13.02",
+      "date": "2026-12-13",
+      "pr": 460,
+      "url": "https://github.com/ShanePark/dutypark/pull/460",
+      "category": "improvement",
+      "areas": [
+        "team",
+        "notifications",
+        "calendar",
+        "schedule"
+      ]
+    },
     {
       "id": "pr-458",
       "version": "2026.12.13",

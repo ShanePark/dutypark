@@ -17,18 +17,29 @@ import com.tistory.shanepark.dutypark.duty.service.DutyResolver
 import com.tistory.shanepark.dutypark.member.block.service.BlockService
 import com.tistory.shanepark.dutypark.member.domain.dto.toMemberPreviewDto
 import com.tistory.shanepark.dutypark.member.repository.MemberRepository
+import com.tistory.shanepark.dutypark.notification.domain.entity.Notification
+import com.tistory.shanepark.dutypark.notification.domain.enums.NotificationReferenceType
+import com.tistory.shanepark.dutypark.notification.domain.enums.NotificationType
+import com.tistory.shanepark.dutypark.notification.domain.payload.NotificationActorSnapshot
+import com.tistory.shanepark.dutypark.notification.domain.payload.TeamInviteReceivedPayload
+import com.tistory.shanepark.dutypark.notification.domain.repository.NotificationRepository
+import com.tistory.shanepark.dutypark.notification.event.TeamInviteNotificationPersistedEvent
+import com.tistory.shanepark.dutypark.notification.service.NotificationService
 import com.tistory.shanepark.dutypark.publiccontent.service.PublicContentService
+import com.tistory.shanepark.dutypark.security.config.DutyparkProperties
 import com.tistory.shanepark.dutypark.security.domain.dto.LoginMember
 import com.tistory.shanepark.dutypark.team.domain.dto.*
 import com.tistory.shanepark.dutypark.duty.domain.DutyAbbreviation
 import com.tistory.shanepark.dutypark.team.domain.entity.Team
 import com.tistory.shanepark.dutypark.team.repository.TeamRepository
+import org.springframework.context.ApplicationEventPublisher
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.time.LocalDate
+import java.util.UUID
 
 @Service
 @Transactional
@@ -41,6 +52,10 @@ class TeamService(
     private val dutyResolver: DutyResolver,
     private val publicContentService: PublicContentService,
     private val blockService: BlockService,
+    private val notificationService: NotificationService,
+    private val notificationRepository: NotificationRepository,
+    private val dutyparkProperties: DutyparkProperties,
+    private val eventPublisher: ApplicationEventPublisher,
 ) {
     private val log = logger()
 
@@ -141,23 +156,103 @@ class TeamService(
     private companion object {
         const val INITIAL_WORK_DUTY_NAME = "WORK"
         const val INITIAL_WORK_DUTY_COLOR = DutyColorPalette.DEFAULT_COLOR
+        const val INVITATION_EXPIRED = "team.invite.expired"
     }
 
-    fun addMemberToTeam(teamId: Long, memberId: Long, actor: LoginMember? = null) {
-        val team = teamRepository.findById(teamId).orElseThrow()
+    fun inviteMember(teamId: Long, memberId: Long, actor: LoginMember) {
+        // The team row lock serializes invitations so concurrent requests cannot duplicate a pending one.
+        val team = teamRepository.findByIdForUpdate(teamId).orElseThrow()
+        if (!actor.isAdmin && !team.isManager(actor)) {
+            throw ForbiddenException("team.manage.forbidden")
+        }
         val member = memberRepository.findById(memberId).orElseThrow()
 
         if (member.team != null) {
             throw BadRequestException("team.member.alreadyAssigned")
         }
-        if (actor != null && blockService.isBlockedEitherWay(actor.id, memberId)) {
+        if (blockService.isBlockedEitherWay(actor.id, memberId)) {
             throw BadRequestException("team.member.blocked")
         }
-        // A manager row must never outlive membership; clear any stale one before re-adding.
+        val teamReference = requireNotNull(team.id).toString()
+        if (notificationRepository.existsByMemberIdAndTypeAndReferenceTypeAndReferenceId(
+                memberId, NotificationType.TEAM_INVITE_RECEIVED, NotificationReferenceType.TEAM, teamReference,
+            )
+        ) {
+            return
+        }
+        val inviter = memberRepository.findById(actor.id).orElseThrow()
+        val payload = TeamInviteReceivedPayload(
+            actor = NotificationActorSnapshot(
+                name = inviter.name,
+                hasProfilePhoto = inviter.hasProfilePhoto(),
+                profilePhotoVersion = inviter.profilePhotoVersion,
+            ),
+            teamName = team.name,
+        )
+        val invitation = notificationService.createNotification(
+            memberId = memberId,
+            type = NotificationType.TEAM_INVITE_RECEIVED,
+            actorId = actor.id,
+            referenceType = NotificationReferenceType.TEAM,
+            referenceId = teamReference,
+            payload = payload,
+        )
+        invitation?.let { eventPublisher.publishEvent(TeamInviteNotificationPersistedEvent(it.id, payload)) }
+        log.auditEventAfterCommit("team.member_invited", actor.toAuditActor(), teamAuditTarget(team),
+            mapOf("memberId" to member.id, "memberName" to member.name, "notificationId" to invitation?.id))
+    }
+
+    fun acceptInvitation(notificationId: UUID, login: LoginMember) {
+        // Lock the recipient first, then the invitation: concurrent accepts of any invitations serialize here,
+        // and a replayed or raced accept finds the invitation already deleted.
+        val member = memberRepository.findMemberWithTeamForUpdate(login.id).orElseThrow()
+        val invitation = lockInvitation(login.id, notificationId)
+
+        if (member.team != null) {
+            throw BadRequestException("team.member.alreadyAssigned")
+        }
+        val team = invitation.referenceId?.toLongOrNull()?.let { teamRepository.findById(it).orElse(null) }
+            ?: throw BadRequestException(INVITATION_EXPIRED)
+        val inviterId = invitation.actorId ?: throw BadRequestException(INVITATION_EXPIRED)
+        if (!canStillInvite(team, inviterId)) {
+            throw BadRequestException(INVITATION_EXPIRED)
+        }
+        if (blockService.isBlockedEitherWay(inviterId, login.id)) {
+            throw BadRequestException("team.member.blocked")
+        }
+        // A manager row must never outlive membership; clear any stale one before joining.
         team.managers.removeIf { it.member.id == member.id }
         team.addMember(member)
-        log.auditEventAfterCommit("team.member_added", actor?.toAuditActor(), teamAuditTarget(team),
-            mapOf("memberId" to member.id, "memberName" to member.name))
+        notificationRepository.delete(invitation)
+        log.auditEventAfterCommit("team.invite_accepted", login.toAuditActor(), teamAuditTarget(team),
+            mapOf("memberId" to member.id, "inviterId" to inviterId, "notificationId" to notificationId))
+    }
+
+    fun rejectInvitation(notificationId: UUID, login: LoginMember) {
+        val invitation = lockInvitation(login.id, notificationId)
+        notificationRepository.delete(invitation)
+        log.auditEventAfterCommit("team.invite_rejected", login.toAuditActor(),
+            mapOf("type" to "Team", "teamId" to invitation.referenceId),
+            mapOf("memberId" to login.id, "inviterId" to invitation.actorId, "notificationId" to notificationId))
+    }
+
+    private fun lockInvitation(memberId: Long, notificationId: UUID): Notification {
+        val invitation = notificationRepository.findByMemberIdAndIdForUpdate(memberId, notificationId)
+        if (invitation == null ||
+            invitation.type != NotificationType.TEAM_INVITE_RECEIVED ||
+            invitation.referenceType != NotificationReferenceType.TEAM
+        ) {
+            throw NoSuchElementException()
+        }
+        return invitation
+    }
+
+    private fun canStillInvite(team: Team, inviterId: Long): Boolean {
+        if (team.isManager(inviterId)) {
+            return true
+        }
+        val inviter = memberRepository.findById(inviterId).orElse(null) ?: return false
+        return inviter.email?.let { it in dutyparkProperties.adminEmails } == true
     }
 
     @Transactional(timeout = 20)
@@ -300,13 +395,39 @@ class TeamService(
     fun loadShift(loginMember: LoginMember, localDate: LocalDate): List<DutyByShift> {
         val member = memberRepository.findById(loginMember.id).orElseThrow()
         val team = member.team ?: return emptyList()
-        return loadShift(team = team, localDate = localDate)
+        // Managers keep every teammate for team duty work; others never see members blocked either way.
+        val isManager = team.isManager(loginMember)
+        val hiddenMemberIds =
+            if (isManager) emptySet()
+            else blockService.findBlockedEitherWayMemberIds(loginMember.id)
+        return loadShift(
+            team = team,
+            localDate = localDate,
+            hiddenMemberIds = hiddenMemberIds,
+            includeFormerMembers = isManager,
+        )
     }
 
-    private fun loadShift(team: Team, localDate: LocalDate): List<DutyByShift> {
-        val teamMembers = memberRepository.findMembersByTeam(team)
-
-        val resolvedByMemberId = dutyResolver.resolve(teamMembers, localDate)
+    private fun loadShift(
+        team: Team,
+        localDate: LocalDate,
+        hiddenMemberIds: Set<Long>,
+        includeFormerMembers: Boolean,
+    ): List<DutyByShift> {
+        val currentMembers = memberRepository.findMembersByTeam(team)
+            .filter { it.id !in hiddenMemberIds }
+        // A current member's duty from a previous team is not this team's data, so it reads as OFF here.
+        val currentResolved = dutyResolver.resolve(currentMembers, localDate).mapValues { (_, resolved) ->
+            if (resolved.dutyType != null && resolved.dutyType.team.id != team.id) resolved.copy(dutyType = null)
+            else resolved
+        }
+        // Only current managers see members who have left, and only for dates tied to this team.
+        val formerResolved =
+            if (includeFormerMembers) dutyResolver.resolveFormerTeamMembers(team, localDate)
+            else emptyList()
+        val teamMembers = currentMembers + formerResolved.map { it.first }
+        val resolvedByMemberId = currentResolved +
+            formerResolved.associate { (member, resolved) -> requireNotNull(member.id) to resolved }
         val offMembers = teamMembers.filter { resolvedByMemberId[it.id]?.dutyType == null }
         val usedDutyTypeIds = resolvedByMemberId.values.mapNotNull { it.dutyType?.id }.toSet()
         val dutyTypes = dutyTypeRepository.findAllByTeam(team)

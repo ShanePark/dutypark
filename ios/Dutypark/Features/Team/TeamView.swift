@@ -52,13 +52,16 @@ struct TeamView: View {
     @State private var isCalendarScrollLocked = false
     @State private var isCalendarTapIgnored = false
     @State private var monthSlideTask: Task<Void, Never>?
+    private let refreshRequestID: Int
     private let onOpenCalendar: (MemberID) -> Void
 
     init(
         viewModel: TeamViewModel = TeamViewModel(),
+        refreshRequestID: Int = 0,
         onOpenCalendar: @escaping (MemberID) -> Void = { _ in }
     ) {
         _viewModel = StateObject(wrappedValue: viewModel)
+        self.refreshRequestID = refreshRequestID
         self.onOpenCalendar = onOpenCalendar
     }
 
@@ -85,6 +88,10 @@ struct TeamView: View {
             }
         }
         .task { await viewModel.loadIfNeeded(memberID: memberID) }
+        // Membership changed elsewhere, such as an accepted team invitation.
+        .onChange(of: refreshRequestID) { _, _ in
+            Task { await viewModel.load(memberID: memberID, emitErrorFeedback: false) }
+        }
         .task(id: viewModel.calendarPreviewRevision) { await loadMonthPreviews() }
         .onDisappear {
             monthSlideTask?.cancel()
@@ -1150,15 +1157,20 @@ private struct TeamScheduleEditor: View {
             }
             .id(TeamScheduleField.content)
             formRow("team.view.schedule.form.descriptionLabel", alignment: .top) {
-                TextField(
-                    teamLocalized("team.view.schedule.form.descriptionPlaceholder"),
-                    text: $draft.description,
-                    axis: .vertical
-                )
-                .font(DPFont.light(size: 15, relativeTo: .body))
-                .lineLimit(2...4)
-                .focused($focusedField, equals: .description)
-                .dpInputChrome()
+                VStack(alignment: .leading, spacing: DPSpacing.extraSmall) {
+                    TextField(
+                        teamLocalized("team.view.schedule.form.descriptionPlaceholder"),
+                        text: $draft.description,
+                        axis: .vertical
+                    )
+                    .font(DPFont.light(size: 15, relativeTo: .body))
+                    .lineLimit(2...4)
+                    .focused($focusedField, equals: .description)
+                    .dpInputChrome(isInvalid: draft.isDescriptionTooLong)
+                    if draft.isDescriptionTooLong {
+                        DPInlineErrorMessage(ScheduleDescriptionPolicy.lengthErrorMessage())
+                    }
+                }
             }
             .id(TeamScheduleField.description)
             formRow("team.view.schedule.form.startDate", alignment: .top) {

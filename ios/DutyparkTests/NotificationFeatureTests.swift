@@ -624,6 +624,16 @@ struct NotificationFeatureTests {
     }
 
     @Test
+    func parsesOffsetlessCreatedAtAsSeoulWallTimeRegardlessOfDeviceTimeZone() throws {
+        let seconds = try #require(NotificationPresentation.date(from: LocalDateTimeValue(rawValue: "2026-08-15T08:30:00")))
+        let fraction = try #require(NotificationPresentation.date(from: LocalDateTimeValue(rawValue: "2026-08-15T08:30:00.250000")))
+        let expected = try #require(ISO8601DateFormatter().date(from: "2026-08-14T23:30:00Z"))
+
+        #expect(seconds == expected)
+        #expect(fraction == expected.addingTimeInterval(0.25))
+    }
+
+    @Test
     func formatsAbsoluteNotificationDatesInSupportedLocalesAndFallsBackToEnglish() throws {
         let date = try #require(ISO8601DateFormatter().date(from: "2026-08-12T09:51:00Z"))
         let utc = try #require(TimeZone(secondsFromGMT: 0))

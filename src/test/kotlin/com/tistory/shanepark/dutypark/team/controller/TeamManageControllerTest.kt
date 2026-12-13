@@ -8,7 +8,10 @@ import com.tistory.shanepark.dutypark.duty.batch.service.DutyBatchSungsimService
 import com.tistory.shanepark.dutypark.member.block.domain.entity.MemberBlock
 import com.tistory.shanepark.dutypark.member.block.repository.MemberBlockRepository
 import com.tistory.shanepark.dutypark.member.domain.entity.Member
-import com.tistory.shanepark.dutypark.team.domain.entity.TeamManager
+import com.tistory.shanepark.dutypark.notification.domain.entity.Notification
+import com.tistory.shanepark.dutypark.notification.domain.enums.NotificationReferenceType
+import com.tistory.shanepark.dutypark.notification.domain.enums.NotificationType
+import com.tistory.shanepark.dutypark.notification.domain.repository.NotificationRepository
 import ch.qos.logback.classic.Logger as LogbackLogger
 import ch.qos.logback.core.read.ListAppender
 import org.assertj.core.api.Assertions.assertThat
@@ -42,6 +45,9 @@ class TeamManageControllerTest : RestDocsTest() {
 
     @Autowired
     lateinit var memberBlockRepository: MemberBlockRepository
+
+    @Autowired
+    lateinit var notificationRepository: NotificationRepository
 
     @Test
     fun `manager can load team details`() {
@@ -257,7 +263,7 @@ class TeamManageControllerTest : RestDocsTest() {
     }
 
     @Test
-    fun `manager can add member to team`() {
+    fun `manager invites a member without adding them to the team`() {
         setTeamAdmin(TestData.member.id!!)
         val newMember = memberRepository.save(Member("joiner", "joiner@duty.park", "pass"))
 
@@ -268,8 +274,28 @@ class TeamManageControllerTest : RestDocsTest() {
         )
             .andExpect(status().isOk)
 
-        val updatedMember = memberRepository.findById(newMember.id!!).orElseThrow()
-        assertThat(updatedMember.team?.id).isEqualTo(TestData.team.id)
+        em.flush()
+        em.clear()
+        assertThat(memberRepository.findById(newMember.id!!).orElseThrow().team).isNull()
+        val invitation = teamInvitations(newMember.id!!).single()
+        assertThat(invitation.referenceType).isEqualTo(NotificationReferenceType.TEAM)
+        assertThat(invitation.referenceId).isEqualTo(TestData.team.id!!.toString())
+        assertThat(invitation.actorId).isEqualTo(TestData.member.id)
+    }
+
+    @Test
+    fun `non-manager cannot invite a member`() {
+        val newMember = memberRepository.save(Member("joiner", "joiner@duty.park", "pass"))
+
+        mockMvc.perform(
+            MockMvcRequestBuilders.post("/api/teams/manage/{teamId}/members", TestData.team.id!!)
+                .param("memberId", newMember.id!!.toString())
+                .withAuth(TestData.member2)
+        )
+            .andExpect(status().isForbidden)
+            .andExpect(jsonPath("$.code").value("team.manage.forbidden"))
+
+        assertThat(teamInvitations(newMember.id!!)).isEmpty()
     }
 
     @Test
@@ -287,7 +313,7 @@ class TeamManageControllerTest : RestDocsTest() {
     }
 
     @Test
-    fun `manager cannot add a member who blocked them or whom they blocked`() {
+    fun `manager cannot invite a member who blocked them or whom they blocked`() {
         setTeamAdmin(TestData.member.id!!)
         val manager = memberRepository.findById(TestData.member.id!!).orElseThrow()
         val blockedManager = memberRepository.save(Member("blocker", "blocks-manager@duty.park", "pass"))
@@ -307,36 +333,12 @@ class TeamManageControllerTest : RestDocsTest() {
 
         em.flush()
         em.clear()
-        assertThat(memberRepository.findById(blockedManager.id!!).orElseThrow().team).isNull()
-        assertThat(memberRepository.findById(blockedByManager.id!!).orElseThrow().team).isNull()
+        assertThat(teamInvitations(blockedManager.id!!)).isEmpty()
+        assertThat(teamInvitations(blockedByManager.id!!)).isEmpty()
     }
 
     @Test
-    fun `re-adding a member clears a leftover manager row so it grants no manager role`() {
-        setTeamAdmin(TestData.member.id!!)
-        val returning = memberRepository.save(Member("returning", "returning@duty.park", "pass"))
-        // Simulates a manager row left behind before member removal cleaned it up.
-        val team = teamRepository.findById(TestData.team.id!!).orElseThrow()
-        team.managers.add(TeamManager(team = team, member = returning))
-        em.flush()
-        em.clear()
-
-        mockMvc.perform(
-            MockMvcRequestBuilders.post("/api/teams/manage/{teamId}/members", TestData.team.id!!)
-                .param("memberId", returning.id!!.toString())
-                .withAuth(TestData.member)
-        )
-            .andExpect(status().isOk)
-
-        em.flush()
-        em.clear()
-        val updated = teamRepository.findById(TestData.team.id!!).orElseThrow()
-        assertThat(updated.managers.map { it.member.id }).doesNotContain(returning.id)
-        assertThat(updated.isManager(returning.id)).isFalse
-    }
-
-    @Test
-    fun `add member returns code-first bad request when member already belongs to a team`() {
+    fun `invite returns code-first bad request when member already belongs to a team`() {
         setTeamAdmin(TestData.member.id!!)
 
         mockMvc.perform(
@@ -667,6 +669,11 @@ class TeamManageControllerTest : RestDocsTest() {
             .andExpect(status().isForbidden)
             .andExpect(jsonPath("$.code").value("team.admin.required"))
     }
+
+    private fun teamInvitations(memberId: Long): List<Notification> =
+        notificationRepository.findAll().filter {
+            it.member.id == memberId && it.type == NotificationType.TEAM_INVITE_RECEIVED
+        }
 
     private fun addTeamManager(memberId: Long) {
         val team = teamRepository.findById(TestData.team.id!!).orElseThrow()

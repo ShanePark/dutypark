@@ -2,8 +2,7 @@
   "common.actions.add": {
     "ko": "추가",
     "en": "Add",
-    "web": ["common.actions.add"],
-    "ios": ["Team/team.memberSearch.add"]
+    "web": ["common.actions.add"]
   },
   "common.actions.cancel": {
     "ko": "취소",

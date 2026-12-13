@@ -11,7 +11,9 @@ import { useAuthStore } from '@/stores/auth'
 import { useNotificationNavigation } from '@/composables/useNotificationNavigation'
 import type { NotificationDto } from '@/types'
 import NotificationAvatar from '@/components/common/NotificationAvatar.vue'
+import TeamInviteActions from '@/components/team/TeamInviteActions.vue'
 import { formatNotificationMessage } from '@/utils/notificationFormatter'
+import { parseNotificationTimestamp } from '@/utils/notificationTime'
 
 dayjs.extend(relativeTime)
 
@@ -46,7 +48,7 @@ const hasUnreadInDropdown = computed(() => {
 })
 
 function formatTimeAgo(dateString: string): string {
-  return dayjs(dateString).locale(dayjsLocale.value).fromNow()
+  return dayjs(parseNotificationTimestamp(dateString)).locale(dayjsLocale.value).fromNow()
 }
 
 function getNotificationMessage(notification: NotificationDto): string {
@@ -139,13 +141,11 @@ function handleOverlayClick() {
         </div>
 
         <template v-else>
-          <button
+          <div
             v-for="notification in displayNotifications"
             :key="notification.id"
-            type="button"
-            class="notification-item cursor-pointer w-full flex items-start gap-3 px-4 py-3 text-left transition-all duration-150"
+            class="notification-item relative w-full flex items-start gap-3 px-4 py-3 text-left transition-all duration-150"
             :class="{ 'notification-item-unread': !notification.isRead }"
-            @click="handleNotificationClick(notification)"
           >
             <div class="relative">
               <NotificationAvatar
@@ -158,25 +158,38 @@ function handleOverlayClick() {
               />
             </div>
             <div class="flex-1 min-w-0">
-              <p
-                class="text-sm whitespace-normal break-words break-keep"
-                :class="notification.isRead ? 'notification-item-title-read' : 'notification-item-title'"
+              <!-- Its ::after stretches over the whole row, so the row stays clickable while the
+                   invitation buttons below remain siblings instead of nested buttons. -->
+              <button
+                type="button"
+                class="notification-item-button cursor-pointer block w-full text-left"
+                @click="handleNotificationClick(notification)"
               >
-                <template v-if="notification.type === 'SCHEDULE_UPDATED'">
-                  <span
-                    v-for="(line, index) in getNotificationMessage(notification).split('\n')"
-                    :key="index"
-                    class="block"
-                    :class="index > 0 ? 'mt-1 font-normal text-dp-text-secondary' : ''"
-                  >{{ line }}</span>
-                </template>
-                <template v-else>{{ getNotificationMessage(notification) }}</template>
-              </p>
-              <p class="notification-item-time text-xs mt-0.5">
-                {{ formatTimeAgo(notification.createdAt) }}
-              </p>
+                <span
+                  class="block text-sm whitespace-normal break-words break-keep"
+                  :class="notification.isRead ? 'notification-item-title-read' : 'notification-item-title'"
+                >
+                  <template v-if="notification.type === 'SCHEDULE_UPDATED'">
+                    <span
+                      v-for="(line, index) in getNotificationMessage(notification).split('\n')"
+                      :key="index"
+                      class="block"
+                      :class="index > 0 ? 'mt-1 font-normal text-dp-text-secondary' : ''"
+                    >{{ line }}</span>
+                  </template>
+                  <template v-else>{{ getNotificationMessage(notification) }}</template>
+                </span>
+                <span class="notification-item-time block text-xs mt-0.5">
+                  {{ formatTimeAgo(notification.createdAt) }}
+                </span>
+              </button>
+              <TeamInviteActions
+                v-if="notification.type === 'TEAM_INVITE_RECEIVED'"
+                class="relative z-10"
+                :notification="notification"
+              />
             </div>
-          </button>
+          </div>
         </template>
       </div>
 
@@ -261,6 +274,21 @@ function handleOverlayClick() {
 
 .notification-item:hover {
   background-color: var(--dp-bg-hover);
+}
+
+.notification-item-button::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.notification-item-button:focus-visible {
+  outline: none;
+}
+
+.notification-item-button:focus-visible::after {
+  outline: 2px solid var(--dp-accent);
+  outline-offset: -2px;
 }
 
 .notification-item-unread {

@@ -883,6 +883,7 @@ export default {
       },
       visibility: {
         forbidden: '이 회원의 캘린더를 볼 권한이 없습니다.',
+        friendsOnly: '친구만 볼 수 있는 달력입니다.',
         update: {
           forbidden: '다른 회원의 공개 범위는 변경할 수 없습니다.',
         },
@@ -940,6 +941,9 @@ export default {
       versionLabel: '신고 대상 버전 {version}',
     },
     schedule: {
+      description: {
+        length: '일정 설명은 5,000자까지 입력할 수 있습니다.',
+      },
       tag: {
         notFriend: '친구만 이 일정에 태그할 수 있습니다.',
       },
@@ -975,13 +979,16 @@ export default {
           required: '근무 유형은 같은 팀에 속해 있어야 합니다.',
         },
       },
+      invite: {
+        expired: '더 이상 유효한 팀 초대가 아닙니다.',
+      },
       manage: {
         forbidden: '이 팀을 관리할 권한이 없습니다.',
       },
       member: {
         adminTransferRequired: '팀 관리자는 다른 구성원에게 관리자 권한을 넘긴 뒤 팀에서 제외할 수 있습니다.',
         alreadyAssigned: '이 사용자는 이미 다른 팀에 속해 있습니다.',
-        blocked: '내가 차단했거나 나를 차단한 사용자는 팀에 추가할 수 없습니다.',
+        blocked: '서로 차단 관계인 경우 팀 초대를 보내거나 수락할 수 없습니다.',
         notAssigned: '소속된 팀이 없습니다.',
         notInTeam: '이 사용자는 이 팀에 속해 있지 않습니다.',
         required: '이 팀에 속한 사용자만 접근할 수 있습니다.',
@@ -995,6 +1002,7 @@ export default {
       assignee: {
         notParticipant: '이 할 일에 참여 중인 사람만 담당자로 지정할 수 있습니다.',
       },
+      forbidden: '이 할 일을 변경할 권한이 없습니다.',
       reorder: {
         orderedIds: {
           required: '같은 상태에서 순서를 바꾸려면 정렬된 할 일 ID 목록이 필요합니다.',
@@ -2232,6 +2240,12 @@ export default {
         v1: '{actorName}님이 일정의 {fields}을 변경했습니다.',
       },
       someone: '누군가',
+      teamInviteReceived: {
+        v1: '{actorName}님이 "{teamName}" 팀에 초대했습니다.',
+      },
+      teamInviteReceivedFallback: {
+        v1: '"{teamName}" 팀에 초대되었습니다.',
+      },
       todoAssigned: {
         v1: '{actorName}님이 회원님을 "{todoTitle}" 할 일의 담당자로 지정했습니다.',
       },
@@ -2567,10 +2581,19 @@ export default {
         nameRequired: '근무명을 입력해 주세요.',
       },
     },
+    invite: {
+      accept: '수락',
+      disclosure: '팀에 참여하면 팀원들이 내 근무를 볼 수 있고, 팀 관리자가 내 근무를 수정할 수 있습니다.',
+      failed: '팀 초대를 처리하지 못했습니다.',
+      joined: '팀에 참여했습니다.',
+      reject: '거절',
+      rejected: '팀 초대를 거절했습니다.',
+      searchHint: '이름을 2자 이상 입력해 주세요.',
+    },
     manage: {
       actions: {
         addDutyType: '추가',
-        addMember: '팀원 추가',
+        addMember: '팀원 초대',
         assignAdmin: '대표 지정',
         assignManager: '매니저 지정',
         back: '뒤로',
@@ -2676,19 +2699,19 @@ export default {
       title: '{name} 관리',
     },
     memberSearch: {
-      addFailed: '멤버 추가에 실패했습니다.',
-      addedSuccess: '{name}님이 팀에 추가되었습니다.',
+      addFailed: '초대를 보내지 못했습니다.',
+      addedSuccess: '{name}님에게 초대를 보냈습니다.',
       alreadyAssigned: '이미 소속됨',
       columns: {
-        add: '추가',
+        add: '초대',
         name: '이름',
       },
-      confirmAdd: '{name}님을 이 팀에 추가할까요?',
-      confirmAddTitle: '팀원을 추가할까요?',
+      confirmAdd: '{name}님을 이 팀에 초대할까요?',
+      confirmAddTitle: '팀원을 초대할까요?',
       empty: '검색 결과가 없습니다.',
       pagination: '{current}/{total} 페이지 · 총 {count}명',
       searchPlaceholder: '이름으로 검색',
-      title: '팀 멤버 추가',
+      title: '팀원 초대',
     },
     view: {
       actions: {
@@ -2719,7 +2742,7 @@ export default {
         namePlaceholder: '팀 이름을 입력하세요',
         title: '새 팀 만들기',
       },
-      emptyDescription: '팀 관리자에게 회원 추가를 요청하거나 새 팀을 만들어 보세요.',
+      emptyDescription: '팀 관리자에게 초대를 요청하거나 새 팀을 만들어 보세요.',
       emptyTitle: '어느 팀에도 속해있지 않습니다.',
       leave: {
         action: '팀 나가기',

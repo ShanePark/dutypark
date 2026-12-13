@@ -13,6 +13,7 @@ import com.tistory.shanepark.dutypark.notification.domain.payload.ProfileNameRes
 import com.tistory.shanepark.dutypark.notification.domain.payload.ReportReviewedPayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.ScheduleTaggedPayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.ScheduleUpdatedPayload
+import com.tistory.shanepark.dutypark.notification.domain.payload.TeamInviteReceivedPayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.TodoAssignedPayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.TodoStatusDonePayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.TodoStatusInProgressPayload
@@ -89,6 +90,7 @@ class ApnsLocKeyCoverageTest {
         NotificationType.REPORT_REVIEWED ->
             listOf("RESOLVED", "DISMISSED", "UNKNOWN", null).map { ReportReviewedPayload(outcome = it) }
         NotificationType.PROFILE_NAME_RESET -> listOf(ProfileNameResetPayload())
+        NotificationType.TEAM_INVITE_RECEIVED -> actors.map { TeamInviteReceivedPayload(actor = it, teamName = "T") }
     }
 
     private val actors = listOf(

@@ -4,7 +4,11 @@ import com.tistory.shanepark.dutypark.RestDocsTest
 import com.tistory.shanepark.dutypark.duty.domain.entity.Duty
 import com.tistory.shanepark.dutypark.duty.repository.DutyRepository
 import com.tistory.shanepark.dutypark.member.domain.entity.Member
+import com.tistory.shanepark.dutypark.notification.domain.entity.Notification
+import com.tistory.shanepark.dutypark.notification.domain.enums.NotificationType
+import com.tistory.shanepark.dutypark.notification.domain.repository.NotificationRepository
 import com.tistory.shanepark.dutypark.team.domain.dto.TeamCreateDto
+import com.tistory.shanepark.dutypark.team.service.TeamService
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -17,11 +21,18 @@ import org.springframework.test.web.servlet.result.MockMvcResultHandlers
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
 import java.time.LocalDate
+import java.util.UUID
 
 class TeamControllerTest : RestDocsTest() {
 
     @Autowired
     lateinit var dutyRepository: DutyRepository
+
+    @Autowired
+    lateinit var notificationRepository: NotificationRepository
+
+    @Autowired
+    lateinit var teamService: TeamService
 
     private val fixedDate = LocalDate.of(2025, 1, 15)
 
@@ -349,6 +360,80 @@ class TeamControllerTest : RestDocsTest() {
         em.flush()
         em.clear()
         assertThat(memberRepository.findById(TestData.member.id!!).orElseThrow().team?.id).isEqualTo(TestData.team.id)
+    }
+
+    @Test
+    fun `invitee accepts a team invitation and joins the team`() {
+        val invitee = memberRepository.save(Member(name = "invitee", email = "invitee@duty.park"))
+        val invitation = inviteToTeam(invitee)
+
+        mockMvc.perform(
+            RestDocumentationRequestBuilders.post("/api/teams/invitations/{notificationId}/accept", invitation.id)
+                .withAuth(invitee)
+        )
+            .andExpect(status().is2xxSuccessful)
+
+        em.flush()
+        em.clear()
+        assertThat(memberRepository.findById(invitee.id!!).orElseThrow().team?.id).isEqualTo(TestData.team.id)
+        assertThat(notificationRepository.findById(invitation.id)).isEmpty
+    }
+
+    @Test
+    fun `invitee rejects a team invitation`() {
+        val invitee = memberRepository.save(Member(name = "invitee", email = "invitee@duty.park"))
+        val invitation = inviteToTeam(invitee)
+
+        mockMvc.perform(
+            RestDocumentationRequestBuilders.post("/api/teams/invitations/{notificationId}/reject", invitation.id)
+                .withAuth(invitee)
+        )
+            .andExpect(status().is2xxSuccessful)
+
+        em.flush()
+        em.clear()
+        assertThat(memberRepository.findById(invitee.id!!).orElseThrow().team).isNull()
+        assertThat(notificationRepository.findById(invitation.id)).isEmpty
+    }
+
+    @Test
+    fun `another member cannot accept or reject someone else's invitation`() {
+        val invitee = memberRepository.save(Member(name = "invitee", email = "invitee@duty.park"))
+        val invitation = inviteToTeam(invitee)
+
+        for (action in listOf("accept", "reject")) {
+            mockMvc.perform(
+                RestDocumentationRequestBuilders.post("/api/teams/invitations/{notificationId}/$action", invitation.id)
+                    .withAuth(TestData.admin)
+            )
+                .andExpect(status().isNotFound)
+        }
+
+        em.flush()
+        em.clear()
+        assertThat(memberRepository.findById(TestData.admin.id!!).orElseThrow().team).isNull()
+        assertThat(notificationRepository.findById(invitation.id)).isPresent
+    }
+
+    @Test
+    fun `invitation decisions require login`() {
+        mockMvc.perform(
+            RestDocumentationRequestBuilders.post("/api/teams/invitations/{notificationId}/accept", UUID.randomUUID())
+        )
+            .andExpect(status().isUnauthorized)
+    }
+
+    private fun inviteToTeam(invitee: Member): Notification {
+        val team = teamRepository.findById(TestData.team.id!!).orElseThrow()
+        val manager = memberRepository.findById(TestData.member.id!!).orElseThrow()
+        team.changeAdmin(manager)
+        em.flush()
+        teamService.inviteMember(TestData.team.id!!, invitee.id!!, loginMember(manager))
+        em.flush()
+        em.clear()
+        return notificationRepository.findAll().single {
+            it.member.id == invitee.id && it.type == NotificationType.TEAM_INVITE_RECEIVED
+        }
     }
 
     @Test

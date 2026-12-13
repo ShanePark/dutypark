@@ -96,6 +96,73 @@ class MemberServiceIntegrationTest : DutyparkIntegrationTest() {
     }
 
     @Test
+    fun `invite candidate search requires at least two characters after trimming`() {
+        val viewer = TestData.member
+        memberRepository.save(Member("x", "xsingle_email", "pass"))
+        memberRepository.save(Member("가", "hangul_single_email", "pass"))
+        memberRepository.save(Member("😀", "emoji_email", "pass"))
+        val page = PageRequest.of(0, 10)
+
+        listOf("", "   ", " x ", "가", "😀").forEach { keyword ->
+            val result = search(page, keyword, viewer.id!!)
+            assertThat(result.content).describedAs("keyword '%s'", keyword).isEmpty()
+            assertThat(result.totalElements).isZero()
+        }
+    }
+
+    @Test
+    fun `invite candidate search trims the keyword`() {
+        val viewer = TestData.member
+        val target = memberRepository.save(Member("xtrimmed", "xtrimmed_email", "pass"))
+
+        val result = search(PageRequest.of(0, 10), "  xtrim  ", viewer.id!!)
+
+        assertThat(result.content.map { it.id }).containsExactly(target.id)
+    }
+
+    @Test
+    fun `invite candidate search matches wildcard characters literally`() {
+        val viewer = TestData.member
+        val percent = memberRepository.save(Member("q%pct", "q_pct_email", "pass"))
+        val underscore = memberRepository.save(Member("q_und", "q_und_email", "pass"))
+        val bang = memberRepository.save(Member("q!bang", "q_bang_email", "pass"))
+        memberRepository.save(Member("qaund", "qaund_email", "pass"))
+        memberRepository.save(Member("qzzpct", "qzzpct_email", "pass"))
+        val page = PageRequest.of(0, 10)
+
+        assertThat(search(page, "%%", viewer.id!!).content).isEmpty()
+        assertThat(search(page, "__", viewer.id!!).content).isEmpty()
+        assertThat(search(page, "q%", viewer.id!!).content.map { it.id }).containsExactly(percent.id)
+        assertThat(search(page, "q_", viewer.id!!).content.map { it.id }).containsExactly(underscore.id)
+        assertThat(search(page, "q!", viewer.id!!).content.map { it.id }).containsExactly(bang.id)
+    }
+
+    @Test
+    fun `invite candidate search matches names only, not emails`() {
+        val viewer = TestData.member
+        memberRepository.save(Member("xnamed", "zzemailonly@duty.park", "pass"))
+
+        val result = search(PageRequest.of(0, 10), "zzemailonly", viewer.id!!)
+
+        assertThat(result.content).isEmpty()
+    }
+
+    @Test
+    fun `invite candidate search excludes members of the same team`() {
+        val viewer = TestData.member
+        val teammate = Member("xteammate", "xteammate_email", "pass")
+        teamRepository.findById(TestData.team.id!!).orElseThrow().addMember(teammate)
+        memberRepository.save(teammate)
+        val outsider = memberRepository.save(Member("xteamless", "xteamless_email", "pass"))
+        em.flush()
+        em.clear()
+
+        val result = search(PageRequest.of(0, 10), "xteam", viewer.id!!)
+
+        assertThat(result.content.map { it.id }).containsExactly(outsider.id)
+    }
+
+    @Test
     fun `managed members load with their teams without a query per member`() {
         val manager = TestData.member
         val managedMembers = createMembersAcrossTeams("xmanaged")

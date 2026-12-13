@@ -43,6 +43,7 @@ struct NotificationCenterView: View {
     @ObservedObject var store: NotificationStore
     @Binding private var targetNotificationID: NotificationID?
     var onOpen: (NotificationRoute) async -> Bool
+    var onTeamInvitationAccepted: () async -> Void
 
     @Environment(\.scenePhase) private var scenePhase
     @State private var deletionConfirmation: NotificationDeletionConfirmation?
@@ -54,11 +55,13 @@ struct NotificationCenterView: View {
     init(
         store: NotificationStore,
         targetNotificationID: Binding<NotificationID?> = .constant(nil),
-        onOpen: @escaping (NotificationRoute) async -> Bool = { _ in true }
+        onOpen: @escaping (NotificationRoute) async -> Bool = { _ in true },
+        onTeamInvitationAccepted: @escaping () async -> Void = {}
     ) {
         self.store = store
         _targetNotificationID = targetNotificationID
         self.onOpen = onOpen
+        self.onTeamInvitationAccepted = onTeamInvitationAccepted
         _highlightedNotificationID = State(initialValue: targetNotificationID.wrappedValue)
     }
 
@@ -255,8 +258,12 @@ struct NotificationCenterView: View {
                     NotificationRow(
                         notification: notification,
                         isHighlighted: highlightedNotificationID == notification.id,
+                        isDecidingTeamInvitation: store.decidingTeamInvitationIDs.contains(notification.id),
                         onOpen: { Task { await open(notification) } },
-                        onDelete: { requestDelete(.notification(notification)) }
+                        onDelete: { requestDelete(.notification(notification)) },
+                        onDecideTeamInvitation: { decision in
+                            Task { await decideTeamInvitation(notification, decision: decision) }
+                        }
                     )
                     .id(notification.id)
 
@@ -350,6 +357,31 @@ struct NotificationCenterView: View {
         }
     }
 
+    private func decideTeamInvitation(
+        _ notification: NotificationDTO,
+        decision: TeamInvitationDecision
+    ) async {
+        let decided: Bool
+        do {
+            decided = try await store.decideTeamInvitation(notification, decision: decision)
+        } catch {
+            alertTitle = notificationLocalized("notifications.common.error")
+            alertMessage = TeamInvitationCopy.failureMessage(for: error)
+            return
+        }
+        guard decided else { return }
+        if highlightedNotificationID == notification.id {
+            highlightedNotificationID = nil
+        }
+        alertTitle = notificationLocalized("notifications.title")
+        alertMessage = teamLocalized(
+            TeamInvitationCopy.resultKey(for: decision)
+        )
+        if decision == .accept {
+            await onTeamInvitationAccepted()
+        }
+    }
+
     private func showInformation(_ key: String) {
         alertTitle = notificationLocalized("notifications.title")
         alertMessage = notificationLocalized(key)
@@ -363,8 +395,10 @@ struct NotificationCenterView: View {
 private struct NotificationRow: View {
     let notification: NotificationDTO
     let isHighlighted: Bool
+    var isDecidingTeamInvitation = false
     let onOpen: () -> Void
     let onDelete: () -> Void
+    var onDecideTeamInvitation: (TeamInvitationDecision) -> Void = { _ in }
     @Environment(\.locale) private var locale
 
     var body: some View {
@@ -373,39 +407,18 @@ private struct NotificationRow: View {
             deleteIdentifier: "notifications.row.\(notification.id.uuidString).delete",
             onDelete: onDelete
         ) {
-            Button(action: onOpen) {
-                HStack(alignment: .top, spacing: DPSpacing.compact) {
-                    ZStack(alignment: .topTrailing) {
-                        NotificationActorAvatar(notification: notification)
-                        if !notification.isRead {
-                            NotificationUnreadDot()
-                        }
-                    }
-                    .accessibilityHidden(true)
-
-                    VStack(alignment: .leading, spacing: 6) {
-                        NotificationMessageText(notification: notification, ordinaryLineLimit: 2)
-
-                        if let date = NotificationPresentation.date(from: notification.createdAt) {
-                            HStack {
-                                NotificationRelativeTimeText(date: date)
-                                Spacer(minLength: DPSpacing.small)
-                                Text(NotificationPresentation.absoluteDate(date, locale: locale))
-                                    .opacity(0.7)
-                                    .lineLimit(1)
-                                    .minimumScaleFactor(0.8)
-                                    .frame(maxWidth: .infinity, alignment: .trailing)
-                            }
-                            .font(DPTypography.caption)
-                            .foregroundStyle(DPColor.textMuted)
-                        }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
+            VStack(alignment: .leading, spacing: DPSpacing.small) {
+                openButton
+                if notification.type == .teamInviteReceived {
+                    TeamInvitationActions(
+                        notificationID: notification.id,
+                        isWorking: isDecidingTeamInvitation,
+                        decide: onDecideTeamInvitation
+                    )
+                    // Lines up with the message text beside the 40pt avatar.
+                    .padding(.leading, 40 + DPSpacing.compact)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("notifications.row.\(notification.id.uuidString).open")
             .padding(.horizontal, DPSpacing.medium)
             .padding(.vertical, DPSpacing.compact)
             .background {
@@ -419,6 +432,113 @@ private struct NotificationRow: View {
             }
             .contentShape(Rectangle())
         }
+    }
+
+    private var openButton: some View {
+        Button(action: onOpen) {
+            HStack(alignment: .top, spacing: DPSpacing.compact) {
+                ZStack(alignment: .topTrailing) {
+                    NotificationActorAvatar(notification: notification)
+                    if !notification.isRead {
+                        NotificationUnreadDot()
+                    }
+                }
+                .accessibilityHidden(true)
+
+                VStack(alignment: .leading, spacing: 6) {
+                    NotificationMessageText(notification: notification, ordinaryLineLimit: 2)
+
+                    if let date = NotificationPresentation.date(from: notification.createdAt) {
+                        HStack {
+                            NotificationRelativeTimeText(date: date)
+                            Spacer(minLength: DPSpacing.small)
+                            Text(NotificationPresentation.absoluteDate(date, locale: locale))
+                                .opacity(0.7)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.8)
+                                .frame(maxWidth: .infinity, alignment: .trailing)
+                        }
+                        .font(DPTypography.caption)
+                        .foregroundStyle(DPColor.textMuted)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("notifications.row.\(notification.id.uuidString).open")
+    }
+}
+
+/// Accept and reject stay on the row after it is read: the invitation is only
+/// consumed by a decision, never by opening the notification.
+private struct TeamInvitationActions: View {
+    let notificationID: NotificationID
+    let isWorking: Bool
+    let decide: (TeamInvitationDecision) -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: DPSpacing.small) {
+            Text(teamLocalized("team.invite.disclosure"))
+                .font(DPTypography.caption)
+                .foregroundStyle(DPColor.textMuted)
+                .fixedSize(horizontal: false, vertical: true)
+
+            HStack(spacing: DPSpacing.small) {
+                actionButton(
+                    teamLocalized("team.invite.accept"),
+                    foreground: DPColor.textOnDark,
+                    background: DPColor.success,
+                    border: nil,
+                    identifier: "accept"
+                ) { decide(.accept) }
+
+                actionButton(
+                    teamLocalized("team.invite.reject"),
+                    foreground: DPColor.danger,
+                    background: DPColor.backgroundCard,
+                    border: DPColor.dangerBorder,
+                    identifier: "reject"
+                ) { decide(.reject) }
+
+                if isWorking {
+                    ProgressView()
+                        .tint(DPColor.textSecondary)
+                }
+            }
+            .disabled(isWorking)
+        }
+    }
+
+    private func actionButton(
+        _ title: String,
+        foreground: Color,
+        background: Color,
+        border: Color?,
+        identifier: String,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(DPFont.light(size: 14, relativeTo: .subheadline))
+                .foregroundStyle(foreground)
+                .padding(.horizontal, DPSpacing.compact)
+                .frame(minHeight: DPSize.minimumTouchTarget)
+                .background(background)
+                .clipShape(RoundedRectangle(cornerRadius: DPRadius.standard, style: .continuous))
+                .overlay {
+                    if let border {
+                        RoundedRectangle(cornerRadius: DPRadius.standard, style: .continuous)
+                            .stroke(border, lineWidth: DPChrome.borderWidth)
+                    }
+                }
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .opacity(isWorking ? DPChrome.disabledOpacity : 1)
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("notifications.row.\(notificationID.uuidString).teamInvite.\(identifier)")
     }
 }
 

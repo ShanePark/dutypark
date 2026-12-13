@@ -102,3 +102,10 @@ data class ReportReviewedPayload(
 data class ProfileNameResetPayload(
     override val version: Int = 1,
 ) : NotificationPayload
+
+/** 팀 초대. 알림 id 자체가 초대 토큰이며, 수락/거절하면 알림이 삭제된다. */
+data class TeamInviteReceivedPayload(
+    override val version: Int = 1,
+    override val actor: NotificationActorSnapshot,
+    val teamName: String,
+) : ActorNotificationPayload

@@ -332,7 +332,9 @@ struct CalendarView: View {
 
     var body: some View {
         Group {
-            if model.isLoading && model.days.isEmpty {
+            if let denial = model.accessDenial {
+                accessDeniedState(denial)
+            } else if model.isLoading && model.days.isEmpty {
                 DPLoadingState(label: CalendarLocalization.text("calendar.loading"))
             } else if let error = model.errorMessage, model.days.isEmpty {
                 DPErrorState(
@@ -681,6 +683,63 @@ struct CalendarView: View {
         .padding(.vertical, DPSpacing.extraSmall)
         .background(DPColor.backgroundSecondary, in: RoundedRectangle(cornerRadius: 10))
         .accessibilityIdentifier("calendar.offline.banner")
+    }
+
+    // A refusal is not a failed load: there is nothing to retry, and only a
+    // friends-only calendar offers the one action that can open it.
+    private func accessDeniedState(_ denial: CalendarAccessDenial) -> some View {
+        ContentUnavailableView {
+            Label {
+                Text(verbatim: CalendarLocalization.text(denial.messageKey, table: "Errors"))
+                    .font(DPTypography.heading)
+                    .foregroundStyle(DPColor.textPrimary)
+            } icon: {
+                Image(systemName: "lock")
+                    .foregroundStyle(DPColor.textSecondary)
+                    .accessibilityHidden(true)
+            }
+        } actions: {
+            if denial == .friendsOnly {
+                friendRequestAction
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .accessibilityIdentifier("calendar.accessDenied")
+    }
+
+    @ViewBuilder
+    private var friendRequestAction: some View {
+        if model.friendRequestState == .sent {
+            Text(verbatim: AppLocalization.format(
+                "social.request.sent",
+                table: "Social",
+                arguments: [CalendarLocalization.text("social.request.friend", table: "Social")]
+            ))
+            .font(DPTypography.supporting)
+            .foregroundStyle(DPColor.textSecondary)
+            .accessibilityIdentifier("calendar.accessDenied.requestSent")
+        } else {
+            VStack(spacing: DPSpacing.small) {
+                Button {
+                    Task { await model.sendFriendRequestFromAccessDenial() }
+                } label: {
+                    HStack(spacing: DPSpacing.small) {
+                        if model.friendRequestState == .sending {
+                            ProgressView()
+                        }
+                        Text(verbatim: CalendarLocalization.text("social.action.addFriend", table: "Social"))
+                    }
+                }
+                .buttonStyle(DPPrimaryButtonStyle())
+                .disabled(model.friendRequestState != .idle)
+                .accessibilityIdentifier("calendar.accessDenied.addFriend")
+                if let message = model.friendRequestErrorMessage {
+                    Text(verbatim: message)
+                        .font(DPTypography.caption)
+                        .foregroundStyle(DPColor.danger)
+                }
+            }
+        }
     }
 
     private var noTeamDutyBanner: some View {
@@ -3438,15 +3497,20 @@ private struct ScheduleEditorView<Header: View>: View {
             scheduleDateSection
 
             formRow("calendar.schedule.description", alignment: .top) {
-                TextField(
-                    CalendarLocalization.text("calendar.schedule.description.placeholder"),
-                    text: $description,
-                    axis: .vertical
-                )
-                .font(DPFont.light(size: 15, relativeTo: .body))
-                .focused($focusedField, equals: .details)
-                .lineLimit(2...4)
-                .dpInputChrome()
+                VStack(alignment: .leading, spacing: DPSpacing.extraSmall) {
+                    TextField(
+                        CalendarLocalization.text("calendar.schedule.description.placeholder"),
+                        text: $description,
+                        axis: .vertical
+                    )
+                    .font(DPFont.light(size: 15, relativeTo: .body))
+                    .focused($focusedField, equals: .details)
+                    .lineLimit(2...4)
+                    .dpInputChrome(isInvalid: isDescriptionTooLong)
+                    if isDescriptionTooLong {
+                        DPInlineErrorMessage(ScheduleDescriptionPolicy.lengthErrorMessage())
+                    }
+                }
             }
             .id(Field.details)
 
@@ -3979,7 +4043,12 @@ private struct ScheduleEditorView<Header: View>: View {
         interactionsDisabled
             || content.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
             || content.count > 50
+            || isDescriptionTooLong
             || end < start
+    }
+
+    private var isDescriptionTooLong: Bool {
+        !ScheduleDescriptionPolicy.isWithinLimit(description)
     }
 
     private var interactionsDisabled: Bool {

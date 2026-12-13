@@ -114,6 +114,43 @@ nonisolated enum CalendarServerRecoveryPolicy {
     }
 }
 
+/// Why another member's calendar is closed to the signed-in viewer. Only the two
+/// visibility codes count, so any other failure keeps the generic retry state.
+nonisolated enum CalendarAccessDenial: Equatable, Sendable {
+    /// The owner shares with friends and the viewer may ask to become one.
+    case friendsOnly
+    /// Private, family-only, blocked or otherwise closed; no request is offered.
+    case forbidden
+
+    init?(error: Error) {
+        let code: String?
+        switch error as? APIError {
+        case .server(status: 403, code: let value)?, .serverWithDetails(status: 403, code: let value, _)?:
+            code = value
+        default:
+            return nil
+        }
+        switch code {
+        case "member.visibility.friendsOnly": self = .friendsOnly
+        case "member.visibility.forbidden": self = .forbidden
+        default: return nil
+        }
+    }
+
+    var messageKey: String {
+        switch self {
+        case .friendsOnly: "member.visibility.friendsOnly"
+        case .forbidden: "member.visibility.forbidden"
+        }
+    }
+}
+
+nonisolated enum CalendarFriendRequestState: Equatable, Sendable {
+    case idle
+    case sending
+    case sent
+}
+
 nonisolated enum CalendarDutyBatchFileSizeValidation: Equatable, Sendable {
     case allowed
     case tooLarge
@@ -149,6 +186,7 @@ final class CalendarViewModel: ObservableObject {
     }
 
     private let repository: CalendarRepositoryProtocol
+    private let socialRepository: any SocialRepository
     private let cache: any OfflineCacheProviding
     private let outbox: any OfflineOutboxProviding
     private var initialAccountID: MemberID?
@@ -220,6 +258,10 @@ final class CalendarViewModel: ObservableObject {
     @Published private(set) var isOfflineMode = false
     @Published private(set) var pendingScheduleCount = 0
     @Published var dutyBatchMessage: String?
+    /// Set when another member's calendar is closed to the viewer; nothing of theirs is kept.
+    @Published private(set) var accessDenial: CalendarAccessDenial?
+    @Published private(set) var friendRequestState: CalendarFriendRequestState = .idle
+    @Published private(set) var friendRequestErrorMessage: String?
     private var searchPage = 0
     /// Bumped when the search closes, so an answer to a search from before then is dropped.
     private var searchGeneration = 0
@@ -229,6 +271,7 @@ final class CalendarViewModel: ObservableObject {
 
     init(
         repository: CalendarRepositoryProtocol = CalendarRepository(),
+        socialRepository: any SocialRepository = LiveSocialRepository(),
         now: Date = Date(),
         memberID: MemberID? = nil,
         accountID: MemberID? = nil,
@@ -253,6 +296,7 @@ final class CalendarViewModel: ObservableObject {
         }
     ) {
         self.repository = repository
+        self.socialRepository = socialRepository
         self.cache = cache
         self.outbox = outbox
         initialAccountID = accountID
@@ -514,8 +558,68 @@ final class CalendarViewModel: ObservableObject {
         } catch is CancellationError {
             return
         } catch {
+            if presentAccessDenial(for: error) { return }
             errorMessage = CalendarLocalization.text("calendar.error.load")
             if emitErrorFeedback { emit(.error) }
+        }
+    }
+
+    /// Replaces another member's calendar with a denial when the server refuses it.
+    /// Everything loaded for that member is dropped, so nothing private stays on screen.
+    private func presentAccessDenial(for error: Error) -> Bool {
+        guard !isMyCalendar, let denial = CalendarAccessDenial(error: error) else { return false }
+        monthLoadGeneration += 1
+        invalidateMemberMonthPreviews()
+        accessDenial = denial
+        errorMessage = nil
+        targetMember = nil
+        team = nil
+        canManage = false
+        days = []
+        dDays = []
+        selectedDay = nil
+        quickDutyDay = nil
+        isQuickDutyEditing = false
+        searchResults = []
+        return true
+    }
+
+    /// Asks the owner of a friends-only calendar for a friendship. The calendar stays
+    /// closed until the owner accepts, so the request only changes the denial's action.
+    func sendFriendRequestFromAccessDenial() async {
+        guard accessDenial == .friendsOnly,
+              friendRequestState == .idle,
+              !isMyCalendar,
+              let memberID = targetMemberID
+        else { return }
+        friendRequestState = .sending
+        friendRequestErrorMessage = nil
+        do {
+            try await socialRepository.sendFriendRequest(to: memberID)
+            guard targetMemberID == memberID else { return }
+            friendRequestState = .sent
+            emit(.success)
+        } catch {
+            guard targetMemberID == memberID else { return }
+            switch Self.serverCode(of: error) {
+            case "friend.request.alreadyRequested":
+                // An earlier request is still waiting, which is the state the tap asked for.
+                friendRequestState = .sent
+            case "friend.request.alreadyFriend":
+                friendRequestState = .idle
+                await load()
+            default:
+                friendRequestState = .idle
+                friendRequestErrorMessage = CalendarLocalization.text("social.error.sendFriend", table: "Social")
+                emit(.error)
+            }
+        }
+    }
+
+    private static func serverCode(of error: Error) -> String? {
+        switch error as? APIError {
+        case .server(_, let code)?, .serverWithDetails(_, let code, _)?: code
+        default: nil
         }
     }
 
@@ -775,6 +879,8 @@ final class CalendarViewModel: ObservableObject {
         let loadedTodoBoard = try await todoResult
         let compared = try await comparedResult
         guard isCurrentMonthRequest(context) else { return }
+        accessDenial = nil
+        friendRequestErrorMessage = nil
         canManage = loadedCanManage
         todoBoard = loadedTodoBoard
         dDays = loadedDDays.sorted(by: DDayDTO.listOrder)
@@ -1895,6 +2001,11 @@ final class CalendarViewModel: ObservableObject {
             emit(.warning)
             return false
         }
+        guard ScheduleDescriptionPolicy.isWithinLimit(description) else {
+            errorMessage = ScheduleDescriptionPolicy.lengthErrorMessage()
+            emit(.warning)
+            return false
+        }
         guard !contentFilter.isBlocked(trimmed, description) else {
             errorMessage = CalendarLocalization.text("calendar.error.contentFilter")
             emit(.error)
@@ -2681,6 +2792,7 @@ final class CalendarViewModel: ObservableObject {
         do { try await loadMonth() }
         catch is CancellationError { return }
         catch {
+            if presentAccessDenial(for: error) { return }
             errorMessage = CalendarLocalization.text("calendar.error.load")
             emit(.error)
         }

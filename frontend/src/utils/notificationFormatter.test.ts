@@ -36,6 +36,8 @@ const templates: Record<string, string> = {
   'notifications.items.reportReviewedDismissed.v1': '검토했지만 조치할 사항을 찾지 못했습니다.',
   'notifications.items.reportReviewedFallback.v1': '신고하신 내용을 검토했습니다.',
   'notifications.items.profileNameReset.v1': '운영 정책에 따라 이름이 초기화되었습니다. 새 이름을 설정해 주세요.',
+  'notifications.items.teamInviteReceived.v1': '{actorName}님이 "{teamName}" 팀에 초대했습니다.',
+  'notifications.items.teamInviteReceivedFallback.v1': '"{teamName}" 팀에 초대되었습니다.',
 }
 
 const t: NotificationTranslate = (key, params = {}) => {
@@ -85,6 +87,7 @@ const supportedTypes: NotificationDto['type'][] = [
   'INQUIRY_ANSWERED',
   'REPORT_REVIEWED',
   'PROFILE_NAME_RESET',
+  'TEAM_INVITE_RECEIVED',
 ]
 
 describe('notificationFormatter', () => {
@@ -150,6 +153,36 @@ describe('notificationFormatter', () => {
     })
 
     expect(formatNotificationMessage(notification, t)).toBe('[보고서 정리] TODO의 담당자로 지정되었습니다.')
+  })
+
+  it('formats a team invitation with the inviter and team name', () => {
+    const notification = createNotification({
+      type: 'TEAM_INVITE_RECEIVED',
+      referenceType: 'TEAM',
+      referenceId: '3',
+      payload: {
+        version: 1,
+        actor: { name: 'Shane', hasProfilePhoto: false, profilePhotoVersion: 0 },
+        teamName: '응급실',
+      },
+    })
+
+    expect(formatNotificationMessage(notification, t)).toBe('Shane님이 "응급실" 팀에 초대했습니다.')
+  })
+
+  it('uses fallback copy for a team invitation without an actor name', () => {
+    const notification = createNotification({
+      type: 'TEAM_INVITE_RECEIVED',
+      referenceType: 'TEAM',
+      referenceId: '3',
+      payload: {
+        version: 1,
+        actor: { name: '  ', hasProfilePhoto: false, profilePhotoVersion: 0 },
+        teamName: '응급실',
+      },
+    })
+
+    expect(formatNotificationMessage(notification, t)).toBe('"응급실" 팀에 초대되었습니다.')
   })
 
   it('returns actor snapshot data for avatar rendering', () => {

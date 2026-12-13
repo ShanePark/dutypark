@@ -493,6 +493,12 @@
     "web": ["apiErrors.member.visibility.forbidden"],
     "ios": ["Errors/member.visibility.forbidden"]
   },
+  "apiErrors.member.visibility.friendsOnly": {
+    "ko": "친구만 볼 수 있는 달력입니다.",
+    "en": "Only friends can view this calendar.",
+    "web": ["apiErrors.member.visibility.friendsOnly"],
+    "ios": ["Errors/member.visibility.friendsOnly"]
+  },
   "apiErrors.member.visibility.update.forbidden": {
     "ko": "다른 회원의 공개 범위는 변경할 수 없습니다.",
     "en": "You cannot update another member's visibility.",
@@ -622,6 +628,12 @@
     "en": "Reported version {version}",
     "web": ["apiErrors.report.versionLabel"]
   },
+  "apiErrors.schedule.description.length": {
+    "ko": "일정 설명은 5,000자까지 입력할 수 있습니다.",
+    "en": "Schedule descriptions can be up to 5,000 characters.",
+    "web": ["apiErrors.schedule.description.length"],
+    "ios": ["Errors/schedule.description.length"]
+  },
   "apiErrors.schedule.tag.notFriend": {
     "ko": "친구만 이 일정에 태그할 수 있습니다.",
     "en": "Only friends can be tagged on this schedule.",
@@ -686,6 +698,12 @@
     "web": ["apiErrors.team.dutyType.sameTeam.required"],
     "ios": ["Errors/team.dutyType.sameTeam.required"]
   },
+  "apiErrors.team.invite.expired": {
+    "ko": "더 이상 유효한 팀 초대가 아닙니다.",
+    "en": "This team invitation is no longer valid.",
+    "web": ["apiErrors.team.invite.expired"],
+    "ios": ["Errors/team.invite.expired"]
+  },
   "apiErrors.team.manage.forbidden": {
     "ko": "이 팀을 관리할 권한이 없습니다.",
     "en": "You do not have permission to manage this team.",
@@ -705,8 +723,8 @@
     "ios": ["Errors/team.member.alreadyAssigned"]
   },
   "apiErrors.team.member.blocked": {
-    "ko": "내가 차단했거나 나를 차단한 사용자는 팀에 추가할 수 없습니다.",
-    "en": "You cannot add a member you blocked or who blocked you.",
+    "ko": "서로 차단 관계인 경우 팀 초대를 보내거나 수락할 수 없습니다.",
+    "en": "You can't send or accept a team invitation if either person has blocked the other.",
     "web": ["apiErrors.team.member.blocked"],
     "ios": ["Errors/team.member.blocked"]
   },
@@ -743,6 +761,12 @@
     "en": "Only people on this to-do can be assigned.",
     "web": ["apiErrors.todo.assignee.notParticipant"],
     "ios": ["Errors/todo.assignee.notParticipant"]
+  },
+  "apiErrors.todo.forbidden": {
+    "ko": "이 할 일을 변경할 권한이 없습니다.",
+    "en": "You don't have permission to change this to-do.",
+    "web": ["apiErrors.todo.forbidden"],
+    "ios": ["Errors/todo.forbidden"]
   },
   "apiErrors.todo.reorder.orderedIds.required": {
     "ko": "같은 상태에서 순서를 바꾸려면 정렬된 할 일 ID 목록이 필요합니다.",

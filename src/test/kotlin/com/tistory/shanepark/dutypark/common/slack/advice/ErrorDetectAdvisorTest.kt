@@ -22,12 +22,14 @@ import org.slf4j.LoggerFactory
 import org.springframework.core.task.SyncTaskExecutor
 import org.springframework.core.task.TaskExecutor
 import org.springframework.core.task.TaskRejectedException
+import org.springframework.http.HttpMethod
 import org.springframework.http.HttpStatus
 import org.springframework.http.converter.HttpMessageNotWritableException
 import org.springframework.mock.web.MockHttpServletRequest
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException
 import org.springframework.web.context.request.async.AsyncRequestNotUsableException
 import org.springframework.web.servlet.HandlerMapping
+import org.springframework.web.servlet.resource.NoResourceFoundException
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 
@@ -46,6 +48,32 @@ class ErrorDetectAdvisorTest {
         )
 
         assertThat(response.statusCode).isEqualTo(HttpStatus.NOT_FOUND)
+    }
+
+    @Test
+    fun `handleNoResourceFound returns not found error for api paths without notifying`() {
+        listOf("/api", "/api/unknown", "/dutypark/api/unknown").forEach { uri ->
+            val request = MockHttpServletRequest("GET", uri)
+            if (uri.startsWith("/dutypark")) request.contextPath = "/dutypark"
+
+            val response = advisor.handleNoResourceFound(request, noResourceFound(uri))
+
+            assertThat(response?.statusCode).isEqualTo(HttpStatus.NOT_FOUND)
+            assertThat(response?.body?.status).isEqualTo(404)
+            assertThat(response?.body?.code).isEqualTo("common.notFound")
+            assertThat(request.getAttribute("dutypark.logging.errorCode")).isEqualTo("common.notFound")
+        }
+        verifyNoInteractions(slackNotifier)
+    }
+
+    @Test
+    fun `handleNoResourceFound keeps empty response for non api paths`() {
+        listOf("/unknown", "/apix/unknown", "/favicon.ico").forEach { uri ->
+            val request = MockHttpServletRequest("GET", uri)
+
+            assertThat(advisor.handleNoResourceFound(request, noResourceFound(uri))).isNull()
+        }
+        verifyNoInteractions(slackNotifier)
     }
 
     @Test
@@ -304,6 +332,9 @@ class ErrorDetectAdvisorTest {
         request.setContent(body.toByteArray())
         return request
     }
+
+    private fun noResourceFound(uri: String) =
+        NoResourceFoundException(HttpMethod.GET, uri.removePrefix("/"), uri.removePrefix("/"))
 
     private class CyclicCauseException : RuntimeException("cyclic-cause-private-message") {
         override val cause: Throwable

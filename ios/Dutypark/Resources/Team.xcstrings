@@ -1329,6 +1329,118 @@
         }
       }
     },
+    "team.invite.accept" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accept"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "수락"
+          }
+        }
+      }
+    },
+    "team.invite.disclosure" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you join, team members can see your duties and team managers can edit them."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "팀에 참여하면 팀원들이 내 근무를 볼 수 있고, 팀 관리자가 내 근무를 수정할 수 있습니다."
+          }
+        }
+      }
+    },
+    "team.invite.failed" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't respond to the team invitation."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "팀 초대를 처리하지 못했습니다."
+          }
+        }
+      }
+    },
+    "team.invite.joined" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You joined the team."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "팀에 참여했습니다."
+          }
+        }
+      }
+    },
+    "team.invite.reject" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reject"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "거절"
+          }
+        }
+      }
+    },
+    "team.invite.rejected" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You rejected the team invitation."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "팀 초대를 거절했습니다."
+          }
+        }
+      }
+    },
+    "team.invite.searchHint" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter at least 2 characters of a name."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이름을 2자 이상 입력해 주세요."
+          }
+        }
+      }
+    },
     "team.manage.actions.addDutyType" : {
       "localizations" : {
         "en" : {
@@ -1350,13 +1462,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Add member"
+            "value" : "Invite member"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "팀원 추가"
+            "value" : "팀원 초대"
           }
         }
       }
@@ -2481,34 +2593,18 @@
         }
       }
     },
-    "team.memberSearch.add" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Add"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "추가"
-          }
-        }
-      }
-    },
     "team.memberSearch.addFailed" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Couldn't add the member."
+            "value" : "Couldn't send the invitation."
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "멤버 추가에 실패했습니다."
+            "value" : "초대를 보내지 못했습니다."
           }
         }
       }
@@ -2518,13 +2614,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ has been added to the team."
+            "value" : "Invitation sent to %@."
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@님이 팀에 추가되었습니다."
+            "value" : "%@님에게 초대를 보냈습니다."
           }
         }
       }
@@ -2550,13 +2646,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Add"
+            "value" : "Invite"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "추가"
+            "value" : "초대"
           }
         }
       }
@@ -2598,13 +2694,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Add %@ to this team?"
+            "value" : "Invite %@ to this team?"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@님을 이 팀에 추가할까요?"
+            "value" : "%@님을 이 팀에 초대할까요?"
           }
         }
       }
@@ -2614,13 +2710,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Add this member?"
+            "value" : "Invite this member?"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "팀원을 추가할까요?"
+            "value" : "팀원을 초대할까요?"
           }
         }
       }
@@ -2710,13 +2806,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Add team member"
+            "value" : "Invite team member"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "팀 멤버 추가"
+            "value" : "팀원 초대"
           }
         }
       }
@@ -2982,13 +3078,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ask a team manager to add you or create a new team."
+            "value" : "Ask a team manager to invite you or create a new team."
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "팀 관리자에게 회원 추가를 요청하거나 새 팀을 만들어 보세요."
+            "value" : "팀 관리자에게 초대를 요청하거나 새 팀을 만들어 보세요."
           }
         }
       }

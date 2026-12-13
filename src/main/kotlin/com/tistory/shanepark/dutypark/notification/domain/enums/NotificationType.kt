@@ -15,4 +15,5 @@ enum class NotificationType {
     INQUIRY_ANSWERED,
     REPORT_REVIEWED,
     PROFILE_NAME_RESET,
+    TEAM_INVITE_RECEIVED,
 }

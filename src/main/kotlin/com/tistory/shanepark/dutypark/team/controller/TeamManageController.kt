@@ -159,13 +159,13 @@ class TeamManageController(
     }
 
     @PostMapping("/{teamId}/members")
-    fun addMember(
+    fun inviteMember(
         @Login loginMember: LoginMember,
         @PathVariable teamId: Long,
         @RequestParam memberId: Long
     ) {
         checkCanManage(login = loginMember, teamId = teamId)
-        teamService.addMemberToTeam(teamId = teamId, memberId = memberId, actor = loginMember)
+        teamService.inviteMember(teamId = teamId, memberId = memberId, actor = loginMember)
     }
 
     @DeleteMapping("/{teamId}/members")

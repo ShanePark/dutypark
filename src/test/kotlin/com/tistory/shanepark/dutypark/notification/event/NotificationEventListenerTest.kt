@@ -20,6 +20,7 @@ import com.tistory.shanepark.dutypark.notification.domain.payload.NotificationPa
 import com.tistory.shanepark.dutypark.notification.domain.payload.ProfileNameResetPayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.ReportReviewedPayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.ScheduleTaggedPayload
+import com.tistory.shanepark.dutypark.notification.domain.payload.TeamInviteReceivedPayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.TodoStatusDonePayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.TodoStatusInProgressPayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.TodoStatusTodoPayload
@@ -788,6 +789,68 @@ class NotificationEventListenerTest {
         verify(webPushService).sendToMember(eq(member.id!!), payloadCaptor.capture())
         assertThat(payloadCaptor.firstValue.type).isEqualTo(NotificationType.PROFILE_NAME_RESET)
         assertThat(payloadCaptor.firstValue.url).isEqualTo("/member")
+    }
+
+    @Test
+    fun `handleTeamInviteNotificationPersisted pushes the stored invite and links to notifications`() {
+        val member = memberWithId(1L, "invitee")
+        val payload = TeamInviteReceivedPayload(
+            actor = NotificationActorSnapshot("leader", false, 0),
+            teamName = "Night Shift",
+        )
+        val notification = notificationWith(
+            member = member,
+            type = NotificationType.TEAM_INVITE_RECEIVED,
+            referenceType = NotificationReferenceType.TEAM,
+            referenceId = "7",
+            actorId = 2L,
+            payload = payload,
+        )
+        whenever(notificationRepository.findById(notification.id)).thenReturn(Optional.of(notification))
+        whenever(notificationRepository.countByMemberIdAndIsReadFalse(member.id!!)).thenReturn(4)
+
+        listener.handleTeamInviteNotificationPersisted(TeamInviteNotificationPersistedEvent(notification.id, payload))
+
+        val payloadCaptor = argumentCaptor<PushNotificationPayload>()
+        val apnsPayloadCaptor = argumentCaptor<PushNotificationPayload>()
+        verify(webPushService).sendToMember(eq(member.id!!), payloadCaptor.capture())
+        verify(apnsPushService).sendToMember(eq(member.id!!), apnsPayloadCaptor.capture())
+        assertThat(apnsPayloadCaptor.firstValue).isSameAs(payloadCaptor.firstValue)
+        with(payloadCaptor.firstValue) {
+            assertThat(type).isEqualTo(NotificationType.TEAM_INVITE_RECEIVED)
+            assertThat(url).isEqualTo("/notifications")
+            assertThat(notificationId).isEqualTo(notification.id.toString())
+            assertThat(unreadCount).isEqualTo(4)
+            assertThat(this.notification?.payload).isEqualTo(payload)
+            assertThat(this.notification?.referenceId).isEqualTo("7")
+        }
+        verifyNoInteractions(notificationService)
+    }
+
+    @Test
+    fun `handleTeamInviteNotificationPersisted skips push when the invite is gone or members are blocked`() {
+        val member = memberWithId(1L, "invitee")
+        val payload = TeamInviteReceivedPayload(
+            actor = NotificationActorSnapshot("leader", false, 0),
+            teamName = "Night Shift",
+        )
+        val notification = notificationWith(
+            member = member,
+            type = NotificationType.TEAM_INVITE_RECEIVED,
+            referenceType = NotificationReferenceType.TEAM,
+            referenceId = "7",
+            actorId = 2L,
+            payload = payload,
+        )
+        val missingId = UUID.randomUUID()
+        whenever(notificationRepository.findById(missingId)).thenReturn(Optional.empty())
+        whenever(notificationRepository.findById(notification.id)).thenReturn(Optional.of(notification))
+        whenever(blockService.isBlockedEitherWay(2L, member.id!!)).thenReturn(true)
+
+        listener.handleTeamInviteNotificationPersisted(TeamInviteNotificationPersistedEvent(missingId, payload))
+        listener.handleTeamInviteNotificationPersisted(TeamInviteNotificationPersistedEvent(notification.id, payload))
+
+        verifyNoInteractions(webPushService, apnsPushService)
     }
 
     private fun notificationWith(

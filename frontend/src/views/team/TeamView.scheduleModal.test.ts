@@ -14,6 +14,7 @@ vi.mock('@/i18n', () => ({ getCurrentLocale: () => 'ko', translateGlobal: (key: 
 vi.mock('vue-i18n', () => ({ useI18n: () => ({ t: (key: string) => key }) }))
 vi.mock('@/stores/auth', () => ({ useAuthStore: () => ({ user: { id: 1 }, checkAuth: vi.fn(), setUser: vi.fn() }) }))
 vi.mock('@/stores/contentFilter', () => ({ useContentFilterStore: () => ({ isBlocked: () => false }) }))
+vi.mock('@/stores/notification', () => ({ useNotificationStore: () => ({ teamRefreshTrigger: 0 }) }))
 vi.mock('@/composables/useSwal', () => ({ useSwal: () => mocks.swal }))
 vi.mock('@/api/team', () => ({ teamApi: mocks.teamApi }))
 vi.mock('@/api/duty', () => ({ dutyApi: mocks.dutyApi }))
@@ -179,5 +180,29 @@ describe('team schedule editor', () => {
 
     await typeTitle(root, 'Draft 2')
     expect(hostText(modal(root)!)).not.toContain('team.view.schedule.saveFailed')
+  })
+
+  it('flags and refuses a description longer than 5,000 characters without cutting it', async () => {
+    const root = await mountTeam()
+    await openNew(root)
+    await typeTitle(root, 'Draft')
+    const description = () => findHostNode(root, node => node.props.id === 'team-schedule-description')!
+    const save = () => buttonWithText(root, 'team.view.schedule.modal.save')!
+
+    triggerHost(description(), 'onInput', { target: { value: 'a'.repeat(5001) } })
+    await settle()
+    expect(description().props.maxlength).toBeUndefined()
+    expect(description().props['aria-invalid']).toBe(true)
+    expect(hostText(modal(root)!)).toContain('apiErrors.schedule.description.length')
+    expect(save().props.disabled).toBe(true)
+    triggerHost(save(), 'onClick')
+    await settle()
+    expect(mocks.teamApi.saveTeamSchedule).not.toHaveBeenCalled()
+
+    triggerHost(description(), 'onInput', { target: { value: 'a'.repeat(5000) } })
+    await settle()
+    expect(description().props['aria-invalid']).toBe(false)
+    expect(hostText(modal(root)!)).not.toContain('apiErrors.schedule.description.length')
+    expect(save().props.disabled).toBe(false)
   })
 })

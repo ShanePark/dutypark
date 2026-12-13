@@ -469,7 +469,7 @@ class TodoService(
                     )
                 ),
             )
-            throw IllegalArgumentException("Todo is not yours")
+            throw ForbiddenException("todo.forbidden")
         }
     }
 
@@ -496,7 +496,7 @@ class TodoService(
                 )
             ),
         )
-        throw IllegalArgumentException("Todo status change is not allowed")
+        throw ForbiddenException("todo.forbidden")
     }
 
     private fun verifyAssignmentPermission(todoEntity: Todo, member: Member, loginMember: LoginMember) {
@@ -514,7 +514,7 @@ class TodoService(
                 )
             ),
         )
-        throw IllegalArgumentException("Todo assignment is not allowed")
+        throw ForbiddenException("todo.forbidden")
     }
 
     private fun isOwner(todoEntity: Todo, member: Member): Boolean {
@@ -581,7 +581,7 @@ class TodoService(
             return
         }
         val tag = todo.tags.find { it.member.id == viewer.id }
-            ?: throw IllegalArgumentException("Todo is not yours")
+            ?: throw ForbiddenException("todo.forbidden")
         val previousOrder = tag.tagOrder
         tag.tagOrder = order
         log.auditChangeAfterCommit("todo.reordered", actor,

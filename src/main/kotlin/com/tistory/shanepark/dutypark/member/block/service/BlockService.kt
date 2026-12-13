@@ -77,6 +77,10 @@ class BlockService(
         return memberBlockRepository.existsBetween(memberId1, memberId2)
     }
 
+    @Transactional(readOnly = true)
+    fun findBlockedEitherWayMemberIds(memberId: Long): Set<Long> =
+        memberBlockRepository.findBlockedEitherWayMemberIds(memberId)
+
     private fun unfriendBothWays(member1: Member, member2: Member) {
         friendRelationRepository.deleteByMemberAndFriend(member1, member2)
         friendRelationRepository.deleteByMemberAndFriend(member2, member1)

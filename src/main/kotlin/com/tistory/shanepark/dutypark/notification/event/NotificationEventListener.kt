@@ -36,6 +36,7 @@ import org.springframework.transaction.annotation.Propagation
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.transaction.event.TransactionPhase
 import org.springframework.transaction.event.TransactionalEventListener
+import java.util.UUID
 
 @Component
 class NotificationEventListener(
@@ -146,16 +147,28 @@ class NotificationEventListener(
     @Async("notificationExecutor")
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     fun handleScheduleUpdateNotificationPersisted(event: ScheduleUpdateNotificationPersistedEvent) {
-        val notification = notificationRepository.findById(event.notificationId).orElse(null) ?: return
+        pushPersistedNotification("schedule_updated_push", event.notificationId, event.payload)
+    }
+
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    @Async("notificationExecutor")
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    fun handleTeamInviteNotificationPersisted(event: TeamInviteNotificationPersistedEvent) {
+        pushPersistedNotification("team_invite_push", event.notificationId, event.payload)
+    }
+
+    private fun pushPersistedNotification(eventName: String, notificationId: UUID, payload: ActorNotificationPayload) {
+        // 커밋 직후 수신자가 이미 처리(삭제)했을 수 있다.
+        val notification = notificationRepository.findById(notificationId).orElse(null) ?: return
         val actorId = notification.actorId
         if (actorId != null && blockService.isBlockedEitherWay(actorId, notification.member.id!!)) return
         try {
-            sendPushNotification(notification, NotificationDto.of(notification, event.payload))
+            sendPushNotification(notification, NotificationDto.of(notification, payload))
         } catch (e: Exception) {
             logNotificationFailure(
-                eventName = "schedule_updated_push", eventId = notification.referenceId,
+                eventName = eventName, eventId = notification.referenceId,
                 notificationId = notification.id, type = notification.type, memberId = notification.member.id!!,
-                actorId = notification.actorId, actorName = event.payload.actor.name,
+                actorId = notification.actorId, actorName = payload.actor.name,
                 referenceType = notification.referenceType, referenceId = notification.referenceId, error = e,
             )
         }
@@ -410,6 +423,7 @@ class NotificationEventListener(
             NotificationReferenceType.INQUIRY -> "/support?tab=history"
             NotificationReferenceType.REPORT -> "/support?tab=reports"
             NotificationReferenceType.PROFILE -> "/member"
+            NotificationReferenceType.TEAM -> "/notifications"
             else -> "/"
         }
     }

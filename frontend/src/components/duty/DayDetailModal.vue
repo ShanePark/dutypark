@@ -19,6 +19,7 @@ import {
 } from '@/utils/aiScheduleConsentFlow'
 import { VISIBILITY_ICONS, VISIBILITY_COLORS, type CalendarVisibility } from '@/utils/visibility'
 import { effectiveEndDateTime, isRangeInvalid } from '@/utils/scheduleDateTime'
+import { isScheduleDescriptionTooLong } from '@/utils/scheduleDescription'
 import { hasUnsavedScheduleChanges, type ScheduleDismissalDraft } from '@/utils/formDismissal'
 import { dutyLabel, dutyTypeLabel } from '@/utils/dutyAbbreviation'
 import { formatDisplayDate, formatDisplayDateRange } from '@/utils/date'
@@ -282,8 +283,12 @@ const isScheduleTimeRangeInvalid = computed(() => {
   const { startDateTime, endDateTime } = newSchedule.value
   return isRangeInvalid(startDateTime, endDateTime)
 })
+const isScheduleDescriptionInvalid = computed(() =>
+  isScheduleDescriptionTooLong(newSchedule.value.description.trim())
+)
 const isScheduleSaveDisabled = computed(() =>
-  isScheduleTitleMissing.value || isScheduleTimeRangeInvalid.value || isUploading.value || isResolvingAiConsent.value
+  isScheduleTitleMissing.value || isScheduleTimeRangeInvalid.value || isScheduleDescriptionInvalid.value
+    || isUploading.value || isResolvingAiConsent.value
 )
 
 // A failed save stays inline in the open editor until the user edits the form again.
@@ -535,7 +540,7 @@ async function saveSchedule() {
   if (!newSchedule.value.content.trim()) {
     return
   }
-  if (isScheduleTimeRangeInvalid.value) {
+  if (isScheduleTimeRangeInvalid.value || isScheduleDescriptionInvalid.value) {
     return
   }
 

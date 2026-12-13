@@ -7,6 +7,8 @@ vi.mock('@/api/notification', () => ({
   notificationApi: {
     markAsRead: vi.fn(),
     markAllAsRead: vi.fn(),
+    getNotifications: vi.fn(),
+    getCount: vi.fn(),
   },
 }))
 
@@ -60,5 +62,43 @@ describe('notification store', async () => {
     expect(markAllAsRead).toHaveBeenCalledTimes(1)
     expect(store.unreadCount).toBe(0)
     expect(store.recentNotifications.every(n => n.isRead)).toBe(true)
+  })
+
+  it('removes a resolved notification and reloads the list and unread count without a loading flash', async () => {
+    const store = useNotificationStore()
+    store.unreadCount = 2
+    store.recentNotifications = [
+      createNotification('invite-1'),
+      createNotification('notification-2'),
+    ]
+    store.unreadNotifications = [createNotification('invite-1')]
+    let resolvePage: (value: { content: NotificationDto[] }) => void = () => {}
+    vi.mocked(notificationApi.getNotifications).mockReturnValue(
+      new Promise(resolve => { resolvePage = resolve as typeof resolvePage }) as never,
+    )
+    vi.mocked(notificationApi.getCount).mockResolvedValue({ unreadCount: 1, totalCount: 1 })
+
+    const removal = store.removeResolvedNotification('invite-1')
+
+    expect(store.recentNotifications.map(n => n.id)).toEqual(['notification-2'])
+    expect(store.unreadNotifications).toEqual([])
+    expect(store.unreadCount).toBe(1)
+    expect(store.isLoading).toBe(false)
+
+    resolvePage({ content: [createNotification('notification-2')] })
+    await removal
+
+    expect(notificationApi.getNotifications).toHaveBeenCalledWith(0, 10)
+    expect(notificationApi.getCount).toHaveBeenCalledTimes(1)
+    expect(store.recentNotifications.map(n => n.id)).toEqual(['notification-2'])
+  })
+
+  it('counts team refreshes requested after a membership change', () => {
+    const store = useNotificationStore()
+    const before = store.teamRefreshTrigger
+
+    store.triggerTeamRefresh()
+
+    expect(store.teamRefreshTrigger).toBe(before + 1)
   })
 })

@@ -22,7 +22,6 @@ import org.springframework.transaction.annotation.Transactional
 import java.time.Clock
 import java.time.Duration
 import java.time.LocalDateTime
-import java.time.ZoneId
 import java.util.UUID
 
 @Service
@@ -181,8 +180,7 @@ class NotificationService(
         referenceId: String?,
     ): Boolean {
         if (actorId == null) return false
-        // created_date is stamped in the system default zone.
-        val cutoff = LocalDateTime.now(clock.withZone(ZoneId.systemDefault())).minus(REPEAT_COOLDOWN)
+        val cutoff = LocalDateTime.now(clock.withZone(Notification.CREATED_DATE_ZONE)).minus(REPEAT_COOLDOWN)
         return when (type) {
             in REFERENCE_COOLDOWN_TYPES ->
                 notificationRepository.existsByMemberIdAndTypeAndActorIdAndReferenceTypeAndReferenceIdAndCreatedDateAfter(

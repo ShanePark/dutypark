@@ -636,8 +636,9 @@ export type NotificationType =
   | 'INQUIRY_ANSWERED'
   | 'REPORT_REVIEWED'
   | 'PROFILE_NAME_RESET'
+  | 'TEAM_INVITE_RECEIVED'
 
-export type NotificationReferenceType = 'FRIEND_REQUEST' | 'SCHEDULE' | 'TODO' | 'MEMBER' | 'INQUIRY' | 'REPORT' | 'PROFILE'
+export type NotificationReferenceType = 'FRIEND_REQUEST' | 'SCHEDULE' | 'TODO' | 'MEMBER' | 'INQUIRY' | 'REPORT' | 'PROFILE' | 'TEAM'
 
 export interface NotificationActorSnapshotV1 {
   name: string | null
@@ -709,6 +710,11 @@ export interface ReportReviewedPayloadV1 extends NotificationPayloadBaseV1 {
 /** Sent to a member whose name an admin reset after a report. */
 export interface ProfileNameResetPayloadV1 extends NotificationPayloadBaseV1 {}
 
+/** The notification id doubles as the invitation token; `referenceId` holds the team id. */
+export interface TeamInviteReceivedPayloadV1 extends ActorNotificationPayloadV1 {
+  teamName: string
+}
+
 export interface NotificationPayloadByTypeV1 {
   FRIEND_REQUEST_RECEIVED: FriendRequestReceivedPayloadV1
   FRIEND_REQUEST_ACCEPTED: FriendRequestAcceptedPayloadV1
@@ -724,6 +730,7 @@ export interface NotificationPayloadByTypeV1 {
   INQUIRY_ANSWERED: InquiryAnsweredPayloadV1
   REPORT_REVIEWED: ReportReviewedPayloadV1
   PROFILE_NAME_RESET: ProfileNameResetPayloadV1
+  TEAM_INVITE_RECEIVED: TeamInviteReceivedPayloadV1
 }
 
 export interface NotificationPayloadByTypeV0 {
@@ -741,6 +748,7 @@ export interface NotificationPayloadByTypeV0 {
   INQUIRY_ANSWERED: UnknownNotificationPayloadV0
   REPORT_REVIEWED: UnknownNotificationPayloadV0
   PROFILE_NAME_RESET: UnknownNotificationPayloadV0
+  TEAM_INVITE_RECEIVED: UnknownNotificationPayloadV0
 }
 
 export interface NotificationPayloadRegistry {

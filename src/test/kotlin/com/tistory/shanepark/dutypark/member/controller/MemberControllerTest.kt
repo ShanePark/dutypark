@@ -417,7 +417,7 @@ class MemberControllerTest : RestDocsTest() {
     }
 
     @Test
-    fun `admin can get private member details`() {
+    fun `system admin cannot get unrelated private member details`() {
         val member = TestData.member
         member.calendarVisibility = Visibility.PRIVATE
         memberRepository.save(member)
@@ -426,8 +426,34 @@ class MemberControllerTest : RestDocsTest() {
             RestDocumentationRequestBuilders.get("/api/members/${member.id}")
                 .withAuth(TestData.admin)
         )
-            .andExpect(status().isOk)
-            .andExpect(content().string(org.hamcrest.Matchers.containsString(member.name)))
+            .andExpect(status().isForbidden)
+    }
+
+    @Test
+    fun `non-friend gets friendsOnly code for a friends-only member and generic code once blocked`() {
+        val viewer = TestData.member
+        val target = TestData.member2
+        viewer.team = TestData.team
+        target.team = TestData.team2
+        target.calendarVisibility = Visibility.FRIENDS
+        memberRepository.save(viewer)
+        memberRepository.save(target)
+
+        mockMvc.perform(
+            RestDocumentationRequestBuilders.get("/api/members/${target.id}")
+                .withAuth(viewer)
+        )
+            .andExpect(status().isForbidden)
+            .andExpect(jsonPath("$.code").value("member.visibility.friendsOnly"))
+
+        memberBlockRepository.save(MemberBlock(blocker = target, blocked = viewer))
+
+        mockMvc.perform(
+            RestDocumentationRequestBuilders.get("/api/members/${target.id}")
+                .withAuth(viewer)
+        )
+            .andExpect(status().isForbidden)
+            .andExpect(jsonPath("$.code").value("member.visibility.forbidden"))
     }
 
     @Test

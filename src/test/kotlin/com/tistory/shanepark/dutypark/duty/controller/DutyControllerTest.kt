@@ -218,11 +218,9 @@ class DutyControllerTest : RestDocsTest() {
                 .content(json)
                 .withAuth(TestData.member)
         )
-            // Missing API resources are swallowed by the application's static-resource
-            // fallback, so a valid payload is observable by its empty response rather
-            // than the former handler's true response body.
-            .andExpect(status().isOk)
-            .andExpect(content().string(""))
+            .andExpect(status().isNotFound)
+            .andExpect(jsonPath("$.status").value(404))
+            .andExpect(jsonPath("$.code").value("common.notFound"))
     }
 
     @Test

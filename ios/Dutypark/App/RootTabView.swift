@@ -172,6 +172,7 @@ struct RootTabView: View {
     @State private var calendarCurrentMonthRequestID = 0
     @State private var calendarDataRefreshRequestID = 0
     @State private var teamPath: [MemberCalendarRoute] = []
+    @State private var teamRefreshRequestID = 0
     @State private var morePath: [MoreDestination] = []
     @State private var todoTarget: TodoID?
     @State private var settingsDestination: SettingsDestination?
@@ -232,7 +233,10 @@ struct RootTabView: View {
                     if session.availability.isOffline {
                         RootOnlineRequiredView(feature: .team)
                     } else {
-                        TeamView(onOpenCalendar: openMemberCalendar)
+                        TeamView(
+                            refreshRequestID: teamRefreshRequestID,
+                            onOpenCalendar: openMemberCalendar
+                        )
                             .navigationDestination(for: MemberCalendarRoute.self) { route in
                                 memberCalendar(route)
                             }
@@ -581,13 +585,25 @@ struct RootTabView: View {
     // The notification list is a screen like every other menu entry, so it is pushed onto
     // the stack it was opened from and leaves with the same back affordances.
     private func notificationCenter(targetID: Binding<NotificationID?>) -> some View {
-        NotificationCenterView(store: notifications, targetNotificationID: targetID) { route in
-            let didOpen = await openNotificationRoute(route)
-            if didOpen {
-                DPHapticCenter.shared.emit(RootHapticPolicy.notificationNavigationFeedback)
-            }
-            return didOpen
-        }
+        NotificationCenterView(
+            store: notifications,
+            targetNotificationID: targetID,
+            onOpen: { route in
+                let didOpen = await openNotificationRoute(route)
+                if didOpen {
+                    DPHapticCenter.shared.emit(RootHapticPolicy.notificationNavigationFeedback)
+                }
+                return didOpen
+            },
+            onTeamInvitationAccepted: teamMembershipDidChange
+        )
+    }
+
+    // Joining a team changes the session's team and every screen that shows it.
+    private func teamMembershipDidChange() async {
+        _ = await session.refreshCurrentMember()
+        teamRefreshRequestID &+= 1
+        homeRefreshID &+= 1
     }
 
     private var notificationPresentationBinding: Binding<Bool> {
@@ -850,6 +866,13 @@ struct RootTabView: View {
     }
 
     private func openDropdownNotification(_ notification: NotificationDTO) async {
+        // The compact dropdown row has no room for accept and reject, so the
+        // invitation opens in the full list where they are.
+        if RootNotificationDropdownPolicy.opensInFullList(notification) {
+            DPHapticCenter.shared.emit(RootHapticPolicy.notificationNavigationFeedback)
+            openNotifications(targeting: notification.id)
+            return
+        }
         guard let route = await notifications.open(notification) else { return }
         if await openNotificationRoute(route) {
             DPHapticCenter.shared.emit(RootHapticPolicy.notificationNavigationFeedback)
@@ -1036,6 +1059,12 @@ struct RootTabView: View {
             return false
         }
         return true
+    }
+}
+
+nonisolated enum RootNotificationDropdownPolicy {
+    static func opensInFullList(_ notification: NotificationDTO) -> Bool {
+        notification.type == .teamInviteReceived
     }
 }
 

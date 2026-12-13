@@ -89,13 +89,13 @@ class AttachmentPermissionEvaluatorTest {
     }
 
     @Test
-    fun `checkReadPermission throws UnsupportedOperationException for TEAM context`() {
+    fun `checkReadPermission rejects unsupported TEAM context as bad request`() {
         val attachment = createAttachment(contextType = AttachmentContextType.TEAM, contextId = "1")
 
         assertThatThrownBy {
             evaluator.checkReadPermission(loginMember, attachment)
-        }.isInstanceOf(UnsupportedOperationException::class.java)
-            .hasMessageContaining("TEAM not yet implemented")
+        }.isInstanceOf(BadRequestException::class.java)
+            .hasMessage("common.badRequest")
     }
 
     @Test
@@ -147,13 +147,13 @@ class AttachmentPermissionEvaluatorTest {
     }
 
     @Test
-    fun `checkWritePermission throws UnsupportedOperationException for TEAM context`() {
+    fun `checkWritePermission rejects unsupported TEAM context as bad request`() {
         val attachment = createAttachment(contextType = AttachmentContextType.TEAM, contextId = "1")
 
         assertThatThrownBy {
             evaluator.checkWritePermission(loginMember, attachment)
-        }.isInstanceOf(UnsupportedOperationException::class.java)
-            .hasMessageContaining("TEAM not yet implemented")
+        }.isInstanceOf(BadRequestException::class.java)
+            .hasMessage("common.badRequest")
     }
 
     @Test
@@ -218,17 +218,33 @@ class AttachmentPermissionEvaluatorTest {
     }
 
     @Test
-    fun `checkSessionWritePermission throws UnsupportedOperationException for TEAM context with targetContextId`() {
+    fun `checkSessionWritePermission rejects TEAM session with or without targetContextId as bad request`() {
+        listOf("1", null).forEach { targetContextId ->
+            val session = createSession(
+                ownerId = loginMember.id,
+                contextType = AttachmentContextType.TEAM,
+                targetContextId = targetContextId
+            )
+
+            assertThatThrownBy {
+                evaluator.checkSessionWritePermission(loginMember, session)
+            }.isInstanceOf(BadRequestException::class.java)
+                .hasMessage("common.badRequest")
+        }
+    }
+
+    @Test
+    fun `checkSessionWritePermission checks ownership before rejecting TEAM session`() {
         val session = createSession(
-            ownerId = loginMember.id,
+            ownerId = otherMember.id,
             contextType = AttachmentContextType.TEAM,
-            targetContextId = "1"
+            targetContextId = null
         )
 
         assertThatThrownBy {
             evaluator.checkSessionWritePermission(loginMember, session)
-        }.isInstanceOf(UnsupportedOperationException::class.java)
-            .hasMessageContaining("TEAM not yet implemented")
+        }.isInstanceOf(ForbiddenException::class.java)
+            .hasMessage("attachment.session.forbidden")
     }
 
     @Test

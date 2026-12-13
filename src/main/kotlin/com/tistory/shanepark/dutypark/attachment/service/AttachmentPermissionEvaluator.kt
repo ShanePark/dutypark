@@ -22,7 +22,7 @@ class AttachmentPermissionEvaluator(
             AttachmentContextType.SCHEDULE -> checkScheduleReadPermission(loginMember, attachment)
             AttachmentContextType.TODO -> checkTodoReadPermission(loginMember, attachment)
             AttachmentContextType.PROFILE -> { /* Public read - no auth required */ }
-            AttachmentContextType.TEAM -> throw UnsupportedOperationException("Context type ${attachment.contextType} not yet implemented")
+            AttachmentContextType.TEAM -> throw BadRequestException()
         }
     }
 
@@ -31,7 +31,7 @@ class AttachmentPermissionEvaluator(
             AttachmentContextType.SCHEDULE -> checkScheduleWritePermission(loginMember, attachment)
             AttachmentContextType.TODO -> checkTodoWritePermission(loginMember, attachment)
             AttachmentContextType.PROFILE -> checkProfileWritePermission(loginMember, attachment)
-            AttachmentContextType.TEAM -> throw UnsupportedOperationException("Context type ${attachment.contextType} not yet implemented")
+            AttachmentContextType.TEAM -> throw BadRequestException()
         }
     }
 
@@ -43,6 +43,7 @@ class AttachmentPermissionEvaluator(
 
     fun checkSessionWritePermission(loginMember: LoginMember, session: AttachmentUploadSession) {
         checkSessionOwnership(loginMember, session)
+        if (!session.contextType.acceptsUploads) throw BadRequestException()
 
         if (session.targetContextId != null) {
             when (session.contextType) {
@@ -52,7 +53,7 @@ class AttachmentPermissionEvaluator(
                 )
                 AttachmentContextType.TODO -> checkTodoSessionPermission(loginMember, session)
                 AttachmentContextType.PROFILE -> checkProfileSessionPermission(loginMember, session)
-                AttachmentContextType.TEAM -> throw UnsupportedOperationException("Context type ${session.contextType} not yet implemented")
+                AttachmentContextType.TEAM -> throw BadRequestException()
             }
         }
     }

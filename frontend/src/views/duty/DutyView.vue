@@ -3,9 +3,11 @@ import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import Swal from 'sweetalert2'
+import { AxiosError } from 'axios'
+import { Loader2 } from '@lucide/vue'
 import { useSwal } from '@/composables/useSwal'
 import { useNavigateBack } from '@/composables/useNavigateBack'
-import { resolveApiCodeMessage, resolveApiErrorMessage } from '@/utils/resolveApiError'
+import { extractApiError, resolveApiCodeMessage, resolveApiErrorMessage } from '@/utils/resolveApiError'
 import { buildDutyTypeCounts } from '@/utils/dutyTypeCounts'
 import { isOwnedCalendarSchedule } from '@/utils/schedulePermissions'
 import { buildLoginRoute } from '@/utils/redirect'
@@ -43,7 +45,7 @@ import { useContentFilterStore } from '@/stores/contentFilter'
 const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
-const { showError, confirmAction, toastSuccess, toastInfo } = useSwal()
+const { showError, showWarning, confirmAction, toastSuccess, toastInfo } = useSwal()
 const contentFilterStore = useContentFilterStore()
 const { goBack } = useNavigateBack()
 const { t } = useI18n()
@@ -99,6 +101,9 @@ const canSearch = canEdit
 const isLoading = ref(false)
 const isLoadingDuties = ref(false)
 const loadError = ref<string | null>(null)
+// A refused calendar is a final answer, not a failed load: it gets no retry and keeps no data.
+const accessDenied = ref<'friendsOnly' | 'forbidden' | null>(null)
+const friendRequestState = ref<'idle' | 'sending' | 'sent'>('idle')
 
 const batchEditMode = ref(false)
 const focusedDay = ref<number | null>(null)  // Focused day for quick duty input (1~lastDay)
@@ -579,6 +584,54 @@ async function loadTeam() {
   }
 }
 
+/** Switches to the access-denied state when another member's calendar refuses the viewer. */
+function denyCalendarAccess(error: unknown): boolean {
+  if (isMyCalendar.value || !(error instanceof AxiosError) || error.response?.status !== 403) return false
+  // Only a signed-in viewer can act on a friends-only answer; every other refusal stays generic.
+  const friendsOnly = isLoggedIn.value && extractApiError(error)?.code === 'member.visibility.friendsOnly'
+  accessDenied.value = friendsOnly ? 'friendsOnly' : 'forbidden'
+  loadError.value = null
+  clearDeniedCalendar()
+  return true
+}
+
+// Requests running beside the refused one may still answer, so this also runs after they settle.
+function clearDeniedCalendar() {
+  memberName.value = ''
+  memberHasProfilePhoto.value = false
+  memberProfilePhotoVersion.value = 0
+  teamId.value = null
+  team.value = null
+  dutyTypes.value = []
+  rawDuties.value = []
+  countedDuties.value = { year: currentYear.value, month: currentMonth.value, duties: rawDuties.value }
+  schedulesByDays.value = []
+  otherDuties.value = []
+  todos.value = []
+  dDays.value = []
+  pinnedDDay.value = null
+  amIManager.value = false
+}
+
+async function sendCalendarFriendRequest() {
+  if (accessDenied.value !== 'friendsOnly' || friendRequestState.value !== 'idle') return
+  const context = memberRequestContext()
+  friendRequestState.value = 'sending'
+  try {
+    await friendApi.sendFriendRequest(context.memberId)
+    if (context.isCurrent()) friendRequestState.value = 'sent'
+  } catch (error) {
+    if (!context.isCurrent()) return
+    if (extractApiError(error)?.code === 'friend.request.alreadyRequested') {
+      friendRequestState.value = 'sent'
+      return
+    }
+    console.error('Failed to send friend request:', error)
+    friendRequestState.value = 'idle'
+    showWarning(resolveApiErrorMessage(error, { fallbackKey: 'friends.messages.friendRequestFailed' }))
+  }
+}
+
 // Load duties from API
 let dutyLoadSequence = 0
 async function loadDuties() {
@@ -601,6 +654,7 @@ async function loadDuties() {
   } catch (error) {
     if (!isCurrent()) return
     console.error('Failed to load duties:', error)
+    if (denyCalendarAccess(error)) return
     loadError.value = t('duty.view.loadDutiesFailed')
   } finally {
     if (isCurrent()) isLoadingDuties.value = false
@@ -647,6 +701,7 @@ async function loadMemberInfo() {
   } catch (error) {
     if (!context.isCurrent()) return
     console.error('Failed to load member info:', error)
+    if (denyCalendarAccess(error)) return
     // Fallback to auth store for own calendar
     if (isMyCalendar.value && authStore.user) {
       memberName.value = authStore.user.name
@@ -675,7 +730,7 @@ onMounted(async () => {
 
     // Load member info to get teamId
     await loadMemberInfo()
-    if (!context.isCurrent()) return
+    if (!context.isCurrent() || accessDenied.value) return
 
     // Load data in parallel
     await Promise.all([
@@ -688,6 +743,7 @@ onMounted(async () => {
       loadHolidays(),
     ])
     if (!context.isCurrent()) return
+    if (accessDenied.value) return clearDeniedCalendar()
 
     // Load team info for duty types
     if (teamId.value) {
@@ -765,6 +821,7 @@ watch(
       const calendarLoaded = await loadCalendar()
       if (!calendarLoaded) return
       await Promise.all([loadDuties(), loadSchedules(), loadOtherDuties(), loadHolidays()])
+      if (accessDenied.value) clearDeniedCalendar()
     } finally {
       if (sequence === monthLoadSequence) isMonthLoading.value = false
     }
@@ -787,6 +844,8 @@ watch(
     const context = memberRequestContext()
     isLoading.value = true
     loadError.value = null
+    accessDenied.value = null
+    friendRequestState.value = 'idle'
 
     // Reset state
     const now = new Date()
@@ -819,7 +878,7 @@ watch(
       await loadCalendar()
       if (!context.isCurrent()) return
       await loadMemberInfo()
-      if (!context.isCurrent()) return
+      if (!context.isCurrent() || accessDenied.value) return
       await Promise.all([
         loadTodos(),
         loadDuties(),
@@ -830,6 +889,7 @@ watch(
         loadHolidays(),
       ])
       if (!context.isCurrent()) return
+      if (accessDenied.value) return clearDeniedCalendar()
       if (teamId.value) {
         await loadTeam()
       }
@@ -1736,6 +1796,36 @@ async function showExcelUploadModal() {
 <template>
   <div class="max-w-4xl mx-auto px-2 sm:px-4 py-2 sm:py-4">
     <LoadingState v-if="isLoading" :label="t('duty.view.loading')" />
+
+    <div v-else-if="accessDenied" data-test="calendar-access-denied" class="flex flex-col items-center pb-20">
+      <ErrorState
+        size="section"
+        :message="t(accessDenied === 'friendsOnly'
+          ? 'apiErrors.member.visibility.friendsOnly'
+          : 'apiErrors.member.visibility.forbidden')"
+      />
+      <template v-if="accessDenied === 'friendsOnly'">
+        <p
+          v-if="friendRequestState === 'sent'"
+          data-test="calendar-friend-request-sent"
+          role="status"
+          class="text-sm font-semibold text-dp-text-secondary"
+        >
+          {{ t('friends.labels.sentRequestStatus', { type: t('friends.labels.friendRequest') }) }}
+        </p>
+        <button
+          v-else
+          type="button"
+          data-test="calendar-friend-request"
+          class="btn btn-primary m-btn m-btn-primary gap-1.5 text-sm cursor-pointer"
+          :disabled="friendRequestState === 'sending'"
+          @click="sendCalendarFriendRequest"
+        >
+          <Loader2 v-if="friendRequestState === 'sending'" class="w-4 h-4 animate-spin" aria-hidden="true" />
+          <span>{{ t('friendSearchModal.requestFriend') }}</span>
+        </button>
+      </template>
+    </div>
 
     <ErrorState
       v-else-if="loadError"

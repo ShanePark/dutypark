@@ -14,8 +14,10 @@ final class NotificationStore: ObservableObject {
     @Published private(set) var isLoading = false
     @Published private(set) var isLoadingMore = false
     @Published private(set) var loadFailed = false
+    @Published private(set) var decidingTeamInvitationIDs: Set<NotificationID> = []
 
     private let api: any NotificationAPIProtocol
+    private let teamInvitations: any TeamInvitationAPIProtocol
     private let pollingSleep: @Sendable (TimeInterval) async throws -> Void
     private let now: () -> Date
     private let haptics: DPHapticCenter
@@ -31,6 +33,7 @@ final class NotificationStore: ObservableObject {
 
     init(
         api: any NotificationAPIProtocol = NotificationAPI(),
+        teamInvitations: any TeamInvitationAPIProtocol = TeamInvitationAPI(),
         pollingSleep: @escaping @Sendable (TimeInterval) async throws -> Void = { interval in
             try await Task.sleep(for: .seconds(interval))
         },
@@ -38,6 +41,7 @@ final class NotificationStore: ObservableObject {
         haptics: DPHapticCenter = .shared
     ) {
         self.api = api
+        self.teamInvitations = teamInvitations
         self.pollingSleep = pollingSleep
         self.now = now
         self.haptics = haptics
@@ -264,6 +268,34 @@ final class NotificationStore: ObservableObject {
             await updateBadge()
         }
         haptics.emit(.success)
+    }
+
+    /// Accepts or rejects a team invitation, read or not. The server consumes the
+    /// notification, so it leaves the list before the list and unread count reload.
+    /// Returns false without a request while the same invitation is already being decided.
+    @discardableResult
+    func decideTeamInvitation(
+        _ notification: NotificationDTO,
+        decision: TeamInvitationDecision
+    ) async throws -> Bool {
+        guard notification.type == .teamInviteReceived,
+              !decidingTeamInvitationIDs.contains(notification.id)
+        else { return false }
+        decidingTeamInvitationIDs.insert(notification.id)
+        defer { decidingTeamInvitationIDs.remove(notification.id) }
+        do {
+            try await teamInvitations.decide(notificationID: notification.id, decision: decision)
+        } catch {
+            haptics.emit(.error)
+            throw error
+        }
+        notifications.removeAll { $0.id == notification.id }
+        if !notification.isRead {
+            unreadCount = max(0, unreadCount - 1)
+        }
+        haptics.emit(.success)
+        await refresh()
+        return true
     }
 
     func deleteAllRead() async throws {

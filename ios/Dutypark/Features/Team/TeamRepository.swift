@@ -128,7 +128,8 @@ nonisolated struct TeamRepository: Sendable {
         )
     }
 
-    func addMember(teamID: TeamID, memberID: MemberID) async throws {
+    /// Sends a team invitation; the member joins only after accepting it.
+    func inviteMember(teamID: TeamID, memberID: MemberID) async throws {
         try await memberAction(teamID: teamID, memberID: memberID, path: "members", method: .post)
     }
 

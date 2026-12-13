@@ -12,6 +12,7 @@ vi.mock('vue-i18n', () => ({ useI18n: () => ({ t: (key: string, args?: Record<st
   key === 'team.view.selectedDate' ? `${args?.year}-${args?.month}-${args?.day}` : key }) }))
 vi.mock('@/stores/auth', () => ({ useAuthStore: () => ({ user: { id: 1 }, checkAuth: vi.fn(), setUser: vi.fn() }) }))
 vi.mock('@/stores/contentFilter', () => ({ useContentFilterStore: () => ({ isBlocked: () => false }) }))
+vi.mock('@/stores/notification', () => ({ useNotificationStore: () => ({ teamRefreshTrigger: 0 }) }))
 vi.mock('@/composables/useSwal', () => ({ useSwal: () => ({ showError: vi.fn(), confirmDelete: vi.fn(), toastSuccess: vi.fn() }) }))
 vi.mock('@/api/team', () => ({ teamApi: mocks.teamApi }))
 vi.mock('@/api/duty', () => ({ dutyApi: mocks.dutyApi }))

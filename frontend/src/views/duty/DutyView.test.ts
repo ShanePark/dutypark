@@ -1,4 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { AxiosError, type AxiosResponse } from 'axios'
 import { defineComponent, h, nextTick, reactive } from 'vue'
 import {
   findHostNode,
@@ -28,6 +29,7 @@ const mocks = vi.hoisted(() => ({
   scheduleComplete: vi.fn(),
   toastSuccess: vi.fn(),
   toastInfo: vi.fn(),
+  showWarning: vi.fn(),
   ddayApi: {
     getMyDDays: vi.fn(),
     getDDaysByMemberId: vi.fn(),
@@ -38,7 +40,7 @@ const mocks = vi.hoisted(() => ({
     getMyInfo: vi.fn(),
     getMemberById: vi.fn(),
   },
-  friendApi: { getFriends: vi.fn() },
+  friendApi: { getFriends: vi.fn(), sendFriendRequest: vi.fn() },
   todoApi: { getBoard: vi.fn(), updateTodo: vi.fn() },
   dutyApi: {
     getCalendar: vi.fn(),
@@ -99,6 +101,7 @@ vi.mock('@/composables/useSwal', () => ({
     confirmAction: mocks.confirmAction,
     toastSuccess: mocks.toastSuccess,
     toastInfo: mocks.toastInfo,
+    showWarning: mocks.showWarning,
   }),
 }))
 
@@ -307,10 +310,11 @@ vi.mock('@/components/duty/DutyTypesBar.vue', () => ({
       isCalendarMonthLoaded: Boolean,
       isLoadingDuties: Boolean,
       dutyTypesWithCount: Array,
+      canEdit: Boolean,
     },
     emits: ['toggle-batch-edit', 'update:focusedDay', 'quick-duty-change', 'show-excel-upload-modal'],
     setup(props, { emit }) {
-      return () => h('div', { 'data-test': 'duty-loading', 'data-loading': props.isLoadingDuties, 'data-counts': JSON.stringify(props.dutyTypesWithCount) }, [
+      return () => h('div', { 'data-test': 'duty-loading', 'data-loading': props.isLoadingDuties, 'data-can-edit': props.canEdit, 'data-counts': JSON.stringify(props.dutyTypesWithCount) }, [
         h('button', {
           'data-test': 'show-excel-upload',
           onClick: () => emit('show-excel-upload-modal'),
@@ -1385,6 +1389,170 @@ describe('DutyView load states', () => {
     expect(mocks.dutyApi.getDuties).toHaveBeenCalledTimes(requests + 1)
     expect(findHostNode(mounted.root, node => node.props.role === 'alert')).toBeNull()
     consoleError.mockRestore()
+    closeMounted(mounted)
+  })
+})
+
+function apiFailure(status: number, code: string) {
+  return new AxiosError('request failed', String(status), undefined, undefined, {
+    status,
+    data: { status, code },
+  } as AxiosResponse)
+}
+
+function queryByDataTest(root: HostNode, value: string): HostNode | null {
+  return findHostNode(root, candidate => candidate.props['data-test'] === value)
+}
+
+describe('DutyView calendar access denied', () => {
+  let consoleError: ReturnType<typeof vi.spyOn>
+  beforeEach(() => {
+    mocks.route.params = reactive({ id: '2' })
+    consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
+  })
+  afterEach(() => consoleError.mockRestore())
+
+  it('explains a friends-only calendar without retry or private data and offers a friend request', async () => {
+    mocks.memberApi.getMemberById.mockRejectedValue(apiFailure(403, 'member.visibility.friendsOnly'))
+    const mounted = await mountDutyView()
+
+    const denied = nodeByDataTest(mounted.root, 'calendar-access-denied')
+    expect(hostText(denied)).toContain('apiErrors.member.visibility.friendsOnly')
+    expect(hostText(mounted.root)).not.toContain('duty.view.retry')
+    expect(hostText(mounted.root)).not.toContain('duty.view.loadDataFailed')
+    expect(queryByDataTest(mounted.root, 'duty-calendar-content')).toBeNull()
+    expect(queryByDataTest(mounted.root, 'calendar-member-name')).toBeNull()
+    expect(mocks.dutyApi.getDuties).not.toHaveBeenCalled()
+    expect(mocks.scheduleApi.getSchedules).not.toHaveBeenCalled()
+    expect(mocks.ddayApi.getDDaysByMemberId).not.toHaveBeenCalled()
+    expect(hostText(nodeByDataTest(mounted.root, 'calendar-friend-request'))).toContain('friendSearchModal.requestFriend')
+
+    closeMounted(mounted)
+  })
+
+  it('sends one friend request for repeated taps and then shows it as pending', async () => {
+    mocks.memberApi.getMemberById.mockRejectedValue(apiFailure(403, 'member.visibility.friendsOnly'))
+    const request = deferred<unknown>()
+    mocks.friendApi.sendFriendRequest.mockReturnValue(request.promise)
+    const mounted = await mountDutyView()
+
+    const button = nodeByDataTest(mounted.root, 'calendar-friend-request')
+    triggerHost(button, 'onClick')
+    triggerHost(button, 'onClick')
+    await flush()
+    expect(mocks.friendApi.sendFriendRequest).toHaveBeenCalledTimes(1)
+    expect(mocks.friendApi.sendFriendRequest).toHaveBeenCalledWith(2)
+    expect(nodeByDataTest(mounted.root, 'calendar-friend-request').props.disabled).toBe(true)
+
+    request.resolve({})
+    await flush()
+    expect(queryByDataTest(mounted.root, 'calendar-friend-request')).toBeNull()
+    expect(hostText(nodeByDataTest(mounted.root, 'calendar-friend-request-sent'))).toContain('friends.labels.sentRequestStatus')
+    expect(mocks.showWarning).not.toHaveBeenCalled()
+
+    closeMounted(mounted)
+  })
+
+  it('treats an already pending request as sent', async () => {
+    mocks.memberApi.getMemberById.mockRejectedValue(apiFailure(403, 'member.visibility.friendsOnly'))
+    mocks.friendApi.sendFriendRequest.mockRejectedValue(apiFailure(400, 'friend.request.alreadyRequested'))
+    const mounted = await mountDutyView()
+
+    triggerHost(nodeByDataTest(mounted.root, 'calendar-friend-request'), 'onClick')
+    await flush()
+    expect(queryByDataTest(mounted.root, 'calendar-friend-request-sent')).not.toBeNull()
+    expect(mocks.showWarning).not.toHaveBeenCalled()
+
+    closeMounted(mounted)
+  })
+
+  it('warns and allows another attempt when the friend request fails', async () => {
+    mocks.memberApi.getMemberById.mockRejectedValue(apiFailure(403, 'member.visibility.friendsOnly'))
+    mocks.friendApi.sendFriendRequest.mockRejectedValueOnce(new Error('network'))
+    const mounted = await mountDutyView()
+
+    triggerHost(nodeByDataTest(mounted.root, 'calendar-friend-request'), 'onClick')
+    await flush()
+    expect(mocks.showWarning).toHaveBeenCalledWith('friends.messages.friendRequestFailed')
+    const button = nodeByDataTest(mounted.root, 'calendar-friend-request')
+    expect(button.props.disabled).toBe(false)
+
+    mocks.friendApi.sendFriendRequest.mockResolvedValueOnce({})
+    triggerHost(button, 'onClick')
+    await flush()
+    expect(mocks.friendApi.sendFriendRequest).toHaveBeenCalledTimes(2)
+    expect(queryByDataTest(mounted.root, 'calendar-friend-request-sent')).not.toBeNull()
+
+    closeMounted(mounted)
+  })
+
+  it.each([
+    ['generic forbidden', 'member.visibility.forbidden', true],
+    ['friends-only code without a session', 'member.visibility.friendsOnly', false],
+  ])('shows a generic denial without a friend request for %s', async (_label, code, loggedIn) => {
+    mocks.authStore.isLoggedIn = loggedIn
+    if (!loggedIn) mocks.authStore.user = null as unknown as typeof mocks.authStore.user
+    mocks.memberApi.getMemberById.mockRejectedValue(apiFailure(403, code))
+    const mounted = await mountDutyView()
+
+    const denied = nodeByDataTest(mounted.root, 'calendar-access-denied')
+    expect(hostText(denied)).toContain('apiErrors.member.visibility.forbidden')
+    expect(hostText(denied)).not.toContain('apiErrors.member.visibility.friendsOnly')
+    expect(queryByDataTest(mounted.root, 'calendar-friend-request')).toBeNull()
+    expect(hostText(mounted.root)).not.toContain('duty.view.retry')
+
+    closeMounted(mounted)
+  })
+
+  it('switches to the denial when the duty request is refused and drops the member name', async () => {
+    mocks.dutyApi.getDuties.mockRejectedValue(apiFailure(403, 'member.visibility.friendsOnly'))
+    const mounted = await mountDutyView()
+
+    expect(hostText(nodeByDataTest(mounted.root, 'calendar-access-denied'))).toContain('apiErrors.member.visibility.friendsOnly')
+    expect(hostText(mounted.root)).not.toContain('Member 2')
+    expect(hostText(mounted.root)).not.toContain('duty.view.loadDutiesFailed')
+
+    closeMounted(mounted)
+  })
+})
+
+describe('DutyView teamless duty history', () => {
+  const today = new Date()
+  const year = today.getFullYear()
+  const month = today.getMonth() + 1
+  const history = [
+    { year, month, day: 1, dutyTypeId: 7, dutyType: 'Day', dutyColor: '#123456', isOff: false, source: 'OVERRIDE' },
+    { year, month, day: 2, dutyTypeId: null, dutyType: 'Former team off', dutyColor: '#abcdef', isOff: true, source: 'DEFAULT_OFF' },
+  ]
+
+  it('shows my past duties read-only after leaving the team', async () => {
+    mocks.dutyApi.getCalendar.mockImplementation((y: number, m: number) => Promise.resolve(makeCalendarDays(y, m)))
+    mocks.dutyApi.getDuties.mockResolvedValue(history)
+    const mounted = await mountDutyView()
+
+    const duties = JSON.parse(String(nodeByDataTest(mounted.root, 'duty-calendar-content').props['data-duties']))
+      .filter(Boolean)
+    expect(duties.map((duty: { dutyType: string }) => duty.dutyType)).toEqual(['Day', 'Former team off'])
+    expect(nodeByDataTest(mounted.root, 'duty-loading').props['data-can-edit']).toBe(false)
+    expect(mocks.dutyApi.getTeam).not.toHaveBeenCalled()
+
+    closeMounted(mounted)
+  })
+
+  it('does not carry my past duties into another member\'s denied calendar', async () => {
+    mocks.dutyApi.getCalendar.mockImplementation((y: number, m: number) => Promise.resolve(makeCalendarDays(y, m)))
+    mocks.dutyApi.getDuties.mockResolvedValue(history)
+    const mounted = await mountDutyView()
+    expect(queryByDataTest(mounted.root, 'calendar-access-denied')).toBeNull()
+
+    mocks.memberApi.getMemberById.mockRejectedValue(apiFailure(403, 'member.visibility.forbidden'))
+    mocks.route.params.id = '2'
+    await flush()
+
+    expect(queryByDataTest(mounted.root, 'calendar-access-denied')).not.toBeNull()
+    expect(queryByDataTest(mounted.root, 'duty-calendar-content')).toBeNull()
+    expect(mocks.dutyApi.getDuties).toHaveBeenCalledTimes(1)
+
     closeMounted(mounted)
   })
 })

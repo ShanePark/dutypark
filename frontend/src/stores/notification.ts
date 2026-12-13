@@ -82,6 +82,7 @@ export const useNotificationStore = defineStore('notification', () => {
   const consecutiveFailures = ref(0)
   const isPollingPaused = ref(false)
   const friendsRefreshTrigger = ref(0)
+  const teamRefreshTrigger = ref(0)
   const isFetchingUnreadCount = ref(false)
   const lastResumeSyncAt = ref(0)
 
@@ -145,8 +146,8 @@ export const useNotificationStore = defineStore('notification', () => {
     }
   }
 
-  async function fetchRecentNotifications(): Promise<boolean> {
-    isLoading.value = true
+  async function fetchRecentNotifications(options: { silent?: boolean } = {}): Promise<boolean> {
+    if (!options.silent) isLoading.value = true
     try {
       const page = await notificationApi.getNotifications(0, 10)
       recentNotifications.value = page.content
@@ -157,8 +158,21 @@ export const useNotificationStore = defineStore('notification', () => {
       console.warn('Failed to fetch recent notifications:', error)
       return false
     } finally {
-      isLoading.value = false
+      if (!options.silent) isLoading.value = false
     }
+  }
+
+  /** Drops a notification the server already removed (e.g. an answered invitation), then resyncs. */
+  async function removeResolvedNotification(id: string): Promise<void> {
+    const wasUnread = recentNotifications.value.some(n => n.id === id && !n.isRead)
+      || unreadNotifications.value.some(n => n.id === id)
+    recentNotifications.value = recentNotifications.value.filter(n => n.id !== id)
+    unreadNotifications.value = unreadNotifications.value.filter(n => n.id !== id)
+    if (wasUnread) {
+      unreadCount.value = Math.max(0, unreadCount.value - 1)
+    }
+    // Silent so an open dropdown keeps its rows instead of flashing the loading state.
+    await Promise.all([fetchRecentNotifications({ silent: true }), fetchUnreadCount()])
   }
 
   async function markAsRead(id: string): Promise<void> {
@@ -264,6 +278,10 @@ export const useNotificationStore = defineStore('notification', () => {
     friendsRefreshTrigger.value++
   }
 
+  function triggerTeamRefresh(): void {
+    teamRefreshTrigger.value++
+  }
+
   // Update app icon badge when unread count changes (iOS PWA)
   watch(unreadCount, (count) => {
     updateAppBadge(count)
@@ -275,6 +293,7 @@ export const useNotificationStore = defineStore('notification', () => {
     unreadCount,
     isLoading,
     friendsRefreshTrigger,
+    teamRefreshTrigger,
     hasUnread,
     hasFriendRequests,
     unreadCountDisplay,
@@ -282,10 +301,12 @@ export const useNotificationStore = defineStore('notification', () => {
     fetchUnreadCount,
     fetchFriendRequestCount,
     fetchRecentNotifications,
+    removeResolvedNotification,
     markAsRead,
     markAllAsRead,
     startPolling,
     stopPolling,
     triggerFriendsRefresh,
+    triggerTeamRefresh,
   }
 })

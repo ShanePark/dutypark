@@ -201,16 +201,95 @@ class FriendServiceIntegrationTest : DutyparkIntegrationTest() {
     }
 
     @Test
-    fun `isVisible stays true for blocked members of the same team`() {
+    fun `isVisible is false for blocked members of the same team`() {
         val viewer = TestData.member
         val target = TestData.member2
-        updateVisibility(target, Visibility.PRIVATE)
+        updateVisibility(target, Visibility.PUBLIC)
 
-        blockService.block(viewer.id!!, target.id!!)
+        blockService.block(target.id!!, viewer.id!!)
         em.flush()
         em.clear()
 
-        assertThat(friendService.isVisible(loginMember(viewer), target.id)).isTrue()
+        assertThat(friendService.isVisible(loginMember(viewer), target.id)).isFalse()
+    }
+
+    @Test
+    fun `isVisible is false for a blocked personal manager`() {
+        val viewer = TestData.member
+        val target = TestData.member2
+        separateTeams(viewer, target)
+        updateVisibility(target, Visibility.PUBLIC)
+        makeManagerRelation(manager = viewer, managed = target)
+
+        blockService.block(target.id!!, viewer.id!!)
+        em.flush()
+        em.clear()
+
+        val login = loginMember(viewer)
+        assertThat(friendService.isVisible(login, target.id)).isFalse()
+        assertThat(friendService.isVisible(login, target.id, scheduleVisibilityCheck = true)).isFalse()
+        val reloadedTarget = memberRepository.findById(target.id!!).orElseThrow()
+        assertThat(friendService.availableScheduleVisibilities(login, reloadedTarget))
+            .isEqualTo(Visibility.publicOnly())
+    }
+
+    @Test
+    fun `isVisible stays true for an unblocked personal manager of a private calendar`() {
+        val viewer = TestData.member
+        val target = TestData.member2
+        separateTeams(viewer, target)
+        updateVisibility(target, Visibility.PRIVATE)
+        makeManagerRelation(manager = viewer, managed = target)
+        em.flush()
+        em.clear()
+
+        val login = loginMember(viewer)
+        assertThat(friendService.isVisible(login, target.id)).isTrue()
+        assertThat(friendService.isVisible(login, target.id, scheduleVisibilityCheck = true)).isTrue()
+        val reloadedTarget = memberRepository.findById(target.id!!).orElseThrow()
+        assertThat(friendService.availableScheduleVisibilities(login, reloadedTarget)).isEqualTo(Visibility.all())
+    }
+
+    @Test
+    fun `system admin cannot see an unrelated private calendar`() {
+        val target = TestData.member2
+        updateVisibility(target, Visibility.PRIVATE)
+        em.flush()
+        em.clear()
+
+        val admin = systemAdminLogin()
+        assertThat(friendService.isVisible(admin, target.id)).isFalse()
+        assertThat(friendService.isVisible(admin, target.id, scheduleVisibilityCheck = true)).isFalse()
+        assertThrows<ForbiddenException> { friendService.checkVisibility(admin, target.id!!) }
+    }
+
+    @Test
+    fun `system admin gets only public schedules of an unrelated member`() {
+        val target = TestData.member2
+        updateVisibility(target, Visibility.PUBLIC)
+        em.flush()
+        em.clear()
+
+        val admin = systemAdminLogin()
+        assertThat(friendService.isVisible(admin, target.id, scheduleVisibilityCheck = true)).isTrue()
+        val reloadedTarget = memberRepository.findById(target.id!!).orElseThrow()
+        assertThat(friendService.availableScheduleVisibilities(admin, reloadedTarget))
+            .isEqualTo(Visibility.publicOnly())
+    }
+
+    @Test
+    fun `system admin keeps friendship based calendar access`() {
+        val target = TestData.member2
+        updateVisibility(target, Visibility.FRIENDS)
+        setFriend(TestData.admin, target)
+        em.flush()
+        em.clear()
+
+        val admin = systemAdminLogin()
+        assertThat(friendService.isVisible(admin, target.id, scheduleVisibilityCheck = true)).isTrue()
+        val reloadedTarget = memberRepository.findById(target.id!!).orElseThrow()
+        assertThat(friendService.availableScheduleVisibilities(admin, reloadedTarget))
+            .isEqualTo(Visibility.friends())
     }
 
     @Test
@@ -295,6 +374,70 @@ class FriendServiceIntegrationTest : DutyparkIntegrationTest() {
 
         assertThat(friendService.isVisible(loginMember(viewer), target.id)).isFalse()
     }
+
+    @Test
+    fun `checkVisibility tells a signed-in non-friend that a friends-only calendar needs friendship`() {
+        val viewer = TestData.member
+        val target = TestData.member2
+        separateTeams(viewer, target)
+        updateVisibility(target, Visibility.FRIENDS)
+        em.flush()
+        em.clear()
+
+        val exception = assertThrows<ForbiddenException> {
+            friendService.checkVisibility(loginMember(viewer), target.id!!)
+        }
+
+        assertThat(exception.message).isEqualTo("member.visibility.friendsOnly")
+    }
+
+    @Test
+    fun `checkVisibility hides friends-only reason when blocked either way`() {
+        val viewer = TestData.member
+        val target = TestData.member2
+        separateTeams(viewer, target)
+        updateVisibility(target, Visibility.FRIENDS)
+        blockService.block(viewer.id!!, target.id!!)
+        em.flush()
+        em.clear()
+
+        val viewerBlocked = assertThrows<ForbiddenException> {
+            friendService.checkVisibility(loginMember(viewer), target.id!!)
+        }
+        val targetBlocked = assertThrows<ForbiddenException> {
+            friendService.checkVisibility(loginMember(target), viewer.id!!)
+        }
+
+        assertThat(viewerBlocked.message).isEqualTo("member.visibility.forbidden")
+        assertThat(targetBlocked.message).isEqualTo("member.visibility.forbidden")
+    }
+
+    @Test
+    fun `checkVisibility stays generic for private and family calendars and anonymous viewers`() {
+        val viewer = TestData.member
+        val target = TestData.member2
+        separateTeams(viewer, target)
+
+        listOf(Visibility.PRIVATE, Visibility.FAMILY).forEach { visibility ->
+            updateVisibility(target, visibility)
+            em.flush()
+            em.clear()
+            val exception = assertThrows<ForbiddenException> {
+                friendService.checkVisibility(loginMember(viewer), target.id!!)
+            }
+            assertThat(exception.message).isEqualTo("member.visibility.forbidden")
+        }
+
+        updateVisibility(target, Visibility.FRIENDS)
+        em.flush()
+        em.clear()
+        val anonymous = assertThrows<ForbiddenException> {
+            friendService.checkVisibility(null, target.id!!)
+        }
+        assertThat(anonymous.message).isEqualTo("member.visibility.forbidden")
+    }
+
+    private fun systemAdminLogin() = loginMember(TestData.admin).copy(isAdmin = true)
 
     private fun clearTeams(vararg members: Member) {
         members.forEach {

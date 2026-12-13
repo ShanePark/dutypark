@@ -38,7 +38,8 @@ nonisolated enum NotificationRoute: Equatable, Hashable, Sendable {
         // A name reset sends the member to My info, where the name is edited.
         case .profile:
             self = .myInfo
-        case .unknown, nil:
+        // A team invitation is answered on its own notification row, so it has no screen to open.
+        case .team, .unknown, nil:
             return nil
         }
     }
@@ -173,6 +174,18 @@ nonisolated enum NotificationPresentation {
             return localized(key, locale: locale)
         case .profileNameReset:
             return localized("notifications.items.profileNameReset", locale: locale)
+        case .teamInviteReceived:
+            let teamName = notification.payload.teamName?.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard let teamName, !teamName.isEmpty else {
+                return localized("notifications.items.generic", locale: locale)
+            }
+            return titledMessage(
+                actor: actor,
+                title: teamName,
+                key: "notifications.items.teamInviteReceived",
+                fallbackKey: "notifications.items.teamInviteReceivedFallback",
+                locale: locale
+            )
         case .unknown:
             return localized("notifications.items.generic", locale: locale)
         }
@@ -272,11 +285,15 @@ nonisolated enum NotificationPresentation {
         return "\(stamp(range.startDateTime, withDate: includeDate))\(Self.rangeDash)\(stamp(range.endDateTime, withDate: includeDate && date(range.startDateTime) != date(range.endDateTime)))"
     }
 
+    /// The server writes notification `createdAt` as offsetless Asia/Seoul wall time, so it is
+    /// read in that zone whatever the device's zone is.
+    static let createdAtTimeZone = TimeZone(identifier: "Asia/Seoul")!
+
     static func date(from value: LocalDateTimeValue) -> Date? {
         let formatter = DateFormatter()
         formatter.calendar = Calendar(identifier: .gregorian)
         formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.timeZone = .current
+        formatter.timeZone = createdAtTimeZone
         formatter.dateFormat = value.rawValue.contains(".") ? "yyyy-MM-dd'T'HH:mm:ss.SSSSSS" : "yyyy-MM-dd'T'HH:mm:ss"
         return formatter.date(from: value.rawValue)
     }

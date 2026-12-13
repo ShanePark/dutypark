@@ -42,3 +42,29 @@ describe('member team creation API contract', () => {
     expect(apiClient.delete).toHaveBeenCalledWith('/teams/my/membership')
   })
 })
+
+describe('team invitation API contract', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
+
+  it('sends an invitation through the existing manage members endpoint', async () => {
+    vi.mocked(apiClient.post).mockResolvedValue({ data: '' })
+
+    await teamApi.inviteMember(3, 42)
+
+    expect(apiClient.post).toHaveBeenCalledWith('/teams/manage/3/members', null, {
+      params: { memberId: 42 },
+    })
+  })
+
+  it('accepts and rejects an invitation by its notification id without a body', async () => {
+    vi.mocked(apiClient.post).mockResolvedValue({ data: '' })
+
+    await teamApi.acceptInvitation('5f0c1d2e-uuid')
+    await teamApi.rejectInvitation('5f0c1d2e-uuid')
+
+    expect(apiClient.post).toHaveBeenNthCalledWith(1, '/teams/invitations/5f0c1d2e-uuid/accept')
+    expect(apiClient.post).toHaveBeenNthCalledWith(2, '/teams/invitations/5f0c1d2e-uuid/reject')
+  })
+})

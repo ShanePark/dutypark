@@ -4,6 +4,7 @@ import com.tistory.shanepark.dutypark.attachment.domain.entity.AttachmentUploadS
 import com.tistory.shanepark.dutypark.attachment.domain.enums.AttachmentContextType
 import com.tistory.shanepark.dutypark.attachment.repository.AttachmentUploadSessionRepository
 import com.tistory.shanepark.dutypark.common.config.logger
+import com.tistory.shanepark.dutypark.common.exceptions.BadRequestException
 import com.tistory.shanepark.dutypark.common.logging.auditEventAfterCommit
 import com.tistory.shanepark.dutypark.common.logging.toAuditActor
 import com.tistory.shanepark.dutypark.security.domain.dto.LoginMember
@@ -24,6 +25,8 @@ class AttachmentUploadSessionService(
         contextType: AttachmentContextType,
         targetContextId: String?
     ): AttachmentUploadSession {
+        if (!contextType.acceptsUploads) throw BadRequestException()
+
         val now = clock.instant()
         val expiresAt = now.plusSeconds(SESSION_LIFETIME_SECONDS)
 

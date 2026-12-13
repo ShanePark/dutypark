@@ -16,14 +16,17 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   close: []
-  'member-added': []
   'update:saving': [boolean]
 }>()
 
 const { showError, toastSuccess, confirmAction } = useSwal()
 const { t } = useI18n()
 
+// Matches the server rule: at least two Unicode characters of a name, after trimming.
+const MIN_KEYWORD_LENGTH = 2
+
 const searchKeyword = ref('')
+const searchedKeyword = ref<string | null>(null)
 const searchLoading = ref(false)
 const searchResult = ref<MemberInviteCandidateDto[]>([])
 const currentPage = ref(0)
@@ -37,6 +40,7 @@ function close() {
 
 function resetSearchState() {
   searchKeyword.value = ''
+  searchedKeyword.value = null
   searchResult.value = []
   currentPage.value = 0
   totalPages.value = 1
@@ -46,15 +50,27 @@ function resetSearchState() {
 watch(() => props.isOpen, (open) => {
   if (!open) return
   resetSearchState()
-  searchMembers()
 })
 
+function submitSearch() {
+  const keyword = searchKeyword.value.trim()
+  if (Array.from(keyword).length < MIN_KEYWORD_LENGTH) {
+    searchedKeyword.value = null
+    searchResult.value = []
+    return
+  }
+  searchedKeyword.value = keyword
+  currentPage.value = 0
+  searchMembers()
+}
+
 async function searchMembers() {
+  if (searchedKeyword.value === null) return
   searchLoading.value = true
   try {
     const response = await teamApi.searchMembersToInvite(
       props.teamId,
-      searchKeyword.value,
+      searchedKeyword.value,
       currentPage.value,
       pageSize
     )
@@ -87,23 +103,22 @@ function goToPage(page: number) {
   searchMembers()
 }
 
-async function addMember(member: MemberInviteCandidateDto) {
+async function inviteMember(member: MemberInviteCandidateDto) {
   if (!member.id) return
   if (!await confirmAction({
     title: 'team.memberSearch.confirmAddTitle',
     message: 'team.memberSearch.confirmAdd',
     params: { name: member.name },
-    confirmLabel: 'common.actions.add',
+    confirmLabel: 'team.memberSearch.columns.add',
   })) return
 
   emit('update:saving', true)
   try {
-    await teamApi.addMember(props.teamId, member.id)
+    await teamApi.inviteMember(props.teamId, member.id)
     toastSuccess(t('team.memberSearch.addedSuccess', { name: member.name }))
-    emit('member-added')
     close()
   } catch (error) {
-    console.error('Failed to add member:', error)
+    console.error('Failed to invite member:', error)
     showError(resolveApiErrorMessage(error, { fallbackKey: 'team.memberSearch.addFailed' }, t))
   } finally {
     emit('update:saving', false)
@@ -136,11 +151,11 @@ async function addMember(member: MemberInviteCandidateDto) {
           type="text"
           :placeholder="t('team.memberSearch.searchPlaceholder')"
           class="form-control-neutral flex-1"
-          @keyup.enter="searchMembers"
+          @keyup.enter="submitSearch"
         />
         <button
           type="button"
-          @click="searchMembers"
+          @click="submitSearch"
           :aria-label="t('common.actions.search')"
           class="m-btn m-btn-primary max-sm:min-w-11 px-4 py-2 text-dp-text-on-dark rounded-lg hover:bg-dp-surface-strong-hover transition bg-dp-surface-strong cursor-pointer flex items-center justify-center"
         >
@@ -169,16 +184,19 @@ async function addMember(member: MemberInviteCandidateDto) {
               <td class="px-3 py-2 text-center">
                 <button
                   type="button"
-                  @click="addMember(member)"
+                  @click="inviteMember(member)"
                   :disabled="!!member.teamId || saving"
                   class="max-sm:min-h-10 max-sm:rounded-lg max-sm:whitespace-nowrap px-3 py-1 bg-dp-accent text-dp-text-on-dark text-sm rounded hover:bg-dp-accent-hover transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                 >
-                  {{ member.teamId ? t('team.memberSearch.alreadyAssigned') : t('common.actions.add') }}
+                  {{ member.teamId ? t('team.memberSearch.alreadyAssigned') : t('team.memberSearch.columns.add') }}
                 </button>
               </td>
             </tr>
           </tbody>
         </table>
+      </div>
+      <div v-else-if="searchedKeyword === null" class="text-center py-4 text-dp-text-muted">
+        {{ t('team.invite.searchHint') }}
       </div>
       <div v-else class="text-center py-4 text-dp-text-muted">
         {{ t('team.memberSearch.empty') }}

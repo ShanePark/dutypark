@@ -2470,6 +2470,29 @@ final class CalendarFeatureTests: XCTestCase {
         XCTAssertEqual(haptics.event?.kind, .success)
     }
 
+    func testScheduleSaveRejectsDescriptionOverTheLimitWithWarningBeforeTheRequest() async {
+        let repository = CalendarRepositoryMock()
+        let haptics = DPHapticCenter()
+        let model = CalendarViewModel(repository: repository, now: date(2026, 8, 12), hapticCenter: haptics)
+        await model.load()
+
+        let saved = await model.saveSchedule(
+            existing: nil, content: "Dinner",
+            description: String(repeating: "a", count: ScheduleDescriptionPolicy.maximumLength + 1),
+            visibility: .friends,
+            start: date(2026, 8, 12), end: date(2026, 8, 12, hour: 1),
+            tagFriendIDs: [], attachmentSessionID: nil, orderedAttachmentIDs: [],
+            aiTimeParsingRequested: false
+        )
+
+        XCTAssertFalse(saved)
+        XCTAssertEqual(haptics.event?.kind, .warning)
+        XCTAssertEqual(haptics.event?.id, 1)
+        XCTAssertEqual(model.errorMessage, ScheduleDescriptionPolicy.lengthErrorMessage())
+        let request = await repository.savedSchedule
+        XCTAssertNil(request)
+    }
+
     func testDuplicateScheduleCreateUsesWarningFeedbackAndRefreshes() async {
         let repository = CalendarRepositoryMock(scheduleCreated: false)
         let haptics = DPHapticCenter()

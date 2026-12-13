@@ -11,6 +11,7 @@ import com.tistory.shanepark.dutypark.notification.domain.payload.ReportReviewed
 import com.tistory.shanepark.dutypark.notification.domain.payload.NotificationPayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.ScheduleTaggedPayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.ScheduleUpdatedPayload
+import com.tistory.shanepark.dutypark.notification.domain.payload.TeamInviteReceivedPayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.TodoStatusDonePayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.TodoStatusInProgressPayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.TodoStatusTodoPayload
@@ -86,6 +87,7 @@ class NotificationPayloadCodec(
                 NotificationType.INQUIRY_ANSWERED -> InquiryAnsweredPayload::class.java
                 NotificationType.REPORT_REVIEWED -> ReportReviewedPayload::class.java
                 NotificationType.PROFILE_NAME_RESET -> ProfileNameResetPayload::class.java
+                NotificationType.TEAM_INVITE_RECEIVED -> TeamInviteReceivedPayload::class.java
             }
 
             else -> throw IllegalArgumentException("Unsupported notification payload version $version for $type")
