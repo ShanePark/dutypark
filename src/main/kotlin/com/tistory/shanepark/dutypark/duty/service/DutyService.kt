@@ -18,8 +18,11 @@ import com.tistory.shanepark.dutypark.member.repository.MemberRepository
 import com.tistory.shanepark.dutypark.member.service.FriendService
 import com.tistory.shanepark.dutypark.member.service.MemberService
 import com.tistory.shanepark.dutypark.security.domain.dto.LoginMember
+import com.tistory.shanepark.dutypark.team.domain.entity.Team
 import com.tistory.shanepark.dutypark.team.repository.TeamRepository
+import jakarta.persistence.EntityManager
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Isolation
 import org.springframework.transaction.annotation.Transactional
 import java.time.LocalDate
 import java.time.LocalDate.of
@@ -35,6 +38,7 @@ class DutyService(
     private val memberService: MemberService,
     private val dutyResolver: DutyResolver,
     private val teamRepository: TeamRepository,
+    private val entityManager: EntityManager,
 ) {
     private val log = logger()
 
@@ -75,22 +79,38 @@ class DutyService(
                 || memberService.isManager(isManager = loginMember, target = member)
     }
 
-    @Transactional(timeout = 20)
+    // READ_COMMITTED: under MySQL's default REPEATABLE READ the post-lock re-resolve would still read the
+    // pre-lock snapshot, miss rows a concurrent lookup just committed and materialize the month twice.
+    @Transactional(timeout = 20, isolation = Isolation.READ_COMMITTED)
     fun getDuties(memberId: Long, year: Int, month: Int, loginMember: LoginMember?): List<DutyDto> {
         val preview = memberRepository.findMemberWithTeam(memberId).orElseThrow()
         friendService.checkVisibility(loginMember, preview)
 
-        val previewTeam = preview.team ?: return emptyList()
+        val isSelf = loginMember?.id == memberId
         val calendarView = CalendarView(year = year, month = month)
+        val previewTeam = preview.team
+            ?: return if (isSelf) teamlessHistory(preview, calendarView.dates) else emptyList()
         val previewDuties = dutyResolver.resolve(preview, calendarView.dates)
         if (previewDuties.none { !it.persisted && it.source == DutySource.PATTERN }) {
-            return previewDuties.map { it.toDto(previewTeam) }
+            return present(previewDuties, previewTeam, isSelf)
         }
 
         teamRepository.findByIdForShare(requireNotNull(previewTeam.id)).orElseThrow()
         val member = memberRepository.findMemberWithTeamForUpdate(memberId).orElseThrow()
-        val team = member.team ?: return emptyList()
+        // The lock query hands back the instance cached by the preview; reload it so a team change
+        // committed in between is not hidden behind stale state.
+        entityManager.refresh(member)
+        // Visibility was checked against the preview; a team change may have changed who can see this member.
+        if (!isSelf && member.team?.id != previewTeam.id) {
+            friendService.checkVisibility(loginMember, member)
+        }
+        val team = member.team
+            ?: return if (isSelf) teamlessHistory(member, calendarView.dates) else emptyList()
         val resolvedDuties = dutyResolver.resolve(member, calendarView.dates)
+        if (team.id != previewTeam.id) {
+            // The share lock guards the previous team only; leave materialization to the next lookup.
+            return present(resolvedDuties, team, isSelf)
+        }
         val automaticDuties = resolvedDuties
             .filter { !it.persisted && it.source == DutySource.PATTERN }
             .map { resolved ->
@@ -104,9 +124,38 @@ class DutyService(
             }
         dutyRepository.saveAll(automaticDuties)
 
-        return resolvedDuties.map { resolved ->
-            resolved.toDto(team)
+        return present(resolvedDuties, team, isSelf)
+    }
+
+    /** Only the member sees records kept from earlier teams or teamless periods; others see the current team's. */
+    private fun present(resolvedDuties: List<ResolvedDuty>, team: Team, isSelf: Boolean): List<DutyDto> {
+        if (!isSelf) {
+            return resolvedDuties.map { resolved ->
+                if (resolved.source == DutySource.DEFAULT_OFF || resolved.sourceTeamId == team.id) {
+                    resolved.toDto(team)
+                } else {
+                    DutyDto.offDuty(resolved.date, team)
+                }
+            }
         }
+        val sourceTeams = sourceTeams(resolvedDuties, team)
+        return resolvedDuties.map { resolved ->
+            resolved.toDto(resolved.sourceTeamId?.let(sourceTeams::get) ?: team)
+        }
+    }
+
+    /** A teamless member keeps their recorded past; days without a record are omitted rather than invented. */
+    private fun teamlessHistory(member: Member, dates: List<LocalDate>): List<DutyDto> {
+        val recorded = dutyResolver.resolve(member, dates)
+            .filter { it.persisted || it.source == DutySource.PATTERN }
+        val sourceTeams = sourceTeams(recorded, currentTeam = null)
+        return recorded.map { resolved -> resolved.toDto(resolved.sourceTeamId?.let(sourceTeams::get)) }
+    }
+
+    private fun sourceTeams(resolvedDuties: List<ResolvedDuty>, currentTeam: Team?): Map<Long, Team> {
+        val ids = resolvedDuties.mapNotNull { it.sourceTeamId }.toSet() - setOfNotNull(currentTeam?.id)
+        val teams = if (ids.isEmpty()) emptyList() else teamRepository.findAllById(ids)
+        return (teams + listOfNotNull(currentTeam)).associateBy { requireNotNull(it.id) }
     }
 
     @Transactional(timeout = 20)
@@ -126,10 +175,12 @@ class DutyService(
         }
     }
 
-    private fun ResolvedDuty.toDto(team: com.tistory.shanepark.dutypark.team.domain.entity.Team): DutyDto {
+    /** [team] supplies the OFF labels; null only for teamless-era records with no team to name them. */
+    private fun ResolvedDuty.toDto(team: Team?): DutyDto {
         val resolvedDutyType = dutyType
         if (resolvedDutyType == null) {
-            return DutyDto.offDuty(date, team, source)
+            return team?.let { DutyDto.offDuty(date, it, source) }
+                ?: DutyDto(date.year, date.monthValue, date.dayOfMonth, null, null, isOff = true, source = source)
         }
         return DutyDto(
             year = date.year,
@@ -144,7 +195,8 @@ class DutyService(
         )
     }
 
-    @Transactional(timeout = 25)
+    // Same isolation as getDuties, which joins this transaction for every requested member.
+    @Transactional(timeout = 25, isolation = Isolation.READ_COMMITTED)
     fun getOtherDuties(
         loginMember: LoginMember,
         memberIds: List<Long>,

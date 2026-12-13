@@ -1,5 +1,7 @@
 package com.tistory.shanepark.dutypark.duty.service
 
+import com.tistory.shanepark.dutypark.common.exceptions.ForbiddenException
+import com.tistory.shanepark.dutypark.duty.domain.dto.DutySource
 import com.tistory.shanepark.dutypark.duty.domain.dto.DutyUpdateDto
 import com.tistory.shanepark.dutypark.duty.domain.entity.Duty
 import com.tistory.shanepark.dutypark.duty.domain.entity.DutyType
@@ -9,8 +11,10 @@ import com.tistory.shanepark.dutypark.member.domain.entity.Member
 import com.tistory.shanepark.dutypark.member.repository.MemberRepository
 import com.tistory.shanepark.dutypark.member.service.FriendService
 import com.tistory.shanepark.dutypark.member.service.MemberService
+import com.tistory.shanepark.dutypark.security.domain.dto.LoginMember
 import com.tistory.shanepark.dutypark.team.domain.entity.Team
 import com.tistory.shanepark.dutypark.team.repository.TeamRepository
+import jakarta.persistence.EntityManager
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.DisplayName
@@ -20,8 +24,11 @@ import org.junit.jupiter.api.extension.ExtendWith
 import org.mockito.Mock
 import org.mockito.junit.jupiter.MockitoExtension
 import org.mockito.kotlin.any
+import org.mockito.kotlin.doAnswer
+import org.mockito.kotlin.doNothing
 import org.mockito.kotlin.inOrder
 import org.mockito.kotlin.never
+import org.mockito.kotlin.times
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 import org.springframework.test.util.ReflectionTestUtils
@@ -54,6 +61,9 @@ internal class DutyServiceTest {
     @Mock
     lateinit var teamRepository: TeamRepository
 
+    @Mock
+    lateinit var entityManager: EntityManager
+
     @BeforeEach
     fun setUp() {
         dutyService = DutyService(
@@ -64,6 +74,7 @@ internal class DutyServiceTest {
             memberService = memberService,
             dutyResolver = dutyResolver,
             teamRepository = teamRepository,
+            entityManager = entityManager,
         )
     }
 
@@ -274,6 +285,29 @@ internal class DutyServiceTest {
             verify(memberRepository).findMemberWithTeamForUpdate(memberId)
             verify(dutyRepository).deleteByMemberAndDutyDate(member, date)
         }
+    }
+
+    @Test
+    fun `get duties re-checks visibility when the team changed before the lock`() {
+        val memberId = 1L
+        val oldTeam = createTeam(1L)
+        val newTeam = createTeam(2L)
+        val member = createMember(memberId).apply { team = oldTeam }
+        val viewer = LoginMember(id = 99L, name = "viewer")
+        val pending = listOf(ResolvedDuty(LocalDate.of(2026, 7, 1), null, DutySource.PATTERN))
+        whenever(memberRepository.findMemberWithTeam(memberId)).thenReturn(Optional.of(member))
+        whenever(memberRepository.findMemberWithTeamForUpdate(memberId)).thenReturn(Optional.of(member))
+        whenever(teamRepository.findByIdForShare(oldTeam.id!!)).thenReturn(Optional.of(oldTeam))
+        whenever(dutyResolver.resolve(any<Member>(), any<Collection<LocalDate>>())).thenReturn(pending)
+        doAnswer { member.team = newTeam }.whenever(entityManager).refresh(member)
+        doNothing().doThrow(ForbiddenException("member.visibility.forbidden"))
+            .whenever(friendService).checkVisibility(any<LoginMember>(), any<Member>(), any())
+
+        assertThrows<ForbiddenException> { dutyService.getDuties(memberId, 2026, 7, viewer) }
+
+        verify(friendService, times(2)).checkVisibility(any<LoginMember>(), any<Member>(), any())
+        verify(dutyResolver, times(1)).resolve(any<Member>(), any<Collection<LocalDate>>())
+        verify(dutyRepository, never()).saveAll(any<List<Duty>>())
     }
 
 }

@@ -28,7 +28,7 @@ class DutyMutationAuditTest {
         val duty = Duty(date, null, member, manualOverride = false)
         whenever(members.findMemberWithTeamForUpdate(11L)).thenReturn(Optional.of(member))
         whenever(repository.findByMemberAndDutyDate(member, date)).thenReturn(duty)
-        val service = DutyService(repository, mock(), members, mock(), mock(), mock(), mock())
+        val service = DutyService(repository, mock(), members, mock(), mock(), mock(), mock(), mock())
         val logger = LoggerFactory.getLogger(DutyService::class.java) as Logger
         val appender = ListAppender<ILoggingEvent>().apply { start() }
         logger.addAppender(appender)
@@ -53,7 +53,7 @@ class DutyMutationAuditTest {
         val date = LocalDate.of(2026, 10, 1)
         whenever(members.findMemberWithTeamForUpdate(11L)).thenReturn(Optional.of(member))
         whenever(repository.deleteByMemberAndDutyDate(member, date)).thenReturn(1L, 0L)
-        val service = DutyService(repository, mock(), members, mock(), mock(), mock(), mock())
+        val service = DutyService(repository, mock(), members, mock(), mock(), mock(), mock(), mock())
         val logger = LoggerFactory.getLogger(DutyService::class.java) as Logger
         val appender = ListAppender<ILoggingEvent>().apply { start() }
         logger.addAppender(appender)

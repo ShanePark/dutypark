@@ -38,6 +38,9 @@ interface DutyRepository : JpaRepository<Duty, Long> {
     @EntityGraph(attributePaths = ["dutyType"])
     fun findByDutyDateAndMemberIn(dutyDate: LocalDate, members: List<Member>): List<Duty>
 
+    @Query("select distinct d.member from Duty d where d.teamId = :teamId and d.dutyDate = :dutyDate")
+    fun findMembersByTeamIdAndDutyDate(teamId: Long, dutyDate: LocalDate): List<Member>
+
     fun deleteAllByDutyTypeIn(dutyTypes: List<DutyType>)
 
     fun deleteAllByTeamId(teamId: Long)

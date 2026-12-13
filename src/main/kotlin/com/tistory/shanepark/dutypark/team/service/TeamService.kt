@@ -300,13 +300,39 @@ class TeamService(
     fun loadShift(loginMember: LoginMember, localDate: LocalDate): List<DutyByShift> {
         val member = memberRepository.findById(loginMember.id).orElseThrow()
         val team = member.team ?: return emptyList()
-        return loadShift(team = team, localDate = localDate)
+        // Managers keep every teammate for team duty work; others never see members blocked either way.
+        val isManager = team.isManager(loginMember)
+        val hiddenMemberIds =
+            if (isManager) emptySet()
+            else blockService.findBlockedEitherWayMemberIds(loginMember.id)
+        return loadShift(
+            team = team,
+            localDate = localDate,
+            hiddenMemberIds = hiddenMemberIds,
+            includeFormerMembers = isManager,
+        )
     }
 
-    private fun loadShift(team: Team, localDate: LocalDate): List<DutyByShift> {
-        val teamMembers = memberRepository.findMembersByTeam(team)
-
-        val resolvedByMemberId = dutyResolver.resolve(teamMembers, localDate)
+    private fun loadShift(
+        team: Team,
+        localDate: LocalDate,
+        hiddenMemberIds: Set<Long>,
+        includeFormerMembers: Boolean,
+    ): List<DutyByShift> {
+        val currentMembers = memberRepository.findMembersByTeam(team)
+            .filter { it.id !in hiddenMemberIds }
+        // A current member's duty from a previous team is not this team's data, so it reads as OFF here.
+        val currentResolved = dutyResolver.resolve(currentMembers, localDate).mapValues { (_, resolved) ->
+            if (resolved.dutyType != null && resolved.dutyType.team.id != team.id) resolved.copy(dutyType = null)
+            else resolved
+        }
+        // Only current managers see members who have left, and only for dates tied to this team.
+        val formerResolved =
+            if (includeFormerMembers) dutyResolver.resolveFormerTeamMembers(team, localDate)
+            else emptyList()
+        val teamMembers = currentMembers + formerResolved.map { it.first }
+        val resolvedByMemberId = currentResolved +
+            formerResolved.associate { (member, resolved) -> requireNotNull(member.id) to resolved }
         val offMembers = teamMembers.filter { resolvedByMemberId[it.id]?.dutyType == null }
         val usedDutyTypeIds = resolvedByMemberId.values.mapNotNull { it.dutyType?.id }.toSet()
         val dutyTypes = dutyTypeRepository.findAllByTeam(team)

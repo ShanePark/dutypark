@@ -9,6 +9,7 @@ import com.tistory.shanepark.dutypark.duty.repository.DutyTypeRepository
 import com.tistory.shanepark.dutypark.duty.repository.MemberDutyPatternRepository
 import com.tistory.shanepark.dutypark.holiday.service.HolidayService
 import com.tistory.shanepark.dutypark.member.domain.entity.Member
+import com.tistory.shanepark.dutypark.team.domain.entity.Team
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.time.Clock
@@ -146,6 +147,23 @@ class DutyResolver(
             } else {
                 ResolvedDuty(date, null, DutySource.DEFAULT_OFF)
             }
+        }
+    }
+
+    /**
+     * Past duties of members who have since left [team], limited to dates whose stored duty or closed
+     * pattern belongs to [team]. Today and later dates never include former members.
+     */
+    fun resolveFormerTeamMembers(team: Team, date: LocalDate): List<Pair<Member, ResolvedDuty>> {
+        val teamId = requireNotNull(team.id)
+        if (!date.isBefore(today())) return emptyList()
+        val candidates = (dutyRepository.findMembersByTeamIdAndDutyDate(teamId, date) +
+            patternRepository.findMembersWithClosedPatternOn(team, date))
+            .distinctBy { it.id }
+            .filter { it.team?.id != teamId }
+        val resolved = resolve(candidates, date)
+        return candidates.mapNotNull { member ->
+            resolved[member.id]?.takeIf { it.sourceTeamId == teamId }?.let { member to it }
         }
     }
 
