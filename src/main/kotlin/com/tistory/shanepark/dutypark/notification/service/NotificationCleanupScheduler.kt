@@ -2,6 +2,7 @@ package com.tistory.shanepark.dutypark.notification.service
 
 import com.tistory.shanepark.dutypark.common.config.logger
 import com.tistory.shanepark.dutypark.common.logging.auditEventAfterCommit
+import com.tistory.shanepark.dutypark.notification.domain.entity.Notification
 import com.tistory.shanepark.dutypark.notification.domain.repository.NotificationRepository
 import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Component
@@ -19,7 +20,7 @@ class NotificationCleanupScheduler(
     @Scheduled(cron = "0 30 2 * * *")
     @Transactional
     fun cleanupOldNotifications() {
-        val cutoffDate = LocalDateTime.now(clock).minusDays(30)
+        val cutoffDate = LocalDateTime.now(clock.withZone(Notification.CREATED_DATE_ZONE)).minusDays(30)
         val deletedCount = notificationRepository.deleteByCreatedDateBefore(cutoffDate)
 
         if (deletedCount > 0) {

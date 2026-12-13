@@ -5,6 +5,8 @@ import com.tistory.shanepark.dutypark.member.domain.entity.Member
 import com.tistory.shanepark.dutypark.notification.domain.enums.NotificationReferenceType
 import com.tistory.shanepark.dutypark.notification.domain.enums.NotificationType
 import jakarta.persistence.*
+import java.time.LocalDateTime
+import java.time.ZoneId
 
 @Entity
 @Table(
@@ -44,4 +46,18 @@ class Notification(
 
     @Column(name = "is_read", nullable = false)
     var isRead: Boolean = false
-) : EntityBase()
+) : EntityBase() {
+
+    /**
+     * created_date has no offset and clients read createdAt as Seoul time, so stamp it in Seoul
+     * regardless of the JVM zone. Entity callbacks run after AuditingEntityListener, so this wins.
+     */
+    @PrePersist
+    protected fun stampCreatedDateInSeoul() {
+        createdDate = LocalDateTime.now(CREATED_DATE_ZONE)
+    }
+
+    companion object {
+        val CREATED_DATE_ZONE: ZoneId = ZoneId.of("Asia/Seoul")
+    }
+}

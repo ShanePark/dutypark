@@ -46,7 +46,7 @@ vi.mock('@/utils/notificationFormatter', () => ({
 }))
 vi.mock('@/utils/date', async original => ({
   ...await original<typeof import('@/utils/date')>(),
-  formatDisplayDateTime: (value: string) => `display:${value}`,
+  formatDisplayDateTime: (value: string | Date) => `display:${value instanceof Date ? value.toISOString() : value}`,
 }))
 vi.mock('@/components/common/PageHeader.vue', () => ({
   default: defineComponent({ setup: (_props, { slots }) => () => h('page-header', slots.default?.()) }),
@@ -146,6 +146,23 @@ describe('notification list states and dates (W3/A7)', () => {
   it('formats the absolute date with the shared display format', async () => {
     mocks.getNotifications.mockResolvedValue(page([notification('a', false)]))
     const root = await mount()
-    expect(hostText(root)).toContain('display:2026-11-29T10:00:00')
+    expect(hostText(root)).toContain('display:2026-11-29T01:00:00.000Z')
+  })
+
+  it('reads offsetless times as Asia/Seoul wall time outside Seoul', async () => {
+    const originalTimezone = process.env.TZ
+    process.env.TZ = 'America/Los_Angeles'
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-11-29T03:00:00Z'))
+    try {
+      mocks.getNotifications.mockResolvedValue(page([notification('a', false)]))
+      const root = await mount()
+      const time = findHostNode(root, node => String(node.props.class ?? '').includes('notification-list-item-time'))!
+      expect(hostText(time).trim()).toBe('2시간 전')
+    } finally {
+      vi.useRealTimers()
+      if (originalTimezone === undefined) delete process.env.TZ
+      else process.env.TZ = originalTimezone
+    }
   })
 })

@@ -17,6 +17,7 @@ import LoadingState from '@/components/common/LoadingState.vue'
 import ErrorState from '@/components/common/ErrorState.vue'
 import { formatDisplayDateTime } from '@/utils/date'
 import { formatNotificationMessage } from '@/utils/notificationFormatter'
+import { parseNotificationTimestamp } from '@/utils/notificationTime'
 
 dayjs.extend(relativeTime)
 
@@ -118,11 +119,11 @@ async function loadMore() {
 }
 
 function formatTimeAgo(dateString: string): string {
-  return dayjs(dateString).locale(dayjsLocale.value).fromNow()
+  return dayjs(parseNotificationTimestamp(dateString)).locale(dayjsLocale.value).fromNow()
 }
 
 function formatDate(dateString: string): string {
-  return formatDisplayDateTime(dateString, dayjsLocale.value)
+  return formatDisplayDateTime(parseNotificationTimestamp(dateString), dayjsLocale.value)
 }
 
 function getNotificationMessage(notification: NotificationDto): string {

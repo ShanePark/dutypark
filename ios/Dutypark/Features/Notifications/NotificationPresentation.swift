@@ -272,11 +272,15 @@ nonisolated enum NotificationPresentation {
         return "\(stamp(range.startDateTime, withDate: includeDate))\(Self.rangeDash)\(stamp(range.endDateTime, withDate: includeDate && date(range.startDateTime) != date(range.endDateTime)))"
     }
 
+    /// The server writes notification `createdAt` as offsetless Asia/Seoul wall time, so it is
+    /// read in that zone whatever the device's zone is.
+    static let createdAtTimeZone = TimeZone(identifier: "Asia/Seoul")!
+
     static func date(from value: LocalDateTimeValue) -> Date? {
         let formatter = DateFormatter()
         formatter.calendar = Calendar(identifier: .gregorian)
         formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.timeZone = .current
+        formatter.timeZone = createdAtTimeZone
         formatter.dateFormat = value.rawValue.contains(".") ? "yyyy-MM-dd'T'HH:mm:ss.SSSSSS" : "yyyy-MM-dd'T'HH:mm:ss"
         return formatter.date(from: value.rawValue)
     }

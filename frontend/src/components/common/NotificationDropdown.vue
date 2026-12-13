@@ -12,6 +12,7 @@ import { useNotificationNavigation } from '@/composables/useNotificationNavigati
 import type { NotificationDto } from '@/types'
 import NotificationAvatar from '@/components/common/NotificationAvatar.vue'
 import { formatNotificationMessage } from '@/utils/notificationFormatter'
+import { parseNotificationTimestamp } from '@/utils/notificationTime'
 
 dayjs.extend(relativeTime)
 
@@ -46,7 +47,7 @@ const hasUnreadInDropdown = computed(() => {
 })
 
 function formatTimeAgo(dateString: string): string {
-  return dayjs(dateString).locale(dayjsLocale.value).fromNow()
+  return dayjs(parseNotificationTimestamp(dateString)).locale(dayjsLocale.value).fromNow()
 }
 
 function getNotificationMessage(notification: NotificationDto): string {
