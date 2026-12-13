@@ -40,6 +40,12 @@
         }
       },
       "entries": {
+        "pr-459": {
+          "title": "데이터베이스 업그레이드",
+          "changes": [
+            "서비스 데이터베이스를 최신 장기 지원 버전으로 올렸습니다. 달라지는 기능은 없습니다."
+          ]
+        },
         "pr-458": {
           "title": "홈에서 보는 친구 근무",
           "changes": [
@@ -2258,6 +2264,12 @@
         }
       },
       "entries": {
+        "pr-459": {
+          "title": "Database upgrade",
+          "changes": [
+            "The service database now runs on the latest long-term support release. Nothing changes in how the app works."
+          ]
+        },
         "pr-458": {
           "title": "Friends' shifts on home",
           "changes": [
@@ -4439,6 +4451,17 @@
     }
   },
   "items": [
+    {
+      "id": "pr-459",
+      "version": "2026.12.13.02",
+      "date": "2026-12-13",
+      "pr": 459,
+      "url": "https://github.com/ShanePark/dutypark/pull/459",
+      "category": "maintenance",
+      "areas": [
+        "infra"
+      ]
+    },
     {
       "id": "pr-458",
       "version": "2026.12.13",
