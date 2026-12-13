@@ -883,6 +883,7 @@ export default {
       },
       visibility: {
         forbidden: "You do not have permission to view this member's calendar.",
+        friendsOnly: 'Only friends can view this calendar.',
         update: {
           forbidden: "You cannot update another member's visibility.",
         },

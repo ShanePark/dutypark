@@ -279,8 +279,15 @@ class FriendService(
 
     @Transactional(readOnly = true)
     fun checkVisibility(login: LoginMember?, target: Member, scheduleVisibilityCheck: Boolean = false) {
-        if (!isVisible(login, target.id, scheduleVisibilityCheck = scheduleVisibilityCheck))
-            throw ForbiddenException("member.visibility.forbidden")
+        if (isVisible(login, target.id, scheduleVisibilityCheck = scheduleVisibilityCheck))
+            return
+        // Only a friends-only calendar may reveal that friendship would grant access; a block must stay indistinguishable.
+        if (login != null &&
+            target.calendarVisibility == Visibility.FRIENDS &&
+            !blockService.isBlockedEitherWay(login.id, target.id!!)
+        )
+            throw ForbiddenException("member.visibility.friendsOnly")
+        throw ForbiddenException("member.visibility.forbidden")
     }
 
     @Transactional(readOnly = true)
@@ -294,19 +301,16 @@ class FriendService(
         val targetMember = memberRepository.findById(targetId!!).orElseThrow()
         login ?: return targetMember.calendarVisibility == Visibility.PUBLIC
 
-        if (login.isAdmin) {
-            return true
-        }
-
-        val loginMember = memberRepository.findById(login.id).orElseThrow()
         if (login.id == targetMember.id)
             return true
+        // A block outranks team membership and personal manager grants.
+        if (blockService.isBlockedEitherWay(login.id, targetMember.id!!))
+            return false
+        val loginMember = memberRepository.findById(login.id).orElseThrow()
         if (!scheduleVisibilityCheck && isSameTeam(loginMember, targetMember))
             return true
         if (memberService.isManager(login, targetMember))
             return true
-        if (blockService.isBlockedEitherWay(login.id, targetMember.id!!))
-            return false
         return when (targetMember.calendarVisibility) {
             Visibility.PUBLIC -> true
             Visibility.FRIENDS -> isFriend(loginMember, targetMember)
@@ -328,10 +332,12 @@ class FriendService(
     fun availableScheduleVisibilities(loginMember: LoginMember?, member: Member): Set<Visibility> {
         if (loginMember == null)
             return Visibility.publicOnly()
-        if (loginMember.isAdmin) {
+        if (loginMember.id == member.id) {
             return Visibility.all()
         }
-        if (loginMember.id == member.id || memberService.isManager(loginMember, member)) {
+        if (memberService.isManager(loginMember, member) &&
+            !blockService.isBlockedEitherWay(loginMember.id, member.id!!)
+        ) {
             return Visibility.all()
         }
         val login = loginMemberToMember(loginMember)
@@ -380,11 +386,6 @@ class FriendService(
         if (friendRelations.isEmpty()) {
             return VisibleFriendIds(duty = emptySet(), schedule = emptySet())
         }
-        if (loginMember.isAdmin) {
-            val allIds = friendRelations.mapNotNull { it.friend.id }.toSet()
-            return VisibleFriendIds(duty = allIds, schedule = allIds)
-        }
-
         val viewer = loginMemberToMember(loginMember)
         val managedMemberIds = memberService.findManagedMemberIds(loginMember)
 

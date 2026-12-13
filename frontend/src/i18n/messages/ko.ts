@@ -883,6 +883,7 @@ export default {
       },
       visibility: {
         forbidden: '이 회원의 캘린더를 볼 권한이 없습니다.',
+        friendsOnly: '친구만 볼 수 있는 달력입니다.',
         update: {
           forbidden: '다른 회원의 공개 범위는 변경할 수 없습니다.',
         },

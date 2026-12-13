@@ -493,6 +493,12 @@
     "web": ["apiErrors.member.visibility.forbidden"],
     "ios": ["Errors/member.visibility.forbidden"]
   },
+  "apiErrors.member.visibility.friendsOnly": {
+    "ko": "친구만 볼 수 있는 달력입니다.",
+    "en": "Only friends can view this calendar.",
+    "web": ["apiErrors.member.visibility.friendsOnly"],
+    "ios": ["Errors/member.visibility.friendsOnly"]
+  },
   "apiErrors.member.visibility.update.forbidden": {
     "ko": "다른 회원의 공개 범위는 변경할 수 없습니다.",
     "en": "You cannot update another member's visibility.",

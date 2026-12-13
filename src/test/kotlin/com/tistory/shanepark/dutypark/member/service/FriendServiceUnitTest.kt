@@ -541,6 +541,29 @@ class FriendServiceUnitTest {
         verify(memberService, times(1)).findManagedMemberIds(loginMember(login))
     }
 
+    @Test
+    fun `find visible friend ids applies calendar visibility to a system admin`() {
+        val login = createMember(1L, "admin")
+        val publicFriend = createMember(2L, "public").apply { calendarVisibility = Visibility.FRIENDS }
+        val familyOnly = createMember(3L, "family-only").apply { calendarVisibility = Visibility.FAMILY }
+        val hidden = createMember(4L, "hidden").apply { calendarVisibility = Visibility.PRIVATE }
+
+        val relations = listOf(
+            FriendRelation(member = login, friend = publicFriend),
+            FriendRelation(member = login, friend = familyOnly),
+            FriendRelation(member = login, friend = hidden),
+        )
+
+        whenever(memberRepository.findById(login.id!!)).thenReturn(Optional.of(login))
+        val adminLogin = loginMember(login).copy(isAdmin = true)
+        whenever(memberService.findManagedMemberIds(adminLogin)).thenReturn(emptySet())
+
+        val result = friendService.findVisibleFriendIds(adminLogin, relations)
+
+        assertThat(result.duty).containsExactly(publicFriend.id)
+        assertThat(result.schedule).containsExactly(publicFriend.id)
+    }
+
     private fun createMember(id: Long, name: String): Member {
         return Member(name = name).apply {
             ReflectionTestUtils.setField(this, "id", id)

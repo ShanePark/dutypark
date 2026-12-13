@@ -1585,6 +1585,22 @@
         }
       }
     },
+    "member.visibility.friendsOnly" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only friends can view this calendar."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "친구만 볼 수 있는 달력입니다."
+          }
+        }
+      }
+    },
     "member.visibility.update.forbidden" : {
       "localizations" : {
         "en" : {
