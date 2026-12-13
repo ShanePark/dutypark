@@ -41,7 +41,11 @@ const hasMorePages = computed(() => currentPage.value < totalPages.value - 1)
 const canMarkAllAsRead = computed(() =>
   notificationStore.unreadCount > 0 || notifications.value.some(n => !n.isRead),
 )
-const canDeleteRead = computed(() => notifications.value.some(n => n.isRead))
+// Deleting read notifications keeps pending team invitations, which exist only as their notification.
+function isDeletedWithRead(notification: NotificationDto) {
+  return notification.isRead && notification.type !== 'TEAM_INVITE_RECEIVED'
+}
+const canDeleteRead = computed(() => notifications.value.some(isDeletedWithRead))
 const dayjsLocale = computed(() => {
   if (locale.value.startsWith('en')) return 'en'
   return 'ko'
@@ -177,7 +181,7 @@ function handleInvitationResolved(id: string) {
 
 async function handleDeleteAllRead() {
   if (!canDeleteRead.value) return
-  const readNotifications = notifications.value.filter(n => n.isRead)
+  const readNotifications = notifications.value.filter(isDeletedWithRead)
 
   const confirmed = await confirmAction({
     title: 'notifications.list.deleteAllReadTitle',
@@ -190,7 +194,7 @@ async function handleDeleteAllRead() {
 
   try {
     const result = await notificationApi.deleteAllRead()
-    notifications.value = notifications.value.filter(n => !n.isRead)
+    notifications.value = notifications.value.filter(n => !isDeletedWithRead(n))
     toastSuccess(t('notifications.messages.deleteAllReadSuccess', { count: result.count }))
   } catch {
     toastError(t('notifications.messages.deleteFailed'))

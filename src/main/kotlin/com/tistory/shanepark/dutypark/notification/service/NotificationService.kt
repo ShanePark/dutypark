@@ -113,7 +113,7 @@ class NotificationService(
     }
 
     fun deleteAllRead(memberId: Long): Int {
-        val deletedCount = notificationRepository.deleteByMemberIdAndIsReadTrue(memberId)
+        val deletedCount = notificationRepository.deleteReadExceptTeamInvitations(memberId)
         if (deletedCount > 0) {
             log.auditEventAfterCommit(
                 "read_notifications_deleted", null, mapOf("memberId" to memberId),

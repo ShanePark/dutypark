@@ -8,6 +8,7 @@ const mocks = vi.hoisted(() => ({
   confirmAction: vi.fn(),
   showInfo: vi.fn(),
   toastError: vi.fn(),
+  deleteAllRead: vi.fn(),
 }))
 const store = reactive({ unreadCount: 0, fetchUnreadCount: vi.fn() })
 
@@ -24,7 +25,7 @@ vi.mock('@/api/notification', () => ({
     getNotifications: mocks.getNotifications,
     markAsRead: vi.fn(),
     markAllAsRead: vi.fn(),
-    deleteAllRead: vi.fn(),
+    deleteAllRead: mocks.deleteAllRead,
     deleteNotification: vi.fn(),
   },
 }))
@@ -224,5 +225,26 @@ describe('notification list team invitations', () => {
     expect(findHostNode(root, node => node.props['data-invite-actions'] === 'invite')).toBeNull()
     const items = findHostNodes(root, node => String(node.props.class ?? '').split(/\s+/).includes('notification-list-item'))
     expect(items).toHaveLength(1)
+  })
+
+  it('keeps a read invitation in the list after deleting read notifications', async () => {
+    mocks.getNotifications.mockResolvedValue(page([
+      { ...notification('invite', true), type: 'TEAM_INVITE_RECEIVED' },
+      notification('read', true),
+      notification('unread', false),
+    ]))
+    mocks.confirmAction.mockResolvedValue(true)
+    mocks.deleteAllRead.mockResolvedValue({ count: 1 })
+    const root = await mount()
+
+    triggerHost(buttonsWith(root, 't:notifications.list.deleteReadShort')[0]!, 'onClick')
+    await settle()
+
+    // The server keeps a pending invitation, so the list must not hide it until the next reload.
+    expect(mocks.deleteAllRead).toHaveBeenCalledOnce()
+    expect(findHostNodes(root, node => node.props['data-invite-actions'] !== undefined)
+      .map(node => node.props['data-invite-actions'])).toEqual(['invite'])
+    const items = findHostNodes(root, node => String(node.props.class ?? '').split(/\s+/).includes('notification-list-item'))
+    expect(items).toHaveLength(2)
   })
 })

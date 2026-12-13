@@ -14,6 +14,7 @@ import com.tistory.shanepark.dutypark.notification.domain.repository.Notificatio
 import com.tistory.shanepark.dutypark.notification.event.TeamInviteNotificationPersistedEvent
 import com.tistory.shanepark.dutypark.notification.service.NotificationPayloadCodec
 import com.tistory.shanepark.dutypark.notification.service.NotificationPayloadDecodeResult
+import com.tistory.shanepark.dutypark.notification.service.NotificationService
 import com.tistory.shanepark.dutypark.team.domain.entity.Team
 import com.tistory.shanepark.dutypark.team.domain.entity.TeamManager
 import org.assertj.core.api.Assertions.assertThat
@@ -41,6 +42,9 @@ class TeamInvitationIntegrationTest : DutyparkIntegrationTest() {
 
     @Autowired
     private lateinit var payloadCodec: NotificationPayloadCodec
+
+    @Autowired
+    private lateinit var notificationService: NotificationService
 
     private fun manager(): Member {
         val team = teamRepository.findById(TestData.team.id!!).orElseThrow()
@@ -193,6 +197,27 @@ class TeamInvitationIntegrationTest : DutyparkIntegrationTest() {
         em.flush()
         em.clear()
         assertThat(memberRepository.findById(target.id!!).orElseThrow().team?.id).isEqualTo(TestData.team.id)
+    }
+
+    @Test
+    fun `deleting read notifications keeps a read invitation that is still pending`() {
+        val manager = manager()
+        val target = newcomer()
+        service.inviteMember(TestData.team.id!!, target.id!!, loginMember(manager))
+        val invitation = invitationsFor(target).single()
+        invitation.isRead = true
+        notificationRepository.saveAndFlush(invitation)
+        val readNotification = notificationRepository.saveAndFlush(
+            Notification(member = target, type = NotificationType.FRIEND_REQUEST_ACCEPTED, isRead = true)
+        )
+
+        val deletedCount = notificationService.deleteAllRead(target.id!!)
+
+        em.flush()
+        em.clear()
+        assertThat(deletedCount).isEqualTo(1)
+        assertThat(notificationRepository.findById(readNotification.id)).isEmpty
+        assertThat(notificationRepository.findById(invitation.id)).isPresent
     }
 
     @Test

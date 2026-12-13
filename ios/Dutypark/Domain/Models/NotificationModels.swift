@@ -192,6 +192,13 @@ nonisolated struct NotificationDTO: Codable, Equatable, Sendable {
     }
 }
 
+nonisolated extension NotificationDTO {
+    /// Deleting read notifications keeps pending team invitations, which exist only as their notification.
+    var isDeletedWithRead: Bool {
+        isRead && type != .teamInviteReceived
+    }
+}
+
 nonisolated struct NotificationCountDTO: Codable, Equatable, Sendable {
     let unreadCount: Int
     let totalCount: Int

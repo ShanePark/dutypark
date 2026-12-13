@@ -131,7 +131,7 @@ class OperationalLoggingTest {
     @Test
     fun `notification deletion emits only for affected rows`() {
         val repository: NotificationRepository = mock()
-        whenever(repository.deleteByMemberIdAndIsReadTrue(12L)).thenReturn(3, 0)
+        whenever(repository.deleteReadExceptTeamInvitations(12L)).thenReturn(3, 0)
         capture(NotificationService::class.java) { events ->
             val service = NotificationService(repository, mock(), mock(), mock(), mock(), Clock.systemUTC())
             assertThat(service.deleteAllRead(12L)).isEqualTo(3)

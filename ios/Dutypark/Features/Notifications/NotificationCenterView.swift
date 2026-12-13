@@ -324,7 +324,7 @@ struct NotificationCenterView: View {
 
     private var canDeleteRead: Bool {
         NotificationBulkActionPolicy.canDeleteRead(
-            hasLoadedRead: store.notifications.contains(where: \.isRead),
+            hasLoadedRead: store.notifications.contains(where: \.isDeletedWithRead),
             hasMore: store.hasMore
         )
     }

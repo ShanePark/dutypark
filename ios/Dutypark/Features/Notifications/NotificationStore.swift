@@ -305,7 +305,7 @@ final class NotificationStore: ObservableObject {
             haptics.emit(.error)
             throw error
         }
-        notifications.removeAll(where: \.isRead)
+        notifications.removeAll(where: \.isDeletedWithRead)
         haptics.emit(.success)
     }
 
