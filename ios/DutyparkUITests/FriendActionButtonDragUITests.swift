@@ -54,7 +54,7 @@ final class FriendActionButtonDragUITests: XCTestCase {
         capture("social-action-buttons-plain-taps")
     }
 
-    /// A drag that starts on a Home friend card must reorder the rail without
+    /// A drag that starts on a Home friend card must reorder the grid without
     /// opening the friend's calendar when the finger lifts elsewhere.
     @MainActor
     func testHomeDragStartingOnTheFriendCardReordersWithoutOpeningCalendar() {
@@ -69,7 +69,7 @@ final class FriendActionButtonDragUITests: XCTestCase {
         }
         XCTAssertTrue(source.isHittable)
         XCTAssertTrue(target.isHittable)
-        XCTAssertLessThan(source.frame.minX, target.frame.minX)
+        XCTAssertLessThan(source.frame.minY, target.frame.minY)
 
         source.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(
             forDuration: 0.4,
@@ -79,9 +79,9 @@ final class FriendActionButtonDragUITests: XCTestCase {
         )
 
         XCTAssertGreaterThan(
-            app.buttons["home.friend.31"].frame.minX,
-            app.buttons["home.friend.33"].frame.minX,
-            "The home rail must reorder the friend card."
+            app.buttons["home.friend.31"].frame.minY,
+            app.buttons["home.friend.33"].frame.minY,
+            "The home grid must reorder the friend card."
         )
         XCTAssertFalse(
             app.descendants(matching: .any)

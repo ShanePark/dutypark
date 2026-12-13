@@ -9,7 +9,7 @@ final class HomeDashboardTests: XCTestCase {
         XCTAssertEqual(homeLocalized("home.offDuty", locale: Locale(identifier: "en")), "Off")
     }
 
-    /// The home rail and friend management list share the same deliberate hold
+    /// The home grid and friend management list share the same deliberate hold
     /// before a friend becomes draggable.
     func testFriendLongPressUsesDeliberateActivationDelay() {
         XCTAssertEqual(DPFriendDragLayout.minimumPressDuration, 0.35)
@@ -269,26 +269,13 @@ final class HomeDashboardTests: XCTestCase {
         XCTAssertEqual(viewModel.sortedFriends.map(\.displayOrder), [0, 1, 2])
     }
 
-    /// The rail sizes its cards exactly like the friend tag selector, so three
-    /// cards plus a peek of the next one stay visible on every screen width.
-    func testFriendRailCardWidthMatchesTheTagSelectorFormula() {
-        for availableWidth in [200, 320, 375, 430, 800] as [CGFloat] {
-            XCTAssertEqual(
-                HomeFriendCardLayout.cardWidth(
-                    availableWidth: availableWidth,
-                    spacing: DPSpacing.small,
-                    minimum: 60,
-                    maximum: 88
-                ),
-                DPFriendTagSelectionLogic.cardWidth(
-                    availableWidth: availableWidth,
-                    spacing: DPSpacing.small,
-                    minimum: 60,
-                    maximum: 88
-                ),
-                "Rail card width must stay in step with the tag selector at \(availableWidth)pt"
-            )
-        }
+    func testHomeFriendGridAndNavigationLabels() throws {
+        let source = try Self.projectSource(at: "Dutypark/Features/Home/HomeView.swift")
+        XCTAssertTrue(source.contains("LazyVGrid(columns: friendColumns"))
+        XCTAssertTrue(source.contains("dynamicTypeSize.isAccessibilitySize ? 1 : 2"))
+        XCTAssertFalse(source.contains("ScrollView(.horizontal"))
+        XCTAssertTrue(source.contains("home.action.myCalendar"))
+        XCTAssertTrue(source.contains("home.action.manageFriends"))
     }
 
     /// A friend without a team, or without a duty, must not shrink its card: both
@@ -319,9 +306,7 @@ final class HomeDashboardTests: XCTestCase {
         XCTAssertEqual(HomeFriendCardLayout.dutyLine(for: nil, locale: korean), "-")
     }
 
-    /// The home rail uses the shared drag surface, but selects the horizontal
-    /// axis because its cards live in a horizontal scroll rail.
-    func testHomeFriendRailUsesSharedHorizontalReorderMachinery() throws {
+    func testHomeFriendGridUsesSharedReorderGestureAndGridDropTargets() throws {
         let source = try Self.projectSource(at: "Dutypark/Features/Home/HomeView.swift")
 
         for expected in [
@@ -339,7 +324,7 @@ final class HomeDashboardTests: XCTestCase {
         ] {
             XCTAssertTrue(source.contains(expected), "HomeView should reference \(expected)")
         }
-        XCTAssertTrue(source.contains("axis: .horizontal"))
+        XCTAssertTrue(source.contains("HomeFriendGridDragPolicy.reordered("))
     }
 
     func testHomeNavigationAndFriendOrderMutationsUseSemanticHaptics() throws {
@@ -350,25 +335,12 @@ final class HomeDashboardTests: XCTestCase {
         XCTAssertTrue(source.contains("DPHapticCenter.shared.emit(.error)"))
     }
 
-    func testHomeFriendRailLocksItsHorizontalScrollWhileReordering() throws {
+    func testHomeFriendGridLocksPageScrollDuringDragButKeepsVerticalAutoScroll() throws {
         let source = try Self.projectSource(at: "Dutypark/Features/Home/HomeView.swift")
-        let railStart = try XCTUnwrap(source.range(of: "    private var friendsRail: some View {"))
-        let railEnd = try XCTUnwrap(
-            source.range(
-                of: "    private var cardWidth: CGFloat {",
-                range: railStart.upperBound..<source.endIndex
-            )
-        )
-        let rail = String(source[railStart.lowerBound..<railEnd.lowerBound])
-
-        XCTAssertTrue(
-            rail.contains(".scrollDisabled(draggedFriendID != nil)"),
-            "The nested horizontal rail must stop scrolling once a card is lifted"
-        )
+        XCTAssertTrue(source.contains(".scrollDisabled(draggedFriendID != nil)"))
+        XCTAssertTrue(source.contains("direction == .forward ? .bottom : .top"))
     }
 
-    /// D1: every card is the same height, so no line on it may shrink its font —
-    /// a scaled-down `Text` also shrinks its line box and shortens the card.
     /// A loading spinner shorter than the loaded section makes the friends panel
     /// jump down when the dashboard arrives. Each loading branch lays out the
     /// loaded section, hidden, so the panel already has its loaded height.
@@ -385,7 +357,7 @@ final class HomeDashboardTests: XCTestCase {
 
         let friendsLoading = try XCTUnwrap(loadingBranches.last)
         XCTAssertTrue(friendsLoading.contains("friend: HomeLoadingPlaceholder.friend"))
-        XCTAssertTrue(friendsLoading.contains("width: cardWidth"))
+        XCTAssertTrue(friendsLoading.contains("LazyVGrid(columns: friendColumns"))
         XCTAssertTrue(friendsLoading.contains(".hidden()"))
         XCTAssertTrue(friendsLoading.contains("loadingState"))
     }
@@ -401,16 +373,8 @@ final class HomeDashboardTests: XCTestCase {
 
         XCTAssertFalse(
             source.contains(".minimumScaleFactor("),
-            "A shrinking line breaks the rail's uniform card height"
+            "A shrinking line breaks the grid's uniform card height"
         )
-    }
-
-    /// D1: the friend list is a horizontal rail of top-aligned portrait cards.
-    func testHomeFriendListIsAHorizontalRail() throws {
-        let source = try Self.projectSource(at: "Dutypark/Features/Home/HomeView.swift")
-
-        XCTAssertTrue(source.contains("ScrollView(.horizontal, showsIndicators: false)"))
-        XCTAssertTrue(source.contains("LazyHStack(alignment: .top, spacing: DPSpacing.small)"))
     }
 
     /// A multi-day schedule's day counter reads the same as the calendar day detail.

@@ -5,15 +5,11 @@
     "web": ["dashboard.actions.addFriend"],
     "ios": ["Social/social.action.addFriend"]
   },
-  "dashboard.actions.scrollNextAria": {
-    "ko": "다음 친구 보기",
-    "en": "Show next friends",
-    "web": ["dashboard.actions.scrollNextAria"]
-  },
-  "dashboard.actions.scrollPrevAria": {
-    "ko": "이전 친구 보기",
-    "en": "Show previous friends",
-    "web": ["dashboard.actions.scrollPrevAria"]
+  "dashboard.actions.myCalendar": {
+    "ko": "내 달력",
+    "en": "My calendar",
+    "web": ["dashboard.actions.myCalendar"],
+    "ios": ["Home/home.action.myCalendar"]
   },
   "dashboard.friendRequest.confirm": {
     "ko": "{name}님에게 친구 요청을 보낼까요?",

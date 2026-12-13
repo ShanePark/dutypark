@@ -1191,8 +1191,7 @@ export default {
   dashboard: {
     actions: {
       addFriend: 'Add friend',
-      scrollNextAria: 'Show next friends',
-      scrollPrevAria: 'Show previous friends',
+      myCalendar: 'My calendar',
     },
     friendRequest: {
       confirm: 'Send a friend request to {name}?',

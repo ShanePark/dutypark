@@ -1,18 +1,34 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "home.action.moveDown" : {
+    "home.action.manageFriends" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Move down"
+            "value" : "Manage friends"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "아래로 이동"
+            "value" : "친구 관리"
+          }
+        }
+      }
+    },
+    "home.action.moveDown" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move one position later"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "한 칸 뒤로 이동"
           }
         }
       }
@@ -22,13 +38,29 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Move up"
+            "value" : "Move one position earlier"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "위로 이동"
+            "value" : "한 칸 앞으로 이동"
+          }
+        }
+      }
+    },
+    "home.action.myCalendar" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My calendar"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 달력"
           }
         }
       }
