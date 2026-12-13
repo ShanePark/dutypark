@@ -463,6 +463,7 @@ struct TodoCreateModal: View {
 
 struct TodoView: View {
     @EnvironmentObject private var session: SessionStore
+    @Environment(\.scenePhase) private var scenePhase
     let initialTodoID: TodoID?
     let onTodoChanged: () async -> Void
     let onInitialTodoOpened: () -> Void
@@ -541,6 +542,9 @@ struct TodoView: View {
                     )
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
+#if DEBUG
+                    .environment(\.todoCardGestureObserver, nil)
+#endif
             }
         }
         .task(id: initialTodoID) {
@@ -591,6 +595,11 @@ struct TodoView: View {
             Task {
                 await model.handleOfflineSyncCompleted(accountID: authenticatedAccountID)
             }
+        }
+        .onChange(of: scenePhase) { previous, _ in
+            guard previous == .active else { return }
+            pressedTodoID = nil
+            clearInteractiveDrag()
         }
         .onDisappear {
             model.cancelRecovery()
@@ -763,7 +772,7 @@ struct TodoView: View {
         viewport: CGRect,
         scrollTo: @escaping (TodoStatus) -> Void
     ) {
-        guard !model.isSaving else { return }
+        guard scenePhase == .active, !model.isSaving else { return }
 
         let nextAutoScrollStatus = TodoDragAutoScrollPolicy.nextStatus(
             location: location,
@@ -897,6 +906,7 @@ struct TodoView: View {
     }
 
     private func finishInteractiveDrag(todo: TodoDTO) {
+        guard scenePhase == .active, draggedTodoID == todo.uuid else { return }
         let destinationStatus = dragTargetStatus
         let targetTodoID = dragTargetTodoID
         let insertAfter = dragInsertAfter
@@ -1618,7 +1628,25 @@ nonisolated enum TodoDueDatePillStyle {
     }
 }
 
+#if DEBUG
+// SwiftUI creates its UIKit recognizer on demand, so a hosted board without a
+// physical touch observes the same gesture callbacks at the modifier boundary.
+@MainActor
+protocol TodoCardGestureObserver: AnyObject {
+    @available(iOS 18.0, *)
+    func observe(_ gesture: DPLongPressGestureRecognizer)
+}
+
+extension EnvironmentValues {
+    @Entry var todoCardGestureObserver: (any TodoCardGestureObserver)?
+}
+#endif
+
 private struct TodoCardGestureModifier: ViewModifier {
+    @Environment(\.scenePhase) private var scenePhase
+#if DEBUG
+    @Environment(\.todoCardGestureObserver) private var gestureObserver
+#endif
     @Binding var suppressTapAfterLongPress: Bool
     let handleTap: () -> Void
     let updateDrag: (CGPoint) -> Void
@@ -1638,14 +1666,23 @@ private struct TodoCardGestureModifier: ViewModifier {
                 .simultaneousGesture(
                     TapGesture().onEnded(handleTap)
                 )
+                .onChange(of: scenePhase) { previous, _ in
+                    if previous == .active { suppressTapAfterLongPress = false }
+                }
+#if DEBUG
+                .onChange(of: scenePhase, initial: true) { _, _ in
+                    gestureObserver?.observe(modernLongPressGesture)
+                }
+#endif
         } else {
-            content.highPriorityGesture(legacyLongPressGesture)
+            content.highPriorityGesture(legacyLongPressGesture, including: scenePhase == .active ? .all : .subviews)
         }
     }
 
     @available(iOS 18.0, *)
     private var modernLongPressGesture: DPLongPressGestureRecognizer {
         DPLongPressGestureRecognizer(
+            isSceneActive: scenePhase == .active,
             minimumDuration: TodoBoardLayout.dragLongPressDuration,
             maximumMovement: TodoBoardLayout.dragLongPressMaximumDistance,
             coordinateSpaceName: TodoDragCoordinateSpace.name,

@@ -105,6 +105,7 @@ enum HomeLoadingPlaceholder {
 }
 
 struct HomeView: View {
+    @Environment(\.scenePhase) private var scenePhase
     @StateObject private var viewModel: HomeViewModel
     @State private var inlineFriendOrder: [MemberID]?
     @State private var draggedFriendID: MemberID?
@@ -166,6 +167,11 @@ struct HomeView: View {
         .onChange(of: viewModel.myDashboard?.member) { _, member in
             guard let member else { return }
             onProfilePhotoStateChanged(member.hasProfilePhoto, member.profilePhotoVersion)
+        }
+        .onChange(of: scenePhase) { _, phase in
+            guard phase != .active else { return }
+            pressedFriendID = nil
+            if let draggedFriendID { cancelFriendDrag(draggedFriendID) }
         }
         .refreshable {
             await viewModel.refresh()
@@ -564,7 +570,7 @@ struct HomeView: View {
                 guard let memberID = friend.member.id else { return }
                 updateFriendDrag(memberID: memberID, location: location, scrollTo: scrollTo)
             },
-            onEnded: { _ in finishFriendDrag() },
+            onEnded: { _ in finishFriendDrag(friend.member.id) },
             onCancelled: {
                 guard let memberID = friend.member.id else { return }
                 cancelFriendDrag(memberID)
@@ -573,7 +579,7 @@ struct HomeView: View {
     }
 
     private func cancelFriendDrag(_ memberID: MemberID) {
-        guard draggedFriendID == memberID else { return }
+        guard DPFriendLiveOrder.cancel(memberID, draggedID: draggedFriendID, inlineOrder: &inlineFriendOrder) else { return }
         clearFriendDrag()
         scheduleDragSuppressionReset(for: memberID)
     }
@@ -756,13 +762,11 @@ struct HomeView: View {
         )
     }
 
-    private func finishFriendDrag() {
-        let memberID = draggedFriendID
+    private func finishFriendDrag(_ memberID: MemberID?) {
+        guard scenePhase == .active, let memberID, draggedFriendID == memberID else { return }
         let finalOrder = inlineFriendOrder
         clearFriendDrag()
-        if let memberID {
-            scheduleDragSuppressionReset(for: memberID)
-        }
+        scheduleDragSuppressionReset(for: memberID)
         guard let finalOrder,
               finalOrder != viewModel.sortedFriends.compactMap(\.member.id) else {
             inlineFriendOrder = nil

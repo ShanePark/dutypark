@@ -16,6 +16,30 @@ struct FriendDragActivationTests {
         DPFriendDropTarget(memberID: 33, frame: CGRect(x: 0, y: 192, width: 300, height: 88))
     ]
 
+    @Test func cancellingReorderDiscardsThePreview() {
+        let draggedID: MemberID? = 31
+        var preview: [MemberID]? = DPFriendLiveOrder.reordered(
+            Self.order, draggedID: 31,
+            previewFrame: CGRect(x: 0, y: 20, width: 300, height: 88),
+            targets: Self.targets
+        )
+        #expect(preview == [32, 31, 33])
+
+        let cancelled = DPFriendLiveOrder.cancel(31, draggedID: draggedID, inlineOrder: &preview)
+        #expect(cancelled)
+        #expect(preview == nil)
+        #expect((preview ?? Self.order) == Self.order)
+    }
+
+    @Test func lateCancellationLeavesAnotherDragOrAnOngoingSaveAlone() {
+        for draggedID: MemberID? in [32, nil] {
+            var preview: [MemberID]? = [32, 31, 33]
+            let cancelled = DPFriendLiveOrder.cancel(31, draggedID: draggedID, inlineOrder: &preview)
+            #expect(!cancelled)
+            #expect(preview == [32, 31, 33])
+        }
+    }
+
     @Test func draggingPastEveryCardTicksOncePerCrossing() {
         let slots = sweep(from: 0, to: 200)
 
