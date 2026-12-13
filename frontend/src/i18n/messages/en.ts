@@ -940,6 +940,9 @@ export default {
       versionLabel: 'Reported version {version}',
     },
     schedule: {
+      description: {
+        length: 'Schedule descriptions can be up to 5,000 characters.',
+      },
       tag: {
         notFriend: 'Only friends can be tagged on this schedule.',
       },

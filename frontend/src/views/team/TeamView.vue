@@ -36,6 +36,7 @@ import ErrorState from '@/components/common/ErrorState.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
 import InlineErrorMessage from '@/components/common/InlineErrorMessage.vue'
 import { useTouchedFields } from '@/composables/useTouchedFields'
+import { isScheduleDescriptionTooLong } from '@/utils/scheduleDescription'
 import type {
   TeamDto,
   TeamScheduleDto,
@@ -161,8 +162,12 @@ const isTeamScheduleDateRangeInvalid = computed(() => {
   if (!startDate || !endDate) return true
   return endDate < startDate
 })
+const isTeamScheduleDescriptionTooLong = computed(() =>
+  isScheduleDescriptionTooLong(scheduleForm.value.description)
+)
 const isTeamScheduleSaveDisabled = computed(() =>
   saving.value || isTeamScheduleTitleMissing.value || isTeamScheduleDateRangeInvalid.value
+    || isTeamScheduleDescriptionTooLong.value
 )
 
 const teamDays = computed(() => {
@@ -547,7 +552,7 @@ async function closeScheduleModal() {
 
 async function saveSchedule() {
   if (!team.value) return
-  if (isTeamScheduleTitleMissing.value || isTeamScheduleDateRangeInvalid.value) {
+  if (isTeamScheduleTitleMissing.value || isTeamScheduleDateRangeInvalid.value || isTeamScheduleDescriptionTooLong.value) {
     return
   }
 
@@ -1004,13 +1009,20 @@ onMounted(() => {
           <label class="form-label team-schedule-form__label" for="team-schedule-description">
             {{ t('team.view.schedule.modal.descriptionLabel') }}
           </label>
-          <textarea
-            id="team-schedule-description"
-            v-model="scheduleForm.description"
-            rows="4"
-            class="form-control resize-none team-schedule-form__control"
-            :placeholder="t('team.view.schedule.modal.descriptionPlaceholder')"
-          ></textarea>
+          <!-- No maxlength: it would silently cut pasted text, so an overlong description is flagged instead. -->
+          <div class="team-schedule-form__control">
+            <textarea
+              id="team-schedule-description"
+              v-model="scheduleForm.description"
+              rows="4"
+              class="form-control resize-none w-full"
+              :placeholder="t('team.view.schedule.modal.descriptionPlaceholder')"
+              :aria-invalid="isTeamScheduleDescriptionTooLong"
+            ></textarea>
+            <p v-if="isTeamScheduleDescriptionTooLong" class="mt-1 text-xs text-dp-danger">
+              {{ t('apiErrors.schedule.description.length') }}
+            </p>
+          </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 team-schedule-form__dates">

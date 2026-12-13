@@ -622,6 +622,12 @@
     "en": "Reported version {version}",
     "web": ["apiErrors.report.versionLabel"]
   },
+  "apiErrors.schedule.description.length": {
+    "ko": "일정 설명은 5,000자까지 입력할 수 있습니다.",
+    "en": "Schedule descriptions can be up to 5,000 characters.",
+    "web": ["apiErrors.schedule.description.length"],
+    "ios": ["Errors/schedule.description.length"]
+  },
   "apiErrors.schedule.tag.notFriend": {
     "ko": "친구만 이 일정에 태그할 수 있습니다.",
     "en": "Only friends can be tagged on this schedule.",

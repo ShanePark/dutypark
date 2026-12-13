@@ -22,7 +22,12 @@ nonisolated struct TeamScheduleDraft: Equatable, Sendable {
     var isValid: Bool {
         !content.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
             && content.count <= 50
+            && !isDescriptionTooLong
             && endDate >= startDate
+    }
+
+    var isDescriptionTooLong: Bool {
+        !ScheduleDescriptionPolicy.isWithinLimit(description)
     }
 }
 

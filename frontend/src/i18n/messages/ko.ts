@@ -940,6 +940,9 @@ export default {
       versionLabel: '신고 대상 버전 {version}',
     },
     schedule: {
+      description: {
+        length: '일정 설명은 5,000자까지 입력할 수 있습니다.',
+      },
       tag: {
         notFriend: '친구만 이 일정에 태그할 수 있습니다.',
       },

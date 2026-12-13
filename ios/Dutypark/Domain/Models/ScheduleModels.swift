@@ -145,3 +145,18 @@ nonisolated struct TeamScheduleSaveDTO: Codable, Equatable, Sendable {
     let startDateTime: LocalDateTimeValue
     let endDateTime: LocalDateTimeValue
 }
+
+/// Personal and team schedule descriptions share the server's limit, which counts
+/// UTF-16 code units (Java `String.length`), not characters.
+nonisolated enum ScheduleDescriptionPolicy {
+    static let maximumLength = 5_000
+    static let lengthErrorKey = "schedule.description.length"
+
+    static func isWithinLimit(_ description: String) -> Bool {
+        description.utf16.count <= maximumLength
+    }
+
+    static func lengthErrorMessage() -> String {
+        AppLocalization.string("schedule.description.length", table: "Errors")
+    }
+}

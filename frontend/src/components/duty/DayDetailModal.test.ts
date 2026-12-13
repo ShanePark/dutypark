@@ -116,6 +116,12 @@ vi.mock('@/components/duty/ScheduleForm.vue', async () => {
               ;(props.form as { content: string }).content = event.value
             },
           }),
+          h('button', {
+            'data-test': 'type-description',
+            onClick: (event: { value: string }) => {
+              ;(props.form as { description: string }).description = event.value
+            },
+          }),
         ])
       },
     }),
@@ -283,6 +289,27 @@ describe('DayDetailModal save outcome (A5)', () => {
     triggerHost(button(root, node => node.props['data-test'] === 'type-title', 'title input'), 'onClick', { value: '회의 2' })
     await flush()
     expect(inlineError(root)).toBeNull()
+  })
+
+  it('does not save a description longer than 5,000 characters', async () => {
+    const { root, created } = mountModal({ canEdit: true })
+    await flush()
+    await openEditorWithTitle(root)
+    const typeDescription = (value: string) => triggerHost(
+      button(root, node => node.props['data-test'] === 'type-description', 'description input'), 'onClick', { value },
+    )
+    const save = () => button(root, node => node.props['aria-label'] === 'duty.schedule.actions.save', 'save')
+
+    typeDescription('a'.repeat(5001))
+    await flush()
+    expect(save().props.disabled).toBe(true)
+    triggerHost(save(), 'onClick')
+    await flush()
+    expect(created).toHaveLength(0)
+
+    typeDescription('a'.repeat(5000))
+    await flush()
+    expect(save().props.disabled).toBe(false)
   })
 })
 

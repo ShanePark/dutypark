@@ -1150,15 +1150,20 @@ private struct TeamScheduleEditor: View {
             }
             .id(TeamScheduleField.content)
             formRow("team.view.schedule.form.descriptionLabel", alignment: .top) {
-                TextField(
-                    teamLocalized("team.view.schedule.form.descriptionPlaceholder"),
-                    text: $draft.description,
-                    axis: .vertical
-                )
-                .font(DPFont.light(size: 15, relativeTo: .body))
-                .lineLimit(2...4)
-                .focused($focusedField, equals: .description)
-                .dpInputChrome()
+                VStack(alignment: .leading, spacing: DPSpacing.extraSmall) {
+                    TextField(
+                        teamLocalized("team.view.schedule.form.descriptionPlaceholder"),
+                        text: $draft.description,
+                        axis: .vertical
+                    )
+                    .font(DPFont.light(size: 15, relativeTo: .body))
+                    .lineLimit(2...4)
+                    .focused($focusedField, equals: .description)
+                    .dpInputChrome(isInvalid: draft.isDescriptionTooLong)
+                    if draft.isDescriptionTooLong {
+                        DPInlineErrorMessage(ScheduleDescriptionPolicy.lengthErrorMessage())
+                    }
+                }
             }
             .id(TeamScheduleField.description)
             formRow("team.view.schedule.form.startDate", alignment: .top) {

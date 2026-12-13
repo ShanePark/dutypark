@@ -3438,15 +3438,20 @@ private struct ScheduleEditorView<Header: View>: View {
             scheduleDateSection
 
             formRow("calendar.schedule.description", alignment: .top) {
-                TextField(
-                    CalendarLocalization.text("calendar.schedule.description.placeholder"),
-                    text: $description,
-                    axis: .vertical
-                )
-                .font(DPFont.light(size: 15, relativeTo: .body))
-                .focused($focusedField, equals: .details)
-                .lineLimit(2...4)
-                .dpInputChrome()
+                VStack(alignment: .leading, spacing: DPSpacing.extraSmall) {
+                    TextField(
+                        CalendarLocalization.text("calendar.schedule.description.placeholder"),
+                        text: $description,
+                        axis: .vertical
+                    )
+                    .font(DPFont.light(size: 15, relativeTo: .body))
+                    .focused($focusedField, equals: .details)
+                    .lineLimit(2...4)
+                    .dpInputChrome(isInvalid: isDescriptionTooLong)
+                    if isDescriptionTooLong {
+                        DPInlineErrorMessage(ScheduleDescriptionPolicy.lengthErrorMessage())
+                    }
+                }
             }
             .id(Field.details)
 
@@ -3979,7 +3984,12 @@ private struct ScheduleEditorView<Header: View>: View {
         interactionsDisabled
             || content.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
             || content.count > 50
+            || isDescriptionTooLong
             || end < start
+    }
+
+    private var isDescriptionTooLong: Bool {
+        !ScheduleDescriptionPolicy.isWithinLimit(description)
     }
 
     private var interactionsDisabled: Bool {

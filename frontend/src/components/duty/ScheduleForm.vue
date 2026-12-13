@@ -43,6 +43,7 @@ import CharacterCounter from '@/components/common/CharacterCounter.vue'
 import FriendTagSelector from '@/components/common/FriendTagSelector.vue'
 import DatePickerField from '@/components/common/DatePickerField.vue'
 import { useTouchedFields } from '@/composables/useTouchedFields'
+import { isScheduleDescriptionTooLong } from '@/utils/scheduleDescription'
 import type { NormalizedAttachment, TaggableFriend } from '@/types'
 import type { CalendarVisibility } from '@/utils/visibility'
 
@@ -145,6 +146,8 @@ const isTitleMissing = computed(() => !props.form.content.trim())
 const isTimeRangeInvalid = computed(() =>
   isRangeInvalid(props.form.startDateTime, props.form.endDateTime)
 )
+// Saved trimmed, so only the trimmed text counts against the limit.
+const isDescriptionTooLong = computed(() => isScheduleDescriptionTooLong(props.form.description.trim()))
 
 // A5: a field shows as invalid only once the user has left it empty or changed the range.
 const { touch, showInvalid } = useTouchedFields<'title' | 'range'>()
@@ -304,12 +307,23 @@ defineExpose({
 
     <div class="schedule-form__row schedule-form__row--top">
       <label class="schedule-form__label schedule-form__label--top text-sm text-dp-text-secondary">{{ t('duty.schedule.fields.description') }}</label>
-      <textarea
-        v-model="form.description"
-        rows="2"
-        class="schedule-form__input schedule-form__textarea schedule-form__control w-full px-3 sm:py-2 rounded-lg focus:ring-2 focus:ring-dp-accent form-control"
-        :placeholder="t('duty.schedule.placeholders.description')"
-      ></textarea>
+      <!-- No maxlength: it would silently cut pasted text, so an overlong description is flagged instead. -->
+      <div class="schedule-form__control">
+        <textarea
+          v-model="form.description"
+          rows="2"
+          class="schedule-form__input schedule-form__textarea w-full px-3 sm:py-2 rounded-lg focus:ring-2 focus:ring-dp-accent form-control"
+          :placeholder="t('duty.schedule.placeholders.description')"
+          :aria-invalid="isDescriptionTooLong"
+        ></textarea>
+        <p
+          v-if="isDescriptionTooLong"
+          data-test="description-length-error"
+          class="mt-1 text-xs text-dp-danger"
+        >
+          {{ t('apiErrors.schedule.description.length') }}
+        </p>
+      </div>
     </div>
 
     <div class="schedule-form__row schedule-form__row--top">

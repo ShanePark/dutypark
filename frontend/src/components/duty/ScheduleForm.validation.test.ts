@@ -4,6 +4,7 @@ import {
   createHostWrapper,
   findHostNode,
   findHostNodes,
+  hostText,
   mountHost,
   triggerHost,
   type HostNode,
@@ -121,5 +122,36 @@ describe('ScheduleForm validation timing (A5)', () => {
     expect(state.endDateTime).toBe('2026-11-29T08:00')
     expect(datePickers(root).map(node => node.props['data-invalid'])).toEqual([true, true])
     expect(timeInputs(root).map(node => node.props['aria-invalid'])).toEqual([true, true])
+  })
+})
+
+describe('ScheduleForm description length', () => {
+  function descriptionInput(root: HostNode): HostNode {
+    const node = findHostNode(root, candidate => candidate.type === 'textarea')
+    if (!node) throw new Error('Could not find the description input')
+    return node
+  }
+
+  function lengthError(root: HostNode): HostNode | null {
+    return findHostNode(root, node => node.props['data-test'] === 'description-length-error')
+  }
+
+  it('accepts a description of exactly 5,000 characters without truncating input', async () => {
+    const { root, state } = mountForm({ content: '회의', startDateTime: '2026-11-29T00:00', endDateTime: '2026-11-29T00:00' })
+    triggerHost(descriptionInput(root), 'onInput', { target: { value: 'a'.repeat(5000) } })
+    await nextTick()
+    expect(state.description).toHaveLength(5000)
+    expect(descriptionInput(root).props.maxlength).toBeUndefined()
+    expect(descriptionInput(root).props['aria-invalid']).toBe(false)
+    expect(lengthError(root)).toBeNull()
+  })
+
+  it('flags a description longer than 5,000 characters instead of cutting it', async () => {
+    const { root, state } = mountForm({ content: '회의', startDateTime: '2026-11-29T00:00', endDateTime: '2026-11-29T00:00' })
+    triggerHost(descriptionInput(root), 'onInput', { target: { value: 'a'.repeat(5001) } })
+    await nextTick()
+    expect(state.description).toHaveLength(5001)
+    expect(descriptionInput(root).props['aria-invalid']).toBe(true)
+    expect(hostText(lengthError(root)!)).toContain('apiErrors.schedule.description.length')
   })
 })

@@ -1895,6 +1895,11 @@ final class CalendarViewModel: ObservableObject {
             emit(.warning)
             return false
         }
+        guard ScheduleDescriptionPolicy.isWithinLimit(description) else {
+            errorMessage = ScheduleDescriptionPolicy.lengthErrorMessage()
+            emit(.warning)
+            return false
+        }
         guard !contentFilter.isBlocked(trimmed, description) else {
             errorMessage = CalendarLocalization.text("calendar.error.contentFilter")
             emit(.error)

@@ -1729,6 +1729,22 @@
         }
       }
     },
+    "schedule.description.length" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schedule descriptions can be up to 5,000 characters."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일정 설명은 5,000자까지 입력할 수 있습니다."
+          }
+        }
+      }
+    },
     "schedule.tag.notFriend" : {
       "localizations" : {
         "en" : {
