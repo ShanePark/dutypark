@@ -796,6 +796,7 @@ final class TeamManageViewModel: ObservableObject {
     @Published var showsSuccess = false
     @Published var memberSearchPresented = false
     @Published var invitationSentNotice: String?
+    private var pendingInvitationNotice: String?
     @Published var dutyEditorPresented = false
     @Published var batchUploadPresented = false
     @Published var editingDutyType: DutyTypeDTO?
@@ -1053,11 +1054,19 @@ final class TeamManageViewModel: ObservableObject {
     /// An invitation leaves the roster unchanged until the member accepts it,
     /// so the screen only confirms that it was sent.
     func invitationSent(to candidate: MemberInviteCandidateDTO) {
-        invitationSentNotice = String(
+        pendingInvitationNotice = String(
             format: teamLocalized("team.memberSearch.addedSuccess"),
             locale: AppLocalization.locale,
             candidate.name
         )
+    }
+
+    /// UIKit drops an alert presented while the search cover is still animating out,
+    /// so the confirmation waits until the cover has fully dismissed.
+    func memberSearchDidDismiss() {
+        guard let notice = pendingInvitationNotice else { return }
+        pendingInvitationNotice = nil
+        invitationSentNotice = notice
     }
 
     func upload(fileURL: URL, year: Int, month: Int) async -> TeamBatchResultDTO? {

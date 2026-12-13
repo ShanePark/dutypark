@@ -554,11 +554,28 @@ struct TeamFeatureTests {
 
         #expect(viewModel.team?.members == membersBefore)
         #expect(viewModel.team?.members.contains { $0.id == 9 } == false)
+        // An alert cannot appear while the search cover is still closing, so the notice waits for it.
+        #expect(viewModel.invitationSentNotice == nil)
+
+        viewModel.memberSearchDidDismiss()
+
         #expect(viewModel.invitationSentNotice == String(
             format: teamLocalized("team.memberSearch.addedSuccess"),
             locale: AppLocalization.locale,
             "New member"
         ))
+    }
+
+    @Test @MainActor
+    func closingTheMemberSearchWithoutAnInvitationShowsNoNotice() {
+        let viewModel = TeamManageViewModel(
+            teamID: 7,
+            repository: TeamRepository(client: makeClient())
+        )
+
+        viewModel.memberSearchDidDismiss()
+
+        #expect(viewModel.invitationSentNotice == nil)
     }
 
     @Test @MainActor

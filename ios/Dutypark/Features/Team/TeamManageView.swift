@@ -65,7 +65,10 @@ struct TeamManageView: View {
         .onChange(of: viewModel.team) { _, team in
             if let team { onTeamChanged(team) }
         }
-        .fullScreenCover(isPresented: $viewModel.memberSearchPresented) {
+        .fullScreenCover(
+            isPresented: $viewModel.memberSearchPresented,
+            onDismiss: { viewModel.memberSearchDidDismiss() }
+        ) {
             DPModalOverlay(
                 onDismiss: { viewModel.memberSearchPresented = false },
                 closeOnBackdrop: true,
