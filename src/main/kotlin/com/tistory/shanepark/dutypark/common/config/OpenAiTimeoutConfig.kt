@@ -13,7 +13,9 @@ import org.springframework.core.env.Environment
 import org.springframework.util.StringUtils
 import java.util.concurrent.TimeUnit
 
-@Configuration
+// Spring Framework rejects CGLIB enhancement of Kotlin configuration classes whose
+// constructors declare default values; these @Bean methods never call each other.
+@Configuration(proxyBeanMethods = false)
 class OpenAiTimeoutConfig @Autowired constructor(
     private val aiProperties: AiProperties,
     @Value("\${spring.ai.openai.project-id:}") private val commonProjectId: String = "",
