@@ -2,6 +2,7 @@ package com.tistory.shanepark.dutypark.member.block.service
 
 import com.tistory.shanepark.dutypark.DutyparkIntegrationTest
 import com.tistory.shanepark.dutypark.common.exceptions.BadRequestException
+import com.tistory.shanepark.dutypark.common.exceptions.ForbiddenException
 import com.tistory.shanepark.dutypark.member.block.repository.MemberBlockRepository
 import com.tistory.shanepark.dutypark.member.domain.entity.FriendRequest
 import com.tistory.shanepark.dutypark.member.domain.entity.Member
@@ -337,10 +338,10 @@ class BlockServiceIntegrationTest : DutyparkIntegrationTest() {
         blockService.block(blocker.id!!, blocked.id!!)
         flushAndClear()
 
-        val exception = assertThrows<IllegalArgumentException> {
+        val exception = assertThrows<ForbiddenException> {
             todoService.completeTodo(loginMember(blocked), todo.id)
         }
-        assertThat(exception.message).isEqualTo("Todo status change is not allowed")
+        assertThat(exception.message).isEqualTo("todo.forbidden")
     }
 
     @Test

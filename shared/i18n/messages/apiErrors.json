@@ -744,6 +744,12 @@
     "web": ["apiErrors.todo.assignee.notParticipant"],
     "ios": ["Errors/todo.assignee.notParticipant"]
   },
+  "apiErrors.todo.forbidden": {
+    "ko": "이 할 일을 변경할 권한이 없습니다.",
+    "en": "You don't have permission to change this to-do.",
+    "web": ["apiErrors.todo.forbidden"],
+    "ios": ["Errors/todo.forbidden"]
+  },
   "apiErrors.todo.reorder.orderedIds.required": {
     "ko": "같은 상태에서 순서를 바꾸려면 정렬된 할 일 ID 목록이 필요합니다.",
     "en": "The reordered to-do ID list is required.",

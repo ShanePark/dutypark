@@ -995,6 +995,7 @@ export default {
       assignee: {
         notParticipant: 'Only people on this to-do can be assigned.',
       },
+      forbidden: "You don't have permission to change this to-do.",
       reorder: {
         orderedIds: {
           required: 'The reordered to-do ID list is required.',

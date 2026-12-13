@@ -2001,6 +2001,22 @@
         }
       }
     },
+    "todo.forbidden" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You don't have permission to change this to-do."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 할 일을 변경할 권한이 없습니다."
+          }
+        }
+      }
+    },
     "todo.reorder.orderedIds.required" : {
       "localizations" : {
         "en" : {

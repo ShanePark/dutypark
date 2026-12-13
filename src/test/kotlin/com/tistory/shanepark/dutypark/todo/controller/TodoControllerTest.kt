@@ -681,7 +681,8 @@ class TodoControllerTest : RestDocsTest() {
                 .content("""{ "assigneeIds": [${owner.id}] }""")
                 .withAuth(stranger)
         )
-            .andExpect(status().isBadRequest)
+            .andExpect(status().isForbidden)
+            .andExpect(jsonPath("$.code").value("todo.forbidden"))
 
         mockMvc.perform(
             RestDocumentationRequestBuilders.put("/api/todos/{id}/assignees", todo.id)
@@ -1155,7 +1156,7 @@ class TodoControllerTest : RestDocsTest() {
     // ========== 403/400 Ownership Violation Tests ==========
 
     @Test
-    fun `editTodo by different member returns 400`() {
+    fun `editTodo by different member returns 403`() {
         val saved = todoRepository.save(
             Todo(
                 member = TestData.member,
@@ -1174,11 +1175,12 @@ class TodoControllerTest : RestDocsTest() {
                 .content(json)
                 .withAuth(TestData.member2)
         )
-            .andExpect(status().isBadRequest)
+            .andExpect(status().isForbidden)
+            .andExpect(jsonPath("$.code").value("todo.forbidden"))
     }
 
     @Test
-    fun `deleteTodo by different member returns 400`() {
+    fun `deleteTodo by different member returns 403`() {
         val saved = todoRepository.save(
             Todo(
                 member = TestData.member,
@@ -1193,11 +1195,13 @@ class TodoControllerTest : RestDocsTest() {
                 .accept(MediaType.APPLICATION_JSON)
                 .withAuth(TestData.member2)
         )
-            .andExpect(status().isBadRequest)
+            .andExpect(status().isForbidden)
+            .andExpect(jsonPath("$.code").value("todo.forbidden"))
+        assertThat(todoRepository.findById(saved.id)).isPresent
     }
 
     @Test
-    fun `completeTodo by different member returns 400`() {
+    fun `completeTodo by different member returns 403`() {
         val saved = todoRepository.save(
             Todo(
                 member = TestData.member,
@@ -1213,11 +1217,12 @@ class TodoControllerTest : RestDocsTest() {
                 .contentType(MediaType.APPLICATION_JSON)
                 .withAuth(TestData.member2)
         )
-            .andExpect(status().isBadRequest)
+            .andExpect(status().isForbidden)
+            .andExpect(jsonPath("$.code").value("todo.forbidden"))
     }
 
     @Test
-    fun `reopenTodo by different member returns 400`() {
+    fun `reopenTodo by different member returns 403`() {
         val saved = todoRepository.save(
             Todo(
                 member = TestData.member,
@@ -1235,11 +1240,12 @@ class TodoControllerTest : RestDocsTest() {
                 .contentType(MediaType.APPLICATION_JSON)
                 .withAuth(TestData.member2)
         )
-            .andExpect(status().isBadRequest)
+            .andExpect(status().isForbidden)
+            .andExpect(jsonPath("$.code").value("todo.forbidden"))
     }
 
     @Test
-    fun `changeStatus by different member returns 400`() {
+    fun `changeStatus by different member returns 403`() {
         val saved = todoRepository.save(
             Todo(
                 member = TestData.member,
@@ -1259,11 +1265,12 @@ class TodoControllerTest : RestDocsTest() {
                 .content(json)
                 .withAuth(TestData.member2)
         )
-            .andExpect(status().isBadRequest)
+            .andExpect(status().isForbidden)
+            .andExpect(jsonPath("$.code").value("todo.forbidden"))
     }
 
     @Test
-    fun `updatePosition by different member returns 400`() {
+    fun `updatePosition by different member returns 403`() {
         val saved = todoRepository.save(
             Todo(
                 member = TestData.member,
@@ -1282,11 +1289,12 @@ class TodoControllerTest : RestDocsTest() {
                 .content(json)
                 .withAuth(TestData.member2)
         )
-            .andExpect(status().isBadRequest)
+            .andExpect(status().isForbidden)
+            .andExpect(jsonPath("$.code").value("todo.forbidden"))
     }
 
     @Test
-    fun `updatePositionsByStatus by different member returns 400`() {
+    fun `updatePositionsByStatus by different member returns 403`() {
         val saved = todoRepository.save(
             Todo(
                 member = TestData.member,
@@ -1306,7 +1314,8 @@ class TodoControllerTest : RestDocsTest() {
                 .content(json)
                 .withAuth(TestData.member2)
         )
-            .andExpect(status().isBadRequest)
+            .andExpect(status().isForbidden)
+            .andExpect(jsonPath("$.code").value("todo.forbidden"))
     }
 
     // ========== 400 Bad Request - Validation Tests ==========

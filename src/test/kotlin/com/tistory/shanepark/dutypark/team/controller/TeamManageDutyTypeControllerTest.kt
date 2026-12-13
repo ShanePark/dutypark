@@ -118,6 +118,25 @@ class TeamManageDutyTypeControllerTest : RestDocsTest() {
     }
 
     @Test
+    fun `add duty type fails on duplicated name`() {
+        setTeamAdmin(TestData.member.id!!)
+        val payload = DutyTypeCreateDto(
+            teamId = TestData.team.id!!,
+            name = TestData.dutyTypes.first().name,
+            color = "#F6D365",
+        )
+
+        mockMvc.perform(
+            MockMvcRequestBuilders.post("/api/teams/manage/{teamId}/duty-types", TestData.team.id!!)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(payload))
+                .withAuth(TestData.member)
+        )
+            .andExpect(status().isBadRequest)
+            .andExpect(jsonPath("$.code").value("dutyType.name.duplicate"))
+    }
+
+    @Test
     fun `non-manager cannot add duty type`() {
         val payload = DutyTypeCreateDto(
             teamId = TestData.team.id!!,

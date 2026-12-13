@@ -159,10 +159,10 @@ class TodoServiceTest {
         `when`(memberRepository.findById(loginMember.id)).thenReturn(Optional.of(member))
         `when`(todoRepository.findById(todoId)).thenReturn(Optional.of(todo))
 
-        val exception = assertThrows<IllegalArgumentException> {
+        val exception = assertThrows<ForbiddenException> {
             todoService.editTodo(loginMember, todoId, "new title", "new content")
         }
-        assertEquals("Todo is not yours", exception.message)
+        assertEquals("todo.forbidden", exception.message)
         verify(otherMember, never()).name
     }
 
@@ -188,10 +188,10 @@ class TodoServiceTest {
         `when`(memberRepository.findById(loginMember.id)).thenReturn(Optional.of(member))
         `when`(todoRepository.findById(todoId)).thenReturn(Optional.of(todo))
 
-        val exception = assertThrows<IllegalArgumentException> {
+        val exception = assertThrows<ForbiddenException> {
             todoService.deleteTodo(loginMember, todoId)
         }
-        assertEquals("Todo is not yours", exception.message)
+        assertEquals("todo.forbidden", exception.message)
     }
 
     @Test
@@ -531,7 +531,7 @@ class TodoServiceTest {
         `when`(memberRepository.findById(loginMember.id)).thenReturn(Optional.of(member))
         `when`(todoRepository.findById(todoId)).thenReturn(Optional.of(todo))
 
-        assertThrows<IllegalArgumentException> {
+        assertThrows<ForbiddenException> {
             todoService.editTodo(
                 loginMember = loginMember,
                 id = todoId,
@@ -849,10 +849,10 @@ class TodoServiceTest {
         `when`(memberRepository.findById(loginMember.id)).thenReturn(Optional.of(member))
         `when`(todoRepository.findById(todoId)).thenReturn(Optional.of(todo))
 
-        val exception = assertThrows<IllegalArgumentException> {
+        val exception = assertThrows<ForbiddenException> {
             todoService.changeStatus(loginMember, todoId, TodoStatus.IN_PROGRESS, listOf(todoId))
         }
-        assertEquals("Todo status change is not allowed", exception.message)
+        assertEquals("todo.forbidden", exception.message)
         verify(otherMember, never()).name
     }
 
@@ -946,10 +946,10 @@ class TodoServiceTest {
         `when`(todoRepository.findById(todoId1)).thenReturn(Optional.of(todo1))
         `when`(todoRepository.findAllById(listOf(todoId1, todoId2))).thenReturn(listOf(todo1, todo2))
 
-        val exception = assertThrows<IllegalArgumentException> {
+        val exception = assertThrows<ForbiddenException> {
             todoService.changeStatus(loginMember, todoId1, TodoStatus.IN_PROGRESS, listOf(todoId1, todoId2))
         }
-        assertEquals("Todo is not yours", exception.message)
+        assertEquals("todo.forbidden", exception.message)
     }
 
     @Test
@@ -1063,10 +1063,10 @@ class TodoServiceTest {
         `when`(memberRepository.findById(loginMember.id)).thenReturn(Optional.of(member))
         `when`(todoRepository.findAllById(listOf(todoId))).thenReturn(listOf(todo))
 
-        val exception = assertThrows<IllegalArgumentException> {
+        val exception = assertThrows<ForbiddenException> {
             todoService.updatePositionsByStatus(loginMember, TodoStatus.TODO, listOf(todoId))
         }
-        assertEquals("Todo is not yours", exception.message)
+        assertEquals("todo.forbidden", exception.message)
     }
 
     // ========== completeTodo Edge Cases ==========
@@ -1131,10 +1131,10 @@ class TodoServiceTest {
         `when`(memberRepository.findById(loginMember.id)).thenReturn(Optional.of(member))
         `when`(todoRepository.findById(todoId)).thenReturn(Optional.of(todo))
 
-        val exception = assertThrows<IllegalArgumentException> {
+        val exception = assertThrows<ForbiddenException> {
             todoService.completeTodo(loginMember, todoId)
         }
-        assertEquals("Todo status change is not allowed", exception.message)
+        assertEquals("todo.forbidden", exception.message)
     }
 
     @Test
@@ -1169,10 +1169,10 @@ class TodoServiceTest {
         `when`(memberRepository.findById(loginMember.id)).thenReturn(Optional.of(member))
         `when`(todoRepository.findById(todoId)).thenReturn(Optional.of(todo))
 
-        val exception = assertThrows<IllegalArgumentException> {
+        val exception = assertThrows<ForbiddenException> {
             todoService.reopenTodo(loginMember, todoId)
         }
-        assertEquals("Todo status change is not allowed", exception.message)
+        assertEquals("todo.forbidden", exception.message)
     }
 
     @Test
@@ -1480,10 +1480,10 @@ class TodoServiceTest {
         `when`(memberRepository.findById(loginMember.id)).thenReturn(Optional.of(member))
         `when`(todoRepository.findAllById(listOf(id1, id2))).thenReturn(listOf(todo1, todo2))
 
-        val exception = assertThrows<IllegalArgumentException> {
+        val exception = assertThrows<ForbiddenException> {
             todoService.updatePosition(loginMember, listOf(id1, id2))
         }
-        assertEquals("Todo is not yours", exception.message)
+        assertEquals("todo.forbidden", exception.message)
     }
 
     // ========== updatePositionsByStatus Edge Cases ==========
@@ -2101,10 +2101,10 @@ class TodoServiceTest {
         `when`(memberRepository.findById(loginMember.id)).thenReturn(Optional.of(member))
         `when`(todoRepository.findAllById(listOf(todoId))).thenReturn(listOf(todo))
 
-        val exception = assertThrows<IllegalArgumentException> {
+        val exception = assertThrows<ForbiddenException> {
             todoService.updatePositionsByStatus(loginMember, TodoStatus.TODO, listOf(todoId))
         }
-        assertEquals("Todo is not yours", exception.message)
+        assertEquals("todo.forbidden", exception.message)
     }
 
     @Test
@@ -2648,11 +2648,11 @@ class TodoServiceTest {
         todo.addTag(tagged)
         stubReplace(todo)
 
-        val exception = assertThrows<IllegalArgumentException> {
+        val exception = assertThrows<ForbiddenException> {
             todoService.replaceAssignees(loginMember, todo.id, listOf(owner.id!!, tagged.id!!))
         }
 
-        assertEquals("Todo assignment is not allowed", exception.message)
+        assertEquals("todo.forbidden", exception.message)
         assertFalse(todo.ownerAssigned)
         assertFalse(todo.isAssigned(tagged))
         assertTrue(publishedEvents().isEmpty())

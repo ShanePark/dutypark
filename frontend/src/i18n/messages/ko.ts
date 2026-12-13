@@ -995,6 +995,7 @@ export default {
       assignee: {
         notParticipant: '이 할 일에 참여 중인 사람만 담당자로 지정할 수 있습니다.',
       },
+      forbidden: '이 할 일을 변경할 권한이 없습니다.',
       reorder: {
         orderedIds: {
           required: '같은 상태에서 순서를 바꾸려면 정렬된 할 일 ID 목록이 필요합니다.',

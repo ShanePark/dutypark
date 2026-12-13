@@ -70,7 +70,7 @@ class DutyTypeService(
         val abbreviation = DutyAbbreviation.normalizeAndValidate(dutyTypeCreateDto.abbreviation)
         abbreviation?.let(publicContentService::validateContent)
         if (team.dutyTypes.any { it.name == dutyTypeCreateDto.name }) {
-            throw IllegalArgumentException("DutyType already exists")
+            throw IllegalArgumentException("dutyType.name.duplicate")
         }
         DutyColorPalette.validate(dutyTypeCreateDto.color)
         return team.addDutyType(dutyTypeCreateDto.name, dutyTypeCreateDto.color).also {
