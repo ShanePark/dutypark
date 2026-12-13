@@ -35,7 +35,6 @@ protocol NativeOAuthAuthenticating: AnyObject {
 
 @MainActor
 protocol KakaoOAuthSDK: AnyObject {
-    var isLoginAvailable: Bool { get }
     func loginWithKakaoTalk(completion: @escaping (String?, Error?) -> Void)
     func handle(url: URL) -> Bool
 }
@@ -99,7 +98,7 @@ protocol NativeOAuthProvider: AnyObject {
 }
 
 @MainActor
-private final class KakaoNativeOAuthProvider: NativeOAuthProvider {
+final class KakaoNativeOAuthProvider: NativeOAuthProvider {
     let provider: OAuthProvider = .kakao
     private let sdk: KakaoOAuthSDK
 
@@ -107,16 +106,12 @@ private final class KakaoNativeOAuthProvider: NativeOAuthProvider {
         self.sdk = sdk
     }
 
-    var isAvailable: Bool {
-        sdk.isLoginAvailable
-    }
+    /// KakaoTalk is not probed up front: a login attempt that it cannot
+    /// handle fails with `NotSupported`, which maps to `providerUnavailable`.
+    let isAvailable = true
 
     func authenticate() async throws -> NativeOAuthCredential {
-        guard isAvailable else {
-            throw MobileOAuthError.provider("provider_failed")
-        }
-
-        return try await withCheckedThrowingContinuation { continuation in
+        try await withCheckedThrowingContinuation { continuation in
             sdk.loginWithKakaoTalk { accessToken, error in
                 if let error {
                     continuation.resume(throwing: NativeOAuthErrorMapping.kakao(error))
@@ -192,7 +187,9 @@ private final class NaverNativeOAuthProvider: NativeOAuthProvider {
 /// are handled here while unknown auth errors remain visible as failures.
 nonisolated enum NativeOAuthErrorMapping {
     static let providerFailure = MobileOAuthError.provider("auth.oauth.mobile.provider.failed")
-    private static let providerUnavailable = MobileOAuthError.provider(
+    /// The provider app cannot handle native login (for example, it is not
+    /// installed), so the caller can continue with the web authorization flow.
+    static let providerUnavailable = MobileOAuthError.provider(
         "auth.oauth.mobile.provider.unavailable"
     )
 
@@ -271,12 +268,10 @@ nonisolated enum NativeOAuthErrorMapping {
 
 @MainActor
 private final class LiveKakaoOAuthSDK: KakaoOAuthSDK {
-    var isLoginAvailable: Bool {
-        UserApi.isKakaoTalkLoginAvailable()
-    }
-
     func loginWithKakaoTalk(completion: @escaping (String?, Error?) -> Void) {
-        UserApi.shared.loginWithKakaoTalk(launchMethod: .UniversalLink) { token, error in
+        // `.UniversalLink` would open the link in Safari when KakaoTalk is
+        // missing; `.UniversalLinkOnly` fails with `NotSupported` instead.
+        UserApi.shared.loginWithKakaoTalk(launchMethod: .UniversalLinkOnly) { token, error in
             completion(token?.accessToken, error)
         }
     }

@@ -245,11 +245,12 @@ final class MobileOAuthClient {
     func login(provider: OAuthProvider) async throws -> MobileOAuthLoginOutcome {
         guard provider != .apple else { throw MobileOAuthError.invalidAuthorizationURL }
 
-        if try await shouldUseNative(provider: provider) {
+        if try await shouldUseNative(provider: provider),
+           let credential = try await nativeCredential(for: provider) {
             let response = try await exchangeNative(
                 provider: provider,
                 purpose: "LOGIN",
-                credential: try await nativeOAuth.authenticate(provider: provider)
+                credential: credential
             )
             if response.signupRequired, let uuid = response.signupUuid {
                 return .signup(uuid: uuid)
@@ -295,11 +296,12 @@ final class MobileOAuthClient {
     func link(provider: OAuthProvider) async throws {
         guard provider != .apple else { throw MobileOAuthError.invalidAuthorizationURL }
 
-        if try await shouldUseNative(provider: provider) {
+        if try await shouldUseNative(provider: provider),
+           let credential = try await nativeCredential(for: provider) {
             let response = try await exchangeNative(
                 provider: provider,
                 purpose: "LINK",
-                credential: try await nativeOAuth.authenticate(provider: provider)
+                credential: credential
             )
             guard !response.signupRequired else {
                 throw MobileOAuthError.invalidCallback
@@ -405,6 +407,17 @@ final class MobileOAuthClient {
             // A server that predates the native exchange contract continues
             // through the existing authorization URL flow.
             return false
+        }
+    }
+
+    /// Returns `nil` when the provider app cannot handle native login, so the
+    /// caller continues with the web flow. Cancellation and other failures
+    /// still propagate.
+    private func nativeCredential(for provider: OAuthProvider) async throws -> NativeOAuthCredential? {
+        do {
+            return try await nativeOAuth.authenticate(provider: provider)
+        } catch let error as MobileOAuthError where error == NativeOAuthErrorMapping.providerUnavailable {
+            return nil
         }
     }
 

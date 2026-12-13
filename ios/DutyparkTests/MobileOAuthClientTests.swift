@@ -52,7 +52,11 @@ final class MobileOAuthClientTests: XCTestCase {
         let web = OAuthWebAuthenticatorStub(
             callback: URL(string: "dutypark://oauth/callback?code=one-time-code")!
         )
-        let client = MobileOAuthClient(client: makeClient(), webAuthenticator: web)
+        let client = MobileOAuthClient(
+            client: makeClient(),
+            webAuthenticator: web,
+            nativeOAuth: NativeOAuthAuthenticatorStub(availableProviders: [])
+        )
 
         let outcome = try await client.login(provider: .kakao)
 
@@ -422,6 +426,121 @@ final class MobileOAuthClientTests: XCTestCase {
     }
 
     @MainActor
+    func testNativeProviderAppUnavailableFallsBackToWebLogin() async throws {
+        let recorder = OAuthRequestRecorder()
+        OAuthURLProtocolStub.handler = { request in
+            try recorder.response(for: request)
+        }
+        let web = OAuthWebAuthenticatorStub(
+            callback: URL(string: "dutypark://oauth/callback?code=web-code")!
+        )
+        let native = NativeOAuthAuthenticatorStub(
+            availableProviders: [.kakao],
+            error: NativeOAuthErrorMapping.providerUnavailable
+        )
+        let client = MobileOAuthClient(
+            client: makeClient(),
+            webAuthenticator: web,
+            nativeOAuth: native
+        )
+
+        let outcome = try await client.login(provider: .kakao)
+
+        XCTAssertEqual(outcome, .authenticated)
+        XCTAssertEqual(native.authenticatedProviders, [.kakao])
+        XCTAssertEqual(web.openedURL?.host, "accounts.example")
+        XCTAssertEqual(recorder.requests.map(\.url?.path), [
+            "/api/auth/mobile/oauth/native/capabilities",
+            "/api/auth/mobile/oauth/authorize",
+            "/api/auth/mobile/oauth/exchange",
+        ])
+        let authorize = try XCTUnwrap(Self.jsonBody(recorder.requests[1]))
+        XCTAssertEqual(authorize["provider"] as? String, "KAKAO")
+        XCTAssertEqual(authorize["purpose"] as? String, "LOGIN")
+    }
+
+    @MainActor
+    func testNativeProviderAppUnavailableFallsBackToWebLink() async throws {
+        let recorder = OAuthRequestRecorder()
+        OAuthURLProtocolStub.handler = { request in
+            try recorder.response(for: request)
+        }
+        let web = OAuthWebAuthenticatorStub(
+            callback: URL(string: "dutypark://oauth/callback?linked=success")!
+        )
+        let native = NativeOAuthAuthenticatorStub(
+            availableProviders: [.kakao],
+            error: NativeOAuthErrorMapping.providerUnavailable
+        )
+        let client = MobileOAuthClient(
+            client: makeClient(),
+            webAuthenticator: web,
+            nativeOAuth: native
+        )
+
+        try await client.link(provider: .kakao)
+
+        XCTAssertEqual(native.authenticatedProviders, [.kakao])
+        XCTAssertEqual(web.openedURL?.host, "accounts.example")
+        XCTAssertEqual(recorder.requests.map(\.url?.path), [
+            "/api/auth/mobile/oauth/native/capabilities",
+            "/api/auth/mobile/oauth/authorize",
+        ])
+        let authorize = try XCTUnwrap(Self.jsonBody(recorder.requests[1]))
+        XCTAssertEqual(authorize["provider"] as? String, "KAKAO")
+        XCTAssertEqual(authorize["purpose"] as? String, "LINK")
+    }
+
+    @MainActor
+    func testNativeLinkCancellationDoesNotFallBackToWeb() async throws {
+        let recorder = OAuthRequestRecorder()
+        OAuthURLProtocolStub.handler = { request in
+            try recorder.response(for: request)
+        }
+        let web = OAuthWebAuthenticatorStub(
+            callback: URL(string: "dutypark://oauth/callback?linked=success")!
+        )
+        let native = NativeOAuthAuthenticatorStub(
+            availableProviders: [.kakao],
+            error: MobileOAuthError.cancelled
+        )
+        let client = MobileOAuthClient(
+            client: makeClient(),
+            webAuthenticator: web,
+            nativeOAuth: native
+        )
+
+        do {
+            try await client.link(provider: .kakao)
+            XCTFail("Expected native cancellation")
+        } catch MobileOAuthError.cancelled {
+            XCTAssertNil(web.openedURL)
+        } catch {
+            XCTFail("Unexpected error: \(error)")
+        }
+        XCTAssertEqual(recorder.requests.map(\.url?.path), [
+            "/api/auth/mobile/oauth/native/capabilities",
+        ])
+    }
+
+    /// KakaoTalk installation is no longer probed up front; the login attempt
+    /// itself reports an app that cannot handle it as unavailable.
+    @MainActor
+    func testConfiguredKakaoIsAvailableWithoutPreCheckAndReportsUnsupportedAppAsUnavailable() async {
+        let sdk = KakaoOAuthSDKStub(error: SdkError(reason: .NotSupported))
+        let nativeOAuth = NativeOAuthClient(providers: [KakaoNativeOAuthProvider(sdk: sdk)])
+
+        XCTAssertTrue(nativeOAuth.isAvailable(for: .kakao))
+        do {
+            _ = try await nativeOAuth.authenticate(provider: .kakao)
+            XCTFail("Expected unsupported KakaoTalk login to fail")
+        } catch {
+            XCTAssertEqual(error as? MobileOAuthError, NativeOAuthErrorMapping.providerUnavailable)
+        }
+        XCTAssertEqual(sdk.loginCount, 1)
+    }
+
+    @MainActor
     func testLinkRefreshesExpiredSessionBeforeOpeningProvider() async throws {
         let recorder = OAuthRequestRecorder(challengeFirstLinkAuthorize: true)
         OAuthURLProtocolStub.handler = { request in
@@ -430,7 +549,11 @@ final class MobileOAuthClientTests: XCTestCase {
         let web = OAuthWebAuthenticatorStub(
             callback: URL(string: "dutypark://oauth/callback?linked=success")!
         )
-        let client = MobileOAuthClient(client: makeClient(), webAuthenticator: web)
+        let client = MobileOAuthClient(
+            client: makeClient(),
+            webAuthenticator: web,
+            nativeOAuth: NativeOAuthAuthenticatorStub(availableProviders: [])
+        )
 
         try await client.link(provider: .naver)
 
@@ -708,6 +831,23 @@ private final class NativeOAuthAuthenticatorStub: NativeOAuthAuthenticating {
             throw MobileOAuthError.provider("provider_failed")
         }
         return credential
+    }
+
+    func handle(url: URL) -> Bool { false }
+}
+
+@MainActor
+private final class KakaoOAuthSDKStub: KakaoOAuthSDK {
+    private let error: Error
+    private(set) var loginCount = 0
+
+    init(error: Error) {
+        self.error = error
+    }
+
+    func loginWithKakaoTalk(completion: @escaping (String?, Error?) -> Void) {
+        loginCount += 1
+        completion(nil, error)
     }
 
     func handle(url: URL) -> Bool { false }
