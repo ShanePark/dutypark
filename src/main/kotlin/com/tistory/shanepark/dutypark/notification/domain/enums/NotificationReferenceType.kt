@@ -8,4 +8,5 @@ enum class NotificationReferenceType {
     INQUIRY,
     REPORT,
     PROFILE,
+    TEAM,
 }

@@ -15,6 +15,7 @@ nonisolated enum NotificationType: Codable, Hashable, Sendable {
     case inquiryAnswered
     case reportReviewed
     case profileNameReset
+    case teamInviteReceived
     case unknown(String)
 
     var rawValue: String {
@@ -33,6 +34,7 @@ nonisolated enum NotificationType: Codable, Hashable, Sendable {
         case .inquiryAnswered: "INQUIRY_ANSWERED"
         case .reportReviewed: "REPORT_REVIEWED"
         case .profileNameReset: "PROFILE_NAME_RESET"
+        case .teamInviteReceived: "TEAM_INVITE_RECEIVED"
         case .unknown(let value): value
         }
     }
@@ -54,6 +56,7 @@ nonisolated enum NotificationType: Codable, Hashable, Sendable {
         case "INQUIRY_ANSWERED": .inquiryAnswered
         case "REPORT_REVIEWED": .reportReviewed
         case "PROFILE_NAME_RESET": .profileNameReset
+        case "TEAM_INVITE_RECEIVED": .teamInviteReceived
         default: .unknown(value)
         }
     }
@@ -72,6 +75,7 @@ nonisolated enum NotificationReferenceType: Codable, Hashable, Sendable {
     case inquiry
     case report
     case profile
+    case team
     case unknown(String)
 
     var rawValue: String {
@@ -83,6 +87,7 @@ nonisolated enum NotificationReferenceType: Codable, Hashable, Sendable {
         case .inquiry: "INQUIRY"
         case .report: "REPORT"
         case .profile: "PROFILE"
+        case .team: "TEAM"
         case .unknown(let value): value
         }
     }
@@ -97,6 +102,7 @@ nonisolated enum NotificationReferenceType: Codable, Hashable, Sendable {
         case "INQUIRY": .inquiry
         case "REPORT": .report
         case "PROFILE": .profile
+        case "TEAM": .team
         default: .unknown(value)
         }
     }
@@ -123,9 +129,11 @@ nonisolated struct NotificationPayloadDTO: Codable, Equatable, Sendable {
     let changedFields: [String]
     /// `REPORT_REVIEWED` only: `RESOLVED` or `DISMISSED`, kept raw so a new outcome still decodes.
     let outcome: String?
+    /// `TEAM_INVITE_RECEIVED` only: the team's name when the invitation was sent.
+    let teamName: String?
 
     private enum CodingKeys: String, CodingKey {
-        case version, actor, scheduleTitle, todoTitle, subject, scheduleVersion, changedFields, outcome
+        case version, actor, scheduleTitle, todoTitle, subject, scheduleVersion, changedFields, outcome, teamName
     }
 
     init(from decoder: Decoder) throws {
@@ -138,6 +146,7 @@ nonisolated struct NotificationPayloadDTO: Codable, Equatable, Sendable {
         scheduleVersion = try container.decodeIfPresent(Int64.self, forKey: .scheduleVersion)
         changedFields = try container.decodeIfPresent([String].self, forKey: .changedFields) ?? []
         outcome = try container.decodeIfPresent(String.self, forKey: .outcome)
+        teamName = try container.decodeIfPresent(String.self, forKey: .teamName)
     }
 
     func encode(to encoder: Encoder) throws {
@@ -150,6 +159,7 @@ nonisolated struct NotificationPayloadDTO: Codable, Equatable, Sendable {
         try container.encodeIfPresent(scheduleVersion, forKey: .scheduleVersion)
         if !changedFields.isEmpty { try container.encode(changedFields, forKey: .changedFields) }
         try container.encodeIfPresent(outcome, forKey: .outcome)
+        try container.encodeIfPresent(teamName, forKey: .teamName)
     }
 }
 

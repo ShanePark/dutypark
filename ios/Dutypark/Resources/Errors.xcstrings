@@ -1905,6 +1905,22 @@
         }
       }
     },
+    "team.invite.expired" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This team invitation is no longer valid."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "더 이상 유효한 팀 초대가 아닙니다."
+          }
+        }
+      }
+    },
     "team.manage.forbidden" : {
       "localizations" : {
         "en" : {
@@ -1958,13 +1974,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You cannot add a member you blocked or who blocked you."
+            "value" : "You can't send or accept a team invitation if either person has blocked the other."
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "내가 차단했거나 나를 차단한 사용자는 팀에 추가할 수 없습니다."
+            "value" : "서로 차단 관계인 경우 팀 초대를 보내거나 수락할 수 없습니다."
           }
         }
       }

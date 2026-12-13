@@ -487,6 +487,48 @@
     "web": ["team.dutyType.warnings.nameRequired"],
     "ios": ["Team/team.dutyType.warnings.nameRequired"]
   },
+  "team.invite.accept": {
+    "ko": "수락",
+    "en": "Accept",
+    "web": ["team.invite.accept"],
+    "ios": ["Team/team.invite.accept"]
+  },
+  "team.invite.disclosure": {
+    "ko": "팀에 참여하면 팀원들이 내 근무를 볼 수 있고, 팀 관리자가 내 근무를 수정할 수 있습니다.",
+    "en": "If you join, team members can see your duties and team managers can edit them.",
+    "web": ["team.invite.disclosure"],
+    "ios": ["Team/team.invite.disclosure"]
+  },
+  "team.invite.failed": {
+    "ko": "팀 초대를 처리하지 못했습니다.",
+    "en": "Couldn't respond to the team invitation.",
+    "web": ["team.invite.failed"],
+    "ios": ["Team/team.invite.failed"]
+  },
+  "team.invite.joined": {
+    "ko": "팀에 참여했습니다.",
+    "en": "You joined the team.",
+    "web": ["team.invite.joined"],
+    "ios": ["Team/team.invite.joined"]
+  },
+  "team.invite.reject": {
+    "ko": "거절",
+    "en": "Reject",
+    "web": ["team.invite.reject"],
+    "ios": ["Team/team.invite.reject"]
+  },
+  "team.invite.rejected": {
+    "ko": "팀 초대를 거절했습니다.",
+    "en": "You rejected the team invitation.",
+    "web": ["team.invite.rejected"],
+    "ios": ["Team/team.invite.rejected"]
+  },
+  "team.invite.searchHint": {
+    "ko": "이름을 2자 이상 입력해 주세요.",
+    "en": "Enter at least 2 characters of a name.",
+    "web": ["team.invite.searchHint"],
+    "ios": ["Team/team.invite.searchHint"]
+  },
   "team.manage.actions.addDutyType": {
     "ko": "추가",
     "en": "Add",
@@ -494,8 +536,8 @@
     "ios": ["Team/team.manage.actions.addDutyType"]
   },
   "team.manage.actions.addMember": {
-    "ko": "팀원 추가",
-    "en": "Add member",
+    "ko": "팀원 초대",
+    "en": "Invite member",
     "web": ["team.manage.actions.addMember"],
     "ios": ["Team/team.manage.actions.addMember"]
   },
@@ -951,14 +993,14 @@
     "iosArgs": ["name"]
   },
   "team.memberSearch.addFailed": {
-    "ko": "멤버 추가에 실패했습니다.",
-    "en": "Couldn't add the member.",
+    "ko": "초대를 보내지 못했습니다.",
+    "en": "Couldn't send the invitation.",
     "web": ["team.memberSearch.addFailed"],
     "ios": ["Team/team.memberSearch.addFailed"]
   },
   "team.memberSearch.addedSuccess": {
-    "ko": "{name}님이 팀에 추가되었습니다.",
-    "en": "{name} has been added to the team.",
+    "ko": "{name}님에게 초대를 보냈습니다.",
+    "en": "Invitation sent to {name}.",
     "web": ["team.memberSearch.addedSuccess"],
     "ios": ["Team/team.memberSearch.addedSuccess"],
     "iosArgs": ["name"]
@@ -970,8 +1012,8 @@
     "ios": ["Team/team.memberSearch.alreadyAssigned"]
   },
   "team.memberSearch.columns.add": {
-    "ko": "추가",
-    "en": "Add",
+    "ko": "초대",
+    "en": "Invite",
     "web": ["team.memberSearch.columns.add"],
     "ios": ["Team/team.memberSearch.columns.add"]
   },
@@ -982,15 +1024,15 @@
     "ios": ["Team/team.memberSearch.columns.name"]
   },
   "team.memberSearch.confirmAdd": {
-    "ko": "{name}님을 이 팀에 추가할까요?",
-    "en": "Add {name} to this team?",
+    "ko": "{name}님을 이 팀에 초대할까요?",
+    "en": "Invite {name} to this team?",
     "web": ["team.memberSearch.confirmAdd"],
     "ios": ["Team/team.memberSearch.confirmAdd"],
     "iosArgs": ["name"]
   },
   "team.memberSearch.confirmAddTitle": {
-    "ko": "팀원을 추가할까요?",
-    "en": "Add this member?",
+    "ko": "팀원을 초대할까요?",
+    "en": "Invite this member?",
     "web": ["team.memberSearch.confirmAddTitle"],
     "ios": ["Team/team.memberSearch.confirmAddTitle"]
   },
@@ -1015,8 +1057,8 @@
     "ios": ["Team/team.memberSearch.searchPlaceholder"]
   },
   "team.memberSearch.title": {
-    "ko": "팀 멤버 추가",
-    "en": "Add team member",
+    "ko": "팀원 초대",
+    "en": "Invite team member",
     "web": ["team.memberSearch.title"],
     "ios": ["Team/team.memberSearch.title"]
   },
@@ -1130,8 +1172,8 @@
     "web": ["team.view.createTeam.title"]
   },
   "team.view.emptyDescription": {
-    "ko": "팀 관리자에게 회원 추가를 요청하거나 새 팀을 만들어 보세요.",
-    "en": "Ask a team manager to add you or create a new team.",
+    "ko": "팀 관리자에게 초대를 요청하거나 새 팀을 만들어 보세요.",
+    "en": "Ask a team manager to invite you or create a new team.",
     "web": ["team.view.emptyDescription"],
     "ios": ["Team/team.view.emptyDescription"]
   },

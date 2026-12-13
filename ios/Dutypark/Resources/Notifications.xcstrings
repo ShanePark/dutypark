@@ -929,6 +929,38 @@
         }
       }
     },
+    "notifications.items.teamInviteReceived" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ invited you to join \"%@\"."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@님이 \"%@\" 팀에 초대했습니다."
+          }
+        }
+      }
+    },
+    "notifications.items.teamInviteReceivedFallback" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You were invited to join \"%@\"."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "\"%@\" 팀에 초대되었습니다."
+          }
+        }
+      }
+    },
     "notifications.items.todoAssigned" : {
       "localizations" : {
         "en" : {

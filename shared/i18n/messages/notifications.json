@@ -298,6 +298,21 @@
     "en": "Someone",
     "web": ["notifications.items.someone"]
   },
+  "notifications.items.teamInviteReceived.v1": {
+    "ko": "{actorName}님이 \"{teamName}\" 팀에 초대했습니다.",
+    "en": "{actorName} invited you to join \"{teamName}\".",
+    "web": ["notifications.items.teamInviteReceived.v1"],
+    "ios": ["Localizable/notifications.items.teamInviteReceived", "Notifications/notifications.items.teamInviteReceived"],
+    "iosArgs": ["actorName", "teamName"],
+    "iosPositional": false
+  },
+  "notifications.items.teamInviteReceivedFallback.v1": {
+    "ko": "\"{teamName}\" 팀에 초대되었습니다.",
+    "en": "You were invited to join \"{teamName}\".",
+    "web": ["notifications.items.teamInviteReceivedFallback.v1"],
+    "ios": ["Localizable/notifications.items.teamInviteReceivedFallback", "Notifications/notifications.items.teamInviteReceivedFallback"],
+    "iosArgs": ["teamName"]
+  },
   "notifications.items.todoAssigned.v1": {
     "ko": "{actorName}님이 회원님을 \"{todoTitle}\" 할 일의 담당자로 지정했습니다.",
     "en": "{actorName} assigned you to the to-do \"{todoTitle}\".",

@@ -10,6 +10,7 @@ import com.tistory.shanepark.dutypark.notification.domain.payload.FriendRequestR
 import com.tistory.shanepark.dutypark.notification.domain.payload.InquiryAnsweredPayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.NotificationPayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.ProfileNameResetPayload
+import com.tistory.shanepark.dutypark.notification.domain.payload.TeamInviteReceivedPayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.ReportReviewedPayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.NotificationActorSnapshot
 import com.tistory.shanepark.dutypark.notification.domain.payload.ScheduleUpdatedPayload
@@ -405,6 +406,26 @@ class ApnsPushServiceTest {
 
         assertThat(alertOf(service, NotificationType.TODO_ASSIGNED, payload))
             .isEqualTo("notifications.items.todoAssignedFallback" to listOf("보고서 정리"))
+    }
+
+    @Test
+    fun `TEAM_INVITE_RECEIVED passes actor and team name and falls back without actor`() {
+        val service = disabledService()
+
+        assertThat(
+            alertOf(
+                service,
+                NotificationType.TEAM_INVITE_RECEIVED,
+                TeamInviteReceivedPayload(actor = NotificationActorSnapshot("Shane", false, 0), teamName = "야간조"),
+            )
+        ).isEqualTo("notifications.items.teamInviteReceived" to listOf("Shane", "야간조"))
+        assertThat(
+            alertOf(
+                service,
+                NotificationType.TEAM_INVITE_RECEIVED,
+                TeamInviteReceivedPayload(actor = NotificationActorSnapshot(" ", false, 0), teamName = "야간조"),
+            )
+        ).isEqualTo("notifications.items.teamInviteReceivedFallback" to listOf("야간조"))
     }
 
     private fun alertOf(service: ApnsPushService, type: NotificationType, payload: NotificationPayload): Pair<String?, Any?> {

@@ -54,6 +54,16 @@ vi.mock('@/components/common/PageHeader.vue', () => ({
 vi.mock('@/components/common/ProfileAvatar.vue', () => ({
   default: defineComponent({ setup: () => () => null }),
 }))
+vi.mock('@/components/team/TeamInviteActions.vue', () => ({
+  default: defineComponent({
+    props: { notification: { type: Object, required: true } },
+    emits: ['resolved'],
+    setup: (props, { emit }) => () => h('button', {
+      'data-invite-actions': (props.notification as { id: string }).id,
+      onClick: () => emit('resolved', (props.notification as { id: string }).id),
+    }, 'invite-actions'),
+  }),
+}))
 
 import NotificationListView from './NotificationListView.vue'
 
@@ -164,5 +174,55 @@ describe('notification list states and dates (W3/A7)', () => {
       if (originalTimezone === undefined) delete process.env.TZ
       else process.env.TZ = originalTimezone
     }
+  })
+})
+
+describe('notification list row semantics', () => {
+  it('never nests interactive buttons inside another button', async () => {
+    mocks.getNotifications.mockResolvedValue(page([
+      { ...notification('invite', false), type: 'TEAM_INVITE_RECEIVED' },
+      notification('other', true),
+    ]))
+    const root = await mount()
+
+    const buttons = findHostNodes(root, node => node.type === 'button')
+    for (const button of buttons) {
+      expect(findHostNodes(button, node => node !== button && node.type === 'button')).toHaveLength(0)
+    }
+    expect(buttons.some(node => node.props['aria-label'] === 't:common.actions.delete')).toBe(true)
+    expect(findHostNode(root, node => node.props['data-invite-actions'] === 'invite')).not.toBeNull()
+  })
+
+  it('keeps the hover-revealed delete button visible on keyboard focus', () => {
+    expect(source).toMatch(/\.notification-delete-icon-btn:focus-visible[^{]*\{[^}]*opacity:\s*1/)
+  })
+})
+
+describe('notification list team invitations', () => {
+  it('offers invitation actions on read and unread team invitations only', async () => {
+    mocks.getNotifications.mockResolvedValue(page([
+      { ...notification('invite-read', true), type: 'TEAM_INVITE_RECEIVED' },
+      { ...notification('invite-unread', false), type: 'TEAM_INVITE_RECEIVED' },
+      notification('other', false),
+    ]))
+    const root = await mount()
+
+    const actions = findHostNodes(root, node => node.props['data-invite-actions'] !== undefined)
+    expect(actions.map(node => node.props['data-invite-actions'])).toEqual(['invite-read', 'invite-unread'])
+  })
+
+  it('removes an invitation from the list once it is resolved', async () => {
+    mocks.getNotifications.mockResolvedValue(page([
+      { ...notification('invite', false), type: 'TEAM_INVITE_RECEIVED' },
+      notification('other', false),
+    ]))
+    const root = await mount()
+
+    triggerHost(findHostNode(root, node => node.props['data-invite-actions'] === 'invite')!, 'onClick')
+    await settle()
+
+    expect(findHostNode(root, node => node.props['data-invite-actions'] === 'invite')).toBeNull()
+    const items = findHostNodes(root, node => String(node.props.class ?? '').split(/\s+/).includes('notification-list-item'))
+    expect(items).toHaveLength(1)
   })
 })

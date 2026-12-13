@@ -294,9 +294,9 @@ struct TeamFeatureTests {
             profilePhotoVersion: 0
         )
 
-        let added = await viewModel.add(candidate)
+        let invited = await viewModel.invite(candidate)
 
-        #expect(added == false)
+        #expect(invited == false)
         #expect(viewModel.showsError)
         #expect(viewModel.errorMessage == APIErrorLocalization.message(code: "team.member.blocked"))
         #expect(viewModel.errorMessage != APIErrorLocalization.message(code: nil))
@@ -530,18 +530,17 @@ struct TeamFeatureTests {
     }
 
     @Test @MainActor
-    func addingAMemberPatchesTheManagementSnapshotWithoutReloading() async {
+    func sentInvitationLeavesTheRosterUnchangedAndOnlyConfirmsTheSend() async {
         TeamURLProtocolStub.handler = { request in
             Self.successfulTeamLoadResponse(request)
         }
+        defer { TeamURLProtocolStub.handler = nil }
         let viewModel = TeamManageViewModel(
             teamID: 7,
             repository: TeamRepository(client: makeClient())
         )
         await viewModel.load()
-        TeamURLProtocolStub.handler = { request in
-            Self.response(request, status: 503)
-        }
+        let membersBefore = viewModel.team?.members
         let candidate = MemberInviteCandidateDTO(
             id: 9,
             name: "New member",
@@ -551,14 +550,96 @@ struct TeamFeatureTests {
             profilePhotoVersion: 4
         )
 
-        viewModel.appendMember(candidate)
+        viewModel.invitationSent(to: candidate)
 
-        let added = viewModel.team?.members.first { $0.id == 9 }
-        #expect(added?.name == "New member")
-        #expect(added?.isManager == false)
-        #expect(added?.isAdmin == false)
-        #expect(added?.profilePhotoVersion == 4)
-        TeamURLProtocolStub.handler = nil
+        #expect(viewModel.team?.members == membersBefore)
+        #expect(viewModel.team?.members.contains { $0.id == 9 } == false)
+        #expect(viewModel.invitationSentNotice == String(
+            format: teamLocalized("team.memberSearch.addedSuccess"),
+            locale: AppLocalization.locale,
+            "New member"
+        ))
+    }
+
+    @Test @MainActor
+    func invitingAMemberPostsTheInvitationAndSucceedsOnlyAfterTheRequest() async {
+        let recorder = TeamRequestRecorder()
+        TeamURLProtocolStub.handler = { request in
+            recorder.record(request)
+            return Self.response(request, status: 200)
+        }
+        defer { TeamURLProtocolStub.handler = nil }
+        let viewModel = TeamMemberSearchViewModel(
+            teamID: 7,
+            repository: TeamRepository(client: makeClient())
+        )
+        let candidate = MemberInviteCandidateDTO(
+            id: 9,
+            name: "New member",
+            teamId: nil,
+            team: nil,
+            hasProfilePhoto: false,
+            profilePhotoVersion: 0
+        )
+
+        let invited = await viewModel.invite(candidate)
+
+        #expect(invited)
+        #expect(viewModel.showsError == false)
+        #expect(DPHapticCenter.shared.event?.kind == .success)
+        let request = recorder.requests.last
+        #expect(request?.httpMethod == "POST")
+        #expect(request?.url?.path == "/api/teams/manage/7/members")
+        #expect(URLComponents(url: request!.url!, resolvingAgainstBaseURL: false)?
+            .queryItems == [URLQueryItem(name: "memberId", value: "9")])
+    }
+
+    @Test @MainActor
+    func memberSearchWaitsForATrimmedNameOfTwoCharacters() async {
+        let recorder = TeamRequestRecorder()
+        TeamURLProtocolStub.handler = { request in
+            recorder.record(request)
+            return Self.response(
+                request,
+                status: 200,
+                body: #"{"content":[],"totalPages":1,"totalElements":0,"last":true,"first":true,"size":5,"number":0,"numberOfElements":0,"empty":true}"#
+            )
+        }
+        defer { TeamURLProtocolStub.handler = nil }
+        let viewModel = TeamMemberSearchViewModel(
+            teamID: 7,
+            repository: TeamRepository(client: makeClient())
+        )
+        #expect(viewModel.needsLongerKeyword)
+
+        for keyword in ["", "   ", " 김 ", "a"] {
+            let previousEventID = DPHapticCenter.shared.event?.id
+            viewModel.keyword = keyword
+            await viewModel.search(resetPage: true)
+            #expect(viewModel.needsLongerKeyword, "\(keyword)")
+            #expect(DPHapticCenter.shared.event?.kind == .warning, "\(keyword)")
+            #expect(DPHapticCenter.shared.event?.id != previousEventID, "\(keyword)")
+        }
+        #expect(recorder.requests.isEmpty)
+
+        viewModel.keyword = "  김듀  "
+        await viewModel.search(resetPage: true)
+
+        #expect(viewModel.needsLongerKeyword == false)
+        let request = recorder.requests.last
+        #expect(request?.url?.path == "/api/teams/manage/members")
+        let query = URLComponents(url: request!.url!, resolvingAgainstBaseURL: false)?.queryItems ?? []
+        #expect(query.first { $0.name == "keyword" }?.value == "김듀")
+        #expect(query.first { $0.name == "teamId" }?.value == "7")
+    }
+
+    @Test
+    func memberSearchKeywordMinimumCountsCharactersAfterTrimming() {
+        #expect(TeamMemberSearchViewModel.searchableKeyword("") == nil)
+        #expect(TeamMemberSearchViewModel.searchableKeyword(" \n김\t ") == nil)
+        #expect(TeamMemberSearchViewModel.searchableKeyword(" 김듀 ") == "김듀")
+        #expect(TeamMemberSearchViewModel.searchableKeyword("ab") == "ab")
+        #expect(TeamMemberSearchViewModel.searchableKeyword("%") == nil)
     }
 
     @Test
@@ -569,8 +650,24 @@ struct TeamFeatureTests {
             .appending(path: "Dutypark/Features/Team/TeamManageView.swift")
         let source = try String(contentsOf: sourceURL, encoding: .utf8)
 
-        #expect(source.contains("didAdd: { viewModel.appendMember($0) }"))
+        #expect(source.contains("didInvite: { viewModel.invitationSent(to: $0) }"))
         #expect(source.contains("onDismiss: {\n            Task { await viewModel.load() }") == false)
+    }
+
+    @Test
+    func memberSearchDoesNotListCandidatesBeforeAQueryIsSubmitted() throws {
+        let sourceURL = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .appending(path: "Dutypark/Features/Team/TeamManageView.swift")
+        let source = try String(contentsOf: sourceURL, encoding: .utf8)
+        let searchView = try #require(
+            source.components(separatedBy: "private struct TeamMemberSearchView: View").last?
+                .components(separatedBy: "private struct TeamBatchUploadView").first
+        )
+
+        #expect(searchView.contains("didLoadInitialResults") == false)
+        #expect(searchView.contains("teamLocalized(\"team.invite.searchHint\")"))
     }
 
     @Test
@@ -2087,7 +2184,7 @@ struct TeamFeatureTests {
             .transferAdmin: ("팀 대표를 위임할까요?", "위임", "Transfer the team lead?", "Transfer"),
             .hideDutyType: ("근무 유형을 숨길까요?", "숨기기", "Hide this duty type?", "Hide"),
             .restoreDutyType: ("근무 유형을 복원할까요?", "복원", "Restore this duty type?", "Restore"),
-            .addMember: ("팀원을 추가할까요?", "추가", "Add this member?", "Add"),
+            .addMember: ("팀원을 초대할까요?", "초대", "Invite this member?", "Invite"),
             .deleteSchedule: ("팀 일정을 삭제할까요?", "삭제", "Delete this team schedule?", "Delete"),
             .leaveTeam: ("팀에서 나갈까요?", "나가기", "Leave the team?", "Leave"),
             .discardChanges: ("변경 사항을 버릴까요?", "버리기", "Discard changes?", "Discard"),
@@ -2138,6 +2235,7 @@ struct TeamFeatureTests {
             teamID: 7,
             repository: TeamRepository(client: makeClient())
         )
+        viewModel.keyword = "김듀"
 
         await viewModel.search(resetPage: true)
 
@@ -2835,6 +2933,23 @@ private final class TeamRequestGate: @unchecked Sendable {
     }
 
     func release() { semaphore.signal() }
+}
+
+private final class TeamRequestRecorder: @unchecked Sendable {
+    private let lock = NSLock()
+    private var storedRequests: [URLRequest] = []
+
+    var requests: [URLRequest] {
+        lock.lock()
+        defer { lock.unlock() }
+        return storedRequests
+    }
+
+    func record(_ request: URLRequest) {
+        lock.lock()
+        storedRequests.append(request)
+        lock.unlock()
+    }
 }
 
 private final class TeamURLProtocolStub: URLProtocol, @unchecked Sendable {

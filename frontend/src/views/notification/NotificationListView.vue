@@ -15,6 +15,7 @@ import type { NotificationDto, Page } from '@/types'
 import NotificationAvatar from '@/components/common/NotificationAvatar.vue'
 import LoadingState from '@/components/common/LoadingState.vue'
 import ErrorState from '@/components/common/ErrorState.vue'
+import TeamInviteActions from '@/components/team/TeamInviteActions.vue'
 import { formatDisplayDateTime } from '@/utils/date'
 import { formatNotificationMessage } from '@/utils/notificationFormatter'
 import { parseNotificationTimestamp } from '@/utils/notificationTime'
@@ -170,6 +171,10 @@ async function handleDeleteNotification(notification: NotificationDto, event: Ev
   }
 }
 
+function handleInvitationResolved(id: string) {
+  notifications.value = notifications.value.filter(n => n.id !== id)
+}
+
 async function handleDeleteAllRead() {
   if (!canDeleteRead.value) return
   const readNotifications = notifications.value.filter(n => n.isRead)
@@ -292,13 +297,11 @@ watch(
       </div>
 
       <template v-else>
-        <button
+        <div
           v-for="notification in notifications"
           :key="notification.id"
-          type="button"
-          class="notification-list-item cursor-pointer w-full flex items-start gap-3 px-4 py-4 text-left transition-all duration-150"
+          class="notification-list-item w-full flex items-start gap-3 px-4 py-4 text-left transition-all duration-150"
           :class="{ 'notification-unread': !notification.isRead }"
-          @click="handleNotificationClick(notification)"
         >
           <div class="notification-avatar-wrap relative flex-shrink-0">
             <NotificationAvatar
@@ -311,9 +314,15 @@ watch(
             />
           </div>
           <div class="flex-1 min-w-0">
-            <div class="flex items-start justify-between gap-2">
-              <p class="notification-list-item-title text-sm font-medium"
-                :class="notification.type === 'SCHEDULE_UPDATED' ? 'whitespace-normal break-words break-keep' : 'line-clamp-2 max-sm:line-clamp-3 max-sm:break-words max-sm:break-keep'">
+            <!-- Its ::after stretches over the whole row, so the row stays clickable while the
+                 delete and invitation buttons remain siblings instead of nested buttons. -->
+            <button
+              type="button"
+              class="notification-item-button cursor-pointer block w-full text-left"
+              @click="handleNotificationClick(notification)"
+            >
+              <span class="notification-list-item-title pr-9 text-sm font-medium"
+                :class="notification.type === 'SCHEDULE_UPDATED' ? 'block whitespace-normal break-words break-keep' : 'line-clamp-2 max-sm:line-clamp-3 max-sm:break-words max-sm:break-keep'">
                 <template v-if="notification.type === 'SCHEDULE_UPDATED'">
                   <span
                     v-for="(line, index) in getNotificationMessage(notification).split('\n')"
@@ -323,26 +332,32 @@ watch(
                   >{{ line }}</span>
                 </template>
                 <template v-else>{{ getNotificationMessage(notification) }}</template>
-              </p>
-              <button
-                type="button"
-                class="notification-delete-icon-btn cursor-pointer p-1.5 rounded-full transition-all duration-150 flex-shrink-0"
-                @click="handleDeleteNotification(notification, $event)"
-                :aria-label="t('common.actions.delete')"
-              >
-                <Trash2 class="w-4 h-4" />
-              </button>
-            </div>
-            <div class="flex min-w-0 items-center justify-between gap-2 mt-1.5">
-              <span class="notification-list-item-time min-w-0 truncate text-xs">
-                {{ formatTimeAgo(notification.createdAt) }}
               </span>
-              <span class="notification-list-item-date flex-shrink-0 whitespace-nowrap text-right text-xs tabular-nums">
-                {{ formatDate(notification.createdAt) }}
+              <span class="flex min-w-0 items-center justify-between gap-2 mt-1.5">
+                <span class="notification-list-item-time min-w-0 truncate text-xs">
+                  {{ formatTimeAgo(notification.createdAt) }}
+                </span>
+                <span class="notification-list-item-date flex-shrink-0 whitespace-nowrap text-right text-xs tabular-nums">
+                  {{ formatDate(notification.createdAt) }}
+                </span>
               </span>
-            </div>
+            </button>
+            <button
+              type="button"
+              class="notification-delete-icon-btn absolute top-4 right-4 z-10 cursor-pointer p-1.5 rounded-full transition-all duration-150"
+              @click="handleDeleteNotification(notification, $event)"
+              :aria-label="t('common.actions.delete')"
+            >
+              <Trash2 class="w-4 h-4" />
+            </button>
+            <TeamInviteActions
+              v-if="notification.type === 'TEAM_INVITE_RECEIVED'"
+              class="relative z-10"
+              :notification="notification"
+              @resolved="handleInvitationResolved"
+            />
           </div>
-        </button>
+        </div>
 
         <div v-if="hasMorePages" class="p-4 text-center border-t notification-list-footer">
           <button
@@ -481,8 +496,24 @@ watch(
   opacity: 0;
 }
 
-.notification-list-item:hover .notification-delete-icon-btn {
+.notification-list-item:hover .notification-delete-icon-btn,
+.notification-delete-icon-btn:focus-visible {
   opacity: 1;
+}
+
+.notification-item-button::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.notification-item-button:focus-visible {
+  outline: none;
+}
+
+.notification-item-button:focus-visible::after {
+  outline: 2px solid var(--dp-accent);
+  outline-offset: -2px;
 }
 
 .notification-delete-icon-btn:hover {

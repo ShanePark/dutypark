@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { defineComponent, h, nextTick } from 'vue'
+import { defineComponent, h, nextTick, reactive } from 'vue'
 import { findHostNode, hostText, mountHost, triggerHost, type HostNode } from '@/test/hostRenderer'
 
 const mocks = vi.hoisted(() => ({
@@ -11,6 +11,8 @@ vi.mock('@/i18n', () => ({ getCurrentLocale: () => 'ko', translateGlobal: (key: 
 vi.mock('vue-i18n', () => ({ useI18n: () => ({ t: (key: string) => key }) }))
 vi.mock('@/stores/auth', () => ({ useAuthStore: () => ({ user: { id: 1 }, checkAuth: vi.fn(), setUser: vi.fn() }) }))
 vi.mock('@/stores/contentFilter', () => ({ useContentFilterStore: () => ({ isBlocked: () => false }) }))
+const notificationStore = reactive({ teamRefreshTrigger: 0 })
+vi.mock('@/stores/notification', () => ({ useNotificationStore: () => notificationStore }))
 vi.mock('@/composables/useSwal', () => ({ useSwal: () => ({
   showError: vi.fn(), confirmDelete: vi.fn(), confirmAction: vi.fn(), toastSuccess: vi.fn(),
 }) }))
@@ -99,5 +101,19 @@ describe('team view initial load failure', () => {
     await settle()
     expect(hostText(mounted.root)).toContain('team.view.emptyTitle')
     expect(node(mounted.root, 'error-state')).toBeNull()
+  })
+
+  it('reloads the team after an invitation is accepted elsewhere', async () => {
+    mocks.teamApi.getMyTeamSummary.mockResolvedValueOnce({ data: { team: null, isTeamManager: false, year: 2026, month: 9 } })
+    const mounted = mountHost(TeamView)
+    apps.push(mounted.app)
+    await settle()
+    expect(hostText(mounted.root)).toContain('team.view.emptyTitle')
+
+    notificationStore.teamRefreshTrigger++
+    await settle()
+
+    expect(mocks.teamApi.getMyTeamSummary).toHaveBeenCalledTimes(2)
+    expect(hostText(mounted.root)).not.toContain('team.view.emptyTitle')
   })
 })

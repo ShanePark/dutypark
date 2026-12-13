@@ -11,7 +11,6 @@ import com.tistory.shanepark.dutypark.duty.service.DutyService
 import com.tistory.shanepark.dutypark.member.domain.entity.Member
 import com.tistory.shanepark.dutypark.team.domain.dto.TeamCreateDto
 import org.assertj.core.api.Assertions.assertThat
-import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.springframework.beans.factory.annotation.Autowired
@@ -307,53 +306,6 @@ class TeamServiceIntegrationTest : DutyparkIntegrationTest() {
         }
 
         assertThat(exception.message).isEqualTo("team.member.notInTeam")
-    }
-
-    @Test
-    fun `add Member to Team Test`() {
-        val team = teamRepository.findById(TestData.team.id!!).orElseThrow()
-        val member = memberRepository.findById(TestData.member.id!!).orElseThrow()
-        val member2 = memberRepository.findById(TestData.member2.id!!).orElseThrow()
-        team.removeMember(member)
-        team.removeMember(member2)
-        assertThat(team.members).hasSize(0)
-        assertThat(member.team).isEqualTo(null)
-        assertThat(member2.team).isEqualTo(null)
-
-        service.addMemberToTeam(team.id!!, member.id!!)
-        service.addMemberToTeam(team.id!!, member2.id!!)
-
-        em.flush()
-        em.clear()
-
-        val team1 = teamRepository.findById(team.id!!).orElseThrow()
-        assertThat(team1.members).hasSize(2)
-        assertThat(member.team?.id).isEqualTo(team1.id)
-        assertThat(member2.team?.id).isEqualTo(team1.id)
-    }
-
-    @Test
-    fun `can't add member to team if already member of team`() {
-        val team = teamRepository.findById(TestData.team.id!!).orElseThrow()
-        val member = memberRepository.findById(TestData.member.id!!).orElseThrow()
-        val member2 = memberRepository.findById(TestData.member2.id!!).orElseThrow()
-        assertThat(team.members).hasSize(2)
-        assertThat(member.team).isEqualTo(team)
-        assertThat(member2.team).isEqualTo(team)
-
-        val first = assertThrows(BadRequestException::class.java) {
-            service.addMemberToTeam(team.id!!, member.id!!)
-        }
-        val second = assertThrows(BadRequestException::class.java) {
-            service.addMemberToTeam(team.id!!, member2.id!!)
-        }
-
-        assertThat(first.message).isEqualTo("team.member.alreadyAssigned")
-        assertThat(second.message).isEqualTo("team.member.alreadyAssigned")
-
-        assertThat(team.members).hasSize(2)
-        assertThat(member.team).isEqualTo(team)
-        assertThat(member2.team).isEqualTo(team)
     }
 
     @Test

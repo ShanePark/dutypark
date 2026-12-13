@@ -8,6 +8,7 @@ import com.tistory.shanepark.dutypark.notification.domain.payload.InquiryAnswere
 import com.tistory.shanepark.dutypark.notification.domain.payload.ReportReviewedPayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.ScheduleTaggedPayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.ScheduleUpdatedPayload
+import com.tistory.shanepark.dutypark.notification.domain.payload.TeamInviteReceivedPayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.TodoAssignedPayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.TodoStatusDonePayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.TodoStatusInProgressPayload
@@ -256,6 +257,11 @@ class ApnsPushService @Autowired constructor(
             )
             NotificationType.REPORT_REVIEWED -> reportReviewedAlert(notificationPayload as? ReportReviewedPayload)
             NotificationType.PROFILE_NAME_RESET -> LocalizedAlert("notifications.items.profileNameReset")
+            NotificationType.TEAM_INVITE_RECEIVED -> titledAlert(
+                actor,
+                (notificationPayload as? TeamInviteReceivedPayload)?.teamName.orEmpty(),
+                "teamInviteReceived",
+            )
         }
     }
 

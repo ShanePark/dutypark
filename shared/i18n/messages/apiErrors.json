@@ -698,6 +698,12 @@
     "web": ["apiErrors.team.dutyType.sameTeam.required"],
     "ios": ["Errors/team.dutyType.sameTeam.required"]
   },
+  "apiErrors.team.invite.expired": {
+    "ko": "더 이상 유효한 팀 초대가 아닙니다.",
+    "en": "This team invitation is no longer valid.",
+    "web": ["apiErrors.team.invite.expired"],
+    "ios": ["Errors/team.invite.expired"]
+  },
   "apiErrors.team.manage.forbidden": {
     "ko": "이 팀을 관리할 권한이 없습니다.",
     "en": "You do not have permission to manage this team.",
@@ -717,8 +723,8 @@
     "ios": ["Errors/team.member.alreadyAssigned"]
   },
   "apiErrors.team.member.blocked": {
-    "ko": "내가 차단했거나 나를 차단한 사용자는 팀에 추가할 수 없습니다.",
-    "en": "You cannot add a member you blocked or who blocked you.",
+    "ko": "서로 차단 관계인 경우 팀 초대를 보내거나 수락할 수 없습니다.",
+    "en": "You can't send or accept a team invitation if either person has blocked the other.",
     "web": ["apiErrors.team.member.blocked"],
     "ios": ["Errors/team.member.blocked"]
   },

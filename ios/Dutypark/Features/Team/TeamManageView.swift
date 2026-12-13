@@ -76,7 +76,7 @@ struct TeamManageView: View {
                     maximumHeight: availableSize.height,
                     isWorking: $memberSearchIsWorking,
                     dismissAfterSuccess: { viewModel.memberSearchPresented = false },
-                    didAdd: { viewModel.appendMember($0) },
+                    didInvite: { viewModel.invitationSent(to: $0) },
                     dismiss: dismiss
                 )
             }
@@ -125,10 +125,18 @@ struct TeamManageView: View {
             Text(viewModel.errorMessage ?? teamLocalized("team.common.error"))
         }
         .alert(
-            Text("team.manage.messages.updateSuccess", tableName: "Team"),
+            Text(verbatim: viewModel.invitationSentNotice ?? teamLocalized("team.manage.messages.updateSuccess")),
             isPresented: Binding(
-                get: { viewModel.showsSuccess && pendingAction == nil },
-                set: { if !$0 { viewModel.showsSuccess = false } }
+                get: {
+                    pendingAction == nil && !viewModel.memberSearchPresented &&
+                        (viewModel.showsSuccess || viewModel.invitationSentNotice != nil)
+                },
+                set: { presented in
+                    if !presented {
+                        viewModel.showsSuccess = false
+                        viewModel.invitationSentNotice = nil
+                    }
+                }
             )
         ) {
             Button(teamLocalized("team.common.confirm"), role: .cancel) {}
@@ -669,7 +677,7 @@ nonisolated enum TeamConfirmationCopyKind: CaseIterable, Hashable, Sendable {
         case .transferAdmin: "team.manage.confirm.transferAdmin.action"
         case .hideDutyType: "team.manage.actions.hideDutyType"
         case .restoreDutyType: "team.manage.actions.restoreDutyType"
-        case .addMember: "team.memberSearch.add"
+        case .addMember: "team.memberSearch.columns.add"
         case .deleteSchedule: "team.common.delete"
         case .leaveTeam: "team.view.leave.confirmAction"
         case .discardChanges: "team.modal.discard.action"
@@ -1025,11 +1033,10 @@ private struct TeamMemberSearchView: View {
     let maximumHeight: CGFloat
     @Binding var isWorking: Bool
     let dismissAfterSuccess: () -> Void
-    let didAdd: (MemberInviteCandidateDTO) -> Void
+    let didInvite: (MemberInviteCandidateDTO) -> Void
     let dismiss: () -> Void
     @State private var candidateToAdd: MemberInviteCandidateDTO?
     @State private var candidateSubmissionIsWorking = false
-    @State private var didLoadInitialResults = false
     @FocusState private var focusedField: Field?
 
     private enum Field { case keyword }
@@ -1039,14 +1046,14 @@ private struct TeamMemberSearchView: View {
         maximumHeight: CGFloat,
         isWorking: Binding<Bool>,
         dismissAfterSuccess: @escaping () -> Void,
-        didAdd: @escaping (MemberInviteCandidateDTO) -> Void,
+        didInvite: @escaping (MemberInviteCandidateDTO) -> Void,
         dismiss: @escaping () -> Void
     ) {
         _viewModel = StateObject(wrappedValue: TeamMemberSearchViewModel(teamID: teamID))
         self.maximumHeight = maximumHeight
         _isWorking = isWorking
         self.dismissAfterSuccess = dismissAfterSuccess
-        self.didAdd = didAdd
+        self.didInvite = didInvite
         self.dismiss = dismiss
     }
 
@@ -1085,7 +1092,7 @@ private struct TeamMemberSearchView: View {
                         maximumHeight: availableSize.height,
                         dismiss: confirmationDismiss,
                         dismissAfterSuccess: {
-                            didAdd(candidate)
+                            didInvite(candidate)
                             candidateToAdd = nil
                             dismissAfterSuccess()
                         },
@@ -1094,16 +1101,11 @@ private struct TeamMemberSearchView: View {
                             isWorking = $0
                         }
                     ) {
-                        await viewModel.add(candidate)
+                        await viewModel.invite(candidate)
                     }
                 }
                 .interactiveDismissDisabled(viewModel.isWorking || candidateSubmissionIsWorking)
             }
-        }
-        .task {
-            guard !didLoadInitialResults else { return }
-            didLoadInitialResults = true
-            await viewModel.search(resetPage: true)
         }
         .onAppear { isWorking = viewModel.isWorking }
         .onChange(of: viewModel.isWorking) { _, value in isWorking = value }
@@ -1162,6 +1164,12 @@ private struct TeamMemberSearchView: View {
                 .overlay {
                     if viewModel.isWorking {
                         ProgressView()
+                    } else if viewModel.needsLongerKeyword {
+                        Text(verbatim: teamLocalized("team.invite.searchHint"))
+                            .font(DPTypography.supporting)
+                            .foregroundStyle(DPColor.textMuted)
+                            .multilineTextAlignment(.center)
+                            .padding(.horizontal, DPSpacing.medium)
                     } else if viewModel.searchFailed {
                         DPErrorState(
                             title: teamLocalized("team.common.error"),
@@ -1246,7 +1254,7 @@ private struct TeamMemberSearchView: View {
                 withoutPresentationAnimation { candidateToAdd = member }
             } label: {
                 Text(verbatim: member.teamId == nil
-                    ? teamLocalized("team.memberSearch.add")
+                    ? teamLocalized("team.memberSearch.columns.add")
                     : teamLocalized("team.memberSearch.alreadyAssigned"))
                     .font(DPFont.light(size: 14, relativeTo: .subheadline))
                     .foregroundStyle(member.teamId == nil ? DPColor.textOnDark : DPColor.textMuted)

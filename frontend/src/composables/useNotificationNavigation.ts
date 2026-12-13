@@ -23,6 +23,8 @@ export function useNotificationNavigation() {
       INQUIRY: '/support?tab=history',
       REPORT: '/support?tab=reports',
       PROFILE: '/member',
+      // Invitations are answered inline from the notification itself.
+      TEAM: null,
     }
 
     return typeRoutes[referenceType] || null

@@ -82,10 +82,19 @@ export const teamApi = {
     })
   },
 
-  addMember(teamId: number, memberId: number) {
+  // Only sends an invitation; the member joins after accepting it.
+  inviteMember(teamId: number, memberId: number) {
     return apiClient.post(`/teams/manage/${teamId}/members`, null, {
       params: { memberId },
     })
+  },
+
+  acceptInvitation(notificationId: string) {
+    return apiClient.post(`/teams/invitations/${notificationId}/accept`)
+  },
+
+  rejectInvitation(notificationId: string) {
+    return apiClient.post(`/teams/invitations/${notificationId}/reject`)
   },
 
   leaveTeam() {

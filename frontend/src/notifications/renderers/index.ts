@@ -54,4 +54,7 @@ export const notificationRendererRegistry: NotificationRendererRegistry = {
   PROFILE_NAME_RESET: {
     1: rendererV1<'PROFILE_NAME_RESET'>(notificationRenderersV1.PROFILE_NAME_RESET),
   },
+  TEAM_INVITE_RECEIVED: {
+    1: rendererV1<'TEAM_INVITE_RECEIVED'>(notificationRenderersV1.TEAM_INVITE_RECEIVED),
+  },
 }

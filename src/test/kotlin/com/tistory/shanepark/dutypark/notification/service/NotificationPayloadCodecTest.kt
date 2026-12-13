@@ -7,6 +7,7 @@ import com.tistory.shanepark.dutypark.notification.domain.payload.NotificationAc
 import com.tistory.shanepark.dutypark.notification.domain.payload.ProfileNameResetPayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.ReportReviewedPayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.ScheduleTaggedPayload
+import com.tistory.shanepark.dutypark.notification.domain.payload.TeamInviteReceivedPayload
 import com.tistory.shanepark.dutypark.notification.domain.payload.TodoAssignedPayload
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -230,5 +231,23 @@ class NotificationPayloadCodecTest {
         assertThat(codec.safeDeserialize(NotificationType.PROFILE_NAME_RESET, reset.version, codec.serialize(reset)))
             .isEqualTo(NotificationPayloadDecodeResult.Success(reset))
         assertThat(codec.serialize(reviewed)).doesNotContain("memo", "reason", "action")
+    }
+
+    @Test
+    fun `decodes team invite payload v1 and rejects mismatched payloads`() {
+        val json = """{"version":1,"actor":{"name":"Leader","hasProfilePhoto":true,"profilePhotoVersion":2},"teamName":"Night Shift"}"""
+        val expected = TeamInviteReceivedPayload(
+            actor = NotificationActorSnapshot(name = "Leader", hasProfilePhoto = true, profilePhotoVersion = 2),
+            teamName = "Night Shift",
+        )
+
+        assertThat(codec.safeDeserialize(NotificationType.TEAM_INVITE_RECEIVED, 1, json))
+            .isEqualTo(NotificationPayloadDecodeResult.Success(expected))
+        assertThat(codec.safeDeserialize(NotificationType.TEAM_INVITE_RECEIVED, 1, codec.serialize(expected)))
+            .isEqualTo(NotificationPayloadDecodeResult.Success(expected))
+        codec.ensureCompatible(NotificationType.TEAM_INVITE_RECEIVED, expected)
+        org.junit.jupiter.api.assertThrows<IllegalArgumentException> {
+            codec.ensureCompatible(NotificationType.TEAM_INVITE_RECEIVED, FriendRequestReceivedPayload(actor = expected.actor))
+        }
     }
 }

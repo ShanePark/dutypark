@@ -795,6 +795,7 @@ final class TeamManageViewModel: ObservableObject {
     @Published private(set) var errorMessage: String?
     @Published var showsSuccess = false
     @Published var memberSearchPresented = false
+    @Published var invitationSentNotice: String?
     @Published var dutyEditorPresented = false
     @Published var batchUploadPresented = false
     @Published var editingDutyType: DutyTypeDTO?
@@ -1049,19 +1050,14 @@ final class TeamManageViewModel: ObservableObject {
         )
     }
 
-    func appendMember(_ candidate: MemberInviteCandidateDTO) {
-        guard let team, let id = candidate.id,
-              !team.members.contains(where: { $0.id == id })
-        else { return }
-        let member = TeamMemberDTO(
-            id: id,
-            name: candidate.name,
-            isManager: false,
-            isAdmin: false,
-            hasProfilePhoto: candidate.hasProfilePhoto,
-            profilePhotoVersion: candidate.profilePhotoVersion
+    /// An invitation leaves the roster unchanged until the member accepts it,
+    /// so the screen only confirms that it was sent.
+    func invitationSent(to candidate: MemberInviteCandidateDTO) {
+        invitationSentNotice = String(
+            format: teamLocalized("team.memberSearch.addedSuccess"),
+            locale: AppLocalization.locale,
+            candidate.name
         )
-        self.team = Self.copy(team, members: team.members + [member])
     }
 
     func upload(fileURL: URL, year: Int, month: Int) async -> TeamBatchResultDTO? {
@@ -1373,22 +1369,49 @@ final class TeamMemberSearchViewModel: ObservableObject {
     var canLoadPreviousPage: Bool { currentPage > 0 }
     var canLoadNextPage: Bool { currentPage + 1 < totalPages }
 
+    /// The server lists candidates only for a name query of this many characters.
+    nonisolated static let minimumKeywordLength = 2
+
+    /// Trimmed query, or nil while it is too short to search.
+    nonisolated static func searchableKeyword(_ keyword: String) -> String? {
+        let trimmed = keyword.trimmingCharacters(in: .whitespacesAndNewlines)
+        // Unicode scalars match the server's code-point count.
+        return trimmed.unicodeScalars.count >= minimumKeywordLength ? trimmed : nil
+    }
+
+    /// The results area shows the minimum-length hint instead of results.
+    @Published private(set) var needsLongerKeyword = true
+    private var searchedKeyword: String?
+
     func search(resetPage: Bool = false) async {
+        guard let query = Self.searchableKeyword(keyword) else {
+            needsLongerKeyword = true
+            searchedKeyword = nil
+            results = []
+            currentPage = 0
+            totalPages = 1
+            totalElements = 0
+            searchFailed = false
+            DPHapticCenter.shared.emit(.warning)
+            return
+        }
+        needsLongerKeyword = false
+        searchedKeyword = query
         if resetPage { currentPage = 0 }
-        await load(page: currentPage)
+        await load(page: currentPage, keyword: query)
     }
 
     func previousPage() async {
-        guard canLoadPreviousPage else { return }
-        await load(page: currentPage - 1)
+        guard canLoadPreviousPage, let searchedKeyword else { return }
+        await load(page: currentPage - 1, keyword: searchedKeyword)
     }
 
     func nextPage() async {
-        guard canLoadNextPage else { return }
-        await load(page: currentPage + 1)
+        guard canLoadNextPage, let searchedKeyword else { return }
+        await load(page: currentPage + 1, keyword: searchedKeyword)
     }
 
-    private func load(page: Int) async {
+    private func load(page: Int, keyword: String) async {
         isWorking = true
         defer { isWorking = false }
         errorMessage = nil
@@ -1409,13 +1432,13 @@ final class TeamMemberSearchViewModel: ObservableObject {
         }
     }
 
-    func add(_ member: MemberInviteCandidateDTO) async -> Bool {
+    func invite(_ member: MemberInviteCandidateDTO) async -> Bool {
         guard let id = member.id else { return false }
         isWorking = true
         defer { isWorking = false }
         errorMessage = nil
         do {
-            try await repository.addMember(teamID: teamID, memberID: id)
+            try await repository.inviteMember(teamID: teamID, memberID: id)
             DPHapticCenter.shared.emit(.success)
             return true
         } catch {

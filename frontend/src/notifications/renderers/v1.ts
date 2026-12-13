@@ -182,4 +182,14 @@ export const notificationRenderersV1 = {
     _notification: NotificationDtoForTypeAndVersion<'PROFILE_NAME_RESET', 1>,
     t: NotificationTranslate,
   ) => t(messageKey('profileNameReset')),
+  TEAM_INVITE_RECEIVED: (
+    notification: NotificationDtoForTypeAndVersion<'TEAM_INVITE_RECEIVED', 1>,
+    t: NotificationTranslate,
+  ) => {
+    const actorName = resolveActorName(notification)
+    const teamName = notification.payload.teamName
+    return actorName
+      ? t(messageKey('teamInviteReceived'), { actorName, teamName })
+      : t(messageKey('teamInviteReceivedFallback'), { teamName })
+  },
 } as const

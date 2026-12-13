@@ -38,7 +38,8 @@ nonisolated enum NotificationRoute: Equatable, Hashable, Sendable {
         // A name reset sends the member to My info, where the name is edited.
         case .profile:
             self = .myInfo
-        case .unknown, nil:
+        // A team invitation is answered on its own notification row, so it has no screen to open.
+        case .team, .unknown, nil:
             return nil
         }
     }
@@ -173,6 +174,18 @@ nonisolated enum NotificationPresentation {
             return localized(key, locale: locale)
         case .profileNameReset:
             return localized("notifications.items.profileNameReset", locale: locale)
+        case .teamInviteReceived:
+            let teamName = notification.payload.teamName?.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard let teamName, !teamName.isEmpty else {
+                return localized("notifications.items.generic", locale: locale)
+            }
+            return titledMessage(
+                actor: actor,
+                title: teamName,
+                key: "notifications.items.teamInviteReceived",
+                fallbackKey: "notifications.items.teamInviteReceivedFallback",
+                locale: locale
+            )
         case .unknown:
             return localized("notifications.items.generic", locale: locale)
         }

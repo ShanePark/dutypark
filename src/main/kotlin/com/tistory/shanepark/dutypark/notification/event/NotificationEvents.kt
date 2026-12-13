@@ -1,6 +1,7 @@
 package com.tistory.shanepark.dutypark.notification.event
 
 import com.tistory.shanepark.dutypark.notification.domain.payload.ScheduleUpdatedPayload
+import com.tistory.shanepark.dutypark.notification.domain.payload.TeamInviteReceivedPayload
 import com.tistory.shanepark.dutypark.todo.domain.entity.TodoStatus
 import java.util.*
 
@@ -37,6 +38,14 @@ data class ScheduleTaggedEvent(
 data class ScheduleUpdateNotificationPersistedEvent(
     val notificationId: UUID,
     val payload: ScheduleUpdatedPayload,
+)
+
+/**
+ * 팀 초대 알림은 팀 서비스가 직접 저장한다. 저장한 트랜잭션에서 이 이벤트를 발행하면 커밋 후 푸시가 전송된다.
+ */
+data class TeamInviteNotificationPersistedEvent(
+    val notificationId: UUID,
+    val payload: TeamInviteReceivedPayload,
 )
 
 data class TodoTaggedEvent(

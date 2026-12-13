@@ -14,6 +14,7 @@ vi.mock('@/i18n', () => ({ getCurrentLocale: () => 'ko', translateGlobal: (key: 
 vi.mock('vue-i18n', () => ({ useI18n: () => ({ t: (key: string) => key }) }))
 vi.mock('@/stores/auth', () => ({ useAuthStore: () => ({ user: { id: 1 }, checkAuth: vi.fn(), setUser: vi.fn() }) }))
 vi.mock('@/stores/contentFilter', () => ({ useContentFilterStore: () => ({ isBlocked: () => false }) }))
+vi.mock('@/stores/notification', () => ({ useNotificationStore: () => ({ teamRefreshTrigger: 0 }) }))
 vi.mock('@/composables/useSwal', () => ({ useSwal: () => mocks.swal }))
 vi.mock('@/api/team', () => ({ teamApi: mocks.teamApi }))
 vi.mock('@/api/duty', () => ({ dutyApi: mocks.dutyApi }))

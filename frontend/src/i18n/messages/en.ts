@@ -979,13 +979,16 @@ export default {
           required: 'Duty types must belong to the same team.',
         },
       },
+      invite: {
+        expired: 'This team invitation is no longer valid.',
+      },
       manage: {
         forbidden: 'You do not have permission to manage this team.',
       },
       member: {
         adminTransferRequired: 'Transfer the team admin role to another member before removing the team admin from the team.',
         alreadyAssigned: 'This member already belongs to a team.',
-        blocked: 'You cannot add a member you blocked or who blocked you.',
+        blocked: "You can't send or accept a team invitation if either person has blocked the other.",
         notAssigned: 'You do not belong to a team.',
         notInTeam: 'This member does not belong to this team.',
         required: 'You must belong to this team to access it.',
@@ -2237,6 +2240,12 @@ export default {
         v1: '{actorName} changed the schedule {fields}.',
       },
       someone: 'Someone',
+      teamInviteReceived: {
+        v1: '{actorName} invited you to join "{teamName}".',
+      },
+      teamInviteReceivedFallback: {
+        v1: 'You were invited to join "{teamName}".',
+      },
       todoAssigned: {
         v1: '{actorName} assigned you to the to-do "{todoTitle}".',
       },
@@ -2572,10 +2581,19 @@ export default {
         nameRequired: 'Enter a duty name.',
       },
     },
+    invite: {
+      accept: 'Accept',
+      disclosure: 'If you join, team members can see your duties and team managers can edit them.',
+      failed: "Couldn't respond to the team invitation.",
+      joined: 'You joined the team.',
+      reject: 'Reject',
+      rejected: 'You rejected the team invitation.',
+      searchHint: 'Enter at least 2 characters of a name.',
+    },
     manage: {
       actions: {
         addDutyType: 'Add',
-        addMember: 'Add member',
+        addMember: 'Invite member',
         assignAdmin: 'Assign lead',
         assignManager: 'Make manager',
         back: 'Back',
@@ -2681,19 +2699,19 @@ export default {
       title: 'Manage {name}',
     },
     memberSearch: {
-      addFailed: "Couldn't add the member.",
-      addedSuccess: '{name} has been added to the team.',
+      addFailed: "Couldn't send the invitation.",
+      addedSuccess: 'Invitation sent to {name}.',
       alreadyAssigned: 'Already assigned',
       columns: {
-        add: 'Add',
+        add: 'Invite',
         name: 'Name',
       },
-      confirmAdd: 'Add {name} to this team?',
-      confirmAddTitle: 'Add this member?',
+      confirmAdd: 'Invite {name} to this team?',
+      confirmAddTitle: 'Invite this member?',
       empty: 'No members matched your search.',
       pagination: 'Page {current} of {total} · {count} results',
       searchPlaceholder: 'Search by name',
-      title: 'Add team member',
+      title: 'Invite team member',
     },
     view: {
       actions: {
@@ -2724,7 +2742,7 @@ export default {
         namePlaceholder: 'Enter a team name',
         title: 'Create a new team',
       },
-      emptyDescription: 'Ask a team manager to add you or create a new team.',
+      emptyDescription: 'Ask a team manager to invite you or create a new team.',
       emptyTitle: 'You are not part of any team.',
       leave: {
         action: 'Leave team',

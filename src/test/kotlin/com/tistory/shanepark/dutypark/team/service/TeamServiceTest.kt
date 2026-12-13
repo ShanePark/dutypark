@@ -26,6 +26,9 @@ import org.junit.jupiter.api.extension.ExtendWith
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ValueSource
 import com.tistory.shanepark.dutypark.member.block.service.BlockService
+import com.tistory.shanepark.dutypark.notification.domain.repository.NotificationRepository
+import com.tistory.shanepark.dutypark.notification.service.NotificationService
+import com.tistory.shanepark.dutypark.security.config.DutyparkProperties
 import org.mockito.InjectMocks
 import org.mockito.Mock
 import org.mockito.Mockito.`when`
@@ -38,6 +41,7 @@ import org.mockito.kotlin.spy
 import org.mockito.kotlin.whenever
 import org.mockito.junit.jupiter.MockitoExtension
 import org.slf4j.LoggerFactory
+import org.springframework.context.ApplicationEventPublisher
 import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.test.util.ReflectionTestUtils
 import java.time.LocalDate
@@ -72,6 +76,18 @@ class TeamServiceTest {
 
     @Mock
     lateinit var blockService: BlockService
+
+    @Mock
+    lateinit var notificationService: NotificationService
+
+    @Mock
+    lateinit var notificationRepository: NotificationRepository
+
+    @Mock
+    lateinit var dutyparkProperties: DutyparkProperties
+
+    @Mock
+    lateinit var eventPublisher: ApplicationEventPublisher
 
     @Test
     fun `checkCanManage returns code-first auth exception for non-manager`() {

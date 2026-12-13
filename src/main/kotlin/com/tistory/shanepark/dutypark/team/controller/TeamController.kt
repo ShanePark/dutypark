@@ -12,6 +12,7 @@ import com.tistory.shanepark.dutypark.team.domain.enums.TeamNameCheckResult.*
 import com.tistory.shanepark.dutypark.team.service.TeamService
 import jakarta.validation.Valid
 import org.springframework.web.bind.annotation.*
+import java.util.UUID
 
 @RestController
 @RequestMapping("/api/teams")
@@ -64,6 +65,22 @@ class TeamController(
     @DeleteMapping("/my/membership")
     fun leave(@Login loginMember: LoginMember) {
         teamService.leaveTeam(loginMember)
+    }
+
+    @PostMapping("/invitations/{notificationId}/accept")
+    fun acceptInvitation(
+        @Login loginMember: LoginMember,
+        @PathVariable notificationId: UUID,
+    ) {
+        teamService.acceptInvitation(notificationId = notificationId, login = loginMember)
+    }
+
+    @PostMapping("/invitations/{notificationId}/reject")
+    fun rejectInvitation(
+        @Login loginMember: LoginMember,
+        @PathVariable notificationId: UUID,
+    ) {
+        teamService.rejectInvitation(notificationId = notificationId, login = loginMember)
     }
 
     @GetMapping("/shift")

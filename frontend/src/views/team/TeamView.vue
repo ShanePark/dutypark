@@ -19,6 +19,7 @@ import ProfileAvatar from '@/components/common/ProfileAvatar.vue'
 import FittedMemberName from '@/components/common/FittedMemberName.vue'
 import DatePickerField from '@/components/common/DatePickerField.vue'
 import { useAuthStore } from '@/stores/auth'
+import { useNotificationStore } from '@/stores/notification'
 import { teamApi } from '@/api/team'
 import { dutyApi } from '@/api/duty'
 import { useSwal } from '@/composables/useSwal'
@@ -50,6 +51,7 @@ import type {
 
 const router = useRouter()
 const authStore = useAuthStore()
+const notificationStore = useNotificationStore()
 const { t } = useI18n()
 const { showError, confirmAction, toastSuccess } = useSwal()
 const contentFilterStore = useContentFilterStore()
@@ -607,6 +609,11 @@ async function deleteSchedule(schedule: TeamScheduleDto) {
 }
 
 onMounted(() => {
+  void fetchTeamSummary()
+})
+
+// Accepting an invitation from the notification dropdown changes membership under this page.
+watch(() => notificationStore.teamRefreshTrigger, () => {
   void fetchTeamSummary()
 })
 </script>

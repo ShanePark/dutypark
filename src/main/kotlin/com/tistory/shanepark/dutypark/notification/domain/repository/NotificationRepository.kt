@@ -5,9 +5,13 @@ import com.tistory.shanepark.dutypark.notification.domain.enums.NotificationRefe
 import com.tistory.shanepark.dutypark.notification.domain.enums.NotificationType
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
+import jakarta.persistence.LockModeType
+import jakarta.persistence.QueryHint
 import org.springframework.data.jpa.repository.JpaRepository
+import org.springframework.data.jpa.repository.Lock
 import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
+import org.springframework.data.jpa.repository.QueryHints
 import java.time.LocalDateTime
 import java.util.*
 
@@ -40,6 +44,18 @@ interface NotificationRepository : JpaRepository<Notification, UUID> {
     fun countByMemberId(memberId: Long): Long
 
     fun findByMemberIdAndId(memberId: Long, notificationId: UUID): Notification?
+
+    fun existsByMemberIdAndTypeAndReferenceTypeAndReferenceId(
+        memberId: Long,
+        type: NotificationType,
+        referenceType: NotificationReferenceType,
+        referenceId: String,
+    ): Boolean
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @QueryHints(QueryHint(name = "jakarta.persistence.lock.timeout", value = "5000"))
+    @Query("select n from Notification n where n.member.id = :memberId and n.id = :notificationId")
+    fun findByMemberIdAndIdForUpdate(memberId: Long, notificationId: UUID): Notification?
 
     @Modifying
     @Query("DELETE FROM Notification n WHERE n.createdDate < :date")
