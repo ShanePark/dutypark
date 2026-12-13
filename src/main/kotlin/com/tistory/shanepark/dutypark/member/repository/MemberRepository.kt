@@ -53,20 +53,21 @@ interface MemberRepository : JpaRepository<Member, Long>, JpaSpecificationExecut
     @Query(
         """
         SELECT m FROM Member m
-        WHERE LOWER(m.name) LIKE LOWER(CONCAT('%', :keyword, '%'))
+        WHERE LOWER(m.name) LIKE LOWER(CONCAT('%', :escapedKeyword, '%')) ESCAPE '!'
         AND m.team IS NULL
         AND m.id NOT IN (SELECT b.blocked.id FROM MemberBlock b WHERE b.blocker.id = :memberId)
         AND m.id NOT IN (SELECT b.blocker.id FROM MemberBlock b WHERE b.blocked.id = :memberId)
         """,
         countQuery = """
         SELECT COUNT(m) FROM Member m
-        WHERE LOWER(m.name) LIKE LOWER(CONCAT('%', :keyword, '%'))
+        WHERE LOWER(m.name) LIKE LOWER(CONCAT('%', :escapedKeyword, '%')) ESCAPE '!'
         AND m.team IS NULL
         AND m.id NOT IN (SELECT b.blocked.id FROM MemberBlock b WHERE b.blocker.id = :memberId)
         AND m.id NOT IN (SELECT b.blocker.id FROM MemberBlock b WHERE b.blocked.id = :memberId)
         """
     )
-    fun searchMembersToInviteTeam(keyword: String, memberId: Long, pageable: Pageable): Page<Member>
+    /** [escapedKeyword] must escape `!`, `%` and `_` with `!` so they match literally. */
+    fun searchMembersToInviteTeam(escapedKeyword: String, memberId: Long, pageable: Pageable): Page<Member>
 
     @Query("select m from Member m left join fetch m.team d  where m.id = :memberId")
     fun findMemberWithTeam(memberId: Long): Optional<Member>

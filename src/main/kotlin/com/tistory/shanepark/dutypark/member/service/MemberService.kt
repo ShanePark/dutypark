@@ -84,7 +84,13 @@ class MemberService(
     fun searchMembersToInviteTeam(
         page: Pageable, keyword: String, loginMemberId: Long
     ): Page<MemberInviteCandidateDto> {
-        val membersPage = memberRepository.searchMembersToInviteTeam(keyword, loginMemberId, page)
+        val trimmed = keyword.trim()
+        // A short keyword would let a team manager enumerate every teamless member.
+        if (trimmed.codePointCount(0, trimmed.length) < INVITE_SEARCH_MIN_LENGTH) {
+            return Page.empty(page)
+        }
+        val escaped = trimmed.replace("!", "!!").replace("%", "!%").replace("_", "!_")
+        val membersPage = memberRepository.searchMembersToInviteTeam(escaped, loginMemberId, page)
         return membersPage.map { it.toMemberInviteCandidateDto() }
     }
 
@@ -220,6 +226,10 @@ class MemberService(
             target = mapOf("memberId" to member.id), details = mapOf("managerId" to parentMember.id),
         )
         return memberDtoAssembler.toDto(member)
+    }
+
+    private companion object {
+        const val INVITE_SEARCH_MIN_LENGTH = 2
     }
 
 }
