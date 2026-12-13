@@ -4,10 +4,13 @@ import com.tistory.shanepark.dutypark.attachment.domain.enums.AttachmentContextT
 import com.tistory.shanepark.dutypark.attachment.domain.entity.AttachmentUploadSession
 import com.tistory.shanepark.dutypark.attachment.repository.AttachmentUploadSessionRepository
 import com.tistory.shanepark.dutypark.security.domain.dto.LoginMember
+import com.tistory.shanepark.dutypark.common.exceptions.BadRequestException
 import org.assertj.core.api.Assertions.assertThat
+import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.mockito.kotlin.mock
+import org.mockito.kotlin.verifyNoInteractions
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneId
@@ -52,6 +55,18 @@ class AttachmentUploadSessionServiceTest {
         val result = service.createSession(loginMember, contextType, targetContextId)
 
         assertThat(result.targetContextId).isEqualTo(targetContextId)
+    }
+
+    @Test
+    fun `createSession rejects TEAM context without saving a session`() {
+        listOf(null, "1").forEach { targetContextId ->
+            assertThatThrownBy { service.createSession(loginMember, AttachmentContextType.TEAM, targetContextId) }
+                .isInstanceOf(BadRequestException::class.java)
+                .hasMessage("common.badRequest")
+        }
+
+        assertThat(sessionRepository.savedSessions).isEmpty()
+        verifyNoInteractions(permissionEvaluator)
     }
 
     @Test

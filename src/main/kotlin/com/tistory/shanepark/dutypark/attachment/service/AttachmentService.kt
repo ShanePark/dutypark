@@ -55,6 +55,7 @@ class AttachmentService(
             ?: throw IllegalArgumentException("Upload session not found: $sessionId")
 
         permissionEvaluator.checkSessionOwnership(loginMember, session)
+        if (!session.contextType.acceptsUploads) throw BadRequestException()
 
         validationService.validateFile(file)
 

@@ -95,6 +95,26 @@ class AttachmentSessionControllerTest : RestDocsTest() {
     }
 
     @Test
+    fun `create session rejects unsupported TEAM context`() {
+        val jwt = getJwt(TestData.member)
+        val json = objectMapper.writeValueAsString(
+            CreateSessionRequest(contextType = AttachmentContextType.TEAM, targetContextId = null)
+        )
+        val sizeBefore = sessionRepository.count()
+
+        mockMvc.perform(
+            post("/api/attachments/sessions")
+                .accept("application/json")
+                .contentType("application/json")
+                .content(json)
+                .header(org.springframework.http.HttpHeaders.AUTHORIZATION, "Bearer $jwt")
+        ).andExpect(status().isBadRequest)
+            .andExpect(jsonPath("$.code").value("common.badRequest"))
+
+        assertThat(sessionRepository.count()).isEqualTo(sizeBefore)
+    }
+
+    @Test
     fun `create session unauthorized`() {
         val request = CreateSessionRequest(
             contextType = AttachmentContextType.SCHEDULE,
