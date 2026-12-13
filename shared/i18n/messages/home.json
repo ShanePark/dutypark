@@ -1,12 +1,12 @@
 {
   "Home/home.action.moveDown": {
-    "ko": "아래로 이동",
-    "en": "Move down",
+    "ko": "한 칸 뒤로 이동",
+    "en": "Move one position later",
     "ios": ["Home/home.action.moveDown"]
   },
   "Home/home.action.moveUp": {
-    "ko": "위로 이동",
-    "en": "Move up",
+    "ko": "한 칸 앞으로 이동",
+    "en": "Move one position earlier",
     "ios": ["Home/home.action.moveUp"]
   },
   "Home/home.action.ok": {

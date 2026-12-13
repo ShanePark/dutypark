@@ -33,7 +33,7 @@
     "ko": "친구 관리",
     "en": "Manage friends",
     "web": ["header.menu.friends"],
-    "ios": ["Social/social.title"]
+    "ios": ["Home/home.action.manageFriends", "Social/social.title"]
   },
   "header.menu.guide": {
     "ko": "이용 안내",

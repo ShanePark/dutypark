@@ -444,7 +444,7 @@
 			repositoryURL = "https://github.com/kakao/kakao-ios-sdk";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 2.29.0;
+				minimumVersion = 2.30.0;
 			};
 		};
 		D10000000000000000000001 /* XCRemoteSwiftPackageReference "naveridlogin-sdk-ios-swift" */ = {

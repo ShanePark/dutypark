@@ -4,6 +4,93 @@ import Testing
 import UIKit
 @testable import Dutypark
 
+#if DEBUG
+@MainActor
+struct TodoDragInterruptionTests {
+    @available(iOS 18.0, *)
+    private final class CardPress: TodoCardGestureObserver {
+        let coordinator = DPLongPressGestureRecognizer.Coordinator()
+        let recognizer = DPPressReportingLongPressGestureRecognizer()
+        var gesture: DPLongPressGestureRecognizer?
+
+        func observe(_ gesture: DPLongPressGestureRecognizer) {
+            self.gesture = gesture
+            gesture.configure(recognizer, coordinator: coordinator)
+        }
+    }
+
+    @Test
+    @available(iOS 18.0, *)
+    func leavingTheAppWithALiftedCardRestoresBoardScrollingWithoutDropping() async throws {
+        let repository = FakeTodoRepository(board: makeBoard(inProgress: [makeTodo(status: .inProgress)]))
+        let press = CardPress()
+        defer { press.gesture = nil }
+        let board = TodoView(repository: repository)
+            .environmentObject(SessionStore(initialState: .guest))
+            .environment(\.todoCardGestureObserver, press)
+        let host = UIHostingController(rootView: board.environment(\.scenePhase, .active))
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 375, height: 700))
+        host.view.frame = window.bounds
+        window.rootViewController = host
+        window.makeKeyAndVisible()
+        defer { window.isHidden = true }
+
+        func views(in view: UIView) -> [UIView] {
+            [view] + view.subviews.flatMap { views(in: $0) }
+        }
+        func render() async throws {
+            host.view.setNeedsLayout()
+            host.view.layoutIfNeeded()
+            try await Task.sleep(for: .milliseconds(50))
+            host.view.layoutIfNeeded()
+        }
+        func scrollViews() -> [UIScrollView] {
+            views(in: host.view).compactMap { $0 as? UIScrollView }
+        }
+        func boardScroll() -> UIScrollView? {
+            scrollViews().first { $0.bounds.width > 0 && $0.contentSize.width > $0.bounds.width }
+        }
+        // A lazy card can appear before the board has measured its horizontal extent.
+        for _ in 0..<20 where press.gesture == nil || boardScroll() == nil { try await render() }
+        let gesture = try #require(press.gesture)
+        let sizes = scrollViews().map { "bounds=\($0.bounds), content=\($0.contentSize), insets=\($0.adjustedContentInset)" }
+        let scroll = try #require(boardScroll(), "Host \(host.view.bounds), scroll views \(sizes)")
+        try #require(scroll.panGestureRecognizer.isEnabled)
+        let source = CGPoint(x: scroll.bounds.width / 2, y: 160)
+        let done = CGPoint(x: scroll.bounds.width * 5 / 6, y: 24)
+        gesture.handle(.began, location: source, coordinator: press.coordinator)
+        for _ in 0..<20 where scroll.panGestureRecognizer.isEnabled { try await render() }
+        try #require(!scroll.panGestureRecognizer.isEnabled, "A lifted card locks the horizontal board")
+        try #require(press.coordinator.hasBegun)
+
+        for phase in [ScenePhase.inactive, .background, .active] {
+            host.rootView = board.environment(\.scenePhase, phase)
+            try await render()
+        }
+        #expect(scroll.panGestureRecognizer.isEnabled)
+        #expect(!press.coordinator.hasBegun)
+        gesture.handle(.ended, location: done, coordinator: press.coordinator)
+        try await render()
+        #expect(scroll.panGestureRecognizer.isEnabled)
+        let positionRequest = await repository.positionRequest
+        let statusChange = await repository.statusChange
+        #expect(positionRequest == nil)
+        #expect(statusChange == nil)
+
+        // The same release on a fresh drag really does save a move to Done.
+        let nextGesture = try #require(press.gesture)
+        nextGesture.handle(.began, location: source, coordinator: press.coordinator)
+        nextGesture.handle(.ended, location: done, coordinator: press.coordinator)
+        for _ in 0..<20 {
+            if await repository.statusChange != nil { break }
+            try await render()
+        }
+        let committed = await repository.statusChange
+        #expect(committed?.request.status == .done)
+    }
+}
+#endif
+
 @MainActor
 struct TodoViewModelTests {
     @Test

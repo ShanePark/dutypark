@@ -426,34 +426,6 @@ html.dark {
     color: var(--dp-text-secondary);
 }
 
-/* Dashboard panel headers */
-.dashboard-panel-header {
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
-    background: linear-gradient(to right, var(--dp-modal-header-bg), var(--dp-modal-header-bg-alt));
-}
-
-.dashboard-panel-header::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    opacity: 0;
-    background: linear-gradient(to right, var(--dp-modal-header-bg-alt), var(--dp-bg-footer));
-    transition: opacity 0.24s ease-out;
-}
-
-.dashboard-panel-header:hover::after {
-    opacity: 0.88;
-}
-
-.dashboard-panel-header > * {
-    position: relative;
-    z-index: 1;
-}
-
 /* Friend Cards */
 .friend-card {
     @apply relative cursor-pointer;

@@ -40,6 +40,14 @@
         }
       },
       "entries": {
+        "pr-458": {
+          "title": "홈에서 보는 친구 근무",
+          "changes": [
+            "홈 화면에서 친구들의 근무를 화면 크기에 맞춘 격자로 한눈에 볼 수 있습니다.",
+            "iOS 앱에서 카카오톡이 설치되어 있지 않으면 카카오 웹 로그인으로 이어서 로그인합니다.",
+            "iOS 앱에서 순서 변경이나 캘린더 확대·월 이동 중에 앱을 벗어났다 돌아와도 화면이 꼬이지 않도록 고쳤습니다."
+          ]
+        },
         "pr-455": {
           "title": "PC 이미지 확대 보기",
           "changes": [
@@ -2250,6 +2258,14 @@
         }
       },
       "entries": {
+        "pr-458": {
+          "title": "Friends' shifts on home",
+          "changes": [
+            "The home screen shows your friends' shifts in a grid that fits your screen.",
+            "On iOS, Kakao login continues on the web when KakaoTalk isn't installed.",
+            "On iOS, leaving the app mid-reorder or mid-calendar zoom or month swipe no longer leaves the screen stuck."
+          ]
+        },
         "pr-455": {
           "title": "Zoom images on desktop",
           "changes": [
@@ -4423,6 +4439,20 @@
     }
   },
   "items": [
+    {
+      "id": "pr-458",
+      "version": "2026.12.13",
+      "date": "2026-12-13",
+      "pr": 458,
+      "url": "https://github.com/ShanePark/dutypark/pull/458",
+      "category": "improvement",
+      "areas": [
+        "dashboard",
+        "friends",
+        "auth",
+        "calendar"
+      ]
+    },
     {
       "id": "pr-455",
       "version": "2026.12.03",

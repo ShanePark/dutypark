@@ -220,6 +220,195 @@ final class DPCalendarZoomTests: XCTestCase {
     }
 
     @MainActor
+    func testReleasingAPinchClearsAnIdlePullDownWithoutLeavingTheCalendar() throws {
+        try withRefreshableCalendar { zoom, scroll, _, render in
+            zoom.handlePinch(state: .began, scale: 1, location: .zero)
+            render()
+            scroll.contentOffset.y = -scroll.adjustedContentInset.top - 140
+            XCTAssertFalse(try XCTUnwrap(scroll.refreshControl).isRefreshing)
+            zoom.handlePinch(state: .ended, scale: 1, location: .zero)
+            render()
+            XCTAssertEqual(scroll.contentOffset.y, -scroll.adjustedContentInset.top, accuracy: 0.5)
+        }
+    }
+
+    @MainActor
+    func testReturningFromBackgroundSettlesABottomPullAtTheLastVisibleRow() throws {
+        try withRefreshableCalendar { _, scroll, state, render in
+            state.phase = .background
+            render()
+            scroll.contentInset.bottom = 24
+            let bottom = scroll.contentSize.height - scroll.bounds.height + scroll.adjustedContentInset.bottom
+            XCTAssertGreaterThan(scroll.adjustedContentInset.bottom, 0)
+            XCTAssertGreaterThan(bottom, -scroll.adjustedContentInset.top)
+            scroll.contentOffset.y = bottom + 140
+            state.phase = .active
+            render()
+            XCTAssertEqual(scroll.contentOffset.y, bottom, accuracy: 0.5)
+        }
+    }
+
+    @MainActor
+    func testReleasingAPinchSettlesABottomPullOnAShortCalendarAtTheTopInset() throws {
+        try withRefreshableCalendar(height: 300) { zoom, scroll, _, render in
+            zoom.handlePinch(state: .began, scale: 1, location: .zero)
+            render()
+            let top = -scroll.adjustedContentInset.top
+            XCTAssertLessThan(scroll.contentSize.height - scroll.bounds.height + scroll.adjustedContentInset.bottom, top)
+            scroll.contentOffset.y = top + 140
+            zoom.handlePinch(state: .ended, scale: 1, location: .zero)
+            render()
+            XCTAssertEqual(scroll.contentOffset.y, top, accuracy: 0.5)
+        }
+    }
+
+    @MainActor
+    func testReturningFromBackgroundReleasesAnInterruptedPinchAndPullDown() throws {
+        try withRefreshableCalendar { zoom, scroll, state, render in
+            scroll.contentOffset.y = -scroll.adjustedContentInset.top - 140
+            zoom.handlePinch(state: .began, scale: 1, location: .zero)
+            zoom.handlePinch(state: .changed, scale: 1.03, location: .zero)
+            render()
+            XCTAssertTrue(state.isScrollLocked)
+            XCTAssertFalse(scroll.panGestureRecognizer.isEnabled)
+            XCTAssertTrue(zoom.isZoomed())
+            state.phase = .background
+            render()
+            state.phase = .active
+            render()
+            XCTAssertFalse(state.isScrollLocked)
+            XCTAssertTrue(scroll.isScrollEnabled)
+            XCTAssertTrue(scroll.panGestureRecognizer.isEnabled)
+            XCTAssertFalse(zoom.isZoomed())
+            XCTAssertEqual(scroll.contentOffset.y, -scroll.adjustedContentInset.top, accuracy: 0.5)
+
+            zoom.handlePinch(state: .changed, scale: 2, location: .zero)
+            zoom.handlePinch(state: .ended, scale: 2, location: .zero)
+            render()
+            XCTAssertFalse(zoom.isZoomed(), "Late events cannot resume the interrupted pinch")
+        }
+    }
+
+    @MainActor
+    func testReturningFromBackgroundClearsAnIdlePullDownAfterPinchCancellation() throws {
+        try withRefreshableCalendar { zoom, scroll, state, render in
+            zoom.handlePinch(state: .began, scale: 1, location: .zero)
+            zoom.handlePinch(state: .changed, scale: 1.03, location: .zero)
+            zoom.handlePinch(state: .cancelled, scale: 1.03, location: .zero)
+            render()
+            XCTAssertTrue(scroll.isScrollEnabled)
+            state.phase = .background
+            render()
+            // Simulate a suspended bounce with no outstanding gesture or refresh.
+            scroll.contentOffset.y = -scroll.adjustedContentInset.top - 140
+            XCTAssertFalse(try XCTUnwrap(scroll.refreshControl).isRefreshing)
+            state.phase = .active
+            render()
+            XCTAssertEqual(scroll.contentOffset.y, -scroll.adjustedContentInset.top, accuracy: 0.5)
+            XCTAssertFalse(zoom.isZoomed())
+        }
+    }
+
+    @MainActor
+    func testReturningFromBackgroundDuringAnotherPinchOrPanKeepsTheLastCompletedZoom() throws {
+        try withRefreshableCalendar { zoom, scroll, state, render in
+            zoom.handlePinch(state: .began, scale: 1, location: .zero)
+            zoom.handlePinch(state: .changed, scale: 2, location: .zero)
+            zoom.handlePinch(state: .ended, scale: 2, location: .zero)
+            render()
+
+            zoom.handlePinch(state: .began, scale: 1, location: .zero)
+            zoom.handlePinch(state: .changed, scale: 0.5, location: .zero)
+            render()
+            XCTAssertFalse(zoom.isZoomed())
+            state.phase = .background
+            render()
+            state.phase = .active
+            render()
+            XCTAssertTrue(zoom.isZoomed())
+            XCTAssertTrue(scroll.isScrollEnabled)
+
+            zoom.handlePan(state: .began, translation: .zero)
+            XCTAssertTrue(state.isScrollLocked)
+            XCTAssertFalse(scroll.panGestureRecognizer.isEnabled)
+            render()
+            // A refreshable scroll view can keep isScrollEnabled true while its pan is disabled.
+            XCTAssertTrue(state.isScrollLocked)
+            XCTAssertFalse(scroll.panGestureRecognizer.isEnabled)
+            state.phase = .background
+            render()
+            state.phase = .active
+            render()
+            XCTAssertTrue(zoom.isZoomed())
+            XCTAssertFalse(state.isScrollLocked)
+            XCTAssertTrue(scroll.isScrollEnabled)
+            XCTAssertTrue(scroll.panGestureRecognizer.isEnabled)
+
+            zoom.onPan = { _, _, _ in XCTFail("Late events cannot move the calendar after a suspended pan") }
+            zoom.handlePan(state: .changed, translation: CGPoint(x: -80, y: 0))
+            zoom.handlePan(state: .ended, translation: CGPoint(x: -80, y: 0))
+        }
+    }
+
+    @MainActor
+    func testReturningFromBackgroundPreservesCompletedZoomScrollPositionAndActiveRefresh() throws {
+        try withRefreshableCalendar { zoom, scroll, state, render in
+            zoom.handlePinch(state: .began, scale: 1, location: .zero)
+            zoom.handlePinch(state: .changed, scale: 2, location: .zero)
+            zoom.handlePinch(state: .ended, scale: 2, location: .zero)
+            render()
+            scroll.contentOffset.y = 120
+            state.phase = .background
+            render()
+            state.phase = .active
+            render()
+            XCTAssertTrue(zoom.isZoomed())
+            XCTAssertEqual(scroll.contentOffset.y, 120, accuracy: 0.5)
+
+            let refresh = try XCTUnwrap(scroll.refreshControl)
+            refresh.beginRefreshing()
+            defer { refresh.endRefreshing() }
+            state.phase = .background
+            render()
+            let pulled = -scroll.adjustedContentInset.top - 60
+            scroll.contentOffset.y = pulled
+            state.phase = .active
+            render()
+            XCTAssertTrue(refresh.isRefreshing)
+            XCTAssertEqual(scroll.contentOffset.y, pulled, accuracy: 0.5)
+        }
+    }
+
+    @MainActor
+    private func withRefreshableCalendar(
+        height: CGFloat = 1000,
+        _ check: (DPCalendarZoomCoordinator, UIScrollView, CalendarZoomHostState, () -> Void) throws -> Void
+    ) throws {
+        let state = CalendarZoomHostState()
+        state.height = height
+        let host = UIHostingController(rootView: CalendarZoomHostFixture(state: state).refreshable {})
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 375, height: 600))
+        window.rootViewController = host
+        window.makeKeyAndVisible()
+        defer { window.isHidden = true }
+
+        func render() {
+            host.view.layoutIfNeeded()
+            RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.05))
+            host.view.layoutIfNeeded()
+        }
+
+        func recognizers(in view: UIView) -> [UIGestureRecognizer] {
+            (view.gestureRecognizers ?? []) + view.subviews.flatMap { recognizers(in: $0) }
+        }
+
+        render()
+        let zoom = try XCTUnwrap(recognizers(in: host.view).compactMap { $0.delegate as? DPCalendarZoomCoordinator }.first)
+        let scroll = try XCTUnwrap(zoom.pinch.view as? UIScrollView)
+        try check(zoom, scroll, state, render)
+    }
+
+    @MainActor
     func testHostedPinchIgnoresTapsUntilTheNextTouchSequence() throws {
         let state = CalendarZoomHostState()
         let host = UIHostingController(rootView: CalendarZoomHostFixture(state: state))
@@ -336,6 +525,8 @@ final class DPCalendarZoomTests: XCTestCase {
 
 @MainActor
 private final class CalendarZoomHostState: ObservableObject {
+    @Published var phase = ScenePhase.active
+    @Published var isScrollLocked = false
     @Published var resetID = 0
     @Published var height: CGFloat = 300
     @Published var ignoresTaps = false
@@ -344,11 +535,10 @@ private final class CalendarZoomHostState: ObservableObject {
 private struct CalendarZoomHostFixture: View {
     @ObservedObject var state: CalendarZoomHostState
     @State private var isActive = false
-    @State private var isScrollLocked = false
 
     var body: some View {
         ScrollView {
-            DPCalendarZoom(resetID: AnyHashable(state.resetID), isActive: $isActive, isScrollLocked: $isScrollLocked, ignoresTaps: $state.ignoresTaps) {
+            DPCalendarZoom(resetID: AnyHashable(state.resetID), isActive: $isActive, isScrollLocked: $state.isScrollLocked, ignoresTaps: $state.ignoresTaps) {
                 Color.red
                     .frame(height: state.height)
                     .dpHorizontalPan(
@@ -357,6 +547,7 @@ private struct CalendarZoomHostFixture: View {
                     )
             }
         }
-        .scrollDisabled(isScrollLocked)
+        .scrollDisabled(state.isScrollLocked)
+        .environment(\.scenePhase, state.phase)
     }
 }

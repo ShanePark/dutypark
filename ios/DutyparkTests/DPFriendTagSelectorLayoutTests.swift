@@ -117,8 +117,8 @@ final class DPFriendTagSelectorLayoutTests: XCTestCase {
         )
     }
 
-    /// Two rails drawing the same card from two sets of numbers is how they drift apart.
-    func testBothPortraitRailsSizeTheirCardsFromTheSameBounds() throws {
+    /// The tag selector still uses portrait sizing independently of the home grid.
+    func testPortraitBoundsApplyToTheTagSelectorOnly() throws {
         let source = try Self.selectorSource()
         let home = try Self.homeSource()
 
@@ -128,9 +128,9 @@ final class DPFriendTagSelectorLayoutTests: XCTestCase {
             "The shared card bounds belong beside the shared width formula"
         )
         XCTAssertTrue(
-            home.contains("DPFriendTagSelectionLogic.minimumCardWidth")
-                && home.contains("DPFriendTagSelectionLogic.maximumCardWidth"),
-            "The home rail must take its card bounds from the shared ones, not restate them"
+            !home.contains("DPFriendTagSelectionLogic.minimumCardWidth")
+                && !home.contains("DPFriendTagSelectionLogic.maximumCardWidth"),
+            "The home grid should fill its columns without portrait width bounds"
         )
     }
 

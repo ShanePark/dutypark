@@ -6,7 +6,7 @@ final class HomeFriendInteractionUITests: XCTestCase {
     }
 
     /// A vertical drag that starts on a friend card belongs to the page, not to the
-    /// rail and not to the card: it has to scroll the page, leave the rail's
+    /// grid and not to the card: it has to scroll the page, leave the grid's
     /// horizontal offset alone and open nothing. The home page only overflows once
     /// its content is tall enough, so this launches at an accessibility text size
     /// to guarantee there is something to scroll.
@@ -34,22 +34,18 @@ final class HomeFriendInteractionUITests: XCTestCase {
             moved.minX,
             initial.minX,
             accuracy: 2,
-            "A vertical drag must not scroll the friend rail sideways"
+            "A vertical drag must not scroll the friend grid sideways"
         )
         XCTAssertTrue(home.exists)
         XCTAssertFalse(anyCalendar(app).exists)
         attachScreenshot(named: "home-friend-card-vertical-swipe")
     }
 
-    /// The friend list is a horizontal rail now, so a sideways drag has to scroll
-    /// the rail rather than count as a tap on the card it started on.
     @MainActor
-    func testHorizontalSwipeScrollsTheFriendRailWithoutOpeningCalendar() {
+    func testHorizontalSwipeDoesNotMoveTheGridOrOpenCalendar() {
         let app = launchApp(manyFriends: true)
         let home = app.descendants(matching: .any)["screen.home"]
         XCTAssertTrue(home.waitForExistence(timeout: 20))
-        home.swipeUp()
-
         let firstFriend = app.buttons["home.friend.31"]
         XCTAssertTrue(firstFriend.waitForExistence(timeout: 10))
         let initialX = firstFriend.frame.minX
@@ -57,20 +53,21 @@ final class HomeFriendInteractionUITests: XCTestCase {
 
         firstFriend.swipeLeft(velocity: .slow)
 
-        XCTAssertLessThan(
+        XCTAssertEqual(
             firstFriend.frame.minX,
-            initialX - 10,
-            "A sideways swipe should scroll the friend rail"
+            initialX,
+            accuracy: 2,
+            "A sideways swipe should not shift the friend grid"
         )
         XCTAssertEqual(
             firstFriend.frame.minY,
             initialY,
             accuracy: 2,
-            "Scrolling the rail must not move the page"
+            "A sideways swipe must not move the page"
         )
         XCTAssertTrue(home.exists)
         XCTAssertFalse(anyCalendar(app).exists)
-        attachScreenshot(named: "home-friend-rail-horizontal-swipe")
+        attachScreenshot(named: "home-friend-grid-horizontal-swipe")
     }
 
     @MainActor
@@ -98,19 +95,17 @@ final class HomeFriendInteractionUITests: XCTestCase {
         attachScreenshot(named: "home-friend-calendar-second")
     }
 
-    /// A long press on any home friend card reorders the horizontal friend rail.
+    /// A long press on any home friend card reorders the friend grid.
     @MainActor
     func testLongPressDragOnFriendCardReordersFriends() {
         let app = launchApp(manyFriends: true)
         let home = app.descendants(matching: .any)["screen.home"]
         XCTAssertTrue(home.waitForExistence(timeout: 20))
-        home.swipeUp()
-
         let source = app.buttons["home.friend.31"]
         let target = app.buttons["home.friend.33"]
         XCTAssertTrue(source.waitForExistence(timeout: 10))
         XCTAssertTrue(target.waitForExistence(timeout: 10))
-        XCTAssertLessThan(source.frame.minX, target.frame.minX)
+        XCTAssertLessThan(source.frame.minY, target.frame.minY)
 
         source.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(
             forDuration: 0.6,
@@ -120,9 +115,9 @@ final class HomeFriendInteractionUITests: XCTestCase {
         )
 
         XCTAssertGreaterThan(
-            source.frame.minX,
-            target.frame.minX,
-            "A long press drag must reorder the home friend rail"
+            source.frame.minY,
+            target.frame.minY,
+            "A long press drag must reorder the home friend grid"
         )
         XCTAssertTrue(home.exists)
         XCTAssertFalse(anyCalendar(app).exists)
@@ -130,16 +125,20 @@ final class HomeFriendInteractionUITests: XCTestCase {
     }
 
     /// D1/D7: a friend without a team, or without a duty, still gets a card of the
-    /// exact same size, which is what keeps the rail from looking ragged.
+    /// exact same size, which is what keeps the grid from looking ragged.
     @MainActor
     func testEveryFriendCardHasTheSameSizeRegardlessOfTeamOrDuty() {
         let app = launchApp(manyFriends: true)
         let home = app.descendants(matching: .any)["screen.home"]
         XCTAssertTrue(home.waitForExistence(timeout: 20))
-        home.swipeUp()
-
         let reference = app.buttons["home.friend.31"]
         XCTAssertTrue(reference.waitForExistence(timeout: 10))
+        let second = app.buttons["home.friend.32"]
+        let third = app.buttons["home.friend.33"]
+        XCTAssertEqual(reference.frame.minY, second.frame.minY, accuracy: 1)
+        XCTAssertLessThan(reference.frame.maxX, second.frame.minX)
+        XCTAssertEqual(reference.frame.minX, third.frame.minX, accuracy: 1)
+        XCTAssertLessThan(reference.frame.maxY, third.frame.minY)
         let expected = reference.frame.size
         XCTAssertGreaterThan(expected.width, 0)
         XCTAssertGreaterThan(expected.height, 0)
@@ -162,7 +161,7 @@ final class HomeFriendInteractionUITests: XCTestCase {
                 "home.friend.\(id) must be exactly as wide as every other card"
             )
         }
-        attachScreenshot(named: "home-friend-rail-uniform-cards")
+        attachScreenshot(named: "home-friend-grid-uniform-cards")
     }
 
     /// A friend's calendar is pushed onto the home tab's stack, so it identifies as

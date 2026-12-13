@@ -1,11 +1,56 @@
 import Foundation
 import Testing
+import UIKit
 @testable import Dutypark
 
 /// `@MainActor` because the layout constants it compares against live in the app
 /// target, which defaults every declaration to main actor isolation.
 @MainActor
 struct DPDragActivationTests {
+    @Test
+    @available(iOS 18.0, *)
+    func interruptedLongPressIgnoresLateEventsUntilANewLift() {
+        let coordinator = DPLongPressGestureRecognizer.Coordinator()
+        let recognizer = DPPressReportingLongPressGestureRecognizer()
+        var events: [String] = []
+        func gesture(active: Bool) -> DPLongPressGestureRecognizer {
+            DPLongPressGestureRecognizer(
+                isSceneActive: active,
+                minimumDuration: DPDragActivation.pressDuration,
+                maximumMovement: DPDragActivation.maximumPressMovement,
+                coordinateSpaceName: "test",
+                onPressBegan: { events.append("press") },
+                onPressEnded: { events.append("release") },
+                onBegan: { _ in events.append("lift") },
+                onChanged: { _ in events.append("move") },
+                onEnded: { events.append("drop") },
+                onCancelled: { events.append("cancel") }
+            )
+        }
+        let active = gesture(active: true)
+        let inactive = gesture(active: false)
+        active.configure(recognizer, coordinator: coordinator)
+        active.handle(.began, location: .zero, coordinator: coordinator)
+        inactive.configure(recognizer, coordinator: coordinator)
+        recognizer.onPressBegan?()
+        inactive.handle(.began, location: .zero, coordinator: coordinator)
+        active.configure(recognizer, coordinator: coordinator)
+        active.handle(.changed, location: .zero, coordinator: coordinator)
+        active.handle(.ended, location: .zero, coordinator: coordinator)
+        #expect(events == ["lift"])
+
+        active.handle(.began, location: .zero, coordinator: coordinator)
+        active.handle(.cancelled, location: .zero, coordinator: coordinator)
+        active.handle(.ended, location: .zero, coordinator: coordinator)
+        #expect(events == ["lift", "lift", "cancel"])
+
+        events.removeAll()
+        active.handle(.began, location: .zero, coordinator: coordinator)
+        active.handle(.changed, location: .zero, coordinator: coordinator)
+        active.handle(.ended, location: .zero, coordinator: coordinator)
+        #expect(events == ["lift", "move", "move", "drop"])
+    }
+
     /// The ring exists to answer "how much longer?", which it only does if it fills
     /// on the same clock as the press it is counting down.
     @Test func ringFillsForExactlyAsLongAsTheReorderPress() {

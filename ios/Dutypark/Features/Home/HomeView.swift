@@ -4,38 +4,14 @@ func homeLocalized(_ key: String, locale: Locale? = nil) -> String {
     AppLocalization.string(key, table: "Home", locale: locale)
 }
 
-/// Geometry and text slots for one portrait card in the home friend rail.
-///
-/// The rail is the same card rail as the friend tag selector, so the width comes
-/// from that component's own 3.2-way split instead of a second formula. The team
-/// and duty lines always carry text: a friend with no team and no duty has to end
-/// up with a card of exactly the same height as everyone else.
 enum HomeFriendCardLayout {
-    static let minimumCardWidth = DPFriendTagSelectionLogic.minimumCardWidth
-    static let maximumCardWidth = DPFriendTagSelectionLogic.maximumCardWidth
-    /// Leading and trailing inset of the rail's content, so a card can peek out
-    /// from under the panel edge instead of stopping short of it.
-    static let railInset = DPSpacing.medium
+    static let spacing: CGFloat = 10
     /// Reserves the line box for a friend without a team. Rendering nothing would
     /// shorten the card, and a written placeholder would read as a team name.
     static let blankLine = " "
     static let missingDuty = "-"
     static let dragAutoScrollDuration: TimeInterval = 0.24
     static let dragAutoScrollInterval = Duration.milliseconds(280)
-
-    static func cardWidth(
-        availableWidth: CGFloat,
-        spacing: CGFloat,
-        minimum: CGFloat,
-        maximum: CGFloat
-    ) -> CGFloat {
-        DPFriendTagSelectionLogic.cardWidth(
-            availableWidth: availableWidth,
-            spacing: spacing,
-            minimum: minimum,
-            maximum: maximum
-        )
-    }
 
     static func teamLine(for team: String?) -> String {
         guard let team, !team.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
@@ -105,6 +81,9 @@ enum HomeLoadingPlaceholder {
 }
 
 struct HomeView: View {
+    @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.colorScheme) private var colorScheme
     @StateObject private var viewModel: HomeViewModel
     @State private var inlineFriendOrder: [MemberID]?
     @State private var draggedFriendID: MemberID?
@@ -115,18 +94,14 @@ struct HomeView: View {
     @State private var friendDragPreviewSize: CGSize?
     @State private var friendDragGrabOffset: CGSize?
     @State private var friendDropTargets: [DPFriendDropTarget] = []
-    @State private var friendDragReferenceTargets: [DPFriendDropTarget] = []
+    @State private var friendGridFrame: CGRect = .zero
     @State private var friendDragOriginalOrder: [MemberID] = []
-    @State private var friendRailViewport: CGRect = .zero
-    @State private var friendDragAutoScrollDirection: HomeFriendRailAutoScrollDirection?
+    @State private var pageViewport: CGRect = .zero
+    @State private var friendDragAutoScrollDirection: HomeFriendGridAutoScrollDirection?
     @State private var friendDragAutoScrollTask: Task<Void, Never>?
     @State private var dragSuppressedFriendID: MemberID?
     @State private var isSavingFriendOrder = false
     @State private var showsFriendOrderError = false
-    @State private var railWidth: CGFloat = 0
-    /// The rail sizes its cards from the width it actually gets, between these bounds.
-    @ScaledMetric(relativeTo: .subheadline) private var minimumCardWidth = HomeFriendCardLayout.minimumCardWidth
-    @ScaledMetric(relativeTo: .subheadline) private var maximumCardWidth = HomeFriendCardLayout.maximumCardWidth
     private let refreshID: Int
     private let onRoute: (HomeRoute) -> Void
     private let onProfilePhotoStateChanged: (Bool, Int64) -> Void
@@ -147,13 +122,20 @@ struct HomeView: View {
     }
 
     var body: some View {
-        ScrollView {
-            LazyVStack(spacing: DPSpacing.large) {
-                myDashboardPanel
-                friendsDashboardPanel
+        ScrollViewReader { scrollProxy in
+            ScrollView {
+                VStack(spacing: DPSpacing.medium) {
+                    myDashboardPanel
+                    friendsDashboardPanel(scrollProxy)
+                }
+                .padding(DPSpacing.medium)
             }
-            .padding(.horizontal, DPSpacing.medium)
-            .padding(.vertical, DPSpacing.large)
+            .onGeometryChange(for: CGRect.self) { proxy in
+                CGRect(origin: .zero, size: proxy.size).inset(by: UIEdgeInsets(
+                    top: proxy.safeAreaInsets.top, left: 0,
+                    bottom: proxy.safeAreaInsets.bottom, right: 0
+                ))
+            } action: { pageViewport = $0 }
         }
         .background(DPColor.backgroundSecondary)
         .task(id: refreshID) {
@@ -166,6 +148,11 @@ struct HomeView: View {
         .onChange(of: viewModel.myDashboard?.member) { _, member in
             guard let member else { return }
             onProfilePhotoStateChanged(member.hasProfilePhoto, member.profilePhotoVersion)
+        }
+        .onChange(of: scenePhase) { _, phase in
+            guard phase != .active else { return }
+            pressedFriendID = nil
+            if let draggedFriendID { cancelFriendDrag(draggedFriendID) }
         }
         .refreshable {
             await viewModel.refresh()
@@ -185,7 +172,6 @@ struct HomeView: View {
                let friend = displayedFriends.first(where: { $0.member.id == draggedFriendID }) {
                 HomeFriendCard(
                     friend: friend,
-                    width: friendDragPreviewSize.width,
                     openCalendar: {},
                     consumeDragSuppression: { false }
                 )
@@ -226,27 +212,35 @@ struct HomeView: View {
                         )
                         Text(dashboard.member.name)
                             .font(DPTypography.heading)
-                            .foregroundStyle(DPColor.textOnDark)
+                            .foregroundStyle(DPColor.textPrimary)
                             .lineLimit(1)
-                        Spacer()
-                        Image(systemName: "chevron.right")
-                            .font(.system(size: 16, weight: .semibold))
-                            .foregroundStyle(DPColor.textOnDarkMuted)
+                        Spacer(minLength: 0)
+                        headerAction(Text("home.action.myCalendar", tableName: "Home"))
                     }
-                    .padding(.horizontal, 20)
-                    .padding(.vertical, DPSpacing.compact)
-                    .frame(minHeight: 60)
+                    .padding(.horizontal, DPSpacing.medium)
+                    .padding(.vertical, DPSpacing.extraSmall)
+                    .frame(minHeight: 56)
                     .contentShape(Rectangle())
-                    .background(HomePanelHeaderBackground())
+                    .background(headerBackground)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(
-                    Text("home.openCalendar", tableName: "Home") + Text(" \(dashboard.member.name)")
+                    Text("home.action.myCalendar", tableName: "Home") + Text(" \(dashboard.member.name)")
                 )
             } else {
-                panelHeader(title: Text("home.myDashboard", tableName: "Home"), systemImage: "person.fill")
+                Label {
+                    Text("home.myDashboard", tableName: "Home")
+                        .font(DPTypography.heading)
+                } icon: {
+                    Image(systemName: "person.fill")
+                }
+                .foregroundStyle(DPColor.textPrimary)
+                .padding(.horizontal, DPSpacing.medium)
+                .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
+                .background(headerBackground)
             }
 
+            Divider()
             Group {
                 switch viewModel.myState {
                 case .idle, .loading:
@@ -264,130 +258,155 @@ struct HomeView: View {
                     myDashboardContent(dashboard)
                 }
             }
-            .frame(minHeight: 150)
         }
         .homeCard()
     }
 
-    private func myDashboardContent(_ dashboard: DashboardMyDetailDTO) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Label {
-                Text(verbatim: DPDisplayDateFormat.date(Date.now))
-                    .font(DPTypography.bodyMedium)
-                    .foregroundStyle(DPColor.textPrimary)
-            } icon: {
-                Image(systemName: "calendar")
-                    .font(.system(size: 20))
-                    .foregroundStyle(DPColor.textMuted)
-            }
+    private var headerBackground: some View {
+        LinearGradient(
+            colors: [DPColor.accentSoft, DPColor.backgroundCard],
+            startPoint: .leading, endPoint: .trailing
+        )
+    }
 
+    private var actionColor: Color {
+        colorScheme == .dark ? Color(red: 0.58, green: 0.74, blue: 1) : DPColor.accentHover
+    }
+
+    private func headerAction(_ label: Text) -> some View {
+        HStack(spacing: DPSpacing.extraSmall) {
+            label.font(DPFont.bold(size: 14, relativeTo: .subheadline))
+            Image(systemName: "chevron.right")
+                .font(.system(size: 12, weight: .semibold))
+        }
+        .foregroundStyle(actionColor)
+        .multilineTextAlignment(.trailing)
+        .layoutPriority(1)
+    }
+
+    private func dashboardRow<Left: View, Right: View>(_ left: Left, _ right: Right) -> some View {
+        ViewThatFits(in: .horizontal) {
             HStack(spacing: DPSpacing.small) {
-                Image(systemName: "briefcase")
-                    .font(.system(size: 20))
-                    .foregroundStyle(DPColor.textMuted)
-                Text("home.duty", tableName: "Home")
-                    .font(DPTypography.body)
-                    .foregroundStyle(DPColor.textSecondary)
-                if let duty = dashboard.duty {
-                    DutyBadge(duty: duty)
-                } else {
-                    Text("home.none", tableName: "Home")
-                        .font(DPTypography.body)
-                        .foregroundStyle(DPColor.textMuted)
-                }
+                left
+                Spacer(minLength: 0)
+                right
             }
-            .padding(.top, DPSpacing.compact)
-
-            Divider()
-                .padding(.top, 20)
-                .padding(.bottom, DPSpacing.medium)
-
-            Label {
-                Text("home.todaySchedules", tableName: "Home")
-                    .font(DPTypography.bodyMedium)
-                    .foregroundStyle(DPColor.textPrimary)
-            } icon: {
-                Image(systemName: "list.bullet.clipboard")
-                    .font(.system(size: 20))
-                    .foregroundStyle(DPColor.textMuted)
+            VStack(alignment: .leading, spacing: DPSpacing.small) {
+                left
+                right
             }
-            .padding(.bottom, DPSpacing.small)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
 
-            if dashboard.schedules.isEmpty {
-                Text("home.noSchedules", tableName: "Home")
-                    .font(DPTypography.label)
-                    .foregroundStyle(DPColor.textMuted)
+    private func myDashboardContent(_ dashboard: DashboardMyDetailDTO) -> some View {
+        let date = Label {
+            Text(verbatim: DPDisplayDateFormat.date(Date.now))
+        } icon: {
+            Image(systemName: "calendar")
+        }
+        let duty = HStack(spacing: DPSpacing.small) {
+            Text("home.duty", tableName: "Home")
+            if let duty = dashboard.duty {
+                DutyBadge(duty: duty)
             } else {
-                ForEach(dashboard.schedules, id: \.id) { schedule in
-                    HomeScheduleRow(schedule: schedule)
-                    if schedule.id != dashboard.schedules.last?.id {
-                        Divider()
+                Text("home.none", tableName: "Home")
+            }
+        }
+        .font(DPTypography.label)
+        .foregroundStyle(DPColor.textSecondary)
+
+        let schedules = Label {
+            Text("home.todaySchedules", tableName: "Home")
+        } icon: {
+            Image(systemName: "list.bullet.clipboard")
+        }
+        return VStack(alignment: .leading, spacing: DPSpacing.compact) {
+            dashboardRow(date, duty)
+            Divider()
+            if dashboard.schedules.isEmpty {
+                dashboardRow(schedules, Text("home.noSchedules", tableName: "Home")
+                    .font(DPFont.light(size: 13, relativeTo: .footnote))
+                    .foregroundStyle(DPColor.textSecondary))
+            } else {
+                schedules
+                VStack(spacing: 0) {
+                    ForEach(dashboard.schedules, id: \.id) { schedule in
+                        HomeScheduleRow(schedule: schedule)
+                        if schedule.id != dashboard.schedules.last?.id { Divider() }
                     }
                 }
             }
         }
-        .padding(20)
+        .font(DPFont.light(size: 15, relativeTo: .subheadline))
+        .foregroundStyle(DPColor.textPrimary)
+        .padding(DPSpacing.medium)
     }
 
-    private var friendsDashboardPanel: some View {
-        VStack(spacing: 0) {
+    private var friendColumns: [GridItem] {
+        Array(
+            repeating: GridItem(.flexible(), spacing: HomeFriendCardLayout.spacing),
+            count: dynamicTypeSize.isAccessibilitySize ? 1 : 2
+        )
+    }
+
+    private func friendsDashboardPanel(_ scrollProxy: ScrollViewProxy) -> some View {
+        let count = viewModel.sortedFriends.count
+        return VStack(spacing: 0) {
             Button {
                 DPHapticCenter.shared.emit(.routine)
                 onRoute(.friends)
             } label: {
-                panelHeader(
-                    title: Text("home.friends", tableName: "Home"),
-                    systemImage: "person.2.fill",
-                    count: viewModel.sortedFriends.count
-                )
+                HStack(spacing: DPSpacing.small) {
+                    Image(systemName: "person.2")
+                    Text("home.friends", tableName: "Home")
+                        .font(DPTypography.heading)
+                    if count > 0 {
+                        Text("\(count)")
+                            .font(DPFont.bold(size: 13, relativeTo: .footnote))
+                            .foregroundStyle(actionColor)
+                            .padding(.horizontal, DPSpacing.small)
+                            .padding(.vertical, 2)
+                            .background(DPColor.accentSoft, in: Capsule())
+                    }
+                    Spacer(minLength: 0)
+                    headerAction(Text("home.action.manageFriends", tableName: "Home"))
+                }
+                .foregroundStyle(DPColor.textPrimary)
+                .frame(minHeight: 48)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(Text("home.friends", tableName: "Home"))
-            .accessibilityValue(String(viewModel.sortedFriends.count))
+            .accessibilityLabel(Text("home.action.manageFriends", tableName: "Home"))
+            .accessibilityValue(String(count))
             .accessibilityIdentifier("home.friends.total")
 
             Group {
                 switch viewModel.friendsState {
                 case .idle, .loading:
-                    // One hidden rail card reserves the loaded rail's height. Its
-                    // width is measured here too, since the card's portrait height
-                    // follows the width the rail will get.
-                    HomeFriendCard(
-                        friend: HomeLoadingPlaceholder.friend,
-                        width: cardWidth,
-                        openCalendar: {},
-                        consumeDragSuppression: { false }
-                    )
-                    .frame(maxWidth: .infinity)
+                    LazyVGrid(columns: friendColumns) {
+                        HomeFriendCard(
+                            friend: HomeLoadingPlaceholder.friend,
+                            openCalendar: {},
+                            consumeDragSuppression: { false }
+                        )
+                    }
                     .hidden()
                     .accessibilityHidden(true)
-                    .background {
-                        GeometryReader { proxy in
-                            Color.clear
-                                .onAppear { railWidth = proxy.size.width }
-                                .onChange(of: proxy.size.width) { _, width in
-                                    railWidth = width
-                                }
-                        }
-                    }
-                    .padding(.vertical, DPSpacing.medium)
                     .overlay { loadingState }
                 case .failed:
                     errorState(title: "home.error.friends") {
                         await viewModel.retryFriendsDashboard()
                     }
                 case .loaded:
-                    friendsDashboardContent
+                    friendsDashboardContent(scrollProxy)
                 }
             }
-            .frame(minHeight: 180)
         }
-        .homeCard()
     }
 
     @ViewBuilder
-    private var friendsDashboardContent: some View {
+    private func friendsDashboardContent(_ scrollProxy: ScrollViewProxy) -> some View {
         if viewModel.sortedFriends.isEmpty {
             VStack(spacing: DPSpacing.compact) {
                 Image(systemName: "person.2")
@@ -402,8 +421,7 @@ struct HomeView: View {
             .padding(20)
             .accessibilityIdentifier("home.friends.empty")
         } else {
-            friendsRail
-                .padding(.vertical, DPSpacing.medium)
+            friendsGrid(scrollProxy)
         }
     }
 
@@ -419,95 +437,64 @@ struct HomeView: View {
         }
     }
 
-    private var friendsRail: some View {
-        ScrollViewReader { scrollProxy in
-            ScrollView(.horizontal, showsIndicators: false) {
-                LazyHStack(alignment: .top, spacing: DPSpacing.small) {
-                    ForEach(displayedFriends, id: \.member.id) { friend in
-                        HomeFriendCard(
-                            friend: friend,
-                            width: cardWidth,
-                            openCalendar: { openCalendar(for: friend.member.id) },
-                            consumeDragSuppression: {
-                                consumeDragSuppression(for: friend.member.id)
-                            }
-                        )
-                        .id(friend.member.id ?? -1)
-                        .dpDragSourceSlot(
-                            isLifted: draggedFriendID == friend.member.id,
-                            tint: DPColor.accent,
-                            cornerRadius: DPRadius.large
-                        )
-                        .background {
-                            if let memberID = friend.member.id {
-                                GeometryReader { proxy in
-                                    Color.clear.preference(
-                                        key: DPFriendDropTargetPreferenceKey.self,
-                                        value: [DPFriendDropTarget(
-                                            memberID: memberID,
-                                            frame: proxy.frame(in: .named(HomeFriendDragCoordinateSpace.name))
-                                        )]
-                                    )
-                                }
-                            }
-                        }
-                        .modifier(friendReorderGesture(friend) { memberID, direction in
-                            withAnimation(.smooth(
-                                duration: HomeFriendCardLayout.dragAutoScrollDuration,
-                                extraBounce: 0
-                            )) {
-                                scrollProxy.scrollTo(
-                                    memberID,
-                                    anchor: direction == .forward ? .trailing : .leading
-                                )
-                            }
-                        })
-                        .dpPressProgress(
-                            isPressing: pressedFriendID == friend.member.id,
-                            isDragging: draggedFriendID == friend.member.id,
-                            tint: DPColor.accent
-                        )
-                        .accessibilityActions {
-                            ForEach(accessibleFriendMoves(friend), id: \.offset) { move in
-                                Button(homeLocalized(move.key)) {
-                                    guard let memberID = friend.member.id else { return }
-                                    moveFriend(memberID: memberID, to: move.destinationIndex)
-                                }
-                            }
+    private func friendsGrid(_ scrollProxy: ScrollViewProxy) -> some View {
+        LazyVGrid(columns: friendColumns, spacing: HomeFriendCardLayout.spacing) {
+            ForEach(displayedFriends, id: \.member.id) { friend in
+                HomeFriendCard(
+                    friend: friend,
+                    openCalendar: { openCalendar(for: friend.member.id) },
+                    consumeDragSuppression: {
+                        consumeDragSuppression(for: friend.member.id)
+                    }
+                )
+                .id(friend.member.id ?? -1)
+                .dpDragSourceSlot(
+                    isLifted: draggedFriendID == friend.member.id,
+                    tint: DPColor.accent,
+                    cornerRadius: DPRadius.large
+                )
+                .background {
+                    if let memberID = friend.member.id {
+                        GeometryReader { proxy in
+                            Color.clear.preference(
+                                key: DPFriendDropTargetPreferenceKey.self,
+                                value: [DPFriendDropTarget(
+                                    memberID: memberID,
+                                    frame: proxy.frame(in: .named(HomeFriendDragCoordinateSpace.name))
+                                )]
+                            )
                         }
                     }
                 }
-                .padding(.horizontal, HomeFriendCardLayout.railInset)
-            }
-            // The outer page lock is not enough once this rail's pan recognizer
-            // has already started. Freeze direct pan input after lift; edge
-            // auto-scroll below remains programmatic.
-            .scrollDisabled(draggedFriendID != nil)
-            .background {
-                GeometryReader { proxy in
-                    let frame = proxy.frame(in: .named(HomeFriendDragCoordinateSpace.name))
-                    Color.clear
-                        .onAppear {
-                            railWidth = proxy.size.width
-                            friendRailViewport = frame
+                .modifier(friendReorderGesture(friend) { memberID, direction in
+                    withAnimation(.smooth(
+                        duration: HomeFriendCardLayout.dragAutoScrollDuration,
+                        extraBounce: 0
+                    )) {
+                        scrollProxy.scrollTo(
+                            memberID,
+                            anchor: direction == .forward ? .bottom : .top
+                        )
+                    }
+                })
+                .dpPressProgress(
+                    isPressing: pressedFriendID == friend.member.id,
+                    isDragging: draggedFriendID == friend.member.id,
+                    tint: DPColor.accent
+                )
+                .accessibilityActions {
+                    ForEach(accessibleFriendMoves(friend), id: \.offset) { move in
+                        Button(homeLocalized(move.key)) {
+                            guard let memberID = friend.member.id else { return }
+                            moveFriend(memberID: memberID, to: move.destinationIndex)
                         }
-                        .onChange(of: frame) { _, nextFrame in
-                            railWidth = nextFrame.width
-                            friendRailViewport = nextFrame
-                        }
+                    }
                 }
             }
         }
-    }
-
-    private var cardWidth: CGFloat {
-        guard railWidth > 0 else { return minimumCardWidth }
-        return HomeFriendCardLayout.cardWidth(
-            availableWidth: railWidth - HomeFriendCardLayout.railInset * 2,
-            spacing: DPSpacing.small,
-            minimum: minimumCardWidth,
-            maximum: maximumCardWidth
-        )
+        .onGeometryChange(for: CGRect.self) { proxy in
+            proxy.frame(in: .named(HomeFriendDragCoordinateSpace.name))
+        } action: { friendGridFrame = $0 }
     }
 
     private var friendDragRetargetSlot: Int? {
@@ -543,7 +530,7 @@ struct HomeView: View {
 
     private func friendReorderGesture(
         _ friend: DashboardFriendDetailDTO,
-        scrollTo: @escaping (MemberID, HomeFriendRailAutoScrollDirection) -> Void
+        scrollTo: @escaping (MemberID, HomeFriendGridAutoScrollDirection) -> Void
     ) -> DPFriendReorderGesture {
         DPFriendReorderGesture(
             isEnabled: isFriendReorderEnabled(friend),
@@ -564,7 +551,7 @@ struct HomeView: View {
                 guard let memberID = friend.member.id else { return }
                 updateFriendDrag(memberID: memberID, location: location, scrollTo: scrollTo)
             },
-            onEnded: { _ in finishFriendDrag() },
+            onEnded: { _ in finishFriendDrag(friend.member.id) },
             onCancelled: {
                 guard let memberID = friend.member.id else { return }
                 cancelFriendDrag(memberID)
@@ -573,7 +560,7 @@ struct HomeView: View {
     }
 
     private func cancelFriendDrag(_ memberID: MemberID) {
-        guard draggedFriendID == memberID else { return }
+        guard DPFriendLiveOrder.cancel(memberID, draggedID: draggedFriendID, inlineOrder: &inlineFriendOrder) else { return }
         clearFriendDrag()
         scheduleDragSuppressionReset(for: memberID)
     }
@@ -598,7 +585,7 @@ struct HomeView: View {
     private func updateFriendDrag(
         memberID: MemberID,
         location: CGPoint,
-        scrollTo: @escaping (MemberID, HomeFriendRailAutoScrollDirection) -> Void
+        scrollTo: @escaping (MemberID, HomeFriendGridAutoScrollDirection) -> Void
     ) {
         guard !isSavingFriendOrder else { return }
         if draggedFriendID != memberID {
@@ -615,28 +602,15 @@ struct HomeView: View {
                     width: location.x - frame.midX,
                     height: location.y - frame.midY
                 )
-                friendDragReferenceTargets = referenceTargets(
-                    order: ids,
-                    draggedID: memberID,
-                    sourceFrame: frame
-                )
             }
         }
-        guard let previewSize = friendDragPreviewSize,
-              let grabOffset = friendDragGrabOffset,
-              !friendDragOriginalOrder.isEmpty else { return }
-
         friendDragLocation = location
-        let previewFrame = friendPreviewFrame(
-            location: location,
-            previewSize: previewSize,
-            grabOffset: grabOffset
-        )
+        retargetFriendDrag(memberID)
         let autoScrollDirection = friendDragInitialLocation.flatMap { initialLocation in
-            HomeFriendRailDragPolicy.autoScrollDirection(
+            HomeFriendGridDragPolicy.autoScrollDirection(
                 location: location,
                 initialLocation: initialLocation,
-                viewport: friendRailViewport,
+                viewport: pageViewport,
                 minimumMovement: DPFriendDragLayout.activationDistance
             )
         }
@@ -645,14 +619,17 @@ struct HomeView: View {
             memberID: memberID,
             scrollTo: scrollTo
         )
-        guard autoScrollDirection == nil else { return }
+    }
 
-        let nextOrder = DPFriendLiveOrder.reordered(
+    private func retargetFriendDrag(_ memberID: MemberID) {
+        guard let previewFrame = currentFriendPreviewFrame() else { return }
+        let nextOrder = HomeFriendGridDragPolicy.reordered(
             friendDragOriginalOrder,
             draggedID: memberID,
             previewFrame: previewFrame,
-            axis: .horizontal,
-            targets: friendDragReferenceTargets
+            grid: friendGridFrame,
+            columns: friendColumns.count,
+            spacing: HomeFriendCardLayout.spacing
         )
         guard nextOrder != inlineFriendOrder else { return }
         withAnimation(.snappy(duration: 0.16, extraBounce: 0)) {
@@ -661,75 +638,36 @@ struct HomeView: View {
     }
 
     private func updateFriendAutoScroll(
-        direction: HomeFriendRailAutoScrollDirection?,
+        direction: HomeFriendGridAutoScrollDirection?,
         memberID: MemberID,
-        scrollTo: @escaping (MemberID, HomeFriendRailAutoScrollDirection) -> Void
+        scrollTo: @escaping (MemberID, HomeFriendGridAutoScrollDirection) -> Void
     ) {
         guard direction != friendDragAutoScrollDirection else { return }
         friendDragAutoScrollTask?.cancel()
         friendDragAutoScrollTask = nil
         friendDragAutoScrollDirection = direction
 
-        guard let direction else {
-            rebaseFriendDrag(memberID: memberID)
-            return
-        }
+        guard let direction, let cardHeight = friendDragPreviewSize?.height else { return }
 
         friendDragAutoScrollTask = Task { @MainActor in
             while !Task.isCancelled,
                   draggedFriendID == memberID,
-                  friendDragAutoScrollDirection == direction {
-                let currentOrder = inlineFriendOrder ?? displayedFriends.compactMap(\.member.id)
-                let nextOrder = HomeFriendRailDragPolicy.movedOrder(
-                    currentOrder,
-                    draggedID: memberID,
-                    direction: direction
-                )
-                guard nextOrder != currentOrder else { break }
-
-                withAnimation(.smooth(
-                    duration: HomeFriendCardLayout.dragAutoScrollDuration,
-                    extraBounce: 0
-                )) {
-                    inlineFriendOrder = nextOrder
-                }
-                rebaseFriendDrag(memberID: memberID)
-                await Task.yield()
-                guard !Task.isCancelled else { break }
-                scrollTo(memberID, direction)
-
+                  friendDragAutoScrollDirection == direction,
+                  let target = HomeFriendGridDragPolicy.scrollTarget(
+                    order: inlineFriendOrder ?? friendDragOriginalOrder,
+                    direction: direction,
+                    viewport: pageViewport,
+                    grid: friendGridFrame,
+                    cardHeight: cardHeight,
+                    columns: friendColumns.count,
+                    spacing: HomeFriendCardLayout.spacing
+                  ) {
+                scrollTo(target, direction)
                 try? await Task.sleep(for: HomeFriendCardLayout.dragAutoScrollInterval)
-            }
-
-            if friendDragAutoScrollDirection == direction {
-                friendDragAutoScrollTask = nil
+                guard !Task.isCancelled, draggedFriendID == memberID else { return }
+                retargetFriendDrag(memberID)
             }
         }
-    }
-
-    private func rebaseFriendDrag(memberID: MemberID) {
-        guard let previewFrame = currentFriendPreviewFrame() else { return }
-        let order = inlineFriendOrder ?? displayedFriends.compactMap(\.member.id)
-        friendDragOriginalOrder = order
-        friendDragReferenceTargets = referenceTargets(
-            order: order,
-            draggedID: memberID,
-            sourceFrame: previewFrame
-        )
-    }
-
-    private func referenceTargets(
-        order: [MemberID],
-        draggedID: MemberID,
-        sourceFrame: CGRect
-    ) -> [DPFriendDropTarget] {
-        HomeFriendRailDragPolicy.referenceFrames(
-            order: order,
-            draggedID: draggedID,
-            sourceFrame: sourceFrame,
-            spacing: DPSpacing.small
-        )
-        .map { DPFriendDropTarget(memberID: $0.key, frame: $0.value) }
     }
 
     private func friendPreviewFrame(
@@ -756,13 +694,11 @@ struct HomeView: View {
         )
     }
 
-    private func finishFriendDrag() {
-        let memberID = draggedFriendID
+    private func finishFriendDrag(_ memberID: MemberID?) {
+        guard scenePhase == .active, let memberID, draggedFriendID == memberID else { return }
         let finalOrder = inlineFriendOrder
         clearFriendDrag()
-        if let memberID {
-            scheduleDragSuppressionReset(for: memberID)
-        }
+        scheduleDragSuppressionReset(for: memberID)
         guard let finalOrder,
               finalOrder != viewModel.sortedFriends.compactMap(\.member.id) else {
             inlineFriendOrder = nil
@@ -828,34 +764,8 @@ struct HomeView: View {
         friendDragInitialLocation = nil
         friendDragPreviewSize = nil
         friendDragGrabOffset = nil
-        friendDragReferenceTargets = []
         friendDragOriginalOrder = []
         pressedFriendID = nil
-    }
-
-    private func panelHeader(title: Text, systemImage: String, count: Int? = nil) -> some View {
-        HStack(spacing: DPSpacing.small) {
-            Image(systemName: systemImage)
-                .font(.system(size: 20, weight: .semibold))
-            title.font(DPTypography.bodyMedium)
-            if let count, count > 0 {
-                Text("\(count)")
-                    .font(DPTypography.caption)
-                    .padding(.horizontal, DPSpacing.small)
-                    .padding(.vertical, 2)
-                    .background(DPColor.textOnDark.opacity(0.2))
-                    .clipShape(Capsule())
-            }
-            Spacer()
-            Image(systemName: "chevron.right")
-                .font(.system(size: 16, weight: .semibold))
-                .foregroundStyle(DPColor.textOnDarkMuted)
-        }
-        .foregroundStyle(DPColor.textOnDark)
-        .padding(.horizontal, count == nil ? 20 : DPSpacing.large)
-        .padding(.vertical, DPSpacing.compact)
-        .frame(minHeight: count == nil ? 60 : 48)
-        .background(HomePanelHeaderBackground())
     }
 
     private var loadingState: some View {
@@ -932,42 +842,46 @@ private struct HomeScheduleRow: View {
     }
 }
 
-/// One portrait card in the home friend rail, shaped like the friend tag
-/// selector's card: a 3:4 photo, the name, the team line and today's duty badge.
-/// The last two lines always render text so a friend without a team, or without a
-/// duty, still produces a card of exactly the same height.
 private struct HomeFriendCard: View {
     let friend: DashboardFriendDetailDTO
-    let width: CGFloat
     let openCalendar: () -> Void
     let consumeDragSuppression: () -> Bool
 
-    private var portraitWidth: CGFloat { width - DPSpacing.small }
-    private var portraitHeight: CGFloat { portraitWidth * 4 / 3 }
-
     var body: some View {
-        VStack(spacing: DPSpacing.extraSmall) {
-            portrait
+        VStack(spacing: DPSpacing.small) {
+            HStack(spacing: HomeFriendCardLayout.spacing) {
+                DPProfileAvatar(
+                    memberID: friend.member.id,
+                    hasProfilePhoto: friend.member.hasProfilePhoto,
+                    profilePhotoVersion: friend.member.profilePhotoVersion,
+                    size: 40
+                )
+                .overlay { Circle().stroke(DPColor.borderPrimary) }
+                .accessibilityHidden(true)
 
-            // No `minimumScaleFactor` on any line of the card: a shrunk `Text`
-            // also shrinks its line box, which would make a long name or team
-            // name produce a shorter card. Truncation keeps every line the
-            // exact same height.
-            DPFittedMemberName(name: friend.member.name)
-                .font(DPFont.bold(size: 12, relativeTo: .caption))
-                .foregroundStyle(DPColor.textPrimary)
-                .lineLimit(1)
-
-            Text(HomeFriendCardLayout.teamLine(for: friend.member.team))
-                .font(DPFont.light(size: 10, relativeTo: .caption2))
-                .foregroundStyle(DPColor.textMuted)
-                .lineLimit(1)
-
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(spacing: DPSpacing.extraSmall) {
+                        DPFittedMemberName(name: friend.member.name)
+                            .font(DPFont.bold(size: 15, relativeTo: .subheadline))
+                            .foregroundStyle(DPColor.textPrimary)
+                            .lineLimit(1)
+                        if friend.isFamily {
+                            Image(systemName: "house.fill")
+                                .font(.system(size: 12))
+                                .foregroundStyle(DPColor.warning)
+                                .accessibilityLabel(Text("home.family", tableName: "Home"))
+                        }
+                    }
+                    Text(HomeFriendCardLayout.teamLine(for: friend.member.team))
+                        .font(DPTypography.caption)
+                        .foregroundStyle(DPColor.textSecondary)
+                        .lineLimit(1)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
             HomeFriendDutyBadge(duty: friend.duty)
         }
-        .padding(.vertical, 6)
-        .padding(.horizontal, DPSpacing.extraSmall)
-        .frame(width: width)
+        .padding(11)
         .contentShape(Rectangle())
         .onTapGesture {
             guard !consumeDragSuppression() else { return }
@@ -985,48 +899,22 @@ private struct HomeFriendCard: View {
         .shadow(color: Color.black.opacity(0.05), radius: 2, y: 1)
         .accessibilityHint(Text("home.openCalendar", tableName: "Home"))
     }
-
-    private var portrait: some View {
-        DPProfileAvatar(
-            memberID: friend.member.id,
-            hasProfilePhoto: friend.member.hasProfilePhoto,
-            profilePhotoVersion: friend.member.profilePhotoVersion,
-            size: CGSize(width: portraitWidth, height: portraitHeight),
-            shape: .roundedRectangle(cornerRadius: DPRadius.standard)
-        )
-        .overlay {
-            RoundedRectangle(cornerRadius: DPRadius.standard)
-                .stroke(DPColor.borderPrimary)
-        }
-        .overlay(alignment: .topLeading) {
-            if friend.isFamily {
-                Image(systemName: "house.fill")
-                    .font(.system(size: 9, weight: .bold))
-                    .foregroundStyle(DPColor.warning)
-                    .frame(width: 18, height: 18)
-                    .background(DPColor.backgroundCard.opacity(0.9), in: Circle())
-                    .padding(3)
-                    .accessibilityLabel(Text("home.family", tableName: "Home"))
-            }
-        }
-    }
-
 }
 
-/// Today's duty for one friend. A friend with no duty at all still gets a badge —
-/// a dash — so the line keeps its slot and every card stays the same height.
+/// Single-line badges keep every card the same height.
 private struct HomeFriendDutyBadge: View {
     let duty: DutyDTO?
 
     var body: some View {
         Text(HomeFriendCardLayout.dutyLine(for: duty))
-            .font(DPFont.bold(size: 10, relativeTo: .caption2))
+            .font(DPFont.bold(size: 13, relativeTo: .footnote))
             .foregroundStyle(foreground)
             .lineLimit(1)
             .padding(.horizontal, 6)
             .padding(.vertical, 2)
+            .frame(maxWidth: .infinity, minHeight: 26)
             .background(background)
-            .clipShape(RoundedRectangle(cornerRadius: DPRadius.small))
+            .clipShape(RoundedRectangle(cornerRadius: DPRadius.compact))
             .accessibilityLabel(
                 Text("home.duty", tableName: "Home")
                     + Text(" \(HomeFriendCardLayout.dutyLine(for: duty))")
@@ -1158,7 +1046,7 @@ private extension View {
     }
 }
 
-private enum HomeFriendDragCoordinateSpace {
+private nonisolated enum HomeFriendDragCoordinateSpace {
     static let name = "home-friend-drag"
 }
 
@@ -1166,14 +1054,4 @@ private struct HomeFriendAccessibleMove {
     let offset: Int
     let destinationIndex: Int
     let key: String
-}
-
-private struct HomePanelHeaderBackground: View {
-    var body: some View {
-        LinearGradient(
-            colors: [DPColor.surfaceStrong, DPColor.surfaceStrongAlt],
-            startPoint: .leading,
-            endPoint: .trailing
-        )
-    }
 }

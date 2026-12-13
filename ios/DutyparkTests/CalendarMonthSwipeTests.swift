@@ -74,6 +74,54 @@ final class CalendarMonthSwipeTests: XCTestCase {
         XCTAssertEqual(events.completedPans, 1)
     }
 
+    @MainActor
+    func testInterruptedMonthSwipeCancelsOnceAndRequiresANewTouchAfterReturning() throws {
+        let events = CalendarPanLifecycleEvents()
+        let host = UIHostingController(rootView: CalendarPanLifecycleFixture(events: events))
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 375, height: 600))
+        window.rootViewController = host
+        window.makeKeyAndVisible()
+        defer { window.isHidden = true }
+
+        func render() {
+            host.view.layoutIfNeeded()
+            RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.05))
+            host.view.layoutIfNeeded()
+        }
+        func pager(in view: UIView) -> DPHorizontalPanCoordinator? {
+            if let pan = view.gestureRecognizers?.compactMap({ $0.delegate as? DPHorizontalPanCoordinator }).first {
+                return pan
+            }
+            return view.subviews.compactMap { pager(in: $0) }.first
+        }
+
+        render()
+        let coordinator = try XCTUnwrap(pager(in: host.view))
+        coordinator.handlePan(state: .began, translation: CGPoint(x: -40, y: 4), velocity: .zero)
+        render()
+        XCTAssertTrue(events.hasTrack)
+        for phase in [ScenePhase.inactive, .background, .active] {
+            events.phase = phase
+            render()
+        }
+        XCTAssertEqual(events.cancelledPans, 1)
+        XCTAssertFalse(events.hasTrack)
+        XCTAssertTrue(pager(in: host.view) === coordinator)
+        XCTAssertTrue(coordinator.gesture.isEnabled)
+
+        // Late events cannot revive the suspended gesture after reactivation.
+        coordinator.handlePan(state: .changed, translation: CGPoint(x: -100, y: 4), velocity: .zero)
+        XCTAssertFalse(events.hasTrack)
+        coordinator.handlePan(state: .ended, translation: CGPoint(x: -150, y: 4), velocity: .zero)
+        XCTAssertEqual(events.completedPans, 0)
+        XCTAssertFalse(events.hasTrack)
+        coordinator.handlePan(state: .began, translation: CGPoint(x: 40, y: 0), velocity: .zero)
+        XCTAssertTrue(events.hasTrack)
+        coordinator.handlePan(state: .ended, translation: CGPoint(x: 150, y: 0), velocity: .zero)
+        XCTAssertEqual(events.completedPans, 1)
+        XCTAssertEqual(events.cancelledPans, 1)
+    }
+
     func testASidewaysDragPastTheThresholdPicksTheNeighbouringMonth() {
         let width: CGFloat = 360
         let travel = width * CalendarMonthSwipe.releaseDistanceFraction
@@ -597,16 +645,18 @@ private struct CalendarMonthLayoutPage: Identifiable {
 }
 
 @MainActor
-private final class CalendarPanLifecycleEvents {
+private final class CalendarPanLifecycleEvents: ObservableObject {
+    @Published var phase = ScenePhase.active
     var hasTrack = false
     var completedPans = 0
+    var cancelledPans = 0
 }
 
 @MainActor
 private struct CalendarPanLifecycleFixture: View {
     @State private var showsTrack = false
     @State private var drag: CGFloat = 0
-    let events: CalendarPanLifecycleEvents
+    @ObservedObject var events: CalendarPanLifecycleEvents
     private let width: CGFloat = 351
 
     var body: some View {
@@ -619,6 +669,7 @@ private struct CalendarPanLifecycleFixture: View {
             }
             .padding(.horizontal, DPSpacing.small)
         }
+        .environment(\.scenePhase, events.phase)
     }
 
     private var monthBodyPager: some View {
@@ -647,7 +698,11 @@ private struct CalendarPanLifecycleFixture: View {
                 drag = translation.width
             },
             onEnded: { _, _ in events.completedPans += 1 },
-            onCancelled: { _ in }
+            onCancelled: { _ in
+                events.cancelledPans += 1
+                events.hasTrack = false
+                showsTrack = false
+            }
         )
     }
 

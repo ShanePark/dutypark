@@ -3,13 +3,6 @@ import dashboardView from './DashboardView.vue?raw'
 import en from '@/i18n/messages/en'
 import ko from '@/i18n/messages/ko'
 
-/**
- * The home friend list is a portrait card rail (D1/D2/D6) with no reordering of its own (D3):
- * reordering lives only on the friends page; this rail's drag is scroll-only. These markers
- * keep the rail's shape so a card can never grow a taller neighbour, and keep the fact that
- * the sortable wiring stays removed.
- */
-
 const templateAt = dashboardView.indexOf('<template>')
 const styleAt = dashboardView.indexOf('<style')
 
@@ -70,7 +63,7 @@ describe('home friend list keeps the shared friend order', () => {
     expect(style).not.toContain('.dashboard-friend-card--pinned')
   })
 
-  it('sorts the dashboard rail by the complete display order', () => {
+  it('sorts the dashboard grid by the complete display order', () => {
     expect(script).toContain('const sortedFriends = computed')
     expect(script).toContain('const aOrder = a.displayOrder ?? Number.MAX_SAFE_INTEGER')
     expect(script).toContain('const bOrder = b.displayOrder ?? Number.MAX_SAFE_INTEGER')
@@ -79,66 +72,62 @@ describe('home friend list keeps the shared friend order', () => {
   })
 })
 
-describe('home friend rail shape (D1/D2)', () => {
-  it('places the rail directly in the section body without an intermediate panel', () => {
-    expect(template).toMatch(
-      /<div class="dashboard-friend-rail-frame">\s*<div v-if="friendInfoError"/,
-    )
-
-    const frame = ruleFor('.dashboard-friend-rail-frame')
-    expect(frame).toContain('position: relative')
-    expect(frame).toContain('overflow: hidden')
-    expect(frame).not.toContain('border:')
-    expect(frame).not.toContain('border-radius:')
-    expect(frame).not.toContain('background:')
-    expect(ruleFor('.dashboard-friend-rail')).toContain('padding: 0.5rem')
+describe('home friend grid', () => {
+  it('shows every friend in a wrapping two, three or four-column grid', () => {
+    expect(template).toContain('v-for="friend in sortedFriends"')
+    expect(template).toContain('class="dashboard-friend-grid"')
+    const grid = ruleFor('.dashboard-friend-grid')
+    expect(grid).toContain('display: grid')
+    expect(grid).toContain('grid-template-columns: repeat(2, minmax(0, 1fr))')
+    expect(style).toMatch(/@media \(min-width: 640px\)\s*\{\s*\.dashboard-friend-grid \{[^}]*repeat\(3, minmax\(0, 1fr\)\)/)
+    expect(style).toMatch(/@media \(min-width: 832px\)\s*\{\s*\.dashboard-friend-grid \{[^}]*repeat\(4, minmax\(0, 1fr\)\)/)
   })
 
-  it('lays the friends out as a horizontally scrolling rail', () => {
-    expect(template).toContain('class="dashboard-friend-rail"')
-    const rail = ruleFor('.dashboard-friend-rail')
-    expect(rail).toContain('overflow-x: auto')
-    expect(rail).toContain('scroll-snap-type: x proximity')
-    expect(rail).toContain('overscroll-behavior-x: contain')
+  it('leaves scrolling to the page without horizontal drag or arrow controls', () => {
+    expect(template).not.toMatch(/dashboard-friend-rail|@pointer|@scroll/)
+    expect(script).not.toMatch(/friendRail|setPointerCapture|scrollLeft/)
+    expect(style).not.toMatch(/overflow-x: auto|scroll-snap/)
+    for (const messages of [ko, en]) {
+      expect(messages.dashboard.actions).not.toHaveProperty('scrollPrevAria')
+      expect(messages.dashboard.actions).not.toHaveProperty('scrollNextAria')
+    }
   })
 
-  it('keeps the three-and-a-peek card width of the tag selector rail', () => {
-    const card = ruleFor('.dashboard-friend-card')
-    expect(card).toContain('calc((100% - var(--friend-card-gap) * 3) / 3.2)')
-    expect(card).toContain('scroll-snap-align: start')
+  it('makes both headers labelled navigation links with a visible keyboard focus', () => {
+    expect(template).toMatch(/<RouterLink[^>]*:to="[^"]*\/duty\/[^"]*"[^>]*>[\s\S]*?t\('dashboard.actions.myCalendar'\)/)
+    expect(template).toMatch(/<RouterLink[^>]*to="\/friends"[^>]*>[\s\S]*?t\('header.menu.friends'\)/)
+    expect(style).toContain('.dashboard-panel-header:focus-visible')
   })
 
-  it('uses larger cards and roomier spacing on desktop', () => {
-    const desktopAt = style.indexOf('@media (min-width: 1024px)')
-    expect(desktopAt).toBeGreaterThan(-1)
-    const desktop = style.slice(desktopAt)
-    expect(desktop).toContain('--friend-card-min: 7.25rem')
-    expect(desktop).toContain('--friend-card-max: 8.5rem')
-    expect(desktop).toContain('--friend-card-gap: 0.75rem')
-    expect(desktop).toMatch(/padding:\s*0\.75rem/)
+  it('uses an accent for links and the friend count in both themes', () => {
+    expect(template.match(/text-dp-accent-hover dark:text-dp-accent-light/g)).toHaveLength(3)
   })
 
-  it('makes each calendar card keyboard focusable', () => {
-    const cardAction = tagWith('class="dashboard-friend-card__main"')
-    expect(cardAction).toContain('<button')
-    expect(cardAction).toContain('type="button"')
-    expect(cardAction).toContain('@click="moveTo(friend.member.id)"')
-    expect(style).toContain('.dashboard-friend-card__main:focus-visible')
+  it('keeps the whole friend card keyboard focusable and opens the matching calendar', () => {
+    const card = tagWith('class="dashboard-friend-card"')
+    expect(card).toContain('<button')
+    expect(card).toContain('type="button"')
+    expect(card).toContain('@click="moveTo(friend.member.id)"')
+    expect(style).toContain('.dashboard-friend-card:focus-visible')
   })
 
-  it('shows the friend as a portrait photo', () => {
-    expect(template).toContain('shape="portrait"')
+  it('fits the member name and family indicator beside the circular avatar', () => {
+    expect(template).toContain('shape="circle"')
+    expect(template).toContain('<FittedMemberName')
+    expect(template).toContain('v-if="friend.isFamily"')
+    expect(ruleFor('.dashboard-friend-card__name')).toContain('min-width: 0')
+    expect(ruleFor('.dashboard-friend-card__photo')).toContain('grid-row: 1 / 3')
   })
 
-  it('always renders the team and duty slots, so no card is shorter than another', () => {
+  it('aligns the duty across both columns even when the team is missing', () => {
     expect(tagWith('dashboard-friend-card__team')).not.toContain('v-if')
     expect(tagWith('dashboard-friend-card__duty')).not.toContain('v-if')
-    expect(ruleFor('.dashboard-friend-card__team')).toMatch(/min-height:\s*1\.2em/)
-    expect(ruleFor('.dashboard-friend-card__duty')).toMatch(/min-height:/)
-  })
-
-  it('hangs every card from a common top edge', () => {
-    expect(ruleFor('.dashboard-friend-rail')).toContain('align-items: flex-start')
+    const duty = ruleFor('.dashboard-friend-card__duty')
+    expect(duty).toContain('grid-column: 1 / -1')
+    expect(duty).toContain('grid-row: 3')
+    expect(tagWith('dashboard-friend-card__duty')).toContain('truncate')
+    expect(tagWith('dashboard-friend-card__team')).toContain('truncate')
+    expect(template).toContain('isLightColor(friend.duty.dutyColor)')
   })
 
   it('falls back to a dash when a friend has no duty today', () => {
@@ -154,87 +143,9 @@ describe('home friend rail shape (D1/D2)', () => {
     }
   })
 
-  it('still opens the friend calendar and the friends page', () => {
-    expect(template).toContain('@click="moveTo(friend.member.id)"')
-    expect(template).toContain("router.push('/friends')")
+  it('keeps the add-friend action in the empty state', () => {
     expect(template).toContain('dashboard.labels.noFriends')
-  })
-})
-
-describe('home friend rail arrows (D6)', () => {
-  it('derives the arrows from the rail scroll position', () => {
-    expect(script).toContain('canScrollPrev')
-    expect(script).toContain('canScrollNext')
-    expect(script).toContain('rail.scrollLeft')
-    expect(template).toContain('@scroll.passive="updateRailHints"')
-  })
-
-  it('reserves the arrows for pointer devices', () => {
-    expect(style).toContain('@media (hover: hover) and (pointer: fine)')
-    const navRule = ruleFor('.dashboard-friend-rail-nav')
-    expect(navRule).toContain('display: none')
-  })
-
-  it('labels both arrows from the dashboard namespace', () => {
-    expect(template).toContain("t('dashboard.actions.scrollPrevAria')")
-    expect(template).toContain("t('dashboard.actions.scrollNextAria')")
-    expect(template).not.toContain('friendTagSelector.')
-    for (const [name, messages] of Object.entries({ ko, en })) {
-      expect(messages.dashboard.actions, name).toHaveProperty('scrollPrevAria')
-      expect(messages.dashboard.actions, name).toHaveProperty('scrollNextAria')
-    }
-  })
-})
-
-describe('home friend rail pointer dragging', () => {
-  it('keeps ordinary clicks tolerant of small pointer jitter', () => {
-    expect(script).toContain('const FRIEND_RAIL_DRAG_THRESHOLD = 8')
-  })
-
-  it('captures the original pointer target so card clicks can still bubble', () => {
-    expect(script).toContain('const captureTarget = event.target instanceof Element ? event.target : rail')
-    expect(script).toContain('friendRailDrag.captureTarget = captureTarget')
-    expect(script).toContain('captureTarget.setPointerCapture(event.pointerId)')
-    expect(script).not.toContain('rail.setPointerCapture(event.pointerId)')
-  })
-
-  it('adds conservative momentum after a real drag is released', () => {
-    expect(script).toContain('FRIEND_RAIL_MOMENTUM_FRICTION')
-    expect(script).toContain('friendRailDrag.velocity')
-    expect(script).toContain('function startFriendRailMomentum')
-    expect(script).toContain('requestAnimationFrame')
-    expect(script).toContain('cancelAnimationFrame')
-    expect(script).toContain('startFriendRailMomentum(rail)')
-  })
-
-  it('wires mouse dragging to the rail and tracks its horizontal scroll', () => {
-    expect(script).toContain('function handleFriendRailPointerDown')
-    expect(script).toContain("event.pointerType !== 'mouse'")
-    expect(script).toContain('event.button !== 0')
-    expect(script).toContain('captureTarget.setPointerCapture(event.pointerId)')
-    expect(script).toContain('function handleFriendRailPointerMove')
-    expect(script).toContain('rail.scrollLeft = friendRailDrag.startScrollLeft - deltaX')
-    expect(script).toContain('function handleFriendRailPointerUp')
-    expect(script).toContain('function handleFriendRailPointerCancel')
-    expect(script).toContain('captureTarget.releasePointerCapture(pointerId)')
-    expect(template).toContain('@pointerdown.capture="handleFriendRailPointerDown"')
-    expect(template).toContain('@pointermove="handleFriendRailPointerMove"')
-    expect(template).toContain('@pointerup="handleFriendRailPointerUp"')
-    expect(template).toContain('@pointercancel="handleFriendRailPointerCancel"')
-  })
-
-  it('suppresses only the click emitted after a real drag', () => {
-    expect(script).toContain('event.detail === 0')
-    expect(script).toContain('event.preventDefault()')
-    expect(script).toContain('event.stopPropagation()')
-    expect(script).toContain('event.stopImmediatePropagation()')
-    expect(template).toContain('@click.capture="handleFriendRailClick"')
-  })
-
-  it('keeps touch swipes and the existing keyboard-friendly card action available', () => {
-    const rail = ruleFor('.dashboard-friend-rail')
-    expect(rail).toContain('overflow-x: auto')
-    expect(template).toContain('type="button"')
-    expect(template).toContain('@click="moveTo(friend.member.id)"')
+    expect(template).toContain('@click="openSearchModal"')
+    expect(template).toContain("t('dashboard.actions.addFriend')")
   })
 })

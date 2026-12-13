@@ -31,6 +31,12 @@ struct DPFriendDropTargetPreferenceKey: PreferenceKey {
 
 /// Adapts the published drop targets to the pure reorder math in `FriendReorder`.
 enum DPFriendLiveOrder {
+    static func cancel(_ memberID: MemberID, draggedID: MemberID?, inlineOrder: inout [MemberID]?) -> Bool {
+        guard draggedID == memberID else { return false }
+        inlineOrder = nil
+        return true
+    }
+
     static func reordered(
         _ originalOrder: [MemberID],
         draggedID: MemberID,
@@ -67,6 +73,7 @@ enum DPFriendLiveOrder {
 /// - only the fallback publishes a final drag location, so `onEnded` receives one
 ///   there and `nil` on iOS 18.
 struct DPFriendReorderGesture: ViewModifier {
+    @Environment(\.scenePhase) private var scenePhase
     let isEnabled: Bool
     let coordinateSpaceName: String
     /// Touch down and its ending, which is what the press progress ring counts
@@ -86,13 +93,14 @@ struct DPFriendReorderGesture: ViewModifier {
         } else if #available(iOS 18.0, *) {
             content.gesture(modernFriendReorderGesture)
         } else {
-            content.simultaneousGesture(legacyFriendReorderGesture)
+            content.simultaneousGesture(legacyFriendReorderGesture, including: scenePhase == .active ? .all : .subviews)
         }
     }
 
     @available(iOS 18.0, *)
     private var modernFriendReorderGesture: DPLongPressGestureRecognizer {
         DPLongPressGestureRecognizer(
+            isSceneActive: scenePhase == .active,
             minimumDuration: DPFriendDragLayout.minimumPressDuration,
             maximumMovement: DPFriendDragLayout.maximumPressDistance,
             coordinateSpaceName: coordinateSpaceName,
