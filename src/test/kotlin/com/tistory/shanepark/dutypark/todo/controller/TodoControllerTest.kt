@@ -17,7 +17,6 @@ import org.springframework.restdocs.request.RequestDocumentation.parameterWithNa
 import org.springframework.restdocs.request.RequestDocumentation.pathParameters
 import org.springframework.restdocs.request.RequestDocumentation.queryParameters
 import org.springframework.test.web.servlet.result.MockMvcResultHandlers
-import org.springframework.test.web.servlet.result.MockMvcResultMatchers.content
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
 import java.time.LocalDate
@@ -587,14 +586,16 @@ class TodoControllerTest : RestDocsTest() {
                 .accept(MediaType.APPLICATION_JSON)
                 .withAuth(owner)
         )
-            .andExpect(content().string(""))
+            .andExpect(status().isNotFound)
+            .andExpect(jsonPath("$.code").value("common.notFound"))
 
         mockMvc.perform(
             RestDocumentationRequestBuilders.delete("/api/todos/{id}/assignees/{memberId}", todo.id, owner.id!!)
                 .accept(MediaType.APPLICATION_JSON)
                 .withAuth(friend)
         )
-            .andExpect(content().string(""))
+            .andExpect(status().isNotFound)
+            .andExpect(jsonPath("$.code").value("common.notFound"))
 
         em.flush()
         em.clear()

@@ -1,6 +1,7 @@
 package com.tistory.shanepark.dutypark.common.slack.advice
 
 import com.tistory.shanepark.dutypark.common.config.logger
+import com.tistory.shanepark.dutypark.common.domain.dto.DutyParkErrorResponse
 import com.tistory.shanepark.dutypark.common.logging.auditContext
 import com.tistory.shanepark.dutypark.common.slack.SlackEvent
 import com.tistory.shanepark.dutypark.common.slack.SlackEventLevel
@@ -8,6 +9,7 @@ import com.tistory.shanepark.dutypark.common.slack.notifier.SlackEventNotifier
 import jakarta.servlet.http.HttpServletRequest
 import org.apache.catalina.connector.ClientAbortException
 import org.apache.coyote.CloseNowException
+import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.web.HttpRequestMethodNotSupportedException
 import org.springframework.web.bind.annotation.ControllerAdvice
@@ -29,6 +31,7 @@ class ErrorDetectAdvisor(
     private companion object {
         private const val MAX_EXCEPTION_CAUSE_DEPTH = 8
         private const val MAX_STACK_TRACE_FRAMES = 32
+        private const val NOT_FOUND_CODE = "common.notFound"
 
         private val CONNECTION_TERMINATION_EXCEPTIONS: Set<Class<out Exception>> = setOf(
             ClientAbortException::class.java,
@@ -46,6 +49,25 @@ class ErrorDetectAdvisor(
         e: HttpRequestMethodNotSupportedException
     ): ResponseEntity<Void> {
         return ResponseEntity.status(404).build()
+    }
+
+    /**
+     * API clients need a 404 with the standard error body for routes that do not exist. Other paths
+     * keep the previous empty response (a null body here, like the void catch-all handler).
+     */
+    @ExceptionHandler(NoResourceFoundException::class)
+    @ResponseBody
+    fun handleNoResourceFound(
+        req: HttpServletRequest,
+        e: NoResourceFoundException
+    ): ResponseEntity<DutyParkErrorResponse>? {
+        if (!isApiRequest(req)) {
+            return null
+        }
+        val status = HttpStatus.NOT_FOUND.value()
+        req.setAttribute("dutypark.logging.exceptionType", e.javaClass.name)
+        req.setAttribute("dutypark.logging.errorCode", NOT_FOUND_CODE)
+        return ResponseEntity.status(status).body(DutyParkErrorResponse.of(status, NOT_FOUND_CODE))
     }
 
     @ExceptionHandler(IllegalArgumentException::class)
@@ -106,6 +128,11 @@ class ErrorDetectAdvisor(
         return causeChain(e).drop(1).any { cause ->
             CONNECTION_TERMINATION_EXCEPTIONS.any { exceptionType -> exceptionType.isInstance(cause) }
         }
+    }
+
+    private fun isApiRequest(req: HttpServletRequest): Boolean {
+        val path = req.requestURI.removePrefix(req.contextPath)
+        return path == "/api" || path.startsWith("/api/")
     }
 
     private fun pathPattern(req: HttpServletRequest): String =
