@@ -1,6 +1,6 @@
 services:
   mysql:
-    image: mysql:8.0
+    image: mysql:9.7.4
     container_name: dutypark-dev-db
     restart: "no"
     ports:
