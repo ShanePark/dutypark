@@ -61,7 +61,11 @@ interface NotificationRepository : JpaRepository<Notification, UUID> {
     @Query("DELETE FROM Notification n WHERE n.createdDate < :date")
     fun deleteByCreatedDateBefore(date: LocalDateTime): Int
 
+    // A team invitation exists only as its notification, so clearing read notifications must not withdraw it.
     @Modifying
-    @Query("DELETE FROM Notification n WHERE n.member.id = :memberId AND n.isRead = true")
-    fun deleteByMemberIdAndIsReadTrue(memberId: Long): Int
+    @Query(
+        "DELETE FROM Notification n WHERE n.member.id = :memberId AND n.isRead = true " +
+            "AND n.type <> com.tistory.shanepark.dutypark.notification.domain.enums.NotificationType.TEAM_INVITE_RECEIVED"
+    )
+    fun deleteReadExceptTeamInvitations(memberId: Long): Int
 }

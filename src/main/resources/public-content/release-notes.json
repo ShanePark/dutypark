@@ -40,6 +40,13 @@
         }
       },
       "entries": {
+        "pr-461": {
+          "title": "팀 초대 알림 보완",
+          "changes": [
+            "읽은 알림을 삭제해도 아직 답하지 않은 팀 초대는 남습니다.",
+            "iOS 앱에서 팀원을 초대하면 초대를 보냈다는 안내가 표시됩니다."
+          ]
+        },
         "pr-460": {
           "title": "수락해야 참여하는 팀 초대",
           "changes": [
@@ -2266,6 +2273,13 @@
         }
       },
       "entries": {
+        "pr-461": {
+          "title": "Team invitation fixes",
+          "changes": [
+            "Deleting read notifications keeps team invitations you haven't answered yet.",
+            "On iOS, inviting a member now confirms that the invitation was sent."
+          ]
+        },
         "pr-460": {
           "title": "Team invitations you accept",
           "changes": [
@@ -4455,6 +4469,18 @@
     }
   },
   "items": [
+    {
+      "id": "pr-461",
+      "version": "2026.12.14",
+      "date": "2026-12-14",
+      "pr": 461,
+      "url": "https://github.com/ShanePark/dutypark/pull/461",
+      "category": "fix",
+      "areas": [
+        "team",
+        "notifications"
+      ]
+    },
     {
       "id": "pr-460",
       "version": "2026.12.13.02",

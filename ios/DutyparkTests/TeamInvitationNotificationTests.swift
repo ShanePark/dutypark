@@ -224,6 +224,25 @@ struct TeamInvitationNotificationTests {
     }
 
     @Test
+    func deletingReadNotificationsKeepsReadInvitationsThatAreStillPending() async throws {
+        let invitation = try Self.invitation(isRead: true)
+        let readNotice = try Self.invitation(
+            id: UUID(uuidString: "6e9f7a1b-2c3d-4e4f-9a01-b2c3d4e5f6a7")!,
+            type: "FRIEND_REQUEST_ACCEPTED",
+            referenceType: "MEMBER",
+            isRead: true
+        )
+        let api = TeamInvitationNotificationAPIMock(content: [invitation, readNotice], unreadCount: 0)
+        let store = NotificationStore(api: api, teamInvitations: TeamInvitationAPIMock(), haptics: DPHapticCenter())
+        await store.refresh()
+
+        try await store.deleteAllRead()
+
+        // The server keeps a pending invitation, so the list must not hide it until the next reload.
+        #expect(store.notifications.map(\.id) == [invitation.id])
+    }
+
+    @Test
     func acceptedInvitationRefreshesMembershipAndTheTeamTab() throws {
         let iosDirectory = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent()
@@ -256,6 +275,7 @@ struct TeamInvitationNotificationTests {
     }
 
     private static func invitation(
+        id: UUID = invitationID,
         type: String = "TEAM_INVITE_RECEIVED",
         referenceType: String = "TEAM",
         isRead: Bool = false
@@ -264,7 +284,7 @@ struct TeamInvitationNotificationTests {
             NotificationDTO.self,
             from: Data("""
                 {
-                  "id": "\(invitationID.uuidString)",
+                  "id": "\(id.uuidString)",
                   "type": "\(type)",
                   "referenceType": "\(referenceType)",
                   "referenceId": "7",

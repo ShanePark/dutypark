@@ -289,13 +289,13 @@ class NotificationServiceTest {
 
     @Test
     fun `deleteAllRead deletes all read notifications`() {
-        whenever(notificationRepository.deleteByMemberIdAndIsReadTrue(testMember.id!!))
+        whenever(notificationRepository.deleteReadExceptTeamInvitations(testMember.id!!))
             .thenReturn(3)
 
         val count = notificationService.deleteAllRead(testMember.id!!)
 
         assertThat(count).isEqualTo(3)
-        verify(notificationRepository).deleteByMemberIdAndIsReadTrue(testMember.id!!)
+        verify(notificationRepository).deleteReadExceptTeamInvitations(testMember.id!!)
     }
 
     @Test
