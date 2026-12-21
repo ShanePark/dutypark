@@ -4,7 +4,7 @@ plugins {
     kotlin("jvm") version "2.5.0"
     kotlin("plugin.spring") version "2.5.0"
     kotlin("plugin.jpa") version "2.5.0"
-    id("org.springframework.boot") version "4.2.0"
+    id("org.springframework.boot") version "4.2.1"
     id("io.spring.dependency-management") version "1.1.7"
     id("org.asciidoctor.jvm.convert") version "4.0.5"
     id("com.gorylenko.gradle-git-properties") version "4.0.2"
@@ -23,7 +23,7 @@ repositories {
     mavenCentral()
 }
 
-extra["springAiVersion"] = "2.1.0"
+extra["springAiVersion"] = "2.1.1"
 extra["springRestDocsVersion"] = "4.1.0"
 
 val asciidoctorExt = configurations.create("asciidoctorExt")
@@ -55,7 +55,7 @@ dependencies {
     testImplementation("org.springframework.boot:spring-boot-starter-data-jpa-test")
     testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
     testImplementation("org.mockito.kotlin:mockito-kotlin:6.4.0")
-    testImplementation("com.h2database:h2:2.5.252")
+    testImplementation("com.h2database:h2:2.6.260")
 
     // Spring Docs
     testImplementation("org.springframework.restdocs:spring-restdocs-mockmvc:${property("springRestDocsVersion")}")
@@ -71,7 +71,7 @@ dependencies {
     implementation("net.gpedro.integrations.slack:slack-webhook:1.4.0")
     implementation("nl.basjes.parse.useragent:yauaa:8.3.0")
     implementation("com.github.f4b6a3:ulid-creator:5.2.4")
-    implementation("org.apache.poi:poi-ooxml:6.0.0")
+    implementation("org.apache.poi:poi-ooxml:6.0.1")
     implementation("net.coobird:thumbnailator:0.4.21")
     implementation("com.twelvemonkeys.imageio:imageio-jpeg:3.15.3")
     implementation("com.twelvemonkeys.imageio:imageio-webp:3.15.3")
