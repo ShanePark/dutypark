@@ -74,9 +74,7 @@ export const authApi = {
     return response.data
   },
 
-  /**
-   * Restore - return to original account from impersonation
-   */
+  /** Return to the original account from impersonation. */
   restore: async (): Promise<AuthResponse> => {
     const response = await apiClient.post<AuthResponse>('/auth/restore')
     return response.data

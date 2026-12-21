@@ -199,9 +199,8 @@ final class HomeViewModel: ObservableObject {
             profilePhotoVersion: 0
         )
         myState = .loaded(DashboardMyDetailDTO(member: member, duty: nil, schedules: []))
-        // The many-friends fixture spans every card variant — team or not, duty or
-        // not, off duty, and a team name long enough to need shrinking — so a UI
-        // test can prove none of them changes the card's size.
+        // Covers every card variant, including a team name long enough to need shrinking,
+        // so a UI test can prove none of them changes the card's size.
         let friends = if ProcessInfo.processInfo.arguments.contains("-ui-testing-home-many-friends") {
             [
                 uiTestingFriend(id: 31, name: "첫째 친구", team: "간호1팀", duty: uiTestingDuty("주간"), displayOrder: 0),

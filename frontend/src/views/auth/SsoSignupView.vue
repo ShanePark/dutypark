@@ -163,7 +163,7 @@ async function handleSubmit() {
 
     await authStore.checkAuth()
 
-    // Navigate to congrats page, replacing the consumed signup form
+    // Replaces the consumed signup form, so back does not return to it.
     await router.replace({
       path: '/auth/sso-congrats',
       query: redirectTarget.value ? { redirect: redirectTarget.value } : undefined,

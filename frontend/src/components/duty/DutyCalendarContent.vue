@@ -51,8 +51,7 @@ const emit = defineEmits<{
   (e: 'next-month'): void
 }>()
 
-// Swiping the grid sideways is the quick way through the months; the header
-// chevrons stay for taps and for keyboard and assistive-technology users.
+// Swiping is a shortcut; the header chevrons serve keyboard and assistive-technology users.
 const swipeContainer = ref<HTMLElement | null>(null)
 const calendarGridTrack = ref<HTMLElement | null>(null)
 const calendarHeight = ref<number | null>(null)
@@ -77,8 +76,8 @@ onMounted(() => {
   if (typeof document !== 'undefined') void document.fonts?.ready.then(syncCalendarHeight)
 })
 
-// Calendar rows and their contents arrive separately. Keep the old footprint
-// until the complete month is ready, then move the D-Day list once.
+// Rows and their contents arrive separately; resizing once the month is complete moves the D-Day
+// list only once.
 watch(() => props.isMonthLoading, loading => {
   if (!loading) syncCalendarHeight()
 }, { flush: 'post' })
@@ -204,8 +203,7 @@ function hasScheduleDetails(schedule: Schedule) {
 const displayTagMembersBySchedule = computed(() => {
   const bySchedule = new Map<Schedule, ReturnType<typeof buildDisplayTagMembers>>()
   for (let index = 0; index < props.days.length; index++) {
-    // Keep identity-based keys because separate daily occurrences may share an id
-    // but carry different data.
+    // Keyed by identity: separate daily occurrences may share an id but carry different data.
     for (const schedule of props.schedulesByDays[index] ?? []) {
       if (bySchedule.has(schedule)) continue
       bySchedule.set(schedule, buildDisplayTagMembers({
@@ -771,8 +769,7 @@ function shouldShowPrivateVisibility(schedule: Schedule) {
   height: 0.58rem;
 }
 
-/* Duty fills are identical in light and dark, so everything drawn on them uses
-   fixed colours; theme tokens above apply only to empty (no-duty) tiles.
+/* Duty fills are identical in light and dark, so everything drawn on them uses fixed colours.
    The ancestor tile class comes from CalendarGrid, hence the unscoped prefix. */
 .calendar-day--on-light .schedule-tag,
 .calendar-day--on-dark .schedule-tag {

@@ -1,7 +1,6 @@
 import SwiftUI
 
-/// The guide and the release notes share one entry, with a segment to switch between
-/// them, for signed-in members and guests alike.
+/// The guide and the release notes behind one segment, for members and guests alike.
 struct PublicGuideView: View {
     @State private var section: Section = .guide
     private let fallbackTitle: String
@@ -106,8 +105,6 @@ private struct PublicGuideContentView: View {
     private func guide(_ content: PublicGuideContent) -> some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: DPSpacing.medium) {
-                // The navigation bar already carries the guide's title, so the intro
-                // only says what the guide is for.
                 HStack(alignment: .center, spacing: DPSpacing.compact) {
                     Image(systemName: "book.closed.fill")
                         .font(.system(size: 24, weight: .semibold))
@@ -413,8 +410,6 @@ private struct PublicReleaseNoteCard: View {
     }
 }
 
-/// The card's closing lines: date, category and the PR link, then the areas on a line of
-/// their own so a long list wraps across the card instead of squeezing between them.
 struct PublicReleaseNoteFooter: View {
     let note: PublicReleaseNote
     let labels: PublicReleaseNoteLabels?

@@ -144,8 +144,7 @@ nonisolated struct DashboardFriendDetailDTO: Codable, Equatable, Sendable {
     let duty: DutyDTO?
     let schedules: [ScheduleDTO]
     let isFamily: Bool
-    /// The user's order for this friend. A nil value means the server has no
-    /// persisted order yet; clients fall back to their stable default order.
+    /// Nil when the server has no saved order; clients use their stable default order.
     let displayOrder: Int64?
 }
 

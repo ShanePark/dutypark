@@ -23,9 +23,8 @@ nonisolated enum AuthenticationFailureHandling: Sendable {
     case deferred
 }
 
-/// Identifies the authenticated session that initiated a request.  A failure
-/// from a request that outlives an account switch must not be applied to the
-/// replacement session.
+/// A failure from a request that outlives an account switch must not be applied to
+/// the replacement session.
 nonisolated struct AuthenticationSessionContext: Equatable, Sendable {
     let memberID: MemberID
     let generation: UInt64
@@ -198,9 +197,8 @@ private actor AuthenticationMode {
         }
 
         guard authenticationEpoch == expectedEpoch else {
-            // URLSession may have automatic cookie handling enabled on a
-            // caller-provided session. Remove only a stale value that is still
-            // present; never delete a newer replacement cookie installed by a
+            // A caller-provided session may have handled the cookie itself. Remove
+            // only a stale value that is still present, never a newer cookie from a
             // later authentication transition.
             for cookie in cookies {
                 guard let currentCookie = cookieStorage.cookies?.first(where: {
@@ -267,9 +265,8 @@ nonisolated final class APIClient: Sendable {
         } else {
             let configuration = URLSessionConfiguration.default
             configuration.httpCookieStorage = .shared
-            // Cookie persistence is guarded by AuthenticationMode's request
-            // epoch so a late response from a previous account cannot replace
-            // the new account's credentials.
+            // AuthenticationMode stores cookies by request epoch, so a late response
+            // from a previous account cannot replace the new account's credentials.
             configuration.httpShouldSetCookies = false
             configuration.timeoutIntervalForRequest = 30
             resolvedSession = URLSession(configuration: configuration)
@@ -470,9 +467,8 @@ nonisolated final class APIClient: Sendable {
     }
 
     func clearLocalAuthentication() async {
-        // Epoch invalidation and credential deletion must be one actor
-        // operation. Otherwise an old response can re-install a cookie in
-        // the await gap between those two actions.
+        // Must be one actor operation, or an old response could re-install a cookie
+        // between the epoch invalidation and the credential deletion.
         await authenticationMode.invalidateAuthenticationSessionAndDeleteCookies()
         await refreshGate.reset()
         URLCache.shared.removeAllCachedResponses()
@@ -529,10 +525,8 @@ nonisolated final class APIClient: Sendable {
         }
 
         var request = URLRequest(url: url)
-        // Cookie persistence is handled by AuthenticationMode so that a
-        // response from an earlier auth epoch cannot overwrite a replacement
-        // account.  Disable URLSession's automatic request/response cookie
-        // handling for every session, including caller-provided sessions.
+        // Disable URLSession's cookie handling for caller-provided sessions too:
+        // AuthenticationMode owns cookies.
         request.httpShouldHandleCookies = false
         request.httpMethod = method.rawValue
         request.httpBody = body
@@ -575,9 +569,8 @@ nonisolated final class APIClient: Sendable {
         if (authenticationSession != nil || carriesAuthenticationCookie),
            !(await authenticationMode.isCurrentEpoch(authenticationEpoch)) {
             // An authenticated response must not cross an account boundary.
-            // Public/guest requests without an authenticated session or auth
-            // cookie may complete normally while a login transition is in
-            // progress.
+            // Public/guest requests without a session or auth cookie may complete
+            // during a login transition.
             throw CancellationError()
         }
         return (data, httpResponse)

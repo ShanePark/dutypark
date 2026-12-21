@@ -3,9 +3,8 @@ import { useLocaleStore } from '@/stores/locale'
 import type { SupportedLocale } from '@/i18n/localeUtils'
 
 /**
- * Loads server content in the current UI locale and reloads it whenever the locale changes.
- * The previous data stays visible until the new locale's response arrives, and a response for a
- * locale that is no longer current is dropped.
+ * Loads server content in the UI locale and reloads it when the locale changes. The previous
+ * data stays visible meanwhile, and a response for an outdated locale is dropped.
  */
 export function useLocalizedResource<T>(
   request: (locale: SupportedLocale) => Promise<T>,

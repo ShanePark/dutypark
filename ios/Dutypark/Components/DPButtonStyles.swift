@@ -9,21 +9,11 @@ nonisolated enum DPButtonRole {
     case outline
 }
 
-/// Press-feedback rules factored out of the button styles so they stay testable.
-///
-/// Routine values use `impact(flexibility:intensity:)` rather than
-/// `impact(weight:)`: the `weight` form collapses `.light`, `.medium` and
-/// `.heavy` to one and the same light tap on the current SDK, so a `weight`
-/// based value cannot express a distinct routine impact. Destructive intent
-/// uses the system warning feedback instead of an impact.
+/// Impacts use `impact(flexibility:intensity:)` because `impact(weight:)` plays
+/// `.light`, `.medium` and `.heavy` as the same light tap on the current SDK.
 nonisolated enum DPButtonFeedback {
-    /// Destructive intent is called out with the system warning feedback rather
-    /// than another impact. This keeps a delete/logout press distinct from a
-    /// routine button tap without making it feel like a completed operation.
     static let destructiveWarning = SensoryFeedback.warning
 
-    /// One shared tick for every reversible tap, so routine buttons stay
-    /// consistent with each other.
     static let routineImpact = SensoryFeedback.impact(flexibility: .soft, intensity: 0.6)
 
     static func feedback(for role: DPButtonRole) -> SensoryFeedback {
@@ -35,15 +25,13 @@ nonisolated enum DPButtonFeedback {
         }
     }
 
-    /// Haptics belong on the press-down edge only: firing on release would land
-    /// after the action already ran, and a disabled button must stay silent.
+    /// Fires on press-down only: on release the action has already run.
     static func firesOnPress(isEnabled: Bool, wasPressed: Bool, isPressed: Bool) -> Bool {
         isEnabled && !wasPressed && isPressed
     }
 }
 
-/// Feedback for friend-tag selection mutations. The selector owns this at the
-/// binding boundary so cards, chips, and clear-all cannot drift apart.
+/// Haptic for any change to the friend-tag selection: card, chip or clear-all.
 nonisolated enum DPFriendTagFeedback {
     static func feedback(
         isEnabled: Bool,

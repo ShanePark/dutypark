@@ -67,10 +67,8 @@ nonisolated enum AttachmentFileLoader {
         )
     }
 
-    /// Camera imports arrive as an already-decoded UIImage rather than a
-    /// security-scoped file URL. Normalize orientation and bound the pixel
-    /// dimensions before encoding so a camera original cannot make the Todo
-    /// sheet retain a multi-tens-of-megabytes image buffer.
+    /// A camera import is an already-decoded UIImage, so bound its pixel size before
+    /// encoding or the Todo sheet would retain tens of megabytes.
     static func load(from image: UIImage) throws -> AttachmentUploadFile {
         guard image.cgImage != nil,
               image.size.width > 0,
@@ -79,9 +77,8 @@ nonisolated enum AttachmentFileLoader {
             throw AttachmentUploadError.imageConversionFailed
         }
 
-        // `UIImage.size` already accounts for the orientation; drawing directly
-        // into the bounded canvas both preserves it and avoids a full-size
-        // normalization render before downsampling.
+        // `UIImage.size` already accounts for the orientation, so drawing into the
+        // bounded canvas preserves it without a full-size render.
         let imageScale = max(image.scale, 1)
         let sourceSize = CGSize(
             width: image.size.width * imageScale,
@@ -152,9 +149,8 @@ nonisolated enum AttachmentFileLoader {
         filename: String,
         type: UTType?
     ) throws -> AttachmentUploadFile {
-        // The resource metadata is checked while the selected provider file is
-        // still file-backed. This rejects oversized files before materializing
-        // their contents in memory.
+        // Uses the file's metadata, so oversized files are rejected before being read
+        // into memory.
         try validateFileSize(at: url)
 
         if isHEIC(
@@ -252,9 +248,8 @@ nonisolated enum AttachmentFileLoader {
 nonisolated struct ImportedAttachmentFile: Transferable {
     let uploadFile: AttachmentUploadFile
 
-    /// The provider owns `received.file` only for the duration of the
-    /// importer closure. Materialize the upload value before returning so no
-    /// later PhotosPicker work can observe a URL whose lifetime has ended.
+    /// Materialize the upload value before returning: the provider owns `received.file`
+    /// only during the importer closure.
     static func imported(from url: URL) throws -> Self {
         Self(uploadFile: try AttachmentFileLoader.loadImportedFile(from: url))
     }

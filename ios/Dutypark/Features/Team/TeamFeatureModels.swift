@@ -108,8 +108,7 @@ nonisolated enum TeamBatchUploadError: Error, Equatable, Sendable {
 }
 
 nonisolated enum TeamFeatureLogic {
-    /// Multipart uploads are currently assembled in memory by the API client, so keep the
-    /// source file bounded to avoid an unbounded file-data plus request-body allocation.
+    /// The API client assembles multipart uploads in memory, so the size has to stay bounded.
     static let maximumDutyBatchRequestBodySize = 10 * 1024 * 1024
     private static let dutyBatchBoundaryLength = "Dutypark-".utf8.count + 36
     /// Conservative default for callers that do not have the final filename and form fields.
@@ -173,8 +172,7 @@ nonisolated enum TeamFeatureLogic {
             && fileSize <= maximumDutyBatchFileSize(for: fileName, year: year, month: month)
     }
 
-    /// Returns a filename safe to interpolate into a quoted multipart header parameter.
-    /// Control characters are removed before escaping the two quoted-string delimiters.
+    /// Safe to interpolate into a quoted multipart header parameter.
     static func sanitizedDutyBatchFileName(_ fileName: String) -> String {
         let filtered = fileName.unicodeScalars.reduce(into: String()) { result, scalar in
             guard !CharacterSet.controlCharacters.contains(scalar),
@@ -209,8 +207,6 @@ nonisolated struct TeamMultipartForm: Sendable {
     ) -> Data {
         let safeFileName = TeamFeatureLogic.sanitizedDutyBatchFileName(fileName)
         var data = Data()
-        // The API client currently accepts an in-memory body. Reserve the payload capacity
-        // up front to avoid repeated growth and transient buffers while appending the file.
         data.reserveCapacity(
             fileData.count
                 + safeFileName.utf8.count
@@ -240,9 +236,8 @@ nonisolated private extension String {
     var utf8Data: Data { Data(utf8) }
 }
 
-/// Tracks which form fields the user has touched, so validation appears only after
-/// interaction: a field counts as touched once it was edited and then lost focus,
-/// or as soon as it was cleared.
+/// Validation appears only on touched fields: a field counts as touched once it was edited
+/// and then lost focus, or as soon as it was cleared.
 nonisolated struct TeamTouchedFields<Field: Hashable & Sendable>: Equatable, Sendable {
     private var editedFields: Set<Field> = []
     private var touchedFields: Set<Field> = []

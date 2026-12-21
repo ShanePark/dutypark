@@ -217,9 +217,8 @@ watch(
   }
 )
 
-// The to-do and attachment state the loaded list belongs to. A board update replaces the
-// whole to-do on every status change; reloading then would make the
-// attachments flicker, so only a different to-do or attachment state triggers a reload.
+// The to-do and attachment state the loaded list belongs to. Every status change replaces the
+// whole to-do, and reloading on each one would make the attachments flicker.
 let loadedAttachmentKey: string | null = null
 // The to-do a save emits does not carry its attachments, so an edit that changed them
 // reloads once the saved to-do arrives.
@@ -1062,7 +1061,6 @@ function onUploadError(message: string) {
   border-top: 0;
 }
 
-/* While editing, the label sits on its own line and the checklist spans the whole table width. */
 .todo-detail-property--editing {
   align-items: start;
   row-gap: 0.25rem;

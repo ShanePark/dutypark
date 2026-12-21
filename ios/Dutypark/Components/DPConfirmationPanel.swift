@@ -1,9 +1,8 @@
 import SwiftUI
 
-/// Compact, web-style confirmation content presented inside `DPModalOverlay`.
-///
-/// Pass `maximumContentWidth: DPConfirmationPanel.maximumWidth` to the overlay
-/// so its background and shadow hug this panel on wider devices.
+/// Confirmation content for `DPModalOverlay`. Pass the overlay
+/// `maximumContentWidth: DPConfirmationPanel.maximumWidth`, or its background and
+/// shadow are wider than this panel on wide devices.
 struct DPConfirmationPanel: View {
     static let minimumWidth: CGFloat = 280
     static let maximumWidth: CGFloat = 340
@@ -70,8 +69,8 @@ struct DPConfirmationPanel: View {
         .accessibilityElement(children: .contain)
     }
 
-    /// The buttons are a horizontal pair; long labels shrink instead of
-    /// stacking. Only accessibility Dynamic Type sizes stack them.
+    /// Only accessibility Dynamic Type sizes stack the buttons; otherwise long
+    /// labels shrink.
     static func stacksActionButtons(at dynamicTypeSize: DynamicTypeSize) -> Bool {
         dynamicTypeSize.isAccessibilitySize
     }

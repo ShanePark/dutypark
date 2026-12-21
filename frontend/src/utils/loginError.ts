@@ -21,11 +21,7 @@ function httpStatus(error: unknown): number | null {
   return typeof apiError?.status === 'number' ? apiError.status : null
 }
 
-/**
- * Login failures reach the user as one of four cases: the server was unreachable,
- * the server is broken (5xx), the login itself was rejected with a known error code,
- * or an unclassified response the user can only report by its status code.
- */
+/** An unclassified response shows its status code, the only thing the user can report. */
 export function resolveLoginErrorMessage(
   error: unknown,
   t: LoginErrorTranslate,

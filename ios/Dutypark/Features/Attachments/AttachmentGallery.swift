@@ -32,9 +32,8 @@ struct AttachmentThumbnail: View {
     @State private var image: UIImage?
 
     var body: some View {
-        // The filled image lives in an overlay so its overflow never becomes the
-        // thumbnail's size. Sized by a stack instead, a wide photo pushed the gallery card
-        // past its grid column and the modal clipped it at the leading edge.
+        // The image is an overlay so its overflow never becomes the thumbnail's size; in a
+        // stack, a wide photo pushes the gallery card past its grid column.
         RoundedRectangle(cornerRadius: DPRadius.standard)
             .fill(DPColor.backgroundSecondary)
             .overlay {
@@ -93,9 +92,8 @@ final class AttachmentGalleryModel: ObservableObject {
         self.temporaryFileStore = temporaryFileStore
     }
 
-    /// Schedule payloads already embed their attachment metadata, so a gallery built
-    /// this way renders thumbnails right away instead of waiting for a redundant list
-    /// request. The owner keeps it in sync through `apply(_:)`.
+    /// Schedule payloads already embed their attachment metadata, so no list request is
+    /// sent and the owner keeps the gallery in sync through `apply(_:)`.
     init(
         contextType: AttachmentContextType,
         contextId: String,
@@ -216,8 +214,7 @@ nonisolated enum AttachmentGalleryFailure: String, Identifiable, Sendable {
     }
 }
 
-/// Identifies the attachment awaiting delete confirmation so the shared
-/// confirmation presentation can be driven by its item binding.
+/// Drives the shared delete confirmation through its item binding.
 nonisolated struct AttachmentDeletionCandidate: Identifiable, Equatable, Sendable {
     let attachment: AttachmentDTO
 

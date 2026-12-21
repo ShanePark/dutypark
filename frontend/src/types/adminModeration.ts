@@ -12,13 +12,10 @@ export type ReportReason =
 
 export type ReportStatus = 'OPEN' | 'RESOLVED' | 'DISMISSED' | 'CANCELED'
 
-/** Status query value accepted by the admin report list API. `ALL` means "no status filter". */
+/** `ALL` means "no status filter". */
 export type ReportStatusFilter = ReportStatus | 'ALL'
 
-/**
- * The closed outcomes an admin decides between. `OPEN` is the intake state only, and
- * `CANCELED` is the reporter's own withdrawal — never an admin decision.
- */
+/** The outcomes an admin decides between; `CANCELED` is the reporter's own withdrawal. */
 export type ReportResolutionStatus = Exclude<ReportStatus, 'OPEN' | 'CANCELED'>
 
 /** Actions run together with "조치 후 종결". `RECORD_ONLY` cannot be combined with the others. */
@@ -29,7 +26,6 @@ export type ReportAction =
   | 'SUSPEND_MEMBER'
   | 'RECORD_ONLY'
 
-/** Reasons for "조치 없이 종결". */
 export type ReportDismissReason = 'NOT_VIOLATION' | 'DUPLICATE' | 'INSUFFICIENT_INFO' | 'OTHER'
 
 export type AdminActionType =
@@ -149,7 +145,7 @@ export interface ChangeReportDecisionRequest {
 
 export type { InquiryStatus }
 
-/** Status query value accepted by the admin inquiry list API. `ALL` means "no status filter". */
+/** `ALL` means "no status filter". */
 export type InquiryStatusFilter = InquiryStatus | 'ALL'
 
 export interface AdminInquiryDto {

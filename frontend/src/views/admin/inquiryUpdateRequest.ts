@@ -3,10 +3,7 @@ import type {
   UpdateInquiryStatusRequest,
 } from '@/types/adminModeration'
 
-/**
- * Answers are timestamped by the server whenever they are present in a status patch.
- * Only send a non-blank answer when its normalized value actually changed.
- */
+/** The server timestamps every answer it receives, so send one only when its text changed. */
 export function buildInquiryUpdateRequest(
   status: InquiryStatus,
   memo: string,

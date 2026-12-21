@@ -40,8 +40,7 @@ const menuTitleId = computed(() => {
   return `friend-action-menu-title-${memberId}`
 })
 
-// The caller anchors the desktop menu to the top of the friend card. On small screens the CSS
-// turns the same element into a bottom sheet, so the calculated desktop position is ignored.
+// Desktop only: on small screens CSS turns the menu into a bottom sheet and ignores the position.
 watch(
   () => [props.friend, props.position] as const,
   ([friend, position]) => {
@@ -91,8 +90,7 @@ function requestClose() {
   emit('close')
 }
 
-// Actions open a confirmation dialog immediately after the parent closes this menu. Do not move
-// focus back to the card in that path or the confirmation dialog would lose keyboard focus.
+// Restoring focus to the card would take it from the confirmation dialog the action opens next.
 function runAction(action: 'addFamily' | 'removeFamily' | 'unfriend' | 'block') {
   shouldRestoreFocus = false
   switch (action) {

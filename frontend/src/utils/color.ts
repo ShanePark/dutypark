@@ -62,10 +62,9 @@ function relativeLuminance(hexColor: string): number {
 const MIN_TIME_CHIP_CONTRAST = 4.5
 
 /**
- * Tone-on-tone time chip colours for a duty fill: a deeper, more saturated
- * shade of the fill behind a dark shade of the same hue. Returns null (use the
- * neutral chip) when the fill is not a hex colour or the pair would read below
- * 4.5:1, as on dark or mid-tone fills.
+ * Time chip colours for a duty fill: a deeper, more saturated shade of the fill behind a dark shade
+ * of the same hue. Returns null (use the neutral chip) when the fill is not a hex colour or the
+ * pair would read below 4.5:1, as on dark or mid-tone fills.
  */
 export function getTimeChipColors(fillColor: string): { background: string; color: string } | null {
   const rgb = parseHex(fillColor)

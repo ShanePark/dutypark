@@ -9,8 +9,8 @@ const props = withDefaults(defineProps<{
   tailLength: 8,
 })
 
-// The browser ellipsizes only the head and only when the row is too narrow, so text that
-// fits is never cut (the iOS bug middle-truncated a short e-mail that fitted).
+// Only the head ellipsizes, and only when the row is too narrow, so text that fits is never
+// cut.
 const parts = computed(() => {
   const characters = Array.from(props.text)
   const tailSize = Math.max(0, Math.min(props.tailLength, Math.floor(characters.length / 2)))

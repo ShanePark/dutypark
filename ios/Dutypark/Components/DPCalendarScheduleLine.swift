@@ -2,9 +2,8 @@ import SwiftUI
 import UIKit
 
 /// The title and clock share one native label, so the clock can use the last title
-/// line's remaining space without disappearing behind the title limit. The clock sits
-/// against the trailing edge, on that line when it fits beside the title, otherwise on
-/// its own line.
+/// line's remaining space without disappearing behind the title limit; otherwise it
+/// takes its own line.
 struct DPCalendarScheduleLine: UIViewRepresentable {
     let title: String
     let time: String?

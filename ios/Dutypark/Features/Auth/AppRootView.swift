@@ -135,11 +135,9 @@ struct AppRootView: View {
                     GuestRootView()
                 }
             case .authenticated(let member):
-                // Keep the offline status in the root layout itself. An outer
-                // `safeAreaInset` is not adopted by the UIKit navigation bars inside
-                // RootTabView, so it can paint over the header and blend with its
-                // material backdrop. A sibling in this stack reserves real vertical
-                // space and keeps the status text readable in every root tab.
+                // Not an outer `safeAreaInset`: the UIKit navigation bars inside
+                // RootTabView do not adopt it, so the status would paint over the header
+                // and blend with its material backdrop.
                 VStack(spacing: 0) {
                     OfflineSessionBanner(
                         accountID: member.id,
@@ -252,9 +250,8 @@ private struct OfflineSessionBanner: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 6)
-                // This surface must be opaque. A translucent fill lets the system
-                // navigation/tab materials show through the text when the banner is
-                // stacked above a root tab.
+                // Must be opaque: a translucent fill lets the navigation/tab materials
+                // show through the text.
                 .background(DPColor.backgroundSecondary)
                 .overlay(alignment: .bottom) {
                     Rectangle()
@@ -284,10 +281,9 @@ nonisolated enum LaunchSplashPresentation {
 
 struct LaunchSplashView: View {
     var body: some View {
-        // `Color.clear` pins the layout to the proposed screen size so the aspect-filled
-        // artwork overflows symmetrically. Sizing the image itself would make this view
-        // wider than the screen, and the window would pin it to the leading edge, shifting
-        // the artwork sideways as the launch storyboard hands off to SwiftUI.
+        // `Color.clear` pins the layout to the screen size. The aspect-filled image itself
+        // would be wider and get pinned to the leading edge, so the artwork would shift
+        // sideways as the launch storyboard hands off to SwiftUI.
         Color.clear
             .overlay {
                 Image(LaunchSplashPresentation.assetName)

@@ -24,9 +24,8 @@ nonisolated enum AttachmentUploadPolicy {
     /// answers a larger one with `attachment.size.exceeded`. The web uses the same limit.
     static let safeMaximumBytes = 10 * 1_024 * 1_024 - 64 * 1_024
 
-    /// Keep decoded camera images bounded before converting HEIF/HEIC to JPEG.
-    /// The resulting 2048px image remains sharp in the attachment gallery
-    /// while avoiding multi-tens-of-megabytes decoded image buffers.
+    /// Bounds decoded camera images, which avoids buffers of tens of megabytes. The
+    /// resulting 2048px image remains sharp in the attachment gallery.
     static let maxImagePixelSize = 2_048
 }
 

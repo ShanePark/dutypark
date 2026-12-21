@@ -8,9 +8,6 @@ nonisolated enum OfflineCacheStoreError: Error, Equatable, Sendable {
     case encodingFailed
 }
 
-/// Dependency-injection surface for view models and sync coordinators. The
-/// concrete actor below is the production implementation; tests can provide
-/// another actor with the same async API.
 nonisolated protocol OfflineCacheProviding: Sendable {
     func saveAccount(_ snapshot: OfflineAccountSnapshot) async throws
     func saveAccount(
@@ -34,20 +31,16 @@ nonisolated protocol OfflineCacheProviding: Sendable {
 }
 
 extension OfflineCacheProviding {
-    /// Test doubles and lightweight feature adapters can opt into only the
-    /// read/write operations they need. Production OfflineCacheStore provides
-    /// the destructive maintenance operations below.
+    /// Test doubles get these defaults; the production OfflineCacheStore implements
+    /// them all.
     func purgeAll() async throws {}
     func pruneMonths(accountID: MemberID, around current: OfflineMonthKey) async throws {}
     func reopen(accountID: MemberID) async {}
     func reopenAll() async {}
 }
 
-/// Durable, account-scoped cache for the read-only offline experience.
-///
-/// Every public operation is serialized by this actor. Callers can therefore
-/// refresh a month and render a cached month concurrently without racing a
-/// JSON replacement on disk.
+/// The actor serializes every operation, so one caller can refresh a month while
+/// another renders the cached copy without racing a JSON replacement on disk.
 actor OfflineCacheStore {
     static let shared = OfflineCacheStore()
 
@@ -169,7 +162,6 @@ actor OfflineCacheStore {
         }
     }
 
-    /// Corrupt, mismatched, and incompatible files are safely ignored.
     func loadMonth(
         accountID: MemberID,
         key: OfflineMonthKey
@@ -207,8 +199,6 @@ actor OfflineCacheStore {
         return loadMonths(accountID: accountID, keys: rangePolicy.months(around: current))
     }
 
-    /// Uses the injected clock for callers that want the store's current
-    /// rolling window rather than supplying a month explicitly.
     func loadCachedMonths(accountID: MemberID) -> [OfflineMonthSnapshot] {
         loadCachedMonths(accountID: accountID, around: OfflineMonthKey(date: now()))
     }
@@ -242,17 +232,15 @@ actor OfflineCacheStore {
         return snapshot.board
     }
 
-    /// Deletes the whole account directory. The outbox store keeps its queue file
-    /// there, so this removes queued writes as well.
+    /// Deletes queued writes too: the outbox store keeps its file in this directory.
     func purge(accountID: MemberID) throws {
         guard accountID > 0 else { throw OfflineCacheStoreError.accountMismatch }
         writeBarrier.close(accountID: accountID)
         try fileSystem.removeItem(at: accountDirectory(memberID: accountID))
     }
 
-    /// Removes month files outside the configured rolling range. This is
-    /// explicit so callers can run maintenance after a prefetch batch and so
-    /// tests can inject a deterministic current date.
+    /// Removes files outside the rolling range; explicit so it can follow a prefetch
+    /// batch and tests can inject the date.
     func pruneMonths(
         accountID: MemberID,
         around current: OfflineMonthKey
@@ -263,16 +251,14 @@ actor OfflineCacheStore {
         }
     }
 
-    /// Deletes all account caches under the offline root. The outbox store
-    /// shares this root and exposes the same operation for its own seam.
+    /// Deletes queued writes too: the outbox store shares this offline root.
     func purgeAll() async throws {
         writeBarrier.closeAll()
         try fileSystem.removeItem(at: rootURL)
     }
 
-    /// Reopens an account after the authenticated session has been restored.
-    /// Purge leaves a tombstone so stale in-flight writes cannot recreate the
-    /// account directory until this explicit session boundary is crossed.
+    /// Purge leaves a tombstone so stale in-flight writes cannot recreate the account
+    /// directory until an authenticated session calls this.
     func reopen(accountID: MemberID) async {
         writeBarrier.reopen(accountID: accountID)
     }

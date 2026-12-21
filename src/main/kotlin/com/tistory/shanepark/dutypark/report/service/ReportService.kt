@@ -109,9 +109,6 @@ class ReportService(
         return result
     }
 
-    /**
-     * 신고자 본인의 접수 내역. 관리자 판단 근거는 빼고 처리 상태까지만 알려 준다.
-     */
     @Transactional(readOnly = true)
     fun findMyReports(reporterId: Long, pageable: Pageable): Page<MyReportDto> {
         return contentReportRepository.findAllByReporterIdOrderByCreatedDateDesc(reporterId, pageable)

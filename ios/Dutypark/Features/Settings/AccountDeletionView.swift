@@ -53,13 +53,11 @@ nonisolated struct AccountDeletionFlowState: Equatable, Sendable {
 nonisolated enum AccountDeletionCompletion: Equatable, Sendable {
     case accepted
     case alreadyPending
-    /// A receipt from another account is already stored on this device. The
-    /// current account must not reuse or replace it; the caller should keep
-    /// the current session intact and show status-first guidance instead.
+    /// Another account's receipt is already stored on this device and must not be reused or
+    /// replaced: keep the current session and show status-first guidance instead.
     case existingReceipt
-    /// The server already has a different receipt for this account, so the
-    /// locally prepared token cannot be used for status lookup. The caller
-    /// should keep the current session intact and direct the user to support.
+    /// The server has a different receipt for this account, so the local token cannot look up
+    /// the status: keep the current session and direct the user to support.
     case receiptMismatch
 }
 
@@ -290,31 +288,27 @@ final class AccountDeletionViewModel: ObservableObject {
             guard response.receiptToken == receiptToken,
                   let receipt = response.receipt(ownerMemberID: ownerMemberID)
             else {
-                // The server may already have accepted the request even when
-                // its response cannot be trusted. Keep the provisional receipt
-                // and continue to the public status screen instead of losing
-                // the only handle that can resolve that ambiguity.
+                // The server may have accepted the request even though its response cannot
+                // be trusted. Keep the provisional receipt: it is the only handle that
+                // can resolve that on the public status screen.
                 return .accepted
             }
             do {
                 try receiptStore.save(receipt)
             } catch {
-                // The request reached the server, but local receipt metadata
-                // could not be updated. Keep the provisional token and let
-                // the public status screen resolve the ambiguous result.
+                // Only the local receipt update failed. Keep the provisional token so
+                // the public status screen can resolve the result.
                 return .accepted
             }
             acceptedResponse = response
             return .accepted
         } catch let error as APIError where error == .decoding {
-            // A 2xx response with an unexpected body is also ambiguous: the
-            // deletion may have been committed before decoding failed.
+            // Unexpected body on a 2xx: the deletion may have been committed.
             return .accepted
         } catch {
             if Self.isReceiptTokenMismatch(error) {
-                // The server deliberately does not reveal its canonical token.
-                // This locally prepared token cannot resolve status, so do not
-                // retain it or invite a retry that will fail in the same way.
+                // The server does not reveal its own token and this one cannot resolve
+                // the status, so drop it; a retry would fail in the same way.
                 receiptStore.clear()
                 requestBlocked = true
                 errorKey = Self.errorKey(for: error)
@@ -330,9 +324,8 @@ final class AccountDeletionViewModel: ObservableObject {
                 flow.step = .reauthentication
                 return nil
             }
-            // Transport, server failures, malformed responses, and any other
-            // uncertain outcome may have committed the deletion. Keep the
-            // provisional receipt and continue to status lookup.
+            // Any other outcome may have committed the deletion: keep the provisional
+            // receipt and continue to status lookup.
             return .accepted
         }
     }
@@ -519,8 +512,7 @@ struct AccountDeletionView: View {
                     .accessibilityIdentifier("accountDeletion.error")
             }
         }
-        // Step copy without its own role (messages, account rows, the picker) reads
-        // in the app's body face rather than the system font.
+        // Step copy without its own font would otherwise use the system font.
         .font(DPTypography.body)
         .padding(DPSpacing.large)
     }
@@ -774,8 +766,7 @@ struct AccountDeletionView: View {
                     .accessibilityIdentifier("accountDeletion.continue")
                 }
             }
-            // A long label such as "Permanently delete account" wraps; keep it centred and padded,
-            // and keep both buttons as tall as the taller one.
+            // "Permanently delete account" can wrap; both buttons take the taller height.
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
             .padding(DPSpacing.compact)
@@ -796,9 +787,8 @@ struct AccountDeletionView: View {
         guard let sessionGeneration = session.authenticationSessionGenerationForCurrentAccount else {
             return
         }
-        // Non-successful receipt outcomes deliberately keep this account signed
-        // in. Only an accepted request may trigger irreversible session and
-        // notification cleanup.
+        // Only an accepted request may trigger irreversible session and notification
+        // cleanup; the other receipt outcomes keep this account signed in.
         guard let completion = await model.submit() else { return }
         if completion == .receiptMismatch {
             _ = session.clearAccountDeletionReceipt(

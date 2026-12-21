@@ -98,10 +98,6 @@ class InquiryService(
         return CreateInquiryResponse(id = inquiry.id)
     }
 
-    /**
-     * 회원 문의의 답변은 앱 안에서 읽으므로 회신 주소를 묻지 않는다. 계정 이메일이 있으면 기록해 두고,
-     * 소셜 계정처럼 이메일이 없으면 비워 둔다. 비회원 문의는 답변을 보낼 곳이 이메일뿐이라 필수다.
-     */
     private fun resolveEmail(request: CreateInquiryRequest, member: Member?): String? {
         val requested = request.email?.trim()?.takeIf(String::isNotEmpty)
         if (member != null) {
@@ -167,9 +163,6 @@ class InquiryService(
         return AdminInquiryDto.of(inquiry)
     }
 
-    /**
-     * 답변이 비어 있으면 기존 답변을 유지한다. 최초 답변일 때만 회원에게 알림을 보낸다.
-     */
     private fun writeAnswerIfPresent(inquiry: Inquiry, answer: String?, adminId: Long, now: LocalDateTime) {
         val trimmedAnswer = answer?.trim()?.takeIf(String::isNotEmpty) ?: return
         val firstAnswer = inquiry.writeAnswer(answer = trimmedAnswer, adminId = adminId, now = now)
@@ -187,9 +180,7 @@ class InquiryService(
     private fun findInquiryForUpdateOrThrow(id: UUID): Inquiry =
         inquiryRepository.findByIdForUpdate(id).orElseThrow { NoSuchElementException("inquiry.notFound") }
 
-    /**
-     * created_date 는 JPA Auditing 이 JVM 기본 시간대로 기록하므로 시간 창 계산도 같은 시간대에서 해야 한다.
-     */
+    /** created_date 는 JPA Auditing 이 JVM 기본 시간대로 기록하므로 시간 창 계산도 같은 시간대에서 해야 한다. */
     private fun now(): LocalDateTime = LocalDateTime.now(clock.withZone(ZoneId.systemDefault()))
 
     companion object {

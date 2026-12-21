@@ -428,9 +428,8 @@ async function handleCreateTeam() {
     const createdTeamId = response.data.id
     const memberBeforeRefresh = authStore.user
 
-    // Keep the local session useful even if the follow-up status request is
-    // temporarily unavailable. A successful create has already assigned this
-    // member to the returned team.
+    // A successful create has already assigned this member to the returned team, so keep the
+    // session usable even if the refresh below fails.
     if (memberBeforeRefresh) {
       authStore.setUser({
         ...memberBeforeRefresh,
@@ -439,14 +438,12 @@ async function handleCreateTeam() {
       })
     }
 
-    // Team creation also changes the member's team claim. Refresh the auth
-    // store before navigating so the rest of the app sees the new membership.
+    // The member's team claim changed too; refresh it before navigating so the app sees it.
     try {
       await authStore.checkAuth()
     } catch (error) {
       console.error('Failed to refresh member team after creation:', error)
-      // checkAuth clears the store for 401/403 responses. Keep that
-      // unauthenticated state instead of restoring the pre-refresh member.
+      // checkAuth clears the store on 401/403; keep that instead of restoring the old member.
     }
 
     toastSuccess(t('team.view.createTeam.messages.createSuccess'))
@@ -660,8 +657,7 @@ watch(() => notificationStore.teamRefreshTrigger, () => {
     </template>
 
     <template v-else-if="team">
-      <!-- The calendar starts right below the header, so keep room for the "this month"
-           bubble that hangs under the month capsule; it stays open so nothing jumps. -->
+      <!-- Keeps room for the "this month" bubble under the month capsule, so nothing jumps. -->
       <div class="flex items-center justify-between gap-1 mb-7">
         <div class="w-20 sm:w-24 flex-shrink-0 flex items-center justify-start">
           <div class="m-hidden flex items-center gap-1.5 px-2 py-1 rounded-full border bg-dp-bg-tertiary border-dp-border-secondary">
@@ -988,7 +984,6 @@ watch(() => notificationStore.teamRefreshTrigger, () => {
         </button>
       </div>
 
-      <!-- On phones every row lays out from one label column, like the personal schedule form. -->
       <div class="modal-body-form team-schedule-form">
         <div class="team-schedule-form__row">
           <label class="form-label team-schedule-form__label" for="team-schedule-content">
@@ -1048,8 +1043,8 @@ watch(() => notificationStore.teamRefreshTrigger, () => {
             <label class="form-label team-schedule-form__label">
               {{ t('team.view.schedule.modal.endDate') }}
             </label>
-            <!-- Range mode makes the anchor the floor, so `invalid` is left for what the control
-                 cannot reach: a schedule opened without a start date, where there is no anchor. -->
+            <!-- Range mode already bars an earlier end, so `invalid` is left for a schedule opened
+                 without a start date, where there is no anchor. -->
             <DatePickerField
               v-model="scheduleForm.endDate"
               mode="range"

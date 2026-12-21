@@ -6,8 +6,8 @@ func homeLocalized(_ key: String, locale: Locale? = nil) -> String {
 
 enum HomeFriendCardLayout {
     static let spacing: CGFloat = 10
-    /// Reserves the line box for a friend without a team. Rendering nothing would
-    /// shorten the card, and a written placeholder would read as a team name.
+    /// Rendering nothing would shorten the card; a written placeholder would read as a
+    /// team name.
     static let blankLine = " "
     static let missingDuty = "-"
     static let dragAutoScrollDuration: TimeInterval = 0.24
@@ -30,9 +30,8 @@ enum HomeFriendCardLayout {
     }
 }
 
-/// Stand-in data for laying out the loaded sections, hidden, under the loading
-/// spinner. It matches the most common loaded shape — a duty badge and no
-/// schedules — so the panels keep their height when the real dashboard arrives.
+/// Laid out hidden under the spinner so the panels keep their height when data arrives. A
+/// duty badge and no schedules is the most common loaded shape.
 enum HomeLoadingPlaceholder {
     private static let duty = DutyDTO(
         year: 2000,
@@ -244,8 +243,6 @@ struct HomeView: View {
             Group {
                 switch viewModel.myState {
                 case .idle, .loading:
-                    // Lay out the loaded section, hidden, so the spinner already
-                    // has its height and the friends panel does not jump on load.
                     myDashboardContent(HomeLoadingPlaceholder.myDashboard)
                         .hidden()
                         .accessibilityHidden(true)

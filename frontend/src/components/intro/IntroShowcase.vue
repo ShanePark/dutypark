@@ -192,8 +192,8 @@ function scrollToFeature(index: number) {
           </div>
         </div>
 
-        <!-- The frame enters with the section's natural scroll, then stays pinned.
-             Only its screens crossfade; text transforms and typing never move it. -->
+        <!-- The frame scrolls in with the section, then stays pinned. Only its screens crossfade;
+             the text animation never moves it. -->
         <div class="intro-showcase-mockup">
           <div class="intro-mockup-frame">
             <div

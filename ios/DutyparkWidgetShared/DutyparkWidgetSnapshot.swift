@@ -1,12 +1,9 @@
 import Foundation
 
-/// The widget and the containing app exchange only this small, versioned value.
-/// Keep this file Foundation-only so both targets can compile it without sharing
-/// the app's feature models or authentication code.
+/// Keep this file Foundation-only: both the app and the widget extension compile it.
 nonisolated struct DutyparkWidgetDay: Codable, Equatable, Sendable, Identifiable {
     /// A local calendar date in `yyyy-MM-dd` form.
     let date: String
-    /// Gregorian weekday using the same Sunday-first convention as the app calendar:
     /// Sunday is 1 and Saturday is 7.
     let weekday: Int
     let isCurrentMonth: Bool
@@ -14,14 +11,11 @@ nonisolated struct DutyparkWidgetDay: Codable, Equatable, Sendable, Identifiable
     let abbreviation: String?
     let colorHex: String?
     let isOff: Bool
-    /// The first public holiday name returned for this date, when present.
-    /// This is optional so snapshots written before holiday support remain readable.
+    /// The first public holiday returned for this date.
     let holidayName: String?
-    /// The first schedule returned for this date, shortened for the compact
-    /// monthly surface. `nil` means that this date has no schedules.
+    /// The day's first schedule, stored in full; `nil` when it has no schedules.
     let scheduleContent: String?
-    /// Total schedules returned for this date, including the representative
-    /// schedule above.
+    /// Includes the representative schedule above.
     let scheduleCount: Int
 
     var id: String { date }
@@ -60,8 +54,7 @@ nonisolated struct DutyparkWidgetDay: Codable, Equatable, Sendable, Identifiable
         case scheduleCount
     }
 
-    /// New schedule fields are optional on decode so snapshots written by the
-    /// previous monthly widget remain readable after an app update.
+    /// Later fields are optional so an older app version's snapshots stay readable.
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         date = try container.decode(String.self, forKey: .date)
@@ -97,9 +90,8 @@ nonisolated enum DutyparkWidgetDayNumberStyle: Equatable, Sendable {
     }
 }
 
-/// RGB values parsed from a configured team duty color. The widget uses these
-/// components directly for cell fills so the selected color does not change with
-/// the system appearance; contrast is calculated separately for overlaid text.
+/// Cell fills use these values directly, so a team duty color does not change with
+/// the system appearance; text contrast is calculated separately.
 nonisolated struct DutyparkWidgetColorComponents: Equatable, Sendable {
     let red: UInt8
     let green: UInt8
@@ -157,17 +149,14 @@ nonisolated enum DutyparkWidgetTodoStatus: String, Codable, Equatable, Sendable 
     case inProgress = "IN_PROGRESS"
 }
 
-/// Keeps the widget's compact schedule label consistent with Swift's user-
-/// visible character boundaries while leaving the persisted schedule content
-/// untouched for accessibility and future presentation changes.
+/// Shortens only the label; the persisted schedule content stays whole.
 nonisolated enum DutyparkWidgetScheduleText {
     static func shortened(_ content: String) -> String {
         content.count > 5 ? String(content.prefix(5)) + "..." : content
     }
 }
 
-/// Presentation-only Todo data shared with the extension. Completed cards are
-/// deliberately not representable in this contract.
+/// Completed cards are deliberately not representable in this contract.
 nonisolated struct DutyparkWidgetTodoItem: Codable, Equatable, Sendable, Identifiable {
     let id: String
     let title: String
@@ -182,7 +171,6 @@ nonisolated struct DutyparkWidgetTodoItem: Codable, Equatable, Sendable, Identif
     var isInProgress: Bool { status == .inProgress }
 }
 
-/// Short alias for callers that prefer the singular Todo model name.
 typealias DutyparkWidgetTodo = DutyparkWidgetTodoItem
 
 nonisolated struct DutyparkWidgetTodoSnapshot: Codable, Equatable, Sendable {
@@ -215,9 +203,8 @@ nonisolated struct DutyparkWidgetTodoSnapshot: Codable, Equatable, Sendable {
     }
 }
 
-/// A single account's refreshed month for the monthly widget.
-/// The app replaces this month atomically after a successful authenticated
-/// refresh; the widget never needs to hold credentials or call the API.
+/// The app replaces this month after an authenticated refresh, so the widget never
+/// needs to hold credentials or call the API.
 nonisolated struct DutyparkWidgetSnapshot: Codable, Equatable, Sendable {
     static let currentSchemaVersion = 1
 
@@ -258,8 +245,7 @@ nonisolated struct DutyparkWidgetSnapshot: Codable, Equatable, Sendable {
     }
 }
 
-/// Shared identifiers are kept beside the wire format so the app and extension
-/// cannot silently drift apart when one target is renamed.
+/// Shared so the app and extension cannot drift apart when one target is renamed.
 nonisolated enum DutyparkWidgetKind {
     static let monthly = "DutyparkMonthlyWidget"
     static let todo = "DutyparkTodoWidget"
@@ -287,8 +273,7 @@ nonisolated enum DutyparkWidgetMonthGridLayout {
     }
 }
 
-/// Stores the containing app's selected localization separately from account
-/// snapshots so WidgetKit can follow per-app language settings.
+/// Separate from account snapshots so the widget follows per-app language settings.
 nonisolated final class DutyparkWidgetLanguageStore: @unchecked Sendable {
     static let shared = DutyparkWidgetLanguageStore()
 
@@ -305,8 +290,7 @@ nonisolated final class DutyparkWidgetLanguageStore: @unchecked Sendable {
         self.fileManager = fileManager
     }
 
-    /// Persists a supported app language. Returns true only when the value
-    /// changed and was written successfully.
+    /// Returns true only when the value changed and was written successfully.
     @discardableResult
     func saveLanguageCode(_ languageCode: String) -> Bool {
         guard let normalized = Self.normalizedLanguageCode(languageCode),
@@ -373,17 +357,13 @@ nonisolated final class DutyparkWidgetLanguageStore: @unchecked Sendable {
     }
 }
 
-/// Synchronous, process-safe persistence for the app group snapshot.
-///
-/// The containing app calls `activate` when a verified session is published and
-/// passes that session generation to every save. `clear` invalidates the current
-/// generation before removing the file, so a late calendar request from a prior
-/// account/session cannot recreate widget data after logout.
+/// `activate` binds the store to a session generation that every save must pass.
+/// `clear` invalidates it before removing files, so a late request from a prior
+/// account or session cannot recreate widget data after logout.
 nonisolated final class DutyparkWidgetSnapshotStore: @unchecked Sendable {
     static let appGroupIdentifierInfoKey = "DutyparkAppGroupIdentifier"
-    /// The Release and Debug apps declare different groups through `APP_GROUP_ID`.
-    /// Without a usable value the stores have no container and stay empty rather
-    /// than fall back to the other app's group.
+    /// The Release and Debug apps have different groups. Without a usable value the
+    /// stores stay empty rather than fall back to the other app's group.
     static let appGroupIdentifier = appGroupIdentifier(infoDictionary: Bundle.main.infoDictionary)
     private static let accountsDirectoryName = "accounts"
     private static let activeAccountFileName = "active-account.json"
@@ -439,18 +419,16 @@ nonisolated final class DutyparkWidgetSnapshotStore: @unchecked Sendable {
         writeActiveAccountIDUnlocked(accountID)
     }
 
-    /// Invalidates writes from the previous authentication generation while
-    /// retaining the last snapshot until session cleanup decides whether it
-    /// belongs to the next authenticated account.
+    /// Invalidates writes from the previous session but keeps the last snapshot:
+    /// session cleanup decides whether it belongs to the next account.
     func invalidateSession() {
         lock.lock()
         activeSessionGeneration = nil
         lock.unlock()
     }
 
-    /// Reports whether a caller still owns the active authenticated binding.
-    /// This closes the await boundary before a network request; `save` repeats
-    /// the same guard when the response returns.
+    /// Reports whether the caller is still current before a network request; `save`
+    /// repeats the guard when the response returns.
     func isActive(accountID: Int64, sessionGeneration: UInt64) -> Bool {
         lock.lock()
         defer { lock.unlock() }
@@ -458,9 +436,8 @@ nonisolated final class DutyparkWidgetSnapshotStore: @unchecked Sendable {
             && activeSessionGeneration == sessionGeneration
     }
 
-    /// Saves only when the account and authentication generation still match the
-    /// active session. The result is false for a closed/missing app-group store or
-    /// an obsolete async caller.
+    /// The result is false when the app-group store is missing or the caller belongs
+    /// to an obsolete session.
     @discardableResult
     func save(
         _ snapshot: DutyparkWidgetSnapshot,
@@ -487,9 +464,6 @@ nonisolated final class DutyparkWidgetSnapshotStore: @unchecked Sendable {
         )
     }
 
-    /// Saves the active Todo and in-progress cards for the current account.
-    /// Completed cards are filtered by the builder before they reach this store,
-    /// while the schema validator also rejects an unsupported status on decode.
     @discardableResult
     func saveTodo(
         _ snapshot: DutyparkWidgetTodoSnapshot,
@@ -502,8 +476,7 @@ nonisolated final class DutyparkWidgetSnapshotStore: @unchecked Sendable {
         )
     }
 
-    /// Saves a cache migration only when no valid Todo snapshot exists for the
-    /// active account. A cached board must not replace a newer online publish.
+    /// A cached board must not replace a newer online publish.
     @discardableResult
     func saveTodoIfMissing(
         _ snapshot: DutyparkWidgetTodoSnapshot,
@@ -652,7 +625,6 @@ nonisolated final class DutyparkWidgetSnapshotStore: @unchecked Sendable {
         shared.load(year: year, month: month)
     }
 
-    /// Reads the currently active account's Todo snapshot from the App Group.
     func loadTodo() -> DutyparkWidgetTodoSnapshot? {
         lock.lock()
         defer { lock.unlock() }
@@ -671,8 +643,7 @@ nonisolated final class DutyparkWidgetSnapshotStore: @unchecked Sendable {
         shared.loadTodo()
     }
 
-    /// Invalidates the active session before deleting its snapshot. An account ID
-    /// mismatch is ignored so an old cleanup callback cannot erase a new account.
+    /// An old cleanup callback with another account ID must not erase a new account.
     func clear(accountID: Int64? = nil) {
         lock.lock()
         defer { lock.unlock() }

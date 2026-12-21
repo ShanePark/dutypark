@@ -1,11 +1,10 @@
 import { watch, onUnmounted, type Ref } from 'vue'
 
-// Global stack to track active escape handlers (most recent last)
+// Most recent last; only the last handler runs.
 const escapeHandlerStack: (() => void)[] = []
 
 function globalKeyHandler(event: KeyboardEvent) {
   if (event.key === 'Escape' && escapeHandlerStack.length > 0) {
-    // Only call the most recently registered handler (top of stack)
     const handler = escapeHandlerStack[escapeHandlerStack.length - 1]
     if (handler) {
       handler()

@@ -1,8 +1,7 @@
 import Foundation
 
-/// The app's read-only display formats for dates and times:
-/// `2026.04.08 (수)`, `09:00` and `2026.04.08 (수) 09:00`. The weekday follows the
-/// app language; times never show seconds. Deliberately compact or relative formats
+/// `2026.04.08 (수)`, `09:00` and `2026.04.08 (수) 09:00`; the weekday follows the app
+/// language and times never show seconds. Deliberately compact or relative formats
 /// (month headers, D-Day counters, "n minutes ago") do not use this.
 nonisolated enum DPDisplayDateFormat {
     static func date(_ date: Date) -> String {

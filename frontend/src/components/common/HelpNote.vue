@@ -2,9 +2,7 @@
 import { computed, type Component } from 'vue'
 import { Info } from '@lucide/vue'
 
-// The aside a help panel closes with: a tips list, or a single caveat the sections
-// above should not interrupt. A titled note bullets its lines; an untitled one is a
-// single remark and stays beside its icon.
+// A titled note bullets its lines; an untitled one is a single remark beside its icon.
 const props = withDefaults(defineProps<{
   messages: string[]
   icon?: Component

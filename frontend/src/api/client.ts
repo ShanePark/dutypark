@@ -108,7 +108,6 @@ async function handleResponseError(client: AxiosInstance, error: AxiosError<ApiE
       return Promise.reject(error)
     }
 
-    // If impersonating, don't try to refresh - trigger expiration handler instead
     if (isImpersonatingChecker?.()) {
       if (onImpersonationExpired && !impersonationExpiredHandled) {
         impersonationExpiredHandled = true
@@ -122,8 +121,7 @@ async function handleResponseError(client: AxiosInstance, error: AxiosError<ApiE
     }
 
     if (isRefreshing) {
-      // A queued request gets exactly one replay, just like the request that
-      // started the refresh. Otherwise another 401 could start a refresh loop.
+      // One replay only, like the request that started the refresh, or another 401 could loop.
       originalRequest._retry = true
       return new Promise((resolve, reject) => {
         failedQueue.push({ resolve, reject })

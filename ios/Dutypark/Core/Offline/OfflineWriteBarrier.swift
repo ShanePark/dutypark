@@ -4,10 +4,9 @@ nonisolated enum OfflineWriteBarrierError: Error, Equatable, Sendable {
     case accountClosed
 }
 
-/// A synchronous, process-local write barrier shared by cache and outbox
-/// stores for the same root. The lock is held across the complete filesystem
-/// mutation, so a purge cannot close an account between an operation's open
-/// check and its atomic write.
+/// Process-local, shared by the cache and outbox stores for the same root. The lock
+/// is held across the complete filesystem mutation, so a purge cannot close an
+/// account between the open check and the atomic write.
 nonisolated final class OfflineWriteBarrier: @unchecked Sendable {
     private let lock = NSLock()
     private var closedAccounts = Set<MemberID>()
@@ -85,9 +84,8 @@ nonisolated final class OfflineWriteBarrier: @unchecked Sendable {
     }
 }
 
-/// Default stores are constructed independently but must still share a
-/// barrier when they point at the same account root. UUID-based test roots
-/// naturally receive isolated barriers.
+/// Stores are constructed independently but must share a barrier when they use the
+/// same root. UUID-based test roots get isolated barriers.
 nonisolated final class OfflineWriteBarrierRegistry: @unchecked Sendable {
     static let shared = OfflineWriteBarrierRegistry()
 

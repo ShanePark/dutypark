@@ -81,8 +81,7 @@ function toggle() {
     return
   }
 
-  // Card triggers stop the native click so it does not open the card detail. Use a
-  // separate document event to close another picker that may already be open.
+  // Card triggers stop the native click, so a separate event closes a picker that is already open.
   document.dispatchEvent(new CustomEvent(statusPickerOpenEvent, { detail: pickerRef.value }))
   isOpen.value = true
   void nextTick(() => {
@@ -91,8 +90,7 @@ function toggle() {
       ?.querySelector<HTMLButtonElement>(`[data-status="${props.status}"]`)
     if (!selectedOption) return
 
-    // Focus the current option for keyboard users without allowing the browser to
-    // scroll the board and make the document scroll handler dismiss the menu.
+    // Focusing must not scroll the board, or the document scroll handler would dismiss the menu.
     selectedOption.focus({ preventScroll: true })
   })
 }

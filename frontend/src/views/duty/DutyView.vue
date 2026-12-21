@@ -88,8 +88,7 @@ const isLoggedIn = computed(() => authStore.isLoggedIn)
 
 const canEdit = computed(() => isMyCalendar.value || amIManager.value)
 const canEditMyCalendar = computed(() => canEdit.value && isMyCalendar.value)
-// Duty entries belong to a team's duty types. Keep the broader calendar edit
-// permission above so teamless members can still manage schedules and D-Days.
+// Duty entries need a team's duty types; teamless members can still manage schedules and D-Days.
 const canEditDuty = computed(() => canEdit.value && (!isMyCalendar.value || teamId.value !== null))
 const canEditMyDutyCalendar = computed(() => canEditDuty.value && isMyCalendar.value)
 
@@ -119,7 +118,7 @@ const ddaySaveError = ref<string | null>(null)
 const isSearchResultModalOpen = ref(false)
 const isOtherDutiesModalOpen = ref(false)
 
-// Search highlight - tracks the date to highlight after search navigation
+// The day to highlight after a search or a notification leads here.
 const searchDay = ref<{ year: number; month: number; day: number } | null>(null)
 const isYearMonthPickerOpen = ref(false)
 
@@ -556,7 +555,6 @@ async function loadTeam() {
   }
 }
 
-/** Switches to the access-denied state when another member's calendar refuses the viewer. */
 function denyCalendarAccess(error: unknown): boolean {
   if (isMyCalendar.value || !(error instanceof AxiosError) || error.response?.status !== 403) return false
   // Only a signed-in viewer can act on a friends-only answer; every other refusal stays generic.
@@ -685,13 +683,11 @@ onMounted(async () => {
   isLoading.value = true
   loadError.value = null
 
-  // Listen for "go to today" event from footer navigation
   window.addEventListener('duty-go-to-today', goToToday)
-  // Listen for "go to date" event from notification navigation
   window.addEventListener('duty-go-to-date', handleGoToDate)
 
   try {
-    // Load calendar structure first (needed for index alignment with holidays)
+    // The per-day arrays, such as holidays, line up with the calendar days by index.
     await loadCalendar()
     if (!context.isCurrent()) return
 
@@ -716,7 +712,6 @@ onMounted(async () => {
     }
     if (!context.isCurrent()) return
 
-    // Set pinned DDay from localStorage (after D-Days are loaded)
     const storedDDay = localStorage.getItem(`selectedDday_${memberId.value}`)
     if (storedDDay) {
       const id = parseInt(storedDDay)
@@ -770,8 +765,7 @@ watch(memberId, () => {
 watch(
   () => [currentYear.value, currentMonth.value],
   async () => {
-    // Keep the quick-duty focus inside the newly selected month. Without this,
-    // moving from a 31-day month to February leaves an impossible day selected.
+    // Moving from a 31-day month to February must not leave an impossible day focused.
     if (focusedDay.value !== null) {
       focusedDay.value = Math.min(focusedDay.value, lastDayInMonth.value)
     }
@@ -779,7 +773,6 @@ watch(
     const sequence = ++monthLoadSequence
     isMonthLoading.value = true
     try {
-      // Load calendar first to ensure index alignment.
       const calendarLoaded = await loadCalendar()
       if (!calendarLoaded) return
       await Promise.all([loadDuties(), loadSchedules(), loadOtherDuties(), loadHolidays()])
@@ -833,7 +826,6 @@ watch(
     amIManager.value = false
 
     try {
-      // Load calendar first to ensure index alignment
       await loadCalendar()
       if (!context.isCurrent()) return
       await loadMemberInfo()
@@ -951,12 +943,10 @@ function debouncedLoadDuties() {
   }, 300)
 }
 
-// Quick duty change: apply to focused day and move to next day
 function handleQuickDutyChange(dutyTypeId: number | null) {
   if (!isCalendarMonthLoaded.value) return
   if (!focusedDay.value || !memberId.value || !canEditDuty.value) return
 
-  // Capture current day before incrementing
   const currentDay = focusedDay.value
   const year = currentYear.value
   const month = currentMonth.value
@@ -970,7 +960,6 @@ function handleQuickDutyChange(dutyTypeId: number | null) {
   const newDutyType = dutyType?.name || null
   const newDutyColor = dutyType?.color || null
 
-  // Optimistic update: immediately update rawDuties
   const dutyIndex = rawDuties.value.findIndex(
     d => d.year === year && d.month === month && d.day === currentDay
   )
@@ -1051,9 +1040,8 @@ async function handleDDaySave(dday: { id?: number; title: string; date: string; 
   if (isSavingDDay.value) return
   ddaySaveError.value = null
 
-  // Private D-Days are not shared UGC and are intentionally exempt from the
-  // client-side community-content check. The API applies the same policy to
-  // public D-Days as a final server-side guard.
+  // Private D-Days are not shared content, so they skip this check; the API repeats it for public
+  // ones.
   if (!dday.isPrivate && contentFilterStore.isBlocked(dday.title)) {
     ddaySaveError.value = t('contentFilter.blocked')
     return
@@ -1244,7 +1232,6 @@ function handleTodoBackToList() {
 const isSearching = ref(false)
 
 function openSearchModal() {
-  // Open modal without searching - user can enter query in modal
   isSearchResultModalOpen.value = true
 }
 
@@ -1528,8 +1515,7 @@ async function handleUntagSelf(schedule: Pick<Schedule, 'id' | 'content'>) {
 const reportTarget = ref<ReportTarget | null>(null)
 const isSubmittingReport = ref(false)
 
-// The to-do detail modal on this view only ever shows my own board, so a to-do is
-// someone else's content exactly when it was tagged onto me.
+// On my own calendar, a to-do is someone else's content exactly when it was tagged onto me.
 const canReportSelectedTodo = computed(
   () => isLoggedIn.value && (!isMyCalendar.value || !!selectedTodo.value?.isTagged)
 )
@@ -1618,10 +1604,7 @@ async function handleReportSubmit(submission: ReportSubmission) {
   }
 }
 
-/**
- * Blocking also ends the friendship, so on my own calendar the blocked member's tagged content,
- * the friend selector and any duties overlaid from them are stale until they are refetched.
- */
+/** Blocking also ends the friendship: tagged content, friends and overlaid duties are stale. */
 async function refreshAfterBlock() {
   await loadFriends()
   const remainingFriendIds = new Set(friends.value.map((friend) => friend.id))

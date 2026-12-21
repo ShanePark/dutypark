@@ -7,7 +7,6 @@ enum DPNavigationTitleChrome {
     static let minimumScaleFactor: CGFloat = 0.7
 }
 
-/// The inline title drawn as the bar's principal item.
 struct DPNavigationTitle: View {
     let title: String
 
@@ -22,13 +21,9 @@ struct DPNavigationTitle: View {
 }
 
 extension View {
-    /// An inline navigation title that stays centred beside trailing bar buttons.
-    ///
-    /// UIKit centres an inline title only while it clears the bar items; otherwise it
-    /// leading-aligns it, so a screen's title moved with the language: the short Korean
-    /// title sat centred while "Manage friends" slid next to the back button. Capping it to
-    /// the centred width and shrinking it to fit, rather than truncating, keeps every
-    /// language centred. `navigationTitle` still names the screen for the back menu.
+    /// An inline title that stays centred beside trailing bar buttons in every language. UIKit
+    /// leading-aligns a title that does not clear the bar items, so this one is capped to the
+    /// centred width and shrunk to fit. `navigationTitle` still names the screen for the back menu.
     func dpCenteredNavigationTitle(_ title: String) -> some View {
         navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)

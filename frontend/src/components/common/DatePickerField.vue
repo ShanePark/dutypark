@@ -29,9 +29,8 @@ import {
   type PopoverPosition,
 } from './datePickerGrid'
 
-// The trigger is the component's root so it can drop straight into a grid or flex row where an
-// <input type="date"> used to sit; that leaves the Teleport as a second root, which turns off
-// automatic fallthrough.
+// The trigger is a root element so it can sit directly in a grid or flex row; the Teleport is
+// then a second root, which turns off automatic fallthrough.
 defineOptions({ inheritAttrs: false })
 
 const props = withDefaults(
@@ -39,9 +38,7 @@ const props = withDefaults(
     /** ISO `YYYY-MM-DD`; `''` means empty. */
     modelValue: string
     /**
-     * `'range'` turns the popover into a hotel-style check-in/check-out picker anchored at
-     * `rangeStart`: days before the anchor are unreachable, the span paints as one block, and
-     * nothing is emitted until the footer confirm is pressed.
+     * `'range'` picks the end of a span from `rangeStart`; it emits only on the footer confirm.
      */
     mode?: 'single' | 'range'
     /** ISO anchor the range is measured from; required when `mode` is `'range'`. */
@@ -101,15 +98,12 @@ const monthLabel = computed(() =>
   formatMonthLabel(visibleMonth.value.year, visibleMonth.value.month, locale.value),
 )
 
-/** Empty unless the component is in a usable range mode, which makes it the mode switch too. */
+/** Empty outside a usable range mode, so it also serves as the mode switch. */
 const rangeAnchor = computed(() =>
   props.mode === 'range' && isIsoDate(props.rangeStart) ? props.rangeStart : '',
 )
 const isRange = computed(() => rangeAnchor.value !== '')
-/**
- * The single lower bound the whole popover obeys. In range mode the anchor joins `min` here, so
- * disabling, keyboard movement and the previous-month arrow all stop at it from one place.
- */
+/** Bounds disabling, keyboard moves and the previous-month arrow; range mode adds the anchor. */
 const effectiveMin = computed(() =>
   isRange.value ? resolveRangeMin(props.min, rangeAnchor.value) : props.min,
 )
@@ -118,7 +112,6 @@ const dialogLabel = computed(() =>
   t(isRange.value ? 'common.datePicker.rangeDialogLabel' : 'common.datePicker.dialogLabel'),
 )
 
-/** First day of the visible month, the anchor every month-level bound is derived from. */
 const visibleMonthStart = computed(
   () => `${visibleMonth.value.year}-${String(visibleMonth.value.month).padStart(2, '0')}-01`,
 )
@@ -131,11 +124,7 @@ const canGoNext = computed(
 )
 const canGoToToday = computed(() => !isDateDisabled(todayIso.value, effectiveMin.value, props.max))
 
-/**
- * The end the grid paints right now. Hover wins over the keyboard cursor, and both win over the
- * staged day, so moving over the grid previews a span before anything is clicked; with the mouse
- * away and focus outside the grid it settles back on what confirm would actually commit.
- */
+/** Hover wins over the keyboard cursor, and both win over the staged day that confirm commits. */
 const previewEnd = computed(() => {
   if (!isRange.value) return ''
   if (hoveredDate.value !== '') return hoveredDate.value
@@ -179,8 +168,8 @@ const weeks = computed(() => {
   )
 })
 
-// Roving tabindex: exactly one day is tabbable. The focused day normally is, but a month the
-// user paged to may not contain it, so fall back to a day that can actually take focus.
+// Roving tabindex: exactly one day is tabbable. A month the user paged to may not contain the
+// focused day, so fall back to a day that can take focus.
 const rovingDate = computed(() => {
   const cells = gridCells.value
   if (cells.some((cell) => cell.date === focusedDate.value && !cell.isDisabled)) {
@@ -218,10 +207,6 @@ async function focusRovingDay() {
     ?.focus()
 }
 
-/**
- * Where the grid cursor starts. Range mode opens on the staged end when there is one and on the
- * anchor otherwise, so the popover always opens showing the day the span is measured from.
- */
 function initialFocusDate(): string {
   if (isRange.value) {
     const start = isIsoDate(props.modelValue) ? props.modelValue : rangeAnchor.value
@@ -256,7 +241,7 @@ async function open() {
   await focusRovingDay()
 }
 
-/** Closing is also how a range is discarded: nothing has been emitted until confirm runs. */
+/** Closing also discards a staged range. */
 function close(options: { restoreFocus?: boolean } = {}) {
   if (!isOpen.value) return
   isOpen.value = false
@@ -276,7 +261,7 @@ function toggle() {
   void open()
 }
 
-/** The one and only place a value leaves this component. */
+/** The only place a value leaves this component. */
 function commit(iso: string) {
   emit('update:modelValue', iso)
   close({ restoreFocus: true })
@@ -297,10 +282,7 @@ function confirmRange() {
   commit(pendingDate.value)
 }
 
-/**
- * Navigation only, in both modes: it moves the view and the cursor to today and never selects,
- * so it cannot slip a value past the confirm step in range mode.
- */
+/** Never selects, so it cannot slip a value past the confirm step in range mode. */
 function goToToday() {
   if (!canGoToToday.value) return
   visibleMonth.value = toMonth(todayIso.value)
@@ -348,8 +330,7 @@ function handleDayFocus(iso: string) {
   isFocusInGrid.value = true
 }
 
-// Only a move that leaves the grid entirely ends the keyboard preview; day-to-day moves inside it
-// fire focusout too, and clearing on those would make the span blink on every arrow key.
+// Day-to-day moves fire focusout too; clearing then would make the span blink on every arrow.
 function handleGridFocusOut(event: FocusEvent) {
   const grid = event.currentTarget
   const next = event.relatedTarget
@@ -427,8 +408,7 @@ onBeforeUnmount(stopListening)
     v-bind="$attrs"
   >
     <span class="date-picker-field__value">{{ hasValue ? displayValue : placeholderText }}</span>
-    <!-- The lock is the only signal that survives every theme, so unlike the calendar it is never
-         dropped on a narrow row. -->
+    <!-- The only signal that survives every theme, so the lock stays on a narrow row. -->
     <Lock v-if="readonly" class="date-picker-field__icon date-picker-field__icon--lock" aria-hidden="true" />
     <Calendar v-else class="date-picker-field__icon date-picker-field__icon--calendar" aria-hidden="true" />
   </button>
@@ -497,9 +477,8 @@ onBeforeUnmount(stopListening)
           >{{ label }}</span>
         </div>
         <div v-for="(week, weekIndex) in weeks" :key="weekIndex" class="date-picker-popover__row" role="row">
-          <!-- A disabled button still fires mouseenter, so the hover has to be dropped by hand;
-               without that, sweeping over a day before the anchor previews a span running
-               backwards out of it, over the very days that are supposed to be unreachable. -->
+          <!-- A disabled button still fires mouseenter; hovering a day before the anchor must not
+               preview a span running backwards. -->
           <button
             v-for="cell in week"
             :key="cell.date"
@@ -582,9 +561,8 @@ onBeforeUnmount(stopListening)
   gap: 0.5rem;
   text-align: left;
   cursor: pointer;
-  /* Lets the icon react to the width of this field rather than the width of the window: the
-     same field is roomy full-width and cramped in the schedule modal's half-row column.
-     Safe here because the field always takes its width from its parent, never from its text. */
+  /* The icon reacts to this field's width, not the window's. Safe because the field takes its
+     width from its parent, never from its text. */
   container-type: inline-size;
 }
 
@@ -592,10 +570,8 @@ onBeforeUnmount(stopListening)
   cursor: not-allowed;
 }
 
-/* A read-only field is not a control. It keeps the exact box of an editable one so the row it
-   sits in stays aligned, and differentiates itself by state alone: a lock, muted text, a dashed
-   edge and no press affordance. Background cannot carry this on its own — in the dark theme
-   --dp-bg-tertiary and --dp-bg-input are the same colour, so it would be invisible there. */
+/* Keeps an editable field's box so its row stays aligned. Background alone cannot show the state:
+   --dp-bg-tertiary and --dp-bg-input are the same colour in the dark theme. */
 .date-picker-field--readonly {
   background-color: var(--dp-bg-tertiary);
   border-style: dashed;
@@ -604,8 +580,7 @@ onBeforeUnmount(stopListening)
   cursor: default;
 }
 
-/* Kills the .form-control focus ring and its transparent border along with every press cue,
-   so nothing about the field suggests it opens something. */
+/* Cancels the .form-control focus ring and transparent border so the field looks unpressable. */
 .date-picker-field--readonly:hover,
 .date-picker-field--readonly:focus,
 .date-picker-field--readonly:active {
@@ -615,8 +590,7 @@ onBeforeUnmount(stopListening)
   outline: none;
 }
 
-/* Keyboard users still have to be able to see where they are; muted rather than accent, so it
-   reads as text that can be reached, not as a control that can be pressed. */
+/* Keyboard focus must stay visible; muted, not accent, because the field cannot be pressed. */
 .date-picker-field--readonly:focus-visible {
   outline: 2px solid var(--dp-text-muted);
   outline-offset: 1px;
@@ -648,10 +622,8 @@ onBeforeUnmount(stopListening)
   height: 0.875rem;
 }
 
-/* Below this the icon's 1rem plus the gap is the difference between a whole date and an
-   ellipsis, and the whole field is the click target anyway. The app's schedule form drops the
-   native picker indicator on narrow rows for the same reason. The lock is exempt: it is what
-   tells the user the field is locked, which matters more than the last few pixels of date. */
+/* Below this width the icon would cut off the date, and the whole field is clickable anyway. The
+   lock stays: it tells the user the field is locked. */
 @container (max-width: 9rem) {
   .date-picker-field__icon--calendar {
     display: none;
@@ -677,9 +649,8 @@ onBeforeUnmount(stopListening)
   opacity: 1;
 }
 
-/* The whole selector is global on purpose. Written as `:global(.dark) .date-picker-popover`,
-   the scoped-style compiler drops the descendant and emits a bare `.dark { box-shadow }`,
-   which paints the shadow on <html> and leaves the popover on the light one. */
+/* Global on purpose: `:global(.dark) .date-picker-popover` compiles to a bare
+   `.dark { box-shadow }`, which paints the shadow on <html>. */
 :global(.dark .date-picker-popover) {
   box-shadow: var(--dp-shadow-dropdown-dark);
 }
@@ -701,8 +672,6 @@ onBeforeUnmount(stopListening)
   color: var(--dp-text-primary);
 }
 
-/* Today sits with the month arrows, where a calendar is expected to keep it, instead of at the
-   bottom of the popover where it read as one more footer action. */
 .date-picker-popover__controls {
   display: flex;
   flex-shrink: 0;
@@ -831,8 +800,6 @@ onBeforeUnmount(stopListening)
   background-color: var(--dp-accent-hover);
 }
 
-/* The span is one continuous bar: the days between the ends lose their corners so consecutive
-   cells butt together, and only the outer corner of each end stays rounded. */
 .date-picker-day--range-middle,
 .date-picker-day--range-middle.date-picker-day--outside {
   border-radius: 0;

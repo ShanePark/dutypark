@@ -120,7 +120,6 @@ export const DELETION_JOB_STATUS_LABEL_KEYS: Record<AdminDeletionJobStatus, stri
   FAILED: 'admin.memberDetail.deletionJob.failed',
 }
 
-/** The report list filter for links from member management. */
 export function memberReportsLocation(memberId: number) {
   return { path: '/admin/reports', query: { reportedMemberId: String(memberId) } }
 }

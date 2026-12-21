@@ -1,8 +1,7 @@
 import SwiftUI
 
-/// Initials for a narrow name slot: "Shane Park" → "S.P". Only names of two or more
-/// space-separated words that all start with a Latin letter have them; any other name
-/// returns nil and keeps the slot's usual truncation.
+/// Initials for a narrow name slot: "Shane Park" → "S.P". Returns nil unless the name is
+/// two or more space-separated words that all start with a Latin letter.
 /// Shares its test vectors with the web's `memberInitials`.
 nonisolated enum MemberNameInitials {
     static func initials(for name: String) -> String? {
@@ -15,10 +14,9 @@ nonisolated enum MemberNameInitials {
     }
 }
 
-/// A member's name in a slot sized for about three Hangul characters: the full name when
-/// it fits, otherwise its initials, otherwise the name with the slot's own truncation.
-/// Font, colour, `lineLimit` and `minimumScaleFactor` come from the call site; a name that
-/// fits once shrunk to that factor counts as fitting.
+/// A member's name in a narrow slot: in full when it fits, otherwise its initials,
+/// otherwise truncated. Font, colour, `lineLimit` and `minimumScaleFactor` come from the
+/// call site; a name that fits once shrunk to that factor counts as fitting.
 struct DPFittedMemberName: View {
     let name: String
     @Environment(\.minimumScaleFactor) private var minimumScaleFactor

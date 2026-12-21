@@ -161,9 +161,7 @@ class ScheduleService(
         val scheduleMember = memberRepository.findById(scheduleSaveDto.memberId).orElseThrow()
         schedulePermissionService.checkScheduleWriteAuthority(loginMember, scheduleMember)
 
-        // Duplicate detection and creation must share the owner lock. Without
-        // it, two devices can both observe no matching schedule and create two
-        // rows before either transaction commits.
+        // Lock the owner so two devices cannot both miss the duplicate and create two rows.
         val lockedScheduleMember = memberRepository
             .findMemberWithTeamForUpdate(scheduleMember.id!!)
             .orElseThrow { IllegalStateException("Member not found") }

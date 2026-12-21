@@ -21,8 +21,7 @@ nonisolated struct ComparedDuty: Equatable, Sendable {
     let duty: DutyDTO
 }
 
-/// A date spotlit for a moment after the calendar jumps to it: the rest of the month
-/// grid dims, then nothing is left highlighted. A new `id` replays it for the same date.
+/// A date spotlit for a moment after a jump to it. A new `id` replays it for the same date.
 nonisolated struct CalendarDateFlash: Equatable, Sendable {
     struct Step: Equatable, Sendable {
         enum Curve: Equatable, Sendable {
@@ -48,17 +47,13 @@ nonisolated struct CalendarDateFlash: Equatable, Sendable {
 
     static let duration: TimeInterval = 1.95
 
-    /// The id of the day cell to bring into view when a flash starts; none once it ends.
     static func scrollTarget(for flash: CalendarDateFlash?) -> String? {
         flash?.date.rawValue
     }
 }
 
-/// Semantic feedback decisions owned by the calendar state boundary.
-///
-/// The calendar has several ways to reach the same month (buttons, a swipe and the picker),
-/// so the view model keeps the committed month transition in one place. The optional result
-/// also makes no-op transitions naturally silent.
+/// The buttons, a swipe and the picker all change the month through this rule. Nil means nothing
+/// changed, so there is no haptic.
 nonisolated enum CalendarHapticPolicy {
     static func monthNavigation(
         fromYear: Int,
@@ -82,9 +77,7 @@ nonisolated enum CalendarHapticPolicy {
     }
 }
 
-/// Rules shared by the comparison picker and the month request. A duty roster
-/// is defined by a team's duty types, so a friend without a team membership
-/// cannot produce a meaningful comparison response.
+/// A duty roster needs a team's duty types, so a friend without a team cannot be compared.
 nonisolated enum CalendarComparisonPolicy {
     static let maximumSelectionCount = 3
 
@@ -101,10 +94,8 @@ nonisolated enum CalendarComparisonPolicy {
     }
 }
 
-/// A short, bounded recovery window handles the case where the path monitor
-/// stays satisfied while the API server is restarting. The retry is deliberately
-/// feature-local and haptic-free; the shared outbox coordinator owns durable
-/// queue retries separately.
+/// A short retry window for when the path monitor stays satisfied but the API server is
+/// restarting. The shared outbox coordinator owns durable queue retries separately.
 nonisolated enum CalendarServerRecoveryPolicy {
     static let delays: [TimeInterval] = [5, 10, 20]
 
@@ -114,8 +105,7 @@ nonisolated enum CalendarServerRecoveryPolicy {
     }
 }
 
-/// Why another member's calendar is closed to the signed-in viewer. Only the two
-/// visibility codes count, so any other failure keeps the generic retry state.
+/// Only the two visibility codes count; any other failure keeps the generic retry state.
 nonisolated enum CalendarAccessDenial: Equatable, Sendable {
     /// The owner shares with friends and the viewer may ask to become one.
     case friendsOnly
@@ -157,7 +147,6 @@ nonisolated enum CalendarDutyBatchFileSizeValidation: Equatable, Sendable {
     case unavailable
 }
 
-/// One neighbouring month of the visible calendar, held only in memory.
 private nonisolated struct CalendarMemberMonthPreview: Sendable {
     let calendar: [TeamDayDTO]
     let schedules: [[ScheduleDTO]]
@@ -197,11 +186,9 @@ final class CalendarViewModel: ObservableObject {
     private var prefetchGeneration = 0
     private var prefersOfflineCache: Bool
     private var prefetchTask: Task<Void, Never>?
-    // The months a swipe reveals are fetched into this store: another member's
-    // months are never written to the offline cache, and the owner's cache keeps
-    // only a rolling window that may be up to a day old. It belongs to one
-    // member, account and comparison set; the revision discards in-flight
-    // results once the store is invalidated.
+    // The months a swipe reveals, held only in memory: another member's months are never written
+    // to the offline cache, and the owner's cache may be up to a day old. The revision discards
+    // in-flight results once the store is invalidated.
     private var memberPreviewIdentity: CalendarMemberPreviewIdentity?
     private var memberPreviews: [OfflineMonthKey: CalendarMemberMonthPreview] = [:]
     private var memberPreviewTasks: [OfflineMonthKey: Task<Void, Never>] = [:]
@@ -246,7 +233,6 @@ final class CalendarViewModel: ObservableObject {
     @Published var isSearching = false
     /// The focused day of quick duty editing, a persistent selection.
     @Published var highlightedDate: DateOnly?
-    /// A date picked out for a moment after jumping to it, such as a search result.
     @Published private(set) var dateFlash: CalendarDateFlash?
     @Published var comparedMemberIDs: Set<MemberID> = []
     @Published var isQuickDutyEditing = false
@@ -357,10 +343,8 @@ final class CalendarViewModel: ObservableObject {
 
     var visibleDutyTypes: [DutyTypeDTO] { team?.dutyTypes.filter { !$0.hidden } ?? [] }
 
-    /// The picker caps comparison at three members, like the web; neither the API nor
-    /// the month cache enforces it.
-    /// Keeping one canonical set prevents a direct state mutation from producing a
-    /// cache identity that differs from the request that populated `otherDuties`.
+    /// Capped at three like the web; neither the API nor the month cache enforces it. One
+    /// canonical set keeps the cache identity equal to the request that populated `otherDuties`.
     private var activeComparedMemberIDs: Set<MemberID> {
         let normalized = isMyCalendar
             ? CalendarComparisonPolicy.normalizedSelection(comparedMemberIDs, friends: friends)
@@ -394,9 +378,8 @@ final class CalendarViewModel: ObservableObject {
         widgetSessionGeneration = sessionGeneration
     }
 
-    /// Clears the cached member/team identity before an account-level change such as
-    /// creating a team. The next load then re-reads `/members/me` and rebuilds the
-    /// calendar with the new team rather than retaining the no-team snapshot.
+    /// Clears the cached identity so the next load re-reads `/members/me` and picks up the new
+    /// team instead of the no-team snapshot.
     func refreshIdentityAfterTeamChange() async {
         guard isMyCalendar else { return }
         identityLoadGeneration &+= 1
@@ -408,9 +391,8 @@ final class CalendarViewModel: ObservableObject {
         await load()
     }
 
-    /// Re-reads the personal calendar and its team duty types when the user
-    /// returns to the calendar tab. Team management can change duty colors while
-    /// this tab remains mounted, so its in-memory month must not be reused.
+    /// Team management can change duty colors while this tab remains mounted, so its in-memory
+    /// month must not be reused.
     func refreshAfterCalendarTabReturn() async {
         guard let currentMember = me, isMyCalendar, !isLoading else { return }
         guard days.count == 42,
@@ -469,7 +451,6 @@ final class CalendarViewModel: ObservableObject {
         startPrefetchIfNeeded()
     }
 
-    /// Cancels feature-owned background work when the view leaves the hierarchy.
     /// A pending server recovery remains resumable when the same view reappears.
     func cancelBackgroundTasks() {
         invalidatePrefetch()
@@ -477,7 +458,6 @@ final class CalendarViewModel: ObservableObject {
         cancelServerRecovery(clearPending: false)
     }
 
-    /// Called from the view's appearance task after a previous disappearance.
     func resumeServerRecoveryIfNeeded() {
         if serverRecoveryPending, !prefersOfflineCache, isOfflineMode {
             scheduleServerRecovery()
@@ -487,23 +467,20 @@ final class CalendarViewModel: ObservableObject {
         }
     }
 
-    /// Called by the app-level outbox coordinator after a successful drain.
-    /// Refreshing is deliberately haptic-free because the user did not initiate
-    /// this background transition.
+    /// Called by the app-level outbox coordinator after a successful drain. No haptic, because
+    /// the user did not start this refresh.
     func handleOfflineSyncCompleted() async {
         guard cacheAccountID != nil else { return }
         cancelServerRecovery(clearPending: true)
-        // The session may publish the drain notification before its availability
-        // observer reaches this view. Clear the cache-only preference first so
-        // this reconciliation actually performs the online refresh.
+        // The drain notification can arrive before the availability observer updates this view,
+        // so clear the cache-only preference here or the load would read the cache.
         prefersOfflineCache = false
         isOfflineMode = false
         await load()
     }
 
-    /// Wakes a visible cached calendar as soon as the network path becomes usable.
-    /// Session availability can remain online when only a calendar request failed,
-    /// so waiting for the session observer would otherwise require a month change.
+    /// Session availability can remain online when only a calendar request failed, so waiting
+    /// for the session observer would keep the cached calendar until the next month change.
     func handleNetworkBecameReachable() async {
         guard !prefersOfflineCache,
               isOfflineMode,
@@ -565,8 +542,7 @@ final class CalendarViewModel: ObservableObject {
         }
     }
 
-    /// Replaces another member's calendar with a denial when the server refuses it.
-    /// Everything loaded for that member is dropped, so nothing private stays on screen.
+    /// Drops everything loaded for that member, so nothing private stays on screen.
     private func presentAccessDenial(for error: Error) -> Bool {
         guard !isMyCalendar, let denial = CalendarAccessDenial(error: error) else { return false }
         monthLoadGeneration += 1
@@ -585,8 +561,7 @@ final class CalendarViewModel: ObservableObject {
         return true
     }
 
-    /// Asks the owner of a friends-only calendar for a friendship. The calendar stays
-    /// closed until the owner accepts, so the request only changes the denial's action.
+    /// The calendar stays closed until the owner accepts; this only changes the denial's action.
     func sendFriendRequestFromAccessDenial() async {
         guard accessDenial == .friendsOnly,
               friendRequestState == .idle,
@@ -628,9 +603,8 @@ final class CalendarViewModel: ObservableObject {
         initialAccountID ?? me?.id
     }
 
-    /// A friend list can outlive a comparison selection (for example after a
-    /// team is removed). Reconcile that stale state before building any month
-    /// request so it cannot affect the count, cache identity, or API payload.
+    /// Drops selected friends who can no longer be compared (for example after a team is
+    /// removed) before they affect the count, cache identity, or API payload.
     private func pruneUnavailableFriendComparisons() {
         guard isMyCalendar else { return }
         let normalized = CalendarComparisonPolicy.normalizedSelection(
@@ -850,9 +824,8 @@ final class CalendarViewModel: ObservableObject {
             cacheStoredAt = snapshot.storedAt
             if scheduleRecovery {
                 scheduleServerRecovery()
-                // Let the bounded recovery task enter its first wait before the
-                // caller continues. This keeps an injected zero-delay recovery
-                // deterministic in tests without blocking the real backoff.
+                // Let the recovery task enter its first wait, so a test with a zero-delay
+                // recovery stays deterministic.
                 await Task.yield()
             }
         }
@@ -911,8 +884,7 @@ final class CalendarViewModel: ObservableObject {
               let accountID = context.accountID,
               accountID == context.memberID
         else { return }
-        // Cache writes are best effort. A filesystem failure must never turn an
-        // otherwise successful online response into a user-visible error.
+        // Best effort: a filesystem failure must not turn a successful response into an error.
         try? await cache.saveMonth(OfflineMonthSnapshot(
             accountID: accountID,
             key: OfflineMonthKey(year: context.year, month: context.month),
@@ -958,9 +930,8 @@ final class CalendarViewModel: ObservableObject {
     }
 
     private func applyCachedMonth(_ snapshot: OfflineMonthSnapshot, context: MonthRequestContext) {
-        // A legacy snapshot has a nil selection because it predates comparison
-        // identities. Treat it exactly like a selection mismatch: schedules and
-        // duties remain useful offline, but another member's duties never leak.
+        // A legacy snapshot has a nil selection. Treat it as a mismatch: its schedules and
+        // duties stay useful offline, but another member's duties never leak.
         let compared = snapshot.comparedMemberIDs == context.comparedMemberIDs
             ? snapshot.otherDuties.filter { context.comparedMemberIDs.contains($0.memberId) }
             : []
@@ -982,11 +953,8 @@ final class CalendarViewModel: ObservableObject {
         }
     }
 
-    /// Reads an adjacent month for the swipe preview without changing the active
-    /// month request or its loading state. A ready in-memory preview comes first,
-    /// then the account owner's offline snapshot; only without either does it wait
-    /// for the in-flight preview fetch, so a slow network never holds the swipe on
-    /// date-only cells the cache could fill.
+    /// The offline snapshot comes before waiting for an in-flight fetch, so a slow network never
+    /// holds the swipe on date-only cells the cache could fill.
     func cachedMonthPreview(year: Int, month: Int) async -> [CalendarDayContent]? {
         if let ready = readyMonthPreview(year: year, month: month) { return ready }
         if let offline = await offlineMonthPreview(year: year, month: month) { return offline }
@@ -1024,8 +992,6 @@ final class CalendarViewModel: ObservableObject {
         )
     }
 
-    /// A neighbouring month when it has already been fetched, so a swipe can
-    /// start on real content instead of date-only placeholder cells.
     func readyMonthPreview(year: Int, month: Int) -> [CalendarDayContent]? {
         guard !isOfflineMode,
               let identity = memberPreviewIdentity,
@@ -1065,8 +1031,7 @@ final class CalendarViewModel: ObservableObject {
         return readyMonthPreview(year: key.year, month: key.month)
     }
 
-    /// Fetches the months on either side of the visible one. Failures stay
-    /// silent: the committed month load owns feedback.
+    /// Failures stay silent: the committed month load owns feedback.
     private func startMemberMonthPreviews() {
         invalidateMemberMonthPreviews()
         // Same gate as the owner prefetch: test doubles and guest screens never
@@ -1189,9 +1154,7 @@ final class CalendarViewModel: ObservableObject {
         }
     }
 
-    /// Refreshes the rolling thirteen-month self-calendar without delaying the
-    /// visible month. Each month is fetched and persisted in order so a slow
-    /// connection does not fan out thirteen requests at once.
+    /// Fetches one month at a time so a slow connection does not get thirteen requests at once.
     func prefetchCachedMonths(around current: OfflineMonthKey? = nil) async {
         await prefetchCachedMonths(around: current, generation: prefetchGeneration)
     }
@@ -1284,17 +1247,15 @@ final class CalendarViewModel: ObservableObject {
             } catch is CancellationError {
                 return
             } catch {
-                // Prefetch is opportunistic; the visible month remains usable
-                // when one future request fails.
+                // Prefetch is opportunistic, so a failed future month is skipped.
                 continue
             }
         }
     }
 
     private func startPrefetchIfNeeded() {
-        // The authenticated root passes the verified session member ID. Keeping
-        // this gate also prevents test doubles and deep-linked guest screens
-        // from starting an unbounded background refresh.
+        // The authenticated root passes the session member ID. Without this gate, test doubles
+        // and deep-linked guest screens would start a background refresh.
         guard initialAccountID != nil, isMyCalendar else { return }
         invalidatePrefetch()
         let generation = prefetchGeneration
@@ -1400,9 +1361,8 @@ final class CalendarViewModel: ObservableObject {
 
         let pendingEntries = await outbox.entries(accountID: accountID)
         if pendingEntries.contains(where: { $0.state == .pending }) {
-            // A successful calendar response proves the server is reachable even
-            // when NWPath has not changed. Ask the shared coordinator to drain
-            // the account queue; the coordinator owns retry policy and haptics.
+            // The server is reachable even if NWPath has not changed, so ask the shared
+            // coordinator to drain the account queue. It owns retry policy and haptics.
             await requestOfflineSync(accountID)
         }
         return .recovered
@@ -1442,11 +1402,8 @@ final class CalendarViewModel: ObservableObject {
         }
     }
 
-    /// A create response can be ambiguous even when the transport completed:
-    /// an empty or malformed 2xx body may mean the server committed the row but
-    /// the client could not decode its acknowledgement. Only the create path
-    /// treats these response-shape errors as queueable; ordinary reads keep the
-    /// stricter transport/5xx fallback policy.
+    /// An empty or malformed 2xx body may mean the server committed the row, so the create path
+    /// also queues these response-shape errors. Reads keep the stricter transport/5xx policy.
     private func isRecoverableScheduleCreateError(_ error: Error) -> Bool {
         guard let apiError = error as? APIError else { return false }
         switch apiError {
@@ -1530,9 +1487,8 @@ final class CalendarViewModel: ObservableObject {
                 dutyBatchTemplate: nil
             )
             : nil
-        // A page that already fits its screen cannot show a scroll either way, so the
-        // scroll test asks for enough D-Days to push the calendar past the bottom.
-        // The dates sit outside the grid so the cells themselves stay as they were.
+        // Enough D-Days to push the calendar past the bottom, so the scroll test has something
+        // to scroll. Their dates sit outside the grid, so its cells stay as they were.
         dDays = ProcessInfo.processInfo.arguments.contains("-ui-testing-calendar-tall")
             ? (1...6).map { index in
                 DDayDTO(
@@ -2029,9 +1985,8 @@ final class CalendarViewModel: ObservableObject {
             }
         }
 
-        // Generate the local outbox operation before the first create request
-        // so a recoverable response can retain one durable operation. The
-        // server applies the content-based duplicate policy to every create.
+        // Generated before the first create request so a recoverable failure queues one durable
+        // operation. The server applies the content-based duplicate policy to every create.
         let operationID = existing == nil ? UUID() : nil
         let request = ScheduleSaveDTO(
             id: existing?.id,
@@ -2063,8 +2018,7 @@ final class CalendarViewModel: ObservableObject {
                 pendingScheduleCount = pendingScheduleEntryCount(
                     await outbox.entries(accountID: accountID)
                 )
-                // A durable local acknowledgement is a completed user action.
-                // Automatic outbox draining remains silent elsewhere.
+                // A schedule saved to the local queue is a completed user action.
                 emit(.success)
                 return true
             } catch {
@@ -2094,9 +2048,8 @@ final class CalendarViewModel: ObservableObject {
             do {
                 try await refreshSchedules()
             } catch {
-                // The POST has already completed. Keep that durable success even
-                // if the follow-up read is unavailable, preserve the visible
-                // mutation locally, and let the bounded recovery refresh it.
+                // The POST has already completed, so a failed follow-up read must not undo the
+                // success: keep the change locally and let the bounded recovery refresh it.
                 if existing == nil && savedResponse.created {
                     appendProvisionalSchedule(
                         request,
@@ -2137,17 +2090,14 @@ final class CalendarViewModel: ObservableObject {
                         await outbox.entries(accountID: accountID)
                     )
                     emit(.success)
-                    // A recoverable create may be an ambiguous response. Ask
-                    // the shared coordinator to drain immediately so an
-                    // unchanged NWPath cannot leave the durable queue waiting.
+                    // Drain now: an unchanged NWPath would otherwise leave the queue waiting.
                     let sync = requestOfflineSync
                     Task { @MainActor in
                         await sync(accountID)
                     }
                     return true
                 } catch {
-                    // A queue write failure is intentionally quiet with respect
-                    // to haptics and leaves the normal online behavior available.
+                    // Intentionally no haptic for a queue write failure.
                     isOfflineMode = false
                     errorMessage = CalendarLocalization.text("calendar.error.save")
                     return false
@@ -2302,7 +2252,6 @@ final class CalendarViewModel: ObservableObject {
         startPendingDateFlashIfReady()
     }
 
-    /// Called by the view as its month grid becomes visible and uncovered, or hidden.
     func setDateSpotlightRevealable(_ revealable: Bool) {
         isDateSpotlightRevealable = revealable
         startPendingDateFlashIfReady()
@@ -2317,8 +2266,6 @@ final class CalendarViewModel: ObservableObject {
         flash(date)
     }
 
-    /// Starts a new flash, which replays even for the date already flashing, and ends it
-    /// once its animation has run.
     private func flash(_ date: DateOnly) {
         dateFlashTask?.cancel()
         dateFlashCount &+= 1
@@ -2424,8 +2371,7 @@ final class CalendarViewModel: ObservableObject {
         }
         rebindPresentedDays()
         refreshMemberMonthPreviewsIfNeeded()
-        // Keep locally queued schedules visible in the successful refresh too;
-        // otherwise the immediate cache/widget publish would erase the overlay.
+        // Without this overlay, the cache/widget publish below would erase queued schedules.
         await overlayPendingSchedules(for: context)
         guard isCurrentMonthRequest(context),
               refreshGeneration == scheduleRefreshGeneration,

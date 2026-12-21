@@ -77,7 +77,6 @@ const { showSuccess, showError, showWarning, showInfo, confirm, confirmAction, c
 const contentFilterStore = useContentFilterStore()
 const { logoutAndRedirect } = useLogout()
 
-// Managed members (accounts I manage)
 const managedMembers = ref<MemberPreviewDto[]>([])
 // Tracks only the first load so later refetches keep the current list in place.
 const managedMembersLoading = ref(true)
@@ -184,7 +183,7 @@ async function prepareAppleLink() {
   }
 }
 
-// Loading states. The page waits only for member info; other sections load on their own.
+// The page waits only for member info; other sections load on their own.
 const loading = ref(true)
 const tokensLoading = ref(true)
 const savingManager = ref(false)
@@ -748,7 +747,6 @@ async function saveName() {
 
 onMounted(async () => {
   void prepareAppleLink()
-  // Secondary sections load independently and show their own loading state.
   void fetchFamilyAndManagers()
   void fetchManagedMembers()
   void fetchTokens()

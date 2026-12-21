@@ -31,8 +31,7 @@ const displayOpenInquiryCount = computed(() =>
   props.openInquiryCount === undefined ? sharedOpenInquiryCount.value : props.openInquiryCount,
 )
 
-// Keep the badge source in the shared composable when a view does not provide
-// an explicit count, so it survives navigation between admin screens.
+// Without an explicit count, the shared one keeps the badge across admin screens.
 onMounted(() => {
   if (props.openReportCount === undefined) void loadReports(true)
   if (props.openInquiryCount === undefined) void loadInquiries(true)

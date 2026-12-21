@@ -6,11 +6,8 @@ enum FriendReorderAxis {
     case vertical
 }
 
-/// Live drag-reorder math for the friend list on Social.
-///
-/// Drop-target frames are looked up by member ID rather than by position because
-/// the list renders in a lazy stack: cards outside the viewport publish no frame,
-/// so the target set is routinely a subset of the pinned order.
+/// Frames are looked up by member ID, not position: the friend list on Social is a lazy
+/// stack, so cards outside the viewport publish no frame.
 enum FriendReorder {
     static let overlapThreshold: CGFloat = 12
 

@@ -59,13 +59,10 @@ nonisolated enum DPFriendTagSelectionLogic {
         selection.sorted()
     }
 
-    /// Bounds of one portrait card in the selector's rail.
     static let minimumCardWidth: CGFloat = 60
     static let maximumCardWidth: CGFloat = 88
 
-    /// Width of one portrait card so three of them plus a peek of the next always fit `availableWidth`.
-    /// The peek is what makes the sideways scroll discoverable; the clamp keeps cards legible in a
-    /// labelled schedule column and stops them stretching in a roomy sheet.
+    /// Fits three cards plus a peek of the next, which shows that the rail scrolls sideways.
     static func cardWidth(
         availableWidth: CGFloat,
         spacing: CGFloat,
@@ -98,8 +95,7 @@ nonisolated enum DPFriendTagSelectorScrollAnchor: Hashable, Sendable {
     case selectionSummary
 }
 
-/// The schedule editor keeps the selector's card treatment, while compact forms can
-/// opt out of the extra panel chrome and let the cards sit directly in their section.
+/// The flat appearance drops the panel chrome so the cards sit directly in a compact form.
 nonisolated enum DPFriendTagSelectorAppearance: Equatable, Sendable {
     case standard
     case flat
@@ -119,9 +115,7 @@ struct DPFriendTagSelector: View {
     @State private var railWidth: CGFloat = 0
     @FocusState private var isSearchFocused: Bool
 
-    /// Icon sizes scale with the `.subheadline`-relative labels they sit next to.
     @ScaledMetric(relativeTo: .subheadline) private var collapsedIconSize: CGFloat = 16
-    /// The rail sizes its cards from the width it actually gets, between these bounds.
     @ScaledMetric(relativeTo: .subheadline) private var minimumCardWidth = DPFriendTagSelectionLogic.minimumCardWidth
     @ScaledMetric(relativeTo: .subheadline) private var maximumCardWidth = DPFriendTagSelectionLogic.maximumCardWidth
     @ScaledMetric(relativeTo: .caption) private var chipAvatarSize: CGFloat = 22
@@ -139,9 +133,8 @@ struct DPFriendTagSelector: View {
     private var portraitWidth: CGFloat { cardWidth - DPSpacing.small }
     private var portraitHeight: CGFloat { portraitWidth * 4 / 3 }
 
-    /// - Parameter isSearchFocused: mirrors the focus state of the internal search field so a
-    ///   host form can keep the selector visible while the keyboard is up. The selector owns the
-    ///   focus; this binding only reports it.
+    /// - Parameter isSearchFocused: reports the internal search field's focus so a host form can keep
+    ///   the selector visible while the keyboard is up. Setting it does not move the focus.
     init(
         items: [DPFriendTagItem],
         preservedItems: [DPFriendTagItem] = [],
@@ -273,8 +266,8 @@ struct DPFriendTagSelector: View {
                     }
                     .padding(.horizontal, 2)
                 }
-                // Reserve the chip rail before the first selection in the standard selector so
-                // picking a friend changes only its contents. Compact forms omit that empty rail.
+                // The standard selector keeps the empty chip rail so the first pick does not change its
+                // height.
                 .frame(minHeight: appearance == .flat ? 0 : chipAvatarSize + 16)
             }
         }
@@ -401,9 +394,8 @@ struct DPFriendTagSelector: View {
                         checkBadge
                     }
                 }
-                // No `minimumScaleFactor` on either line: a shrunk `Text` also shrinks its
-                // line box, so a long name or team name would produce a shorter card.
-                // Truncation keeps every line — and so every card — the same height.
+                // No `minimumScaleFactor`: a shrunk `Text` also shrinks its line box, so a card with a
+                // long name or team would be shorter than its neighbours.
                 DPFittedMemberName(name: item.name)
                     .font(DPFont.bold(size: 12, relativeTo: .caption))
                     .foregroundStyle(selected ? DPColor.accent : DPColor.textPrimary)
@@ -431,9 +423,8 @@ struct DPFriendTagSelector: View {
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
-    /// Every card spends the team line, so a friend without a team keeps the slot blank
-    /// instead of shrinking the card out of line with its neighbours. The blank slot is a
-    /// non-breaking space because an empty `Text` collapses to no height at all.
+    /// A friend without a team gets a non-breaking space so every card has the same height; an
+    /// empty `Text` collapses to no height.
     private func teamLine(_ item: DPFriendTagItem) -> String {
         guard let team = item.team, !team.isEmpty else { return "\u{00A0}" }
         return team

@@ -5,9 +5,7 @@ import org.springframework.context.annotation.Configuration
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder
 import org.springframework.security.crypto.password.PasswordEncoder
 
-/**
- * Separate this class from SecurityConfig.kt to avoid circular dependency.
- */
+/** Kept out of SecurityConfig to avoid a circular dependency. */
 @Configuration
 class PasswordEncoderConfig {
 

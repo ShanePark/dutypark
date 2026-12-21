@@ -84,7 +84,7 @@ function toggleBatchEdit() {
   <div class="flex flex-wrap items-center justify-between gap-1 mb-1.5">
     <div class="flex flex-wrap items-center gap-2 sm:gap-3">
       <template v-if="batchEditMode && dutyTypes.length > 0">
-        <!-- Current focus indicator with navigation; stretches to match the duty quick buttons' height -->
+        <!-- Stretches to match the duty quick buttons' height. -->
         <div class="flex items-stretch self-stretch min-h-8 sm:min-h-[38px] overflow-hidden rounded-lg border bg-dp-bg-tertiary border-dp-border-secondary">
           <button
             type="button"

@@ -121,7 +121,6 @@ export function parseOpenMemberId(query: LocationQuery): number | null {
   return positiveInt(first(query.member))
 }
 
-/** A new column sorts in its default direction; the active column flips. */
 export function toggleMemberSort(state: AdminMemberListState, sort: AdminMemberSort): AdminMemberListState {
   if (state.sort !== sort) return { ...state, sort, direction: null, page: 0 }
   const flipped: AdminSortDirection = effectiveSortDirection(state) === 'ASC' ? 'DESC' : 'ASC'

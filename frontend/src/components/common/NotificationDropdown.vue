@@ -206,7 +206,6 @@ function handleOverlayClick() {
 </template>
 
 <style scoped>
-/* Overlay for mobile - adds dim background to make dropdown stand out */
 .notification-overlay {
   background-color: var(--dp-overlay-scrim-soft);
   backdrop-filter: blur(var(--dp-overlay-blur));

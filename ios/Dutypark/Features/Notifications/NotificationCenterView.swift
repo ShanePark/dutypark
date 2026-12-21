@@ -108,8 +108,6 @@ struct NotificationCenterView: View {
             }
             .background(DPColor.backgroundSecondary)
             .accessibilityIdentifier("screen.notifications")
-            // Pushed like every other menu screen, so it leaves through the navigation bar
-            // instead of a sheet-only swipe down.
             .navigationTitle(notificationLocalized("notifications.title"))
             .navigationBarTitleDisplayMode(.inline)
             .refreshable {
@@ -185,8 +183,7 @@ struct NotificationCenterView: View {
         }
     }
 
-    // The retention notice leaves width to spare, so the bulk actions share its row as
-    // named buttons; in the navigation bar they would be unlabelled glyphs.
+    // Kept out of the navigation bar, where these buttons would be unlabelled glyphs.
     private var bulkActionBar: some View {
         HStack(alignment: .center, spacing: DPSpacing.compact) {
             Text(notificationLocalized("notifications.list.retentionNotice"))
@@ -569,12 +566,9 @@ nonisolated enum NotificationCenterLoadPolicy {
     }
 }
 
-/// Reveals a delete button when the row is swiped left.
-///
-/// The rows sit in a lazy stack rather than a `List`, so `swipeActions` is not
-/// available and a `DragGesture` of the row's own would compete with the vertical
-/// scroll view it lives in. A nested horizontal scroll view carries the swipe
-/// instead: perpendicular axes coexist, so scrolling the list from a row still works.
+/// The rows sit in a lazy stack, so `swipeActions` is not available, and a `DragGesture` would
+/// compete with the vertical scroll view. A nested horizontal scroll view carries the swipe
+/// instead, because perpendicular axes coexist.
 private struct NotificationRowSwipe<Content: View>: View {
     let deleteLabel: String
     let deleteIdentifier: String
@@ -640,7 +634,6 @@ private struct NotificationRowSwipeOffsetKey: PreferenceKey {
     }
 }
 
-/// Settles a swiped row either closed or fully open, never part-way.
 private struct NotificationRowSwipeSnap: ScrollTargetBehavior {
     let actionWidth: CGFloat
 
@@ -649,8 +642,7 @@ private struct NotificationRowSwipeSnap: ScrollTargetBehavior {
     }
 }
 
-/// Bulk actions stay disabled while there is nothing for them to change. Read rows past the
-/// loaded pages still count, because the server deletes every read notification.
+/// Read rows past the loaded pages still count, because the server deletes every read notification.
 nonisolated enum NotificationBulkActionPolicy {
     static func canMarkAllAsRead(unreadCount: Int, hasLoadedUnread: Bool) -> Bool {
         unreadCount > 0 || hasLoadedUnread
@@ -661,7 +653,6 @@ nonisolated enum NotificationBulkActionPolicy {
     }
 }
 
-/// The notification list and the Home dropdown mark unread rows the same way.
 struct NotificationUnreadDot: View {
     var body: some View {
         Circle()

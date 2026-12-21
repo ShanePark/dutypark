@@ -1,10 +1,8 @@
 import SwiftUI
 
-/// Sheet-presented year/month picker at the medium detent: a year stepper, a 4-column
-/// month grid and a "this month" shortcut.
+/// Sheet-presented year/month picker at the medium detent.
 ///
-/// The localized strings and the accessibility identifiers are passed in. Pass
-/// `identifierPrefix` to expose the picker to UI tests; screens that are queried by
+/// Pass `identifierPrefix` to expose the picker to UI tests; screens that are queried by
 /// label leave it `nil` so that the month buttons keep matching on their localized titles.
 struct DPYearMonthPicker: View {
     @Environment(\.dismiss) private var dismiss
@@ -144,8 +142,6 @@ nonisolated enum DPYearMonthPickerLocalization {
 }
 
 private extension View {
-    /// Applies an accessibility identifier only when one is supplied, so screens
-    /// without identifiers keep matching UI test queries on their labels.
     @ViewBuilder
     func dpIdentifier(_ identifier: String?) -> some View {
         if let identifier {

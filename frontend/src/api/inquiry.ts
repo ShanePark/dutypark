@@ -19,8 +19,8 @@ export const inquiryApi = {
     options: CreateInquiryOptions = {},
   ): Promise<CreateInquiryResponse> => {
     if (options.verifyMemberSession) {
-      // This protected request lets the shared client refresh an expired access cookie or log out
-      // before the public create endpoint could accidentally record a signed-in member as a guest.
+      // Refreshes an expired access cookie or logs out first, so the public endpoint cannot record
+      // a signed-in member as a guest.
       await verifyMemberSession()
     }
     const response = await apiClient.post<CreateInquiryResponse>('/inquiries', request)

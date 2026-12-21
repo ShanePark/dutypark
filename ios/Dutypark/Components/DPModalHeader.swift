@@ -1,9 +1,7 @@
 import SwiftUI
 
-/// Which header controls are shown and tappable.
-///
 /// While `isWorking`, a progress indicator replaces the X and the back button is
-/// locked as well, so an in-flight save cannot be abandoned from the header.
+/// disabled, so an in-flight save cannot be abandoned from the header.
 nonisolated struct DPModalHeaderControlState: Equatable, Sendable {
     let showsBack: Bool
     let isBackEnabled: Bool
@@ -24,8 +22,7 @@ nonisolated enum DPModalHeaderLayout {
 }
 
 private extension VerticalAlignment {
-    /// The middle of the title's first line, so the header controls line up with it
-    /// while an accessory hangs below the title.
+    /// The middle of the title's first line.
     enum DPModalHeaderTitleLine: AlignmentID {
         static func defaultValue(in context: ViewDimensions) -> CGFloat {
             context[VerticalAlignment.center]
@@ -45,10 +42,8 @@ private struct DPModalHeaderTitleLineGuide: ViewModifier {
     }
 }
 
-/// Shared header for custom modals presented with `DPModalOverlay` + `DPModalPanel`.
-///
-/// The X only reports the tap through `onClose`; the presenting view keeps its own
-/// discard checks, dismissal guards and haptics.
+/// Header for modals built on `DPModalOverlay` + `DPModalPanel`. The X only calls
+/// `onClose`; discard checks, dismissal guards and haptics belong to the presenting view.
 struct DPModalHeader<Title: View, Accessory: View>: View {
     private let onBack: (() -> Void)?
     private let controls: DPModalHeaderControlState
@@ -80,8 +75,8 @@ struct DPModalHeader<Title: View, Accessory: View>: View {
     }
 
     var body: some View {
-        // With an accessory, the controls align to the title's first line and the accessory
-        // sits right under the title instead of under the 44pt control row.
+        // With an accessory, the controls align to the title's first line so the accessory sits
+        // right under the title instead of under the 44pt control row.
         HStack(alignment: hasAccessory ? .dpModalHeaderTitleLine : .center, spacing: DPSpacing.extraSmall) {
             if controls.showsBack {
                 backButton

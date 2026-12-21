@@ -37,8 +37,7 @@ export function filterTaggableFriends(friends: TaggableFriend[], query: string):
 }
 
 /**
- * Selected friends in the shared sort order, followed by picks that are no longer taggable.
- * The rail lists only taggable friends, so an unavailable pick is reachable through its chip alone.
+ * Friends in the shared sort order, then picks that are no longer taggable and so not in the rail.
  */
 export function buildSelectedEntries(options: {
   sortedFriends: TaggableFriend[]

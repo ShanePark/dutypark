@@ -92,8 +92,6 @@ nonisolated enum DPCalendarTimeChipPalette {
 }
 
 extension DPCalendarCellStyle {
-    /// The time chip on a tile: tone-on-tone on a duty fill, otherwise the tile's ink at
-    /// 8.5% behind the ink at 82%.
     static func timeChipColors(dutyColor: String?, isCurrentMonth: Bool) -> (background: Color, foreground: Color) {
         if let chip = DPCalendarTimeChipPalette.toneOnTone(
             fillHex: fillHex(dutyColor: dutyColor, isCurrentMonth: isCurrentMonth)

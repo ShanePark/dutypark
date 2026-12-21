@@ -3,8 +3,8 @@ import { ref, computed, watch } from 'vue'
 import type { NotificationDto } from '@/types'
 import { notificationApi } from '@/api/notification'
 
-const MAX_BACKOFF_MS = 5 * 60 * 1000 // 5 minutes
-const BASE_INTERVAL_MS = 10000 // 10 seconds
+const MAX_BACKOFF_MS = 5 * 60 * 1000
+const BASE_INTERVAL_MS = 10000
 const RESUME_SYNC_DEBOUNCE_MS = 500
 
 type NavigatorBadgeApi = Navigator & {
@@ -17,9 +17,7 @@ type ServiceWorkerRegistrationBadgeApi = ServiceWorkerRegistration & {
   clearAppBadge?: () => Promise<void>
 }
 
-/**
- * Update app icon badge for iOS PWA (requires iOS 16.4+)
- */
+/** Update app icon badge for iOS PWA (requires iOS 16.4+) */
 function updateAppBadge(count: number): void {
   const navBadge = navigator as NavigatorBadgeApi
   const fallbackOnServiceWorker = () => {
@@ -226,9 +224,7 @@ export const useNotificationStore = defineStore('notification', () => {
     }
   }
 
-  /**
-   * Handle app resume for mobile PWA environments where visibility events can be inconsistent
-   */
+  /** Handle app resume for mobile PWA environments where visibility events can be inconsistent */
   function handleAppResume(): void {
     const now = Date.now()
     if (now - lastResumeSyncAt.value < RESUME_SYNC_DEBOUNCE_MS) {

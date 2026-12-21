@@ -66,30 +66,22 @@ export const adminApi = {
     return adminClient.post<AdminReportDetailDto>(`/reports/${reportId}/resolve`, request)
   },
 
-  /**
-   * 조치 없이 종결
-   */
+  /** 조치 없이 종결 */
   dismissReport(reportId: string, request: DismissReportRequest) {
     return adminClient.post<AdminReportDetailDto>(`/reports/${reportId}/dismiss`, request)
   },
 
-  /**
-   * 결정 변경 on a closed report. Records history only; nothing already done is undone.
-   */
+  /** 결정 변경 on a closed report. Records history only; nothing already done is undone. */
   changeReportDecision(reportId: string, request: ChangeReportDecisionRequest) {
     return adminClient.post<AdminReportDetailDto>(`/reports/${reportId}/decision`, request)
   },
 
-  /**
-   * Save only the internal memo. A blank memo clears it.
-   */
+  /** Save only the internal memo. A blank memo clears it. */
   updateReportMemo(reportId: string, memo: string) {
     return adminClient.patch<AdminReportDetailDto>(`/reports/${reportId}/memo`, { memo })
   },
 
-  /**
-   * The profile photo copied when the report was created. Not cacheable, so it is loaded as a blob.
-   */
+  /** The profile photo copied when the report was created. Not cacheable, so loaded as a blob. */
   getReportSnapshotPhoto(reportId: string) {
     return adminClient.get<Blob>(`/reports/${reportId}/snapshot-photo`, { responseType: 'blob' })
   },

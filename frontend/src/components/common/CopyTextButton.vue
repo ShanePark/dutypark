@@ -91,7 +91,7 @@ onUnmounted(() => {
   position: relative;
 }
 
-/* Keep the button visually compact but expand the touch target to >=44px. */
+/* Expands the touch target to >=44px. */
 .copy-text-btn::after {
   content: '';
   position: absolute;

@@ -23,8 +23,7 @@ nonisolated enum SettingsDeepLink {
     }
 }
 
-/// App preferences that are not tied to the account identity. The account sections
-/// live in `MyInfoView`.
+/// App preferences not tied to the account identity; account settings live in `MyInfoView`.
 struct SettingsView: View {
     @StateObject private var model = SettingsViewModel()
     @StateObject private var push = APNsRegistrationManager.shared
@@ -128,7 +127,6 @@ struct SettingsView: View {
                     Spacer(minLength: DPSpacing.small)
                     SettingsSwitch(isOn: push.isToggleOn)
                 }
-                // Same insets as the language row.
                 .frame(minHeight: 64)
                 .contentShape(Rectangle())
             }
@@ -160,10 +158,8 @@ struct SettingsView: View {
 
     private var pushBinding: Binding<Bool> {
         Binding(
-            // Use the persisted preference for tap intent. `isToggleOn` is the
-            // effective display state and is off after a registration failure;
-            // using it here would make the first tap retry instead of disabling
-            // the failed setting.
+            // `isToggleOn` is off after a registration failure, so using it here would
+            // make the first tap retry instead of disabling the failed setting.
             get: { push.isUserPreferenceOn },
             set: { enabled in
                 if enabled {
@@ -289,8 +285,7 @@ nonisolated enum SettingsSocialUnlinkPolicy {
 }
 
 /// Session lists can hold hundreds of rows, so every formatter is created once and reused.
-/// Foundation's date formatters are thread-safe while they are not mutated, and none of these
-/// are mutated after creation; the display formatters are cached per app locale.
+/// Foundation's date formatters are thread-safe as long as they are not mutated after creation.
 nonisolated enum SettingsSessionFormatter {
     static func sorted(_ sessions: [SettingsRefreshToken]) -> [SettingsRefreshToken] {
         sessions
@@ -612,8 +607,7 @@ struct SettingsSwitch: View {
     let isOn: Bool
 
     var body: some View {
-        // Drawn at the system switch's size so it matches the accent-tinted `Toggle`s
-        // used elsewhere in Settings and My info.
+        // The system switch's size, so it matches the `Toggle`s used elsewhere.
         Capsule()
             .fill(isOn ? DPColor.accent : DPColor.borderSecondary)
             .frame(width: 51, height: 31)
@@ -675,8 +669,7 @@ struct SettingsModalHeader: View {
     }
 }
 
-/// Footer row for `DPModalPanel`. The panel draws the separating divider and
-/// `DPModalOverlay` paints the modal background behind it.
+/// Footer for `DPModalPanel`: the panel draws the divider, `DPModalOverlay` the background.
 struct SettingsModalActions<Content: View>: View {
     let errorMessage: String?
     @ViewBuilder let content: Content

@@ -342,7 +342,6 @@ function isPinned(dday: LocalDDay): boolean {
   border-radius: 4px;
 }
 
-/* State colours (colour only, never geometry). */
 .dday-row--urgent .dday-row__value {
   color: var(--dp-danger-hover);
 }

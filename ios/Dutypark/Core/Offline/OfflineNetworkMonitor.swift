@@ -12,9 +12,8 @@ nonisolated enum OfflineNetworkStatus: Equatable, Sendable {
 
     var isSatisfied: Bool { self == .satisfied }
 }
-/// Owns the process-wide path monitor used to wake offline recovery. It never
-/// performs an API request and therefore cannot turn an offline launch into a
-/// request storm.
+/// Owns the path monitor that wakes offline recovery. It never performs an API
+/// request, so an offline launch cannot become a request storm.
 @MainActor
 final class OfflineNetworkMonitor: ObservableObject {
     static let shared = OfflineNetworkMonitor()

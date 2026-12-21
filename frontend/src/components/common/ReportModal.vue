@@ -210,9 +210,8 @@ function handleSubmit() {
 </template>
 
 <style scoped>
-/* The shared body class caps at a fixed 580px, a hair under this form's natural height,
-   which leaves the block notice stranded behind a scrollbar. The modal container already
-   caps itself to the viewport, so this form only needs the fixed cap lifted. */
+/* The shared body class caps at 580px, a hair under this form's height, which hides the block
+   notice behind a scrollbar. The modal container already caps itself to the viewport. */
 .report-modal-body {
   max-height: none;
 }

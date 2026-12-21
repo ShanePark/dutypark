@@ -151,9 +151,8 @@ struct GuestPublicCalendarView: View {
         } message: {
             Text("guest.calendar.error.message", tableName: "Guest")
         }
-        // The prompt stays inside the navigation stack instead of a cover so its
-        // confirm control can be a real `NavigationLink` to `GuestRoute.login`;
-        // a covered link would have no stack to push onto.
+        // Inline instead of a cover so its confirm control can be a `NavigationLink` to
+        // `GuestRoute.login`; a covered link would have no stack to push onto.
         .overlay {
             if showsReportLoginPrompt {
                 DPModalOverlay(
@@ -290,8 +289,7 @@ struct GuestPublicCalendarView: View {
         return (cell.year, cell.month)
     }
 
-    // The same flat, connected grid as the member calendar: the gutter colour shows
-    // through the gaps between tiles.
+    // The gutter colour shows through the gaps between tiles.
     private var calendarGrid: some View {
         let spanLanes = DPCalendarSpanLanes.layout(
             visibleCalendarDays.map(\.schedules),
@@ -341,7 +339,7 @@ struct GuestPublicCalendarView: View {
         )
     }
 
-    // The member calendar's flat D-Day list, read-only: a guest can neither open nor pin a D-Day.
+    // Read-only: a guest can neither open nor pin a D-Day.
     private var dDaySection: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline, spacing: DPSpacing.small) {
@@ -461,8 +459,7 @@ private nonisolated struct GuestPublicCalendarUITestingAPI: GuestAPIProtocol, Se
 }
 #endif
 
-/// Reporting requires an account, so a guest is asked to sign in first and lands on
-/// the same login screen the rest of the guest experience uses.
+/// Reporting requires an account, so a guest is asked to sign in first.
 private struct GuestReportLoginPrompt: View {
     let maximumHeight: CGFloat
     let cancel: () -> Void
@@ -539,8 +536,7 @@ private struct GuestCalendarDayCell: View {
         .accessibilityLabel(day.cell.date.rawValue)
     }
 
-    // Every holiday, D-Day and schedule of the day is drawn: the tile grows instead of
-    // hiding any behind a count.
+    // The tile grows instead of hiding items behind a count.
     private var details: some View {
         VStack(alignment: .leading, spacing: 0) {
             DPCalendarSpanLaneStack(lanes: spanLanes, column: weekday) { placement in
@@ -610,7 +606,6 @@ private struct GuestCalendarDayCell: View {
         return day.cell.year == today.year && day.cell.month == today.month && day.cell.day == today.day
     }
 
-    /// One week-row segment of a multi-day schedule, as in the member calendar.
     private func spanRibbon(_ placement: DPCalendarSpanLanes.Placement<ScheduleDTO>) -> some View {
         let schedule = placement.item
         return DPCalendarSpanRibbonBand(
@@ -628,7 +623,6 @@ private struct GuestCalendarDayCell: View {
         }
     }
 
-    /// Ribbon titles share one flow with their details mark.
     private func scheduleTitleLine(_ schedule: ScheduleDTO) -> Text {
         var line = Text(verbatim: schedule.content)
         if !schedule.description.isEmpty || !schedule.attachments.isEmpty {

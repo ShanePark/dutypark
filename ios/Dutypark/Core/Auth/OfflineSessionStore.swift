@@ -1,16 +1,13 @@
 import Foundation
 
-/// Purges locally retained account data at session boundaries. This protocol
-/// intentionally knows nothing about feature caches or pending writes; those
-/// can be connected by the session boundary without making authentication
+/// Knows nothing about feature caches or pending writes, so authentication does not
 /// depend on them.
 nonisolated protocol SessionLocalDataPurging: Sendable {
     /// `nil` means all locally retained account data (used when the server
     /// explicitly says the device is a guest or no account can be trusted).
     func purgeLocalData(for memberID: MemberID?) async
-    /// Reopens the account-scoped offline write barrier after a trusted
-    /// authentication succeeds. Purge leaves a tombstone so stale in-flight
-    /// work cannot recreate a logged-out account directory.
+    /// Call after a trusted authentication. Purge leaves a tombstone so stale
+    /// in-flight work cannot recreate a logged-out account directory.
     func reopenLocalData(for memberID: MemberID?) async
 }
 
@@ -30,9 +27,8 @@ nonisolated protocol OfflineSessionStoring: Sendable {
     func purge() async
 }
 
-/// Persists the last server-verified regular member so a previously opened
-/// account can still reach its local, read-only feature caches while the
-/// network or API is unavailable.
+/// Keeps the last server-verified regular member so a previously opened account can
+/// reach its local, read-only caches while the network or API is unavailable.
 actor OfflineSessionStore: OfflineSessionStoring {
     nonisolated static let ttl: TimeInterval = 30 * 24 * 60 * 60
 
@@ -66,9 +62,8 @@ actor OfflineSessionStore: OfflineSessionStoring {
     nonisolated static let shared = OfflineSessionStore()
 
     func save(_ member: LoginMember, at date: Date? = nil) async throws {
-        // A managed/impersonated identity must never become the identity used
-        // by an offline session.  Remove an older regular snapshot as well so
-        // the next launch cannot silently use stale account data.
+        // A managed/impersonated identity must never be used offline. Remove an older
+        // snapshot too so the next launch cannot use stale account data.
         guard !member.isImpersonating, member.originalMemberId == nil else {
             await purge()
             return
@@ -94,10 +89,9 @@ actor OfflineSessionStore: OfflineSessionStoring {
         )
         let data = try JSONEncoder().encode(snapshot)
 
-        // `.atomic` writes a temporary sibling and replaces the destination;
-        // the protection option applies to the resulting file as it is moved
-        // into place.  This file contains identity metadata only, never a
-        // bearer token or an OAuth provider identifier.
+        // `.atomic` replaces the destination and the protection option applies to the
+        // resulting file. Identity metadata only, never a bearer token or an OAuth
+        // provider identifier.
         try data.write(
             to: fileURL,
             options: [

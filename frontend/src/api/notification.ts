@@ -9,9 +9,7 @@ export const notificationApi = {
     return response.data
   },
 
-  /**
-   * Get unread notifications (max 50)
-   */
+  /** Get unread notifications (max 50) */
   getUnreadNotifications: async (): Promise<NotificationDto[]> => {
     const response = await apiClient.get<NotificationDto[]>('/notifications/unread')
     return response.data
@@ -22,9 +20,7 @@ export const notificationApi = {
     return response.data
   },
 
-  /**
-   * Get pending relationship request count (friend + family)
-   */
+  /** Get pending relationship request count (friend + family) */
   getFriendRequestCount: async (): Promise<number> => {
     const response = await apiClient.get<{ count: number }>('/notifications/friend-request-count')
     return response.data.count

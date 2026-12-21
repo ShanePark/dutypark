@@ -1,25 +1,19 @@
 import Foundation
 import SwiftUI
 
-/// What the field commits, and how.
-///
-/// `range` is the hotel-style check-in/check-out picker: it is anchored at a day the user
-/// cannot move, a tap only *stages* an end, and nothing reaches the binding until the footer's
-/// confirm is pressed. `single` commits the day it was tapped on and closes.
+/// `single` commits the tapped day and closes. `range` is anchored at a day the user cannot
+/// move: a tap only *stages* an end, and the binding is not written until confirm.
 nonisolated enum DPDateFieldMode: Equatable, Sendable {
     case single
     case range(anchor: DateOnly)
 }
 
-/// The answer to a tap on a day cell. Committing and staging are deliberately different
-/// outcomes: the range picker must not be able to write a value behind the confirm step.
 nonisolated enum DPDateFieldTap: Equatable, Sendable {
     case ignored
     case staged(DateOnly)
     case committed(DateOnly)
 }
 
-/// The answer to the header's Today control.
 nonisolated enum DPDateFieldTodayAction: Equatable, Sendable {
     case ignored
     /// Only move the view to today's month.
@@ -28,21 +22,19 @@ nonisolated enum DPDateFieldTodayAction: Equatable, Sendable {
     case commit(DateOnly)
 }
 
-/// Where a field puts its accessory when the caller decides rather than the field.
-///
-/// Rows that must look alike, such as a schedule's start and end, cannot each decide for
-/// themselves: a row a few points wider than its neighbour stacks while the neighbour does not.
-/// They report what they need through `DPDateFieldAccessoryFitKey` and are handed one answer.
+/// Where the accessory goes when the caller decides. Rows that must look alike cannot each
+/// decide for themselves, because a slightly wider row would stack while its neighbour does not;
+/// they report what they need through `DPDateFieldAccessoryFitKey` and are handed one answer.
 nonisolated enum DPDateFieldAccessoryLayout: Equatable, Sendable {
-    /// On the date's line, in a column this wide. A row with nothing to show reserves the
-    /// column all the same, so every date box ends at the same edge.
+    /// On the date's line. A row with nothing to show reserves the column all the same, so every
+    /// date box ends at the same edge.
     case beside(columnWidth: CGFloat)
     /// Under the date, at the accessory's own size; an empty accessory leaves no band.
     case below
 }
 
-/// What the fields sharing a layout need, merged: the widest date box and the widest accessory,
-/// each at its own size, and the narrowest row they have to fit in.
+/// Merged needs of the fields sharing a layout: widest date box, widest accessory, narrowest
+/// row.
 nonisolated struct DPDateFieldAccessoryFit: Equatable, Sendable {
     var fieldWidth: CGFloat = 0
     var accessoryWidth: CGFloat = 0
@@ -92,17 +84,11 @@ nonisolated enum DPDateFieldHapticPolicy {
     }
 }
 
-/// Base metrics for the field, kept in a `nonisolated enum` so the numbers can be asserted
-/// without a snapshot. The view wraps each of them in `@ScaledMetric` so they follow the text
-/// size; the collapsed row is the exception — its height comes from the caller, which owns the
-/// row budget the field has to fit inside.
-///
-/// The tokens this table mirrors (`DPRadius`, `DPSpacing`, `DPSize`) are main-actor isolated in
-/// this target, so the values are inlined here and named in the comments.
+/// Base metrics at the default text size. The tokens mirrored here (`DPRadius`, `DPSpacing`,
+/// `DPSize`) are main-actor isolated in this target, so their values are inlined.
 nonisolated enum DPDateFieldLayout {
-    /// A 375-point phone gives seven columns about 43 points each once the modal, the form and
-    /// the calendar's own padding have taken theirs, so a 36-point row keeps the cell close to
-    /// square while six weeks still fit an iPhone 13 mini.
+    /// Seven columns are about 43 points wide on a 375-point phone, so 36 keeps the cell close
+    /// to square while six weeks still fit an iPhone 13 mini.
     static let dayCellHeight: CGFloat = 36
     static let weekdayHeaderHeight: CGFloat = 22
     static let headerControlSize: CGFloat = 32
@@ -111,7 +97,7 @@ nonisolated enum DPDateFieldLayout {
     static let footerSummaryHeight: CGFloat = 34
     /// The duration chip: a 12-point line plus the padding that makes it a capsule.
     static let footerDurationHeight: CGFloat = 21
-    /// `DPRadius.standard`, the radius every other input in the app rounds to.
+    /// `DPRadius.standard`.
     static let dayCornerRadius: CGFloat = 8
     /// `DPSpacing.small`.
     static let contentSpacing: CGFloat = 8
@@ -134,17 +120,13 @@ nonisolated enum DPDateFieldLayout {
         headerHeight + CGFloat(DatePickerGridLogic.weeksPerGrid) * dayHeight
     }
 
-    /// The width the expanded calendar actually covers. It is deliberately not the width of the
-    /// column the collapsed row sits in: a form that hangs a label column off its leading edge
-    /// narrows that column enough to squeeze the grid, and seven columns feel the squeeze seven
-    /// times over. The calendar bleeds back across the label instead and takes the whole row.
+    /// The calendar takes the whole form row, not the collapsed row's column: a leading label
+    /// column would squeeze the seven day columns, so the calendar bleeds back across it.
     static func expandedWidth(containerWidth: CGFloat, leadingBleed: CGFloat) -> CGFloat {
         containerWidth + max(0, leadingBleed)
     }
 
-    /// The width of one day cell. The calendar's own padding comes off first and the rest
-    /// divides by seven; the cells carry no spacing between them, because the span has to close
-    /// up into one bar, so this is both the cell's width and the grid's pitch.
+    /// Also the grid's pitch: the cells have no spacing between them.
     static func dayCellWidth(
         expandedWidth: CGFloat,
         padding: CGFloat = contentSpacing
@@ -152,8 +134,7 @@ nonisolated enum DPDateFieldLayout {
         max(0, expandedWidth - padding * 2) / CGFloat(DatePickerGridLogic.daysPerWeek)
     }
 
-    /// Natural height of the expanded calendar at the default text size, so the fit on the
-    /// smallest supported phone is a number a test can check rather than a hope.
+    /// Height at the default text size, for checking the fit on the smallest supported phone.
     static func expandedHeight(
         includesFooter: Bool,
         dayHeight: CGFloat = dayCellHeight,
@@ -174,30 +155,23 @@ nonisolated enum DPDateFieldLayout {
 }
 
 /// Field-level policy layered on `DatePickerGridLogic`, mirrored from
-/// `frontend/src/components/common/DatePickerField.vue`. Not everything matches: Today only
-/// navigates on the web, and the web fills the middle of a span with the softer `accentSoft`.
-///
-/// Everything the view would otherwise decide inline lives here: which mode is really in force,
-/// where the grid's floor is, what a tap means, which months can still be reached, and how one
-/// day cell is painted inside the span.
+/// `frontend/src/components/common/DatePickerField.vue`. Two things differ on the web: Today
+/// only navigates, and the middle of a span uses the softer `accentSoft`.
 nonisolated enum DPDateFieldPolicy {
-    /// The anchor a range is measured from, or `nil` when there is no usable one. This is the
-    /// mode switch as well: an anchor that is not a real day degrades the field to `single`
-    /// rather than leaving a range grid with no floor.
+    /// The anchor a range is measured from. `nil` also switches the mode: an anchor that is not
+    /// a real day degrades the field to `single` rather than leaving a range grid with no floor.
     static func anchor(of mode: DPDateFieldMode) -> DateOnly? {
         guard case let .range(anchor) = mode, DatePickerGridLogic.isValidDay(anchor) else { return nil }
         return anchor
     }
 
-    /// The one lower bound the whole field obeys, so disabling, month paging and the today
-    /// control all stop in the same place.
+    /// The one lower bound shared by day disabling, month paging and the Today control.
     static func lowerBound(mode: DPDateFieldMode, minimum: DateOnly?) -> DateOnly? {
         guard let anchor = anchor(of: mode) else { return minimum }
         return DatePickerGridLogic.rangeMinimum(minimum, anchor: anchor)
     }
 
-    /// The finished grid, six weeks of seven, with the floor already folded in — the view never
-    /// gets the chance to draw a cell the floor should have closed.
+    /// Six weeks of seven days, with the lower bound already applied.
     static func weeks(
         of month: DatePickerMonth,
         mode: DPDateFieldMode,
@@ -229,8 +203,7 @@ nonisolated enum DPDateFieldPolicy {
         return anchor(of: mode) == nil ? .committed(day) : .staged(day)
     }
 
-    /// Disabling the cells is only half the floor. Left reachable, the month before the anchor
-    /// is a screen of dead days, so the control that would page to it switches off.
+    /// Paging stops at the lower bound too; the month before it would hold only disabled days.
     static func canGoToPreviousMonth(
         from month: DatePickerMonth,
         mode: DPDateFieldMode,
@@ -250,7 +223,6 @@ nonisolated enum DPDateFieldPolicy {
         return !DatePickerGridLogic.isDisabled(next, maximum: maximum)
     }
 
-    /// The header shortcut is offered exactly while today is a day the grid is allowed to show.
     static func canGoToToday(
         mode: DPDateFieldMode,
         minimum: DateOnly?,
@@ -264,8 +236,8 @@ nonisolated enum DPDateFieldPolicy {
         )
     }
 
-    /// A single field has no confirm step, so Today is a tap on today's cell: it picks the day
-    /// and closes. A range only moves the view, so Today cannot slip a value past the confirm.
+    /// A single field has no confirm step, so Today picks the day and closes. A range only moves
+    /// the view, so Today cannot slip a value past the confirm.
     static func todayAction(
         mode: DPDateFieldMode,
         minimum: DateOnly?,
@@ -279,15 +251,13 @@ nonisolated enum DPDateFieldPolicy {
         return .commit(committed)
     }
 
-    /// "Pick and done": a committed day closes the calendar even when it is the day already
-    /// chosen. A staged range end waits for the confirm, and an ignored tap changes nothing.
+    /// A committed day closes the calendar even when it is the day already chosen.
     static func closesCalendar(after tap: DPDateFieldTap) -> Bool {
         if case .committed = tap { return true }
         return false
     }
 
-    /// The month the field opens on. A range field opens on the end it already carries and on
-    /// the anchor otherwise, so the day the span is measured from is always on screen.
+    /// A range opens on the end it already carries, and on the anchor when it has none.
     static func openingMonth(
         mode: DPDateFieldMode,
         value: DateOnly,
@@ -313,9 +283,8 @@ nonisolated enum DPDateFieldPolicy {
             ?? DatePickerGridLogic.initialMonth(selected: nil, today: today)
     }
 
-    /// Re-opening a range field shows the span it already committed — but only while that end is
-    /// still reachable, so an anchor that has since moved past it cannot resurrect a day the
-    /// user can no longer choose.
+    /// Re-opening a range shows the committed span only while its end is still reachable; the
+    /// anchor may have moved past it since.
     static func openingStagedDay(
         mode: DPDateFieldMode,
         value: DateOnly,
@@ -341,8 +310,8 @@ nonisolated enum DPDateFieldPolicy {
         return DatePickerGridLogic.rangeDayState(day, anchor: anchor, end: stagedDay)
     }
 
-    /// The filled single cell: the committed day in `single` mode, the staged end in `range`.
-    /// In range mode the block already paints the span, so this only drives the spoken trait.
+    /// The committed day in `single` mode, the staged end in `range`. The range fill already
+    /// paints the span, so in range mode this only drives the VoiceOver trait.
     static func isSelected(
         _ day: DateOnly,
         mode: DPDateFieldMode,
@@ -353,13 +322,9 @@ nonisolated enum DPDateFieldPolicy {
         return DatePickerGridLogic.isValidDay(value) && day == value
     }
 
-    /// The two ends are filled; the days between take the softer fill so the run reads as one
-    /// bar with two heads rather than three separate marks.
-    ///
-    /// That softer fill is `accentSoftHover`, not `accentSoft`. `accentSoft` is a tint meant to
-    /// sit behind text on the card, and in dark mode it is `#1E3A5F` on a `#1F2937` card — a
-    /// 1.28:1 ratio, which leaves the middle of a span barely visible next to its two accent
-    /// ends. `accentSoftHover` is the same family one step up and carries the block at 1.68:1.
+    /// The middle uses `accentSoftHover`, not `accentSoft`: in dark mode `accentSoft`
+    /// (`#1E3A5F`) on the `#1F2937` card is only 1.28:1, which leaves the middle barely visible
+    /// between the two ends. `accentSoftHover` gives 1.68:1.
     static func fill(state: DatePickerRangeState, isSelected: Bool) -> Color {
         switch state {
         case .middle:
@@ -378,8 +343,7 @@ nonisolated enum DPDateFieldPolicy {
     ) -> Color {
         switch state {
         case .middle:
-            // A span running past the end of the month keeps its text colour: the block must not
-            // fade where the grid switches to the next month's leading days.
+            // A span must not fade where it runs into the next month's leading days.
             return DPColor.textPrimary
         case .start, .end, .single:
             return DPColor.textOnDark
@@ -389,8 +353,7 @@ nonisolated enum DPDateFieldPolicy {
         }
     }
 
-    /// Only the outer corners of a span survive. The inner edges are square so consecutive cells
-    /// butt together into one shape instead of a row of separate pills.
+    /// Inner edges are square so the consecutive cells of a span join into one shape.
     static func cornerRadii(state: DatePickerRangeState, radius: CGFloat) -> RectangleCornerRadii {
         switch state {
         case .start:
@@ -423,11 +386,8 @@ nonisolated enum DPDateFieldPolicy {
     }
 }
 
-/// Strings for the field.
-///
-/// The Calendar, Team and To-do screens share the component, so its own keys are namespaced
-/// `datePicker.*`. Strings the app already has — "Today", "Cancel", "OK", "Start", "End" and the
-/// locked reason — are reused rather than duplicated, so the two surfaces cannot drift apart.
+/// The component's own keys are namespaced `datePicker.*`. Strings the app already has, such as
+/// "Today", "Cancel" and "OK", are reused rather than duplicated.
 nonisolated enum DPDateFieldLocalization {
     static let table = "Calendar"
 
@@ -447,15 +407,14 @@ nonisolated enum DPDateFieldLocalization {
         text("datePicker.range.hint", locale: locale)
     }
 
-    /// Korean has no plural form and English does, so the English forms are two keys and the
-    /// choice is made here, where a test can see it.
+    /// English needs a singular and a plural form, so the duration has two keys.
     static func rangeDuration(days: Int, locale: Locale = AppLocalization.locale) -> String {
         let key = days == 1 ? "datePicker.range.duration.one" : "datePicker.range.duration.other"
         return AppLocalization.format(key, table: table, arguments: [days], locale: locale)
     }
 
-    /// A locked field is not a control, so VoiceOver meets one element and has to hear both the
-    /// date and why it cannot be changed.
+    /// VoiceOver reads a locked field as one element, so the value carries both the date and why
+    /// it cannot be changed.
     static func lockedAccessibilityValue(
         _ value: DateOnly,
         locale: Locale = AppLocalization.locale
@@ -469,11 +428,8 @@ nonisolated enum DPDateFieldLocalization {
 /// The app's date-selection control, mirrored from
 /// `frontend/src/components/common/DatePickerField.vue`.
 ///
-/// The calendar expands **inline** rather than in a popover or a sheet. The first consumer sits
-/// two presentations deep already (`fullScreenCover` → `DPModalOverlay` → `DPModalPanel`); a
-/// third layer would put a backdrop between the user and the calendar whose tap closes the
-/// editor rather than the calendar. `DPModalPanel` measures and scrolls its body, so a
-/// disclosure that simply grows is the one that behaves.
+/// The calendar expands inline, not in a popover or a sheet: a field can already sit inside a
+/// modal, and another layer's backdrop tap would close the editor rather than the calendar.
 struct DPDateField<Accessory: View>: View {
     @Binding private var value: DateOnly
     private let fieldName: String
@@ -490,10 +446,10 @@ struct DPDateField<Accessory: View>: View {
     private let accessoryLayout: DPDateFieldAccessoryLayout?
     private let accessory: Accessory
 
-    /// Only used while no caller takes part in the state — see `expansion`.
+    /// Used only when no `expansion` binding is supplied.
     @State private var ownExpansion: Bool
     @State private var visibleMonth: DatePickerMonth
-    /// Range mode only: the day a tap has proposed, still unwritten until confirm.
+    /// Range mode only: the tapped end, not yet confirmed.
     @State private var stagedDay: DateOnly?
     @State private var today: Date
 
@@ -502,31 +458,23 @@ struct DPDateField<Accessory: View>: View {
     @ScaledMetric(relativeTo: .caption) private var headerControlSize: CGFloat = DPDateFieldLayout.headerControlSize
 
     /// - Parameters:
-    ///   - value: the committed day; `DateOnly("")` — or any value that is not a real day —
-    ///     shows the placeholder. Tolerates a `.constant` binding, which is what a locked field
-    ///     passes.
-    ///   - fieldName: what VoiceOver calls this field, supplied by the row that owns the label.
-    ///   - rowHeight: the height the collapsed row must hold, so the form keeps owning its own
-    ///     `@ScaledMetric` and the row cannot shift when a neighbouring control changes shape.
-    ///   - calendarLeadingBleed: how far past its own leading edge the expanded calendar may
-    ///     reach. A form row hands its label column here so the grid is not charged for it;
-    ///     zero — the default — keeps the calendar inside the field's own column.
-    ///   - expansion: the calendar's open state, when the caller has to take part in it. A modal
-    ///     whose backdrop tap must close the calendar rather than the whole screen needs both to
-    ///     read the state and to write it, so it passes a binding and the field's own state
-    ///     steps aside; everyone else passes nothing and the field keeps the state to itself.
-    ///     Closing the calendar this way discards a staged range exactly as cancelling does.
-    ///   - initiallyExpanded: opens the calendar without a tap. For previews and tests only;
-    ///     production callers always start collapsed. Ignored when `expansion` is supplied,
-    ///     which is the caller's to seed.
+    ///   - value: the committed day; any value that is not a real day, such as `DateOnly("")`,
+    ///     shows the placeholder.
+    ///   - fieldName: what VoiceOver calls this field.
+    ///   - rowHeight: the collapsed row's height, owned by the form so the row cannot shift when a
+    ///     neighbouring control changes shape.
+    ///   - calendarLeadingBleed: how far past its own leading edge the expanded calendar may reach,
+    ///     so a form row's label column does not narrow the grid.
+    ///   - expansion: the calendar's open state, for a caller that has to read and write it, such
+    ///     as a modal whose backdrop tap closes the calendar rather than the whole screen. Closing
+    ///     the calendar this way discards a staged range, as cancelling does.
+    ///   - initiallyExpanded: for previews and tests only. Ignored when `expansion` is supplied.
     ///   - accessibilityIdentifier: names the collapsed field; its Today control gets the same
     ///     identifier with a `.today` suffix.
     ///   - accessoryLayout: where the accessory goes, when rows that must look alike decide it
-    ///     together from what each reports through `DPDateFieldAccessoryFitKey`. `nil` — the
-    ///     default — lets the field fit it on its own.
-    ///   - accessory: a control that shares the collapsed row, such as the schedule form's
-    ///     optional time. It sits beside the field when both fit, so a row that has nothing to
-    ///     show there leaves invisible space inside the row instead of an empty band beneath it.
+    ///     together. `nil` lets the field fit it on its own.
+    ///   - accessory: a control that shares the collapsed row, such as the schedule form's optional
+    ///     time.
     init(
         value: Binding<DateOnly>,
         fieldName: String,
@@ -586,17 +534,15 @@ struct DPDateField<Accessory: View>: View {
             collapsedRow
             if isExpanded, !isReadOnly {
                 calendar
-                    // The row owes its label column the space; the grid inside the calendar does
-                    // not. Negative padding hands the calendar the column back without changing
-                    // the width this field reports, so nothing around it moves.
+                    // Negative padding widens the calendar over the row's label column without
+                    // changing the width this field reports, so nothing around it moves.
                     .padding(.leading, -max(0, calendarLeadingBleed))
             }
         }
         .onChange(of: isReadOnly) { _, locked in
             if locked { collapse(emitFeedback: false) }
         }
-        // Closing is closing however it was asked for, including from outside: a caller that
-        // drives `expansion` shuts the calendar without going through the footer.
+        // A caller that drives `expansion` can close the calendar without the footer.
         .onChange(of: isExpanded) { _, expanded in
             if !expanded { stagedDay = nil }
         }
@@ -611,10 +557,8 @@ struct DPDateField<Accessory: View>: View {
 
     // MARK: - The collapsed row
 
-    /// The accessory sits beside the date when both fit at their own widths, and drops under it
-    /// when they do not (an iPhone 13 mini in English): squeezing either one cut the date off or
-    /// collapsed the accessory into a pillar over the next field. A caller whose rows must
-    /// match makes that call for all of them instead.
+    /// Stacks when the date and the accessory do not fit side by side at their own widths (an
+    /// iPhone 13 mini in English); squeezing them cuts the date off or crushes the accessory.
     @ViewBuilder
     private var collapsedRow: some View {
         switch accessoryLayout {
@@ -649,8 +593,8 @@ struct DPDateField<Accessory: View>: View {
         }
     }
 
-    /// The accessory at its own width, reporting that width. A conditional accessory with
-    /// nothing to show is no view at all, so it reports nothing rather than a stale width.
+    /// A conditional accessory with nothing to show is no view at all, so it reports nothing
+    /// rather than a stale width.
     private var measuredAccessory: some View {
         accessory
             .fixedSize(horizontal: true, vertical: false)
@@ -686,8 +630,7 @@ struct DPDateField<Accessory: View>: View {
         }
     }
 
-    /// Both states of the row draw this one box, so "same size, same radius, same font" holds by
-    /// construction and only colour, edge and glyph are left to say which state it is in.
+    /// Shared by the locked and the editable row so their size, radius and font stay the same.
     private func fieldBox(
         foreground: Color,
         background: Color,
@@ -738,10 +681,8 @@ struct DPDateField<Accessory: View>: View {
         .accessibilityIdentifier(accessibilityIdentifier ?? "")
     }
 
-    /// A locked field is not a control: it keeps the editable box exactly and differs by *state*
-    /// alone — muted, dashed, badged with a lock, opening nothing. Nothing about it may suggest
-    /// a press, so it is not a button, and VoiceOver is handed one flattened element that says
-    /// the field, the date and the reason instead of an adjustable date picker it cannot adjust.
+    /// Not a button: nothing about a locked field may suggest a press, and VoiceOver must not
+    /// meet a date picker it cannot adjust.
     private var lockedRow: some View {
         fieldBox(
             foreground: DPColor.textMuted,
@@ -776,9 +717,6 @@ struct DPDateField<Accessory: View>: View {
         .accessibilityLabel(DPDateFieldLocalization.dialogLabel(isRange: isRange, locale: locale))
     }
 
-    /// Today sits with the month arrows, where a calendar is expected to keep it. In a single
-    /// field it picks today and closes like a tap on its cell; in a range it only moves the
-    /// view, so it cannot slip a value past the confirm step.
     private var header: some View {
         HStack(spacing: DPSpacing.extraSmall) {
             Text(DatePickerGridLogic.monthLabel(
@@ -896,7 +834,6 @@ struct DPDateField<Accessory: View>: View {
                     .fill(DPDateFieldPolicy.fill(state: state, isSelected: isSelected))
                 }
                 .overlay {
-                    // Today is ringed along the cell's rounded shape, as the web picker does.
                     if day.isToday, !isPainted {
                         RoundedRectangle(
                             cornerRadius: DPDateFieldLayout.dayCornerRadius,
@@ -935,10 +872,6 @@ struct DPDateField<Accessory: View>: View {
                 )
             }
 
-            // A bare line of text under the summary read as a stray word left behind by the
-            // wrap that put it there. The count is the answer to the two dates above it, so it
-            // is drawn as one: a chip, centred under the pair, tinted once there is a span to
-            // count and plain while it is still only the hint.
             Text(durationText)
                 .font(DPFont.bold(size: DPDateFieldLayout.durationFontSize, relativeTo: .caption))
                 .foregroundStyle(canConfirm ? DPColor.accent : DPColor.textMuted)
@@ -952,8 +885,6 @@ struct DPDateField<Accessory: View>: View {
                 .accessibilityAddTraits(.updatesFrequently)
 
             HStack(spacing: DPSpacing.small) {
-                // Cancelling is also how a staged day is thrown away; nothing has reached the
-                // binding, so there is nothing to undo.
                 Button {
                     collapse()
                 } label: {
@@ -1051,8 +982,6 @@ struct DPDateField<Accessory: View>: View {
         DPDateFieldPolicy.canGoToToday(mode: mode, minimum: minimum, maximum: maximum, today: today)
     }
 
-    /// One reading of the open state whoever owns it, so nothing inside the field has to know
-    /// whether a caller is taking part.
     private var isExpanded: Bool { expansion?.wrappedValue ?? ownExpansion }
 
     // MARK: - Actions
@@ -1089,7 +1018,6 @@ struct DPDateField<Accessory: View>: View {
         DPHapticCenter.shared.emit(.routine)
     }
 
-    /// Closing is also how a staged range is discarded, whichever way it was closed.
     private func collapse(emitFeedback: Bool = true) {
         let wasExpanded = isExpanded
         setExpanded(false)
@@ -1158,9 +1086,8 @@ struct DPDateField<Accessory: View>: View {
     }
 }
 
-/// Reports a collapsed row's room and its date box's own width to `DPDateFieldAccessoryFitKey`.
-/// Neither depends on where the accessory went, so the layout chosen from them cannot feed
-/// back into the next measurement.
+/// Reports the row's available width and the date box's own width. Neither depends on where the
+/// accessory went, so the layout chosen from them cannot feed back into the next measurement.
 private struct DPDateFieldFitReporter<Box: View>: ViewModifier {
     let measuringBox: Box
 
@@ -1191,8 +1118,8 @@ private struct DPDateFieldFitReporter<Box: View>: ViewModifier {
     }
 }
 
-/// The field on its own, for the callers with nothing to put beside it. Swift cannot default a
-/// generic parameter, so the plain form is an initializer rather than a default argument.
+/// For callers with no accessory. Swift cannot default a generic parameter, so this is an
+/// initializer rather than a default argument.
 extension DPDateField where Accessory == EmptyView {
     init(
         value: Binding<DateOnly>,
@@ -1304,9 +1231,8 @@ private struct DPDateFieldPreviewHost: View {
     .preferredColorScheme(.dark)
 }
 
-/// The shape the schedule form actually uses: a label column the row hangs off, a time control
-/// sharing the row, and a calendar that bleeds back across the label so its seven columns are
-/// not charged for it.
+/// The schedule form's shape: a label column, a time control sharing the row, and a calendar
+/// that bleeds back across the label.
 private struct DPDateFieldFormRowPreviewHost: View {
     let locale: Locale
     let hasTime: Bool

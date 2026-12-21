@@ -118,9 +118,7 @@ export const memberApi = {
     return apiClient.put<MemberDto>('/members/me/name', { name })
   },
 
-  /**
-   * Get member info by ID (requires visibility permission)
-   */
+  /** Get member info by ID (requires visibility permission) */
   getMemberById(memberId: number) {
     return apiClient.get<MemberPreviewDto>(`/members/${memberId}`)
   },
@@ -208,9 +206,7 @@ export const friendApi = {
     return apiClient.delete(`/friends/${deleteMemberId}`)
   },
 
-  /**
-   * Update the complete friend display order
-   */
+  /** Update the complete friend display order */
   updateFriendsOrder(order: number[]) {
     return apiClient.patch('/friends/order', order)
   },

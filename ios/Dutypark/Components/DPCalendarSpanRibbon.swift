@@ -1,9 +1,8 @@
 import SwiftUI
 import UIKit
 
-/// Multi-day schedules in a month grid: each week row gives every multi-day schedule a lane
-/// directly under the date numbers, at the same height in all seven tiles, so the schedule
-/// reads as one straight ribbon across the days it covers in that row.
+/// Lanes for multi-day schedules in a month grid. Within a week row a schedule keeps one lane,
+/// at the same height in all seven tiles, so it reads as one straight ribbon.
 nonisolated enum DPCalendarSpanLanes {
     /// One week-row segment of a multi-day schedule, as seen by every tile it covers.
     struct Placement<Item> {
@@ -23,12 +22,11 @@ nonisolated enum DPCalendarSpanLanes {
         return totalDays > 1 && daysFromStart >= 1
     }
 
-    /// The lanes of every tile in a month grid (seven tiles per row, in order). A tile's
-    /// array stops at its last used lane; `nil` keeps an empty lane above a used one.
+    /// The lanes of every tile in a month grid (seven tiles per row, in order). A tile's array
+    /// stops at its last used lane; `nil` keeps an empty lane above a used one.
     ///
-    /// Within a row, segments take lanes greedily: earlier start first, then the longer
-    /// schedule, then the order they are listed in; each takes the lowest lane free on all
-    /// of its days.
+    /// Within a row, each segment takes the lowest lane free on all of its days: earlier start
+    /// first, then the longer schedule, then the order they are listed in.
     static func layout<Item, ID: Hashable>(
         _ days: [[Item]],
         id: (Item) -> ID,
@@ -101,7 +99,6 @@ nonisolated private struct SpanRun<Item> {
     var startColumn: Int { firstColumn - (firstDay - 1) }
 }
 
-/// Measurements and the horizontal reach of a ribbon segment.
 nonisolated enum DPCalendarSpanRibbon {
     static let height: CGFloat = 16
     static let laneGap: CGFloat = 2
@@ -109,14 +106,12 @@ nonisolated enum DPCalendarSpanRibbon {
     static let edgeInset: CGFloat = 2
     static let cornerRadius: CGFloat = 4
     static let strokeWidth: CGFloat = 1
-    /// A barely-there shadow that lifts the band off its tiles.
     static let shadowOpacity = 0.14
     static let shadowRadius: CGFloat = 1
     static let shadowY: CGFloat = 1
 
-    /// Where the segment's ribbon sits relative to the lane slot of its first tile. The slot
-    /// lies inside the tile's horizontal padding; the ribbon bridges the gutters between the
-    /// tiles it covers, and a row break runs square to the tile (and row) edge.
+    /// Relative to the lane slot of the segment's first tile, which lies inside the tile's
+    /// horizontal padding. A row break runs square to the tile's edge.
     static func extent(
         slotWidth: CGFloat,
         columnCount: Int,
@@ -144,9 +139,8 @@ nonisolated enum DPCalendarSpanRibbon {
         let maxX: CGFloat
     }
 
-    /// An earlier tile's ribbon runs on beside today, so only its stretch over the card is
-    /// redrawn. A ribbon starting today runs on over the next days, but stops at a card
-    /// that stands off the grid's edge.
+    /// An earlier tile's ribbon is redrawn only over the card. A ribbon starting today runs on
+    /// over the next days, but stops at a card edge that stands in from the grid's edge.
     static func todaySlice(card: CGRect, startsHere: Bool, lift: DPCalendarTodayLift.Placement) -> TodaySlice {
         TodaySlice(
             minX: startsHere && lift.shift.width <= 0 ? -.infinity : card.minX,
@@ -154,10 +148,9 @@ nonisolated enum DPCalendarSpanRibbon {
         )
     }
 
-    /// The stretch of a band each covered day owns, in the band's own coordinates: its
-    /// tile and half of the gutter on either side, so the band changes colour in the
-    /// middle of a gutter, under the centre of that gutter's divider. `todayIndex` is the
-    /// covered day, if any, that is today (see `gutters`).
+    /// Each covered day's stretch of a band, in the band's own coordinates: its tile and half
+    /// of the gutter on either side, so the colour changes under the centre of the gutter's
+    /// divider. `todayIndex` is the covered day, if any, that is today (see `gutters`).
     static func daySpans(
         bandWidth: CGFloat,
         columnCount: Int,
@@ -175,18 +168,17 @@ nonisolated enum DPCalendarSpanRibbon {
             todayIndex: todayIndex
         )
         .map { $0 + gutter / 2 }
-        // A band not yet measured is narrower than its gutters; its spans collapse to empty
-        // rather than form inverted ranges.
+        // A band not yet measured is narrower than its gutters; clamping keeps its ranges from
+        // inverting.
         let width = max(0, bandWidth)
         let edges = [0] + splits.map { min(max($0, 0), width) } + [width]
         return (0..<columnCount).map { edges[$0]..<max(edges[$0], edges[$0 + 1]) }
     }
 
-    /// The gutters between the tiles a band covers, in the band's own coordinates: where it
-    /// draws a divider, so the gutter line above and below the band runs on through it.
-    /// Today's lifted card overhangs its tile on the sides facing other days, so a gutter
-    /// beside today (`todayIndex`) moves out to the card's edge: no divider or neighbouring
-    /// colour shows inside the card.
+    /// The gutters between a band's tiles, in the band's own coordinates, where it draws
+    /// dividers. Today's lifted card overhangs its tile, so a gutter beside today
+    /// (`todayIndex`) moves out to the card's edge: no divider or neighbouring colour shows
+    /// inside the card.
     static func gutters(
         bandWidth: CGFloat,
         columnCount: Int,
@@ -230,11 +222,9 @@ nonisolated enum DPCalendarSpanRibbon {
     }
 }
 
-/// The fill of one day a ribbon covers.
 nonisolated struct DPCalendarSpanRibbonDay: Equatable {
     let dutyColor: String?
     let isCurrentMonth: Bool
-    /// Today's lifted card moves the band's boundaries beside it out to the card's edges.
     var isToday = false
 
     /// The days of the week row that holds `index` in a month grid of seven-day rows.
@@ -244,13 +234,13 @@ nonisolated struct DPCalendarSpanRibbonDay: Equatable {
     }
 }
 
-/// A tile's ribbon lanes, drawn first under its date number. Only a segment's first tile
-/// draws the ribbon, reaching over the rest of the segment; the other tiles keep the lane
-/// empty. The ribbon takes no touches, so a tap opens the day under the finger.
+/// A tile's ribbon lanes. Only a segment's first tile draws the ribbon, reaching over the rest
+/// of the segment; the other tiles keep the lane empty. The ribbon takes no touches, so a tap
+/// opens the day under the finger.
 ///
 /// Today's lifted tile sits above every other tile, so it also draws its own stretch of a
-/// ribbon that crosses it, and keeps every ribbon it draws out of its lift: the ribbon
-/// stays where the unlifted grid puts it, straight and whole across today.
+/// ribbon that crosses it, and undoes its lift on every ribbon it draws, so the ribbon stays
+/// where the unlifted grid puts it.
 struct DPCalendarSpanLaneStack<Item, Ribbon: View>: View {
     let lanes: [DPCalendarSpanLanes.Placement<Item>?]
     let column: Int
@@ -291,8 +281,8 @@ struct DPCalendarSpanLaneStack<Item, Ribbon: View>: View {
         }
     }
 
-    /// The ribbon drawn by today's tile, in its lane slot's coordinates: the whole segment
-    /// placed from its first tile, cut to today's card, then moved and scaled back by the lift so it lands where the unlifted grid draws it.
+    /// Drawn in the lane slot's coordinates: the whole segment placed from its first tile, cut
+    /// to today's card, with the lift undone so it lands where the unlifted grid draws it.
     private func liftedRibbon(
         _ placement: DPCalendarSpanLanes.Placement<Item>,
         lift: DPCalendarTodayLift.Placement,
@@ -341,11 +331,8 @@ private struct DPCalendarRibbonSlice: Shape {
     }
 }
 
-/// The "soft glass" a ribbon is drawn in, day by day over the tiles it covers: white,
-/// brighter on a light duty fill and fainter on a dark fill or an empty tile in dark mode,
-/// so the ribbon reads as part of the tile rather than a bar laid over it. White would
-/// vanish on the white card, so an empty tile in the light theme takes a tint of its ink.
-/// Light-theme dividers carry the grid gutter through each day's glass.
+/// A ribbon's translucent fill over each day's tile: white, except that an empty tile in the
+/// light theme takes a tint of its ink, because white would vanish on the white card.
 nonisolated enum DPCalendarSpanRibbonGlass: Equatable {
     case light
     case dark
@@ -383,8 +370,8 @@ nonisolated enum DPCalendarSpanRibbonGlass: Equatable {
         }
     }
 
-    /// A day's stretch of the band: the glass composited over that day's own fill. It is
-    /// opaque, so the gutters under the band do not show through as lines.
+    /// The glass composited over the day's own fill. It is opaque, so the gutters under the
+    /// band do not show through as lines.
     static func bandColor(dutyColor: String?, isCurrentMonth: Bool) -> Color {
         let tile = DPCalendarCellStyle.cellBackground(dutyColor: dutyColor, isCurrentMonth: isCurrentMonth)
         return dynamicColor(dutyColor: dutyColor, isCurrentMonth: isCurrentMonth) { glass, tint, traits in
@@ -399,7 +386,6 @@ nonisolated enum DPCalendarSpanRibbonGlass: Equatable {
         }
     }
 
-    /// The outline along a day's stretch of the band.
     static func strokeColor(dutyColor: String?, isCurrentMonth: Bool) -> Color {
         inkTint(dutyColor: dutyColor, isCurrentMonth: isCurrentMonth) { $0.strokeOpacity }
     }
@@ -423,8 +409,8 @@ nonisolated enum DPCalendarSpanRibbonGlass: Equatable {
         }
     }
 
-    /// The day's ink at the glass's opacity. The ink's own alpha (a faded outside-month
-    /// ink) is dropped so the opacity is not compounded.
+    /// Drops the ink's own alpha (outside-month ink is faded) so the opacity is not
+    /// compounded.
     private static func inkTint(
         dutyColor: String?,
         isCurrentMonth: Bool,
@@ -468,9 +454,9 @@ nonisolated extension DPCalendarSpanRibbon {
         DPCalendarCellStyle.primaryForeground(dutyColor: day.dutyColor, isCurrentMonth: day.isCurrentMonth)
     }
 
-    /// The title is inked for the day the band starts in; the end time and chevron at the
-    /// trailing end for the last day, the one under them. Each tag item takes the day under
-    /// its own centre instead (`dayIndex(atX:in:)`).
+    /// The title takes the ink of the band's first day, the end time and chevron that of the
+    /// last day. Each tag item takes the day under its own centre instead
+    /// (`dayIndex(atX:in:)`).
     static func inks(for days: [DPCalendarSpanRibbonDay]) -> (title: Color, trailing: Color) {
         let fallback = DPCalendarSpanRibbonDay(dutyColor: nil, isCurrentMonth: true)
         return (ink(for: days.first ?? fallback), ink(for: days.last ?? fallback))
@@ -485,9 +471,8 @@ nonisolated extension DPCalendarSpanRibbon {
     }
 }
 
-/// How a ribbon shows its tagged members, from the richest presentation to none. The
-/// ribbon draws the first level that fits beside its title and chevron; the day detail
-/// still lists every tag.
+/// How a ribbon shows its tagged members, from the richest presentation to none. The ribbon
+/// draws the first level that fits beside its title and chevron.
 nonisolated enum DPCalendarSpanTagFit {
     enum Level: Equatable {
         /// The first `shown` members as name chips, then a `+more` pill.
@@ -496,25 +481,22 @@ nonisolated enum DPCalendarSpanTagFit {
         case avatars(shown: Int, more: Int)
         /// One pill: the first member's avatar, then `+more` for the others.
         case compact(more: Int)
-        /// The first member's avatar alone, with a small `+more` badge on its corner when
-        /// there are others. A tagged ribbon falls back to it however narrow it is, unless
-        /// the band can't hold it at all.
+        /// The first member's avatar alone, with a `+more` badge when there are others. A
+        /// tagged ribbon falls back to it however narrow it is, unless the band can't hold it
+        /// at all.
         case lone(more: Int)
         case none
     }
 
-    /// More name chips than this never fit in a phone's week row; offering them would only
-    /// add candidates for the ribbon to build and measure.
+    /// More name chips than this never fit in a phone's week row; offering them would only add
+    /// candidates to measure.
     static let maximumChips = 4
     static let maximumStackedAvatars = 2
     static let avatarDiameter: CGFloat = 10
     static let ringWidth: CGFloat = 1.5
-    /// How far `.lone`'s badge reaches past the avatar's trailing edge; the rest of the
-    /// badge sits over the avatar.
+    /// How far `.lone`'s badge reaches past the avatar's trailing edge.
     static let loneBadgeOverhang: CGFloat = 6
 
-    /// The width of `.lone`: a ringed avatar, plus its badge's overhang when there are
-    /// other members.
     static func loneWidth(tagCount: Int) -> CGFloat {
         guard tagCount > 0 else { return 0 }
         return avatarDiameter + 2 * ringWidth + (tagCount > 1 ? loneBadgeOverhang : 0)
@@ -528,9 +510,8 @@ nonisolated enum DPCalendarSpanTagFit {
         return chips + avatars + [.compact(more: tagCount - 1), .lone(more: tagCount - 1), .none]
     }
 
-    /// `levels(tagCount:)` with each chip count also tried with initials, right after its
-    /// full names, whenever one of the chips shown has initials (`initials[i]` belongs to
-    /// tag `i`). Fewer chips are offered only once the initials do not fit either.
+    /// `levels(tagCount:)` with each chip count tried again with initials, right after its
+    /// full names, when a chip shown has initials (`initials[i]` belongs to tag `i`).
     static func levels(tagCount: Int, initials: [String?]) -> [Level] {
         levels(tagCount: tagCount).flatMap { level -> [Level] in
             guard case let .chips(shown, more, _) = level,
@@ -541,10 +522,10 @@ nonisolated enum DPCalendarSpanTagFit {
     }
 }
 
-/// The widths of a ribbon's row. Times show only when the whole title, and a tagged
-/// ribbon's lone avatar, fit beside them; the tags then take what is left, never cutting
-/// the title below its floor, and the title ellipsizes into the rest. When no tag level
-/// fits at the floor, a tagged ribbon still keeps its lone avatar and the title gives way.
+/// The widths of a ribbon's row. Times show only when the whole title and a tagged ribbon's
+/// lone avatar fit beside them. The tags then take what is left once the title keeps its
+/// floor; when no level fits, a tagged ribbon still keeps its lone avatar and the title gives
+/// way.
 nonisolated struct DPCalendarSpanRibbonRowPlan: Equatable {
     static let gap: CGFloat = 3
 
@@ -580,27 +561,19 @@ nonisolated struct DPCalendarSpanRibbonRowPlan: Equatable {
             tagsWidth = fitted
             titleWidth = max(floor, min(title, width - Self.gap - tagsWidth - chevron))
         } else {
-            // The avatar wins: the title gives up its floor, down to its ellipsis.
             tagsWidth = lone
             titleWidth = max(0, min(title, width - Self.gap - lone - chevron))
         }
     }
 }
 
-/// One week-row segment of a multi-day schedule: a soft-glass band, each day of it the glass
-/// over that day's fill, outlined in that day's ink with a faint divider over each gutter it
-/// bridges, carrying the title once, the true start and end times it holds,
-/// the schedule's tags and a chevron when the schedule continues into the next row.
-///
-/// Times are left out when they would cut the title short. The tags take what is left
-/// once the title keeps about two characters and the chevron its place, at the richest
-/// level that fits; the title then ellipsizes into the rest. A tagged ribbon too narrow
-/// for that keeps the first member's avatar and squeezes the title instead.
+/// One week-row segment of a multi-day schedule: a band filled and outlined day by day, with a
+/// divider over each gutter, carrying the title, the true start and end times it holds, the
+/// schedule's tags and a chevron when the schedule continues into the next row.
 struct DPCalendarSpanRibbonBand<Title: View>: View {
     let isTrueStart: Bool
     let isTrueEnd: Bool
     let times: CalendarSpanSegmentTimes
-    /// The days the segment covers, in order.
     let days: [DPCalendarSpanRibbonDay]
     var tags: [DPMemberTagItem] = []
     /// Width drawn before the title text, such as a badge, that the title's floor keeps too.
@@ -749,7 +722,6 @@ struct DPCalendarSpanRibbonBand<Title: View>: View {
             .truncationMode(.tail)
     }
 
-    /// A time the row can fold away to nothing when it would cut the title short.
     private func time(_ text: String, ink: Color) -> some View {
         DPCalendarSpanFoldable {
             Text(verbatim: text)
@@ -766,7 +738,7 @@ struct DPCalendarSpanRibbonBand<Title: View>: View {
 
 nonisolated private enum DPCalendarSpanRibbonPart: LayoutValueKey {
     case title
-    /// The hidden text whose width the title never gives up to the tags.
+    /// The hidden text whose width the title gives up only for the lone avatar.
     case titleFloor
     case startTime
     case tags
@@ -776,9 +748,8 @@ nonisolated private enum DPCalendarSpanRibbonPart: LayoutValueKey {
     static let defaultValue = DPCalendarSpanRibbonPart.title
 }
 
-/// Lays out a ribbon's row in one pass, as `DPCalendarSpanRibbonRowPlan` decides: the title
-/// and start time from the leading edge, the tags, end time and chevron against the
-/// trailing edge. Folded times and the floor text get no width.
+/// The title and start time run from the leading edge; the tags, end time and chevron sit
+/// against the trailing edge. Folded times and the floor text get no width.
 private struct DPCalendarSpanRibbonRow: Layout {
     let titleFloorLeading: CGFloat
     /// The width of the tags' lone level; 0 when untagged.
@@ -862,8 +833,7 @@ private struct DPCalendarSpanFoldable: Layout {
     }
 }
 
-/// One level of a ribbon's tags, at the month cell's scale. A cluster can run over several
-/// days, so each item is inked and ringed for the day under it.
+/// A cluster can run over several days, so each item is inked and ringed for the day under it.
 private struct DPCalendarSpanTagCluster: View {
     let tags: [DPMemberTagItem]
     let level: DPCalendarSpanTagFit.Level
@@ -923,8 +893,8 @@ private struct DPCalendarSpanTagCluster: View {
         .fixedSize()
     }
 
-    /// The ring is the band's colour for the day under the avatar, so it separates the
-    /// stacked avatars without drawing a line of its own.
+    /// The ring is the band's colour, so it separates stacked avatars without showing as a
+    /// line.
     private func ringedAvatar(_ item: DPMemberTagItem) -> some View {
         overDay { day in ringedAvatar(item, day: day) }
     }
@@ -937,9 +907,8 @@ private struct DPCalendarSpanTagCluster: View {
             }
     }
 
-    /// The ringed avatar with a notification-style `+more` badge over its bottom-trailing
-    /// corner, overhanging it by `loneBadgeOverhang`. The badge is solid ink lettered and
-    /// ringed in the band's colour, so it reads on light and dark fills alike.
+    /// The badge is solid ink, lettered and ringed in the band's colour, so it reads on light
+    /// and dark fills alike.
     @ViewBuilder
     private func loneAvatar(_ item: DPMemberTagItem, more: Int, day: DPCalendarSpanRibbonDay) -> some View {
         if more > 0 {
@@ -966,8 +935,6 @@ private struct DPCalendarSpanTagCluster: View {
         }
     }
 
-    /// The count pill with the first member's avatar inside it; the avatar alone when
-    /// there is no one else, never `+0`.
     private func compactPill(_ item: DPMemberTagItem, more: Int, ink: Color) -> some View {
         HStack(spacing: 1.5) {
             DPMemberAvatar(item: item, diameter: Self.compactAvatarDiameter)
@@ -1001,9 +968,7 @@ private struct DPCalendarSpanTagCluster: View {
     }
 }
 
-/// The web's mini gloss on a ribbon tag: the ink tint stays underneath, a white sheen
-/// fades out toward the bottom and a hairline highlight runs along the top. Ribbon tags
-/// sit on the band, so they cast no shadow.
+/// The web's mini gloss on a ribbon tag, without its drop shadow: ribbon tags sit on the band.
 nonisolated enum DPCalendarSpanTagSheen {
     static let top = Color(white: 1, opacity: 0.30)
     static let fadeEnd: CGFloat = 0.85
@@ -1036,8 +1001,8 @@ private extension View {
     }
 }
 
-/// One tag item, drawn for the day of the band under its centre. Until it has been placed
-/// it takes the band's last day, where the cluster usually sits.
+/// Drawn for the day of the band under its centre; until it has been placed, for the band's
+/// last day, where the cluster usually sits.
 private struct DPCalendarSpanTagItem<Content: View>: View {
     let days: [DPCalendarSpanRibbonDay]
     let spans: [Range<CGFloat>]

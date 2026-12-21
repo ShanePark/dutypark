@@ -1,13 +1,11 @@
 import Foundation
 
-/// Client-side check that keeps prohibited content from being posted, as App Store Guideline 1.2 requires.
+/// Keeps prohibited content from being posted, as App Store Guideline 1.2 requires.
 ///
-/// The banned word list is served already normalized by `GET /api/public-content/banned-words`, so input
-/// must be normalized the same way before matching: NFKC, lowercased, and stripped of everything that is
-/// not a letter or a decimal digit. Dropping separators is what makes `f.u.c.k` and `시 발` match too.
-///
-/// Matching is a plain substring test. See `src/main/resources/public-content/README.md` for the list rules
-/// that keep that from flagging everyday text.
+/// The list from `GET /api/public-content/banned-words` is already normalized, so input must be normalized the
+/// same way before matching. Stripping separators is what makes `f.u.c.k` and `시 발` match too. The list rules
+/// that keep a plain substring test from flagging everyday text are in
+/// `src/main/resources/public-content/README.md`.
 nonisolated enum ContentFilter {
     static func normalizeForMatching(_ value: String) -> String {
         let kept = value.precomposedStringWithCompatibilityMapping
@@ -24,8 +22,7 @@ nonisolated enum ContentFilter {
         .uppercaseLetter, .lowercaseLetter, .titlecaseLetter, .modifierLetter, .otherLetter, .decimalNumber,
     ]
 
-    /// Applies the same matching normalization to list entries and rejects values that cannot
-    /// contribute to a match. First occurrence order is retained after normalization.
+    /// Drops entries that cannot contribute to a match. First occurrence order is retained.
     static func normalizedWords(_ candidates: [String]) -> [String] {
         var seen = Set<String>()
         return candidates.compactMap { candidate in

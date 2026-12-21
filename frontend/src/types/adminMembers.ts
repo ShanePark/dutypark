@@ -1,7 +1,5 @@
 import type { CalendarVisibility, MemberStatus, RefreshTokenDto } from '@/types'
 
-// Admin member management types.
-
 export type AdminMemberSort = 'LAST_ACTIVE' | 'JOINED' | 'NAME'
 
 export type AdminSortDirection = 'ASC' | 'DESC'

@@ -31,9 +31,8 @@ import type { GuideTone } from '@/api/publicContent'
 export type GuideIconComponent = typeof BookOpen
 
 /**
- * Closed vocabularies shared with the iOS client: the guide content file assigns these keys,
- * and each client maps them to its own assets. Only a design vocabulary change touches these
- * tables; guide content changes do not.
+ * Closed vocabularies shared with the iOS client: the guide content file assigns these keys and
+ * each client maps them to its own assets, so guide content changes do not touch these tables.
  */
 export const GUIDE_ICONS: Record<string, GuideIconComponent> = {
   home: Home,

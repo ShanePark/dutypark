@@ -1,7 +1,7 @@
 /**
- * A schedule has no "has a time" flag: midnight means it carries no time at all.
- * The editor therefore edits a date and an *optional* time separately, and only folds
- * them back into the `YYYY-MM-DDTHH:mm` value the API expects.
+ * A schedule has no "has a time" flag: midnight means it carries no time at all. The editor
+ * therefore edits a date and an *optional* time separately, and folds them back into the
+ * `YYYY-MM-DDTHH:mm` value the API expects.
  */
 
 const MIDNIGHT = '00:00'
@@ -29,9 +29,8 @@ export function extractEndTime(endDateTime: string, startDateTime: string): stri
 }
 
 /**
- * Without an end time the end means that whole day, but the API rejects an end before the
- * start, so a same-day end collapses onto the start — which is exactly how the schedule list
- * already renders it, as a single time.
+ * Without an end time the end means that whole day, but the API rejects an end before the start,
+ * so a same-day end becomes the start.
  */
 export function effectiveEndDateTime(startDateTime: string, endDateTime: string): string {
   if (extractTime(endDateTime) !== null) return endDateTime
@@ -43,10 +42,7 @@ export function isRangeInvalid(startDateTime: string, endDateTime: string): bool
   return effectiveEndDateTime(startDateTime, endDateTime) < startDateTime
 }
 
-/**
- * The next full hour, so adding a time lands on something usable — and never on midnight,
- * which would be read back as no time at all.
- */
+/** The next full hour, but never midnight, which reads back as no time. */
 export function defaultStartTime(now: Date): string {
   const nextHour = now.getHours() + 1
   return `${String(nextHour > 23 ? 9 : nextHour).padStart(2, '0')}:00`
@@ -62,10 +58,9 @@ function nextDay(date: string): string {
 }
 
 /**
- * An hour after the start. An added end time has to stay visible, so it can be neither midnight
- * — which reads back as no time at all — nor equal to the start, which reads back as no end
- * time: it falls back to the last minute of the chosen end date, and rolls a day forward only
- * when the start already sits on that minute.
+ * An hour after the start, but never midnight (reads back as no time) or the start itself (reads
+ * back as no end time): it falls back to the last minute of the chosen end date, and rolls a day
+ * forward only when the start already sits on that minute.
  */
 export function defaultEndDateTime(startDateTime: string, endDate: string): string {
   const [hour = '0', minute = '00'] = (extractTime(startDateTime) ?? MIDNIGHT).split(':')

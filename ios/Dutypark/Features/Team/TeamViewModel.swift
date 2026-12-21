@@ -499,8 +499,7 @@ final class TeamViewModel: ObservableObject {
         }
     }
 
-    /// Shows the newly created team immediately while the authenticated
-    /// member/session and calendar data refresh in the background.
+    /// Shown immediately while the session and calendar data refresh in the background.
     func applyCreatedTeam(_ createdTeam: TeamDTO) {
         team = createdTeam
         calendarPreviewRevision &+= 1
@@ -648,9 +647,8 @@ nonisolated enum TeamCreationLogic {
     }
 }
 
-/// The creation flow already emits a success event for the completed mutation.
-/// A single routine event is reserved for the follow-up management navigation;
-/// the manual gear link keeps its own existing routine event.
+/// The creation flow already emits a success event, so the management navigation that
+/// follows it adds only a routine one.
 nonisolated enum TeamNavigationHapticPolicy {
     static let automaticManagementNavigation = DPHapticKind.routine
 }
@@ -1051,8 +1049,7 @@ final class TeamManageViewModel: ObservableObject {
         )
     }
 
-    /// An invitation leaves the roster unchanged until the member accepts it,
-    /// so the screen only confirms that it was sent.
+    /// The roster stays unchanged until the member accepts, so only the sending is confirmed.
     func invitationSent(to candidate: MemberInviteCandidateDTO) {
         pendingInvitationNotice = String(
             format: teamLocalized("team.memberSearch.addedSuccess"),
@@ -1104,8 +1101,7 @@ final class TeamManageViewModel: ObservableObject {
                 batchUploadPresented = false
                 DPHapticCenter.shared.emit(.success)
             } else {
-                // The server returned a handled batch result with actionable row
-                // errors; keep the inline report and still give the user feedback.
+                // A handled failure: the result carries the row errors for the inline report.
                 DPHapticCenter.shared.emit(.error)
             }
             return result
@@ -1148,8 +1144,8 @@ final class TeamManageViewModel: ObservableObject {
         defer { isWorking = false }
         do {
             try await operation()
-            // Emit at the request boundary. A best-effort reconciliation fetch
-            // below must not turn an already-completed mutation into an error.
+            // Emit now: the best-effort reconciliation fetch below must not turn an
+            // already-completed mutation into an error.
             DPHapticCenter.shared.emit(.success)
             if let team, let update {
                 self.team = update(team)
@@ -1364,7 +1360,6 @@ final class TeamMemberSearchViewModel: ObservableObject {
     @Published var showsError = false
     /// Server reason for a failed add; the alert falls back to the generic error.
     @Published private(set) var errorMessage: String?
-    /// The last search failed; the results area shows a retryable error state.
     @Published private(set) var searchFailed = false
 
     private let teamID: TeamID
@@ -1388,7 +1383,6 @@ final class TeamMemberSearchViewModel: ObservableObject {
         return trimmed.unicodeScalars.count >= minimumKeywordLength ? trimmed : nil
     }
 
-    /// The results area shows the minimum-length hint instead of results.
     @Published private(set) var needsLongerKeyword = true
     private var searchedKeyword: String?
 

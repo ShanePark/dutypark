@@ -62,9 +62,8 @@ function stopTracking(token: symbol) {
 }
 
 /**
- * Mirrors the visual viewport onto CSS custom properties while active, so fixed
- * overlays can stay inside the area the soft keyboard leaves visible.
- * No-op where `visualViewport` is unsupported.
+ * Mirrors the visual viewport onto CSS custom properties while active, so fixed overlays
+ * stay clear of the soft keyboard. No-op where `visualViewport` is unsupported.
  */
 export function useVisualViewport(isActive: Ref<boolean> | (() => boolean)) {
   const token = Symbol('visual-viewport')

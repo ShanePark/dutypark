@@ -26,9 +26,8 @@ private enum DutyparkWidgetLayout {
     static let weekdayHeaderHeight: CGFloat = 20
 }
 
-/// A WidgetKit entry contains only presentation values. Keeping the shared snapshot
-/// out of the entry makes placeholder data independent from the app target and keeps
-/// the view safe when an older snapshot is missing or has an invalid shape.
+/// Presentation values only: placeholder data needs no app target, and the view stays
+/// safe when an older snapshot is missing or invalid.
 nonisolated struct DutyparkWidgetDayPresentation: Identifiable, Hashable, Sendable {
     let date: String
     let weekday: Int
@@ -128,9 +127,8 @@ struct DutyparkWidgetProvider: TimelineProvider {
             matchingPolicy: .nextTime,
             direction: .forward
         ) ?? now.addingTimeInterval(60 * 60 * 24)
-        // A monthly store can contain both sides of the boundary. Read the month
-        // represented by each entry so January 1 (and every month rollover) does
-        // not accidentally reuse the current month's snapshot.
+        // Read each entry's own month, or January 1 (and every month rollover) would
+        // reuse the current snapshot.
         let midnightSnapshot = snapshot(for: nextMidnight)
         let midnightEntry = makeEntry(at: nextMidnight, snapshot: midnightSnapshot)
         completion(

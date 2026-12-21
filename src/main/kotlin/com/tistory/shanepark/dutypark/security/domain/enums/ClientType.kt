@@ -1,8 +1,6 @@
 package com.tistory.shanepark.dutypark.security.domain.enums
 
-/**
- * Client a session was created from, so session lists can tell the native app apart from a browser.
- */
+/** The client a session was created from. */
 enum class ClientType {
     BROWSER,
     IOS_APP,

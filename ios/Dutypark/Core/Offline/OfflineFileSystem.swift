@@ -1,8 +1,7 @@
 import Foundation
 
-/// Narrow filesystem seam used by the offline stores. Keeping this protocol
-/// small lets tests use a temporary root (or an in-memory implementation)
-/// without weakening the production file protection and atomic-write policy.
+/// Filesystem seam for the offline stores: tests can use a temporary root without
+/// weakening the production file protection and atomic-write policy.
 nonisolated protocol OfflineFileSystem: Sendable {
     func createDirectory(at url: URL) throws
     func read(from url: URL) throws -> Data
@@ -30,9 +29,8 @@ nonisolated struct LocalOfflineFileSystem: OfflineFileSystem, Sendable {
     }
 
     func write(_ data: Data, to url: URL) throws {
-        // Data.write(.atomic) writes a sibling temporary file and replaces the
-        // destination, so a killed process cannot leave a partially encoded
-        // JSON document behind.
+        // `.atomic` replaces the destination, so a killed process cannot leave
+        // partially encoded JSON.
         try data.write(to: url, options: [.atomic])
         try FileManager.default.setAttributes(
             [.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication],

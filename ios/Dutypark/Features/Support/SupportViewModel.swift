@@ -1,9 +1,7 @@
 import Combine
 import Foundation
 
-/// The three sections of the support screen. Guests only ever see `form`: both histories
-/// need a session, and the signed-out screen stays the public contact page App Review
-/// 1.2 asks for.
+/// Guests only ever see `form`: both histories need a session.
 nonisolated enum SupportTab: String, Hashable, CaseIterable, Identifiable, Sendable {
     case form
     case history
@@ -40,8 +38,7 @@ final class SupportViewModel: ObservableObject {
     @Published private(set) var isLoadingReports = false
     @Published private(set) var isLoadingMoreReports = false
     @Published private(set) var reportLoadFailed = false
-    /// Tracked per report rather than as one flag: each row carries its own control, so
-    /// withdrawing one report must not disable the others.
+    /// Per report, so withdrawing one does not disable the controls of the others.
     @Published private(set) var cancelingReportIDs: Set<UUID> = []
     @Published var reportCancelErrorKey: String?
 
@@ -71,9 +68,8 @@ final class SupportViewModel: ObservableObject {
         isSignedIn
     }
 
-    /// A member is answered in the app, so no reply address is asked for: the server
-    /// records the account e-mail when the account has one. A guest has nowhere else to
-    /// be answered, so the field stays required there.
+    /// Members are answered in the app and the server records their account e-mail, if any. A
+    /// guest has nowhere else to be answered, so the field is required there.
     var showsEmailField: Bool {
         !isSignedIn
     }
@@ -106,8 +102,7 @@ final class SupportViewModel: ObservableObject {
             && !content.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
-    /// Selects a support section after the user commits a different tab. The guard keeps
-    /// picker rebindings and programmatic no-ops silent.
+    /// The guard keeps picker rebindings and programmatic no-ops silent.
     func selectTab(_ tab: SupportTab) {
         guard isSignedIn, selectedTab != tab else { return }
         selectedTab = tab
@@ -155,8 +150,7 @@ final class SupportViewModel: ObservableObject {
             content = ""
             didSubmit = true
             hapticCenter.emit(.success)
-            // The list on screen no longer contains every inquiry, so the next visit to
-            // the history tab has to fetch the first page again.
+            // The loaded list misses the new inquiry, so the history tab has to fetch again.
             hasLoadedInquiries = false
         } catch {
             errorKey = Self.errorKey(for: error)
@@ -268,9 +262,8 @@ final class SupportViewModel: ObservableObject {
         cancelingReportIDs.contains(id)
     }
 
-    /// Withdraws one open report. The server answers with the updated row, which replaces
-    /// the one on screen in place: the reporter keeps the pages they already loaded
-    /// instead of being sent back to the top of the list.
+    /// The server answers with the updated row, which replaces the one on screen so the pages
+    /// already loaded stay.
     func cancelReport(id: UUID) async {
         guard let report = reports.first(where: { $0.id == id }),
               MyReportPresentation.canCancel(report),
@@ -293,8 +286,7 @@ final class SupportViewModel: ObservableObject {
         }
     }
 
-    /// The confirmation replaces the form, so writing again has to restore it without
-    /// losing the reply address the sender already confirmed.
+    /// Keeps the reply address the sender already confirmed.
     func startNewInquiry() {
         didSubmit = false
         errorKey = nil
@@ -313,8 +305,7 @@ final class SupportViewModel: ObservableObject {
         return nil
     }
 
-    /// Mirrors the server's `@Email` acceptance closely enough to catch typos locally;
-    /// the server stays the authority.
+    /// Catches typos locally; the server's `@Email` check stays the authority.
     nonisolated static func isValidEmail(_ value: String) -> Bool {
         guard value.count <= 255,
               !value.contains(where: \.isWhitespace)
@@ -330,8 +321,8 @@ final class SupportViewModel: ObservableObject {
         return true
     }
 
-    /// Jakarta `@Size` measures a Java string in UTF-16 code units. Preserve complete
-    /// Swift characters while keeping the encoded value within that same server limit.
+    /// Jakarta `@Size` counts UTF-16 code units, so the limit does too, without splitting a
+    /// Swift character.
     nonisolated static func limited(_ value: String, maximumUTF16Length: Int) -> String {
         guard value.utf16.count > maximumUTF16Length else { return value }
 
@@ -356,8 +347,8 @@ final class SupportViewModel: ObservableObject {
         }
     }
 
-    /// The one failure worth naming is a report the server no longer considers open: the
-    /// list on screen was simply stale, so retrying would fail the same way.
+    /// A report the server no longer considers open gets its own message: the list was stale, so
+    /// retrying would fail the same way.
     nonisolated static func cancelErrorKey(for error: Error) -> String {
         guard let apiError = error as? APIError else { return "support.reports.cancel.error" }
         return switch apiError {
@@ -374,9 +365,8 @@ final class SupportViewModel: ObservableObject {
         ProcessInfo.processInfo.arguments.contains("-ui-testing-authenticated")
     }
 
-    /// Authenticated UI testing never reaches the network, so the history tab has to be
-    /// served locally. One answered and one waiting inquiry cover every badge and both
-    /// detail states.
+    /// UI testing never reaches the network. One answered and one waiting inquiry cover every
+    /// badge and both detail states.
     private func loadUITestingFixture() {
         inquiries = [
             MyInquiryDTO(
@@ -460,8 +450,8 @@ nonisolated enum MyInquiryPresentation {
         inquiry.hasAnswer ? "support.history.answered" : "support.history.awaiting"
     }
 
-    /// The server sends a `LocalDateTime`, so the value is parsed without assuming a
-    /// time zone and rendered as a plain calendar date.
+    /// The server's `LocalDateTime` has no time zone, so it is read and shown in the device
+    /// time zone.
     static func date(
         _ value: LocalDateTimeValue,
         locale: Locale = AppLocalization.locale
@@ -504,15 +494,12 @@ nonisolated enum MyReportPresentation {
         }
     }
 
-    /// A withdrawal takes back a review that has not happened yet, so only a report still
-    /// waiting for one offers it. The server enforces the same rule with
-    /// `report.cancel.notOpen`.
+    /// The server enforces the same rule with `report.cancel.notOpen`.
     static func canCancel(_ report: MyReportDTO) -> Bool {
         report.status == .open
     }
 
-    /// Whether the row explains that the outcome itself stays private. A withdrawn report
-    /// was never acted on, so the notice would be about nothing.
+    /// The notice says the outcome itself stays private. A withdrawn report was never acted on.
     static func showsPrivacyNotice(_ report: MyReportDTO) -> Bool {
         switch report.status {
         case .resolved, .dismissed: true
@@ -528,8 +515,7 @@ nonisolated enum MyReportPresentation {
         }
     }
 
-    /// The reason keeps the wording the reporter already read in the report sheet, so it
-    /// comes from the report catalog rather than being duplicated here.
+    /// Same wording as the report sheet, so it comes from the report catalog.
     static func reasonText(_ reason: ReportReason) -> String {
         ReportLocalization.text(reason.titleKey)
     }

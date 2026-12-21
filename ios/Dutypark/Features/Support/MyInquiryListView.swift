@@ -1,8 +1,5 @@
 import SwiftUI
 
-/// The member-only half of the support screen: every inquiry the signed-in member sent,
-/// with the administrator's answer once it has been written. Rows expand in place so the
-/// full text and the reply stay on the same screen as the form tab.
 struct MyInquiryListView: View {
     @ObservedObject var model: SupportViewModel
     @State private var expandedInquiryID: UUID?

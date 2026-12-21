@@ -8,10 +8,7 @@ import jakarta.validation.constraints.Size
 import java.time.LocalDateTime
 import java.util.UUID
 
-/**
- * 로그인 회원은 회신 이메일을 보내지 않는다. 답변을 앱 안에서 읽으므로 서버가 계정 이메일을 대신 기록한다.
- * 비회원 문의는 답변을 보낼 곳이 이메일뿐이므로 여전히 필수다.
- */
+/** 이메일은 답변을 보낼 곳이 이메일뿐인 비회원 문의에만 필수다. 회원이 보내지 않으면 계정 이메일을 기록한다. */
 data class CreateInquiryRequest(
     @field:Email @field:Size(max = 255) val email: String? = null,
     @field:Size(max = 100) val subject: String? = null,

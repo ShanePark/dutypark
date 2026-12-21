@@ -4,10 +4,8 @@ import { memberInitials } from '@/utils/memberName'
 
 const props = defineProps<{ name: string }>()
 
-// A member name for a narrow slot. It draws the full name and switches to the
-// initials only while the full name overflows the slot; a name without initials
-// stays whole for the slot's own ellipsis. The slot's class supplies the
-// overflow styles (overflow: hidden, nowrap) this relies on.
+// Shows the initials only while the full name overflows the slot; a name without initials
+// keeps the slot's ellipsis. The slot's class must supply overflow: hidden and nowrap.
 const label = shallowRef<HTMLElement | null>(null)
 const initials = computed(() => memberInitials(props.name))
 const abbreviated = ref(false)

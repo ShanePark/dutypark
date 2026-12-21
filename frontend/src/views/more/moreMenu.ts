@@ -39,10 +39,7 @@ export function buildMoreMenuGroups(options: { isAdmin: boolean }): MoreMenuItem
 /** The profile card at the top of the more page is the entry point to the account page. */
 export const MORE_PROFILE_PATH = '/member'
 
-/**
- * Destinations reachable from the more page. The footer keeps its more tab active
- * while the user is on any of them, so both stay in sync from this single list.
- */
+/** The footer keeps its more tab active while the user is on any of these destinations. */
 export const MORE_MENU_PATHS: string[] = [
   MORE_PROFILE_PATH,
   ...buildMoreMenuGroups({ isAdmin: true })

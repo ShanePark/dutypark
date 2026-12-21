@@ -640,8 +640,7 @@ nonisolated enum TeamManageCopy {
     }
 }
 
-/// Title and button copy for every Team confirmation panel: the title asks about
-/// the target, the confirm button is a short verb, and cancel is always 취소.
+/// Titles ask about the target and confirm buttons are a short verb.
 nonisolated enum TeamConfirmationCopyKind: CaseIterable, Hashable, Sendable {
     case removeMember
     case assignManager
@@ -735,8 +734,6 @@ nonisolated enum TeamManageConfirmationCopy {
 }
 
 extension View {
-    /// Every team modal with a form asks the same question before throwing away
-    /// unsaved edits, so the copy and the wiring live in one place.
     func teamDiscardConfirmation(
         isPresented: Binding<Bool>,
         discard: @escaping () -> Void
@@ -1251,7 +1248,6 @@ private struct TeamMemberSearchView: View {
                     .lineLimit(1)
             }
             Spacer(minLength: DPSpacing.extraSmall)
-            // Sized like the friend search row action: the touch target is the visible button.
             Button {
                 DPHapticCenter.shared.emit(.routine)
                 withoutPresentationAnimation { candidateToAdd = member }
@@ -1635,8 +1631,6 @@ nonisolated enum TeamManageModalLogic {
     }
 }
 
-/// The form picker label used across the app: the value in the text colour with an up-down
-/// chevron, rather than the system's tinted menu label.
 private func teamMenuLabel(_ value: String) -> some View {
     HStack(spacing: DPSpacing.small) {
         Text(verbatim: value)

@@ -61,8 +61,7 @@ function handleSearchClick() {
       class="flex items-center min-w-0"
       :class="showBack ? 'gap-0 sm:gap-1.5' : 'gap-1.5'"
     >
-      <!-- Back (only when viewing someone else's calendar). Keep the chevron narrow
-           so the member identity remains visible on small screens, like iOS. -->
+      <!-- Kept narrow, so the member identity remains visible on small screens. -->
       <button
         v-if="showBack"
         type="button"
@@ -73,9 +72,7 @@ function handleSearchClick() {
         <ChevronLeft class="h-4 w-4 sm:h-6 sm:w-6" />
       </button>
 
-      <!-- The identity itself opens the member actions, so the header needs no
-           separate overflow button. The photo stays beside the compact back control
-           on mobile, matching the iOS member identity bar. -->
+      <!-- The identity itself opens the member actions, so there is no overflow button. -->
       <OverflowMenu
         v-if="showMemberMenu"
         :menu-label="t('report.actions.menu')"

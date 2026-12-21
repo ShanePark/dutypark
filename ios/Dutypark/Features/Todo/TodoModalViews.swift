@@ -47,8 +47,7 @@ enum TodoDestructiveConfirmation: Equatable, Identifiable {
     }
 }
 
-/// The detail header's muted line: `{author} · {date time} 작성`, naming the viewer's
-/// own to-do as theirs.
+/// The header's muted line: `{author} · {date time} 작성`.
 nonisolated enum TodoDetailHeader {
     static func createdBy(_ todo: TodoDTO, timestamp: String, locale: Locale? = nil) -> String {
         let author = todo.isTagged ? todo.owner : todoLocalized("todo.detail.authorSelf", locale: locale)
@@ -61,8 +60,8 @@ nonisolated enum TodoDetailHeader {
     }
 }
 
-/// The phone property table's horizontal budget. The view lays out with these
-/// values, so a test can check that the participants summary fits on the narrowest phone.
+/// The view lays out with these values, so a test can check that the participants summary fits on
+/// the narrowest phone.
 nonisolated enum TodoDetailPropertyLayout {
     // Literal values: the spacing tokens are main-actor isolated.
     static let bodyInset: CGFloat = 16
@@ -71,7 +70,6 @@ nonisolated enum TodoDetailPropertyLayout {
     static let summaryLeadingSpacing: CGFloat = 6
     static let summaryTrailingSpacing: CGFloat = 6
 
-    /// The width left for the participants summary beside its label, the avatar stack and the chevron.
     static func participantsSummaryWidth(
         panelWidth: CGFloat,
         labelWidth: CGFloat,
@@ -97,7 +95,7 @@ nonisolated enum TodoConfirmationPolicy {
     }
 }
 
-/// Web-style, content-fitting Todo detail panel presented inside `DPModalOverlay`.
+/// Presented inside `DPModalOverlay`.
 struct TodoDetailModal: View {
     @ObservedObject var model: TodoViewModel
     let todo: TodoDTO
@@ -224,8 +222,7 @@ struct TodoDetailModal: View {
                     isConfirming: isConfirming,
                     isSaving: model.isSaving
                 ),
-                // The confirmation buttons already provide their press feedback;
-                // do not add a second tick when the panel itself closes.
+                // The confirmation buttons already give their own press feedback.
                 dismissHaptic: nil
             ) { availableSize, confirmationDismiss in
                 DPConfirmationPanel(
@@ -359,8 +356,6 @@ struct TodoDetailModal: View {
         currentTodo.status
     }
 
-    /// The 상태 row's value: the status menu while the viewer can change it online,
-    /// otherwise a read-only badge.
     @ViewBuilder
     private var statusControl: some View {
         if model.canPerformOnlineMutations {
@@ -428,10 +423,7 @@ struct TodoDetailModal: View {
                     .textSelection(.enabled)
             }
 
-            // `AttachmentGallery` performs its own remote list request in its
-            // task. Cached Calendar details are read-only offline, so do not
-            // mount the gallery until the model is bound to an online session.
-            // The gallery labels itself with the attachment count; no second heading.
+            // The gallery requests its list once mounted, so keep it out of offline details.
             if todo.hasAttachments, model.canPerformOnlineMutations {
                 AttachmentGallery(model: gallery)
             }
@@ -440,13 +432,11 @@ struct TodoDetailModal: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// Everyone involved, author first. Read from the board's copy so a save shows at once.
+    /// Read from the board's copy so a save shows at once.
     private var participants: [TodoParticipant] {
         TodoMemberTagAdapter.detailParticipants(of: currentTodo, accountID: accountID, accountPhoto: accountPhoto)
     }
 
-    /// The phone's label-left property table. The 상태 row holds the one status control;
-    /// the footer keeps only the actions.
     private var propertyTable: some View {
         Grid(alignment: .leading, horizontalSpacing: TodoDetailPropertyLayout.columnSpacing, verticalSpacing: 0) {
             propertyRow(todoLocalized("todo.field.status")) {
@@ -461,8 +451,7 @@ struct TodoDetailModal: View {
                 }
             }
             propertyDivider
-            // The 담당자 row expands in place into the checklist, which lists every
-            // participant, so the collapsed 참여자 row steps aside while editing.
+            // The checklist lists every participant, so the 참여자 row is hidden while editing.
             if assigneeEditor.isEditing {
                 GridRow {
                     propertyLabel(todoLocalized("todo.field.assignees"))
@@ -546,9 +535,7 @@ struct TodoDetailModal: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// The assignees with 변경, or only + 담당자 지정 when nobody is assigned. Either one
-    /// edits them in place. Every participant can change them; offline the editor
-    /// opens and Done reports why it cannot save.
+    /// Stays available offline: the editor opens and Done reports why it cannot save.
     @ViewBuilder
     private var assigneesValue: some View {
         let assigneeItems = TodoMemberTagAdapter.detailAssigneeItems(of: currentTodo, accountID: accountID)
@@ -611,7 +598,6 @@ struct TodoDetailModal: View {
         }
     }
 
-    /// One button: the avatar stack, the summary and a chevron open the participants sheet.
     /// The gaps follow `TodoDetailPropertyLayout`, so "Me and 4 others" fits on a 375pt phone.
     private var participantsValue: some View {
         let summary = TodoParticipantSummary.text(for: participants)
@@ -703,8 +689,6 @@ struct TodoDetailModal: View {
         }
     }
 
-    /// Reporting remains available for tagged Todos, while tag removal stays a
-    /// primary footer action instead of being hidden behind this menu.
     private var reportMenu: some View {
         Menu {
             Button(role: .destructive) {
@@ -724,7 +708,6 @@ struct TodoDetailModal: View {
             }
             .accessibilityIdentifier("todo.detail.report")
         } label: {
-            // Outlined like the leave action beside it, so the pair reads as one row.
             Image(systemName: "ellipsis")
                 .font(.system(size: 17, weight: .semibold))
                 .foregroundStyle(DPColor.textSecondary)
@@ -746,8 +729,6 @@ struct TodoDetailModal: View {
 
 }
 
-/// The 상태 row's menu button: the status dot, its label and a chevron in a bordered field.
-/// While a change is pending the dot gives way to a spinner.
 private struct TodoDetailStatusMenuLabel: View {
     @Environment(\.isEnabled) private var isEnabled
 
@@ -788,8 +769,7 @@ private struct TodoDetailStatusMenuLabel: View {
     }
 }
 
-/// Edit is the neutral half of the Edit/Delete pair, outlined exactly like the D-Day detail's
-/// Edit. The style emits the routine press feedback, so the action adds none.
+/// The style emits the routine press feedback, so the action adds none.
 private struct TodoModalBorderedAction: View {
     let title: String
     let systemImage: String
@@ -817,9 +797,8 @@ private struct TodoModalBorderedAction: View {
     }
 }
 
-/// Delete only opens a confirmation, so it is outlined like the D-Day detail's
-/// Delete; the red fill belongs to that confirmation's final action. The style emits the
-/// `.warning` press feedback, so the action adds none.
+/// Outlined because it only opens a confirmation; the red fill belongs to that confirmation's
+/// final action. The style emits the `.warning` press feedback, so the action adds none.
 private struct TodoModalDestructiveAction: View {
     let title: String
     let systemImage: String
@@ -836,8 +815,7 @@ private struct TodoModalDestructiveAction: View {
     }
 }
 
-/// Leaving a shared to-do reads as a warning at rest: danger text on the danger tint.
-/// It only opens a confirmation, and the style emits the `.warning` press feedback.
+/// Only opens a confirmation. The style emits the `.warning` press feedback.
 private struct TodoModalLeaveAction: View {
     let title: String
     let systemImage: String
@@ -855,8 +833,8 @@ private struct TodoModalLeaveAction: View {
     }
 }
 
-/// The icon and title shared by Edit and Delete. Each symbol gets the same fixed box, so a
-/// taller glyph such as the trash can cannot push its title off the neighbouring baseline.
+/// Each symbol gets the same fixed box, so a taller glyph such as the trash can cannot push its
+/// title off the neighbouring baseline.
 private struct TodoModalActionContent: View {
     static let iconSize: CGFloat = 20
 

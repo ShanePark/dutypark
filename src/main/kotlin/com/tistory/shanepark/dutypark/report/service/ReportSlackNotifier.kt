@@ -39,9 +39,6 @@ class ReportSlackNotifier(
         )
     }
 
-    /**
-     * 대기열에 있던 신고가 신고자 손으로 내려갔다는 기록. 처리할 일이 줄어드는 쪽이라 눈에 띄게 하지 않는다.
-     */
     fun reportCanceled(report: ContentReport) {
         slackEventNotifier.send(
             SlackEvent(

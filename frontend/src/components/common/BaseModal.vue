@@ -72,10 +72,9 @@ const panelClasses = computed(() => [
   props.panelClass,
 ])
 
-// A text-selection drag that starts inside the panel and ends on the overlay
-// makes the overlay the click event's target (the nearest common ancestor of the
-// differing mousedown/mouseup targets). Track where the press began so a click that
-// merely *ended* on the overlay does not count as a backdrop click.
+// A text-selection drag that starts inside the panel and ends on the overlay makes the
+// overlay the click target (nearest common ancestor), so only close on a click that also
+// began there.
 let pressStartedOnOverlay = false
 
 function handleBackdrop(eventType: ModalBackdropEvent) {
@@ -114,8 +113,7 @@ function handlePanelFocusIn(event: FocusEvent) {
     return
   }
 
-  // Wait out the soft keyboard's opening animation: only once the visual
-  // viewport has settled does the panel know how much room is left to scroll into.
+  // The visual viewport settles only after the soft keyboard has finished opening.
   cancelFocusScroll()
   focusScrollTimer = setTimeout(() => {
     focusScrollTimer = undefined

@@ -2,19 +2,17 @@ import SwiftUI
 
 /// Where the month header puts its three slots inside a container of a given width.
 ///
-/// The capsule is centred on the container and never shrinks. Each side gets the same room
-/// beside it, whatever the other side holds, so the capsule stays put across screens whose
-/// side items differ. The container reaches `marginOutset` past the bar's margin on each side;
-/// the leading item starts at the container's edge, the trailing item stays at the margin.
+/// The capsule is centred and never shrinks, and each side gets the same room whatever the other
+/// holds, so it stays put across screens. The container reaches `marginOutset` past the bar's
+/// margin on each side; the leading item starts at the container's edge, the trailing item at
+/// the margin.
 nonisolated struct DPMonthHeaderPlacement: Equatable, Sendable {
-    /// Gap kept between a side item and the capsule. The capsule's border and shadow make a
-    /// narrower gap read as the member name touching it.
+    /// A narrower gap reads as the member name touching the capsule's border and shadow.
     static let capsuleSpacing: CGFloat = 6
 
-    /// How far the header reaches into the bar's 16pt margin: down to the `DPSpacing.small`
-    /// (8pt) inset of the content below, so the leading item lines up with it instead of
-    /// crowding the capsule. The bar still drops touches inside its margin, so a control in a
-    /// side item keeps clear of the outset. A literal because the design tokens are main-actor
+    /// How far the header reaches into the bar's 16pt margin, so the leading item lines up with
+    /// the `DPSpacing.small` inset of the content below. The bar still drops touches there, so a
+    /// control in a side item keeps clear of it. A literal because the tokens are main-actor
     /// isolated.
     static let marginOutset: CGFloat = 8
 
@@ -38,12 +36,9 @@ nonisolated struct DPMonthHeaderPlacement: Equatable, Sendable {
     }
 }
 
-/// The navigation-bar header of the month-capsule screens: a leading item, the month capsule
-/// and a trailing item in one principal toolbar item.
-///
-/// As separate leading/principal/trailing items, the bar centred the capsule only when it fit
-/// between the side items and otherwise slid it, so the capsule moved with the side items'
-/// widths. Hosting all three here keeps the capsule on the bar's centre.
+/// The navigation-bar header of the month-capsule screens: a leading item, the month capsule and
+/// a trailing item in one principal toolbar item. With separate toolbar items the bar slides the
+/// capsule off its centre whenever it does not fit between the side items.
 struct DPMonthHeaderBar<Leading: View, Center: View, Trailing: View>: View {
     private let leading: Leading
     private let center: Center

@@ -22,8 +22,7 @@ async function refreshDropdownNotifications() {
     return
   }
 
-  // Opening the bell counts as reading the notifications the user came to see,
-  // so every notification that was unread at open time is marked read on close.
+  // Opening the bell counts as reading, so what was unread then is marked read on close.
   shouldMarkAllReadOnClose =
     notificationStore.hasUnread ||
     notificationStore.recentNotifications.some(n => !n.isRead)
@@ -44,8 +43,7 @@ function closeDropdown() {
     emit('toggle', false)
   }
 
-  // An admin acting as a managed account is only looking, so closing must not
-  // consume the member's unread notifications.
+  // An admin acting as a managed account must not mark the member's notifications read.
   if (markAll && !authStore.isImpersonating) {
     void notificationStore.markAllAsRead()
   }

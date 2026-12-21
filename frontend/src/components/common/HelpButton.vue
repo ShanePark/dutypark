@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { Info } from '@lucide/vue'
 
-// The label names the panel this opens: the glyph alone cannot say which screen
-// the help is about.
+// Accessible name: the glyph alone cannot say which screen the help is about.
 defineProps<{
   label: string
 }>()

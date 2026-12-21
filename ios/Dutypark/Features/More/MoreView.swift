@@ -8,8 +8,8 @@ nonisolated enum MoreMenuItem: String, CaseIterable, Hashable, Sendable {
     case settings
     case logout
 
-    // Grouped the way the web "more" menu separates global shortcuts, service
-    // entries and the destructive action.
+    // Grouped like the web "more" menu: global shortcuts, service entries, destructive
+    // action.
     static func visibleGroups() -> [[Self]] {
         [
             [.friends, .notifications],
@@ -49,8 +49,7 @@ nonisolated enum MoreMenuItem: String, CaseIterable, Hashable, Sendable {
 
     var title: String {
         switch self {
-        // The menu entry names the screen it opens, which is friend management; the home
-        // dashboard's own panel keeps the shorter "friends" wording.
+        // Names the friend management screen it opens, unlike the home panel's "friends".
         case .friends:
             RootChromeLocalization.social("social.title")
         case .notifications:
@@ -67,8 +66,7 @@ nonisolated enum MoreMenuItem: String, CaseIterable, Hashable, Sendable {
     }
 }
 
-/// Identity shown by the "more" profile card. It reuses the authenticated session's
-/// member so opening the tab never triggers another member request.
+/// Reuses the session's member so opening the tab never triggers another member request.
 nonisolated struct MoreProfileSummary: Equatable, Sendable {
     let memberID: MemberID
     let name: String
@@ -84,8 +82,7 @@ nonisolated struct MoreProfileSummary: Equatable, Sendable {
         self.profilePhotoVersion = profilePhotoVersion
     }
 
-    /// Members are always named on the server, but an empty name must still leave the
-    /// card with a readable label.
+    /// The server always sends a name; the fallback keeps the card readable without one.
     var displayName: String {
         name.isEmpty ? RootChromeLocalization.localizable("root.menu.myInfo") : name
     }
@@ -124,7 +121,6 @@ struct MoreView: View {
         .background(DPColor.backgroundSecondary)
     }
 
-    /// Service documents and the build stay reachable without competing with the menu.
     private var footer: some View {
         VStack(spacing: 0) {
             HStack(spacing: DPSpacing.small) {
@@ -267,8 +263,7 @@ private struct MoreMenuRow: View {
     }
 }
 
-/// A small outlined capsule drawn inside the 44pt hit area. The link already emits its
-/// routine tap haptic, so this style only adds the pressed tint.
+/// The link already emits its tap haptic, so this style only adds the pressed tint.
 private struct MoreFooterLinkStyle: ButtonStyle {
     private static let pillHeight: CGFloat = 34
 

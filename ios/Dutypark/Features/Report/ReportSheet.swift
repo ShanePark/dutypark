@@ -13,9 +13,9 @@ struct ReportSheet: View {
 
     private let maximumHeight: CGFloat
     private let onDismissabilityChange: (Bool) -> Void
-    /// Reported once, right before the sheet closes, when the accepted report also
-    /// blocked the reported member. The host may no longer be allowed to show what it is
-    /// showing, so it decides where the reporter lands.
+    /// Called once, right before the sheet closes, when the report blocked the member too. The
+    /// host may no longer be allowed to show its content, so it decides where the reporter
+    /// lands.
     private let onBlocked: () -> Void
     private let dismiss: () -> Void
 
@@ -56,8 +56,8 @@ struct ReportSheet: View {
             ReportLocalization.text("report.success.title"),
             isPresented: $showsSuccess
         ) {
-            // The outcome reaches the host while the cover is still up, so the host's own
-            // dismissal callback already knows whether it has to leave.
+            // The outcome reaches the host before the dismissal, so its own dismissal callback
+            // already knows whether it has to leave.
             Button(ReportLocalization.text("report.ok"), role: .cancel) {
                 if model.didBlock { onBlocked() }
                 dismiss()
@@ -68,8 +68,7 @@ struct ReportSheet: View {
     }
 
     private var header: some View {
-        // The authorized `dismiss` closure comes from `DPModalOverlay`, which owns
-        // the routine haptic for an immediate modal dismissal.
+        // The authorized `dismiss` closure comes from `DPModalOverlay`, which owns the haptic.
         DPModalHeader(
             Text(verbatim: ReportLocalization.text("report.title")),
             isCloseDisabled: model.isSubmitting,
@@ -89,8 +88,8 @@ struct ReportSheet: View {
                 .accessibilityIdentifier("report.target")
 
             ReportFormSection(title: ReportLocalization.text("report.field.reason")) {
-                // The form picker label the app uses elsewhere: the value in the text colour and
-                // an up-down chevron, rather than the system's tinted menu label.
+                // The app's form picker label: the value is in the text colour, not the system's
+                // menu tint.
                 Menu {
                     Picker(selection: Binding(
                         get: { model.reason },

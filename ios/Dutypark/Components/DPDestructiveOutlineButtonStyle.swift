@@ -1,10 +1,8 @@
 import SwiftUI
 
-/// Destructive intent that is not yet final, such as a detail's Delete that only
-/// opens a confirmation. It mirrors `DPOutlineButtonStyle` in danger colours, so the
-/// red fill of `DPDestructiveButtonStyle` stays reserved for the confirming action.
-/// `isTinted` fills it with the danger tint instead of the page colour, for an action
-/// that should read as a warning at rest, such as leaving a shared to-do.
+/// For a destructive action that is not final, such as a detail's Delete that only opens
+/// a confirmation; `DPDestructiveButtonStyle` is reserved for the confirming action.
+/// `isTinted` adds the danger tint at rest, such as for leaving a shared to-do.
 struct DPDestructiveOutlineButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
     var isTinted = false

@@ -1,10 +1,7 @@
 import { AppWindow, Globe, Monitor, MonitorSmartphone, Smartphone, Tablet } from '@lucide/vue'
 import type { RefreshTokenDto } from '@/types'
 
-/**
- * The client type is read loosely: a missing value, or anything other than a
- * known app value, renders as a browser session.
- */
+/** A missing or unknown client type renders as a browser session. */
 type SessionClientSource = Pick<RefreshTokenDto, 'userAgent'> & { clientType?: string }
 
 export function isAppSession(token: SessionClientSource): boolean {
@@ -28,8 +25,8 @@ const DESKTOP_OS = /^(mac ?os|windows|linux|ubuntu|fedora|debian|chrome ?os)/i
 const DESKTOP_DEVICE = /^(apple macintosh|desktop|linux desktop|chromebook)$/i
 
 /**
- * The backend's parser (YAUAA) names Macs "Apple Macintosh" and Windows PCs "Desktop", so the device field
- * alone cannot tell a desktop from a phone; the OS decides, and the device name only separates tablets.
+ * The backend's parser (YAUAA) names Macs "Apple Macintosh" and Windows PCs "Desktop", so the OS decides
+ * before the device name, which only comes first for tablets.
  */
 export function sessionDeviceIcon(token: Pick<RefreshTokenDto, 'userAgent'>) {
   const os = token.userAgent?.os ?? ''

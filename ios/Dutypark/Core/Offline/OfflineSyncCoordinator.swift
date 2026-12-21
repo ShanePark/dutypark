@@ -6,9 +6,8 @@ nonisolated protocol OfflineSyncTransport: Sendable {
     func createTodo(_ request: TodoRequest) async throws -> TodoDTO
 }
 
-/// The production transport deliberately uses the same APIClient as the
-/// feature repositories. Its authentication-failure handler is therefore
-/// preserved, including the SessionStore logout/purge path for a final 401.
+/// The production transport uses the same APIClient as the feature repositories, so a
+/// final 401 still takes the SessionStore logout/purge path.
 nonisolated struct APIOfflineSyncTransport: OfflineSyncTransport {
     let client: APIClient
 
@@ -44,8 +43,6 @@ nonisolated struct OfflineSyncAccountState: Equatable, Sendable {
 }
 
 extension Notification.Name {
-    /// Account-specific completion notification. The fixed-name one posted
-    /// alongside it is what the calendar and Todo views observe.
     static func offlineSyncDidComplete(accountID: MemberID) -> Notification.Name {
         Notification.Name("offlineSyncDidComplete.\(accountID)")
     }
@@ -110,25 +107,21 @@ final class OfflineSyncCoordinator: ObservableObject {
         accountStates[accountID] ?? OfflineSyncAccountState()
     }
 
-    /// Exposes the durable retry deadline to focused tests and diagnostics.
-    /// The task itself remains private and cancellable at the account boundary.
+    /// For tests and diagnostics.
     func scheduledRetryDate(for accountID: MemberID) -> Date? {
         retryDeadlineByAccount[accountID]
     }
 
-    /// Called when the authenticated root disappears (logout, account switch,
-    /// or an auth purge). In-flight requests cannot always be cancelled at the
-    /// URLSession layer, so the generation guard below prevents their result
-    /// from mutating a newly authenticated account's local queue.
+    /// Called on logout, account switch or auth purge. In-flight requests cannot
+    /// always be cancelled, so the generation guard keeps their result out of a new
+    /// account's queue.
     func cancel(accountID: MemberID) {
         cancellationGenerationByAccount[accountID, default: 0] &+= 1
         retryTasks[accountID]?.cancel()
         retryTasks[accountID] = nil
         retryDeadlineByAccount[accountID] = nil
-        // Remove the complete snapshot at the account boundary. Otherwise a
-        // subsequent account could inherit this account's queue counters in
-        // the shared offline banner. The generation bump prevents an
-        // in-flight drain from re-inserting the old snapshot.
+        // Remove the whole snapshot, or the next account would inherit this one's
+        // queue counters in the shared offline banner.
         accountStates[accountID] = nil
         if activeAccountID == accountID {
             activeAccountID = nil
@@ -162,9 +155,8 @@ final class OfflineSyncCoordinator: ObservableObject {
         )
     }
 
-    /// Reopens all permanently failed writes for an explicit user retry.
-    /// The queue is made pending even while offline; a later path/foreground
-    /// event can then drain it without requiring the user to press retry again.
+    /// Entries become pending even while offline, so a later path or foreground event
+    /// can drain them without another press of retry.
     func retryPermanentFailures(
         accountID: MemberID,
         networkStatus: OfflineNetworkStatus? = nil
@@ -223,10 +215,9 @@ final class OfflineSyncCoordinator: ObservableObject {
         }
     }
 
-    /// Drains eligible operations in creation order. The path monitor is only a
-    /// guard against known-disconnected starts; request errors still determine
-    /// whether we back off, stop for authentication, or permanently fail an
-    /// operation.
+    /// Drains in creation order. The path monitor only blocks known-disconnected
+    /// starts; request errors decide whether to back off, stop for authentication, or
+    /// fail an operation.
     func synchronize(
         accountID: MemberID,
         networkStatus: OfflineNetworkStatus = .satisfied
@@ -264,9 +255,8 @@ final class OfflineSyncCoordinator: ObservableObject {
         guard !state(for: accountID).isSyncing else { return }
         updateState(for: accountID) { $0.isSyncing = true }
         defer {
-            // A logout/account switch clears the snapshot and increments the
-            // generation. Do not recreate that snapshot from an old task's
-            // defer after the account boundary has moved on.
+            // A logout or account switch cleared the snapshot; an old task must not
+            // recreate it.
             if isGenerationCurrent(
                 accountID: accountID,
                 expectedGeneration: generation
@@ -293,14 +283,10 @@ final class OfflineSyncCoordinator: ObservableObject {
             case .succeeded:
                 didSucceed = true
             case .retry:
-                // A transient transport/server error should leave the entry in
-                // the queue and stop this run; the next trigger observes the
-                // durable deadline rather than hammering the API.
+                // Stop this run; the next trigger observes the durable deadline
+                // rather than hammering the API.
                 shouldStop = true
             case .unauthorized:
-                // APIClient has already invoked its configured auth handler;
-                // SessionStore owns that auth boundary and may purge this
-                // account's queue. Stop without writing retry metadata here.
                 shouldStop = true
             case .permanentFailure:
                 // Validation/permission errors are isolated to this operation;
@@ -367,9 +353,8 @@ final class OfflineSyncCoordinator: ObservableObject {
                     operationID: entry.operationID
                 )
             } catch {
-                // The server accepted or reconciled the create, but the local
-                // delete failed. Keep the operation in the queue so the next
-                // plain create remains safe under the server's content-based
+                // The server has the create but the local delete failed. Keep the
+                // entry: sending it again is safe under the server's content-based
                 // duplicate policy.
                 await recordRetry(
                     entry,
@@ -430,9 +415,8 @@ final class OfflineSyncCoordinator: ObservableObject {
         switch error {
         case .server(status: 401, _),
              .serverWithDetails(status: 401, _, _):
-            // APIClient invokes the configured authentication handler before
-            // returning this error. Never write a retry deadline here: logout
-            // may have just purged the account directory.
+            // APIClient has already invoked the authentication handler. Never write
+            // retry metadata here: logout may have just purged the account directory.
             return .unauthorized
         case .server(let status, _),
              .serverWithDetails(let status, _, _):
@@ -516,8 +500,7 @@ final class OfflineSyncCoordinator: ObservableObject {
                 generation: cancellationGenerationByAccount[entry.accountID, default: 0]
             )
         } catch {
-            // The queue may have been purged by the authentication handler.
-            // Do not recreate it with a retry task.
+            // The auth handler may have purged the queue; do not recreate it.
         }
     }
 
@@ -548,8 +531,7 @@ final class OfflineSyncCoordinator: ObservableObject {
         guard request.memberId == accountID else {
             throw OfflineSyncRequestError.accountMismatch
         }
-        // The operation ID identifies only the local outbox entry. It is not
-        // part of the server request body or headers.
+        // The operation ID is outbox-local: it is not in the request body or headers.
         return ScheduleSaveDTO(
             id: request.id,
             memberId: request.memberId,
@@ -568,8 +550,6 @@ final class OfflineSyncCoordinator: ObservableObject {
     private func normalizedTodoRequest(
         _ request: TodoRequest
     ) throws -> TodoRequest {
-        // The operation ID identifies only the local outbox entry. It is not
-        // part of the server request body or headers.
         return TodoRequest(
             title: request.title,
             content: request.content,

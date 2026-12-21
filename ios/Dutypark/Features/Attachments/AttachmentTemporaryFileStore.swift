@@ -1,8 +1,7 @@
 import Foundation
 
-/// The temporary files used to preview or share private attachments.  This is
-/// deliberately separate from the offline cache: attachment downloads are
-/// not durable app data and must be removed at every session boundary.
+/// Temporary files for previewing or sharing private attachments. They are separate from
+/// the offline cache and must be removed at every session boundary.
 nonisolated protocol AttachmentTemporaryFilePurging: Sendable {
     func purge() async
 }

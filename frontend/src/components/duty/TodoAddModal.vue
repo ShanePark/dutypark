@@ -857,8 +857,7 @@ function onUploadError(message: string) {
     border-left: 1px solid var(--dp-border-primary);
     padding-left: 1.25rem;
     gap: 0.5rem;
-    /* The rail scrolls inside a fixed-height modal. Fading its lower edge shows that more
-       follows instead of cutting a line in half; the padding lets the last item scroll clear. */
+    /* The fade shows that the rail scrolls on, and the padding lets the last item scroll clear. */
     padding-bottom: 1.5rem;
     -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 1.5rem), transparent);
     mask-image: linear-gradient(to bottom, #000 calc(100% - 1.5rem), transparent);
@@ -887,9 +886,7 @@ function onUploadError(message: string) {
     max-width: 100%;
   }
 
-  /* The options rail is deliberately denser than the full ScheduleForm. It keeps the inline
-     selector readable while leaving enough room for the date and attachment controls beside the
-     large content field. */
+  /* Denser than ScheduleForm, so the date and attachment controls fit beside the content field. */
   .todo-add-modal-side-section {
     gap: 0.25rem;
   }
@@ -1061,7 +1058,7 @@ function onUploadError(message: string) {
   box-shadow: 0 0 0 3px var(--dp-success-ring);
 }
 
-/* Keep the compact status cards touch-sized on narrow screens after the shared card defaults. */
+/* After the shared card defaults, so the status cards stay touch-sized on narrow screens. */
 @media (max-width: 639px) {
   .todo-add-modal-content-input {
     height: 7rem;

@@ -60,10 +60,8 @@ final class SessionStore: ObservableObject {
     @Published private(set) var serverSessionWarning: ServerSessionWarningPresentation?
     @Published private(set) var authenticationTransitionFailure: AuthenticationTransitionFailurePresentation?
 
-    /// Identifies the currently authenticated credentials for views that may
-    /// outlive a login/logout transition. A new login receives a new
-    /// generation even when it is for the same member, so delayed cleanup
-    /// callbacks cannot be mistaken for work from the current session.
+    /// Nil unless signed in. A new login gets a new generation even for the same member, so
+    /// delayed callbacks are not mistaken for work from the current session.
     var authenticationSessionGenerationForCurrentAccount: UInt64? {
         guard case .authenticated = state else { return nil }
         return authenticationSessionGeneration
@@ -129,10 +127,9 @@ final class SessionStore: ObservableObject {
                 )
             } else {
                 await invalidateAuthenticationContext()
-                // Keep local data until the user explicitly chooses guest.
-                // `continueAsGuestAfterRestoreFailure` owns that terminal
-                // purge; purging here would cancel and clear the same
-                // account boundary a second time.
+                // Keep local data until the user chooses guest:
+                // `continueAsGuestAfterRestoreFailure` owns that purge, and purging here too
+                // would clear the same account twice.
                 state = .restoreFailed
             }
         } catch {
@@ -150,17 +147,14 @@ final class SessionStore: ObservableObject {
         await restore()
     }
 
-    /// Re-checks an offline authenticated session after connectivity returns.
-    /// Transient failures intentionally keep the cached session visible; an
-    /// explicit unauthenticated response follows the same purge path as a
-    /// normal session failure.
+    /// Transient failures keep the cached session visible; an explicit unauthenticated response
+    /// follows the same purge path as a normal session failure.
     func revalidate() async {
         guard case .authenticated(let currentMember) = state,
               availability == .offline
         else { return }
-        // `restore()` can outlive a login/logout transition.  The generation
-        // and member snapshot bind its result to the offline session that
-        // started the request.
+        // `restore()` can outlive a login or logout, so its result is bound to the offline
+        // session that started the request.
         let expectedGeneration = authenticationSessionGeneration
         let expectedMemberID = currentMember.id
 
@@ -195,13 +189,9 @@ final class SessionStore: ObservableObject {
         }
     }
 
-    /// Refreshes the lightweight member identity after an authenticated
-    /// mutation changes account-level fields (for example, creating a team).
-    /// The refresh is deliberately scoped to the current account so a late
-    /// status response cannot overwrite a replacement login. If the status
-    /// request is temporarily unavailable, or its JWT-backed team claim is
-    /// stale, an optional just-created team is patched into the current member
-    /// so dependent screens do not retain the old team state.
+    /// Bound to the current account so a late response cannot overwrite a replacement login. A
+    /// just-created team is patched in when the status request fails or its JWT-backed team
+    /// claim is stale.
     @discardableResult
     func refreshCurrentMember(fallbackTeam: TeamDTO? = nil) async -> Bool {
         guard case .authenticated(let currentMember) = state,
@@ -381,14 +371,9 @@ final class SessionStore: ObservableObject {
         await terminateSession(reportServerFailure: true)
     }
 
-    /// Completes the irreversible local side of account deletion after the server
-    /// accepted the deletion job (or reports that the account is already pending).
-    ///
-    /// When the completion started in a view that can outlive an auth
-    /// transition, the expected account and generation bind the cleanup to the
-    /// session that initiated it. The optional callback runs while the session
-    /// boundary is locked, so account-scoped notification cleanup cannot race a
-    /// replacement login.
+    /// Call after the server accepted the deletion or reports it already pending. The expected
+    /// account and generation bind the cleanup to the session that started it. The callback
+    /// runs while the session boundary is locked, so it cannot race a replacement login.
     @discardableResult
     func completeAccountDeletion(
         expectedMemberID: MemberID,
@@ -406,9 +391,8 @@ final class SessionStore: ObservableObject {
         isTerminatingSession = true
         defer { finishSessionTermination() }
 
-        // Snapshot the account before the first await. `isTerminatingSession`
-        // makes login/switch transitions wait until this whole boundary is
-        // complete, while the snapshot keeps the purge target explicit.
+        // Fix the purge target before the first await. `isTerminatingSession` makes login and
+        // switch transitions wait until this whole boundary is complete.
         let member = memberForCurrentState
         if let receipt {
             do {
@@ -450,18 +434,15 @@ final class SessionStore: ObservableObject {
         clearAccountDeletionReceipt()
     }
 
-    /// Clears the account-deletion receipt from both memory and persistence.
-    /// The presentation is also dismissed so a later guest session cannot show
-    /// a status screen for a receipt that no longer exists.
+    /// The presentation is also dismissed, so a later guest session cannot show a status screen
+    /// for a receipt that no longer exists.
     func clearAccountDeletionReceipt() {
         accountDeletionAcceptedPresentation = nil
         accountDeletionReceiptStore.clear()
         accountDeletionReceipt = nil
     }
 
-    /// Clears a receipt only when the caller still belongs to the session that
-    /// owned the deletion flow. This prevents a late callback from removing a
-    /// replacement account's receipt.
+    /// The guard keeps a late callback from removing a replacement account's receipt.
     @discardableResult
     func clearAccountDeletionReceipt(
         expectedMemberID: MemberID,
@@ -542,9 +523,8 @@ final class SessionStore: ObservableObject {
             if let previousMember = transition.previousMember {
                 await terminateFailedAuthenticationTransition(for: previousMember.id)
             } else {
-                // A guest impersonation attempt has no prior cookie owner to
-                // invalidate; still clear credentials partially installed by
-                // the failed transition before preserving the thrown error.
+                // No prior cookie owner to invalidate, but the failed transition may have
+                // installed some credentials.
                 await clearFailedAuthenticationTransition()
             }
             authenticationTransitionFailure = .impersonationFailed
@@ -570,10 +550,8 @@ final class SessionStore: ObservableObject {
         } catch {
             guard isCurrentAuthenticationTransition(transition) else { return }
             pendingDestination = nil
-            // Restoring the original account is a terminal server-side
-            // transition. Keep the existing policy of ending the local
-            // session, while avoiding a second cancellation of the account
-            // whose sync was stopped before the auth call.
+            // The server-side transition is terminal, so the policy is to end the local session
+            // on failure. Its sync was already cancelled before the auth call.
             await terminateSession(
                 reportServerFailure: true,
                 syncAlreadyCancelledFor: transition.previousMember?.id
@@ -763,10 +741,9 @@ final class SessionStore: ObservableObject {
         UserDefaults.standard.removeObject(forKey: Self.impersonationExpirationKey)
     }
 
-    /// Stops the previous account's work before any auth API is allowed to
-    /// replace its cookies. Clearing the request context first also makes an
-    /// in-flight failure from the old account harmless while the transition
-    /// waits for cancellation to finish.
+    /// Stops the previous account's work before an auth API is allowed to replace its cookies.
+    /// Clearing the request context first makes an in-flight failure from the old account
+    /// harmless.
     private func beginAuthenticationTransition() async -> AuthenticationTransitionContext {
         await waitForSessionTermination()
         let previousMember = memberForCurrentState
@@ -781,10 +758,9 @@ final class SessionStore: ObservableObject {
         )
     }
 
-    /// An authenticated account must not be restored after an auth transition
-    /// has changed cookies, even when the auth request failed after partially
-    /// installing the replacement credentials.  Clear only local state here:
-    /// a server logout could be sent with the replacement account's cookies.
+    /// The failed request may have partially installed the replacement credentials, so the old
+    /// account must not be restored. Clear only local state: a server logout could be sent with
+    /// the replacement account's cookies.
     private func terminateFailedAuthenticationTransition(for memberID: MemberID) async {
         guard !isTerminatingSession else { return }
         isTerminatingSession = true
@@ -829,9 +805,8 @@ final class SessionStore: ObservableObject {
     private func beginAuthenticationSession(
         for member: LoginMember
     ) -> AuthenticationSessionContext {
-        // A successful authentication starts a fresh credential generation.
-        // Stop any prior model-backed discard task before the new context is
-        // published; its durable session IDs remain available for retry below.
+        // Stop prior discard tasks before the new context is published; their durable session
+        // IDs remain available for a retry.
         TodoAttachmentDiscardCoordinator.shared.cancelAll()
         authenticationSessionGeneration &+= 1
         DutyparkWidgetRefreshService.invalidate()
@@ -846,10 +821,8 @@ final class SessionStore: ObservableObject {
         authenticationSessionGeneration &+= 1
         let generation = authenticationSessionGeneration
         DutyparkWidgetRefreshService.invalidate()
-        // Attachment discard requests retain only account-scoped session IDs,
-        // but a model-backed request must not continue after auth cookies are
-        // invalidated. The durable record remains for the same account to
-        // retry after a later login.
+        // A discard request must not continue after its auth cookies are invalidated. The
+        // durable record remains for the same account to retry after a later login.
         TodoAttachmentDiscardCoordinator.shared.cancelAll()
         await authService.invalidateAuthenticationSession()
         return generation
@@ -886,10 +859,8 @@ final class SessionStore: ObservableObject {
         if case .authenticated(let authenticatedMember) = state {
             currentMember = authenticatedMember
         } else {
-            // A process can be relaunched after a crash or an interrupted
-            // logout with a regular snapshot but no in-memory authenticated
-            // state.  A successful login as another account must still clear
-            // that account's feature cache and outbox.
+            // After a crash or an interrupted logout there can be a snapshot but no in-memory
+            // account; a login as another account must still clear its cache and outbox.
             currentMember = await offlineSessionStore.load(at: nil)
         }
         guard let currentMember,

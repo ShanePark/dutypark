@@ -3,8 +3,7 @@ import SwiftUI
 enum DPMonthCapsuleMetrics {
     static let height: CGFloat = 44
 
-    /// Each arrow is a square as tall as the capsule. A narrower segment pushes the circle
-    /// off-centre from the capsule's rounded end.
+    /// A narrower segment pushes the circle off-centre from the capsule's rounded end.
     static let segmentSize: CGFloat = height
 
     /// Leaves an even 6pt inset between the circle and the capsule's edge.
@@ -27,12 +26,11 @@ struct DPMonthCapsuleArrow {
     let action: () -> Void
 }
 
-/// Previous month, year-month and next month joined into one capsule, matching the web
-/// calendar's month navigator. Touch never hovers, so the arrows paint their circles at rest:
-/// the circles are what separate the segments.
+/// Matches the web calendar's month navigator. Touch never hovers, so the arrows paint their
+/// circles at rest.
 ///
-/// The month change itself owns its haptic, so the arrows stay silent on press; the
-/// year-month action carries whatever feedback its screen already gives.
+/// The month change owns its haptic, so the arrows stay silent on press; the year-month action
+/// carries whatever feedback its screen already gives.
 struct DPMonthCapsule: View {
     let yearMonth: String
     var monthFontSize: CGFloat = DPMonthCapsuleMetrics.monthFontSize
@@ -82,9 +80,9 @@ struct DPMonthCapsule: View {
     private var monthButton: some View {
         Button(action: onMonthTap) {
             HStack(spacing: DPMonthCapsuleMetrics.monthSpacing) {
-                // The app font has no tabular figures, so `monospacedDigit()` does nothing and
-                // the capsule would resize with every month. Reserve the width of the same
-                // label drawn with its widest digit instead.
+                // The app font has no tabular figures, so `monospacedDigit()` does nothing;
+                // the widest digits are reserved so the capsule does not resize with every
+                // month.
                 Text(verbatim: Self.widestDigitTemplate(for: yearMonth))
                     .hidden()
                     .overlay { Text(verbatim: yearMonth) }
@@ -131,8 +129,7 @@ private struct DPMonthCapsuleArrowStyle: ButtonStyle {
     }
 }
 
-/// The pressed year-month tints the whole capsule, which the button's own style cannot reach,
-/// so the style hands its pressed state up to the capsule.
+/// The pressed year-month tints the whole capsule, which the button's own style cannot reach.
 private struct DPMonthCapsuleMonthStyle: ButtonStyle {
     @Binding var isPressed: Bool
 

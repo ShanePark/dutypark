@@ -410,7 +410,7 @@ function handleTagClick(schedule: Schedule) {
   box-shadow: 0 4px 12px var(--dp-accent-ring);
 }
 
-/* Show only title when dragging - applies to all items in drag mode */
+/* While dragging, every item shows only its title. */
 .is-dragging .schedule-item .flex-1 > *:not(:first-child),
 .is-dragging .schedule-item .schedule-action-row {
   display: none !important;

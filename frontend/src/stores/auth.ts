@@ -74,7 +74,6 @@ export const useAuthStore = defineStore('auth', () => {
   const sessionCheckFailed = ref(false)
   const impersonationExpiresAt = ref<number | null>(loadImpersonationExpiresAt())
 
-  // Impersonation state derived from user's JWT token
   const isImpersonating = computed(() => user.value?.isImpersonating ?? false)
 
   const isLoggedIn = computed(() => user.value !== null)

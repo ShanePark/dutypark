@@ -92,8 +92,7 @@ nonisolated struct PublicReleaseNote: Decodable, Equatable, Identifiable, Sendab
     }
 }
 
-/// Resolves the `ko`/`en` value that the server's localized endpoints (public content and
-/// policies) accept.
+/// The `ko`/`en` value that the server's localized endpoints (public content, policies) accept.
 nonisolated enum PublicContentLocaleResolver {
     static var current: String {
         locale(languageCode: AppLocalization.locale.identifier)
@@ -129,8 +128,8 @@ nonisolated struct PublicContentSymbol: Equatable, Sendable {
 nonisolated enum PublicContentPresentation {
     static let fallbackSymbol = "book.closed.fill"
 
-    /// The design vocabulary shared with the web client. It changes only when the vocabulary
-    /// itself changes - guide content changes ship in the canonical content file alone.
+    /// Shared with the web client. It changes only when the vocabulary itself changes; guide
+    /// content changes ship in the canonical content file alone.
     private static let guideSymbols: [String: String] = [
         "home": "house.fill",
         "calendar": "calendar",
