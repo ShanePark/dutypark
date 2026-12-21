@@ -7,6 +7,7 @@ import java.util.UUID
 data class ScheduleMemberSnapshot(val id: Long, val name: String)
 data class ScheduleAttachmentSnapshot(val id: UUID, val originalFilename: String, val orderIndex: Int)
 
+/** Stored in the edit history, so it identifies members by id only and must not hold their names. */
 data class ScheduleSnapshot(
     val content: String,
     val displayContent: String,
@@ -15,7 +16,7 @@ data class ScheduleSnapshot(
     val endDateTime: LocalDateTime,
     val visibility: Visibility,
     val ownerMemberId: Long,
-    val tags: List<ScheduleMemberSnapshot>,
+    val tagIds: List<Long>,
     val attachments: List<ScheduleAttachmentSnapshot>,
 ) {
     fun hasNotifiableChanges(other: ScheduleSnapshot): Boolean =
@@ -26,7 +27,6 @@ data class ScheduleSnapshot(
 data class ScheduleRevisionEvidence(
     val version: Long,
     val actorId: Long?,
-    val actorName: String?,
     val source: String,
     val editedAt: LocalDateTime,
     val snapshot: ScheduleSnapshot,

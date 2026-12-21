@@ -50,14 +50,8 @@ class Schedule(
     @Column(name = "created_by_id")
     var createdById: Long? = null
 
-    @Column(name = "created_by_name", length = 50)
-    var createdByName: String? = null
-
     @Column(name = "last_edited_by_id")
     var lastEditedById: Long? = null
-
-    @Column(name = "last_edited_by_name", length = 50)
-    var lastEditedByName: String? = null
 
     @Column(name = "last_edited_at")
     var lastEditedAt: LocalDateTime? = null

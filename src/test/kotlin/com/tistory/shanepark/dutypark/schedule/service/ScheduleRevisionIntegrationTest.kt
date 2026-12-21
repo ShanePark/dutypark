@@ -1,6 +1,9 @@
 package com.tistory.shanepark.dutypark.schedule.service
 
 import com.tistory.shanepark.dutypark.DutyparkIntegrationTest
+import com.tistory.shanepark.dutypark.member.accountdeletion.worker.AccountDeletionDatabaseCleaner
+import com.tistory.shanepark.dutypark.member.domain.entity.Member
+import com.tistory.shanepark.dutypark.member.domain.dto.MemberPreviewDto
 import com.tistory.shanepark.dutypark.schedule.domain.dto.ScheduleSaveDto
 import com.tistory.shanepark.dutypark.schedule.domain.entity.Schedule
 import com.tistory.shanepark.dutypark.schedule.domain.enums.ParsingTimeStatus
@@ -33,6 +36,8 @@ class ScheduleRevisionIntegrationTest : DutyparkIntegrationTest() {
     lateinit var attachments: AttachmentRepository
     @Autowired
     lateinit var attachmentService: AttachmentService
+    @Autowired
+    lateinit var accountCleaner: AccountDeletionDatabaseCleaner
 
     @Test
     fun `saving an actual edit exposes its version and actual editor`() {
@@ -206,6 +211,81 @@ class ScheduleRevisionIntegrationTest : DutyparkIntegrationTest() {
             scheduleService.updateSchedule(loginMember(participant), request.copy(id = schedule.id, content = "Unauthorized"))
         }
         assertThat(schedule.version).isEqualTo(1)
+    }
+
+    @Test
+    fun `stored history identifies tagged members by id and holds no member name`() {
+        val owner = TestData.member
+        val firstFriend = TestData.member2
+        val secondFriend = memberRepository.save(Member("dummy3", "dummy3@duty.park", "pass"))
+        makeThemFriend(owner, firstFriend)
+        makeThemFriend(owner, secondFriend)
+        val schedule = scheduleService.createSchedule(loginMember(owner),
+            request().copy(tagFriendIds = listOf(secondFriend.id!!, firstFriend.id!!))).schedule
+
+        val stored = revisions.findAllByScheduleIdOrderByVersionAsc(schedule.id).single().snapshotJson
+
+        assertThat(objectMapper.readTree(stored)["tagIds"]?.values()?.map { it.asLong() })
+            .containsExactly(firstFriend.id, secondFriend.id)
+        assertThat(stored).doesNotContain("\"tags\"", owner.name, firstFriend.name, secondFriend.name)
+    }
+
+    @Test
+    fun `creator and editor show their current name and an empty name once their account is deleted`() {
+        val owner = TestData.member
+        val manager = TestData.member2
+        val schedule = scheduleCreatedAndEditedBy(manager)
+        memberRepository.findById(manager.id!!).orElseThrow().name = "renamed"
+        flushAndClear()
+
+        assertThat(calendarEntry(owner, schedule).createdBy).isEqualTo(calendarEntry(owner, schedule).lastEditedBy)
+        assertThat(calendarEntry(owner, schedule).lastEditedBy?.name).isEqualTo("renamed")
+        assertThat(basicInfoMember(owner, schedule, "lastEditedBy").name).isEqualTo("renamed")
+
+        accountCleaner.clean(listOf(manager.id!!), emptyList())
+        flushAndClear()
+
+        val entry = calendarEntry(owner, schedule)
+        val deletedAccount = MemberPreviewDto(id = manager.id, name = "")
+        assertThat(entry.createdBy).isEqualTo(deletedAccount)
+        assertThat(entry.lastEditedBy).isEqualTo(deletedAccount)
+        assertThat(basicInfoMember(owner, schedule, "createdBy")).isEqualTo(deletedAccount)
+        assertThat(basicInfoMember(owner, schedule, "lastEditedBy")).isEqualTo(deletedAccount)
+    }
+
+    @Test
+    fun `delegated edits are still recognized after the editor account is deleted`() {
+        val owner = TestData.member
+        val manager = TestData.member2
+        val schedule = scheduleCreatedAndEditedBy(manager)
+
+        accountCleaner.clean(listOf(manager.id!!), emptyList())
+        flushAndClear()
+
+        assertThat(revisionService.delegatedScheduleIds(listOf(schedule.id))).containsExactly(schedule.id)
+        assertThat(calendarEntry(owner, schedule).canReport).isTrue()
+        assertThat(calendarEntry(owner, schedule).canBlockWithReport).isFalse()
+    }
+
+    private fun scheduleCreatedAndEditedBy(manager: Member): Schedule {
+        makeThemFriend(TestData.member, manager)
+        makeManagerRelation(manager, TestData.member)
+        val schedule = scheduleService.createSchedule(loginMember(manager), request()).schedule
+        scheduleService.updateSchedule(loginMember(manager), request().copy(id = schedule.id, description = "Delegated edit"))
+        flushAndClear()
+        return schedule
+    }
+
+    private fun calendarEntry(viewer: Member, schedule: Schedule) =
+        scheduleService.findSchedulesByYearAndMonth(loginMember(viewer), TestData.member.id!!, 2026, 11)
+            .flatMap { it }.single { it.id == schedule.id }
+
+    private fun basicInfoMember(viewer: Member, schedule: Schedule, key: String) =
+        scheduleService.getScheduleBasicInfo(loginMember(viewer), schedule.id)[key] as MemberPreviewDto
+
+    private fun flushAndClear() {
+        em.flush()
+        em.clear()
     }
 
     private fun request(): ScheduleSaveDto {

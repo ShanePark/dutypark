@@ -27,7 +27,7 @@ class ScheduleUpdateNotificationListener(
     @EventListener
     @Transactional(propagation = Propagation.MANDATORY)
     fun handleScheduleUpdated(event: ScheduleUpdatedEvent) {
-        if (event.before.tags.isEmpty() && event.after.tags.isEmpty()) return
+        if (event.before.tagIds.isEmpty() && event.after.tagIds.isEmpty()) return
         val changes = ScheduleNotificationChangesDto.between(event.scheduleId, event.scheduleVersion, event.before, event.after)
         if (changes.changedFields.isEmpty()) return
 
@@ -37,7 +37,7 @@ class ScheduleUpdateNotificationListener(
             scheduleVersion = event.scheduleVersion,
             changedFields = changes.changedFields,
         )
-        val retainedTags = event.before.tags.map { it.id }.toSet().intersect(event.after.tags.map { it.id }.toSet())
+        val retainedTags = event.before.tagIds.intersect(event.after.tagIds.toSet())
         val recipients = (retainedTags + event.ownerId) - event.actorId
         recipients.forEach { recipientId ->
             if (blockService.isBlockedEitherWay(event.actorId, recipientId) ||

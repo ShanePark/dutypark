@@ -70,6 +70,8 @@ class AccountDeletionDatabaseCleaner(
 
         update("update team set admin_id = null where admin_id in (:memberIds)", memberParams)
         update("update member set team_id = null where id in (:memberIds)", memberParams)
+        // The foreign key only clears the member id; the name would stay in the row.
+        update("delete from admin_action_log where target_member_id in (:memberIds) and report_id is null", memberParams)
         update("delete from member where id in (:memberIds)", memberParams)
     }
 

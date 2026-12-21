@@ -1,5 +1,7 @@
 package com.tistory.shanepark.dutypark.member.accountdeletion.worker
 
+import com.tistory.shanepark.dutypark.admin.domain.entity.AdminActionLog
+import com.tistory.shanepark.dutypark.admin.domain.enums.AdminActionType
 import com.tistory.shanepark.dutypark.attachment.domain.entity.Attachment
 import com.tistory.shanepark.dutypark.attachment.domain.entity.AttachmentUploadSession
 import com.tistory.shanepark.dutypark.attachment.domain.enums.AttachmentContextType
@@ -291,6 +293,31 @@ class AccountDeletionWorkerIntegrationTest {
     }
 
     @Test
+    fun `cleaner removes admin logs about the deleted member unless a report needs them`() {
+        val team = persist(Team("log-${shortId()}"))
+        val deleted = persist(member("deleted", team))
+        val remaining = persist(member("remaining", team))
+        val withoutReport = persist(adminLog(actor = remaining, target = deleted, reportId = null))
+        val withReport = persist(adminLog(actor = remaining, target = deleted, reportId = UUID.randomUUID()))
+        val asActor = persist(adminLog(actor = deleted, target = remaining, reportId = null))
+        em.flush()
+
+        databaseCleaner.clean(listOf(deleted.id!!), emptyList())
+
+        assertThat(count("admin_action_log", "id = :id", mapOf("id" to withoutReport.id!!))).isZero()
+        assertThat(count(
+            "admin_action_log",
+            "id = :id and target_member_id is null and target_member_name = :name",
+            mapOf("id" to withReport.id!!, "name" to deleted.name),
+        )).isEqualTo(1)
+        assertThat(count(
+            "admin_action_log",
+            "id = :id and actor_id is null and actor_name = :name",
+            mapOf("id" to asActor.id!!, "name" to deleted.name),
+        )).isEqualTo(1)
+    }
+
+    @Test
     fun `worker retries after file cleanup failure and completes idempotently`() {
         val fileCleanerMock = mock<AccountDeletionFileCleaner>()
         val databaseCleanerMock = mock<AccountDeletionDatabaseCleaner>()
@@ -423,6 +450,17 @@ class AccountDeletionWorkerIntegrationTest {
         email = "$prefix-${UUID.randomUUID()}@duty.park",
         password = "encoded-password",
     ).also { it.team = team }
+
+    private fun adminLog(actor: Member, target: Member, reportId: UUID?) = AdminActionLog(
+        actor = actor,
+        actorName = actor.name,
+        targetMember = target,
+        targetMemberName = target.name,
+        reportId = reportId,
+        action = AdminActionType.SUSPEND_MEMBER,
+        reason = null,
+        details = null,
+    )
 
     private fun shortId(): String = UUID.randomUUID().toString().take(8)
 

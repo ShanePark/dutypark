@@ -260,6 +260,12 @@
     "en": "Edit schedule",
     "web": ["duty.schedule.dayDetail.editBadge"]
   },
+  "duty.schedule.deletedMember": {
+    "ko": "탈퇴한 회원",
+    "en": "Deleted account",
+    "web": ["duty.schedule.deletedMember"],
+    "ios": ["Calendar/calendar.schedule.deletedMember"]
+  },
   "duty.schedule.fields.attachments": {
     "ko": "첨부파일",
     "en": "Attachments",

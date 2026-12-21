@@ -90,7 +90,55 @@ final class CalendarDayPresentationPolicyTests: XCTestCase {
         XCTAssertEqual(tags.map(\.isAuthor), [true, false])
     }
 
-    /// A tagger whose account is gone is remembered by name alone.
+    /// The server keeps only the id of a creator whose account was deleted and sends an
+    /// empty name; the owner must not be named as the author in their place.
+    func testADeletedCreatorIsLabelledAsTheAuthor() {
+        var tagged = schedule(
+            isTagged: true,
+            owner: "Owner",
+            taggedByMember: preview(id: 3, name: "Owner"),
+            tags: [member(id: 2, name: "Friend")]
+        )
+        tagged.createdBy = preview(id: 9, name: "")
+
+        let tags = ScheduleTagDisplayPolicy.displayTags(for: tagged, calendarMemberID: 1)
+
+        XCTAssertEqual(tags.map(\.name), [CalendarLocalization.text("calendar.schedule.deletedMember"), "Friend"])
+        XCTAssertEqual(tags.map(\.memberID), [9, 2])
+        XCTAssertEqual(tags.map(\.isAuthor), [true, false])
+        XCTAssertFalse(tags[0].hasProfilePhoto)
+    }
+
+    func testACreatorWhoStillHasAnAccountKeepsTheirName() {
+        var tagged = schedule(isTagged: true, taggedByMember: preview(id: 3, name: "Owner"))
+        tagged.createdBy = preview(id: 9, name: "Creator", hasProfilePhoto: true, version: 4)
+
+        let tags = ScheduleTagDisplayPolicy.displayTags(for: tagged, calendarMemberID: 1)
+
+        XCTAssertEqual(tags.map(\.name), ["Creator"])
+        XCTAssertTrue(tags[0].hasProfilePhoto)
+        XCTAssertEqual(tags[0].profilePhotoVersion, 4)
+    }
+
+    func testADeletedLastEditorIsLabelled() throws {
+        var edited = schedule()
+        edited.createdBy = preview(id: 1, name: "Owner")
+        edited.lastEditedBy = preview(id: 9, name: "")
+
+        let editor = try XCTUnwrap(edited.distinctLastEditor)
+        let tag = ScheduleTagDisplayPolicy.item(for: editor)
+
+        XCTAssertEqual(tag.name, CalendarLocalization.text("calendar.schedule.deletedMember"))
+        XCTAssertEqual(tag.memberID, 9)
+        XCTAssertFalse(tag.isAuthor)
+    }
+
+    func testTheDeletedAccountLabelIsTranslated() {
+        XCTAssertEqual(CalendarLocalization.text("calendar.schedule.deletedMember", locale: .korean), "탈퇴한 회원")
+        XCTAssertEqual(CalendarLocalization.text("calendar.schedule.deletedMember", locale: .english), "Deleted account")
+    }
+
+    /// An unknown tagger leaves the owner's name as all there is to show.
     func testATaggerWithoutAMemberFallsBackToTheOwnersName() {
         let tags = ScheduleTagDisplayPolicy.displayTags(
             for: schedule(isTagged: true, owner: "Gone", taggedByMember: nil),

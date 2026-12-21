@@ -6,6 +6,7 @@ import com.tistory.shanepark.dutypark.attachment.domain.enums.AttachmentContextT
 import com.tistory.shanepark.dutypark.attachment.repository.AttachmentRepository
 import com.tistory.shanepark.dutypark.attachment.service.StoragePathResolver
 import com.tistory.shanepark.dutypark.common.exceptions.BadRequestException
+import com.tistory.shanepark.dutypark.member.accountdeletion.worker.AccountDeletionDatabaseCleaner
 import com.tistory.shanepark.dutypark.member.block.repository.MemberBlockRepository
 import com.tistory.shanepark.dutypark.member.domain.entity.Member
 import com.tistory.shanepark.dutypark.report.domain.dto.CreateReportRequest
@@ -59,6 +60,9 @@ class ReportServiceIntegrationTest : DutyparkIntegrationTest() {
 
     @Autowired
     lateinit var storagePathResolver: StoragePathResolver
+
+    @Autowired
+    lateinit var accountCleaner: AccountDeletionDatabaseCleaner
 
     @Test
     fun `report member stores member snapshot`() {
@@ -303,6 +307,56 @@ class ReportServiceIntegrationTest : DutyparkIntegrationTest() {
         assertThat(evidence["snapshot"]["description"].asText()).isEqualTo("Delegated edit")
         assertThat(evidence["fieldAuthors"]["description"]["actorId"].asLong()).isEqualTo(TestData.member2.id)
         assertThat(evidence["fieldAuthors"]["startDateTime"]["actorId"].asLong()).isEqualTo(TestData.member.id)
+    }
+
+    @Test
+    fun `schedule evidence names members as they are at report time and keeps its stored shape`() {
+        val owner = TestData.member2
+        val tagged = memberRepository.save(Member("tagged", "tagged@duty.park", "pass"))
+        val editor = memberRepository.save(Member("editor", "editor@duty.park", "pass"))
+        val former = memberRepository.save(Member("former", "former@duty.park", "pass"))
+        val schedule = saveSchedule(owner, content = "Shared", description = "Original")
+        schedule.createdById = editor.id
+        schedule.addTag(tagged)
+        schedule.addTag(former)
+        revisionService.recordCreation(schedule, LoginMember(id = editor.id!!, name = editor.name))
+        listOf(former, editor).forEach { actor ->
+            val before = revisionService.capture(schedule)
+            schedule.description = "Edited by ${actor.id}"
+            revisionService.recordChange(schedule, before, LoginMember(id = actor.id!!, name = actor.name))
+        }
+        flushAndClear()
+        reload(owner).name = "owner-now"
+        reload(tagged).name = "tagged-now"
+        reload(editor).name = "editor-now"
+        accountCleaner.clean(listOf(former.id!!), emptyList())
+        flushAndClear()
+
+        val reportId = reportService.createReport(TestData.member.id!!,
+            CreateReportRequest(ReportTargetType.SCHEDULE, schedule.id.toString(), ReportReason.SPAM)).id
+        flushAndClear()
+        reload(editor).name = "editor-later"
+        flushAndClear()
+
+        val evidence = objectMapper.readTree(contentReportRepository.findById(reportId).orElseThrow().scheduleEvidence)
+        assertThat(evidence.propertyNames()).containsExactlyInAnyOrder(
+            "version", "snapshot", "owner", "createdBy", "history", "fieldAuthors")
+        assertThat(evidence["snapshot"].propertyNames()).containsExactlyInAnyOrder(
+            "content", "displayContent", "description", "startDateTime", "endDateTime", "visibility",
+            "ownerMemberId", "tags", "attachments")
+        assertThat(evidence["snapshot"]["tags"]).isEqualTo(objectMapper.readTree(
+            """[{"id":${tagged.id},"name":"tagged-now"},{"id":${former.id},"name":""}]"""))
+        assertThat(evidence["owner"]).isEqualTo(objectMapper.readTree("""{"id":${owner.id},"name":"owner-now"}"""))
+        assertThat(evidence["createdBy"]).isEqualTo(objectMapper.readTree("""{"id":${editor.id},"name":"editor-now"}"""))
+        val history = evidence["history"].toList()
+        assertThat(history).allSatisfy {
+            assertThat(it.propertyNames()).containsExactlyInAnyOrder(
+                "version", "actorId", "actorName", "source", "editedAt", "changedFields")
+        }
+        assertThat(history.map { it["actorId"].asLong() }).containsExactly(editor.id, former.id, editor.id)
+        assertThat(history.map { it["actorName"].stringValue(null) }).containsExactly("editor-now", null, "editor-now")
+        assertThat(history.first()["changedFields"].values().map { it.asString() }).contains("tags")
+        assertThat(evidence["fieldAuthors"]["description"]["actorName"].asString()).isEqualTo("editor-now")
     }
 
     @Test

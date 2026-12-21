@@ -87,8 +87,8 @@ class ScheduleService(
         val actors = memberRepository.findAllById(actorIds).associateBy { it.id }
         val delegatedIds = if (loginMember == null) emptySet() else revisionService.delegatedScheduleIds(sourceSchedules.keys)
         val metadata = sourceSchedules.mapValues { (_, schedule) ->
-            val creator = actorPreview(schedule.createdById, schedule.createdByName, actors)
-            val editor = actorPreview(schedule.lastEditedById, schedule.lastEditedByName, actors)
+            val creator = actorPreview(schedule.createdById, actors)
+            val editor = actorPreview(schedule.lastEditedById, actors)
             Triple(creator, editor, loginMember != null && (schedule.member.id != loginMember.id || schedule.id in delegatedIds))
         }
 
@@ -120,9 +120,10 @@ class ScheduleService(
         return array
     }
 
-    private fun actorPreview(id: Long?, name: String?, actors: Map<Long?, Member>): MemberPreviewDto? {
-        if (id == null && name == null) return null
-        return actors[id]?.toMemberPreviewDto() ?: MemberPreviewDto(id = id, name = name ?: "")
+    /** An empty name means that the member's account was deleted; clients show their own text for it. */
+    private fun actorPreview(id: Long?, actors: Map<Long?, Member>): MemberPreviewDto? {
+        if (id == null) return null
+        return actors[id]?.toMemberPreviewDto() ?: MemberPreviewDto(id = id, name = "")
     }
 
     @Transactional(readOnly = true)
@@ -146,9 +147,9 @@ class ScheduleService(
             "canBlockWithReport" to revisionService.canBlockWithReport(schedule),
             "version" to schedule.version,
             "lastEditedAt" to schedule.lastEditedAt,
-            "lastEditedBy" to actorPreview(schedule.lastEditedById, schedule.lastEditedByName,
+            "lastEditedBy" to actorPreview(schedule.lastEditedById,
                 memberRepository.findAllById(listOfNotNull(schedule.lastEditedById)).associateBy { it.id }),
-            "createdBy" to actorPreview(schedule.createdById, schedule.createdByName,
+            "createdBy" to actorPreview(schedule.createdById,
                 memberRepository.findAllById(listOfNotNull(schedule.createdById)).associateBy { it.id }),
         )
     }
@@ -190,7 +191,6 @@ class ScheduleService(
         )
 
         schedule.createdById = loginMember.id
-        schedule.createdByName = loginMember.name
         applyAiParsingPreference(schedule, scheduleSaveDto.aiTimeParsingRequested)
         scheduleRepository.save(schedule)
         syncScheduleTags(schedule, scheduleSaveDto.tagFriendIds.orEmpty(), loginMember)

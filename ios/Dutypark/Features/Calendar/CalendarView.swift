@@ -232,23 +232,32 @@ nonisolated enum ScheduleTagDisplayPolicy {
 
         guard schedule.isTagged else { return items }
 
-        if let taggedBy = schedule.createdBy ?? schedule.taggedByMember, !taggedBy.name.isEmpty {
-            let owner = DPMemberTagItem(
-                memberID: taggedBy.id,
-                name: taggedBy.name,
-                hasProfilePhoto: taggedBy.hasProfilePhoto,
-                profilePhotoVersion: taggedBy.profilePhotoVersion,
-                isAuthor: true
-            )
+        let taggedByMember = schedule.taggedByMember.flatMap { $0.name.isEmpty ? nil : $0 }
+        if let taggedBy = schedule.createdBy ?? taggedByMember {
+            let owner = item(for: taggedBy, isAuthor: true)
             if let ownerID = owner.memberID { items.removeAll { $0.memberID == ownerID } }
             items.insert(owner, at: 0)
         } else if !schedule.owner.isEmpty {
-            // A tagger whose account is gone is remembered by name alone, so the tag
-            // carries the name without a photo rather than disappearing.
+            // A schedule without a known tagger still names its owner, without a photo,
+            // rather than leaving the tag out.
             items.insert(DPMemberTagItem(memberID: nil, name: schedule.owner, isAuthor: true), at: 0)
         }
 
         return items
+    }
+
+    /// The tag for a schedule's creator or last editor. The server sends an empty name
+    /// for a member whose account was deleted, so the tag says that instead.
+    static func item(for member: MemberPreviewDTO, isAuthor: Bool = false) -> DPMemberTagItem {
+        DPMemberTagItem(
+            memberID: member.id,
+            name: member.name.isEmpty
+                ? CalendarLocalization.text("calendar.schedule.deletedMember")
+                : member.name,
+            hasProfilePhoto: member.hasProfilePhoto,
+            profilePhotoVersion: member.profilePhotoVersion,
+            isAuthor: isAuthor
+        )
     }
 }
 
@@ -2866,11 +2875,7 @@ private struct DayDetailView: View {
                     Text(CalendarLocalization.text("calendar.schedule.lastEditor"))
                         .font(DPTypography.caption)
                         .foregroundStyle(DPColor.textMuted)
-                    DPMemberTagChips(items: [DPMemberTagItem(
-                        memberID: editor.id, name: editor.name,
-                        hasProfilePhoto: editor.hasProfilePhoto,
-                        profilePhotoVersion: editor.profilePhotoVersion
-                    )], size: .regular)
+                    DPMemberTagChips(items: [ScheduleTagDisplayPolicy.item(for: editor)], size: .regular)
                     if let editedAt = schedule.lastEditedAt,
                        let date = NotificationPresentation.date(from: editedAt) {
                         Text(NotificationPresentation.absoluteDate(date))

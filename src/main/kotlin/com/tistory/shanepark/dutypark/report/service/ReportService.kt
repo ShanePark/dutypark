@@ -15,7 +15,6 @@ import com.tistory.shanepark.dutypark.report.domain.dto.CreateReportRequest
 import com.tistory.shanepark.dutypark.report.domain.dto.MyReportDto
 import com.tistory.shanepark.dutypark.report.domain.dto.ReportCreateResult
 import com.tistory.shanepark.dutypark.report.domain.dto.ScheduleReportEvidenceDto
-import com.tistory.shanepark.dutypark.schedule.domain.dto.ScheduleMemberSnapshot
 import com.tistory.shanepark.dutypark.report.domain.entity.ContentReport
 import com.tistory.shanepark.dutypark.report.domain.enums.ReportReason
 import com.tistory.shanepark.dutypark.report.domain.enums.ReportStatus
@@ -201,14 +200,15 @@ class ReportService(
                 val schedule = scheduleRepository.findByIdForUpdate(toUuid(targetId)).orElseThrow()
                 val evidence = scheduleRevisionService.evidenceFor(schedule, request.scheduleVersion ?: schedule.version)
                 val snapshot = evidence.snapshot
+                val memberIds = snapshot.tagIds + evidence.history.mapNotNull { it.actorId } +
+                    listOfNotNull(snapshot.ownerMemberId, schedule.createdById)
+                val memberNames = memberRepository.findAllById(memberIds.distinct()).associate { it.id!! to it.name }
                 ResolvedTarget(
                     owner = schedule.member,
                     scheduleVersion = evidence.version,
-                    evidence = jsonMapper.writeValueAsString(ScheduleReportEvidenceDto.of(
-                        evidence,
-                        ScheduleMemberSnapshot(schedule.member.id!!, schedule.member.name),
-                        schedule.createdById?.let { ScheduleMemberSnapshot(it, schedule.createdByName.orEmpty()) },
-                    )),
+                    evidence = jsonMapper.writeValueAsString(
+                        ScheduleReportEvidenceDto.of(evidence, schedule.createdById, memberNames)
+                    ),
                     hasDelegatedChanges = evidence.history.any {
                         it.actorId != null && it.actorId != schedule.member.id && it.source == "HUMAN"
                     },

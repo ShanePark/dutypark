@@ -1305,6 +1305,7 @@ export default {
         createBadge: 'New schedule',
         editBadge: 'Edit schedule',
       },
+      deletedMember: 'Deleted account',
       fields: {
         attachments: 'Attachments',
         description: 'Details',
