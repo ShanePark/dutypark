@@ -83,40 +83,66 @@ class ScheduleTimeParsingWorkerTest {
     }
 
     @Test
-    fun `time parsing result log includes schedule and owner id without loading member name`() {
+    fun `successful parsing log identifies the schedule without its text or the AI response`() {
         val schedule = createSchedule(content = "비공개 진료\n3시", memberName = "로그 사용자")
-        val task = ScheduleTimeParsingTask(schedule)
-        `when`(scheduleRepository.findById(schedule.id)).thenReturn(Optional.of(schedule))
-        `when`(scheduleTimeParsingService.parseScheduleTime(anyOrNull())).thenReturn(
+
+        val logMessage = logMessageOfRun(
+            schedule,
             ScheduleTimeParsingResponse(
                 result = true,
                 hasTime = true,
                 startDateTime = "2025-03-03T15:00:00",
                 endDateTime = "2025-03-03T15:00:00",
                 content = "진료 후\n확인",
-            )
+                rawResponse = "모델 원문",
+            ),
         )
+
+        assertThat(logMessage)
+            .contains(schedule.id.toString())
+            .contains(schedule.parsingGeneration.toString())
+            .contains("\"memberId\":1")
+            .contains("\"date\":\"2025-03-03\"")
+            .contains("\"time\":\"2025-03-03T15:00:00\"")
+            .contains("\"hasTime\":true")
+            .contains("\"result\":true")
+            .doesNotContain("\"memberName\"", "contentBefore", "contentAfter", "rawResponse")
+            .doesNotContain("진료", "확인", "모델 원문", "\n")
+    }
+
+    @Test
+    fun `failed parsing log keeps the schedule text and the AI response`() {
+        val schedule = createSchedule(content = "비공개 진료\n3시", memberName = "로그 사용자")
+
+        val logMessage = logMessageOfRun(
+            schedule,
+            ScheduleTimeParsingResponse(result = false, content = "진료 후\n확인", rawResponse = "모델\n원문"),
+        )
+
+        assertThat(logMessage)
+            .contains(schedule.id.toString())
+            .contains("\"contentBefore\":\"비공개 진료\\n3시\"")
+            .contains("\"contentAfter\":\"진료 후\\n확인\"")
+            .contains("\"rawResponse\":\"모델\\n원문\"")
+            .contains("\"result\":false")
+            .doesNotContain("\"memberName\"", "\n")
+    }
+
+    private fun logMessageOfRun(schedule: Schedule, response: ScheduleTimeParsingResponse): String {
+        `when`(scheduleRepository.findById(schedule.id)).thenReturn(Optional.of(schedule))
+        `when`(scheduleTimeParsingService.parseScheduleTime(anyOrNull())).thenReturn(response)
         val logger = LoggerFactory.getLogger(ScheduleTimeParsingWorker::class.java) as Logger
         val appender = ListAppender<ILoggingEvent>().apply { start() }
         logger.addAppender(appender)
 
         try {
-            worker.run(task)
+            worker.run(ScheduleTimeParsingTask(schedule))
         } finally {
             logger.detachAppender(appender)
             appender.stop()
         }
 
-        verify(scheduleRepository).findById(schedule.id)
-        val logMessage = appender.list.single().formattedMessage
-        assertThat(logMessage)
-            .contains(schedule.id.toString())
-            .contains(schedule.parsingGeneration.toString())
-            .contains("\"memberId\":1")
-            .doesNotContain("\"memberName\"")
-            .contains("비공개 진료\\n3시")
-            .contains("진료 후\\n확인")
-            .doesNotContain("\n")
+        return appender.list.single().formattedMessage
     }
 
     @Test

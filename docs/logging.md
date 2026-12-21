@@ -18,6 +18,6 @@ Do not use email to identify an actor. Do not log passwords, tokens, provider cr
 
 Include the operation, relevant resource or task IDs, outcome, and exception type or cause type. Include provider status or allowlisted error codes when available. Avoid exception messages and stack traces when they can echo request or credential data.
 
-Some existing diagnostics intentionally include user-entered schedule text and the AI parser's response. Preserve those values when they are needed to investigate parsing, but serialize the context through `auditContext` so embedded newlines and control characters cannot create extra log records. Keep those diagnostics correlated with the schedule ID, parsing generation, and owner ID.
+AI time parsing logs include user-entered schedule text and the AI parser's response only when parsing fails, because they are needed to investigate the failure. A successful parse logs only the schedule ID, parsing generation, owner ID, date, parsed time, `hasTime`, and `result`. Serialize the context through `auditContext` so embedded newlines and control characters cannot create extra log records. Keep failure diagnostics correlated with the same IDs.
 
 Preserve useful cleanup counts, API duration/status, and global request exception diagnostics. `ErrorDetectAdvisor` records the route pattern, exception types, and message-free stack frames. Keep those focused records rather than adding request bodies or generic entity dumps.

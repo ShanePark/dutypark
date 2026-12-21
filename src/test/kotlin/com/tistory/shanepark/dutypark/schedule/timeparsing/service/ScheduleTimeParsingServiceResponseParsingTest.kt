@@ -394,7 +394,7 @@ class ScheduleTimeParsingServiceResponseParsingTest {
     }
 
     @Test
-    fun `log context preserves before and after content on one escaped line`() {
+    fun `failure log context preserves before and after content on one escaped line`() {
         val request = ScheduleTimeParsingRequest(
             date = LocalDate.of(2025, 2, 28),
             content = "이재상담5시20분\n다음 줄",
@@ -404,7 +404,7 @@ class ScheduleTimeParsingServiceResponseParsingTest {
                 listOf(
                     Generation(
                         AssistantMessage(
-                            """{"result":true,"hasTime":true,"startDateTime":"2025-02-28T17:20:00","endDateTime":"2025-02-28T17:20:00","content":"이재상담\n후속"}"""
+                            """{"result":false,"hasTime":true,"startDateTime":"2025-02-28T17:20:00","endDateTime":"2025-02-28T17:20:00","content":"이재상담\n후속"}"""
                         )
                     )
                 )
@@ -425,7 +425,7 @@ class ScheduleTimeParsingServiceResponseParsingTest {
             .contains("\"memberId\":7")
             .contains("\"memberName\":\"민수\"")
             .contains("\"hasTime\":true")
-            .contains("\"result\":true")
+            .contains("\"result\":false")
             .doesNotContain("\n")
     }
 
