@@ -46,9 +46,11 @@ and does not replace App Store Connect Privacy Details.
 - Apple Push Notification service receives the device token and notification payload
   required to deliver notifications. Do not include unnecessary personal or free-form
   content in production notification payloads.
-- Google Gemini receives only the date and schedule text after the user separately opts
-  into `AI_SCHEDULE_PARSING`. Dutypark does not intentionally send member, team, or record
-  identifiers in that request. Manual schedule entry remains available.
+- Google Gemini receives only the date and title of a schedule, and only for users whose AI
+  schedule parsing is on: users who opted in to `AI_SCHEDULE_PARSING`, and members registered
+  before that consent was introduced in August 2026. Either can turn it off in settings.
+  Dutypark does not intentionally send member, team, or record identifiers in that request.
+  Manual schedule entry remains available.
 - Current Slack application events are restricted to fixed operational text, enums,
   team-managed labels (team names and duty type names), exception class names, the HTTP
   method, route pattern, and status code, short operational values such as an attempt count
@@ -82,9 +84,11 @@ behind the code. It says iOS and the web do not request the Apple name scope and
 Apple name is not sent to the server. It also does not mention:
 
 - the profile-photo copy kept with a member report, or its 180-day purge;
-- the schedule edit history, which keeps the editor's name;
+- the schedule edit history, which keeps the member IDs of the author, editors and tagged
+  members;
 - each member's last login and last activity times;
-- the admin action log, which keeps member names.
+- the admin action log, which keeps member names. Entries not linked to a report are deleted
+  with the target member's account.
 
 ## 2. Review Notes draft (English)
 
@@ -105,9 +109,10 @@ fields, never in these notes.
 > relevant shared-content flow. Dutypark applies a content filter to covered public/shared
 > text fields. The service has no public social feed.
 >
-> AI schedule parsing is optional. The first use presents a separate consent disclosure.
-> Only the selected date and schedule text are sent for parsing; manual entry remains
-> available if consent is declined or parsing fails.
+> AI schedule parsing is optional. New accounts see a separate consent disclosure before
+> first use, and users can turn the feature off in settings at any time. Only the selected
+> date and schedule title are sent for parsing; manual entry remains available if the
+> feature is off or parsing fails.
 >
 > Account deletion is available in the app at More > profile card > Delete account. After
 > the final confirmation, the request is processed asynchronously and normally completes
@@ -129,6 +134,10 @@ fields, never in these notes.
 Put the reviewer username and password only in App Store Connect's secure
 `App Review Information` fields, and keep that account and the core backend available for
 the review window. This is covered by the consolidated App Store Connect list below.
+
+Use a reviewer account created after the AI consent was introduced (`V2.2.30`, August 2026).
+Older accounts already have AI schedule parsing on, so the disclosure described in the
+Review Notes does not appear for them.
 
 ## 4. Age Rating questionnaire
 
