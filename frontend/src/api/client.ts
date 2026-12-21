@@ -62,7 +62,9 @@ function handleAuthFailureOnce() {
 }
 
 function isSessionEndpoint(url: string | undefined): boolean {
-  return SESSION_ENDPOINTS.some(endpoint => url?.includes(endpoint))
+  const path = url?.split('?', 1)[0]
+  // Whole segments only: `/auth/refresh-tokens` is an ordinary request.
+  return SESSION_ENDPOINTS.some(endpoint => path === endpoint || path?.startsWith(`${endpoint}/`))
 }
 
 function isTransientError(error: unknown): boolean {

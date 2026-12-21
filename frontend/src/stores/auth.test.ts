@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { authApi } from '@/api/auth'
+import { resetRefreshState } from '@/api/client'
 
 const push = vi.fn()
 const currentRoute = {
@@ -93,6 +94,7 @@ describe('auth store redirect handling', async () => {
     vi.mocked(authApi.getStatus).mockReset()
     vi.mocked(authApi.impersonate).mockReset()
     vi.mocked(authApi.restore).mockReset()
+    vi.mocked(resetRefreshState).mockClear()
   })
 
   it('redirects auth failures back to the original page after login', () => {
@@ -272,6 +274,17 @@ describe('auth store redirect handling', async () => {
     await reloadedStore.initialize()
     expect(reloadedStore.user).toEqual(member)
     expect(reloadedStore.sessionCheckFailed).toBe(false)
+  })
+
+  it('allows refreshes again once checkAuth confirms a new sign-in', async () => {
+    const store = useAuthStore()
+    vi.mocked(authApi.getStatus).mockResolvedValueOnce(null).mockResolvedValueOnce(member)
+
+    await store.checkAuth()
+    expect(resetRefreshState).not.toHaveBeenCalled()
+
+    await store.checkAuth()
+    expect(resetRefreshState).toHaveBeenCalledOnce()
   })
 
   it('keeps a browser with an existing explicit-login requirement in guest state on reload', async () => {

@@ -237,6 +237,8 @@ export const useAuthStore = defineStore('auth', () => {
     isLoading.value = true
     try {
       user.value = await authApi.getStatus()
+      // Apple sign-in ends here without a page load, so an earlier rejected refresh is still remembered.
+      if (user.value) resetRefreshState()
       isInitialized.value = true
       saveCachedUser(user.value)
       sessionCheckFailed.value = false

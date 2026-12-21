@@ -340,6 +340,17 @@ describe('api client refresh before expiry', () => {
     expect(adapter).toHaveBeenCalledOnce()
   })
 
+  it.each([
+    ['get', '/auth/refresh-tokens'], ['delete', '/auth/refresh-tokens/3'], ['delete', '/auth/refresh-tokens/others'],
+  ])('refreshes before the signed-in device request %s %s', async (method, url) => {
+    const refresh = mockRefresh()
+    apiClient.defaults.adapter = vi.fn(async (config) => ok(config)) as AxiosAdapter
+
+    await apiClient.request({ url, method })
+
+    expect(refresh).toHaveBeenCalledOnce()
+  })
+
   it('does not swap an impersonated session for the original account', async () => {
     setImpersonationHandlers(() => true, vi.fn())
     const refresh = mockRefresh()
