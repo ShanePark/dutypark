@@ -59,6 +59,9 @@ class AdminControllerDocsTest : RestDocsTest() {
                         parameterWithName("loginMethod").optional()
                             .description("로그인 방식(EMAIL, KAKAO, NAVER, APPLE)"),
                         parameterWithName("hasTeam").optional().description("팀 소속 여부"),
+                        parameterWithName("activeWithinDays").optional().description("최근 N일 이내 활동한 회원만"),
+                        parameterWithName("joinedSince").optional()
+                            .description("이 날짜(yyyy-MM-dd) 이후 가입한 회원만"),
                         parameterWithName("page").optional().description("페이지 번호(0부터)"),
                         parameterWithName("size").optional().description("페이지 크기(기본 20, 최대 100)"),
                     ),

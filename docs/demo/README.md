@@ -37,7 +37,9 @@ The fixture is pinned to the `2026-11-28` (Asia/Seoul) capture date, and both of
 its D-Days have passed (as of 2026-12-22). Before a later capture, move the dates
 in the content script forward so Home shows the current day and the D-Days stay
 in the future. Pick a month without Korean public holidays, so the English
-Calendar, Team, and D-Day captures show no Korean labels.
+Calendar, Team, and D-Day captures show no Korean labels, and set the same month
+in `ios/DutyparkUITests/DemoAppStoreCaptureUITests.swift`, which selects and
+checks November 2026.
 
 ## Capture the screens
 
@@ -47,8 +49,7 @@ to the demo accounts itself. Its `-capture-demo-local-only` launch argument make
 the app refuse any API endpoint that is not on localhost.
 
 Record the capture date, locale, build, device, and endpoint in the capture
-manifest. The README gallery uses the crop-free 660x1434 Korean reductions in
-`docs/screenshots/readme/`.
+manifest.
 
 ## ImageGen provenance
 

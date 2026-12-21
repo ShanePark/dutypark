@@ -52,7 +52,7 @@ exact entry parity across both locales, and the title-plus-changes entry shape. 
 predate the three-change limit and keep their longer lists.
 
 The public-content API still returns `summary` on every release note item, always as `""`, only because
-shipped iOS apps (1.3.3 and 1.4.0) require the field. Clients ignore it; never add it back to the file.
+shipped iOS apps (1.4.0 and earlier) require the field. Clients ignore it; never add it back to the file.
 
 GitHub Releases are created only for future human-authored merges. The `GitHub Release` workflow creates a date-based release from the `main` merge commit. It resolves the merged PR, skips Dependabot-only dependency update PRs, reads the matching English in-app release note entry for other PRs, and publishes its changes plus the PR link as the GitHub Release body. If the metadata or English copy is missing, the workflow fails instead of publishing a different release note.
 

@@ -20,7 +20,7 @@ I built Dutypark after my wife, a shift worker, forgot a shift and showed up lat
 ## Highlights
 
 - Organize shifts and schedules in a color-coded monthly calendar
-- Share each schedule as public, friends, family, or private, and tag the people involved
+- Share each schedule as public, friends, family, or private, and tag friends
 - Manage team rosters and import supported Excel duty schedules
 - Keep track of Todos, D-Days, search results, and notifications
 - Use cached Calendar and Todo data offline in the native iPhone app

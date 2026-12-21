@@ -57,12 +57,12 @@ class DutyControllerTest : RestDocsTest() {
                         fieldWithPath("[].year").description("Year"),
                         fieldWithPath("[].month").description("Month"),
                         fieldWithPath("[].day").description("Day of month"),
-                        fieldWithPath("[].dutyType").description("Duty type name (null if off)"),
+                        fieldWithPath("[].dutyType").description("Duty type name, or the team's off-day name when off (null only for records without a team)"),
                         fieldWithPath("[].dutyAbbreviation").description("Resolved duty abbreviation: custom override or first character of the full name"),
                         fieldWithPath("[].dutyColor").description("Duty type color (hex)"),
                         fieldWithPath("[].isOff").description("Whether this day is off"),
                         fieldWithPath("[].dutyTypeId").optional().description("Duty type ID"),
-                        fieldWithPath("[].source").description("Resolved duty source, including PATTERN_PAUSED when the saved pattern has no single visible duty type"),
+                        fieldWithPath("[].source").description("Resolved duty source, including PATTERN_PAUSED when the duty type assigned to that weekday is no longer available"),
                     )
                 )
             )
@@ -117,7 +117,7 @@ class DutyControllerTest : RestDocsTest() {
                         fieldWithPath("[].duties[].dutyColor").description("Duty type color"),
                         fieldWithPath("[].duties[].isOff").description("Whether this day is off"),
                         fieldWithPath("[].duties[].dutyTypeId").optional().description("Duty type ID"),
-                        fieldWithPath("[].duties[].source").description("Resolved duty source, including PATTERN_PAUSED when the saved pattern has no single visible duty type"),
+                        fieldWithPath("[].duties[].source").description("Resolved duty source, including PATTERN_PAUSED when the duty type assigned to that weekday is no longer available"),
                     )
                 )
             )

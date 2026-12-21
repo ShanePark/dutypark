@@ -192,7 +192,7 @@ class DutyPatternControllerTest : RestDocsTest() {
     }
 
     private fun patternResponseFields() = responseFields(
-        fieldWithPath("configurable").description("Whether the saved pattern can currently be edited and automatically applied"),
+        fieldWithPath("configurable").description("Whether a weekly pattern can currently be edited (the member's team has a visible duty type)"),
         fieldWithPath("reason").optional().description("Reason pattern editing is unavailable"),
         subsectionWithPath("dutyTypes").description("Visible team duty types available for weekday assignment"),
         subsectionWithPath("pattern").optional().description("Current personal weekly pattern"),

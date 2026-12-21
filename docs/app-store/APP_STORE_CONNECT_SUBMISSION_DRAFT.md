@@ -21,7 +21,7 @@ answer. Dutypark does not use data to track users across other companies' apps o
 
 | App Store Connect category | Data used by Dutypark | Recommended answer |
 |---|---|---|
-| Contact Info — Name | Profile name (Sign in with Apple can pre-fill it at signup) and inquiry/report name snapshots | Collected, linked, App Functionality, not tracking |
+| Contact Info — Name | Profile name (Sign in with Apple can pre-fill it at signup), report name snapshots, and names in the admin action log | Collected, linked, App Functionality, not tracking |
 | Contact Info — Email Address | Email of password accounts and the reply email of inquiries (no email is requested from Apple, Kakao, or Naver) | Collected, linked, App Functionality, not tracking |
 | User Content — Photos or Videos | Profile images, the profile-photo copy kept with a member report, and user-selected/camera attachments | Collected, linked, App Functionality, not tracking |
 | User Content — Customer Support | Inquiry subject/body, replies, history, and related support metadata | Collected, linked, App Functionality, not tracking |
@@ -44,8 +44,8 @@ and does not replace App Store Connect Privacy Details.
   only pre-fills the signup form; it reaches the server as the profile name when the user
   submits that form.
 - Apple Push Notification service receives the device token and notification payload
-  required to deliver notifications. Do not include unnecessary personal or free-form
-  content in production notification payloads.
+  required to deliver notifications. The payload can carry the sender's name and a
+  schedule, to-do, inquiry, or team title. Do not add other personal or free-form content.
 - Google Gemini receives only the date and title of a schedule, and only for users whose AI
   schedule parsing is on: users who opted in to `AI_SCHEDULE_PARSING`, and members registered
   before that consent was introduced in August 2026. Either can turn it off in settings.
@@ -66,6 +66,9 @@ and does not replace App Store Connect Privacy Details.
   sign-out; receipt status is retained for 30 days.
 - Incomplete uploads are cleaned up after 24 hours. Login-attempt data is kept for 7 days,
   and operational logs for up to 365 days, as stated in the current privacy policy.
+- In-app notifications are deleted after 30 days. A pending social sign-up is deleted when
+  the sign-up completes, or by a daily job once it is a day old. The current privacy policy
+  does not state these two periods.
 - Inquiry and report records, including necessary content/name snapshots, may remain after
   account deletion until the support, safety, dispute, or legal purpose ends. No fixed
   purge period is currently approved for these records. Only the profile-photo copy kept
@@ -81,8 +84,12 @@ effective date of 2026-08-19.
 
 As of 2026-12-22 that policy, still the latest version in the repository migrations, is
 behind the code. It says iOS and the web do not request the Apple name scope and that the
-Apple name is not sent to the server. It also does not mention:
+Apple name is not sent to the server. It says AI schedule parsing runs only after explicit
+consent to the current version of the notice, but members registered before that consent was
+introduced have it on without opting in (`V2.2.30`), and the server also accepts an earlier
+consent to an older version. It also does not mention:
 
+- the inquiry subject and the team name that some iOS push notifications show;
 - the profile-photo copy kept with a member report, or its 180-day purge;
 - the schedule edit history, which keeps the member IDs of the author, editors and tagged
   members;
@@ -102,8 +109,8 @@ fields, never in these notes.
 >
 > Sign in with the reviewer account supplied in App Review Information. The primary tabs
 > are Home, Calendar, To-do, Team, and More. The reviewer account has representative sample
-> data. Camera, Photos, and Files access is requested only when the reviewer chooses the
-> corresponding attachment, profile photo, or file import action.
+> data. Camera access is requested only when the reviewer chooses to take a photo. Photos
+> and files are chosen through the system pickers, without a library permission prompt.
 >
 > User-generated text can be reported and the related user can be blocked from the
 > relevant shared-content flow. Dutypark applies a content filter to covered public/shared

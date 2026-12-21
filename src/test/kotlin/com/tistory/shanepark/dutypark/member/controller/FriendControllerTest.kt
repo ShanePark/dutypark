@@ -134,7 +134,7 @@ class FriendControllerTest : RestDocsTest() {
                         parameterWithName("toMemberId").description("Target member ID to send friend request")
                     ),
                     standardErrorResponseFields(
-                        "Machine-readable error code (`friend.request.self`, `friend.request.alreadyFriend`, `friend.request.alreadyRequested`)"
+                        "Machine-readable error code (`friend.request.blocked`, `friend.request.self`, `friend.request.alreadyFriend`, `friend.request.alreadyRequested`)"
                     )
                 )
             )
@@ -446,7 +446,7 @@ class FriendControllerTest : RestDocsTest() {
                         parameterWithName("toMemberId").description("Friend ID to upgrade to family")
                     ),
                     standardErrorResponseFields(
-                        "Machine-readable error code (`friend.family.notFriend`, `friend.family.alreadyFamily`, `friend.request.alreadyRequested`)"
+                        "Machine-readable error code (`friend.request.blocked`, `friend.family.notFriend`, `friend.family.alreadyFamily`, `friend.request.alreadyRequested`)"
                     )
                 )
             )

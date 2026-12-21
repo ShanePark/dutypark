@@ -49,7 +49,7 @@ src/
 ├── stores/        # auth, notification polling/badge state, theme, locale, AI schedule consent, content filter
 ├── styles/        # Intro page styles; global styles and design tokens live in style.css
 ├── test/          # Shared Vitest environment and host renderer
-├── views/         # Route-level pages for dashboard, auth, duty, todo, member, team, notifications, more, settings, admin, guide, support, policy
+├── views/         # Route-level pages for dashboard, auth, duty, todo, member, team, notifications, more, settings, admin, guide, support, policy, account deletion status
 ├── i18n/          # Locale utilities and message bundles
 ├── notifications/ # Static notification rendering helpers for push/service worker contexts
 ├── push/          # Service worker runtime and push presentation helpers
@@ -65,7 +65,8 @@ src/
 
 - `apiClient` (default export) uses `/api`; `adminApiClient` uses `/admin/api`.
 - `withCredentials: true` sends HttpOnly access/refresh cookies.
-- 401 responses queue while `/auth/refresh` is attempted, then replay once. Auth endpoints and one-time POSTs (`unauthorizedRetryPolicy.ts`) skip the refresh, and an expired impersonation session is ended instead of refreshed.
+- A signed-in session refreshes through `/auth/refresh` before a request when its access token has a minute or less left (`accessTokenExpiry.ts` reads the `access_token_expires_at` cookie). Session endpoints and impersonation sessions skip this, and the request still goes out when the refresh fails on the network or with a 5xx.
+- A 401 is the fallback: concurrent 401s share one refresh, then each request replays once. Session endpoints and one-time POSTs (`unauthorizedRetryPolicy.ts`) are not replayed, and an expired impersonation session is ended instead of refreshed.
 - The SPA does not persist access tokens in `localStorage`.
 - Backend Bearer-token fallback still exists for non-SPA clients.
 
@@ -85,7 +86,7 @@ Kakao and Naver login/link flows live in `useKakao.ts` and `useNaver.ts`. Both p
 | `/duty/:id` | Optional | Duty calendar |
 | `/todo` | Required | Kanban todo board |
 | `/more` | Required | Menu for pages outside the footer tabs |
-| `/member` | Required | Profile, managed accounts, sessions, social login, and account |
+| `/member` | Required | Profile, duty pattern, calendar visibility, AI schedule consent, managed accounts, sessions, social login, and account |
 | `/settings` | Required | Theme, language, and push notifications |
 | `/friends` | Required | Friends and relationship requests |
 | `/team` | Required | Team calendar |

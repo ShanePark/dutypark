@@ -29,9 +29,10 @@ never commit these values. Register the iOS bundle ID
 returns to `io.github.shanepark.dutypark.naver://thirdPartyLoginResult`.
 Keep the `KAKAO_NATIVE_CALLBACK_SCHEME` line from the example file so the
 Kakao URL scheme matches the app key. Native Naver login is used only when
-the Naver app is installed; `LSApplicationQueriesSchemes` declares the schemes
-for that check. KakaoTalk is not probed: the SDK opens it through a universal
-link, and when it cannot handle the login the app falls back to the web flow.
+the Naver app is installed; `LSApplicationQueriesSchemes` declares the
+`naversearchthirdlogin` scheme for that check. KakaoTalk is not probed: the SDK
+opens it through a universal link, and when it cannot handle the login the app
+falls back to the web flow.
 
 Debug builds use a separate development identity so they install beside the
 TestFlight / App Store app: bundle ID `io.github.shanepark.dutypark.dev`
@@ -111,7 +112,11 @@ last failure, and the next retry time. Recovery drains entries in creation
 order. Transport/decoding failures and HTTP 408, 425, 429, and 5xx responses
 use exponential backoff from five seconds up to five minutes. Validation and
 permission 4xx responses become permanent failures and require an explicit
-retry; 401 handling belongs to `SessionStore` and the authentication boundary.
+retry. A 401 stops the drain without recording a retry.
+`APIClient` refreshes the access token before a request when the token is missing
+or expires within 60 seconds. After a 401 it refreshes once and repeats the
+request once, and a 401 that remains goes to `SessionStore`, which ends the
+session. An impersonated session is never refreshed.
 Logging out or switching accounts purges that account's cache and outbox, and
 authentication-generation guards prevent in-flight work from crossing into a
 different account. Offline mode does not provide conflict-free update/delete
@@ -141,8 +146,10 @@ The app and the extension share the App Group from the `APP_GROUP_ID` build
 setting: `group.io.github.shanepark.dutypark` in Release and
 `group.io.github.shanepark.dutypark.dev` in Debug. Both entitlements files use
 it, and the Info.plist key `DutyparkAppGroupIdentifier` exposes it to Swift.
-The app saves monthly duty snapshots and a Todo snapshot in that container,
-and the widgets read them without their own login session or network request.
+The app saves monthly snapshots (duties, holiday names, and each day's first
+schedule title and schedule count), a Todo snapshot, and the app language in
+that container, and the widgets read them without their own login session or
+network request.
 Server changes become visible after the app next opens online and refreshes the
 current month, or after a calendar or Todo refresh. Cached months remain
 available across month boundaries; a month without saved data shows a sync
@@ -252,8 +259,8 @@ the build's processing state and TestFlight availability in App Store Connect
 before calling a release verified. The same marketing version/build number
 cannot be uploaded twice: use an explicitly increasing `BUILD_NUMBER` for a
 second run on the same day. The script also refuses to overwrite an existing
-archive or export path, so preserve the paths for investigation or choose a
-new build/path when retrying.
+archive or export path, so preserve the paths for investigation and set a new
+`BUILD_NUMBER`, or `ARCHIVE_PATH` and `EXPORT_PATH`, when retrying.
 
 For a command preview without archiving or uploading:
 
@@ -294,8 +301,8 @@ xcodebuild -exportArchive \
 Set `ASC_KEY_ID` and `ASC_ISSUER_ID`, or pass `--key-id` and `--issuer-id`. The
 key is read from `~/.appstoreconnect/private_keys/AuthKey_<key-id>.p8` unless
 `--key-path` is given. Write the What's New text to UTF-8 files. Also write a
-one-sentence review summary of what this release changes, without the leading
-`Version x.y.z` (for example `restores tagged friends on multi-day ribbons.`).
+one-sentence review summary of what this release changes, ending with a period
+and without the leading `Version x.y.z` (for example `restores tagged friends on multi-day ribbons.`).
 The script replaces the notes' first sentence with `Version <x.y.z> <summary>`
 and keeps the rest of the notes. Then run:
 
@@ -354,8 +361,7 @@ Keep raw app captures separate from App Store compositions. Produce Korean and
 English sets independently, and keep UI text/data in the real app capture.
 Image-generation tools may add only a restrained outer marketing canvas,
 mascot, or decorative sticker; they must not redraw or translate UI text,
-icons, status bars, or data. Store repository assets under
-`docs/screenshots/readme/` for the README gallery. Keep App Store raw captures,
+icons, status bars, or data. Keep App Store raw captures,
 generated artwork, and final Korean/English deliverables under
 `docs/app-store/{raw,generated,final}/`; see
 [`docs/app-store/README.md`](../docs/app-store/README.md). The current 6.9-inch
@@ -402,7 +408,7 @@ xcodebuild \
 - `Dutypark/Components`: Shared SwiftUI components
 - `Dutypark/Resources`: Shared String Catalogs, asset catalog, fonts, and launch screen (some features keep their own String Catalog in `Dutypark/Features`)
 - `Config`: Marketing version and OAuth build settings (`.xcconfig`)
-- `scripts`: Release, App Review submission, and build metadata scripts
+- `scripts`: Release, App Review submission, build metadata, and pagination benchmark scripts
 - `DutyparkTests`: Unit tests
 - `DutyparkUITests`: UI tests
 - `DutyparkWidgets`: Home screen WidgetKit extension

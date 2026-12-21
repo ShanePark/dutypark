@@ -173,10 +173,10 @@ operation::duty-pattern/delete-mine[]
 
 [NOTE]
 ====
-Duty and weekly-pattern mutation endpoints can return HTTP `409` with code
-`common.concurrentUpdate` when another update holds the member lock or the
-bounded transaction cannot finish in time. Clients should refresh the current
-state before retrying.
+Duty and weekly-pattern mutation endpoints, and duty lookups that first have to
+save pattern duties, can return HTTP `409` with code `common.concurrentUpdate`
+when another update holds the member lock or the bounded transaction cannot
+finish in time. Clients should refresh the current state before retrying.
 ====
 
 == Team Duty Types
@@ -491,7 +491,7 @@ operation::push/vapid-public-key[]
 
 operation::push/subscribe[]
 
-==== Subscribe [Unauthorized]
+==== Subscribe [Forbidden]
 
 operation::push/subscribe-unauthorized[]
 
@@ -499,7 +499,7 @@ operation::push/subscribe-unauthorized[]
 
 operation::push/unsubscribe[]
 
-==== Unsubscribe [Unauthorized]
+==== Unsubscribe [Forbidden]
 
 operation::push/unsubscribe-unauthorized[]
 

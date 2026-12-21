@@ -6,7 +6,7 @@ Server logs serve two purposes: audit successful user actions and diagnose opera
 
 `RequestLoggingFilter` generates a UUID for each request, exposes it in `X-Request-ID`, and places it in MDC while the request executes. Incoming request IDs are not trusted. `auditContext` includes the current request ID in JSON; after-commit helpers serialize it when the event is registered so later MDC changes cannot move an event to another request. Slack asynchronous diagnostics capture the originating ID explicitly. MDC is restored in `finally`.
 
-Request logs use Spring's matched route pattern, never the raw URI or query string. If no route is available, the pattern is `<unmatched>`. Handled REST failures expose only normalized application error codes and exception class names to the request logger. They do not alter the error response contract. Global unexpected-error diagnostics retain message-free stack frames and include request correlation.
+Request logs use Spring's matched route pattern, never the raw URI or query string. If no route is available, the pattern is `<unmatched>`. Only the rejection warnings of `AdminAuthFilter` and `OriginCheckFilter` name the request path, without its query string. Handled REST failures expose only normalized application error codes and exception class names to the request logger. They do not alter the error response contract. Global unexpected-error diagnostics retain message-free stack frames and include request correlation.
 
 ## User actions
 

@@ -61,7 +61,7 @@ class NotificationControllerTest : RestDocsTest() {
                         fieldWithPath("content").description("List of notifications"),
                         fieldWithPath("content[].id").description("Notification ID (UUID)").optional(),
                         fieldWithPath("content[].type").description("Notification type (FRIEND_REQUEST_RECEIVED, FRIEND_REQUEST_ACCEPTED, FAMILY_REQUEST_RECEIVED, FAMILY_REQUEST_ACCEPTED, SCHEDULE_TAGGED, TODO_TAGGED, TODO_ASSIGNED, TODO_STATUS_TODO, TODO_STATUS_IN_PROGRESS, TODO_STATUS_DONE, INQUIRY_ANSWERED, SCHEDULE_UPDATED, REPORT_REVIEWED, PROFILE_NAME_RESET, TEAM_INVITE_RECEIVED)").optional(),
-                        fieldWithPath("content[].referenceType").description("Reference entity type (FRIEND_REQUEST, SCHEDULE, TODO, MEMBER, INQUIRY) (nullable)").optional(),
+                        fieldWithPath("content[].referenceType").description("Reference entity type (FRIEND_REQUEST, SCHEDULE, TODO, MEMBER, INQUIRY, REPORT, PROFILE, TEAM) (nullable)").optional(),
                         fieldWithPath("content[].referenceId").description("Reference entity ID (nullable)").optional(),
                         fieldWithPath("content[].actorId").description("Actor member ID who triggered the notification (nullable)").optional(),
                         subsectionWithPath("content[].payload").description("Notification payload snapshot used for client-side rendering (missing or invalid payloads fall back to version 0 generic payload)").optional(),
@@ -131,7 +131,7 @@ class NotificationControllerTest : RestDocsTest() {
                     responseFields(
                         fieldWithPath("[].id").description("Notification ID (UUID)"),
                         fieldWithPath("[].type").description("Notification type (FRIEND_REQUEST_RECEIVED, FRIEND_REQUEST_ACCEPTED, FAMILY_REQUEST_RECEIVED, FAMILY_REQUEST_ACCEPTED, SCHEDULE_TAGGED, TODO_TAGGED, TODO_ASSIGNED, TODO_STATUS_TODO, TODO_STATUS_IN_PROGRESS, TODO_STATUS_DONE, INQUIRY_ANSWERED, SCHEDULE_UPDATED, REPORT_REVIEWED, PROFILE_NAME_RESET, TEAM_INVITE_RECEIVED)"),
-                        fieldWithPath("[].referenceType").description("Reference entity type (FRIEND_REQUEST, SCHEDULE, TODO, MEMBER, INQUIRY) (nullable)"),
+                        fieldWithPath("[].referenceType").description("Reference entity type (FRIEND_REQUEST, SCHEDULE, TODO, MEMBER, INQUIRY, REPORT, PROFILE, TEAM) (nullable)"),
                         fieldWithPath("[].referenceId").description("Reference entity ID (nullable)"),
                         fieldWithPath("[].actorId").description("Actor member ID who triggered the notification (nullable)"),
                         subsectionWithPath("[].payload").description("Notification payload snapshot used for client-side rendering (missing or invalid payloads fall back to version 0 generic payload)"),
@@ -269,7 +269,7 @@ class NotificationControllerTest : RestDocsTest() {
                     responseFields(
                         fieldWithPath("id").description("Notification ID"),
                         fieldWithPath("type").description("Notification type (FRIEND_REQUEST_RECEIVED, FRIEND_REQUEST_ACCEPTED, FAMILY_REQUEST_RECEIVED, FAMILY_REQUEST_ACCEPTED, SCHEDULE_TAGGED, TODO_TAGGED, TODO_ASSIGNED, TODO_STATUS_TODO, TODO_STATUS_IN_PROGRESS, TODO_STATUS_DONE, INQUIRY_ANSWERED, SCHEDULE_UPDATED, REPORT_REVIEWED, PROFILE_NAME_RESET, TEAM_INVITE_RECEIVED)"),
-                        fieldWithPath("referenceType").description("Reference entity type (FRIEND_REQUEST, SCHEDULE, TODO, MEMBER, INQUIRY) (nullable)"),
+                        fieldWithPath("referenceType").description("Reference entity type (FRIEND_REQUEST, SCHEDULE, TODO, MEMBER, INQUIRY, REPORT, PROFILE, TEAM) (nullable)"),
                         fieldWithPath("referenceId").description("Reference entity ID (nullable)"),
                         fieldWithPath("actorId").description("Actor member ID (nullable)"),
                         subsectionWithPath("scheduleChanges").description("Pinned schedule changes visible to the current recipient (nullable)").optional(),
