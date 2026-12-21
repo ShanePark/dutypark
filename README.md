@@ -32,13 +32,16 @@ For a fuller product tour, visit the [Dutypark website](https://dutypark.o-r.kr/
 - `src/` — Kotlin and Spring Boot backend
 - `frontend/` — Vue 3, TypeScript, and Vite web app
 - `ios/` — native SwiftUI iPhone app
-- `docs/` — demo, design, and App Store asset workflows
+- `shared/` — Korean and English message catalog shared by the web and iOS apps ([`shared/i18n/README.md`](shared/i18n/README.md))
+- `docs/` — demo, design, App Store asset, and operations docs
 
 The service uses MySQL with Flyway migrations. See [`frontend/README.md`](frontend/README.md), [`ios/README.md`](ios/README.md), and [`docs/app-store/README.md`](docs/app-store/README.md) for platform-specific details.
 
 ## Local development
 
-Requirements: JDK 25+, Node.js 26.x (LTS), and Docker. iOS development additionally requires Xcode 26+.
+Requirements: JDK 25, Node.js 26.x (LTS), and Docker. iOS development additionally requires Xcode 26+.
+
+The `dev` profile reads `src/main/resources/application-dev.yml`, which is git-ignored. Create it with `spring.datasource.url: jdbc:mysql://localhost:3307/dutypark` and local paths for `dutypark.log.path` and `dutypark.storage.root`, and set the `JWT_SECRET` environment variable to a Base64-encoded key of at least 32 bytes.
 
 ```bash
 # Terminal 1

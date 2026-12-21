@@ -2,17 +2,19 @@
 
 This is the backend contract for `admin-moderation.md` (R1–R7 and M1–M7). Web and iOS code against it. Any later change is recorded in the [Changelog](#changelog).
 
+Everything here is implemented. The labels `(new)`, `(changed)` and `(unchanged)` compare with the API before this rework (2026-11-29).
+
 ## Conventions
 
 - **Paths.** Every admin path is under `/admin/api` and requires a service admin (`AdminAuthFilter`).
 - **Times.** `LocalDateTime` values are ISO-8601 server local time without an offset, for example `"2026-11-29T14:03:12.123456"`. This matches the existing APIs.
-- **Pages.** These use the Spring `Page` JSON already used by `/admin/api/reports` and `/admin/api/members`:
+- **Pages.** Responses use `PageResponse`, which has the main fields of the Spring `Page` JSON:
 
   ```json
   { "content": [ ... ], "totalElements": 42, "totalPages": 3, "number": 0, "size": 20, ... }
   ```
 
-  `page` is 0-based.
+  `page` is 0-based. On the paged admin endpoints in this document, a negative `page` or a `size` outside 1–100 is a 400 `common.badRequest`.
 - **Errors.** Error responses use the existing `{ "status": 409, "code": "report.alreadyClosed", "details"?: {}, "fieldErrors"?: [] }` body.
   - Generic codes: `common.notFound` (404), `common.badRequest` (400), `common.validation.failed` (400), `common.concurrentUpdate` (409).
 
@@ -34,7 +36,7 @@ This is the backend contract for `admin-moderation.md` (R1–R7 and M1–M7). We
 | `DELETE_CONTENT` | `SCHEDULE`, `TODO` | Deletes the reported schedule or todo. This is the former `DELETE /target`. |
 | `REMOVE_PROFILE_PHOTO` | `MEMBER` | Deletes the member's current profile photo, which resets it to the default. `profilePhotoVersion` is incremented. |
 | `RESET_NAME` | `MEMBER` | Sets the name to the placeholder `회원{memberId}`, for example `회원42`. The member receives a `PROFILE_NAME_RESET` notification. |
-| `SUSPEND_MEMBER` | any target with a `reportedMember` | Suspends the reported member, with the same effect as `POST /members/{id}/suspension`. The report's memo, or "신고 조치", is used as the suspension reason. |
+| `SUSPEND_MEMBER` | any target with a `reportedMember` | Suspends the reported member, with the same effect as `POST /members/{id}/suspension`. The report's memo, cut to 500 characters, or "신고 조치" when there is none, is used as the suspension reason. If the member is already suspended, nothing changes and no `SUSPEND_MEMBER` row is written. |
 | `RECORD_ONLY` | any target | 경고/기록. Changes nothing and only records the decision. It cannot be combined with other actions. |
 
 ### `ReportDismissReason` (new): reasons for "조치 없이 종결"
@@ -60,7 +62,7 @@ This is the backend contract for `admin-moderation.md` (R1–R7 and M1–M7). We
 | `CLOSE_REPORT` | Each report closed by resolve or dismiss, including those closed together | set | `{ "status": "RESOLVED", "actions": ["DELETE_CONTENT"], "dismissReason": null, "primaryReportId": "<uuid>" }` |
 | `CHANGE_REPORT_DECISION` | `POST /reports/{id}/decision` | set | `{ "fromStatus": "DISMISSED", "toStatus": "RESOLVED", "fromDismissReason": "NOT_VIOLATION", "toDismissReason": null }` |
 
-- **`reason`** holds the admin's text: the suspension reason, the decision-change reason, or the report memo at close.
+- **`reason`** holds the admin's text: the suspension reason, the decision-change reason, or the report memo at close. It is cut to 500 characters.
 - **`details`** is a JSON object. Clients must ignore unknown keys.
 - **`primaryReportId`** is the report the admin acted on. For a report closed together with it, it differs from `reportId`.
 - **Report actions.** When a report runs `SUSPEND_MEMBER`, `REMOVE_PROFILE_PHOTO` or `RESET_NAME`, each action gets its own row with `reportId`. A `CLOSE_REPORT` row is also written.
@@ -97,7 +99,7 @@ This is the backend contract for `admin-moderation.md` (R1–R7 and M1–M7). We
 | `status` | `ReportStatus` or `ALL` | all | Blank or `ALL` means no filter. |
 | `reportedMemberId` | Long | — | New. Filters by `reportedMember.id`, for links from member management. |
 | `page` | Int | 0 | |
-| `size` | Int | 10 | |
+| `size` | Int (1–100) | 10 | |
 
 - **Fixed order.** `sort` is ignored.
   - First, every `OPEN` report, oldest `createdAt` first.
@@ -130,6 +132,9 @@ This is the backend contract for `admin-moderation.md` (R1–R7 and M1–M7). We
   - `actions` (`ReportAction[]`, empty unless `RESOLVED`).
   - `dismissReason` (`ReportDismissReason | null`).
 - **`ReportPartyDto`** gains `hasProfilePhoto` (Boolean) and `profilePhotoVersion` (Long). Both describe the current photo. The current photo is served by the existing `/api/members/{id}/profile-photo`.
+- **`reportedMember` is `null`** in two cases:
+  - the member has deleted the account;
+  - the reported schedule had been created or edited by someone other than its owner, so no single author can be named. `reportedMemberName` is then an empty string.
 
 ### `GET /admin/api/reports/{id}` (changed)
 
@@ -185,7 +190,7 @@ It also has these new fields:
 | `actions` | `ReportAction[]` | yes, non-empty | Duplicates are ignored. |
 | `memo` | String | no | Max 1000. When present it replaces `adminMemo` on this report only. Blank leaves the memo unchanged. |
 | `includeSameTargetOpen` | Boolean | no, default `true` | Also closes the other `OPEN` reports for the same target with the same outcome. Their memos are not changed. |
-| `expectedScheduleVersion` | Long | no | For `SCHEDULE` and `DELETE_CONTENT` only. If it is given and differs from the current schedule version, the request fails with 409. This is the former `expectedCurrentVersion`. |
+| `expectedScheduleVersion` | Long | no | For `SCHEDULE` and `DELETE_CONTENT` only. The schedule version the admin reviewed. If it differs from the current version, the request fails with 409. When it is omitted, the reported version (`scheduleVersion`) must still be the current one. This is the former `expectedCurrentVersion`. |
 
 - **Response 200:** `AdminReportDetailDto` for the primary report, after the close.
 - **Single transaction.** All actions and every report status change run in one transaction. Any failure rolls back everything.
@@ -199,8 +204,9 @@ It also has these new fields:
 | 409 | `report.alreadyClosed` | The report is already `RESOLVED` or `DISMISSED`. This also covers a duplicate or double submit. |
 | 400 | `report.actions.required` | `actions` is empty. |
 | 400 | `report.actions.recordOnlyExclusive` | `RECORD_ONLY` is combined with another action. |
-| 400 | `report.actions.notApplicable` | An action does not fit the target type, or the reported member is gone (for member actions). |
-| 409 | `report.target.versionChanged` | The schedule version does not match `expectedScheduleVersion`. |
+| 400 | `report.actions.notApplicable` | An action does not fit the target type, or a member action was requested and `reportedMember` is `null`. |
+| 400 | `common.validation.failed` | `memo` is longer than 1000 characters. |
+| 409 | `report.target.versionChanged` | The current schedule version is not `expectedScheduleVersion`, or, when that is omitted, not the reported version. |
 | 409 | `member.suspend.deletionPending` | `SUSPEND_MEMBER` was requested but the member is `DELETION_PENDING`. |
 | 403 | `admin.suspend.admin` | `SUSPEND_MEMBER` targets a service admin. |
 | 403 | `admin.suspend.self` | `SUSPEND_MEMBER` targets the acting admin. |
@@ -218,7 +224,7 @@ It also has these new fields:
 | `includeSameTargetOpen` | Boolean | no, default `true` | |
 
 - **Response 200:** `AdminReportDetailDto`.
-- **Errors:** `common.notFound`, `report.canceled`, `report.alreadyClosed`, and `common.validation.failed` when `reason` is missing.
+- **Errors:** `common.notFound`, `report.canceled`, `report.alreadyClosed`, and `common.validation.failed` when `reason` is missing or `memo` is too long.
 - **Reporter notification.** Each closed report sends `REPORT_REVIEWED` with outcome `DISMISSED`.
 
 ### `POST /admin/api/reports/{id}/decision` (new): 결정 변경
@@ -247,7 +253,9 @@ It also has these new fields:
 | 409 | `report.notClosed` | The report is `OPEN`. Use resolve or dismiss instead. |
 | 409 | `report.decision.unchanged` | `status` equals the current status. |
 | 400 | `report.decision.dismissReasonRequired` | `status` is `DISMISSED` and `dismissReason` is missing. |
-| 400 | `report.decision.reasonRequired` | `reason` is blank. |
+| 400 | `report.decision.reasonRequired` | `reason` is missing or blank. |
+| 400 | `common.validation.failed` | `status` is missing, or `reason` is longer than 500 characters. |
+| 400 | `common.badRequest` | `status` is `OPEN` or `CANCELED`. |
 
 ### `PATCH /admin/api/reports/{id}/memo` (new): note only
 
@@ -258,7 +266,7 @@ It also has these new fields:
 
 ### `GET /admin/api/reports/{id}/snapshot-photo` (new)
 
-- **Response 200:** `image/png`, with `Cache-Control: private, no-store`. This is the profile photo copied when the report was created.
+- **Response 200:** the profile photo copied when the report was created, with `Cache-Control: private, no-store`. The content type is detected from the file and falls back to `image/png`.
 - **404** `common.notFound` when there is no snapshot, it was purged, or the file is missing.
 
 ### Removed
@@ -268,11 +276,12 @@ It also has these new fields:
 
 ### Reporter side (unchanged API)
 
-- `GET /api/reports/mine` keeps `MyReportDto`. No admin actions or reasons are exposed to the reporter.
+- `GET /api/reports/me` keeps `MyReportDto`. No admin actions or reasons are exposed to the reporter.
+- `POST /api/reports/{reportId}/cancel` withdraws the reporter's own `OPEN` report. Any other status is a 400 `report.cancel.notOpen`.
 
 ### Snapshot retention
 
-- **When the copy is made.** When a `MEMBER` report is created and the member has a profile photo, the original photo file is copied to `{storageRoot}/REPORT_EVIDENCE/{reportId}/photo.png`.
+- **When the copy is made.** When a `MEMBER` report is created and the member has a profile photo, the original photo file is copied to `{storageRoot}/REPORT_EVIDENCE/{reportId}/photo.png`. The copy keeps the original extension, so an older photo may not be a `.png`. A failed copy does not block the report.
 - **Scheduler.** It runs daily at 03:10.
   - It selects reports whose status is not `OPEN`, whose `resolvedAt` is more than 180 days ago, and whose snapshot path is set.
   - It deletes the directory, clears the path and sets `snapshotPhotoPurgedAt`. The row and the text snapshot are kept.
@@ -298,7 +307,7 @@ These follow the `INQUIRY_ANSWERED` precedent: there is no actor, the payload is
   |---|---|---|
   | `RESOLVED` | 신고하신 내용을 검토해 조치했습니다. | `notifications.items.reportReviewedResolved` |
   | `DISMISSED` | 검토했지만 조치할 사항을 찾지 못했습니다. | `notifications.items.reportReviewedDismissed` |
-  | missing or unknown outcome | — | `notifications.items.reportReviewedFallback` |
+  | missing or unknown outcome | 신고하신 내용을 검토했습니다. | `notifications.items.reportReviewedFallback` |
 
   None of these keys has `loc-args`.
 - **Frequency.** Each closed report sends one notification to its reporter. A deleted reporter, where `reporter` is null, gets none. Decision changes send none.
@@ -309,7 +318,7 @@ These follow the `INQUIRY_ANSWERED` precedent: there is no actor, the payload is
 - **Payload, version 1:** `{ "version": 1 }`.
 - **Click target:** `/member`, where the member can rename. It is sent as the push `url`.
 - **APNs `loc-key`:** `notifications.items.profileNameReset`, with no args.
-- **Suggested copy:** "운영 정책에 따라 이름이 초기화되었습니다. 새 이름을 설정해 주세요."
+- **Copy:** "운영 정책에 따라 이름이 초기화되었습니다. 새 이름을 설정해 주세요."
 
 ## Members
 
@@ -324,7 +333,7 @@ These follow the `INQUIRY_ANSWERED` precedent: there is no actor, the payload is
 | `loginMethod` | `EMAIL`, `KAKAO`, `NAVER` or `APPLE` | — | `EMAIL` means the member has an email and a password. SSO values mean a linked social account. |
 | `hasTeam` | Boolean | — | |
 | `activeWithinDays` | Int (1–365) | — | Matches `lastActiveAt >= now - N days`. Used by the 7일 and 30일 활성 stats. |
-| `joinedSince` | LocalDate (`yyyy-MM-dd`) | — | Matches `createdDate >= that day 00:00`. Used by 이번 주 신규. |
+| `joinedSince` | LocalDate (`yyyy-MM-dd`) | — | Matches `createdDate >= that day 00:00` in Asia/Seoul. Used by 이번 주 신규. |
 | `page` | Int | 0 | |
 | `size` | Int (1–100) | 20 | |
 
@@ -410,6 +419,7 @@ These fields are **added**:
 }
 ```
 
+- **`deletionRequestedAt`** is a UTC `Instant` string, or `null`.
 - **`canChangePassword`** is true when `email != null && password != null`. Hide the password action otherwise, which covers auxiliary and SSO-only accounts.
 - **`deletionJob`** is `null` when no job exists.
   - `status` is one of `PENDING`, `PROCESSING`, `RETRY_WAIT`, `COMPLETED` or `FAILED`.
@@ -494,7 +504,7 @@ These fields are **removed**:
 
 ### `GET /admin/api/refresh-tokens` (unchanged)
 
-- This endpoint is kept for the existing dev tooling.
+- It lists the valid refresh tokens of every member, most recently used first. It was kept for dev tooling; neither the web nor the iOS client calls it.
 
 ## Activity timestamps (M3)
 
@@ -502,16 +512,16 @@ These fields are **removed**:
 - **`member.last_active_at`.**
   - It is set on login.
   - On token refresh, it is updated only when it is null or more than 1 hour older than now.
-- **Writes.** Both columns are written with single-column `UPDATE` statements, not by saving the member entity. A stale member row therefore cannot overwrite a concurrent change such as a suspension.
-- **Backfill.** Existing rows were backfilled from refresh tokens: `last_active_at = MAX(last_used)` and `last_login_at = MAX(created_date)`. Members with no tokens stay null.
+- **Writes.** Both columns are written with `UPDATE` statements that set only these columns, not by saving the member entity. A stale member row therefore cannot overwrite a concurrent change such as a suspension.
+- **Backfill.** Existing rows were backfilled from refresh tokens: `last_active_at` is the latest `last_used` or `created_date`, and `last_login_at = MAX(created_date)`. Members with no tokens stay null.
 
 ## Schema notes (for reviewers)
 
 - **`V2.2.60`** adds:
-  - the `admin_action_log` table;
+  - the `admin_action_log` table, with indexes on `(target_member_id, created_at)` and `(report_id, created_at)`;
   - the `content_report` columns `actions`, `dismiss_reason`, `snapshot_photo_path` and `snapshot_photo_purged_at`;
   - the `idx_content_report_target_status` index. `reported_member_id` is already indexed by its foreign key.
-- **`V2.2.61`** adds `member.last_login_at` and `member.last_active_at`, the backfill, and indexes.
+- **`V2.2.61`** adds `member.last_login_at` and `member.last_active_at`, the backfill, and an index on each column.
 - **Deviation from `admin-moderation.md` R3.** There is no separate "snapshot name" column. `content_report.reported_member_name` already stores the member's name at report time, and the API exposes it as `reportedMemberName`.
 
 ## Changelog
@@ -525,3 +535,6 @@ These fields are **removed**:
   - `loginMethod=EMAIL` and the `EMAIL` entry in `loginMethods` mean the member has both an email and a password.
   - Activity timestamps: login means password or SSO login and signup; impersonation and restore are not logins. Both columns are written with column updates (see Activity timestamps).
   - Schema notes: `reported_member_id` is already indexed by its foreign key, so V2.2.60 adds only `idx_content_report_target_status`.
+- **2026-12-22 (documentation corrections, no API change):**
+  - The reporter's list is `GET /api/reports/me`, not `/api/reports/mine`.
+  - Documented when `DELETE_CONTENT` checks the reported schedule version, when `reportedMember` is `null`, the paging limits, and the remaining validation errors.

@@ -33,15 +33,15 @@ Grep for the key you see in code:
 - `catalogs.json`: output paths. `web.ko` / `web.en` are the web bundles; `ios` maps each
   table name to its `.xcstrings` file. A new iOS table must be added here.
 - `messages/<domain>.json`: the entries. Web entries live in the file named after the
-  first segment of their web path (`team.json` for `team.*`); iOS-only entries live in the
+  first segment of their id (`team.json` for `team.*`); iOS-only entries live in the
   file named after their table in lower case (`Settings/…` → `settings.json`). The
   generator reads every file and does not depend on this placement.
 
 ## Entry format
 
-Each file is one JSON object of entries keyed by a unique id. The id is the entry's
-first web path when it has one, otherwise its first iOS target (`Table/key`). The id is
-only a name: the targets decide where a string goes.
+Each file is one JSON object of entries keyed by a unique id. The id is one of the
+entry's web paths when it has any, usually the first, otherwise its first iOS target
+(`Table/key`). The id is only a name: the targets decide where a string goes.
 
 | Field | Required | Meaning |
 | --- | --- | --- |
@@ -72,7 +72,9 @@ Rules checked on every run: `ko` and `en` are non-empty strings; both locales us
 same placeholders (except `localeOnlyPlaceholders`); every placeholder of an iOS entry is
 in `iosArgs` (or the entry keeps braces); each web path and iOS target belongs to one
 entry; a web path is not also the parent of another; iOS tables exist in `catalogs.json`;
-unknown fields are rejected. Every iOS value is written with `"state" : "translated"`.
+unknown fields, a raw `@` and a stray `}` are rejected; an iOS entry with plural forms has
+exactly one argument, an integer. Every iOS value is written with
+`"state" : "translated"`.
 
 ### Examples
 
@@ -93,21 +95,22 @@ iOS gets `%lld명` in Korean and an English plural (`%lld person` / `%lld people
 Web only:
 
 ```json
-"common.actions.change": {
-  "ko": "변경",
-  "en": "Change",
-  "web": ["common.actions.change"]
+"team.view.createTeam.createButton": {
+  "ko": "팀 만들기",
+  "en": "Create team",
+  "web": ["team.view.createTeam.createButton"]
 }
 ```
 
-iOS only, with two non-positional arguments, in two tables:
+Shared, with two non-positional iOS arguments, in two iOS tables:
 
 ```json
-"Localizable/notifications.items.scheduleTagged": {
-  "ko": "{arg1}님의 \"{arg2}\" 일정에 태그되었습니다.",
-  "en": "{arg1} tagged you in \"{arg2}\".",
+"notifications.items.scheduleTagged.v1": {
+  "ko": "{actorName}님의 \"{scheduleTitle}\" 일정에 태그되었습니다.",
+  "en": "{actorName} tagged you in \"{scheduleTitle}\".",
+  "web": ["notifications.items.scheduleTagged.v1"],
   "ios": ["Localizable/notifications.items.scheduleTagged", "Notifications/notifications.items.scheduleTagged"],
-  "iosArgs": ["arg1", "arg2"],
+  "iosArgs": ["actorName", "scheduleTitle"],
   "iosPositional": false
 }
 ```

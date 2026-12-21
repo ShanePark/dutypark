@@ -32,13 +32,16 @@
 - `src/` — Kotlin·Spring Boot 백엔드
 - `frontend/` — Vue 3·TypeScript·Vite 웹 앱
 - `ios/` — SwiftUI 기반 네이티브 iPhone 앱
-- `docs/` — 데모, 디자인, App Store 에셋 작업 문서
+- `shared/` — 웹과 iOS가 함께 쓰는 한국어·영어 문구 카탈로그 ([`shared/i18n/README.md`](shared/i18n/README.md))
+- `docs/` — 데모, 디자인, App Store 에셋, 운영 문서
 
 데이터베이스는 MySQL과 Flyway 마이그레이션을 사용해요. 플랫폼별 상세 내용은 [`frontend/README.md`](frontend/README.md), [`ios/README.md`](ios/README.md), [`docs/app-store/README.md`](docs/app-store/README.md)를 참고하세요.
 
 ## 로컬 개발
 
-JDK 25+, Node.js 26.x (LTS), Docker가 필요해요. iOS 개발에는 Xcode 26+가 추가로 필요해요.
+JDK 25, Node.js 26.x (LTS), Docker가 필요해요. iOS 개발에는 Xcode 26+가 추가로 필요해요.
+
+`dev` 프로필은 git에 올리지 않는 `src/main/resources/application-dev.yml`을 읽어요. 이 파일을 만들어 `spring.datasource.url: jdbc:mysql://localhost:3307/dutypark`와 로컬 `dutypark.log.path`, `dutypark.storage.root` 경로를 지정하고, `JWT_SECRET` 환경 변수에는 32바이트 이상을 Base64로 인코딩한 값을 설정하세요.
 
 ```bash
 # 터미널 1

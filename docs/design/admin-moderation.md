@@ -1,6 +1,6 @@
 # Admin report and member management
 
-The audits are in the session scratchpad at `admin-report-audit.md` and `admin-member-audit.md`. This document records the decisions made on 2026-11-29.
+This document records the decisions made on 2026-11-29. All of them are implemented. The API is described in [`admin-moderation-api.md`](admin-moderation-api.md), and [Where it lives](#where-it-lives) lists the code.
 
 ## Scope
 - The admin screens are **web only**: responsive, so they also work on phones.
@@ -50,7 +50,7 @@ All selected actions run in one transaction together with the close.
 - Follow the `INQUIRY_ANSWERED` precedent for the notification type, the payload and both clients' renderers.
 - **System icons (decided 2026-11-29).** Notifications with no actor show a type-specific icon in a tinted circle on web and iOS, instead of the default profile silhouette:
   - `REPORT_REVIEWED`: a shield, tinted green.
-  - `PROFILE_NAME_RESET`: a person with a pencil, tinted amber.
+  - `PROFILE_NAME_RESET`: a person with a pencil, tinted amber. SF Symbols has no such glyph, so iOS shows a name card.
   - `INQUIRY_ANSWERED`: a chat bubble, tinted blue.
   - Web uses lucide icons and iOS uses SF Symbols. Notifications from members keep their profile avatar.
 - **Read on close while acting as a managed account (decided 2026-11-29).** While the admin is acting as a managed account, closing the notification dropdown does not mark its notifications read, on web and iOS. Tapping a notification still marks that one read, and the explicit "전체 읽음" button still marks all read. In the member's own session, closing still marks all read.
@@ -58,7 +58,7 @@ All selected actions run in one transaction together with the close.
 ### R5. Duplicate reports
 - The list stays one row per report.
 - The detail shows "같은 대상 신고 N건", linked to them.
-- Both close actions offer "같은 대상의 대기 중 신고도 함께 종결", checked by default.
+- When other reports for the target are still open, both close actions offer "같은 대상의 대기 중 신고도 함께 종결", checked by default.
   - Each linked report gets the same outcome.
   - Each reporter gets notified.
 
@@ -74,7 +74,7 @@ All selected actions run in one transaction together with the close.
 - **States:**
   - Load failure shows `ErrorState`, never "표시할 신고가 없습니다".
   - Use the correct filtered count copy.
-- The target links to the member or the content.
+- A member target links to that member in member management, and a schedule target links to the owner's calendar. A todo has no link, because a member's to-dos show only on their own screens. There is also no link when the report has no reported member.
 - The list accepts a `reportedMemberId` filter, for links from member management.
 - **Phones:** destructive actions are visually separated from the close actions.
 - **Accessibility:** add labels to pagination and inputs, and keep visible focus.
@@ -84,7 +84,7 @@ All selected actions run in one transaction together with the close.
 ### M1. Layout
 - **Desktop:** a sortable table with columns 이름, 이메일, 상태, 로그인 방식, 가입일, 마지막 활동, 세션 수. A row opens a right-side detail drawer.
 - **Phones:** cards, with a full-screen detail.
-- **URL state.** Search, sort, filters, page and the open member are kept in the URL query.
+- **URL state.** Search, sort, filters, page, page size and the open member are kept in the URL query.
 
 ### M2. Sorting, filtering and search
 - **Sort:**
@@ -92,16 +92,16 @@ All selected actions run in one transaction together with the close.
   - 가입순, by `member.id`
   - 이름
 - **Filters:**
-  - 상태: 정상, 정지, 삭제 대기
+  - 상태: 정상, 이용 정지, 삭제 대기
   - 로그인 방식: email, Kakao, Naver, Apple
   - 팀 유무
 - **Search:** by name, email or id.
-- **Pagination:** numbered pages, a page size selector, and stale-response protection.
+- **Pagination:** numbered pages, a page size selector (20, 50 or 100), and stale-response protection.
 
 ### M3. Last login and last activity
 - New columns on `member`:
   - `last_login_at`, set on each successful login;
-  - `last_active_at`, updated on token refresh only when the stored value is more than 1 hour old.
+  - `last_active_at`, also set on login, and updated on token refresh only when the stored value is empty or more than 1 hour old.
 - Backfill both from the existing refresh tokens. Members with none stay `NULL`, which is shown as "기록 없음".
 - Add indexes for the sorts.
 
@@ -120,8 +120,8 @@ All selected actions run in one transaction together with the close.
   - 30일 활성
   - 정지
   - 삭제 대기
-- Clicking a stat applies the matching filter.
-- Remove the client-side stats that are currently wrong.
+- Clicking a stat replaces the search and filters with the matching filter.
+- These replaced the earlier client-side stats, which were wrong.
 
 ### M6. Admin action log
 - A new `admin_action_log` table records actions. Each entry holds the actor, the target member, the action, the reason, extra details as JSON, and the time.
@@ -143,18 +143,16 @@ All selected actions run in one transaction together with the close.
   - Translate the APPLE provider label.
   - Use IPv6 compression.
 
-## Implementation plan and ownership
-- **Backend (one owner, in order):**
-  - Migration `V2.2.60` (the action log, report outcome columns and snapshot columns) and `V2.2.61` (member activity columns, backfill and indexes).
-  - Report service and API changes.
-  - Member service and API changes.
-  - The API contract in `admin-moderation-api.md`, written first.
+## Where it lives
+- **Backend:** the `report` and `admin` packages, with migrations `V2.2.60` (the action log, report outcome columns and snapshot columns) and `V2.2.61` (member activity columns, backfill and indexes).
 - **Web admin reports:**
-  - `views/admin/AdminReportListView.vue`, `components/admin/AdminReportDetailModal.vue`, `adminModerationLabels.ts`, `types/adminModeration.ts`, the report part of `api/admin.ts`.
-  - i18n `admin` report keys.
+  - `views/admin/AdminReportListView.vue` and `moderationListState.ts`.
+  - `components/admin/AdminReportDetailModal.vue`, `ReportPhotoComparison.vue`, `reportModeration.ts` and `adminModerationLabels.ts`.
+  - `types/adminModeration.ts` and `api/admin.ts`.
 - **Web admin members:**
-  - `AdminDashboardView.vue` and `AdminMemberDetailModal.vue`, turned into a drawer, plus the new table, filter and session components.
-  - The member part of `api/admin.ts`, `adminDashboardStats.ts`.
-  - i18n `admin` member keys.
-- **Web reporter side:** `views/support/MyReportList.vue`, `supportHistory.ts` and the notification renderers. This starts after mobile-web parity stream C finishes, because C owns those files.
-- **iOS reporter side:** `MyReportListView`, `SupportViewModel`, `Support.xcstrings`, the notification models and presentation, and the `Notifications` and `Localizable` catalogs.
+  - `views/admin/AdminDashboardView.vue` and `adminDashboardStats.ts`.
+  - `components/admin/AdminMemberDetailModal.vue` (the drawer), the other `AdminMember*.vue` components, `adminMemberListQuery.ts` and `adminMemberPresentation.ts`.
+  - `types/adminMembers.ts` and `api/adminMembers.ts`.
+- **Web reporter side:** `views/support/MyReportList.vue`, `views/support/supportHistory.ts`, and `notifications/` (the renderers and `systemIcon.ts`).
+- **iOS reporter side:** `Features/Support/MyReportListView.swift`, `SupportViewModel.swift`, `Domain/Models/NotificationModels.swift` and `Features/Notifications/NotificationPresentation.swift`.
+- **Copy:** `shared/i18n/messages/` (`admin.json`, `support.json` and `notifications.json`).

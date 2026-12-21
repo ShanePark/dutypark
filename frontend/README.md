@@ -32,9 +32,9 @@ The dev server runs on `http://localhost:5173` and proxies `/api`, `/admin/api`,
 
 | Variable | Purpose |
 |----------|---------|
-| `VITE_API_BASE_URL` | Optional absolute backend base URL for OAuth redirects; defaults to `window.location.origin` |
-| `VITE_KAKAO_APP_KEY` | Kakao JavaScript SDK app key |
-| `VITE_NAVER_CLIENT_ID` | Naver OAuth client ID exposed to the browser |
+| `VITE_NAVER_CLIENT_ID` | Shows Naver login and linking when set; the value itself is not used |
+| `VITE_APPLE_CLIENT_ID` | Apple Services ID for the Sign in with Apple JS SDK |
+| `VITE_APPLE_REDIRECT_URI` | Redirect URI registered for that Services ID; the Apple button stays disabled unless both Apple values are set |
 
 Vite reads these values from `frontend/.env.development`, `frontend/.env.production`, or process environment. Backend OAuth credentials and shared deployment variables live in the root `.env.sample`.
 
@@ -42,11 +42,14 @@ Vite reads these values from `frontend/.env.development`, `frontend/.env.product
 
 ```
 src/
-├── api/           # Axios API modules; authenticated calls use the shared cookie client
-├── components/    # Common UI, layout, duty, team, todo, admin, and intro components
-├── composables/   # useSwal, useKakao, useNaver, usePushNotification, and UI helpers
-├── stores/        # auth, notification polling/badge state, theme, locale
-├── views/         # Route-level pages for dashboard, duty, todo, member, team, admin, guide, policy
+├── api/           # Axios API modules; authenticated calls use the shared cookie clients
+├── assets/        # Bundled fonts
+├── components/    # Common UI, layout, duty, team, todo, member, admin, and intro components
+├── composables/   # useSwal, useKakao, useNaver, useApple, usePushNotification, and UI helpers
+├── stores/        # auth, notification polling/badge state, theme, locale, AI schedule consent, content filter
+├── styles/        # Intro page styles; global styles and design tokens live in style.css
+├── test/          # Shared Vitest environment and host renderer
+├── views/         # Route-level pages for dashboard, auth, duty, todo, member, team, notifications, more, settings, admin, guide, support, policy
 ├── i18n/          # Locale utilities and message bundles
 ├── notifications/ # Static notification rendering helpers for push/service worker contexts
 ├── push/          # Service worker runtime and push presentation helpers
@@ -58,15 +61,15 @@ src/
 
 ## Auth And API
 
-`src/api/client.ts` owns the shared Axios instance:
+`src/api/client.ts` owns two Axios clients that share one refresh state:
 
-- Base URL is `/api`.
+- `apiClient` (default export) uses `/api`; `adminApiClient` uses `/admin/api`.
 - `withCredentials: true` sends HttpOnly access/refresh cookies.
-- 401 responses queue while `/auth/refresh` is attempted.
+- 401 responses queue while `/auth/refresh` is attempted, then replay once. Auth endpoints and one-time POSTs (`unauthorizedRetryPolicy.ts`) skip the refresh, and an expired impersonation session is ended instead of refreshed.
 - The SPA does not persist access tokens in `localStorage`.
 - Backend Bearer-token fallback still exists for non-SPA clients.
 
-Kakao and Naver login/link flows live in `useKakao.ts` and `useNaver.ts`. Both build backend OAuth callback URLs from `VITE_API_BASE_URL` or the current origin.
+Kakao and Naver login/link flows live in `useKakao.ts` and `useNaver.ts`. Both post to `/api/auth/oauth2/authorize` and navigate to the `authorizationUrl` the backend returns; the backend owns the state and callback URL. `useApple.ts` opens the Apple JS SDK popup and exchanges the credential through `/api/auth/web/oauth/apple/exchange`.
 
 ## Routes
 
@@ -77,24 +80,31 @@ Kakao and Naver login/link flows live in `useKakao.ts` and `useNaver.ts`. Both b
 | `/auth/oauth-callback` | Public | OAuth redirect handler |
 | `/auth/sso-signup` | Public | SSO signup |
 | `/auth/sso-congrats` | Required | Post-signup page |
+| `/auth/account-deletion-oauth-callback` | Public | OAuth reauthentication return for account deletion |
+| `/account-deletion-status` | Public | Account deletion status |
 | `/duty/:id` | Optional | Duty calendar |
 | `/todo` | Required | Kanban todo board |
-| `/member` | Required | Profile and settings |
+| `/more` | Required | Menu for pages outside the footer tabs |
+| `/member` | Required | Profile, managed accounts, sessions, social login, and account |
+| `/settings` | Required | Theme, language, and push notifications |
 | `/friends` | Required | Friends and relationship requests |
 | `/team` | Required | Team calendar |
 | `/team/manage/:teamId` | Required | Team management |
 | `/notifications` | Required | Notification list |
 | `/admin` | Admin | Admin dashboard |
 | `/admin/teams` | Admin | Admin team list |
+| `/admin/reports` | Admin | Report moderation |
+| `/admin/inquiries` | Admin | Inquiry inbox |
 | `/admin/dev` | Admin | Development playground |
+| `/support` | Public | Support and inquiries |
 | `/guide` | Public | Product guide and changelog |
 | `/terms`, `/privacy` | Public | Policy pages |
 
-When adding a user-facing route, update both `src/router/index.ts` and `src/components/layout/AppHeader.vue` when the route should be discoverable from navigation.
+Any other path renders the not-found page. Routes are defined in `src/router/routes.ts`. When a new route should be discoverable from navigation, also add it to the More menu (`src/views/more/moreMenu.ts`) or the footer tabs (`src/components/layout/AppFooter.vue`).
 
 ## Localization
 
-User-facing copy is edited in `shared/i18n/messages/*.json` at the repository root, the single source shared with iOS (see `shared/i18n/README.md`). `src/i18n/messages/ko.ts` and `en.ts` are generated from it: never edit them by hand. `npm run i18n` regenerates them, and `dev`, `build`, `type-check` and `test` run it first; `npm run i18n:check` fails when a generated file is stale, and `npm run i18n:test` tests the generator. Supported locales are `ko` and `en`; keep both synchronized with static notification templates. Shared guide and release-note content is managed in the backend canonical JSON resources. Language names are shown in their native forms through `localeUtils.ts`.
+User-facing copy is edited in `shared/i18n/messages/*.json` at the repository root, the single source shared with iOS (see `shared/i18n/README.md`). `src/i18n/messages/ko.ts` and `en.ts` are generated from it: never edit them by hand. `npm run i18n` regenerates them, and `dev`, `build`, `type-check` and `test` run it first; `npm run i18n:check` fails when a generated file is stale, and `npm run i18n:test` tests the generator. Supported locales are `ko` and `en`; push notifications render from the same bundles through `src/notifications/staticTranslate.ts`. Shared guide and release-note content is managed in the backend canonical JSON resources. Language names are shown in their native forms through `localeUtils.ts`.
 
 The locale store separates detected browser locale from explicit user choice and syncs the active locale to the service worker for localized push notifications.
 

@@ -104,8 +104,9 @@ schedules across the month with the
 densest week ending on the capture date, Todos due around it, and D-Days on
 `2026-12-01` and `2026-12-14`. November 2026 has no Korean public holidays, so
 the Korean and English Calendar, Team, and D-Day captures both show a
-populated, holiday-free month. Move these dates forward before a later
-capture so Home shows the current day and the D-Days stay in the future.
+populated, holiday-free month. Both D-Days have already passed (as of
+2026-12-22). Move these dates forward before a later capture so Home shows the
+current day and the D-Days stay in the future.
 
 Run it only after the local migrations and a backend connected to
 `dutypark_demo` are running. To preserve a normal development backend on
@@ -133,18 +134,18 @@ database member and marker-team IDs. Avatars are uploaded on every run so an
 isolated backend storage root cannot reuse stale database metadata without the
 matching files. Re-running the command is therefore safe and leaves the same
 content counts. The final JSON
-summary reports the isolated database, both team IDs, account counts, and
-content counts. The password and every fixture are local-only; do not run the
+summary reports the isolated database, the four marker team IDs, account counts,
+and content counts. The password and every fixture are local-only; do not run the
 command with production credentials or a shared database.
 
 ## Populate and capture the scenario
 
-The content script runs the local backend against `dutypark_demo` and uses the
-authenticated application API for the rest of the fixture. It uploads each
-avatar through `PUT /api/members/profile-photo` as multipart image data while
-logged in as that member. It creates the send/accept friend flows and
-schedule/Todo content through the API/service flow so reverse friend rows,
-tags, and after-commit notifications are generated with valid payloads. Do
+The content script uses the authenticated application API of the running backend
+connected to `dutypark_demo` for the rest of the fixture; it does not start one.
+It uploads each avatar through `PUT /api/members/profile-photo` as multipart
+image data while logged in as that member. It creates the send/accept friend
+flows and schedule/Todo content through the API/service flow so reverse friend
+rows, tags, and after-commit notifications are generated with valid payloads. Do
 not insert notification JSON or profile-photo paths directly into the
 database. The seed waits up to 20 seconds for the expected friend-request,
 schedule-tag, and Todo-tag notifications before reporting success, so a
@@ -164,13 +165,15 @@ The iOS capture test uses the local-only launch guard and the real demo login:
 -capture-demo-real-account
 ```
 
-It must run against a localhost API endpoint. The guard intentionally refuses a
-remote or production endpoint. When the isolated demo backend runs on `8081`,
-pass `API_BASE_URL=http://localhost:8081/api/` to `xcodebuild`. Capture Korean and English independently on an
-iPhone 17 Pro Max simulator at `1320x2868`; record the capture date, the locale,
-build, device, and endpoint in the capture manifest. Keep raw captures in
-`docs/app-store/raw/ko/` and `docs/app-store/raw/en/`. The README gallery uses
-the crop-free 660x1434 Korean reductions in `docs/screenshots/readme/`.
+It must run against a localhost API endpoint. `-capture-demo-local-only` is the
+guard: it intentionally refuses a remote or production endpoint. The app does
+not read `-capture-demo-real-account`. When the isolated demo backend runs on
+`8081`, pass `API_BASE_URL=http://localhost:8081/api/` to `xcodebuild`. Capture
+Korean and English independently on an iPhone 17 Pro Max simulator at
+`1320x2868`; record the capture date, the locale, build, device, and endpoint in
+the capture manifest. Keep raw captures in `docs/app-store/raw/ko/` and
+`docs/app-store/raw/en/`. The README gallery uses the crop-free 660x1434 Korean
+reductions in `docs/screenshots/readme/`.
 
 Every screenshot-harness invocation resets the session first: it logs out any
 currently authenticated account, waits for the guest login screen, and signs

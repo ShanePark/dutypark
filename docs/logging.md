@@ -13,10 +13,10 @@ The earlier audit improved 120 existing Kotlin logger call sites. The follow-up 
 | Team, duty, schedules, todos, and imports | Previously missing creations and removals join existing update records. IDs, affected dates/counts, relationship changes, and actors distinguish individual and batch operations. |
 | Reports and inquiries | Submission, cancellation, status changes, answers, memo changes, and moderation deletions identify the record and actor. Private submissions, snapshots, answers, and memos are represented by presence/length or safe classifications rather than raw content. |
 | Attachments and profiles | Existing detailed upload/delete/thumbnail diagnostics remain; upload-session creation now identifies ownership, context, and expiry. |
-| Notifications and push | Notification creation/removal, subscription registration/reassignment/removal, and APNs installation changes complement existing detailed delivery-failure diagnostics. Reading notifications stays quiet. |
+| Notifications and push | Notification creation/removal, subscription registration/reassignment/removal, and APNs installation changes complement existing detailed delivery-failure diagnostics. A repeat skipped within the cooldown is logged at INFO. Reading notifications stays quiet. |
 | Holidays and cleanup | Holiday fetches record year, duration, count, and safe failures. Database mutation summaries wait for commit. Existing useful cleanup counts and diagnostics remain; empty cleanup runs stay quiet. |
-| Slack | Original business failures propagate to the global handler without being mislabeled as Slack failures. Submission and delivery failures are distinguished, with safe exception classification and captured request correlation. |
-| AI schedule parsing | Existing generation, schedule/owner identifiers, and escaped parsing diagnostics remain. |
+| Slack | Every alert is a `SlackEvent` sent through `SlackEventNotifier`. Submission and delivery failures are logged separately with the exception class, alert level, and originating request ID; a delivery failure never reaches the business operation. Without a configured webhook, one payload-free INFO line is logged instead. |
+| AI schedule parsing | Existing generation, schedule/owner identifiers, and escaped parsing diagnostics remain. Request failures add the provider status and attempt, and transient ones the retry delay. |
 | Read-only resources and configuration | Public content, search, dashboard/read endpoints, and ordinary cache hits do not need additional INFO events. Existing startup/configuration diagnostics remain. No backend backup service was found. |
 
 ## Request correlation

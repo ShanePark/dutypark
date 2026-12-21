@@ -1,6 +1,6 @@
 # Shared web/iOS message catalog
 
-The full review is in the session scratchpad at `shared-i18n-review.md`. This document records the decisions.
+This document records the decisions. The file format and commands are in `shared/i18n/README.md`.
 
 ## Decisions (2026-11-29, revised the same day)
 
@@ -8,7 +8,7 @@ The first decision was a partial shared source of 300–450 keys. The user repla
 
 ### Direction
 Use a **single source for all UI strings**.
-- `shared/i18n/*.json` holds every web and iOS UI string, with ko and en.
+- `shared/i18n/messages/*.json` holds every web and iOS UI string, with ko and en.
   - Each entry says which platform consumes it: the web message path(s), the iOS table and key(s), or both.
   - A string that means the same thing on both platforms is one entry with both targets.
 - A dependency-free Node generator writes the consumers' files:
@@ -23,33 +23,48 @@ Use a **single source for all UI strings**.
 
 ### Copy differences between web and iOS
 - Where the same meaning has different copy, I pick one, then report it. iOS copy is the default, because iOS was the reference for the mobile-web parity work. The web copy wins when it is clearly more specific or accurate.
-- Every choice is listed in the table below, so the user can override any of them.
+- Every choice from that pass is listed in the tables below, so the user can override any of them.
 
 ### English wording
 - **To-do:** use `To-do` everywhere, not `Todo` or `To do`.
 - **Errors:** use `Couldn't …`, not `Failed to …`, `Unable to …` or `Could not …`. Use a straight apostrophe.
+- **Sign in:** use `sign in`, not `log in` (added 2026-11-30).
 
-### Rollout
-1. Generator, source format and a mechanical import of the current web and iOS strings. The generated files must have exactly the same values as today; no copy changes in this step.
-2. Copy unification: merge the differing pairs and apply the English wording rules, in the source only.
+### Rollout (done 2026-11-29)
+1. Generator, source format and a mechanical import of the web and iOS strings with no copy changes (`9a92975f`).
+2. Copy unification: the differing pairs were merged and the English wording rules applied, in the source only (`694b8c40`).
 
 ### Copy style (both platforms)
 - Confirmation questions use `~할까요?`, not `~하시겠습니까?`.
 - Use `해 주세요`, not `해주세요`.
 - Follow the standard spacing: `할 일`, `진행 중`, `이번 달`, `전체 공개`.
+- Korean copy says `할 일`, not `TODO`, notifications included.
 - Ellipsis is the single character `…`, not `...`.
-- Quote names in confirmations with straight double quotes: `"%@" 근무 유형을 숨길까요?` on iOS and `"{name}"` on the web. Do not use brackets or curly quotes. This follows the existing Calendar copy.
+- Quote names in confirmations with straight double quotes: `"{name}" 근무 유형을 숨길까요?`. Do not use brackets or curly quotes. This follows the existing Calendar copy.
+- Guards: the `*CopyStyle.test.ts` files in `frontend/src` and `SharedCopyStyleTests` on iOS.
 
 ## Open points
-- **Backend coverage:** whether a missing error-code check is a warning or a failure.
+- **Backend coverage:** whether a missing error-code check is a warning or a failure. No test compares every backend error code with the catalogs yet. `ApnsLocKeyCoverageTest` covers every push notification key; for API errors, `reportMessages.test.ts` and `APIErrorLocalizationTests` only check selected codes.
 
 Closed in step 2:
-- **Apple sign-in button:** keep `Continue with Apple`.
+- **Apple sign-in button:** keep `Continue with Apple`. The Korean label became `Apple로 계속하기` on 2026-12-01.
 - **Name honorific spacing:** attach the honorific, `{name}님`, with no space.
 
 ## Copy choices
 
 Step 2 changed 481 entries. 179 of them are choices between differing web and iOS copy; they are listed below by domain. Each value is `ko / en`. "Chosen" is the final copy, after the style and English rules. The rest are mechanical passes, counted at the end.
+
+These tables record the 2026-11-29 pass; the current text is always in `shared/i18n/messages/*.json`. Changed since (as of 2026-12-22):
+- `auth.login.social.apple`: `Apple로 계속하기 / Continue with Apple`.
+- `member.accountDeletion.scope.access` also says that every active session ends. `scope.async` went back to the old web text.
+- `member.visibility.options.public.label` is part of `visibility.labels.public`: `전체 공개 / Public`.
+- `aiScheduleConsent.confirmTitle` en: `Allow AI to detect times?`
+- `duty.schedule.placeholders.title` en: `Schedule title`.
+- `duty.todo.labels.taggedFriends` and `duty.todo.labels.taggedTodo` are gone. iOS `Todo/todo.field.tags` is `참여자 / Participants`.
+- `todoBoard.statusShort.inProgress` en: `Doing`.
+- `team.manage.actions.addMember`: `팀원 초대 / Invite member`. `team.view.emptyDescription` asks for an invitation.
+- `notifications.items.todo*` ko: `할 일` instead of `TODO`.
+- `Errors/auth.oauth.mobile.pkce.invalid` en: `social sign-in` instead of `social login`.
 
 ### Common (1)
 

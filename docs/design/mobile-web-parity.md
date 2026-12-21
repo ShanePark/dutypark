@@ -1,6 +1,8 @@
 # Mobile web parity with iOS
 
-The iOS app is the reference. The iOS decisions live in `ios-modal-polish.md`; this document records how they port to the web and adds the web-only items (W1–W7).
+The iOS app is the reference. The iOS decisions live in `ios-modal-polish.md`; this document records how they port to the web and adds the web-only items (W*).
+
+The work landed on 2026-11-29 (`045be15b`, `371a1df3`, `5503aaad`, `7d966c95`). Known gaps are listed under [Gaps](#gaps-checked-2026-12-22).
 
 ## Decisions (2026-11-29)
 
@@ -25,16 +27,16 @@ Desktop must stay pixel-identical.
 ### D2. Global header
 - On phones the header becomes a single row.
 - The locale and theme switchers stay in the web header. They are compact, and this is a web-only difference we accept.
-- Do not move them to Settings, and do not remove them from the markup, because `introPresentation.test.ts` asserts them.
+- Do not move them to Settings, and do not remove them from the markup, because `introPresentation.test.ts` asserts them. Settings also has a language section since `ee2f7478`; it uses the same locale store, so both stay in sync.
 
 ### Toasts
 Web success and error toasts stay as they are.
 
 ### Today card
-The today card is 1.03× on phones. This is already done in `components/common/CalendarGrid.vue`; do not touch that file or `calendarGridSpanStyle.test.ts`.
+The today card is 1.03× on phones, in `components/common/CalendarGrid.vue`. `calendarGridSpanStyle.test.ts` guards it.
 
 ### Shared web/iOS message catalog
-Under review. Out of scope for this pass. Edit `ko.ts` and `en.ts` as usual.
+Decided separately in `shared-i18n.md`: every string is edited in `shared/i18n/messages/*.json`, and `ko.ts` and `en.ts` are generated.
 
 ## Breakpoint and CSS rules
 - Phone means `@media (max-width: 639px)`, which is Tailwind `max-sm:`. Desktop means `min-width: 640px` (`sm:`).
@@ -43,34 +45,19 @@ Under review. Out of scope for this pass. Edit `ko.ts` and `en.ts` as usual.
   - Put a phone-only tweak on a single element in `max-sm:` utilities. Use the phone block only to change a component class or many sites at once; it still beats utilities on the same element.
   - Do not name a custom class like a Tailwind utility, and do not add classes that nothing uses.
   - Scoped `<style>` blocks stay unlayered and still beat utilities. Do not put a utility on an element for a property its scoped class already sets.
+- Script code asks `useIsPhone()`, which uses the same query.
 - Keep desktop markup. Wrap phone-only replacements in `.m-only`, and wrap desktop-only originals in `.m-hidden`; do not delete them.
 - The test environment has no DOM. Guard every access to `window`, `matchMedia` and `ResizeObserver`.
 
-## Streams and ownership
-Paths are relative to `frontend/src`. Concurrent streams must never edit each other's files. Each stream edits its own i18n namespaces in both `ko.ts` and `en.ts`, adding keys only inside its own blocks.
+## What was built
+Paths are relative to `frontend/src`. The work was split into streams F, A, B and C; some test names and comments still use the letters, such as `streamCConfirmations.test.ts`.
 
-### Stream F: foundations (lands first)
+### Foundations (stream F)
 
-**Owns:**
-- `style.css`, `style.test.ts`
-- `composables/useSwal.ts` and its test
-- `components/common/BaseModal.vue`
-- `components/common/YearMonthPicker.vue`
-- `components/common/datePickerGrid.ts`, `DatePickerField.vue` and their tests
-- `components/common/FriendTagSelector.vue` and its test
-- `utils/date.ts` and its tests
-
-**Creates:**
-- `components/common/LoadingState.vue`, `ErrorState.vue`, `EmptyState.vue`, `InlineErrorMessage.vue`, `MiddleEllipsis.vue`, `ToggleSwitch.vue`, with tests
-- `composables/useIsPhone.ts`, `composables/useTouchedFields.ts`, with tests
-
-**i18n:** the `common` and `errors` namespaces.
-
-**Contracts:**
 - **Phone CSS block** at the end of `style.css`:
   - W2: `.modal-container` gets radius 1rem and a border.
-  - A1: `.modal-header` has a minimum height of 56px. `.hover-close-btn` and the new `.modal-back-btn` are 44×44 with 20px icons and 0.5 opacity when disabled.
-  - A4 footers: `.modal-actions` and `.modal-actions-compact` use the modal background and a top divider, and their buttons are at least 44px tall and nowrap. `.modal-inline-error + .modal-actions` drops the divider.
+  - A1: `.modal-header` has a minimum height of 56px. `.hover-close-btn` and `.modal-back-btn` are 44×44 with 20px icons and 0.5 opacity when disabled.
+  - A4 footers: `.modal-actions` and `.modal-actions-compact` use the modal background and a top divider, and their buttons are at least 44px tall and nowrap. A `.modal-inline-error` right above them carries the divider instead.
   - Button helpers, added next to existing classes and with no effect on desktop:
     - `.m-btn`: min-height 44px, nowrap, ellipsis
     - `.m-btn-primary`: accent
@@ -78,16 +65,18 @@ Paths are relative to `frontend/src`. Concurrent streams must never edit each ot
     - `.m-btn-danger`
     - `.m-btn-danger-text`
     - `.m-btn:disabled`: opacity 0.5
+    - `.m-btn-wrap` inside `.modal-actions`: a long label wraps between words instead of clipping
   - Utilities: `.m-hidden` and `.m-one-line`. `.m-only` is hidden at 640px and above.
   - W1/A3, SweetAlert confirms only, never `.swal2-toast`:
     - popup width `min(340px, 100vw - 2rem)`;
     - the actions row is full width and does not wrap;
-    - buttons are flex 1 with a min-height of 44px;
-    - `.swal2-cancel` gets order -1 and the outline style.
+    - buttons are flex 1 with a min-height of 44px, and long labels wrap between words;
+    - `.swal2-cancel` gets order -1 and the outline style;
+    - a three-way `choose` (`.dp-swal-choice`) stacks its buttons, cancel last.
 - **`useSwal.confirmAction`:**
   - Signature: `confirmAction({ title, message?, params?, confirmLabel, cancelLabel = 'common.actions.cancel', destructive?, animation? }): Promise<boolean>`.
   - The title is a question naming the target, and `confirmLabel` is a short verb.
-  - Keep `confirm`, `confirmDelete` and `choose` backward-compatible.
+  - `confirm`, `confirmDelete` and `choose` still exist beside it. New confirmations use `confirmAction`; `choose` is for three-way choices.
 - **Components:**
 
   | Component | Props | Emits |
@@ -97,7 +86,7 @@ Paths are relative to `frontend/src`. Concurrent streams must never edit each ot
   | `EmptyState` | `icon?`, `title`, `description?`, `actionLabel?` | `action` |
   | `InlineErrorMessage` | `message: string \| null`. Renders `.modal-inline-error` with `role="alert"` and an AlertCircle; placed right before `.modal-actions`. | – |
   | `MiddleEllipsis` | `text`, `tailLength?`. Only truncates when the text actually overflows; a short email must show in full. | – |
-  | `ToggleSwitch` | `modelValue`, `disabled?`, `loading?`, `label?`. `role="switch"`. The style moves here from `SettingsView`'s `.push-switch`. | `update:modelValue` |
+  | `ToggleSwitch` | `modelValue`, `disabled?`, `loading?`, `label?`. `role="switch"`. It holds the style that was `SettingsView`'s `.push-switch`. | `update:modelValue` |
 
 - **Composables:**
   - `useIsPhone(): Readonly<Ref<boolean>>` returns false when there is no window.
@@ -106,74 +95,36 @@ Paths are relative to `frontend/src`. Concurrent streams must never edit each ot
   - `formatDisplayDate` → `2026.04.08 (수)` / `(Wed)`
   - `formatDisplayTime` → `09:00`
   - `formatDisplayDateTime`
-  - `formatDisplayDateRange(start, end?, { allDay? })`
-  - Date-only strings go through `parseDateOnly`. Existing functions are unchanged.
-- **B5 `YearMonthPicker`:**
+  - `formatDisplayDateRange(start, end?, { allDay?, locale? })`
+  - Date-only strings go through `parseDateOnly`. The date functions take an optional locale and default to the app's.
+- **B5 `YearMonthPicker`** on phones (desktop keeps the year stepper as its header):
   - Header: the `연월 선택` title and an X.
   - Year navigation sits at the top of the body; the 4×3 grid stays.
   - Footer: `[취소 outline][이번 달 primary]`.
 - **A7 `DatePickerField` display:** uses `formatDisplayDate` on all widths.
 
-### Stream A: calendar, duty, D-Day, search, report
-
-**Owns:**
-- `views/duty/*`
-- `components/duty/*` except `TodoDetailModal.vue` and `TodoAddModal.vue`
-- `components/common/ReportModal.vue`
-
-**i18n:** `duty`, `report`, `visibility`, `dutyAbbreviation`.
-
-**Items:**
-- A1: `DayDetailModal` gets a back control in create and edit modes and loses the footer close on read-only views.
-- A3: confirmations move to `confirmAction`; `UntagConfirmModal` is replaced.
-- A4: primary buttons, never green.
+### Calendar, duty, D-Day, search, report (stream A)
+- A1: on phones, `DayDetailModal` has a back control in create and edit modes, and read-only views have no footer close.
+- A3: confirmations use `confirmAction`; it replaced `UntagConfirmModal`.
+- A4: primary buttons are accent on phones, never green.
 - A5: `DDayModal` and `ScheduleForm`.
 - A7: every displayed date.
-- B1: D-Day badge colours, no delete in the editor, empty state, `ToggleSwitch`.
+- B1: D-Day badge colours follow the list on phones, there is no delete in the editor, an empty list shows an add action on phones, and switches are `ToggleSwitch`.
 - B4: the search hint appears once.
 - W3: `DutyView` uses `LoadingState` and `ErrorState`.
-- Bug: `report.versionLabel` is shown raw in the report sheet. The key only exists under `apiErrors.report`.
+- `report.versionLabel` is defined, so the report sheet no longer shows the raw key.
 
-### Stream B: team and todo
+### Team and to-do (stream B)
+- W3: a failed team load shows `ErrorState` with retry, never the "팀 없음" (no team) screen.
+- B2: team manage page on phones: the `PageHeader` title bar, standard section titles, a "매니저" badge and a light member-removal action.
+- B3: team schedule editor: separate add and edit titles, dismissal blocked while saving, discard confirmation and inline errors.
+- B7: plain team name on phones. Attachment thumbnails are not clipped; the current to-do detail layout is in `todo-detail-redesign.md`.
+- A3, A4, A5 (except for the gaps below) and A7, including "할 일" and "진행 중" with standard spacing.
 
-**Owns:**
-- `views/team/*`, `components/team/*`
-- `views/todo/*`, `components/todo/*`
-- `components/duty/TodoDetailModal.vue`, `TodoAddModal.vue`
-
-**i18n:** `team`, `todoBoard`, `apiErrors.dutyBatch`.
-
-**Items:**
-- W3 bug: a failed team load must show `ErrorState` with retry, never the "팀 없음" (no team) screen. Write the test RED first.
-- B2: team manage page.
-  - Phone `PageHeader`; this depends on stream C's PageHeader prop, so do it last.
-  - Standard section titles.
-  - A "매니저" badge.
-  - A light member-removal action.
-- B3: team schedule editor.
-  - Separate add and edit titles.
-  - Dismissal blocked while saving.
-  - Discard confirmation.
-  - Inline errors.
-- B7: plain team name, attachment thumbnails not clipped (fix in the wrapper only).
-- A3, A4, A5, A7 in owned files, including "할일" → "할 일" and "진행중" → "진행 중".
-
-### Stream C: settings, my info, more, notifications, friends, support, dashboard, global header
-
-**Owns:**
-- `views/settings/*`, `views/member/*`, `views/more/*`, `views/notification/*`, `views/support/*`, `views/dashboard/*`
-- `components/member/*` and the friend components
-- In `components/common/`: `SessionTokenList`, `sessionClient.ts`, `ProfilePhotoUploader`, `ImageCropModal`, `NotificationBell`, `NotificationDropdown`, `FriendSearchModal`, the Help components, `ImpersonationBanner`, the PWA and push guides, and `PageHeader.vue`
-- `components/layout/*`
-- `composables/useLogout.ts`, `useNavigateBack.ts`
-- `router/routes.ts`
-
-**i18n:** the remaining namespaces.
-
-**Items:**
-- W4: sub-page title bar, phone only. Centered title, a 44×44 `<` button, fixed under the app top offset.
-  - Add `PageHeader` `phoneOnly`.
-  - Add `meta.phoneSubPage` routes, including team manage.
+### Settings, my info, more, notifications, friends, support, dashboard, global header (stream C)
+- W4: sub-page title bar, phone only and signed in only. Centered title, a 44×44 `<` button, fixed at the top (below the acting-as banner when it shows).
+  - `PageHeader` has `phoneOnly`, for pages whose desktop header is their own (team manage).
+  - Routes opt in with `meta.phoneSubPage`: my info, settings, friends, team manage, notifications and support.
 - W5: single-row phone header, keeping the locale and theme switchers (D2). On phone sub-pages the app header is hidden in CSS and the page bar takes its place.
 - W7:
   - The more page rows.
@@ -183,16 +134,21 @@ Paths are relative to `frontend/src`. Concurrent streams must never edit each ot
 - B6: my info.
   - Sessions show the current device plus the 5 most recent, then "모두 보기 (N)".
   - `formatSessionIp`: compressed IPv6, loopback shown as "로컬".
-  - The photo "default image" action is destructive.
+  - The photo "default image" confirmation is destructive.
 - B7: `ToggleSwitch`.
-- A3, A4, A5, A7, A8 (`MiddleEllipsis` for emails) and W3 in owned files.
+- A3, A4, A5, A7, A8 (`MiddleEllipsis` for emails) and W3, except for the gaps below.
 
-### Not owned by anyone in this pass
-Admin views keep the old `useSwal` APIs. The phone SweetAlert CSS still applies to them.
+### Admin views
+They were outside the parity work and were rebuilt later on the same foundations (`confirmAction`, `LoadingState`, `ErrorState`); see `admin-moderation.md`.
+
+## Gaps (checked 2026-12-22)
+- A1: `DutyPatternCard` and `ImageCropModal` still label the footer cancel "닫기". `FriendSearchModal`, `PolicyModal`, the read mode of `AiSchedulePolicyModal` and the visibility picker in `CalendarVisibilityCard` still have a footer close button on phones.
+- A3: connecting and disconnecting a social account in `MemberView` still use `confirm` and `confirmDelete`, and the connect title is a label, not a question.
+- A4: the request button in `FriendSearchModal` and the accept button in `FriendRequestList` are green on phones too.
+- A5: a failed save in the to-do modals, team creation, the duty pattern modal and the visibility picker opens an error alert instead of an inline message. The team creation form also marks the empty name as invalid as soon as it opens.
+- B6: the "default image" button itself is neutral grey; only its confirmation is destructive.
+- W3: `DashboardView` shows load errors as plain text without a retry. `MemberView` only opens an error alert when the account fails to load.
 
 ## Verification
-- **Per stream:** `npx vitest run <paths>`.
-- **Integration:** `npm run type-check`, `npm run build`, `npm test`.
+- **Checks:** the affected tests with `npx vitest run <paths>`, then `npm run type-check`, `npm run build` and `npm test`.
 - **Browser:** headless Playwright at 375×812 and at desktop 1280, in light and dark.
-  - Before shots: `scratchpad/webpolish/before`.
-  - Capture script: `scratchpad/webpolish/scripts/capture.js`.

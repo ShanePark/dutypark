@@ -23,8 +23,11 @@ Todo, Team, Social, and D-Day. The checked-in manifests are
 `manifests/ko.json` and `manifests/en.json`; their outputs are written to
 `final/ko/01-home.png` through `06-dday.png` and the matching English paths.
 `more.png` is retained as a raw capture for future selection but is not part of
-the six-screen App Store set. Both localized final sets are current: the
-English raw captures use the Emma Moon demo account and English sample data.
+the six-screen App Store set. Both localized final sets show app version 1.3.3
+(see the metadata below). The app has changed visibly since then, for example
+the English tab and board now read "To-do" instead of "Todo", so recapture both
+locales before the next screenshot update. The English raw captures use the
+Emma Moon demo account and English sample data.
 Its Calendar, Team, and D-Day screens select the holiday-free November 2026
 fixture so the English submission set contains no Korean public-holiday labels.
 Home, Calendar, Todo, Social, and D-Day come from the office-worker owner
@@ -32,7 +35,7 @@ account. The Team screen comes from the ward admin account
 (`demo.doyoon@dutypark.local` or `demo.en.noah@dutypark.local`), so it shows a
 three-shift nurse rotation; see `docs/demo/README.md` for the duty palette.
 
-Capture metadata for this refresh:
+Capture metadata for the current files:
 
 ```text
 Capture date: 2026-11-28 (Asia/Seoul)

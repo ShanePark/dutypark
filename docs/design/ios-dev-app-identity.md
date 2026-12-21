@@ -17,11 +17,11 @@ Debug builds install beside the TestFlight / App Store app instead of replacing 
 | Universal links | Unchanged. `apple-app-site-association` lists only the release app. |
 | Sign in with Apple | The `.dev` App ID is grouped with the release App ID in the Apple Developer portal, so both apps see the same Apple user. The backend accepts `oauth.apple.additional-native-client-ids` (default `io.github.shanepark.dutypark.dev`) beside `APPLE_CLIENT_ID`, picks the client ID from the identity token `aud`, and exchanges, stores and revokes with it. |
 
-Debug keeps today's servers: the simulator talks to `http://localhost:8080/api/`, and a device talks to production with the APNs sandbox.
+Debug keeps the same servers as before: the simulator talks to `http://localhost:8080/api/`, and a device talks to production with the APNs sandbox.
 
 ## Push contract
 
-`POST /api/auth/push/apns/register` gains an optional `bundleId`:
+`POST /api/auth/push/apns/register` accepts an optional `bundleId`:
 
 ```json
 { "deviceToken": "…", "sandbox": true, "bundleId": "io.github.shanepark.dutypark.dev" }
@@ -30,54 +30,17 @@ Debug keeps today's servers: the simulator talks to `http://localhost:8080/api/`
 - If `bundleId` is missing or null, it is `io.github.shanepark.dutypark`. Shipped apps (1.4.0 and earlier) send no `bundleId`.
 - It must be one of `dutypark.apns.bundle-ids` in `application.yml`, which defaults to the release and `.dev` IDs. Any other value is rejected with 400.
 - Registering an existing token again updates its `bundleId` and `sandbox`.
-- A new `apns_installation.bundle_id` column stores the value. It is `VARCHAR(255) NOT NULL DEFAULT 'io.github.shanepark.dutypark'`, added by a new migration `V2.2.63__apns_installation_bundle_id.sql`. Never edit existing migrations.
-- When sending, the `apns-topic` header is the installation's `bundle_id` instead of the constant.
+- The `apns_installation.bundle_id` column stores the value. It is `VARCHAR(255) NOT NULL DEFAULT 'io.github.shanepark.dutypark'`, added by `V2.2.63__apns_installation_bundle_id.sql`.
+- When sending, the `apns-topic` header is the installation's `bundle_id`.
 
-## Work packages
+## Implementation (done)
 
-### WP-BE: backend push topic (single owner)
-
-**Files:**
-- `src/main/kotlin/.../push/apns/**`
-- `src/main/resources/application.yml` (`dutypark.apns` block only)
-- the new migration
-- `src/test/kotlin/.../push/apns/**`
-
-**Verification:**
-- Focused Gradle tests for `com.tistory.shanepark.dutypark.push.*`.
-- RED first: a registration with a `.dev` bundle ID is stored, and a push to it uses the `.dev` topic. A missing `bundleId` keeps the release topic. An unknown `bundleId` returns 400.
-
-### WP-iOS: development identity and registration (single owner)
-
-**Files:**
-- `ios/Dutypark.xcodeproj/project.pbxproj`
-- `ios/Config/*`
-- both `.entitlements` files
-- `ios/Dutypark/Info.plist`
-- `ios/DutyparkWidgets/Info.plist`
-- `ios/DutyparkWidgetShared/DutyparkWidgetSnapshot.swift`
-- `ios/Dutypark/Features/Auth/NativeOAuthClient.swift`
-- `ios/Dutypark/Features/Notifications/APNsRegistration.swift`
-- the new `AppIconDev.appiconset`
-- `ios/README.md`
-- related `ios/DutyparkTests/*`
-
-**Required outcomes:**
-- Debug and Release differ only in:
-  - bundle ID
-  - display name
-  - icon set
-  - App Group
-  - Naver callback scheme
-- The App Group comes from one build setting (`APP_GROUP_ID`) used by both entitlements files. It reaches Swift through an Info.plist key in the app and the widget; nothing hard-codes the group string.
-- The Naver callback scheme is derived from the bundle ID, both in `Info.plist` and in Swift.
+- The app identity differs between Debug and Release only in the bundle ID, display name, icon set, App Group, Naver callback scheme and Kakao native app key. These come from build settings in `ios/Dutypark.xcodeproj/project.pbxproj` and `ios/Config/`.
+- The App Group comes from one build setting (`APP_GROUP_ID`) used by both entitlements files. It reaches Swift through the Info.plist key `DutyparkAppGroupIdentifier` in the app and the widget; nothing hard-codes the group string.
+- The Naver callback scheme is derived from the bundle ID, both in `Info.plist` and in Swift (`NativeOAuthClient.swift`).
 - `APNsRegistrationAPI.register` sends `bundleId: Bundle.main.bundleIdentifier`.
-- Release build settings for identity keys are byte-identical before and after. Check with `xcodebuild -showBuildSettings -configuration Release` for the app and the widgets.
-
-**Verification:**
-- Simulator Debug build.
-- Focused `DutyparkTests` classes for the snapshot, OAuth and APNs registration.
-- The main agent runs the full `DutyparkTests`, then installs on `iPhone 13 mini` and checks that both icons sit side by side.
+- iOS tests: `DevelopmentAppIdentityTests`, `APNsRegistrationAPITests`, `MobileOAuthClientTests` and `DutyparkWidgetSnapshotTests`.
+- Backend tests: `ApnsInstallationControllerTest`, `ApnsInstallationServiceTest` and `ApnsPushServiceTest` for the push topic; `AppleClientSecretFactoryTest` and `AppleNativeAdditionalClientIdFlowTest` for the additional Apple client ID.
 
 ## Console work (done by the user)
 

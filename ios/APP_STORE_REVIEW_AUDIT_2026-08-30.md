@@ -1,5 +1,9 @@
 # Dutypark iOS App Store 제출 전 심사 감사 보고서
 
+> 2026-12-22 참고: 이 문서는 2026-08-31 시점의 기록이다. 아래의 "현재 HEAD", working tree
+> 상태, 테스트 수와 판정은 모두 그 시점 기준이며, 이후 `ios/v1.2.0`부터 `ios/v1.5.0`까지
+> 릴리스 태그가 추가되었다. 현재 빌드·검증·제출 절차는 [`README.md`](README.md)를 따른다.
+
 - 기준일: 2026-08-31 (KST)
 - 대상: 실제 App Store 심사 계정, 운영 백엔드, iOS Release 앱
 - 운영 API: https://dutypark.o-r.kr/api/

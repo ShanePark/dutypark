@@ -2,6 +2,9 @@
 
 Last reviewed: 2026-08-30 (KST)
 
+The statements about app behavior and data handling were rechecked against the code on
+2026-12-22. App Store Connect values were not.
+
 This document is the version-controlled input draft for App Store Connect. It is not
 evidence that the fields were saved in App Store Connect. Do not add reviewer passwords,
 OAuth secrets, private keys, webhook URLs, device tokens, or real user data here.
@@ -18,9 +21,9 @@ answer. Dutypark does not use data to track users across other companies' apps o
 
 | App Store Connect category | Data used by Dutypark | Recommended answer |
 |---|---|---|
-| Contact Info — Name | Profile name and inquiry/report name snapshots | Collected, linked, App Functionality, not tracking |
-| Contact Info — Email Address | Password/OAuth account email and guest inquiry email | Collected, linked, App Functionality, not tracking |
-| User Content — Photos or Videos | Profile images and user-selected/camera attachments | Collected, linked, App Functionality, not tracking |
+| Contact Info — Name | Profile name (Sign in with Apple can pre-fill it at signup) and inquiry/report name snapshots | Collected, linked, App Functionality, not tracking |
+| Contact Info — Email Address | Email of password accounts and the reply email of inquiries (no email is requested from Apple, Kakao, or Naver) | Collected, linked, App Functionality, not tracking |
+| User Content — Photos or Videos | Profile images, the profile-photo copy kept with a member report, and user-selected/camera attachments | Collected, linked, App Functionality, not tracking |
 | User Content — Customer Support | Inquiry subject/body, replies, history, and related support metadata | Collected, linked, App Functionality, not tracking |
 | User Content — Other User Content | Schedules, D-Days, duty data, Todo, team/friend content, report text and content snapshots, and file attachments | Collected, linked, App Functionality, not tracking |
 | Identifiers — User ID | Dutypark account/member/session relationships and OAuth account links | Collected, linked, App Functionality, not tracking |
@@ -33,20 +36,26 @@ and does not replace App Store Connect Privacy Details.
 
 ### Processors and external flows
 
-- Apple, Kakao, and Naver provide authentication. Dutypark stores the account link and
-  credentials needed for the selected provider. The native Apple authorization request
-  does not request Apple name or email scopes.
+- Apple, Kakao, and Naver provide authentication. Dutypark stores the account link. For
+  Apple it also stores an encrypted refresh token, so access can be revoked. Kakao and
+  Naver tokens are used only to look up the provider account ID and are not stored on the
+  server.
+- Apple login on iOS and the web requests the name scope, never the email scope. The name
+  only pre-fills the signup form; it reaches the server as the profile name when the user
+  submits that form.
 - Apple Push Notification service receives the device token and notification payload
   required to deliver notifications. Do not include unnecessary personal or free-form
   content in production notification payloads.
 - Google Gemini receives only the date and schedule text after the user separately opts
   into `AI_SCHEDULE_PARSING`. Dutypark does not intentionally send member, team, or record
   identifiers in that request. Manual schedule entry remains available.
-- Current Slack application events are restricted to fixed operational text, enums, and
-  team-managed labels (team names and duty type names); member names, email addresses,
-  user IDs, record IDs, IP addresses, inquiry/report content, request bodies, exception
-  messages, and stack traces are excluded. If production behavior later sends user-linked
-  data, update both the policy and App Privacy Details.
+- Current Slack application events are restricted to fixed operational text, enums,
+  team-managed labels (team names and duty type names), exception class names, the HTTP
+  method, route pattern, and status code, short operational values such as an attempt count
+  or holiday year, and the build branch and commit; member names, email addresses, user IDs,
+  record IDs, IP addresses, inquiry/report content, request bodies, exception messages, and
+  stack traces are excluded. If production behavior later sends user-linked data, update
+  both the policy and App Privacy Details.
 
 ### Retention and deletion boundaries
 
@@ -57,14 +66,25 @@ and does not replace App Store Connect Privacy Details.
   and operational logs for up to 365 days, as stated in the current privacy policy.
 - Inquiry and report records, including necessary content/name snapshots, may remain after
   account deletion until the support, safety, dispute, or legal purpose ends. No fixed
-  purge period is currently approved. Do not answer App Store Connect or Review Notes as
-  if these records are deleted within five minutes. Exact periods, minimization, and
-  access controls remain non-blocking privacy-governance follow-up work.
+  purge period is currently approved for these records. Only the profile-photo copy kept
+  with a member report is purged automatically, 180 days after the report is closed. Do
+  not answer App Store Connect or Review Notes as if these records are deleted within five
+  minutes. Exact periods, minimization, and access controls remain non-blocking
+  privacy-governance follow-up work.
 
 Public privacy policy URL: <https://dutypark.o-r.kr/privacy>
 
 The page was opened without a login gate on 2026-08-29 and displayed the policy with an
 effective date of 2026-08-19.
+
+As of 2026-12-22 that policy, still the latest version in the repository migrations, is
+behind the code. It says iOS and the web do not request the Apple name scope and that the
+Apple name is not sent to the server. It also does not mention:
+
+- the profile-photo copy kept with a member report, or its 180-day purge;
+- the schedule edit history, which keeps the editor's name;
+- each member's last login and last activity times;
+- the admin action log, which keeps member names.
 
 ## 2. Review Notes draft (English)
 
@@ -72,14 +92,14 @@ Copy the following into Review Notes after confirming the reviewer account is ac
 Credentials belong exclusively in App Review Information's secure username/password
 fields, never in these notes.
 
-> Dutypark is a productivity app for personal schedules, shift calendars, D-Days, Todo
+> Dutypark is a productivity app for personal schedules, shift calendars, D-Days, to-do
 > items, and optional team/friend sharing. It does not provide a social feed, content
 > discovery, or user-to-user chat.
 >
 > Sign in with the reviewer account supplied in App Review Information. The primary tabs
-> are Home, Calendar, Todo, Team, and More. The reviewer account has representative sample
+> are Home, Calendar, To-do, Team, and More. The reviewer account has representative sample
 > data. Camera, Photos, and Files access is requested only when the reviewer chooses the
-> corresponding attachment action.
+> corresponding attachment, profile photo, or file import action.
 >
 > User-generated text can be reported and the related user can be blocked from the
 > relevant shared-content flow. Dutypark applies a content filter to covered public/shared
@@ -89,7 +109,7 @@ fields, never in these notes.
 > Only the selected date and schedule text are sent for parsing; manual entry remains
 > available if consent is declined or parsing fails.
 >
-> Account deletion is available in the app at More > profile card > Delete Account. After
+> Account deletion is available in the app at More > profile card > Delete account. After
 > the final confirmation, the request is processed asynchronously and normally completes
 > within five minutes. The app signs the user out and provides a receipt-based status page
 > that can show processing, completed, or failed/support states. Inquiry and report records
@@ -101,7 +121,7 @@ fields, never in these notes.
 > a reviewer's personal third-party account. The reviewer account and core backend will
 > remain available throughout review.
 >
-> Please review other feature flows before using Delete Account because successful
+> Please review other feature flows before using Delete account because successful
 > deletion permanently removes that login.
 
 ## 3. Review account operation
