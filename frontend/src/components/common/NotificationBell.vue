@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, watch, onUnmounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Bell } from '@lucide/vue'
 import { useNotificationStore } from '@/stores/notification'
@@ -60,11 +60,16 @@ function toggleDropdown() {
 
 defineExpose({ closeDropdown })
 
-onMounted(() => {
-  if (authStore.isLoggedIn) {
-    notificationStore.startPolling()
-  }
-})
+// The header already renders for a cached member, before the session check has renewed the token.
+watch(
+  () => authStore.isInitialized && authStore.isLoggedIn,
+  (sessionConfirmed) => {
+    if (sessionConfirmed) {
+      notificationStore.startPolling()
+    }
+  },
+  { immediate: true }
+)
 
 onUnmounted(() => {
   shouldMarkAllReadOnClose = false

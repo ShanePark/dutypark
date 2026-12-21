@@ -68,7 +68,7 @@ class AuthControllerUnitTest {
             controller.logout(request, response)
         }
 
-        assertThat(response.getHeaders(HttpHeaders.SET_COOKIE)).hasSize(2)
+        assertThat(response.getHeaders(HttpHeaders.SET_COOKIE)).hasSize(3)
         assertThat(response.getHeaders(HttpHeaders.SET_COOKIE)).allSatisfy {
             assertThat(it).contains("Max-Age=0")
         }

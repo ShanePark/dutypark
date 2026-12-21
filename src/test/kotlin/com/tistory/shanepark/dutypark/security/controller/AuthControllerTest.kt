@@ -420,6 +420,18 @@ class AuthControllerTest : DutyparkIntegrationTest() {
                 .contentType(MediaType.APPLICATION_JSON)
         ).andExpect(status().isOk)
             .andExpect(content().string(""))
+            .andExpect(header().doesNotExist(HttpHeaders.SET_COOKIE))
+    }
+
+    @Test
+    fun `status lets a session issued before the expiry cookie existed be refreshed`() {
+        mockMvc.perform(
+            MockMvcRequestBuilders.get("/api/auth/status")
+                .contentType(MediaType.APPLICATION_JSON)
+                .cookie(Cookie("refresh_token", "refresh-token"))
+        ).andExpect(status().isOk)
+            .andExpect(content().string(""))
+            .andExpect(cookie().value("access_token_expires_at", "0"))
     }
 
     @Test

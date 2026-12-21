@@ -55,8 +55,11 @@ class AuthController(
     @GetMapping("/status")
     fun loginStatus(
         @Login(required = false)
-        loginMember: LoginMember?
+        loginMember: LoginMember?,
+        req: HttpServletRequest,
+        resp: HttpServletResponse
     ): LoginMember? {
+        cookieService.addMissingExpiryCookie(req, resp)
         return loginMember
     }
 

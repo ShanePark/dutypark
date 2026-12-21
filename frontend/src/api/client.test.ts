@@ -5,6 +5,7 @@ import apiClient, {
   resetRefreshState,
   setAuthFailureHandler,
   setImpersonationHandlers,
+  setSessionChecker,
 } from './client'
 
 function unauthorized(config: InternalAxiosRequestConfig) {
@@ -225,7 +226,7 @@ describe('api client session recovery', () => {
 
       await expect(adminApiClient.get('/members')).resolves.toMatchObject({ status: 200 })
 
-      expect(refresh).toHaveBeenCalledExactlyOnceWith('/api/auth/refresh', {}, { withCredentials: true })
+      expect(refresh).toHaveBeenCalledExactlyOnceWith('/api/auth/refresh', {}, { withCredentials: true, timeout: 30000 })
       expect(adapter).toHaveBeenCalledTimes(2)
       expect(authFailure).not.toHaveBeenCalled()
     })
@@ -250,5 +251,186 @@ describe('api client session recovery', () => {
       expect(attempts.get('/admin/api/reports')).toBe(2)
       expect(attempts.get('/api/notifications/count')).toBe(2)
     })
+  })
+})
+
+describe('api client refresh before expiry', () => {
+  const originalAdapter = apiClient.defaults.adapter
+  const documentStub = { cookie: '' }
+  const ok = (config: InternalAxiosRequestConfig) => ({ data: {}, status: 200, statusText: 'OK', headers: {}, config })
+
+  function setTokenExpiry(secondsLeft: number) {
+    documentStub.cookie = `access_token_expires_at=${Math.floor(Date.now() / 1000) + secondsLeft}`
+  }
+
+  function mockRefresh() {
+    return vi.spyOn(axios, 'post').mockImplementation(async () => {
+      setTokenExpiry(1800)
+      return { data: {} }
+    })
+  }
+
+  beforeEach(() => {
+    resetRefreshState()
+    setAuthFailureHandler(vi.fn())
+    setImpersonationHandlers(() => false, vi.fn())
+    setSessionChecker(() => true)
+    vi.stubGlobal('document', documentStub)
+    setTokenExpiry(-10)
+  })
+
+  afterEach(() => {
+    apiClient.defaults.adapter = originalAdapter
+    setImpersonationHandlers(() => false, vi.fn())
+    setSessionChecker(() => false)
+    vi.unstubAllGlobals()
+    vi.restoreAllMocks()
+  })
+
+  it('refreshes once before concurrent requests are sent', async () => {
+    let finishRefresh: (() => void) | undefined
+    const refresh = vi.spyOn(axios, 'post').mockImplementation(() => new Promise((resolve) => {
+      finishRefresh = () => {
+        setTokenExpiry(1800)
+        resolve({ data: {} })
+      }
+    }))
+    const adapter = vi.fn(async (config: InternalAxiosRequestConfig) => ok(config)) as AxiosAdapter
+    apiClient.defaults.adapter = adapter
+
+    const requests = Promise.all([apiClient.get('/schedules'), apiClient.get('/duty')])
+    await vi.waitFor(() => expect(refresh).toHaveBeenCalled())
+    expect(adapter).not.toHaveBeenCalled()
+    finishRefresh?.()
+
+    await expect(requests).resolves.toHaveLength(2)
+    expect(refresh).toHaveBeenCalledExactlyOnceWith('/api/auth/refresh', {}, { withCredentials: true, timeout: 30000 })
+    expect(adapter).toHaveBeenCalledTimes(2)
+  })
+
+  it('refreshes before a one-time request that a 401 could not replay', async () => {
+    const refresh = mockRefresh()
+    apiClient.defaults.adapter = vi.fn(async (config) => ok(config)) as AxiosAdapter
+
+    await apiClient.post('/members/me/deletion', {})
+
+    expect(refresh).toHaveBeenCalledOnce()
+  })
+
+  it('sends the request directly while the token stays valid', async () => {
+    setTokenExpiry(600)
+    const refresh = mockRefresh()
+    apiClient.defaults.adapter = vi.fn(async (config) => ok(config)) as AxiosAdapter
+
+    await apiClient.get('/schedules')
+
+    expect(refresh).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    '/auth/token', '/auth/status', '/auth/refresh', '/auth/logout', '/auth/restore', '/auth/impersonate/3',
+  ])('leaves the session endpoint %s alone', async (url) => {
+    const refresh = mockRefresh()
+    const adapter = vi.fn(async (config: InternalAxiosRequestConfig) => ok(config)) as AxiosAdapter
+    apiClient.defaults.adapter = adapter
+
+    await apiClient.request({ url, method: 'post' })
+
+    expect(refresh).not.toHaveBeenCalled()
+    expect(adapter).toHaveBeenCalledOnce()
+  })
+
+  it('does not swap an impersonated session for the original account', async () => {
+    setImpersonationHandlers(() => true, vi.fn())
+    const refresh = mockRefresh()
+    apiClient.defaults.adapter = vi.fn(async (config) => ok(config)) as AxiosAdapter
+
+    await apiClient.get('/schedules')
+
+    expect(refresh).not.toHaveBeenCalled()
+  })
+
+  it('does not renew a session the app has not confirmed', async () => {
+    setSessionChecker(() => false)
+    const refresh = mockRefresh()
+    apiClient.defaults.adapter = vi.fn(async (config) => ok(config)) as AxiosAdapter
+
+    await apiClient.get('/public/banned-words')
+
+    expect(refresh).not.toHaveBeenCalled()
+  })
+
+  it('ends the session without sending the requests when the refresh is rejected', async () => {
+    const authFailure = vi.fn()
+    setAuthFailureHandler(authFailure)
+    const refreshError = { response: { status: 401 } }
+    const refresh = vi.spyOn(axios, 'post').mockRejectedValue(refreshError)
+    const adapter = vi.fn(async (config: InternalAxiosRequestConfig) => ok(config)) as AxiosAdapter
+    apiClient.defaults.adapter = adapter
+
+    const results = await Promise.allSettled([apiClient.get('/schedules'), apiClient.get('/duty')])
+
+    expect(results.map(result => result.status === 'rejected' && result.reason)).toEqual([refreshError, refreshError])
+    expect(refresh).toHaveBeenCalledOnce()
+    expect(adapter).not.toHaveBeenCalled()
+    expect(authFailure).toHaveBeenCalledOnce()
+
+    await apiClient.get('/schedules')
+    expect(refresh).toHaveBeenCalledOnce()
+  })
+
+  it.each([
+    [{ code: 'ERR_NETWORK' }, 'offline'],
+    [{ code: 'ECONNABORTED' }, 'timeout'],
+    [{ response: { status: 503 } }, 'server error'],
+  ])('still sends the request after a transient refresh failure %s (%s)', async (refreshError, _label) => {
+    const authFailure = vi.fn()
+    setAuthFailureHandler(authFailure)
+    vi.spyOn(axios, 'post').mockRejectedValue(refreshError)
+    apiClient.defaults.adapter = vi.fn(async (config) => ok(config)) as AxiosAdapter
+
+    await expect(apiClient.get('/schedules')).resolves.toMatchObject({ status: 200 })
+
+    expect(authFailure).not.toHaveBeenCalled()
+  })
+
+  it('does not refresh again before the replay of a 401', async () => {
+    setTokenExpiry(600)
+    const refresh = vi.spyOn(axios, 'post').mockImplementation(async () => {
+      setTokenExpiry(-10)
+      return { data: {} }
+    })
+    let attempt = 0
+    apiClient.defaults.adapter = vi.fn(async (config) => {
+      if (++attempt === 1) throw unauthorized(config)
+      return ok(config)
+    }) as AxiosAdapter
+
+    await expect(apiClient.get('/schedules')).resolves.toMatchObject({ status: 200 })
+
+    expect(refresh).toHaveBeenCalledOnce()
+  })
+
+  it('falls back to refreshing on 401 when the device clock runs ahead', async () => {
+    vi.resetModules()
+    const client = await import('./client')
+    client.setSessionChecker(() => true)
+    const refresh = vi.spyOn(axios, 'post').mockResolvedValue({ data: {} })
+    let unauthorizedOnce = false
+    client.default.defaults.adapter = vi.fn(async (config) => {
+      if (unauthorizedOnce) {
+        unauthorizedOnce = false
+        throw unauthorized(config)
+      }
+      return ok(config)
+    }) as AxiosAdapter
+
+    await client.default.get('/schedules')
+    await client.default.get('/duty')
+    expect(refresh).toHaveBeenCalledTimes(1)
+
+    unauthorizedOnce = true
+    await expect(client.default.get('/todos')).resolves.toMatchObject({ status: 200 })
+    expect(refresh).toHaveBeenCalledTimes(2)
   })
 })

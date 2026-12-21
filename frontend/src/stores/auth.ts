@@ -3,7 +3,13 @@ import { ref, computed } from 'vue'
 import type { AxiosError } from 'axios'
 import type { LoginMember, LoginDto } from '@/types'
 import { authApi } from '@/api/auth'
-import { setAuthFailureHandler, setImpersonationHandlers, resetRefreshState } from '@/api/client'
+import { hasRefreshableSession } from '@/api/accessTokenExpiry'
+import {
+  setAuthFailureHandler,
+  setImpersonationHandlers,
+  setSessionChecker,
+  resetRefreshState,
+} from '@/api/client'
 import router from '@/router'
 import { buildLoginRoute } from '@/utils/redirect'
 
@@ -114,7 +120,9 @@ export const useAuthStore = defineStore('auth', () => {
         }
       }
 
-      if (!status) {
+      // The status response adds the expiry cookie to sessions older than the cookie, so without
+      // it there is nothing to refresh.
+      if (!status && hasRefreshableSession()) {
         try {
           await authApi.refresh()
           resetRefreshState()
@@ -216,6 +224,9 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   setAuthFailureHandler(handleAuthFailure)
+
+  // Until the startup check completes, `user` is only the member cached by the last visit.
+  setSessionChecker(() => isInitialized.value && isLoggedIn.value)
 
   setImpersonationHandlers(
     () => isImpersonating.value,

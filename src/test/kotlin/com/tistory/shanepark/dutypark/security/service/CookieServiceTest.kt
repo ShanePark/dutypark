@@ -7,7 +7,9 @@ import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.springframework.http.HttpHeaders
+import org.springframework.mock.web.MockHttpServletRequest
 import org.springframework.mock.web.MockHttpServletResponse
+import java.time.Instant
 
 class CookieServiceTest {
 
@@ -23,16 +25,20 @@ class CookieServiceTest {
         cookieService.setTokenCookies(response, "access-token", "refresh-token")
 
         val cookies = response.getHeaders(HttpHeaders.SET_COOKIE)
-        assertThat(cookies).hasSize(2)
+        assertThat(cookies.map { it.substringBefore("=") })
+            .containsExactlyInAnyOrder("access_token", "access_token_expires_at", "refresh_token")
         assertThat(cookies.any { it.contains("access_token=access-token") }).isTrue
         assertThat(cookies.any { it.contains("refresh_token=refresh-token") }).isTrue
         assertThat(cookies).allSatisfy {
-            assertThat(it).contains("HttpOnly", "SameSite=Lax", "Domain=example.com")
+            assertThat(it).contains("SameSite=Lax", "Domain=example.com")
+        }
+        assertThat(cookies.filterNot { it.startsWith("access_token_expires_at=") }).hasSize(2).allSatisfy {
+            assertThat(it).contains("HttpOnly")
         }
     }
 
     @Test
-    fun `secure cookie configuration emits Secure and HttpOnly on every token cookie`() {
+    fun `secure cookie configuration emits Secure on every cookie and HttpOnly on every token cookie`() {
         val secureCookieService = CookieService(
             cookieConfig = CookieConfig(secure = true, sameSite = "Lax", domain = "example.com"),
             jwtConfig = JwtConfig(secret = "secret", tokenValidityInSeconds = 600, refreshTokenValidityInDays = 7),
@@ -42,10 +48,52 @@ class CookieServiceTest {
         secureCookieService.setTokenCookies(response, "access-token", "refresh-token")
         secureCookieService.clearTokenCookies(response)
 
-        assertThat(response.getHeaders(HttpHeaders.SET_COOKIE)).hasSize(4)
-        assertThat(response.getHeaders(HttpHeaders.SET_COOKIE)).allSatisfy {
-            assertThat(it).contains("Secure", "HttpOnly", "SameSite=Lax")
+        val cookies = response.getHeaders(HttpHeaders.SET_COOKIE)
+        assertThat(cookies).hasSize(6).allSatisfy {
+            assertThat(it).contains("Secure", "SameSite=Lax")
         }
+        assertThat(cookies.filterNot { it.startsWith("access_token_expires_at=") }).hasSize(4).allSatisfy {
+            assertThat(it).contains("HttpOnly")
+        }
+    }
+
+    @Test
+    fun `expiry cookie is readable by scripts and holds only the access token expiry`() {
+        val response = MockHttpServletResponse()
+
+        val before = Instant.now().epochSecond
+        cookieService.setAccessTokenCookie(response, "access-token")
+        val after = Instant.now().epochSecond
+
+        val cookie = response.getHeaders(HttpHeaders.SET_COOKIE).single { it.startsWith("access_token_expires_at=") }
+        assertThat(cookie.substringAfter("=").substringBefore(";").toLong()).isBetween(before + 600, after + 600)
+        assertThat(cookie).contains("Path=/;", "Max-Age=${7 * 24 * 60 * 60}").doesNotContain("HttpOnly", "access-token")
+    }
+
+    @Test
+    fun `session without an expiry cookie gets one that already expired`() {
+        val request = MockHttpServletRequest().apply { setCookies(Cookie("refresh_token", "refresh-token")) }
+        val response = MockHttpServletResponse()
+
+        cookieService.addMissingExpiryCookie(request, response)
+
+        val cookie = response.getHeaders(HttpHeaders.SET_COOKIE).single()
+        assertThat(cookie).startsWith("access_token_expires_at=0;")
+    }
+
+    @Test
+    fun `expiry cookie is not added for guests or when already present`() {
+        val response = MockHttpServletResponse()
+
+        cookieService.addMissingExpiryCookie(MockHttpServletRequest(), response)
+        cookieService.addMissingExpiryCookie(
+            MockHttpServletRequest().apply {
+                setCookies(Cookie("refresh_token", "refresh-token"), Cookie("access_token_expires_at", "1766300000"))
+            },
+            response,
+        )
+
+        assertThat(response.getHeaders(HttpHeaders.SET_COOKIE)).isEmpty()
     }
 
     @Test
@@ -80,10 +128,14 @@ class CookieServiceTest {
         cookieService.clearTokenCookies(response)
 
         val cookies = response.getHeaders(HttpHeaders.SET_COOKIE)
-        assertThat(cookies).hasSize(2)
+        assertThat(cookies.map { it.substringBefore("=") })
+            .containsExactlyInAnyOrder("access_token", "access_token_expires_at", "refresh_token")
         assertThat(cookies.all { it.contains("Max-Age=0") }).isTrue
         assertThat(cookies).allSatisfy {
-            assertThat(it).contains("HttpOnly", "SameSite=Lax", "Domain=example.com")
+            assertThat(it).contains("SameSite=Lax", "Domain=example.com")
+        }
+        assertThat(cookies.filterNot { it.startsWith("access_token_expires_at=") }).hasSize(2).allSatisfy {
+            assertThat(it).contains("HttpOnly")
         }
     }
 

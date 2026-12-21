@@ -51,6 +51,7 @@ class RequestLoggingFilter : OncePerRequestFilter() {
                     when {
                         status >= 500 -> log.error("{}", context)
                         status == 404 -> log.debug("{}", context)
+                        status == 401 && isMissingSession(request) -> log.info("{}", context)
                         status >= 400 -> log.warn("{}", context)
                         request.method in MUTATION_METHODS -> log.debug("{}", context)
                     }
@@ -60,6 +61,14 @@ class RequestLoggingFilter : OncePerRequestFilter() {
             }
         }
     }
+
+    /** Guests and expired sessions are routine. A refresh token that was sent but rejected carries an exception. */
+    private fun isMissingSession(request: HttpServletRequest): Boolean =
+        when (request.getAttribute("dutypark.logging.errorCode")) {
+            "auth.required", "auth.unauthorized" -> true
+            "auth.refresh.invalid" -> request.getAttribute("dutypark.logging.exceptionType") == null
+            else -> false
+        }
 
     companion object {
         private val MUTATION_METHODS = setOf("POST", "PUT", "PATCH", "DELETE")

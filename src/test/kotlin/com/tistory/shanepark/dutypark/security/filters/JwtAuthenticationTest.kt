@@ -133,18 +133,19 @@ class JwtAuthenticationTest {
     }
 
     @Test
-    fun `revoked cookie clears access and refresh cookies`() {
+    fun `revoked cookie clears access refresh and expiry cookies`() {
         val fixture = Fixture()
         whenever(fixture.refreshTokenService.isSessionActive(42L, 7L)).thenReturn(false)
 
         val (request, response) = fixture.authenticate(token(), useCookie = true)
 
         assertAuthenticationFailed(request)
-        assertThat(response.getHeaders(HttpHeaders.SET_COOKIE)).hasSize(2)
+        assertThat(response.getHeaders(HttpHeaders.SET_COOKIE)).hasSize(3)
             .allSatisfy { assertThat(it).contains("Max-Age=0") }
         assertThat(response.getHeaders(HttpHeaders.SET_COOKIE))
             .anySatisfy { assertThat(it).startsWith("access_token=") }
             .anySatisfy { assertThat(it).startsWith("refresh_token=") }
+            .anySatisfy { assertThat(it).startsWith("access_token_expires_at=") }
     }
 
     @ParameterizedTest

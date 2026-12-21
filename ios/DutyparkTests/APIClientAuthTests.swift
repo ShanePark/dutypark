@@ -572,7 +572,8 @@ final class APIClientAuthTests: XCTestCase {
     }
 
     @MainActor
-    func testSessionRestoreFailureOffersRetryInsteadOfBecomingGuest() async {
+    func testSessionRestoreFailureOffersRetryInsteadOfBecomingGuest() async throws {
+        try Self.storeCookie("refresh_token", value: "stale-refresh", path: "/api/auth")
         let attempt = LockedCounter()
         URLProtocolStub.handler = { request in
             if attempt.increment() == 1 {
@@ -597,7 +598,8 @@ final class APIClientAuthTests: XCTestCase {
     }
 
     @MainActor
-    func testSessionRestoreTreatsUnauthorizedStatusAndInvalidRefreshAsGuest() async {
+    func testSessionRestoreTreatsUnauthorizedStatusAndInvalidRefreshAsGuest() async throws {
+        try Self.storeCookie("refresh_token", value: "stale-refresh", path: "/api/auth")
         let requests = LockedRequests()
         URLProtocolStub.handler = { request in
             requests.append(request.url?.path ?? "")
@@ -625,6 +627,51 @@ final class APIClientAuthTests: XCTestCase {
 
         XCTAssertEqual(store.state, .guest)
         XCTAssertEqual(requests.values, ["/api/auth/status", "/api/auth/refresh"])
+    }
+
+    @MainActor
+    func testSessionRestoreWithoutRefreshCookieBecomesGuestWithoutRefreshing() async {
+        for status in [200, 401] {
+            let requests = LockedRequests()
+            URLProtocolStub.handler = { request in
+                requests.append(request.url?.path ?? "")
+                return Self.response(request, status: status)
+            }
+
+            let store = SessionStore(authService: AuthService(client: makeClient()))
+            await store.restore()
+
+            XCTAssertEqual(store.state, .guest, "Failed for \(status)")
+            XCTAssertEqual(requests.values, ["/api/auth/status"], "Failed for \(status)")
+        }
+    }
+
+    @MainActor
+    func testSessionRestoreRefreshesWhenARefreshCookieIsStored() async throws {
+        try Self.storeCookie("refresh_token", value: "old-refresh", path: "/api/auth")
+        let requests = LockedRequests()
+        URLProtocolStub.handler = { request in
+            requests.append(request.url?.path ?? "")
+            if request.url?.path == "/api/auth/refresh" {
+                return Self.response(request, status: 200, body: #"{"expiresIn":1800}"#)
+            }
+            guard requests.values.contains("/api/auth/refresh") else {
+                return Self.response(request, status: 200)
+            }
+            return Self.response(
+                request,
+                status: 200,
+                body: #"{"id":1,"email":"test@duty.park","name":"Test","teamId":null,"team":null,"isAdmin":false,"isImpersonating":false,"originalMemberId":null}"#
+            )
+        }
+
+        let member = try await AuthService(client: makeClient()).restore()
+
+        XCTAssertEqual(member?.id, 1)
+        XCTAssertEqual(
+            requests.values,
+            ["/api/auth/status", "/api/auth/refresh", "/api/auth/status"]
+        )
     }
 
     @MainActor
@@ -1314,6 +1361,7 @@ final class APIClientAuthTests: XCTestCase {
 
     @MainActor
     func testUnauthorizedRestorePurgesSnapshotInsteadOfUsingItOffline() async throws {
+        try Self.storeCookie("refresh_token", value: "stale-refresh", path: "/api/auth")
         let directory = FileManager.default.temporaryDirectory
             .appendingPathComponent("dutypark-offline-session-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: directory) }
@@ -2395,6 +2443,200 @@ final class APIClientAuthTests: XCTestCase {
         XCTAssertTrue(protectedRequestCookies.values[1].contains("access_token=new-access"))
     }
 
+    func testExpiringAccessTokenIsRefreshedBeforeTheRequest() async throws {
+        try Self.storeExpiringSession()
+        let server = Self.stubRefreshingServer()
+
+        let response: ValueResponse = try await makeClient().request("protected")
+
+        XCTAssertEqual(response.value, 1)
+        XCTAssertEqual(server.paths.values, ["/api/auth/refresh", "/api/protected"])
+        XCTAssertTrue(server.cookies.values[0].contains("refresh_token=old-refresh"))
+        XCTAssertTrue(server.cookies.values[1].contains("access_token=new-access"))
+    }
+
+    func testMissingAccessTokenIsRefreshedBeforeTheRequest() async throws {
+        try Self.storeCookie("refresh_token", value: "old-refresh", path: "/api/auth")
+        let server = Self.stubRefreshingServer()
+
+        // Shares its prefix with auth/refresh, but is an ordinary endpoint.
+        let response: ValueResponse = try await makeClient().request("auth/refresh-tokens")
+
+        XCTAssertEqual(response.value, 1)
+        XCTAssertEqual(server.paths.values, ["/api/auth/refresh", "/api/auth/refresh-tokens"])
+        XCTAssertTrue(server.cookies.values[1].contains("access_token=new-access"))
+    }
+
+    func testConcurrentRequestsShareOneProactiveRefresh() async throws {
+        try Self.storeExpiringSession()
+        let server = Self.stubRefreshingServer()
+        URLProtocolStub.deliversAsynchronously = true
+
+        let client = makeClient()
+        async let first: ValueResponse = client.request("protected")
+        async let second: ValueResponse = client.request("protected")
+        async let third: ValueResponse = client.request("protected")
+        let values = try await [first.value, second.value, third.value]
+
+        XCTAssertEqual(values, [1, 1, 1])
+        XCTAssertEqual(server.paths.values.filter { $0 == "/api/auth/refresh" }.count, 1)
+        XCTAssertEqual(server.paths.values.filter { $0 == "/api/protected" }.count, 3)
+    }
+
+    func testValidAccessTokenIsNotRefreshed() async throws {
+        let expirations: [Date?] = [Date().addingTimeInterval(1_800), nil]
+        for expires in expirations {
+            try Self.storeCookie("access_token", value: "valid-access", expires: expires)
+            try Self.storeCookie("refresh_token", value: "old-refresh", path: "/api/auth")
+            let server = Self.stubRefreshingServer()
+
+            let _: ValueResponse = try await makeClient().request("protected")
+
+            XCTAssertEqual(server.paths.values, ["/api/protected"])
+            XCTAssertTrue(server.cookies.values[0].contains("access_token=valid-access"))
+        }
+    }
+
+    func testImpersonationDoesNotRefreshAnExpiringToken() async throws {
+        try Self.storeExpiringSession()
+        let server = Self.stubRefreshingServer()
+        let client = makeClient()
+        await client.setImpersonating(true)
+
+        let _: ValueResponse = try await client.request("protected")
+
+        XCTAssertEqual(server.paths.values, ["/api/protected"])
+    }
+
+    func testExpiringTokenWithoutARefreshCookieForThisHostIsNotRefreshed() async throws {
+        try Self.storeCookie(
+            "access_token",
+            value: "old-access",
+            expires: Date().addingTimeInterval(30)
+        )
+        try Self.storeCookie("refresh_token", value: "unrelated", domain: "other.test")
+        let server = Self.stubRefreshingServer()
+
+        let _: ValueResponse = try await makeClient().request("protected")
+
+        XCTAssertEqual(server.paths.values, ["/api/protected"])
+    }
+
+    func testSessionEndpointsAreNotPrecededByARefresh() async throws {
+        try Self.storeExpiringSession()
+        let paths = [
+            "auth/token", "auth/status", "auth/refresh", "auth/logout", "auth/restore",
+            "auth/impersonate/2", "/auth/status",
+        ]
+        for path in paths {
+            let server = Self.stubRefreshingServer(refreshStatus: 204)
+
+            try await makeClient().data(path)
+
+            XCTAssertEqual(server.paths.values.count, 1, "Failed for \(path)")
+        }
+    }
+
+    func testTransientProactiveRefreshFailureStillSendsTheRequest() async throws {
+        try Self.storeExpiringSession()
+        let server = Self.stubRefreshingServer(refreshStatus: 503)
+
+        let response: ValueResponse = try await makeClient().request("protected")
+
+        XCTAssertEqual(response.value, 1)
+        XCTAssertEqual(server.paths.values, ["/api/auth/refresh", "/api/protected"])
+        XCTAssertTrue(server.cookies.values[1].contains("access_token=old-access"))
+    }
+
+    @MainActor
+    func testRejectedProactiveRefreshEndsTheSessionOnceWithoutSendingTheRequests() async throws {
+        try Self.storeExpiringSession()
+        let paths = LockedRequests()
+        let pushCount = LockedCounter()
+        URLProtocolStub.handler = { request in
+            paths.append(request.url?.path ?? "")
+            switch request.url?.path {
+            case "/api/auth/status":
+                return Self.response(
+                    request,
+                    status: 200,
+                    body: #"{"id":1,"email":"test@duty.park","name":"Test","teamId":null,"team":null,"isAdmin":false,"isImpersonating":false,"originalMemberId":null}"#
+                )
+            case "/api/auth/refresh":
+                // Leaves the second request time to join this refresh.
+                Thread.sleep(forTimeInterval: 0.1)
+                return Self.response(request, status: 401)
+            case "/api/auth/logout":
+                return Self.response(request, status: 204)
+            default:
+                return Self.response(request, status: 200, body: #"{"value":1}"#)
+            }
+        }
+        URLProtocolStub.deliversAsynchronously = true
+        let client = makeClient()
+        let store = SessionStore(
+            authService: AuthService(client: client),
+            unregisterPush: { _ = pushCount.increment() }
+        )
+        await store.restore()
+
+        async let first = requestFails(client)
+        async let second = requestFails(client)
+        let failures = await [first, second]
+
+        XCTAssertEqual(failures, [true, true])
+        XCTAssertEqual(
+            paths.values,
+            ["/api/auth/status", "/api/auth/refresh", "/api/auth/logout"]
+        )
+        XCTAssertEqual(pushCount.current, 1)
+        XCTAssertEqual(store.state, .guest)
+    }
+
+    func testRejectedProactiveRefreshDoesNotBlockARequestThatOptsOutOfRecovery() async throws {
+        try Self.storeExpiringSession()
+        let server = Self.stubRefreshingServer(refreshStatus: 401)
+        let failureCount = LockedCounter()
+        let client = makeClient()
+        await client.setAuthenticationFailureHandler { _ = failureCount.increment() }
+
+        let response: ValueResponse? = try await client.optional(
+            "protected",
+            retryingAfterUnauthorized: false
+        )
+
+        XCTAssertEqual(response?.value, 1)
+        XCTAssertEqual(server.paths.values, ["/api/auth/refresh", "/api/protected"])
+        XCTAssertEqual(failureCount.current, 0)
+    }
+
+    func testProactiveRefreshStopsWhenTheNewTokenAlreadyReadsAsExpiring() async throws {
+        try Self.storeExpiringSession()
+        let server = Self.stubRefreshingServer(refreshedMaxAge: 30)
+        let client = makeClient()
+
+        let _: ValueResponse = try await client.request("protected")
+        let _: ValueResponse = try await client.request("protected")
+
+        XCTAssertEqual(
+            server.paths.values,
+            ["/api/auth/refresh", "/api/protected", "/api/protected"]
+        )
+    }
+
+    func testUnauthorizedResponseAfterAProactiveRefreshIsReplayedOnlyOnce() async throws {
+        try Self.storeExpiringSession()
+        let server = Self.stubRefreshingServer(protectedStatus: 401)
+
+        let failed = await requestFails(makeClient())
+
+        XCTAssertTrue(failed)
+        XCTAssertEqual(
+            server.paths.values,
+            ["/api/auth/refresh", "/api/protected", "/api/auth/refresh", "/api/protected"]
+        )
+    }
+
     func testClearLocalAuthenticationDropsLateSetCookieFromOldRequest() async throws {
         let delayedResponse = DelayedSetCookieResponse()
         let storage = CookieStorageProbe(
@@ -2718,6 +2960,64 @@ final class APIClientAuthTests: XCTestCase {
             baseURL: baseURL,
             session: URLSession(configuration: configuration)
         )
+    }
+
+    private static func storeCookie(
+        _ name: String,
+        value: String,
+        domain: String = "dutypark.test",
+        path: String = "/",
+        expires: Date? = nil
+    ) throws {
+        var properties: [HTTPCookiePropertyKey: Any] = [
+            .domain: domain,
+            .path: path,
+            .name: name,
+            .value: value,
+            .secure: "TRUE",
+        ]
+        if let expires {
+            properties[.expires] = expires
+        }
+        HTTPCookieStorage.shared.setCookie(try XCTUnwrap(HTTPCookie(properties: properties)))
+    }
+
+    private static func storeExpiringSession() throws {
+        try storeCookie(
+            "access_token",
+            value: "old-access",
+            expires: Date().addingTimeInterval(30)
+        )
+        try storeCookie("refresh_token", value: "old-refresh", path: "/api/auth")
+    }
+
+    /// Records the path and the Cookie header of every request, in order.
+    private static func stubRefreshingServer(
+        refreshStatus: Int = 200,
+        refreshedMaxAge: Int = 1_800,
+        protectedStatus: Int = 200
+    ) -> (paths: LockedRequests, cookies: LockedRequests) {
+        let paths = LockedRequests()
+        let cookies = LockedRequests()
+        URLProtocolStub.handler = { request in
+            paths.append(request.url?.path ?? "")
+            cookies.append(request.value(forHTTPHeaderField: "Cookie") ?? "")
+            guard request.url?.path == "/api/auth/refresh" else {
+                return Self.response(request, status: protectedStatus, body: #"{"value":1}"#)
+            }
+            guard refreshStatus == 200 else {
+                return Self.response(request, status: refreshStatus)
+            }
+            return Self.response(
+                request,
+                status: 200,
+                headers: [
+                    "Set-Cookie": "access_token=new-access; Path=/; Max-Age=\(refreshedMaxAge); Secure; HttpOnly"
+                ],
+                body: #"{"expiresIn":1800}"#
+            )
+        }
+        return (paths, cookies)
     }
 
     private static func response(

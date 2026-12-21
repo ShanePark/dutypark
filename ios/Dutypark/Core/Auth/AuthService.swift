@@ -58,6 +58,7 @@ nonisolated struct AuthService: Sendable {
         } catch let error as APIError where error.isUnauthorized {
             // A missing or expired access cookie can still be recovered below.
         }
+        guard await client.hasStoredRefreshToken() else { return nil }
         do {
             let _: TokenResponse = try await client.request(
                 "auth/refresh",

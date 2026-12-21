@@ -36,6 +36,7 @@ nonisolated struct AuthenticationCookieSnapshot: Equatable, Sendable {
     let domain: String
     let path: String
     let isSecure: Bool
+    let expiresDate: Date?
 }
 
 nonisolated struct AuthenticationRequestSnapshot: Sendable {
@@ -103,6 +104,7 @@ actor RefreshGate {
 private actor AuthenticationMode {
     private let cookieStorage: HTTPCookieStorage?
     private var isImpersonating = false
+    private var isCookieExpiryUnreliable = false
     private var authenticationFailureHandler: (@Sendable () async -> Void)?
     private var contextualAuthenticationFailureHandler:
         (@Sendable (AuthenticationSessionContext?) async -> Void)?
@@ -119,6 +121,14 @@ private actor AuthenticationMode {
 
     var allowsRefresh: Bool {
         !isImpersonating
+    }
+
+    var allowsProactiveRefresh: Bool {
+        allowsRefresh && !isCookieExpiryUnreliable
+    }
+
+    func markCookieExpiryUnreliable() {
+        isCookieExpiryUnreliable = true
     }
 
     func setAuthenticationFailureHandler(
@@ -180,7 +190,8 @@ private actor AuthenticationMode {
                     value: $0.value,
                     domain: $0.domain,
                     path: $0.path,
-                    isSecure: $0.isSecure
+                    isSecure: $0.isSecure,
+                    expiresDate: $0.expiresDate
                 )
             }
         )
@@ -245,6 +256,7 @@ nonisolated final class APIClient: Sendable {
         subsystem: Bundle.main.bundleIdentifier ?? "io.github.shanepark.dutypark",
         category: "APIClient"
     )
+    private static let accessTokenRefreshMargin: TimeInterval = 60
 
     let baseURL: URL
     private let session: URLSession
@@ -365,7 +377,11 @@ nonisolated final class APIClient: Sendable {
         preservingSessionOnUnauthorizedCodes: Set<String> = [],
         authenticationFailureHandling: AuthenticationFailureHandling = .awaitCompletion
     ) async throws -> Data {
-        let authenticationSnapshot = await authenticationMode.requestSnapshot
+        let authenticationSnapshot = try await requestSnapshotRefreshingExpiringToken(
+            for: path,
+            endsSessionOnRejection: retryingAfterUnauthorized,
+            authenticationFailureHandling: authenticationFailureHandling
+        )
         let observedRefreshGeneration = await refreshGate.generation
         let (data, response) = try await perform(
             path,
@@ -382,16 +398,10 @@ nonisolated final class APIClient: Sendable {
            !preservesSession(response, data: data, codes: preservingSessionOnUnauthorizedCodes) {
             if await authenticationMode.allowsRefresh {
                 do {
-                    try await refreshGate.run(ifGenerationIs: observedRefreshGeneration) { [self] in
-                        let (refreshData, refreshResponse) = try await perform(
-                            "auth/refresh",
-                            method: .post,
-                            authenticationEpoch: authenticationSnapshot.epoch,
-                            authenticationSession: authenticationSnapshot.session,
-                            authenticationCookies: authenticationSnapshot.cookies
-                        )
-                        try validate(refreshResponse, data: refreshData)
-                    }
+                    try await refreshSession(
+                        using: authenticationSnapshot,
+                        ifGenerationIs: observedRefreshGeneration
+                    )
                 } catch let error as APIError {
                     if error.isUnauthorized {
                         await handleAuthenticationFailure(
@@ -437,6 +447,98 @@ nonisolated final class APIClient: Sendable {
 
         try validate(response, data: data)
         return data
+    }
+
+    /// Endpoints that also serve guests answer an expired token with guest data instead of a
+    /// 401, so waiting for a 401 would never recover the session there.
+    private func requestSnapshotRefreshingExpiringToken(
+        for path: String,
+        endsSessionOnRejection: Bool,
+        authenticationFailureHandling: AuthenticationFailureHandling
+    ) async throws -> AuthenticationRequestSnapshot {
+        // Read before the cookies: a refresh finishing in between then skips this one.
+        let observedRefreshGeneration = await refreshGate.generation
+        let snapshot = await authenticationMode.requestSnapshot
+        guard !Self.isSessionEndpoint(path),
+              needsRefresh(snapshot.cookies),
+              await authenticationMode.allowsProactiveRefresh
+        else {
+            return snapshot
+        }
+
+        var didRefresh = false
+        do {
+            try await refreshSession(
+                using: snapshot,
+                ifGenerationIs: observedRefreshGeneration
+            )
+            didRefresh = true
+        } catch let error as APIError {
+            if error.isUnauthorized, endsSessionOnRejection {
+                await handleAuthenticationFailure(
+                    authenticationFailureHandling,
+                    context: snapshot.session
+                )
+                throw error
+            }
+            // Otherwise the request itself decides: the access token may still be valid.
+        }
+        guard let refreshedSnapshot = await authenticationMode.requestSnapshot(
+            ifEpochIs: snapshot.epoch
+        ) else {
+            throw CancellationError()
+        }
+        if didRefresh, needsRefresh(refreshedSnapshot.cookies) {
+            // A wrong device clock would otherwise refresh before every request.
+            await authenticationMode.markCookieExpiryUnreliable()
+        }
+        return refreshedSnapshot
+    }
+
+    private func refreshSession(
+        using snapshot: AuthenticationRequestSnapshot,
+        ifGenerationIs observedGeneration: Int
+    ) async throws {
+        try await refreshGate.run(ifGenerationIs: observedGeneration) { [self] in
+            let (data, response) = try await perform(
+                "auth/refresh",
+                method: .post,
+                authenticationEpoch: snapshot.epoch,
+                authenticationSession: snapshot.session,
+                authenticationCookies: snapshot.cookies
+            )
+            try validate(response, data: data)
+        }
+    }
+
+    func hasStoredRefreshToken() async -> Bool {
+        let snapshot = await authenticationMode.requestSnapshot
+        return sessionCookie(named: "refresh_token", in: snapshot.cookies) != nil
+    }
+
+    private func needsRefresh(_ cookies: [AuthenticationCookieSnapshot]) -> Bool {
+        guard sessionCookie(named: "refresh_token", in: cookies) != nil else { return false }
+        // Cookie storage drops expired cookies, so a missing access token is the usual sign.
+        guard let accessToken = sessionCookie(named: "access_token", in: cookies) else {
+            return true
+        }
+        guard let expiresDate = accessToken.expiresDate else { return false }
+        return expiresDate.timeIntervalSinceNow <= Self.accessTokenRefreshMargin
+    }
+
+    private func sessionCookie(
+        named name: String,
+        in cookies: [AuthenticationCookieSnapshot]
+    ) -> AuthenticationCookieSnapshot? {
+        Self.matchingCookies(for: baseURL.appending(path: "auth/refresh"), in: cookies)
+            .first { $0.name == name }
+    }
+
+    private static func isSessionEndpoint(_ path: String) -> Bool {
+        let components = path.split(separator: "/").map(String.init)
+        guard components.count > 1, components[0] == "auth" else { return false }
+        return ["token", "status", "refresh", "logout", "restore", "impersonate"]
+            .contains(components[1])
     }
 
     func setImpersonating(_ value: Bool) async {
@@ -616,10 +718,21 @@ nonisolated final class APIClient: Sendable {
         for url: URL,
         cookies: [AuthenticationCookieSnapshot]
     ) -> String? {
-        guard let host = url.host?.lowercased() else { return nil }
+        let sentCookies = matchingCookies(for: url, in: cookies)
+        guard !sentCookies.isEmpty else { return nil }
+        return sentCookies
+            .map { "\($0.name)=\($0.value)" }
+            .joined(separator: "; ")
+    }
+
+    private static func matchingCookies(
+        for url: URL,
+        in cookies: [AuthenticationCookieSnapshot]
+    ) -> [AuthenticationCookieSnapshot] {
+        guard let host = url.host?.lowercased() else { return [] }
         let requestPath = url.path.isEmpty ? "/" : url.path
         let isHTTPS = url.scheme?.lowercased() == "https"
-        let matchingCookies = cookies
+        return cookies
             .filter { cookie in
                 guard !cookie.isSecure || isHTTPS else { return false }
                 let domain = cookie.domain
@@ -640,10 +753,6 @@ nonisolated final class APIClient: Sendable {
                 }
                 return lhs.name < rhs.name
             }
-        guard !matchingCookies.isEmpty else { return nil }
-        return matchingCookies
-            .map { "\($0.name)=\($0.value)" }
-            .joined(separator: "; ")
     }
 
     private static func logDecodeFailure<Response>(
