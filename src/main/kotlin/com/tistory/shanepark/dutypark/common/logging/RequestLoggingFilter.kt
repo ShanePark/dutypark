@@ -65,7 +65,10 @@ class RequestLoggingFilter : OncePerRequestFilter() {
     /** Guests and expired sessions are routine. A refresh token that was sent but rejected carries an exception. */
     private fun isMissingSession(request: HttpServletRequest): Boolean =
         when (request.getAttribute("dutypark.logging.errorCode")) {
-            "auth.required", "auth.unauthorized" -> true
+            "auth.required",
+            "auth.unauthorized",
+            "attachment.todo.auth.required",
+            "attachment.session.auth.required" -> true
             "auth.refresh.invalid" -> request.getAttribute("dutypark.logging.exceptionType") == null
             else -> false
         }

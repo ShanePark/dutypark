@@ -115,6 +115,8 @@ class RequestLoggingFilterTest {
     @CsvSource(
         "auth.required,com.tistory.shanepark.dutypark.common.exceptions.AuthException",
         "auth.unauthorized,com.tistory.shanepark.dutypark.common.exceptions.AuthException",
+        "attachment.todo.auth.required,com.tistory.shanepark.dutypark.common.exceptions.AuthException",
+        "attachment.session.auth.required,com.tistory.shanepark.dutypark.common.exceptions.AuthException",
         "auth.refresh.invalid,",
     )
     fun `missing or expired session logs at info level`(errorCode: String, exceptionType: String?) {
