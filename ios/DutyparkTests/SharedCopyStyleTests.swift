@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-/// The shared copy style in docs/design/shared-i18n.md ("Copy style") for the Home, Social,
+/// The shared copy style (frontend/src/i18n/copyStyle.test.ts) for the Home, Social,
 /// Todo, Settings, Support, Notifications, OAuth, Attachments, Errors and root catalogs: every locale
 /// keeps straight quotes and the single-character ellipsis; Korean also asks with `~할까요?`,
 /// spaces `해 주세요` and follows the standard spacing.

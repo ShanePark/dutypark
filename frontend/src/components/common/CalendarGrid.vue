@@ -525,10 +525,7 @@ function handleDayClick(day: CalendarDay, index: number) {
   --calendar-today-halo: #111827;
   --calendar-span-empty-tint: #fff;
   --calendar-span-empty-glass: 10%;
-}
-
-/* The dark prev/next surface is the page colour, so the header sits on the card instead. */
-:global(.dark) .calendar-grid {
+  /* The dark prev/next surface is the page colour, so the header sits on the card instead. */
   --calendar-header-surface: var(--dp-calendar-cell-bg);
 }
 
@@ -890,7 +887,7 @@ function handleDayClick(day: CalendarDay, index: number) {
   container-type: inline-size;
 }
 
-:global(.dark) .calendar-span {
+:global(.dark .calendar-span) {
   --calendar-span-shadow: 0 1px 2px rgb(0 0 0 / 40%);
 }
 

@@ -123,7 +123,7 @@ watch(
   overscroll-behavior: contain;
 }
 
-:global(.dark) .todo-participants-sheet {
+:global(.dark .todo-participants-sheet) {
   box-shadow: var(--dp-shadow-dropdown-dark);
 }
 

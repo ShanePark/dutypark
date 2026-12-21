@@ -102,26 +102,17 @@ describe('admin moderation translations', () => {
     expect(keyPaths(en.admin)).toEqual(keyPaths(ko.admin))
   })
 
-  // The shared copy style (docs/design/shared-i18n.md) plus the admin-specific spacing and request forms.
+  // On top of the shared copy style (copyStyle.test.ts).
   const koAdminRules: Array<[RegExp, string]> = [
-    [/하시겠습니까\?/, 'use ~할까요?'],
-    [/해주세요|하세요/, 'ask with ~해 주세요'],
+    [/하세요/, 'ask with ~해 주세요'],
     [/는데 (실패|오류)/, 'use 는 데'],
-    [/할일|진행중|변경사항|이번달|로딩중/, 'use the standard spacing'],
-    [/\.\.\./, 'use the single ellipsis character'],
   ]
 
-  it('ko admin strings follow the copy style', () => {
+  it('ko admin strings follow the admin copy style', () => {
     for (const [path, value] of stringLeaves(ko.admin, 'admin')) {
       for (const [pattern, rule] of koAdminRules) {
         expect(value, `${path}: ${rule}`).not.toMatch(pattern)
       }
-    }
-  })
-
-  it('en admin strings use the single ellipsis character', () => {
-    for (const [path, value] of stringLeaves(en.admin, 'admin')) {
-      expect(value, path).not.toMatch(/\.\.\./)
     }
   })
 })

@@ -225,7 +225,7 @@ function handleOverlayClick() {
   box-shadow: var(--dp-shadow-dropdown);
 }
 
-:global(.dark) .notification-dropdown {
+:global(.dark .notification-dropdown) {
   box-shadow: var(--dp-shadow-dropdown-dark);
 }
 

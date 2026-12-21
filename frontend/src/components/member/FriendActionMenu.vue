@@ -263,7 +263,7 @@ onUnmounted(() => {
   overscroll-behavior: contain;
 }
 
-:global(.dark) .friend-menu {
+:global(.dark .friend-menu) {
   box-shadow: var(--dp-shadow-dropdown-dark);
 }
 

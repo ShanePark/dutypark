@@ -156,7 +156,7 @@ struct CalendarConfirmationDialogsTests {
         }
     }
 
-    /// The shared copy style in docs/design/shared-i18n.md ("Copy style"): every locale keeps
+    /// The shared copy style (frontend/src/i18n/copyStyle.test.ts): every locale keeps
     /// straight quotes and the single-character ellipsis; Korean also asks with `~할까요?`,
     /// spaces `해 주세요` and follows the standard spacing.
     @Test(arguments: [

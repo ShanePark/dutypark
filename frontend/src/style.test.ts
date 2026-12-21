@@ -487,3 +487,22 @@ describe('mobile web parity phone block', () => {
     })
   })
 })
+
+describe('scoped component styles', () => {
+  const components = import.meta.glob('/src/**/*.vue', { query: '?raw', import: 'default', eager: true }) as Record<string, string>
+
+  it('keeps every selector whole inside one :global()', () => {
+    // The scoped-style compiler drops whatever follows `:global(...)`: `:global(.dark) .menu`
+    // becomes a bare `.dark` rule that styles <html> and leaves the menu on its light style.
+    // Write `:global(.dark .menu)` instead.
+    const dropped = Object.entries(components).flatMap(([path, source]) => {
+      const styles = [...source.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map(match => match[1]!)
+      return styles.flatMap(style => style
+        .replace(/\/\*[\s\S]*?\*\//g, '')
+        .match(/:global\((?:[^()]|\([^()]*\))*\)\s*[^{,\s][^{]*/g) ?? [])
+        .map(selector => `${path}: ${selector.trim()}`)
+    })
+    expect(Object.keys(components).length).toBeGreaterThan(0)
+    expect(dropped).toEqual([])
+  })
+})

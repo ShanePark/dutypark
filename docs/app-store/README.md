@@ -33,7 +33,7 @@ fixture so the English submission set contains no Korean public-holiday labels.
 Home, Calendar, Todo, Social, and D-Day come from the office-worker owner
 account. The Team screen comes from the ward admin account
 (`demo.doyoon@dutypark.local` or `demo.en.noah@dutypark.local`), so it shows a
-three-shift nurse rotation; see `docs/demo/README.md` for the duty palette.
+three-shift nurse rotation; see `docs/demo/README.md` for the demo data.
 
 Capture metadata for the current files:
 

@@ -21,6 +21,9 @@ fixed field order), so formatting never needs to be done by hand. JSON files can
 comments, so generated `.xcstrings` carry no marker; this README and the CI check are the
 guard. `ko.ts` and `en.ts` start with a "Generated … Do not edit" comment.
 
+The copy style (spacing, quotes, "To-do", "Couldn't …") is defined and checked by
+`frontend/src/i18n/copyStyle.test.ts`, which runs over every entry here.
+
 ## Finding a string
 
 Grep for the key you see in code:

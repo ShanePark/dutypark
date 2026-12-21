@@ -34,9 +34,9 @@ An entry is a short `title` plus one to three `changes`. There is no `summary` f
 - Group related small changes into one item instead of listing each screen or control.
 - Name a platform only when the change applies to one ("iOS 앱에서" / "On iOS"); don't split items by
   web and iOS when both changed.
-- Use the app's own words for screens and controls, and follow `docs/design/shared-i18n.md` (English
-  writes "To-do"). The Korean and English entries say the same things; translate the meaning, not
-  word for word.
+- Use the app's own words for screens and controls, and follow the copy style in
+  `frontend/src/i18n/copyStyle.test.ts` (English writes "To-do"). The Korean and English entries say
+  the same things; translate the meaning, not word for word.
 - A PR with no user-visible change still needs an entry: one short change item that says so.
 
 Do not add or edit a `contentVersion` field. The backend derives the API `contentVersion` and ETag

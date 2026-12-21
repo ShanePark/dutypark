@@ -30,7 +30,7 @@ The source code, tests, and task-specific documentation are the source of truth 
   - A new iOS table also needs an entry in `shared/i18n/catalogs.json`.
 - Never hard-code user-facing text in `.vue`, `.ts` or `.swift` sources, and never reference a key the catalogs do not define.
 - When you remove the last use of a key, delete its entry.
-- Follow the copy style in `docs/design/shared-i18n.md`: English writes "To-do", and errors read "Couldn't …" with a straight apostrophe.
+- Follow the copy style that `frontend/src/i18n/copyStyle.test.ts` checks for every string: English writes "To-do", and errors read "Couldn't …" with a straight apostrophe.
 - Run `npm run i18n:check` before committing message changes.
 - `frontend/src/i18n/sourceGuards.test.ts` and `ios/DutyparkTests/LocalizationSourceGuardTests.swift` fail on literal keys the catalogs lack and on Hangul in source code. Fix the source instead of extending their allowlists; allowlist only text that is not UI copy, with a reason.
 - Older design docs that mention editing `.xcstrings` or `ko.ts`/`en.ts` predate this rule; follow this rule instead.
