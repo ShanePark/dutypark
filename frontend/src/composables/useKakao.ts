@@ -21,14 +21,10 @@ export async function authorizeKakao(
 }
 
 export function useKakao() {
-  // Kept for call-site compatibility now that authorization is server-driven.
-  const initKakao = () => {}
-
   const kakaoLogin = (referer: string = '/') => authorizeKakao('LOGIN', referer)
   const kakaoLink = (referer: string = '/member') => authorizeKakao('LINK', referer)
 
   return {
-    initKakao,
     kakaoLogin,
     kakaoLink,
   }

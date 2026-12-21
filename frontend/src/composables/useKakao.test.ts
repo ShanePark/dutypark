@@ -1,3 +1,7 @@
+/// <reference types="node" />
+
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 import apiClient from '@/api/client'
 import { authorizeKakao } from './useKakao'
@@ -31,5 +35,14 @@ describe('authorizeKakao', () => {
     await expect(authorizeKakao('LOGIN', '/', navigate)).rejects.toBe(error)
 
     expect(navigate).not.toHaveBeenCalled()
+  })
+})
+
+describe('index.html', () => {
+  // Kakao sign-in is a plain redirect, so no visitor needs a third-party SDK on page load.
+  it('loads no third-party script', () => {
+    const html = readFileSync(resolve(process.cwd(), 'index.html'), 'utf8')
+    const sources = [...html.matchAll(/<script\b[^>]*\bsrc="([^"]*)"/g)].map(match => match[1])
+    expect(sources).toEqual(['/src/main.ts'])
   })
 })

@@ -19,7 +19,7 @@ const router = useRouter()
 const route = useRoute()
 const { t } = useI18n()
 const authStore = useAuthStore()
-const { initKakao, kakaoLogin } = useKakao()
+const { kakaoLogin } = useKakao()
 const { isNaverEnabled, naverLogin } = useNaver()
 const {
   isAppleConfigured,
@@ -60,7 +60,6 @@ const remainingAttemptsMessage = computed(() => {
 })
 
 onMounted(() => {
-  initKakao()
   void preloadAppleSdk().catch(() => {
     if (isAppleConfigured) {
       appleMessage.value = t('auth.login.apple.providerUnavailable')
