@@ -132,6 +132,7 @@ class MemberServiceTest {
         assertThat(member.toMemberDto().hasPassword).isFalse()
         verify(memberRepository).save(any<Member>())
         verify(memberSocialAccountService).link(member, SsoType.KAKAO, "kakao_id")
+        verify(memberSsoRegisterRepository).delete(ssoRegister)
         verify(memberSlackNotifier).ssoSignedUp(SsoType.KAKAO)
     }
 

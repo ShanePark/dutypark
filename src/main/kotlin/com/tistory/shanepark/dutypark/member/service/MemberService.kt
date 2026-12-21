@@ -60,7 +60,8 @@ class MemberService(
     fun createSsoMember(username: String, memberSsoRegisterUUID: String): Member {
         val ssoRegister = memberSsoRegisterRepository.findByUuid(memberSsoRegisterUUID).orElseThrow {
             log.warn("Signup denied {}", auditContext(mapOf("event" to "member.signup.denied", "reason" to "registration_not_found")))
-            NoSuchElementException("No value present")
+            // Completed and expired registrations are deleted, so a missing one gets the same answer as an expired one.
+            IllegalArgumentException("sso.uuid.invalid")
         }
         if (!ssoRegister.isValid()) {
             log.warn("Signup denied {}", auditContext(mapOf("event" to "member.signup.denied", "provider" to ssoRegister.ssoType, "reason" to "registration_expired")))
@@ -72,6 +73,7 @@ class MemberService(
         )
         memberRepository.save(member)
         memberSocialAccountService.link(member, ssoRegister.ssoType, ssoRegister.ssoId)
+        memberSsoRegisterRepository.delete(ssoRegister)
         log.auditEventAfterCommit(
             event = "member.signup.completed", actor = member.toAuditActor(),
             target = mapOf("memberId" to member.id), details = mapOf("provider" to ssoRegister.ssoType),
