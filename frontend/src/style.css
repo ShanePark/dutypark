@@ -8,14 +8,14 @@
 
 @font-face {
     font-family: 'NexonMaplestory';
-    src: url('./assets/fonts/MaplestoryOTFLight.woff') format('woff');
+    src: url('./assets/fonts/MaplestoryOTFLight.woff2') format('woff2');
     font-weight: 100 500;
     font-style: normal;
 }
 
 @font-face {
     font-family: 'NexonMaplestory';
-    src: url('./assets/fonts/MaplestoryOTFBold.woff') format('woff');
+    src: url('./assets/fonts/MaplestoryOTFBold.woff2') format('woff2');
     font-weight: 600 900;
     font-style: normal;
 }

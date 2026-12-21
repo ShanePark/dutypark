@@ -10,6 +10,19 @@ const require = createRequire(import.meta.url)
 const styles = readFileSync(resolve(process.cwd(), 'src/style.css'), 'utf8')
 const introStyles = readFileSync(resolve(process.cwd(), 'src/styles/intro.css'), 'utf8')
 
+describe('Font faces', () => {
+  it('serves every bundled font as WOFF2', () => {
+    const sources = [...styles.matchAll(/@font-face\s*\{[^}]*?src:\s*([^;]+);/g)].map(match => match[1]!)
+    expect(sources).toHaveLength(2)
+    for (const source of sources) {
+      const file = source.match(/^url\('\.\/([^']+\.woff2)'\) format\('woff2'\)$/)?.[1]
+      expect(file, source).toBeDefined()
+      const signature = readFileSync(resolve(process.cwd(), 'src', file!)).toString('latin1', 0, 4)
+      expect(signature, file).toBe('wOF2')
+    }
+  })
+})
+
 describe('SweetAlert2 container styles', () => {
   it('only applies the backdrop blur while a non-toast dialog is shown', () => {
     expect(styles).toContain('body:not(.swal2-toast-shown) .swal2-container {')
