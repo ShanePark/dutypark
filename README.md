@@ -33,7 +33,7 @@ For a fuller product tour, visit the [Dutypark website](https://dutypark.o-r.kr/
 - `frontend/` — Vue 3, TypeScript, and Vite web app
 - `ios/` — native SwiftUI iPhone app
 - `shared/` — Korean and English message catalog shared by the web and iOS apps ([`shared/i18n/README.md`](shared/i18n/README.md))
-- `docs/` — demo, design, App Store asset, and operations docs
+- `docs/` — demo, App Store asset, and operations docs
 
 The service uses MySQL with Flyway migrations. See [`frontend/README.md`](frontend/README.md), [`ios/README.md`](ios/README.md), and [`docs/app-store/README.md`](docs/app-store/README.md) for platform-specific details.
 
