@@ -134,7 +134,7 @@ describe('more page footer', () => {
   })
 })
 
-describe('MoreView phone rows (W7)', () => {
+describe('MoreView phone rows', () => {
   const template = moreView.slice(moreView.indexOf('<template>'), moreView.indexOf('<footer'))
 
   it('drops the card shadow on phones only', () => {

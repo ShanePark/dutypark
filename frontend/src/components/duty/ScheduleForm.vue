@@ -149,7 +149,7 @@ const isTimeRangeInvalid = computed(() =>
 // Saved trimmed, so only the trimmed text counts against the limit.
 const isDescriptionTooLong = computed(() => isScheduleDescriptionTooLong(props.form.description.trim()))
 
-// A5: a field shows as invalid only once the user has left it empty or changed the range.
+// A field shows as invalid only once the user has left it empty or changed the range.
 const { touch, showInvalid } = useTouchedFields<'title' | 'range'>()
 watch(() => props.form.content, (content) => {
   if (!content.trim()) touch('title')

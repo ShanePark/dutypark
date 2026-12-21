@@ -1,7 +1,7 @@
 import { reactive, ref } from 'vue'
 
 /**
- * A5: a field shows its invalid state only once the user has touched it (edited and left,
+ * A field shows its invalid state only once the user has touched it (edited and left,
  * or cleared), or once every field is touched by a submit attempt. Pass the result of
  * `showInvalid(key, invalid)` to the existing input chrome.
  */

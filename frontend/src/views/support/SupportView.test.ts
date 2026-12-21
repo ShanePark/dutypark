@@ -277,7 +277,7 @@ describe('my report reason (iOS parity)', () => {
   })
 })
 
-describe('support history dates (A7)', () => {
+describe('support history dates', () => {
   it('uses the shared display date and time', () => {
     expect(formatSupportDateTime('2026-11-29T10:05:00', 'ko')).toBe('2026.11.29 (일) 10:05')
     expect(formatSupportDateTime('2026-11-29T10:05:00', 'en')).toBe('2026.11.29 (Sun) 10:05')

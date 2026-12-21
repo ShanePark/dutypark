@@ -179,7 +179,7 @@ function formatWeekday(date: Date, locale: string): string {
 }
 
 /**
- * The app's display date (A7): `2026.04.08 (수)` / `2026.04.08 (Wed)`. The weekday follows
+ * The app's display date: `2026.04.08 (수)` / `2026.04.08 (Wed)`. The weekday follows
  * the app language; an unparseable value shows nothing rather than the raw string.
  */
 export function formatDisplayDate(value: DisplayValue, locale: string = getLocale()): string {

@@ -710,7 +710,7 @@ const isNameSubmitDisabled = computed(() =>
   || trimmedNameDraft.value === memberInfo.value?.name
 )
 
-// A5: save failures stay inside the editor and clear as soon as the input changes.
+// Save failures stay inside the editor and clear as soon as the input changes.
 const nameSaveError = ref<string | null>(null)
 watch(nameDraft, () => { nameSaveError.value = null })
 

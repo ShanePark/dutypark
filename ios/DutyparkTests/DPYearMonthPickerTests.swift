@@ -55,7 +55,7 @@ struct DPYearMonthPickerTests {
             encoding: .utf8
         )
 
-        // B5: the team and guest calendars use the shared modal month picker.
+        // The team and guest calendars use the shared modal month picker.
         for (name, host) in [("team", team), ("guest", guest)] {
             #expect(host.contains("DPMonthPickerModal("), "\(name)")
             #expect(host.contains("DPYearMonthPicker(") == false, "\(name)")

@@ -131,7 +131,7 @@ describe('unlayered rules that would beat utilities', () => {
   })
 })
 
-// G1: shared classes sit in a layer so utilities on the same element override them. Only vendor
+// Shared classes sit in a layer so utilities on the same element override them. Only vendor
 // overrides and the phone block stay unlayered, at the end of the file and in that order.
 describe('cascade layer structure', () => {
   const vendorIndex = styles.indexOf(VENDOR_MARKER)
@@ -247,7 +247,7 @@ function definedClasses(source: string) {
   return new Set([...css.matchAll(/\.(-?[_a-zA-Z][\w-]*)/g)].map(match => match[1]!))
 }
 
-// G2: a custom class named like a utility collides with the real utility (row-7, cursor-pointer,
+// A custom class named like a utility collides with the real utility (row-7, cursor-pointer,
 // text-dp-text-on-dark-*, line-clamp-2 all did), so no class we define may be one Tailwind generates.
 describe('custom class names', () => {
   it('never reuse a Tailwind utility name', async () => {
@@ -261,7 +261,7 @@ describe('custom class names', () => {
   })
 })
 
-// G4: utilities outrank @layer components, so a component's `:hover` rule cannot paint over a
+// Utilities outrank @layer components, so a component's `:hover` rule cannot paint over a
 // `bg-*` on the same element. `.hover-interactive:hover` lost to `bg-dp-bg-tertiary` that way.
 // A state rule that sets a property its element's base rules leave to utilities therefore sits in
 // @layer utilities, where `.x:hover` (0,2,0) beats `bg-*` (0,1,0) and follows Tailwind's `hover:bg-*`.
@@ -293,7 +293,7 @@ describe('interaction state rules', () => {
   })
 })
 
-// G3: every shared class is used somewhere; classes built at runtime are matched by prefix.
+// Every shared class is used somewhere; classes built at runtime are matched by prefix.
 describe('shared component classes', () => {
   const RUNTIME_PREFIXES = ['modal-size-', 'modal-height-', 'modal-overlay-padding-', 'dday-badge-upcoming-']
 
@@ -382,13 +382,13 @@ describe('mobile web parity phone block', () => {
     expect(styles.slice(markerIndex)).not.toContain('@layer')
   })
 
-  it('rounds and borders modal panels (W2)', () => {
+  it('rounds and borders modal panels', () => {
     const container = declarationsFor('.modal-container')
     expect(container).toContain('border-radius: 1rem')
     expect(container).toContain('border: 1px solid var(--dp-border-primary)')
   })
 
-  it('gives modal headers and their dismiss controls touch-sized targets (A1)', () => {
+  it('gives modal headers and their dismiss controls touch-sized targets', () => {
     expect(declarationsFor('.modal-header')).toContain('min-height: 56px')
     for (const selector of ['.hover-close-btn', '.modal-back-btn']) {
       const button = declarationsFor(selector)
@@ -400,7 +400,7 @@ describe('mobile web parity phone block', () => {
     }
   })
 
-  it('paints footers like the panel with a divider and tall, one-line buttons (A4)', () => {
+  it('paints footers like the panel with a divider and tall, one-line buttons', () => {
     for (const selector of ['.modal-actions', '.modal-actions-compact']) {
       const footer = declarationsFor(selector)
       expect(footer).toContain('background-color: var(--dp-bg-modal)')
@@ -445,7 +445,7 @@ describe('mobile web parity phone block', () => {
       .toContain('display: none !important')
   })
 
-  describe('SweetAlert confirms (W1/A3)', () => {
+  describe('SweetAlert confirms', () => {
     const confirm = '.swal2-popup:not(.swal2-toast)'
 
     it('never styles toasts', () => {

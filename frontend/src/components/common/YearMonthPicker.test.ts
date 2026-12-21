@@ -36,7 +36,7 @@ function byLabel(root: HostNode, label: string) {
   return findHostNodes(root, node => node.props['aria-label'] === label)
 }
 
-describe('YearMonthPicker (B5)', () => {
+describe('YearMonthPicker', () => {
   it('titles the phone header "연월 선택" with a close X and names the dialog by it', () => {
     const root = mount()
     const phoneHeader = byClass(root, 'modal-header').find(node => String(node.props.class).includes('m-only'))!

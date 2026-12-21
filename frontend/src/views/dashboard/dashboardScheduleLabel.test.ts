@@ -11,7 +11,7 @@ describe('dashboard multi-day schedule label', () => {
   })
 })
 
-// A7: the home card shows today as `2026.11.29 (일)` and schedule times as `09:00`.
+// The home card shows today as `2026.11.29 (일)` and schedule times as `09:00`.
 describe('dashboard display dates', () => {
   it('formats today and schedule times with the shared display format', () => {
     expect(script).toMatch(/import \{[^}]*formatDisplayDate[^}]*\} from '@\/utils\/date'/)

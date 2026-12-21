@@ -27,7 +27,7 @@ function tagWith(marker: string) {
   return template.slice(start, end + 1)
 }
 
-describe('home friend list drops reordering (D3)', () => {
+describe('home friend list drops reordering', () => {
   it('unwires sortablejs from the dashboard', () => {
     expect(script).not.toContain("from 'sortablejs'")
     expect(script).not.toContain('new Sortable(')

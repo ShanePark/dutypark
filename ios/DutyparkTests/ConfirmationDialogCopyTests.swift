@@ -2,7 +2,7 @@ import Foundation
 import XCTest
 @testable import Dutypark
 
-/// A3: every two-choice confirmation uses the shared panel, asks about its target in
+/// Every two-choice confirmation uses the shared panel, asks about its target in
 /// the title, and labels its buttons with a short verb and "취소 / Cancel".
 @MainActor
 final class ConfirmationDialogCopyTests: XCTestCase {
@@ -217,7 +217,7 @@ final class ConfirmationDialogCopyTests: XCTestCase {
     }
 
     /// Two-choice confirmations use the shared panel; single-OK notices and errors stay
-    /// native (A5).
+    /// native.
     func testTwoChoiceConfirmationsUseTheSharedPanel() throws {
         let social = try Self.projectSource(at: "Dutypark/Features/Social/SocialView.swift")
         XCTAssertFalse(social.contains(".alert(item: $candidate)"))

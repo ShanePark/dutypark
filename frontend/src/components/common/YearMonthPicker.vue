@@ -50,7 +50,7 @@ function handleGoToThisMonth() {
     :aria-labelledby="titleId"
     @close="emit('close')"
   >
-    <!-- Desktop keeps the year stepper as its header; phones get the B5 title + X header. -->
+    <!-- Desktop keeps the year stepper as its header; phones get the title + X header. -->
     <div class="modal-header m-hidden">
       <button
         @click="pickerYear--"

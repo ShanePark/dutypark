@@ -216,7 +216,7 @@ struct TodoAssigneePicker: View {
     }
 }
 
-/// The detail editor's local selection (R7). Toggles change only this; Done saves it whole.
+/// The detail editor's local selection. Toggles change only this; Done saves it whole.
 nonisolated struct TodoAssigneePickerSelection: Equatable, Sendable {
     private(set) var selectedIDs: Set<MemberID>
 
@@ -255,7 +255,7 @@ nonisolated enum TodoAssigneePickerFeedback {
     }
 }
 
-/// The detail's in-place assignee editing (R7). It lives as long as the detail, so closing
+/// The detail's in-place assignee editing. It lives as long as the detail, so closing
 /// the detail discards an unsaved selection.
 @MainActor
 final class TodoAssigneeEditor: ObservableObject {
@@ -319,7 +319,7 @@ final class TodoAssigneeEditor: ObservableObject {
     }
 }
 
-/// The expanded 담당자 row (R7): every participant with a checkbox, then the selected count,
+/// The expanded 담당자 row: every participant with a checkbox, then the selected count,
 /// Cancel and Done. Its buttons give no press feedback: toggles tick through the editor, a save
 /// ends in the view model's outcome, and Cancel is silent.
 struct TodoAssigneeEditorView: View {

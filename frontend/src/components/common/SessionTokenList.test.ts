@@ -49,7 +49,7 @@ const tokens = [
   token(8, 100),
 ]
 
-describe('SessionTokenList recent limit (B6)', () => {
+describe('SessionTokenList recent limit', () => {
   it('lists every session when no limit is given', () => {
     const root = mount({ tokens })
     expect(phoneCards(root)).toHaveLength(8)

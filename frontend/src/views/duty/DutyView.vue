@@ -114,7 +114,7 @@ const isDDayModalOpen = ref(false)
 const isDDayDetailModalOpen = ref(false)
 const isDDayEditFromDetail = ref(false)
 const isSavingDDay = ref(false)
-// A5: a failed D-Day save is shown inline in the modal, which keeps the user's input.
+// A failed D-Day save is shown inline in the modal, which keeps the user's input.
 const ddaySaveError = ref<string | null>(null)
 const isSearchResultModalOpen = ref(false)
 const isOtherDutiesModalOpen = ref(false)

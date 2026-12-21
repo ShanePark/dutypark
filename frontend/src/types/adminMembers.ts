@@ -1,6 +1,6 @@
 import type { CalendarVisibility, MemberStatus, RefreshTokenDto } from '@/types'
 
-// Admin member management types (docs/design/admin-moderation-api.md, "Members").
+// Admin member management types.
 
 export type AdminMemberSort = 'LAST_ACTIVE' | 'JOINED' | 'NAME'
 

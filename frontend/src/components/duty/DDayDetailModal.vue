@@ -193,7 +193,7 @@ const ddayBadgeClass = computed(() => {
 </template>
 
 <style scoped>
-/* B1: a 12% tint of the list's state colour, so the text keeps its contrast. */
+/* A 12% tint of the list's state colour, so the text keeps its contrast. */
 @media (max-width: 639px) {
   .dday-detail-badge {
     box-shadow: none;

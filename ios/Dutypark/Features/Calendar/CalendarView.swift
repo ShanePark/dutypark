@@ -1765,7 +1765,7 @@ struct CalendarView: View {
         }
     }
 
-    /// B1: only the owner sees the section without D-Days, so it always offers the add action.
+    /// Only the owner sees the section without D-Days, so it always offers the add action.
     private var dDayEmptyState: some View {
         VStack(spacing: DPSpacing.small) {
             Image(systemName: "calendar.badge.plus")
@@ -3255,9 +3255,9 @@ private struct ScheduleEditorView<Header: View>: View {
     @State private var showsDiscardConfirmation = false
     @State private var discardsAfterConfirmation = false
     @State private var pendingExit: ScheduleEditorExit = .returnToList
-    /// A5: the title shows as invalid only once it has been edited or left.
+    /// The title shows as invalid only once it has been edited or left.
     @State private var titleTouched = false
-    /// A5: a failed save is shown above the footer buttons until the next attempt or edit.
+    /// A failed save is shown above the footer buttons until the next attempt or edit.
     @State private var saveError: String?
     @State private var pendingAIConsentPolicy: PolicyDTO?
     @StateObject private var attachmentModel: AttachmentPickerModel
@@ -4395,7 +4395,7 @@ private struct ScheduleSearchView: View {
             .padding(.top, DPSpacing.medium)
             .padding(.bottom, DPSpacing.small)
 
-            // B4: before a search the hint shows once, in the results area.
+            // Before a search the hint shows once, in the results area.
             if let searchedQuery = model.searchedQuery {
                 HStack {
                     Text(CalendarLocalization.format("calendar.search.summary", searchedQuery, model.searchResults.count))
@@ -4782,7 +4782,7 @@ private struct DDayDetailModal: View {
         .buttonStyle(DPOutlineButtonStyle())
 
         Button(action: delete) {
-            // A8: "Delete" stays on one line beside "Edit" rather than wrapping a letter.
+            // "Delete" stays on one line beside "Edit" rather than wrapping a letter.
             Label(CalendarLocalization.text("calendar.delete"), systemImage: "trash")
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
@@ -4820,7 +4820,7 @@ private struct DDayDetailModal: View {
         )
     }
 
-    /// B1: the same state colours as the D-Day list's counter.
+    /// The same state colours as the D-Day list's counter.
     private var state: DDayListPresentation.State {
         DDayListPresentation.state(calc: item.calc)
     }
@@ -4996,9 +4996,9 @@ private struct DDayEditorView: View {
     @State private var showsDiscardConfirmation = false
     @State private var discardsAfterConfirmation = false
     @State private var pendingExit: Exit = .back
-    /// A5: the name shows as invalid only once it has been edited or left.
+    /// The name shows as invalid only once it has been edited or left.
     @State private var titleTouched = false
-    /// A5: a failed save is shown above the footer buttons until the next attempt or edit.
+    /// A failed save is shown above the footer buttons until the next attempt or edit.
     @State private var saveError: String?
     @State private var isDateCalendarOpen = false
     @FocusState private var focusedField: Field?

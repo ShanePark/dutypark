@@ -387,7 +387,7 @@ final class HomeDashboardTests: XCTestCase {
         )
     }
 
-    /// A7: today's date on the dashboard uses the shared display format, "2026.11.29 (일)".
+    /// Today's date on the dashboard uses the shared display format, "2026.11.29 (일)".
     func testHomeTodayDateUsesTheSharedDisplayFormat() throws {
         let source = try Self.projectSource(at: "Dutypark/Features/Home/HomeView.swift")
 

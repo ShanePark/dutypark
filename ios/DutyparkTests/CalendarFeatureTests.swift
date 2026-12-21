@@ -29,7 +29,7 @@ final class CalendarFeatureTests: XCTestCase {
     }
 
     func testSearchResultDateOmitsMidnightPlaceholderButKeepsExplicitTime() {
-        // A7: the display format, without seconds; 2026-08-22 is a Saturday.
+        // The display format, without seconds; 2026-08-22 is a Saturday.
         XCTAssertEqual(
             CalendarVisualLogic.searchResultDateText(
                 LocalDateTimeValue(rawValue: "2026-08-22T00:00:00"),
@@ -1054,7 +1054,7 @@ final class CalendarFeatureTests: XCTestCase {
     }
 
     func testDDayEditorHasNoDeleteOfItsOwn() throws {
-        // B1: delete lives only in the D-Day detail footer.
+        // Delete lives only in the D-Day detail footer.
         let source = try String(
             contentsOf: URL(fileURLWithPath: #filePath)
                 .deletingLastPathComponent()

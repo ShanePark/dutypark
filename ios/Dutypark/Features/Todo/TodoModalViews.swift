@@ -47,7 +47,7 @@ enum TodoDestructiveConfirmation: Equatable, Identifiable {
     }
 }
 
-/// The detail header's muted line (R2): `{author} · {date time} 작성`, naming the viewer's
+/// The detail header's muted line: `{author} · {date time} 작성`, naming the viewer's
 /// own to-do as theirs.
 nonisolated enum TodoDetailHeader {
     static func createdBy(_ todo: TodoDTO, timestamp: String, locale: Locale? = nil) -> String {
@@ -61,7 +61,7 @@ nonisolated enum TodoDetailHeader {
     }
 }
 
-/// The phone property table's horizontal budget (R3, R5). The view lays out with these
+/// The phone property table's horizontal budget. The view lays out with these
 /// values, so a test can check that the participants summary fits on the narrowest phone.
 nonisolated enum TodoDetailPropertyLayout {
     // Literal values: the spacing tokens are main-actor isolated.
@@ -359,7 +359,7 @@ struct TodoDetailModal: View {
         currentTodo.status
     }
 
-    /// The 상태 row's value (R3): the status menu while the viewer can change it online,
+    /// The 상태 row's value: the status menu while the viewer can change it online,
     /// otherwise a read-only badge.
     @ViewBuilder
     private var statusControl: some View {
@@ -440,13 +440,13 @@ struct TodoDetailModal: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// Everyone involved, author first (R4). Read from the board's copy so a save shows at once.
+    /// Everyone involved, author first. Read from the board's copy so a save shows at once.
     private var participants: [TodoParticipant] {
         TodoMemberTagAdapter.detailParticipants(of: currentTodo, accountID: accountID, accountPhoto: accountPhoto)
     }
 
-    /// The phone's label-left property table (R3). The 상태 row holds the one status control;
-    /// the footer keeps only the actions (R8).
+    /// The phone's label-left property table. The 상태 row holds the one status control;
+    /// the footer keeps only the actions.
     private var propertyTable: some View {
         Grid(alignment: .leading, horizontalSpacing: TodoDetailPropertyLayout.columnSpacing, verticalSpacing: 0) {
             propertyRow(todoLocalized("todo.field.status")) {
@@ -461,7 +461,7 @@ struct TodoDetailModal: View {
                 }
             }
             propertyDivider
-            // R7: the 담당자 row expands in place into the checklist, which lists every
+            // The 담당자 row expands in place into the checklist, which lists every
             // participant, so the collapsed 참여자 row steps aside while editing.
             if assigneeEditor.isEditing {
                 GridRow {
@@ -546,9 +546,9 @@ struct TodoDetailModal: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// The assignees with 변경, or only + 담당자 지정 when nobody is assigned (R9). Either one
-    /// edits them in place (R7). Every participant can change them (R6); offline the editor
-    /// opens and Done reports why it cannot save (Q6).
+    /// The assignees with 변경, or only + 담당자 지정 when nobody is assigned. Either one
+    /// edits them in place. Every participant can change them; offline the editor
+    /// opens and Done reports why it cannot save.
     @ViewBuilder
     private var assigneesValue: some View {
         let assigneeItems = TodoMemberTagAdapter.detailAssigneeItems(of: currentTodo, accountID: accountID)
@@ -611,7 +611,7 @@ struct TodoDetailModal: View {
         }
     }
 
-    /// One button: the avatar stack, the summary and a chevron open the participants sheet (R5).
+    /// One button: the avatar stack, the summary and a chevron open the participants sheet.
     /// The gaps follow `TodoDetailPropertyLayout`, so "Me and 4 others" fits on a 375pt phone.
     private var participantsValue: some View {
         let summary = TodoParticipantSummary.text(for: participants)
@@ -836,7 +836,7 @@ private struct TodoModalDestructiveAction: View {
     }
 }
 
-/// Leaving a shared to-do reads as a warning at rest (R8): danger text on the danger tint.
+/// Leaving a shared to-do reads as a warning at rest: danger text on the danger tint.
 /// It only opens a confirmation, and the style emits the `.warning` press feedback.
 private struct TodoModalLeaveAction: View {
     let title: String

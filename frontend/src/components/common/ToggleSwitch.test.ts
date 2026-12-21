@@ -14,7 +14,7 @@ function switchNode(root: ReturnType<typeof mount>) {
   return findHostNode(root, node => node.props.role === 'switch')!
 }
 
-describe('ToggleSwitch (B7)', () => {
+describe('ToggleSwitch', () => {
   it('is a labelled switch reporting its state', () => {
     const node = switchNode(mount({ modelValue: true, label: 'Push notifications' }))
     expect(node.type).toBe('button')

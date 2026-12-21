@@ -2,23 +2,6 @@
 
 Server logs serve two purposes: audit successful user actions and diagnose operational failures. Keep those records distinct so a failure message does not look like a completed action.
 
-The earlier audit improved 120 existing Kotlin logger call sites. The follow-up audit also inspected backend controllers, mutation services, external integrations, and workers for operations that had no log at all. The inventory below records the resulting coverage and intentional exclusions.
-
-| Domain | Coverage |
-| --- | --- |
-| HTTP requests and handled errors | Generated request ID, HTTP method, matched route, response status, duration, available actor, normalized error code, and exception type. Successful mutation request outcomes use DEBUG; server errors (5xx) use ERROR, while client errors (4xx) use WARN except ordinary 404s at DEBUG. Successful reads stay quiet. Completed business actions retain their INFO audit events. |
-| Signup, authentication, OAuth, and sessions | Signup records the saved member and provider; successful login, token issuance, provider linking/unlinking, reauthentication, and OAuth flow transitions carry safe actor, session, flow, or provider identifiers. Credentials and raw OAuth state/codes are excluded. |
-| Member settings, consent, D-Day, friends, managers, and blocks | Creation, changes, and removals include actors, target identifiers, and changed scalar fields; repeated no-op actions do not produce completed-change records. |
-| Account deletion and administration | Submission, completion/retry workflows, suspension, reinstatement, and administrative decisions identify the actor, affected account/job, and outcome. |
-| Team, duty, schedules, todos, and imports | Previously missing creations and removals join existing update records. IDs, affected dates/counts, relationship changes, and actors distinguish individual and batch operations. |
-| Reports and inquiries | Submission, cancellation, status changes, answers, memo changes, and moderation deletions identify the record and actor. Private submissions, snapshots, answers, and memos are represented by presence/length or safe classifications rather than raw content. |
-| Attachments and profiles | Existing detailed upload/delete/thumbnail diagnostics remain; upload-session creation now identifies ownership, context, and expiry. |
-| Notifications and push | Notification creation/removal, subscription registration/reassignment/removal, and APNs installation changes complement existing detailed delivery-failure diagnostics. A repeat skipped within the cooldown is logged at INFO. Reading notifications stays quiet. |
-| Holidays and cleanup | Holiday fetches record year, duration, count, and safe failures. Database mutation summaries wait for commit. Existing useful cleanup counts and diagnostics remain; empty cleanup runs stay quiet. |
-| Slack | Every alert is a `SlackEvent` sent through `SlackEventNotifier`. Submission and delivery failures are logged separately with the exception class, alert level, and originating request ID; a delivery failure never reaches the business operation. Without a configured webhook, one payload-free INFO line is logged instead. |
-| AI schedule parsing | Existing generation, schedule/owner identifiers, and escaped parsing diagnostics remain. Request failures add the provider status and attempt, and transient ones the retry delay. |
-| Read-only resources and configuration | Public content, search, dashboard/read endpoints, and ordinary cache hits do not need additional INFO events. Existing startup/configuration diagnostics remain. No backend backup service was found. |
-
 ## Request correlation
 
 `RequestLoggingFilter` generates a UUID for each request, exposes it in `X-Request-ID`, and places it in MDC while the request executes. Incoming request IDs are not trusted. `auditContext` includes the current request ID in JSON; after-commit helpers serialize it when the event is registered so later MDC changes cannot move an event to another request. Slack asynchronous diagnostics capture the originating ID explicitly. MDC is restored in `finally`.

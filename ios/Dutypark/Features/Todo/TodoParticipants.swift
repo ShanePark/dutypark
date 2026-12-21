@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Someone involved in a to-do: its author or a tagged member (R4).
+/// Someone involved in a to-do: its author or a tagged member.
 nonisolated struct TodoParticipant: Identifiable, Equatable, Sendable {
     /// `nil` only for an author an older shared to-do remembers by name alone.
     let memberID: MemberID?
@@ -33,7 +33,7 @@ nonisolated struct TodoParticipant: Identifiable, Equatable, Sendable {
     }
 }
 
-/// The phone's collapsed participants row (R5).
+/// The phone's collapsed participants row.
 nonisolated enum TodoParticipantSummary {
     static let maximumAvatars = 4
 
@@ -209,7 +209,7 @@ struct TodoParticipantAvatarStack: View {
     }
 }
 
-/// Every participant with their avatar (crowned for the author), name and assigned pill (R5).
+/// Every participant with their avatar (crowned for the author), name and assigned pill.
 struct TodoParticipantsSheet: View {
     nonisolated static let avatarSize: CGFloat = 40
 

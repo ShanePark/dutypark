@@ -239,7 +239,7 @@ struct SettingsFeatureTests {
         #expect(!model.noticeIsError)
     }
 
-    /// A8: identifiers such as the email stay on one line and truncate in the middle,
+    /// Identifiers such as the email stay on one line and truncate in the middle,
     /// while other basic-info values keep wrapping.
     @Test
     func myInfoEmailStaysOnOneLineWhileOtherValuesWrap() throws {

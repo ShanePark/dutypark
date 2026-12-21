@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-/// A4 button roles and styles for the shared button styles and the Calendar, Guest and
+/// Button roles and styles for the shared button styles and the Calendar, Guest and
 /// Report features: primary actions are accent blue, footer cancels are outlined, and a
 /// disabled button dims as a whole in its own colour.
 struct CalendarButtonRolesTests {

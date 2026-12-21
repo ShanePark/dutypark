@@ -2185,7 +2185,7 @@ nonisolated enum TodoMemberTagAdapter {
         }
     }
 
-    /// Everyone involved (R4): the author first, then every tagged member in tag order,
+    /// Everyone involved: the author first, then every tagged member in tag order,
     /// the account included and named "me". Each person appears once. The account's photo
     /// comes from its profile, else the to-do's own record of it; when neither is known it
     /// stays unknown, so the avatar still asks for one.

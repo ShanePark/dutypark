@@ -22,7 +22,7 @@ function templateIndex(marker: string) {
   return index
 }
 
-describe('FriendTagSelector card rail (D7)', () => {
+describe('FriendTagSelector card rail', () => {
   it('always renders the team line so a team-less friend keeps the same card layout', () => {
     expect(template).not.toContain('v-if="getSubtitle(friend)"')
     expect(template).toContain('class="friend-tag-selector__card-team"')
@@ -55,7 +55,7 @@ describe('FriendTagSelector card rail (D7)', () => {
   })
 })
 
-describe('FriendTagSelector expanded layout (D8)', () => {
+describe('FriendTagSelector expanded layout', () => {
   it('orders the panel as search, then rail, then the selected friends', () => {
     const search = templateIndex('class="friend-tag-selector__search"')
     const rail = templateIndex('class="friend-tag-selector__rail-frame"')
@@ -100,7 +100,7 @@ describe('FriendTagSelector expanded layout (D8)', () => {
   })
 })
 
-describe('FriendTagSelector presentation modes (D9)', () => {
+describe('FriendTagSelector presentation modes', () => {
   it('supports an always-expanded inline mode without changing the default schedule behavior', () => {
     expect(script).toContain('alwaysExpanded?: boolean')
     expect(script).toContain('alwaysExpanded: false')
@@ -136,7 +136,7 @@ describe('FriendTagSelector selected chip gloss', () => {
   })
 })
 
-describe('FriendTagSelector clear confirmation (A3)', () => {
+describe('FriendTagSelector clear confirmation', () => {
   it('asks through the shared confirmAction with a question title and a short verb', () => {
     expect(script).toContain('const { confirmAction } = useSwal()')
     expect(script).toContain("title: 'friendTagSelector.clearConfirm'")

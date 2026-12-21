@@ -7,7 +7,7 @@ function mount(message: string | null) {
   return mountHost(createHostWrapper(() => h(InlineErrorMessage, { message }))).root
 }
 
-describe('InlineErrorMessage (A5)', () => {
+describe('InlineErrorMessage', () => {
   it('renders nothing without a message', () => {
     expect(findHostNode(mount(null), node => node.props.role === 'alert')).toBeNull()
     expect(findHostNode(mount(''), node => node.props.role === 'alert')).toBeNull()

@@ -37,7 +37,7 @@ const totalPages = ref(0)
 const pageSize = 20
 
 const hasMorePages = computed(() => currentPage.value < totalPages.value - 1)
-// W7: bulk actions stay disabled while there is nothing for them to change.
+// Bulk actions stay disabled while there is nothing for them to change.
 const canMarkAllAsRead = computed(() =>
   notificationStore.unreadCount > 0 || notifications.value.some(n => !n.isRead),
 )

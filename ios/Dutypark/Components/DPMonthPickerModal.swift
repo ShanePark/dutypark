@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The one year/month picker modal (B5): `DPModalHeader`, a year stepper, a
+/// The one year/month picker modal: `DPModalHeader`, a year stepper, a
 /// 4-column month grid and the footer [취소][이번 달]. Present it inside
 /// `DPModalOverlay`; the host owns the data, so selection runs through async
 /// closures and the modal closes once they finish.

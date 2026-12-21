@@ -53,7 +53,7 @@ struct GuestPublicCalendarView: View {
                 ProgressView(GuestLocalization.text("guest.calendar.loading"))
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if model.hasError && model.days.isEmpty {
-                // A5: the shared load-failure state, as on the signed-in calendar.
+                // The shared load-failure state, as on the signed-in calendar.
                 DPErrorState(
                     title: GuestLocalization.text("guest.calendar.error.title"),
                     message: GuestLocalization.text("guest.calendar.error.message"),

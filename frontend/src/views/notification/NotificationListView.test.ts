@@ -102,7 +102,7 @@ beforeEach(() => {
 })
 afterEach(() => { apps.splice(0).forEach(app => app.unmount()) })
 
-describe('notification list bulk actions (W7)', () => {
+describe('notification list bulk actions', () => {
   it('disables both bulk actions when there is nothing to act on', async () => {
     mocks.getNotifications.mockResolvedValue(page([]))
     const root = await mount()
@@ -137,7 +137,7 @@ describe('notification list bulk actions (W7)', () => {
   })
 })
 
-describe('notification list states and dates (W3/A7)', () => {
+describe('notification list states and dates', () => {
   it('shows a retryable error instead of an empty list when loading fails', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
     mocks.getNotifications.mockRejectedValueOnce(new Error('offline'))

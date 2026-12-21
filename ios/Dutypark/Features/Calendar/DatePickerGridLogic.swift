@@ -268,7 +268,7 @@ nonisolated enum DatePickerGridLogic {
     /// The text on the field itself; empty for an unset or unusable value.
     static func fieldLabel(_ value: DateOnly?, locale: Locale = AppLocalization.locale) -> String {
         guard let date = resolve(value) else { return "" }
-        // A7: a field shows its value in the app's display format, `2026.08.20 (목)`.
+        // A field shows its value in the app's display format, `2026.08.20 (목)`.
         return DPDisplayDateFormat.date(date, locale: locale, timeZone: calendar.timeZone)
     }
 

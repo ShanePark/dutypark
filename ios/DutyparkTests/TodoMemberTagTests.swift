@@ -261,7 +261,7 @@ struct TodoMemberTagTests {
 
     /// The detail's assignee row lists only the members actually assigned, the account
     /// named "me", unbadged. Every participant changes them through the detail's in-place
-    /// editor (R6, R7), which saves the whole list at once rather than per member.
+    /// editor, which saves the whole list at once rather than per member.
     @Test
     func detailAssigneeRowShowsOnlyTheAssigneesUnbadged() throws {
         let me = todoLocalized("todo.field.me")
@@ -400,7 +400,7 @@ struct TodoMemberTagTests {
         )
         let footer = String(source[footerStart.lowerBound..<footerEnd.lowerBound])
 
-        // The status menu lives in the property table's status row (R3, R8).
+        // The status menu lives in the property table's status row.
         #expect(!footer.contains("statusMenu"))
         #expect(!footer.contains("statusControl"))
         #expect(!footer.contains("statusAction"))

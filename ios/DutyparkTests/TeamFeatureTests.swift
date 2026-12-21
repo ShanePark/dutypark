@@ -2403,7 +2403,7 @@ struct TeamFeatureTests {
         #expect(korean.cancel == "취소")
         #expect(korean.currentMonth == "이번 달")
         #expect(korean.month(9) == "9월")
-        // A8: a short grid label, never the full "September".
+        // A short grid label, never the full "September".
         #expect(english.month(9) == "9")
         #expect(english.currentMonth == "This month")
 
@@ -2449,7 +2449,7 @@ struct TeamFeatureTests {
         // No team: the standard empty state, without the dark title band.
         #expect(teamView.contains("private var noTeamState: some View {\n        ContentUnavailableView {"))
         #expect(teamView.contains("team.view.calendar.title") == false)
-        // B7: the team name is a plain title, not a chip.
+        // The team name is a plain title, not a chip.
         let chipStart = try #require(teamView.range(of: "private func teamNameChip(_ team: TeamDTO) -> some View {"))
         let chip = teamView[chipStart.lowerBound...].prefix(400)
         #expect(chip.contains("Capsule()") == false)

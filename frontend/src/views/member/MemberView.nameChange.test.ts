@@ -200,7 +200,7 @@ describe('MemberView name change', () => {
     triggerHost(saveButton(root), 'onClick')
     await flush()
 
-    // A5: a failed save stays inside the editor, right above its footer, instead of a separate alert.
+    // A failed save stays inside the editor, right above its footer, instead of a separate alert.
     const inlineError = findHostNode(root, (node) => node.props.role === 'alert')
     expect(inlineError).not.toBeNull()
     expect(hostText(inlineError!)).toContain('member.profile.nameChange.failed')
@@ -213,7 +213,7 @@ describe('MemberView name change', () => {
     expect(findHostNode(root, (node) => node.props.role === 'alert')).toBeNull()
   })
 
-  it('offers cancel rather than close next to the save button (A1)', async () => {
+  it('offers cancel rather than close next to the save button', async () => {
     const root = await mountMember()
     await openNameModal(root)
     expect(button(root, (node) => hostText(node).trim() === 'common.actions.cancel')).not.toBeNull()

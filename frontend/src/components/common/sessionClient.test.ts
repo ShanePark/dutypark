@@ -105,7 +105,7 @@ describe('sessionDeviceIcon', () => {
   })
 })
 
-describe('formatSessionIp (B6)', () => {
+describe('formatSessionIp', () => {
   it.each([
     ['127.0.0.1'],
     ['127.0.1.1'],

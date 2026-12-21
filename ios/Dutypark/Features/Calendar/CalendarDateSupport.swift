@@ -358,7 +358,7 @@ nonisolated enum CalendarVisualLogic {
     }
 
     /// Midnight is the server's sentinel for a schedule without an explicitly selected time,
-    /// so it shows the date alone; a real time shows as `2026.08.22 (토) 09:30` (A7, no
+    /// so it shows the date alone; a real time shows as `2026.08.22 (토) 09:30` (no
     /// seconds). An unparseable value keeps its raw text.
     static func searchResultDateText(
         _ value: LocalDateTimeValue,

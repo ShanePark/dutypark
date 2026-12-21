@@ -68,7 +68,7 @@ describe('date utils', () => {
   })
 })
 
-describe('display date formats (A7)', () => {
+describe('display date formats', () => {
   it('shows a date with the weekday in the given language', () => {
     expect(formatDisplayDate('2026-04-08', 'ko')).toBe('2026.04.08 (수)')
     expect(formatDisplayDate('2026-04-08', 'en')).toBe('2026.04.08 (Wed)')

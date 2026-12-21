@@ -87,7 +87,7 @@ function timeInputs(root: HostNode): HostNode[] {
   return findHostNodes(root, node => node.type === 'input' && node.props.type === 'time')
 }
 
-describe('ScheduleForm validation timing (A5)', () => {
+describe('ScheduleForm validation timing', () => {
   it('does not mark an untouched empty title as invalid', async () => {
     const { root } = mountForm({ content: '', startDateTime: '2026-11-29T00:00', endDateTime: '2026-11-29T00:00' })
     await nextTick()
