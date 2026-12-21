@@ -332,6 +332,14 @@ class AttachmentControllerEdgeCaseTest : RestDocsTest() {
     }
 
     @Test
+    fun `list attachments without required parameters returns bad request code`() {
+        mockMvc.perform(get("/api/attachments"))
+            .andExpect(status().isBadRequest)
+            .andExpect(jsonPath("$.status").value(400))
+            .andExpect(jsonPath("$.code").value("common.badRequest"))
+    }
+
+    @Test
     fun `download attachment with filename containing newlines is sanitized`() {
         val member = TestData.member
         val jwt = getJwt(member)

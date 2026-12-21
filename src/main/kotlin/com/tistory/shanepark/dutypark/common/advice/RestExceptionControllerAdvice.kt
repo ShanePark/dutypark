@@ -12,6 +12,7 @@ import org.springframework.http.ResponseEntity
 import org.springframework.http.converter.HttpMessageNotReadableException
 import org.springframework.transaction.TransactionTimedOutException
 import org.springframework.web.bind.MethodArgumentNotValidException
+import org.springframework.web.bind.MissingServletRequestParameterException
 import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.bind.annotation.ResponseBody
 import org.springframework.web.bind.annotation.RestController
@@ -65,6 +66,13 @@ class RestExceptionControllerAdvice {
     @ResponseBody
     @ExceptionHandler
     fun methodArgumentTypeMismatchHandler(e: MethodArgumentTypeMismatchException): ResponseEntity<DutyParkErrorResponse> {
+        request()?.setAttribute("dutypark.logging.exceptionType", e.javaClass.name)
+        return errorResponse(status = 400, code = "common.badRequest")
+    }
+
+    @ResponseBody
+    @ExceptionHandler
+    fun missingRequestParameterHandler(e: MissingServletRequestParameterException): ResponseEntity<DutyParkErrorResponse> {
         request()?.setAttribute("dutypark.logging.exceptionType", e.javaClass.name)
         return errorResponse(status = 400, code = "common.badRequest")
     }
