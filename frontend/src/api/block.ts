@@ -1,9 +1,6 @@
 import apiClient from './client'
 import type { BlockedMember } from '@/types/block'
 
-/**
- * Block API Client
- */
 export const blockApi = {
   /**
    * Block a member. Idempotent.
@@ -19,9 +16,6 @@ export const blockApi = {
     await apiClient.delete(`/blocks/${memberId}`)
   },
 
-  /**
-   * Get every member I blocked
-   */
   getBlockedMembers: async (): Promise<BlockedMember[]> => {
     const response = await apiClient.get<BlockedMember[]>('/blocks')
     return response.data

@@ -2,9 +2,6 @@ import apiClient from './client'
 import type { NotificationDto, NotificationCountDto, Page } from '@/types'
 
 export const notificationApi = {
-  /**
-   * Get paginated notifications
-   */
   getNotifications: async (page: number = 0, size: number = 20): Promise<Page<NotificationDto>> => {
     const response = await apiClient.get<Page<NotificationDto>>('/notifications', {
       params: { page, size }
@@ -20,9 +17,6 @@ export const notificationApi = {
     return response.data
   },
 
-  /**
-   * Get notification counts (unread, total)
-   */
   getCount: async (): Promise<NotificationCountDto> => {
     const response = await apiClient.get<NotificationCountDto>('/notifications/count')
     return response.data
@@ -36,32 +30,20 @@ export const notificationApi = {
     return response.data.count
   },
 
-  /**
-   * Mark a notification as read
-   */
   markAsRead: async (id: string): Promise<NotificationDto> => {
     const response = await apiClient.patch<NotificationDto>(`/notifications/${id}/read`)
     return response.data
   },
 
-  /**
-   * Mark all notifications as read
-   */
   markAllAsRead: async (): Promise<{ count: number }> => {
     const response = await apiClient.patch<{ count: number }>('/notifications/read-all')
     return response.data
   },
 
-  /**
-   * Delete a notification
-   */
   deleteNotification: async (id: string): Promise<void> => {
     await apiClient.delete(`/notifications/${id}`)
   },
 
-  /**
-   * Delete all read notifications
-   */
   deleteAllRead: async (): Promise<{ count: number }> => {
     const response = await apiClient.delete<{ count: number }>('/notifications/read')
     return response.data

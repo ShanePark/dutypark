@@ -135,10 +135,6 @@ class FriendServiceUnitTest {
         }
     }
 
-    /*************************************************
-     * Friend Requests
-     ***********************************************/
-
     @Test
     fun `send friend request success`() {
         val member1 = createMember(1L, "member1")
@@ -426,10 +422,6 @@ class FriendServiceUnitTest {
 
         assertThat(friendRequests).isEmpty()
     }
-
-    /*************************************************
-     * Friendship
-     ***********************************************/
 
     @Test
     fun `Unfriend test`() {

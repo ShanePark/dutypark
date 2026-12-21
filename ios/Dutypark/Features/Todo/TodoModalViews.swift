@@ -724,7 +724,7 @@ struct TodoDetailModal: View {
             }
             .accessibilityIdentifier("todo.detail.report")
         } label: {
-            // Outlined like the "Remove my tag" action beside it, so the pair reads as one row.
+            // Outlined like the leave action beside it, so the pair reads as one row.
             Image(systemName: "ellipsis")
                 .font(.system(size: 17, weight: .semibold))
                 .foregroundStyle(DPColor.textSecondary)
@@ -817,7 +817,7 @@ private struct TodoModalBorderedAction: View {
     }
 }
 
-/// Delete and untag only open a confirmation, so they are outlined like the D-Day detail's
+/// Delete only opens a confirmation, so it is outlined like the D-Day detail's
 /// Delete; the red fill belongs to that confirmation's final action. The style emits the
 /// `.warning` press feedback, so the action adds none.
 private struct TodoModalDestructiveAction: View {

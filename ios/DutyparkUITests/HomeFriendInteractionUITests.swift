@@ -124,7 +124,7 @@ final class HomeFriendInteractionUITests: XCTestCase {
         attachScreenshot(named: "home-friend-long-press-reordered")
     }
 
-    /// D1/D7: a friend without a team, or without a duty, still gets a card of the
+    /// A friend without a team, or without a duty, still gets a card of the
     /// exact same size, which is what keeps the grid from looking ragged.
     @MainActor
     func testEveryFriendCardHasTheSameSizeRegardlessOfTeamOrDuty() {

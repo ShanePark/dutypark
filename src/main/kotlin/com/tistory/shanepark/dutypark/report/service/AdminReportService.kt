@@ -107,7 +107,6 @@ class AdminReportService(
         return toDetail(report)
     }
 
-    /** 조치 없이 종결. */
     @Transactional
     fun dismiss(reportId: UUID, request: DismissReportRequest, actor: LoginMember): AdminReportDetailDto {
         val reason = requireNotNull(request.reason)

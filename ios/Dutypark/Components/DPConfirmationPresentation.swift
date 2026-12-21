@@ -5,7 +5,6 @@ import SwiftUI
 /// presentation state is reset.
 typealias DPConfirmationDismiss = () -> Void
 
-/// Text and emphasis shown by a `DPConfirmationPanel` presentation.
 nonisolated struct DPConfirmationCopy: Equatable, Sendable {
     let title: String
     let message: String

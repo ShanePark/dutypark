@@ -185,9 +185,8 @@ struct NotificationCenterView: View {
         }
     }
 
-    // The retention notice never filled its row and the bulk actions read as two
-    // unlabelled glyphs in the navigation bar, so they share the row instead: named
-    // buttons at its trailing end, where there is width to spare.
+    // The retention notice leaves width to spare, so the bulk actions share its row as
+    // named buttons; in the navigation bar they would be unlabelled glyphs.
     private var bulkActionBar: some View {
         HStack(alignment: .center, spacing: DPSpacing.compact) {
             Text(notificationLocalized("notifications.list.retentionNotice"))

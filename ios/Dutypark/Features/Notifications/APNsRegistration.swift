@@ -492,7 +492,7 @@ final class NotificationPushCenter: ObservableObject {
     }
 }
 
-/// Add with `@UIApplicationDelegateAdaptor` in `DutyparkApp` to bridge APNs callbacks.
+/// Bridges APNs callbacks; `DutyparkApp` installs it with `@UIApplicationDelegateAdaptor`.
 final class NotificationAppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
     nonisolated static let foregroundPresentationOptions: UNNotificationPresentationOptions = [
         .banner,

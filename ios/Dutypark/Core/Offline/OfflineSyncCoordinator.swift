@@ -44,9 +44,8 @@ nonisolated struct OfflineSyncAccountState: Equatable, Sendable {
 }
 
 extension Notification.Name {
-    /// Account-specific completion notifications let a calendar or Todo view
-    /// refresh only its own provisional rows. A legacy fixed-name notification
-    /// is posted alongside it for views created by older app builds.
+    /// Account-specific completion notification. The fixed-name one posted
+    /// alongside it is what the calendar and Todo views observe.
     static func offlineSyncDidComplete(accountID: MemberID) -> Notification.Name {
         Notification.Name("offlineSyncDidComplete.\(accountID)")
     }
@@ -668,9 +667,8 @@ final class OfflineSyncCoordinator: ObservableObject {
             object: accountID,
             userInfo: userInfo
         )
-        // Calendar/Todo views from the first offline implementation listen to
-        // this stable name. Keep it during the migration to account-specific
-        // names so a server acknowledgement always replaces provisional rows.
+        // The calendar and Todo views observe this fixed name and filter by the
+        // account ID, so a server acknowledgement replaces provisional rows.
         NotificationCenter.default.post(
             name: Notification.Name("offlineSyncDidComplete"),
             object: accountID,

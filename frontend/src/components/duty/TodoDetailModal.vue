@@ -206,7 +206,6 @@ watch(
       isEditFromDetail.value = false
       editFields.reset()
 
-      // Load attachments from API
       await loadAttachments()
 
       if (props.startInEditMode && !props.todo.isTagged) {
@@ -235,7 +234,6 @@ watch(
   async (newTodo, oldTodo) => {
     if (!props.isOpen || !newTodo || !oldTodo) return
     if (newTodo.id === oldTodo.id) {
-      // Same todo was updated: reset the edit fields to it
       editTitle.value = newTodo.title
       editContent.value = newTodo.content
       editDueDate.value = newTodo.dueDate || ''
@@ -522,7 +520,6 @@ function saveEdit() {
     orderedAttachmentIds: orderedAttachmentIds,
   })
 
-  // Cleanup after save
   if (fileUploaderRef.value) {
     fileUploaderRef.value.cleanup()
   }

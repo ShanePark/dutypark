@@ -1,7 +1,6 @@
 import Combine
 import SwiftUI
 
-/// Someone a to-do can be assigned to.
 nonisolated struct TodoAssigneeCandidate: Identifiable, Equatable, Sendable {
     let id: MemberID
     let name: String
@@ -285,7 +284,6 @@ final class TodoAssigneeEditor: ObservableObject {
         )
     }
 
-    /// Starts from the current assignees.
     func begin(todo: TodoDTO) {
         guard selection == nil else { return }
         selection = TodoAssigneePickerSelection(todo: todo)

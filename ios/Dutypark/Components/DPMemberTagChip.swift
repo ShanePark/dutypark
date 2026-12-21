@@ -155,12 +155,12 @@ nonisolated enum DPMemberTagPresentation {
 }
 
 /// Tag colours. A calendar duty fill is the same in light and dark, so a chip drawn on
-/// it uses fixed colours (the web's `rgba(255,255,255,.72)` / `#374151`).
+/// it uses fixed colours (the web's white glass and `#374151`).
 ///
-/// The surface is the web's "A" gloss: a gradient lit slightly from above, a hairline top
+/// The surface is the web's gloss: a gradient lit slightly from above, a hairline top
 /// highlight and a faint shadow just below.
 nonisolated enum DPMemberTagPalette {
-    /// Averages the web's flat `rgba(255,255,255,.72)`, so the fill contract holds.
+    /// The web's in-cell tag gradient on a duty fill.
     static let fillGradientTop = Color(white: 1, opacity: 0.84)
     static let fillGradientBottom = Color(white: 1, opacity: 0.62)
     static let fillBorder = Color(red: 31 / 255, green: 41 / 255, blue: 55 / 255).opacity(0.14)
@@ -311,7 +311,6 @@ struct DPMemberTagSurface: View {
     }
 }
 
-/// A single member tag.
 struct DPMemberTagChip: View {
     let item: DPMemberTagItem
     var size: DPMemberTagSize = .regular
@@ -358,7 +357,6 @@ struct DPMemberTagChip: View {
     }
 }
 
-/// The assignee check: white on an accent circle, ringed in the card colour.
 private struct DPMemberTagCheckBadge: View {
     var body: some View {
         Image(systemName: "checkmark")

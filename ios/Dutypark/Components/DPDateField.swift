@@ -174,7 +174,8 @@ nonisolated enum DPDateFieldLayout {
 }
 
 /// Field-level policy layered on `DatePickerGridLogic`, mirrored from
-/// `frontend/src/components/common/DatePickerField.vue` so the two clients answer identically.
+/// `frontend/src/components/common/DatePickerField.vue`. Not everything matches: Today only
+/// navigates on the web, and the web fills the middle of a span with the softer `accentSoft`.
 ///
 /// Everything the view would otherwise decide inline lives here: which mode is really in force,
 /// where the grid's floor is, what a tap means, which months can still be reached, and how one
@@ -357,8 +358,8 @@ nonisolated enum DPDateFieldPolicy {
     ///
     /// That softer fill is `accentSoftHover`, not `accentSoft`. `accentSoft` is a tint meant to
     /// sit behind text on the card, and in dark mode it is `#1E3A5F` on a `#1F2937` card — a
-    /// 1.2:1 ratio, which leaves the middle of a span barely visible next to its two accent
-    /// ends. `accentSoftHover` is the same family one step up and carries the block at 1.6:1.
+    /// 1.28:1 ratio, which leaves the middle of a span barely visible next to its two accent
+    /// ends. `accentSoftHover` is the same family one step up and carries the block at 1.68:1.
     static func fill(state: DatePickerRangeState, isSelected: Bool) -> Color {
         switch state {
         case .middle:
@@ -408,8 +409,8 @@ nonisolated enum DPDateFieldPolicy {
         }
     }
 
-    /// The weekend colours the calendar screen's own weekday header uses, so the two grids read
-    /// as one family. Column 0 is the first weekday of `CalendarDateSupport.calendar`, Sunday.
+    /// Red for Sunday and blue for Saturday, as in the calendar screen's weekday header. Column 0
+    /// is the first weekday of `CalendarDateSupport.calendar`, Sunday.
     static func weekdayColor(column: Int) -> Color {
         switch column {
         case 0:
@@ -424,9 +425,8 @@ nonisolated enum DPDateFieldPolicy {
 
 /// Strings for the field.
 ///
-/// The component is meant to be shared beyond the Calendar feature, so its own keys are
-/// namespaced `datePicker.*` and can move out of `Calendar.xcstrings` in one cut once a shared
-/// catalog exists. Strings the app already has — "Today", "Cancel", "OK", "Start", "End" and the
+/// The Calendar, Team and To-do screens share the component, so its own keys are namespaced
+/// `datePicker.*`. Strings the app already has — "Today", "Cancel", "OK", "Start", "End" and the
 /// locked reason — are reused rather than duplicated, so the two surfaces cannot drift apart.
 nonisolated enum DPDateFieldLocalization {
     static let table = "Calendar"
@@ -447,10 +447,8 @@ nonisolated enum DPDateFieldLocalization {
         text("datePicker.range.hint", locale: locale)
     }
 
-    /// Korean has no plural form and English does. The app uses no `.xcstrings` plural variations
-    /// anywhere, and its one localization helper formats through `String(format:)`, which does
-    /// not expand a stringsdict rule — so the two English forms are two keys and the choice is
-    /// made here, where a test can see it.
+    /// Korean has no plural form and English does, so the English forms are two keys and the
+    /// choice is made here, where a test can see it.
     static func rangeDuration(days: Int, locale: Locale = AppLocalization.locale) -> String {
         let key = days == 1 ? "datePicker.range.duration.one" : "datePicker.range.duration.other"
         return AppLocalization.format(key, table: table, arguments: [days], locale: locale)
@@ -527,9 +525,8 @@ struct DPDateField<Accessory: View>: View {
     ///     together from what each reports through `DPDateFieldAccessoryFitKey`. `nil` — the
     ///     default — lets the field fit it on its own.
     ///   - accessory: a control that shares the collapsed row, such as the schedule form's
-    ///     optional time. It sits beside the field rather than under it so a row that has
-    ///     nothing to show there leaves invisible space inside the row instead of an empty band
-    ///     beneath it.
+    ///     optional time. It sits beside the field when both fit, so a row that has nothing to
+    ///     show there leaves invisible space inside the row instead of an empty band beneath it.
     init(
         value: Binding<DateOnly>,
         fieldName: String,
@@ -899,9 +896,7 @@ struct DPDateField<Accessory: View>: View {
                     .fill(DPDateFieldPolicy.fill(state: state, isSelected: isSelected))
                 }
                 .overlay {
-                    // Today is ringed rather than boxed: these cells are rounded, so the
-                    // calendar screen's square 2-point stroke would sit off the shape. The web
-                    // picker and `DPYearMonthPicker` both mark it this way.
+                    // Today is ringed along the cell's rounded shape, as the web picker does.
                     if day.isToday, !isPainted {
                         RoundedRectangle(
                             cornerRadius: DPDateFieldLayout.dayCornerRadius,
@@ -1163,8 +1158,6 @@ struct DPDateField<Accessory: View>: View {
     }
 }
 
-/// The field on its own, for the callers with nothing to put beside it. Swift cannot default a
-/// generic parameter, so the plain form is an initializer rather than a default argument.
 /// Reports a collapsed row's room and its date box's own width to `DPDateFieldAccessoryFitKey`.
 /// Neither depends on where the accessory went, so the layout chosen from them cannot feed
 /// back into the next measurement.
@@ -1198,6 +1191,8 @@ private struct DPDateFieldFitReporter<Box: View>: ViewModifier {
     }
 }
 
+/// The field on its own, for the callers with nothing to put beside it. Swift cannot default a
+/// generic parameter, so the plain form is an initializer rather than a default argument.
 extension DPDateField where Accessory == EmptyView {
     init(
         value: Binding<DateOnly>,

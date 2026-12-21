@@ -177,7 +177,6 @@ final class CalendarMonthArrowTests: XCTestCase {
         XCTAssertTrue(source.contains("max(width, capsule.width)"))
     }
 
-    /// The capsule's centre is the header's centre whatever the side items hold.
     func testTheCapsuleStaysCentredWhateverTheSideItemsHold() {
         let capsuleWidth: CGFloat = 193
         let containerWidth: CGFloat = 343

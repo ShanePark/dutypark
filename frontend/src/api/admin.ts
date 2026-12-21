@@ -18,48 +18,26 @@ import type {
   UpdateInquiryStatusRequest,
 } from '@/types/adminModeration'
 
-/**
- * Admin API Client
- */
 export const adminApi = {
-  // ========== Team Management ==========
-
-  /**
-   * Get all teams with pagination
-   */
   getTeams(keyword: string = '', page: number = 0, size: number = 10) {
     return adminClient.get<PageResponse<SimpleTeam>>('/teams', {
       params: { keyword, page, size },
     })
   },
 
-  /**
-   * Create a new team
-   */
   createTeam(dto: TeamCreateDto) {
     return adminClient.post<TeamDto>('/teams', dto)
   },
 
-  /**
-   * Check team name availability
-   */
   checkTeamName(name: string) {
     return adminClient.post<TeamNameCheckResult>('/teams/check', { name })
   },
 
-  /**
-   * Delete a team
-   */
   deleteTeam(teamId: number) {
     return adminClient.delete(`/teams/${teamId}`)
   },
 
-  // ========== Report Management ==========
-
-  /**
-   * Get content reports with pagination. `ALL` drops the status filter. The server orders
-   * every open report oldest first, then the closed ones newest first.
-   */
+  /** The server orders every open report oldest first, then the closed ones newest first. */
   getReports(
     status: ReportStatusFilter = 'OPEN',
     page: number = 0,
@@ -76,9 +54,6 @@ export const adminApi = {
     })
   },
 
-  /**
-   * Get a single report with its snapshot, same-target reports and history
-   */
   getReport(reportId: string) {
     return adminClient.get<AdminReportDetailDto>(`/reports/${reportId}`)
   },
@@ -119,28 +94,17 @@ export const adminApi = {
     return adminClient.get<Blob>(`/reports/${reportId}/snapshot-photo`, { responseType: 'blob' })
   },
 
-  // ========== Inquiry Management ==========
-
-  /**
-   * Get inquiries with pagination. `ALL` drops the status filter.
-   */
   getInquiries(status: InquiryStatusFilter = 'OPEN', page: number = 0, size: number = 10) {
     return adminClient.get<PageResponse<AdminInquiryDto>>('/inquiries', {
       params: { status: status === 'ALL' ? undefined : status, page, size },
     })
   },
 
-  /**
-   * Get a single inquiry
-   */
   getInquiry(inquiryId: string) {
     return adminClient.get<AdminInquiryDto>(`/inquiries/${inquiryId}`)
   },
 
-  /**
-   * Change an inquiry status, optionally recording an admin memo.
-   * An omitted memo keeps the one already recorded; an empty memo clears it.
-   */
+  /** An omitted memo keeps the one already recorded; an empty memo clears it. */
   updateInquiryStatus(inquiryId: string, request: UpdateInquiryStatusRequest) {
     return adminClient.patch<AdminInquiryDto>(`/inquiries/${inquiryId}/status`, request)
   },

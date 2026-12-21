@@ -1,8 +1,5 @@
 import { getCurrentLocale } from '@/i18n'
 
-/**
- * Extract date part from ISO datetime string (YYYY-MM-DD)
- */
 export function extractDatePart(dateTimeStr: string): string {
   return dateTimeStr.split('T')[0] ?? dateTimeStr
 }
@@ -60,7 +57,7 @@ function formatWithLocale(date: Date, options: Intl.DateTimeFormatOptions): stri
 }
 
 /**
- * Format datetime to ISO-like format (YYYY-MM-DD HH:mm)
+ * Numeric date and time in the active locale's own style, e.g. ko `2026. 04. 08. 09:00`.
  */
 export function formatDateTime(dateTimeStr: string): string {
   const date = new Date(dateTimeStr)
@@ -90,7 +87,6 @@ function formatDateTimeOrDate(dateTimeStr: string): string {
 }
 
 /**
- * Format date range for display.
  * If a datetime has no time, its date is shown without a midnight time.
  */
 export function formatDateRange(start: string, end: string): string {

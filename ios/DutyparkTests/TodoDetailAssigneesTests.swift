@@ -570,7 +570,7 @@ struct TodoDetailAssigneesTests {
 
     // MARK: Visual fixes
 
-    /// D1: on the narrowest supported phone (iPhone 13 mini, a 343pt panel) the collapsed
+    /// On the narrowest supported phone (iPhone 13 mini, a 343pt panel) the collapsed
     /// participants row keeps "Me and 4 others" and a three-syllable author with two others
     /// whole beside the widest label, in both languages.
     @Test(arguments: ["en", "ko"])
@@ -604,7 +604,7 @@ struct TodoDetailAssigneesTests {
         }
     }
 
-    /// D1: the row lays out with the measured budget, not ad-hoc spacing.
+    /// The row lays out with the measured budget, not ad-hoc spacing.
     @Test
     func participantsRowUsesThePropertyLayoutBudget() throws {
         let detail = try source(of: "Dutypark/Features/Todo/TodoModalViews.swift")
@@ -624,7 +624,7 @@ struct TodoDetailAssigneesTests {
         #expect(stack.contains("size: Self.avatarSize"))
     }
 
-    /// D3: the participants sheet fits its content: one measured detent when it fits under
+    /// The participants sheet fits its content: one measured detent when it fits under
     /// the cap, else the cap and `.large`. Before the first measurement, `.medium`.
     @Test
     func sheetsSizeToTheirContent() throws {
@@ -642,7 +642,7 @@ struct TodoDetailAssigneesTests {
         #expect(!picker.contains(".todoSheetFitsContent(idealHeight:"))
     }
 
-    /// D4: Edit and Delete share one label layout, so their titles sit on the same line with
+    /// Edit and Delete share one label layout, so their titles sit on the same line with
     /// the same weight whatever the icon's height.
     @Test
     func editAndDeleteShareOneLabelLayout() throws {
@@ -663,7 +663,7 @@ struct TodoDetailAssigneesTests {
         #expect(content.contains(".frame(width: TodoModalActionContent.iconSize, height: TodoModalActionContent.iconSize)"))
     }
 
-    /// D6: the neutral pill stands out on the picker's accent-tinted selected row as well as on
+    /// The neutral pill stands out on the picker's accent-tinted selected row as well as on
     /// plain rows, and the participants sheet right-aligns the pills as the board does.
     @Test
     func pillsStandOutAndSitAtTheRowEndInTheParticipantsSheet() throws {

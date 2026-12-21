@@ -160,8 +160,8 @@ final class TeamParityVisualUITests: XCTestCase {
         manageTeam.tap()
         XCTAssertTrue(app.staticTexts["듀티파크 테스트팀 관리"].waitForExistence(timeout: 10))
 
-        // Hide and restore live in each duty type row's tools menu; the menu's offered
-        // action is the row's visibility state now that the status column is gone.
+        // Hide and restore live in each duty type row's tools menu, whose offered
+        // action tells the row's visibility state.
         openDutyTypeTools(for: "주간", in: app)
         let hide = app.buttons["숨기기"].firstMatch
         XCTAssertTrue(hide.waitForExistence(timeout: 5))

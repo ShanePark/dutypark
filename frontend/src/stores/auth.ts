@@ -208,7 +208,6 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   function handleImpersonationExpired() {
-    // Clear impersonation state and redirect to login
     // The restore API requires valid access token which is already expired
     impersonationExpiresAt.value = null
     saveImpersonationExpiresAt(null)
@@ -217,10 +216,8 @@ export const useAuthStore = defineStore('auth', () => {
     router.push(buildLoginRoute(router.currentRoute.value.fullPath))
   }
 
-  // Register auth failure handler with API client
   setAuthFailureHandler(handleAuthFailure)
 
-  // Register impersonation handlers with API client
   setImpersonationHandlers(
     () => isImpersonating.value,
     handleImpersonationExpired
@@ -254,12 +251,10 @@ export const useAuthStore = defineStore('auth', () => {
     try {
       const response = await authApi.impersonate(targetMemberId)
 
-      // Calculate and save expiration time
       const expiresAt = Date.now() + response.expiresIn * 1000
       impersonationExpiresAt.value = expiresAt
       saveImpersonationExpiresAt(expiresAt)
 
-      // Refresh user info after impersonation (includes isImpersonating from JWT)
       user.value = await authApi.getStatus()
       saveCachedUser(user.value)
       sessionCheckFailed.value = false
@@ -274,11 +269,9 @@ export const useAuthStore = defineStore('auth', () => {
     try {
       await authApi.restore()
 
-      // Clear impersonation expiration
       impersonationExpiresAt.value = null
       saveImpersonationExpiresAt(null)
 
-      // Refresh user info after restore (isImpersonating will be false)
       user.value = await authApi.getStatus()
       saveCachedUser(user.value)
       sessionCheckFailed.value = false

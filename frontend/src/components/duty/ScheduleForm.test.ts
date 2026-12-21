@@ -144,7 +144,7 @@ describe('ScheduleForm column alignment', () => {
     expect(scheduleForm).toMatch(
       /\.schedule-form__datetime\s*\{[^}]*column-gap: var\(--schedule-form-column-gap\);/
     )
-    // The root grid owns the vertical rhythm now, so the utility spacing is gone.
+    // The root grid owns the vertical rhythm, so utility spacing must not come back.
     expect(scheduleForm).not.toContain('space-y-1.5')
   })
 

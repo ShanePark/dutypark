@@ -377,7 +377,6 @@ final class HomeDashboardTests: XCTestCase {
         )
     }
 
-    /// A multi-day schedule's day counter reads the same as the calendar day detail.
     func testHomeMultiDayScheduleCounterMatchesTheDayDetailFormat() throws {
         let source = try Self.projectSource(at: "Dutypark/Features/Home/HomeView.swift")
 

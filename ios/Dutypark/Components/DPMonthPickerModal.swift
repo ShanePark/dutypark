@@ -20,7 +20,6 @@ struct DPMonthPickerModal: View {
         let nextYear: (Int) -> String
     }
 
-    /// The compact panel never takes more than this share of the overlay's height.
     static let maximumPanelHeightRatio: CGFloat = 0.9
 
     let selectedYear: Int

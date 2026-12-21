@@ -66,7 +66,6 @@ async function handleAutoRestore() {
     window.location.replace('/')
   } catch (error) {
     console.error('Failed to auto-restore account:', error)
-    // Clear auth state and redirect to login on failure
     authStore.clearAuth()
     showError(t('impersonation.messages.sessionExpiredLogin'))
     window.location.replace(buildLoginPath(route.fullPath))

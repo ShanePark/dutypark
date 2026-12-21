@@ -506,7 +506,7 @@ struct SettingsFeatureTests {
         #expect(DutyPatternDisplay.effectiveFrom(DateOnly(rawValue: "invalid"), locale: .english) == "invalid")
     }
 
-    /// 102: beside the holiday pill and the edit link, "Effective from 2026.07.14 (Tue)" wrapped
+    /// Beside the holiday pill and the edit link, "Effective from 2026.07.14 (Tue)" wrapped
     /// to three lines with the weekday on its own. The label and the date are two lines at most,
     /// and the date stays whole on its own line.
     @Test

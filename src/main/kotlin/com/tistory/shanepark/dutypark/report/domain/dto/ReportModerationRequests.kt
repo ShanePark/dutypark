@@ -8,7 +8,6 @@ import jakarta.validation.constraints.NotNull
 import jakarta.validation.constraints.PositiveOrZero
 import jakarta.validation.constraints.Size
 
-/** 조치 후 종결. */
 data class ResolveReportRequest(
     val actions: List<ReportAction> = emptyList(),
 
@@ -22,7 +21,6 @@ data class ResolveReportRequest(
     val expectedScheduleVersion: Long? = null,
 )
 
-/** 조치 없이 종결. */
 data class DismissReportRequest(
     @field:NotNull
     val reason: ReportDismissReason? = null,

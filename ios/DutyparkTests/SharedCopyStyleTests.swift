@@ -54,8 +54,7 @@ struct SharedCopyStyleTests {
         }
     }
 
-    /// Korean names a task `할 일`, as the web does; only the server-rendered notification
-    /// templates keep `TODO`.
+    /// Korean names a task `할 일`, as the web does, never `TODO`.
     @Test(arguments: [
         "Dutypark/Features/Todo/Todo.xcstrings",
         "Dutypark/Features/Calendar/Calendar.xcstrings"

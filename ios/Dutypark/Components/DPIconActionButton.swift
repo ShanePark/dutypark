@@ -69,9 +69,9 @@ enum DPIconActionMetrics {
 
 /// Chrome for compact row actions such as edit, delete, untag or report.
 ///
-/// These used to be drawn as a bare glyph on the card background, which read as
-/// decoration rather than as something tappable. The style gives each of them a
-/// filled, bordered surface in its own tone while keeping the full touch target.
+/// A bare glyph on the card background reads as decoration rather than as something
+/// tappable, so the style gives each of them a filled, bordered surface in its own
+/// tone while keeping the full touch target.
 struct DPIconActionButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
 

@@ -24,8 +24,7 @@ class OpenAiTimeoutConfig @Autowired constructor(
     private val completionsPath: String = DEFAULT_COMPLETIONS_PATH,
 ) {
     /**
-     * Spring AI 2 uses the official OpenAI Java client, so customize its OkHttp
-     * transport instead of providing the removed OpenAiApi bean.
+     * Spring AI 2 uses the official OpenAI Java client, so customize its OkHttp transport.
      */
     @Bean
     fun openAiHttpClientBuilderCustomizer(): OpenAiHttpClientBuilderCustomizer =
@@ -44,7 +43,7 @@ class OpenAiTimeoutConfig @Autowired constructor(
     /**
      * Spring AI's common-property resolver treats a null chat key as absent but keeps an
      * explicitly bound blank key. Normalize that edge case before auto-configuration resolves
-     * the common/chat connection so environment-provided blank overrides keep the old fallback.
+     * the common/chat connection so environment-provided blank overrides fall back to the common key.
      */
     @Bean
     fun openAiChatPropertiesFallbackPostProcessor(environment: Environment): BeanPostProcessor =

@@ -101,7 +101,7 @@
     --color-dp-duty-fallback: var(--dp-duty-fallback);
     --color-dp-duty-type-fallback: var(--dp-duty-type-fallback);
 
-    /* Kakao OAuth */
+    /* Kakao and Naver OAuth */
     --color-kakao: #fee500;
     --color-kakao-text: #000000;
     --color-naver: #03c75a;
@@ -110,7 +110,7 @@
 
 @layer base {
 /* ====================================
-   Dark Mode CSS Variables
+   Theme CSS Variables
    ==================================== */
 
 :root {
@@ -223,7 +223,6 @@
 }
 
 .dark {
-    /* Dark mode */
     --dp-bg-primary: #111827;
     --dp-bg-secondary: #1f2937;
     --dp-bg-tertiary: #374151;
@@ -350,7 +349,6 @@ html.dark {
     color-scheme: dark;
 }
 
-/* Vue Cloak */
 [v-cloak] {
     @apply hidden;
 }
@@ -739,7 +737,6 @@ html.dark {
     border: 1px solid var(--dp-border-secondary);
 }
 
-/* Selected state */
 .duty-type-btn-selected {
     border-color: var(--dp-accent) !important;
     box-shadow: 0 0 0 1px var(--dp-accent), 0 0 0 3px var(--dp-accent-ring);
@@ -750,7 +747,6 @@ html.dark {
     transition: all 0.15s ease;
 }
 
-/* Interactive hover effect for clickable items */
 .hover-interactive {
     transition: all 0.15s ease;
 }
@@ -761,7 +757,6 @@ html.dark {
     transition: all 0.15s ease;
 }
 
-/* Close button hover effect */
 .hover-close-btn {
     transition: all 0.15s ease;
     border-radius: 9999px;
@@ -775,17 +770,14 @@ html.dark {
     color: var(--dp-text-primary);
 }
 
-/* Icon button hover effect */
 .hover-icon-btn {
     transition: all 0.15s ease;
 }
 
-/* Card selection hover effect */
 .hover-card-select {
     transition: all 0.15s ease;
 }
 
-/* Danger hover effect (for delete buttons) */
 .hover-danger {
     transition: all 0.15s ease;
 }

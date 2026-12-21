@@ -325,7 +325,7 @@ describe('DatePickerField today control', () => {
     expect(header).toContain("t('common.datePicker.today')")
     expect(header).toContain("t('common.calendar.previousMonth')")
     expect(header).toContain("t('common.calendar.nextMonth')")
-    // The footer only ever holds the range actions now.
+    // The footer only ever holds the range actions.
     const footer = template.slice(template.indexOf('date-picker-popover__footer'))
     expect(footer).not.toContain("t('common.datePicker.today')")
   })

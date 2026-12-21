@@ -367,7 +367,6 @@ defineExpose({
       </div>
     </div>
 
-    <!-- Attachment Upload Area -->
     <div class="schedule-form__row schedule-form__row--top">
       <label class="schedule-form__label schedule-form__label--top text-sm text-dp-text-secondary">{{ t('duty.schedule.fields.attachments') }}</label>
       <FileUploader

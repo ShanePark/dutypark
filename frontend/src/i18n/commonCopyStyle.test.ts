@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import en from '@/i18n/messages/en'
 import ko from '@/i18n/messages/ko'
 
-// Stream F's namespaces follow the shared copy style (docs/design/shared-i18n.md).
+// These namespaces follow the shared copy style (docs/design/shared-i18n.md).
 const namespaces = ['common', 'errors'] as const
 
 function collect(value: unknown, path: string, out: Array<[string, string]>) {

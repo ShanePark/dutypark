@@ -62,7 +62,8 @@ describe('session client presentation', () => {
 })
 
 describe('sessionDeviceIcon', () => {
-  // The os/browser/device triples below are what the backend's YAUAA 8.2.0 parser returns for real user agents.
+  // The os/browser/device triples below are what the backend's YAUAA parser returns for real user agents,
+  // except the legacy Mac, iPadOS, Android tablet and unknown rows.
   it.each([
     ['Mac Chrome', { os: 'Mac OS', browser: 'Chrome', device: 'Apple Macintosh' }],
     ['Mac Safari', { os: 'Mac OS', browser: 'Safari', device: 'Apple Macintosh' }],

@@ -363,8 +363,8 @@ nonisolated enum SettingsSessionFormatter {
         return formatter
     }()
 
-    /// Server timestamps without a zone are device-local; `autoupdatingCurrent` keeps following
-    /// the device time zone like the per-call `.current` formatters did.
+    /// Server timestamps without a zone are read as device-local; `autoupdatingCurrent` keeps
+    /// these cached formatters following the device time zone.
     private static let localFormatters: [DateFormatter] = [
         "yyyy-MM-dd'T'HH:mm:ss.SSSSSSSSS",
         "yyyy-MM-dd'T'HH:mm:ss.SSS",

@@ -6,7 +6,7 @@ const FIRST_LETTER = /^\P{M}\p{M}*/u
  * Initials for a narrow name slot: "Shane Park" → "S.P". Only names of two or more
  * space-separated words that all start with a Latin letter have them; any other
  * name returns null and keeps the slot's usual truncation.
- * Shares its test vectors with iOS MemberNameInitials (docs/design/member-name-length.md).
+ * Shares its test vectors with iOS MemberNameInitials.
  */
 export function memberInitials(name: string): string | null {
   const words = name.trim().split(/\s+/).filter(Boolean)

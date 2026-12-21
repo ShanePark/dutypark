@@ -776,7 +776,7 @@ function shouldShowPrivateVisibility(schedule: Schedule) {
    The ancestor tile class comes from CalendarGrid, hence the unscoped prefix. */
 .calendar-day--on-light .schedule-tag,
 .calendar-day--on-dark .schedule-tag {
-  /* White glass whose gradient averages the former flat 0.72 white. */
+  /* White glass whose gradient averages about 0.73 white. */
   background-color: transparent;
   background-image: linear-gradient(180deg, rgb(255 255 255 / 0.84) 0%, rgb(255 255 255 / 0.62) 100%);
   box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 0.95), 0 0.5px 1px rgb(15 23 42 / 0.14);

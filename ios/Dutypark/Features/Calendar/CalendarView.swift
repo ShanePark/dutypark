@@ -350,7 +350,7 @@ struct CalendarView: View {
         .dpKeyboardDismissToolbar()
         .background(DPColor.backgroundPrimary)
         .navigationBarBackButtonHidden(isPushedMemberCalendar)
-        // The identity chip stands in for the system back button, so the pushed screen
+        // The identity bar's chevron stands in for the system back button, so the pushed screen
         // restores UIKit's edge pop itself; at the calendar tab root there is nothing to
         // pop and the gesture policy declines it.
         .dpInteractivePopGestureEnabled()
@@ -1125,10 +1125,8 @@ struct CalendarView: View {
         .overlay(RoundedRectangle(cornerRadius: DPRadius.standard).stroke(DPColor.borderSecondary))
     }
 
-    // Edit mode used to be a notice card with a full-width exit button stacked on top of
-    // a loose row of controls, which read as two unrelated blocks and pushed the calendar
-    // itself off the first screen. One panel says the mode once and keeps its controls
-    // inside it.
+    // One panel says the mode once and keeps its controls inside it, so the calendar
+    // itself stays on the first screen.
     private var quickDutyPanel: some View {
         VStack(alignment: .leading, spacing: DPSpacing.small) {
             editModeHeader
@@ -1878,7 +1876,6 @@ enum CalendarCompactModalLayout {
     }
 }
 
-/// The Calendar copy for the shared `DPMonthPickerModal`.
 enum CalendarMonthPickerLabels {
     static func labels(month: Int) -> DPMonthPickerModal.Labels {
         DPMonthPickerModal.Labels(
@@ -2127,7 +2124,6 @@ private struct CalendarDateSpotlightTarget {
     let lift: DPCalendarTodayLift.Placement?
 }
 
-/// The frame of the spotlit day, reported up to the month grid.
 private struct CalendarDateSpotlightTargetKey: PreferenceKey {
     static let defaultValue: CalendarDateSpotlightTarget? = nil
 
@@ -3651,8 +3647,7 @@ private struct ScheduleEditorView<Header: View>: View {
 
     /// A new schedule belongs to the day that opened the editor, so its start date is fixed —
     /// but it stays the very field the end row draws, only handed its read-only state. That
-    /// state is what carries the lock, the drained colour and the one static VoiceOver reading;
-    /// the editor no longer bolts decoration on beside an editable control to imitate them.
+    /// state is what carries the lock, the drained colour and the one static VoiceOver reading.
     ///
     /// An existing schedule's start is editable and deliberately single-select: only the end is
     /// a range, exactly as the web has it. A start picked as a range would ask the user to

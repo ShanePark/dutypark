@@ -56,8 +56,7 @@ struct SocialView: View {
         }
         .background(DPColor.backgroundSecondary.ignoresSafeArea())
         // The screen names itself once, in the navigation bar it is pushed under, and
-        // hangs its actions there as well. Pushed from the dashboard that bar held a
-        // back button and nothing else, while the content below repeated the name.
+        // hangs its actions there as well.
         .dpCenteredNavigationTitle(social("social.title"))
         .toolbar { headerActions }
         .task { await viewModel.load() }
@@ -238,8 +237,7 @@ struct SocialView: View {
     }
 
     // Help and add friend live in the navigation bar next to the screen's name, so
-    // the list starts at the top of the content instead of under a header row that
-    // said the same thing as the bar above it.
+    // the list starts at the top of the content.
     @ToolbarContentBuilder
     private var headerActions: some ToolbarContent {
         ToolbarItemGroup(placement: .topBarTrailing) {

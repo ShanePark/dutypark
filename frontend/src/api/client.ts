@@ -15,13 +15,10 @@ let failedQueue: Array<{
   reject: (reason?: unknown) => void
 }> = []
 
-// Callback for handling auth failure - set by auth store
 let onAuthFailure: (() => void) | null = null
 
-// Callback for checking if currently impersonating - set by auth store
 let isImpersonatingChecker: (() => boolean) | null = null
 
-// Callback for handling impersonation session expiration
 let onImpersonationExpired: (() => void) | null = null
 
 export function setAuthFailureHandler(handler: () => void) {
@@ -73,7 +70,6 @@ function createSessionClient(baseURL: string): AxiosInstance {
     withCredentials: true,
   })
 
-  // Request interceptor - handle FormData content type
   client.interceptors.request.use((config) => {
     if (config.data instanceof FormData) {
       delete config.headers['Content-Type']
@@ -86,13 +82,11 @@ function createSessionClient(baseURL: string): AxiosInstance {
   return client
 }
 
-// Response interceptor - handle 401 and refresh token via HttpOnly cookies
 async function handleResponseError(client: AxiosInstance, error: AxiosError<ApiError>) {
   const originalRequest = error.config as InternalAxiosRequestConfig & {
     _retry?: boolean
   }
 
-  // Skip auto-refresh for auth endpoints
   const isAuthEndpoint = shouldSkipUnauthorizedRefresh(originalRequest?.method, originalRequest?.url) ||
                          originalRequest?.url?.includes('/auth/token') ||
                          originalRequest?.url?.includes('/auth/login') ||
@@ -102,7 +96,6 @@ async function handleResponseError(client: AxiosInstance, error: AxiosError<ApiE
                          originalRequest?.url?.includes('/auth/restore') ||
                          originalRequest?.url?.includes('/auth/impersonate')
 
-  // Handle 401 - try to refresh token
   if (error.response?.status === 401 && originalRequest) {
     // A replay that is still unauthorized cannot be recovered by refreshing again.
     if (originalRequest._retry) {
@@ -124,7 +117,6 @@ async function handleResponseError(client: AxiosInstance, error: AxiosError<ApiE
       return Promise.reject(error)
     }
 
-    // If refresh already failed, don't retry
     if (refreshFailed) {
       return Promise.reject(error)
     }
@@ -144,7 +136,6 @@ async function handleResponseError(client: AxiosInstance, error: AxiosError<ApiE
     isRefreshing = true
 
     try {
-      // Cookie is sent automatically via withCredentials
       await axios.post(
         '/api/auth/refresh',
         {},
@@ -153,7 +144,6 @@ async function handleResponseError(client: AxiosInstance, error: AxiosError<ApiE
         }
       )
 
-      // Reset refresh failure flag on successful refresh
       refreshFailed = false
       processQueue(null)
 
@@ -173,7 +163,6 @@ async function handleResponseError(client: AxiosInstance, error: AxiosError<ApiE
       // Mark refresh as failed to prevent infinite loops
       refreshFailed = true
 
-      // Clear auth state and redirect to login
       handleAuthFailureOnce()
 
       return Promise.reject(refreshError)

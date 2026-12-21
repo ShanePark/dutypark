@@ -107,10 +107,7 @@ final class TodoConfirmationVisualUITests: XCTestCase {
             .firstMatch
         XCTAssertTrue(detailEditButton.exists)
         XCTAssertTrue(detailDeleteButton.exists)
-        // Status changes go through the footer's status menu, never a direct
-        // 완료/다시 열기 action. Since that menu joined the footer, its three actions
-        // keep their natural label widths in one row instead of edit and delete
-        // splitting the footer into equal halves.
+        // Status changes go through the status menu, never a direct 완료/다시 열기 action.
         let detailStatusMenu = detailButtons
             .matching(NSPredicate(format: "label == %@", "상태 변경"))
             .firstMatch

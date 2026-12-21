@@ -56,9 +56,7 @@ function handleSearchClick() {
 </script>
 
 <template>
-  <!-- Header: Profile + Year-Month (centered) + Search -->
   <div class="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center mb-2 px-1 gap-0.5 sm:gap-1">
-    <!-- Left: Profile Photo + Name -->
     <div
       class="flex items-center min-w-0"
       :class="showBack ? 'gap-0 sm:gap-1.5' : 'gap-1.5'"
@@ -116,7 +114,6 @@ function handleSearchClick() {
       </template>
     </div>
 
-    <!-- Center: Year-Month Navigation -->
     <CalendarMonthNavigator
       :current-year="currentYear"
       :current-month="currentMonth"
@@ -127,7 +124,6 @@ function handleSearchClick() {
       @go-to-this-month="emit('go-to-this-month')"
     />
 
-    <!-- Right: Search -->
     <div class="flex min-w-0 items-center justify-end gap-0.5 sm:gap-1">
       <button
         v-if="canSearch"

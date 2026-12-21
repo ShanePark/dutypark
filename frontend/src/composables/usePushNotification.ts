@@ -139,7 +139,6 @@ export function usePushNotification() {
     return null
   }
 
-  // Check browser support
   const checkSupport = () => {
     const notificationSupported = 'Notification' in window
     isSupported.value = 'serviceWorker' in navigator && 'PushManager' in window && notificationSupported
@@ -170,7 +169,6 @@ export function usePushNotification() {
     }
   }
 
-  // Register Service Worker
   const registerServiceWorker = async (): Promise<ServiceWorkerRegistration | null> => {
     if (!isSupported.value) return null
 
@@ -248,7 +246,6 @@ export function usePushNotification() {
     return ensureServiceWorker()
   }
 
-  // Request notification permission
   const requestPermission = async (): Promise<NotificationPermission> => {
     if (!('Notification' in window)) {
       return 'denied'
@@ -259,7 +256,6 @@ export function usePushNotification() {
     return result
   }
 
-  // Subscribe to push notifications
   const subscribe = async (): Promise<boolean> => {
     if (!isSupported.value || isLoading.value) return false
 
@@ -270,7 +266,6 @@ export function usePushNotification() {
         return false
       }
 
-      // Check permission
       if (permission.value !== 'granted') {
         const result = await requestPermission()
         if (result !== 'granted') {
@@ -278,14 +273,12 @@ export function usePushNotification() {
         }
       }
 
-      // Get VAPID public key
       const vapidPublicKey = await pushApi.getVapidPublicKey()
       if (!vapidPublicKey) {
         console.error('VAPID public key not available')
         return false
       }
 
-      // Register Service Worker
       const registration = await getReadyRegistration()
       if (!registration) return false
       await syncServiceWorkerLocale(localeStore.locale, registration)
@@ -308,7 +301,6 @@ export function usePushNotification() {
     }
   }
 
-  // Unsubscribe from push notifications
   const unsubscribe = async (): Promise<boolean> => {
     if (!isSupported.value || isLoading.value) return false
 
@@ -367,7 +359,6 @@ export function usePushNotification() {
   }
 }
 
-// Utility functions
 function urlBase64ToUint8Array(base64String: string): Uint8Array {
   const padding = '='.repeat((4 - base64String.length % 4) % 4)
   const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/')

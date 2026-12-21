@@ -302,7 +302,7 @@ class TodoService(
     /**
      * Deletes a todo with its attachments, without any ownership check. Callers are responsible
      * for authorization (admin moderation calls this directly). Unlike schedules, the todo context
-     * directory is intentionally left untouched, preserving the existing behaviour.
+     * directory is intentionally left untouched.
      */
     internal fun deleteTodoInternal(todo: Todo, actor: AuditActor? = null) {
         val attachments =
@@ -368,7 +368,6 @@ class TodoService(
             publishTodoStatusChangedEvents(todo, member, newStatus)
         }
 
-        // Persist the exact order of the actor's target column, if provided.
         if (orderedIds.isNotEmpty()) {
             applyViewerOrder(member, newStatus, orderedIds, loginMember.toAuditActor())
         } else if (!statusChanged) {

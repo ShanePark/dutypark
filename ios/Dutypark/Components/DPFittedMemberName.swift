@@ -3,7 +3,7 @@ import SwiftUI
 /// Initials for a narrow name slot: "Shane Park" → "S.P". Only names of two or more
 /// space-separated words that all start with a Latin letter have them; any other name
 /// returns nil and keeps the slot's usual truncation.
-/// Shares its test vectors with the web's `memberInitials` (docs/design/member-name-length.md).
+/// Shares its test vectors with the web's `memberInitials`.
 nonisolated enum MemberNameInitials {
     static func initials(for name: String) -> String? {
         let words = name.split(whereSeparator: \.isWhitespace)

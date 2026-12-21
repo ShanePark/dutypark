@@ -54,7 +54,6 @@ function openPolicyModal(type: 'terms' | 'privacy') {
   policyModal.value = type
 }
 
-// Validation
 const trimmedUsername = computed(() => username.value.trim())
 
 const hasStartedFormInput = computed(() => {
@@ -129,7 +128,6 @@ const isFormValid = computed(() => {
 })
 
 onMounted(() => {
-  // Parse uuid from query parameter
   const uuidParam = route.query.uuid
   if (typeof uuidParam === 'string' && uuidParam) {
     uuid.value = uuidParam
@@ -163,7 +161,6 @@ async function handleSubmit() {
       privacyVersion: policies.value?.privacy?.version,
     })
 
-    // Initialize auth store to fetch user info
     await authStore.checkAuth()
 
     // Navigate to congrats page, replacing the consumed signup form

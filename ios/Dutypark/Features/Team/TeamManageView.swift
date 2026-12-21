@@ -630,8 +630,6 @@ struct TeamManageView: View {
     }
 }
 
-/// Title and button copy for every Team confirmation panel: the title asks about
-/// the target, the confirm button is a short verb, and cancel is always 취소.
 nonisolated enum TeamManageCopy {
     static func title(teamName: String?, locale: Locale? = nil) -> String {
         String(
@@ -642,6 +640,8 @@ nonisolated enum TeamManageCopy {
     }
 }
 
+/// Title and button copy for every Team confirmation panel: the title asks about
+/// the target, the confirm button is a short verb, and cancel is always 취소.
 nonisolated enum TeamConfirmationCopyKind: CaseIterable, Hashable, Sendable {
     case removeMember
     case assignManager

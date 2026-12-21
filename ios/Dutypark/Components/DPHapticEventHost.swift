@@ -13,7 +13,6 @@ nonisolated enum DPHapticKind: Equatable, Sendable {
     case warning
     case error
 
-    /// The SwiftUI feedback represented by this semantic event.
     var sensoryFeedback: SensoryFeedback {
         switch self {
         case .selection:
@@ -60,7 +59,6 @@ final class DPHapticCenter: ObservableObject {
     }
 }
 
-/// A root-level SwiftUI host for semantic haptic events.
 @MainActor
 struct DPHapticEventHost: ViewModifier {
     @StateObject private var center: DPHapticCenter
@@ -82,13 +80,11 @@ struct DPHapticEventHost: ViewModifier {
 }
 
 extension View {
-    /// Installs the shared haptic event host for this view hierarchy.
     @MainActor
     func dpHapticEventHost() -> some View {
         modifier(DPHapticEventHost())
     }
 
-    /// Installs a haptic event host backed by the supplied center.
     @MainActor
     func dpHapticEventHost(_ center: DPHapticCenter) -> some View {
         modifier(DPHapticEventHost(center: center))

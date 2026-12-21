@@ -2517,7 +2517,7 @@ struct TeamFeatureTests {
         #expect(manageView.contains("action.copyKind.title()"))
         #expect(manageView.contains("action.copyKind.confirmTitle()"))
         #expect(manageView.contains("TeamConfirmationCopyKind.addMember.title()"))
-        // Titles must no longer reuse the row action labels, which are not questions.
+        // Titles must not reuse the row action labels, which are not questions.
         #expect(teamView.contains("title: teamLocalized(\"team.view.actions.deleteSchedule\")") == false)
         #expect(manageView.contains("title: teamLocalized(\"team.memberSearch.add\")") == false)
     }
@@ -2724,7 +2724,7 @@ struct TeamFeatureTests {
         )
     }
 
-    // MARK: Round 2 polish
+    // MARK: Copy and form styles
 
     @Test @MainActor
     func shiftMemberCountUsesEnglishPluralVariations() {
@@ -2833,7 +2833,7 @@ struct TeamFeatureTests {
         #expect(editor.contains("DPTypography.label") == false)
     }
 
-    /// 82: the team editor has only short labels, so the personal editor's English column (sized
+    /// The team editor has only short labels, so the personal editor's English column (sized
     /// for "Attachments") left a wide gap and squeezed the title placeholder into "Enter a schedule…".
     /// The team column hugs its own longest label with the same few points of slack the personal
     /// column leaves after its longest one, and the title placeholder then fits on iPhone 13 mini.
@@ -2872,7 +2872,7 @@ struct TeamFeatureTests {
         }
     }
 
-    /// 51: submitting a search puts the keyboard away so the results are not hidden behind it.
+    /// Submitting a search puts the keyboard away so the results are not hidden behind it.
     @Test
     func memberSearchSubmitDismissesTheKeyboard() throws {
         let root = URL(fileURLWithPath: #filePath)

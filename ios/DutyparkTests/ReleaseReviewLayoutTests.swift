@@ -90,7 +90,7 @@ struct ReleaseReviewLayoutTests {
             style: .dark
         )
         #expect(ratio >= 4.5, "\(ratio):1")
-        // Light mode keeps the web's danger text, unchanged by this fix.
+        // Light mode keeps the web's danger text.
         #expect(TodoDueDatePillStyle.foreground(isOverdue: true, colorScheme: .light) == DPColor.danger)
         #expect(TodoDueDatePillStyle.foreground(isOverdue: false, colorScheme: .dark) == DPColor.textSecondary)
     }

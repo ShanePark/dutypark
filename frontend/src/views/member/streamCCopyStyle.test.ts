@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import en from '@/i18n/messages/en'
 import ko from '@/i18n/messages/ko'
 
-// Stream C's namespaces follow the shared copy style (docs/design/shared-i18n.md).
+// These namespaces follow the shared copy style (docs/design/shared-i18n.md).
 const namespaces = [
   'contentFilter', 'header', 'sessionRecovery', 'notifications', 'policy', 'footer', 'more',
   'impersonation', 'pushGuide', 'locales', 'intro', 'dashboard', 'friends', 'auth', 'member',
@@ -20,7 +20,7 @@ function collect(value: unknown, path: string, out: Array<[string, string]>) {
 
 // Notification templates are rendered by the push worker and asserted against their
 // current quoting (notificationFormatter, staticTranslate, pushNotificationPresentation),
-// so they change together with those surfaces, not in this copy pass.
+// so they change together with those surfaces.
 const excludedPrefixes = ['notifications.changes.', 'notifications.items.']
 
 function strings(messages: Record<string, unknown>): Array<[string, string]> {

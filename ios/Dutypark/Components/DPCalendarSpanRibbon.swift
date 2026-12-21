@@ -341,7 +341,7 @@ private struct DPCalendarRibbonSlice: Shape {
     }
 }
 
-/// The S2 "soft glass" a ribbon is drawn in, day by day over the tiles it covers: white,
+/// The "soft glass" a ribbon is drawn in, day by day over the tiles it covers: white,
 /// brighter on a light duty fill and fainter on a dark fill or an empty tile in dark mode,
 /// so the ribbon reads as part of the tile rather than a bar laid over it. White would
 /// vanish on the white card, so an empty tile in the light theme takes a tint of its ink.
@@ -1001,7 +1001,7 @@ private struct DPCalendarSpanTagCluster: View {
     }
 }
 
-/// The web's mini "A" gloss on a ribbon tag: the ink tint stays underneath, a white sheen
+/// The web's mini gloss on a ribbon tag: the ink tint stays underneath, a white sheen
 /// fades out toward the bottom and a hairline highlight runs along the top. Ribbon tags
 /// sit on the band, so they cast no shadow.
 nonisolated enum DPCalendarSpanTagSheen {

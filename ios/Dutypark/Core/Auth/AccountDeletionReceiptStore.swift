@@ -98,7 +98,7 @@ final class KeychainAccountDeletionReceiptTokenStore: AccountDeletionReceiptToke
     }
 }
 
-/// The short-lived, opaque handle returned when account deletion is accepted.
+/// Stores the short-lived, opaque receipt handle of an account deletion.
 /// It is intentionally kept separate from the authenticated session so the app
 /// can ask for a terminal status after cookies and account-scoped caches are
 /// removed.

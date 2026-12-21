@@ -292,7 +292,6 @@ final class MobileOAuthClient {
         return .authenticated
     }
 
-    /// Authenticated settings screens can use this to connect a social account.
     func link(provider: OAuthProvider) async throws {
         guard provider != .apple else { throw MobileOAuthError.invalidAuthorizationURL }
 

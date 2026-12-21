@@ -1,9 +1,9 @@
 import Foundation
 
-/// The portion of local session data that is safe to retain after the access
-/// and refresh cookies have expired.  This protocol intentionally knows
-/// nothing about feature caches or pending writes; those can be connected by
-/// the session boundary without making authentication depend on them.
+/// Purges locally retained account data at session boundaries. This protocol
+/// intentionally knows nothing about feature caches or pending writes; those
+/// can be connected by the session boundary without making authentication
+/// depend on them.
 nonisolated protocol SessionLocalDataPurging: Sendable {
     /// `nil` means all locally retained account data (used when the server
     /// explicitly says the device is a guest or no account can be trusted).

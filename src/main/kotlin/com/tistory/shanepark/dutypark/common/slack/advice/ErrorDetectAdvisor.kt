@@ -53,7 +53,7 @@ class ErrorDetectAdvisor(
 
     /**
      * API clients need a 404 with the standard error body for routes that do not exist. Other paths
-     * keep the previous empty response (a null body here, like the void catch-all handler).
+     * get an empty response (a null body here, like the void catch-all handler).
      */
     @ExceptionHandler(NoResourceFoundException::class)
     @ResponseBody

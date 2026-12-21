@@ -4,7 +4,6 @@ export interface ScrollProgressOptions {
   // Progress range to map to 0-1
   start?: number
   end?: number
-  // Clamp values between 0 and 1
   clamp?: boolean
 }
 
@@ -31,17 +30,12 @@ export function useScrollProgress(
     const containerRect = container.getBoundingClientRect()
     const elementRect = element.getBoundingClientRect()
 
-    // Calculate element position relative to container's viewport
     const elementTop = elementRect.top - containerRect.top
     const viewportHeight = containerRect.height
 
-    // Progress: 0 when element bottom enters viewport from below
-    //          1 when element top reaches top of viewport
-    // When elementTop = viewportHeight, element is just entering (progress = 0)
-    // When elementTop = 0, element is at top (progress = 1)
+    // 0 when the element's top edge enters at the bottom of the container, 1 when it reaches the top.
     let rawProgress = 1 - (elementTop / viewportHeight)
 
-    // Apply start/end range
     rawProgress = (rawProgress - start) / (end - start)
 
     if (clamp) {
@@ -64,7 +58,6 @@ export function useScrollProgress(
     if (!containerRef.value) return
 
     containerRef.value.addEventListener('scroll', onScroll, { passive: true })
-    // Initial calculation
     calculateProgress()
   })
 

@@ -400,13 +400,13 @@ nonisolated enum CalendarVisualLogic {
     }
 }
 
-/// Type sizes for the dense calendar surface, kept in one place so the
-/// 375-point layout stays compact without falling below the mobile web scale.
 nonisolated struct CalendarSpanSegmentTimes: Equatable {
     let start: String?
     let end: String?
 }
 
+/// Type sizes for the dense calendar surface, kept in one place so the
+/// 375-point layout stays compact without falling below the mobile web scale.
 nonisolated enum CalendarTypography {
     static let weekday = DPCalendarCellStyle.weekdayFontSize
     static let dayNumber = DPCalendarCellStyle.dayNumberFontSize

@@ -357,7 +357,8 @@ final class CalendarViewModel: ObservableObject {
 
     var visibleDutyTypes: [DutyTypeDTO] { team?.dutyTypes.filter { !$0.hidden } ?? [] }
 
-    /// The API and the month cache both support at most three comparison members.
+    /// The picker caps comparison at three members, like the web; neither the API nor
+    /// the month cache enforces it.
     /// Keeping one canonical set prevents a direct state mutation from producing a
     /// cache identity that differs from the request that populated `otherDuties`.
     private var activeComparedMemberIDs: Set<MemberID> {
@@ -1762,7 +1763,7 @@ final class CalendarViewModel: ObservableObject {
         return true
     }
 
-    /// Shows the current month. Today keeps its own strip, so nothing is highlighted.
+    /// Shows the current month. Today keeps its own mark, so nothing is highlighted.
     func goToToday(emitFeedback: Bool = true) async {
         let components = CalendarDateSupport.calendar.dateComponents([.year, .month], from: Date())
         let nextYear = components.year ?? year

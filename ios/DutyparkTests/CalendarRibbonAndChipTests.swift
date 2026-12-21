@@ -4,8 +4,7 @@ import Testing
 import UIKit
 @testable import Dutypark
 
-/// The month calendar's tone-on-tone time chip and the white ribbon that carries a
-/// multi-day schedule across its week row.
+/// The month calendar's tone-on-tone time chip.
 struct CalendarTimeChipPaletteTests {
     /// The values follow `oklch(from F calc(l - 0.08) calc(c * 1.25) h)` for the background
     /// and `oklch(from F 0.36 calc(c * 1.4) h)` for the text, clamped to sRGB.
@@ -202,7 +201,7 @@ struct CalendarSpanSegmentTimeTests {
     }
 }
 
-/// The S2 soft-glass ribbon: a translucent white band that takes its tone from the tile it
+/// The soft-glass ribbon: a translucent white band that takes its tone from the tile it
 /// starts in, instead of a near-white bar drawn over every fill.
 struct CalendarSpanRibbonGlassTests {
     @Test
@@ -475,7 +474,6 @@ struct CalendarSpanRibbonGutterTests {
             == DPCalendarSpanRibbon.gutters(bandWidth: width, columnCount: 3, isTrueStart: true, isTrueEnd: true))
     }
 
-    /// A band finds today among the days it covers.
     @Test
     func aRibbonDayKnowsWhetherItIsToday() {
         #expect(!DPCalendarSpanRibbonDay(dutyColor: nil, isCurrentMonth: true).isToday)

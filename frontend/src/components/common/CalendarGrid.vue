@@ -521,13 +521,13 @@ function handleDayClick(day: CalendarDay, index: number) {
   background: var(--calendar-gutter);
 }
 
-/* The dark prev/next surface is the page colour, so the header sits on the card instead. */
 :global(.dark .calendar-grid) {
   --calendar-today-halo: #111827;
   --calendar-span-empty-tint: #fff;
   --calendar-span-empty-glass: 10%;
 }
 
+/* The dark prev/next surface is the page colour, so the header sits on the card instead. */
 :global(.dark) .calendar-grid {
   --calendar-header-surface: var(--dp-calendar-cell-bg);
 }

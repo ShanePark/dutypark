@@ -1,7 +1,6 @@
 import type { MemberStatus } from '@/types'
 import type { InquiryStatus } from './inquiry'
 
-// Report moderation types (admin only)
 export type ReportTargetType = 'MEMBER' | 'SCHEDULE' | 'TODO'
 
 export type ReportReason =
@@ -148,7 +147,6 @@ export interface ChangeReportDecisionRequest {
   reason: string
 }
 
-// Inquiry management types (admin only)
 export type { InquiryStatus }
 
 /** Status query value accepted by the admin inquiry list API. `ALL` means "no status filter". */
@@ -156,7 +154,7 @@ export type InquiryStatusFilter = InquiryStatus | 'ALL'
 
 export interface AdminInquiryDto {
   id: string
-  /** null when the inquiry was submitted without signing in. */
+  /** null for a guest inquiry, or once the member has been deleted. */
   memberId: number | null
   memberName: string | null
   /** null when a signed-in member sent the inquiry without an account e-mail to reply to. */

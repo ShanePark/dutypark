@@ -40,8 +40,8 @@ final class SocialFriendOverflowReorderUITests: XCTestCase {
         capture("social-overflow-friend-list")
     }
 
-    /// a. The drag has to reorder and persist even though several friend rows
-    ///    publish no drop-target frame.
+    /// The drag has to reorder and persist even though several friend rows publish no
+    /// drop-target frame.
     @MainActor
     func testReorderPersistsWhileFriendRowsAreOutsideTheViewport() {
         let app = launchSocial()
@@ -84,7 +84,7 @@ final class SocialFriendOverflowReorderUITests: XCTestCase {
         capture("social-overflow-reorder-persisted")
     }
 
-    /// b. The whole card is the drag surface, not only the inner avatar+name button.
+    /// The whole card is the drag surface, not only the inner avatar+name button.
     @MainActor
     func testReorderDragStartingOutsideTheAvatarButtonReorders() {
         let app = launchSocial()

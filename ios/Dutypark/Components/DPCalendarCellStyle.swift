@@ -27,7 +27,7 @@ nonisolated enum DPCalendarCellStyle {
     static let cornerRadius: CGFloat = 8
     static let cellMinimumHeight: CGFloat = 64
     static let cellTopPadding: CGFloat = 4
-    /// Narrow enough that a full "HH:MM~HH:MM" time fits one line at the 375pt width.
+    /// Narrow enough that a typical "HH:MM~HH:MM" time fits one line at the 375pt width.
     static let cellHorizontalPadding: CGFloat = 1.5
     static let todayCircleDiameter: CGFloat = 20
     static let outsideDutyWeight = 0.6
@@ -51,7 +51,8 @@ nonisolated enum DPCalendarCellStyle {
     static let mutedInkOnDark = DPColor.textOnDarkMuted
     static let ruleOnDark = fixed(0xFFFFFF, opacity: 0.30)
 
-    /// `DutyTypeColorPalette.sundayHex` / `saturdayHex`: AA contrast on every palette fill.
+    /// The web's `WEEKEND_INK_ON_LIGHT_FILL` / `WEEKEND_INK_ON_DARK_FILL`. The light-fill pair
+    /// has AA contrast on every palette fill.
     static let sundayOnLightFill = fixed(0x991B1B)
     static let saturdayOnLightFill = fixed(0x1E40AF)
     static let sundayOnDarkFill = fixed(0xFCA5A5)
@@ -287,7 +288,6 @@ nonisolated struct DPCalendarWeekdayHeaderCell: View {
     }
 }
 
-/// The weekday header row of a flat month grid.
 nonisolated struct DPCalendarWeekdayRow: View {
     let labels: [String]
     var todayIndex: Int?
@@ -410,7 +410,7 @@ nonisolated enum DPCalendarTileRing: Equatable {
     }
 }
 
-/// Today (web `F`): the day's own tile, scaled up a little, rounded, with a drop shadow
+/// Today: the day's own tile, scaled up a little, rounded, with a drop shadow
 /// and a thin halo in the page colour. Nothing about it is a colour a duty could share.
 nonisolated enum DPCalendarTodayLift {
     /// The web's phone lift (1.03), which keeps the card clear of the next row's date.
@@ -418,7 +418,7 @@ nonisolated enum DPCalendarTodayLift {
     /// The share of its tile's length the card grows by on each side facing another day.
     static let overhang = (scale - 1) / 2
     static let cornerRadius: CGFloat = 8
-    /// The web's `0 8px 20px rgb(0 0 0 / 35%)`.
+    /// The web's `0 8px 20px rgb(0 0 0 / 35%)`, with a shorter 4pt drop.
     static let shadowOpacity = 0.35
     static let shadowRadius: CGFloat = 10
     static let shadowY: CGFloat = 4

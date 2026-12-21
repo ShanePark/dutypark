@@ -1046,7 +1046,7 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .todo-board-container {
-  /* Height calculation: 100dvh - header(48px) - footer(56px + safe-area) - extra buffer */
+  /* 100dvh - header (3rem) - footer plus a small gap (72px) - safe area */
   height: calc(100dvh - 3rem - 72px - env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
@@ -1060,7 +1060,7 @@ onBeforeUnmount(() => {
 
 @media (min-width: 640px) {
   .todo-board-container {
-    /* Desktop: header(56px) + footer(64px + safe-area) + extra buffer */
+    /* Desktop: header 3.5rem, footer plus a small gap 100px */
     height: calc(100dvh - 3.5rem - 100px - env(safe-area-inset-bottom));
     padding: 1rem;
     padding-bottom: 0;

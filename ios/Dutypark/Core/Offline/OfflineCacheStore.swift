@@ -242,9 +242,8 @@ actor OfflineCacheStore {
         return snapshot.board
     }
 
-    /// Deletes the account directory, including cached reads and queued writes.
-    /// OutboxStore is separately purged by its owner; this method remains
-    /// intentionally scoped to cache files only.
+    /// Deletes the whole account directory. The outbox store keeps its queue file
+    /// there, so this removes queued writes as well.
     func purge(accountID: MemberID) throws {
         guard accountID > 0 else { throw OfflineCacheStoreError.accountMismatch }
         writeBarrier.close(accountID: accountID)

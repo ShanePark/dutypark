@@ -96,7 +96,6 @@ function handleOverlayClick() {
 
 <template>
   <Teleport to="body">
-    <!-- Overlay for closing on outside click -->
     <Transition name="overlay">
       <div
         v-if="visible"
@@ -116,7 +115,6 @@ function handleOverlayClick() {
         ]"
         @click.stop
       >
-      <!-- Header -->
       <div class="notification-dropdown-header flex items-center justify-between px-4 py-3">
         <h3 class="text-sm font-semibold">{{ t('notifications.dropdown.title') }}</h3>
         <button
@@ -130,7 +128,6 @@ function handleOverlayClick() {
         </button>
       </div>
 
-      <!-- Notification List -->
       <div class="notification-dropdown-body max-h-80 overflow-y-auto">
         <div v-if="notificationStore.isLoading" class="p-4 text-center">
           <span class="notification-loading-text text-sm">{{ t('notifications.common.loading') }}</span>
@@ -193,7 +190,6 @@ function handleOverlayClick() {
         </template>
       </div>
 
-      <!-- Footer -->
       <div class="notification-dropdown-footer px-4 py-2.5">
         <button
           type="button"
@@ -229,7 +225,6 @@ function handleOverlayClick() {
   box-shadow: var(--dp-shadow-dropdown);
 }
 
-/* Stronger shadow for dark mode */
 :global(.dark) .notification-dropdown {
   box-shadow: var(--dp-shadow-dropdown-dark);
 }
@@ -328,7 +323,6 @@ function handleOverlayClick() {
   background-color: var(--dp-bg-hover);
 }
 
-/* Overlay transition */
 .overlay-enter-active,
 .overlay-leave-active {
   transition: opacity 0.2s ease;
@@ -339,7 +333,6 @@ function handleOverlayClick() {
   opacity: 0;
 }
 
-/* Dropdown transition */
 .dropdown-enter-active,
 .dropdown-leave-active {
   transition: all 0.2s ease;

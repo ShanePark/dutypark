@@ -70,7 +70,7 @@ final class InteractivePopGestureUITests: XCTestCase {
     }
 
     // A member calendar is pushed onto the stack of the tab it was opened from, so the
-    // tab keeps its selection and both the identity chip and the edge swipe pop back to
+    // tab keeps its selection and both the back chevron and the edge swipe pop back to
     // the shift grid. The authenticated UI-testing calendar fixture always resolves to
     // the signed-in member, so this covers the "my own calendar" push that a shift grid
     // and Admin can also produce.

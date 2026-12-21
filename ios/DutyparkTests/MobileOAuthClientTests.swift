@@ -523,7 +523,7 @@ final class MobileOAuthClientTests: XCTestCase {
         ])
     }
 
-    /// KakaoTalk installation is no longer probed up front; the login attempt
+    /// KakaoTalk installation is not probed up front; the login attempt
     /// itself reports an app that cannot handle it as unavailable.
     @MainActor
     func testConfiguredKakaoIsAvailableWithoutPreCheckAndReportsUnsupportedAppAsUnavailable() async {

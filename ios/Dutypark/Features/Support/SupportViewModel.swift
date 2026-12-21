@@ -406,7 +406,7 @@ final class SupportViewModel: ObservableObject {
         hasLoadedInquiries = true
     }
 
-    /// One handled and one waiting report cover both badge tones and both detail states.
+    /// One handled and one waiting report cover both detail states.
     private func loadUITestingReportFixture() {
         reports = [
             MyReportDTO(

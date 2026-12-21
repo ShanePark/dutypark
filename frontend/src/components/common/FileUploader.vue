@@ -97,7 +97,6 @@ watch(
 
 watch(uploadedAttachments, (newVal) => {
   const currentIds = newVal.map(a => a.id).join(',')
-  // Only emit if actually different
   if (currentIds !== lastEmittedIds) {
     lastEmittedIds = currentIds
     emit('update:attachments', [...newVal])
@@ -559,7 +558,6 @@ function cleanup() {
     }
   })
 
-  // Cleanup cached blob URLs
   Object.values(imageBlobUrls.value).forEach((url) => {
     URL.revokeObjectURL(url)
   })
@@ -617,12 +615,10 @@ function getIconComponent(attachment: NormalizedAttachment) {
 }
 
 function getDisplayImageUrl(attachment: NormalizedAttachment): string | null {
-  // First check blob URL cache
   const blobUrl = imageBlobUrls.value[attachment.id]
   if (blobUrl) {
     return blobUrl
   }
-  // Then check previewUrl (local blob URL from upload)
   if (attachment.previewUrl?.startsWith('blob:')) {
     return attachment.previewUrl
   }

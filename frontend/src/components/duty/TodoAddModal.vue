@@ -290,7 +290,6 @@ watch(
   () => props.isOpen,
   (open) => {
     if (open) {
-      // Reset form when opening
       initialDraft.value = emptyDraft(props.initialStatus)
       title.value = ''
       content.value = ''
@@ -399,7 +398,6 @@ function onUploadError(message: string) {
     aria-labelledby="todo-add-modal-title"
     @close="handleClose"
   >
-    <!-- Header -->
     <div class="modal-header">
       <h2 id="todo-add-modal-title">{{ t('duty.todo.actions.add') }}</h2>
       <button
@@ -414,7 +412,6 @@ function onUploadError(message: string) {
       </button>
     </div>
 
-    <!-- Content -->
     <div class="todo-add-modal-body">
       <div class="todo-add-modal-columns">
         <section class="todo-add-modal-main-column" aria-labelledby="todo-add-main-fields-title">
@@ -590,7 +587,6 @@ function onUploadError(message: string) {
       </div>
     </div>
 
-    <!-- Footer (sticky at bottom) -->
     <div class="todo-add-modal-footer modal-actions-compact modal-actions-end modal-footer-safe">
       <button
         type="button"
@@ -1020,7 +1016,6 @@ function onUploadError(message: string) {
   outline-offset: 2px;
 }
 
-/* TODO status - Blue */
 .status-card-todo {
   background-color: color-mix(in srgb, var(--dp-accent) 8%, var(--dp-bg-tertiary));
   color: var(--dp-accent);
@@ -1036,7 +1031,6 @@ function onUploadError(message: string) {
   box-shadow: 0 0 0 3px var(--dp-accent-ring);
 }
 
-/* IN_PROGRESS status - Orange/Warning */
 .status-card-in-progress {
   background-color: color-mix(in srgb, var(--dp-warning) 8%, var(--dp-bg-tertiary));
   color: var(--dp-warning);
@@ -1052,7 +1046,6 @@ function onUploadError(message: string) {
   box-shadow: 0 0 0 3px var(--dp-warning-ring);
 }
 
-/* DONE status - Green/Success */
 .status-card-done {
   background-color: color-mix(in srgb, var(--dp-success) 8%, var(--dp-bg-tertiary));
   color: var(--dp-success);

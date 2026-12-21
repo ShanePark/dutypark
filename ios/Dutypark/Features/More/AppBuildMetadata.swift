@@ -3,8 +3,7 @@ import Foundation
 /// Build information written to the built application's Info.plist by Xcode.
 ///
 /// The source tree intentionally contains no build timestamp or commit value. The build
-/// phase writes those values to the application bundle so an installed build is identifiable
-/// from the Information screen.
+/// phase writes those values to the application bundle so an installed build is identifiable.
 nonisolated struct AppBuildMetadata: Equatable, Sendable {
     nonisolated enum SourceState: String, Sendable {
         case clean

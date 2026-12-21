@@ -1293,7 +1293,7 @@ nonisolated struct MemberCalendarRoute: Hashable, Sendable {
 }
 
 /// Routes first-party links to the "more" tab screen that owns them. The account
-/// sections moved to `MyInfoView`, so a member link no longer lands on settings.
+/// sections live in `MyInfoView`, so a member link opens it instead of settings.
 nonisolated enum RootMoreDeepLinkPolicy {
     static func destination(
         from url: URL,

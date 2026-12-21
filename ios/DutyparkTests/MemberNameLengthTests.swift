@@ -5,7 +5,7 @@ import UIKit
 @testable import Dutypark
 
 /// Member names run to 20 UTF-16 units, and narrow slots fall back to initials only when
-/// the full name overflows (docs/design/member-name-length.md).
+/// the full name overflows.
 struct MemberNameInitialsTests {
     /// The vectors the web's `memberInitials` shares.
     @Test(arguments: [
@@ -58,7 +58,6 @@ struct MemberNameLimitTests {
         #expect(!modal.contains("/10"))
     }
 
-    /// Only the number changes: every name-length message now says 20.
     @Test(arguments: [
         ("OAuth", "auth.oauth.signup.name.help"),
         ("Errors", "sso.username.length"),

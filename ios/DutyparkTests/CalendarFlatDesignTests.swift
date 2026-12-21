@@ -254,7 +254,7 @@ struct CalendarFlatDesignTests {
         #expect(stroke.lowerBound < lift.lowerBound)
     }
 
-    /// F: today is a lifted card: scaled up, rounded, shadowed and ringed by a halo in the
+    /// Today is a lifted card: scaled up, rounded, shadowed and ringed by a halo in the
     /// page colour, so no fill colour is reserved for it.
     @Test
     func todayIsALiftedCard() {
@@ -512,8 +512,6 @@ struct CalendarFlatDesignTests {
         #expect(!tile.contains(".padding(.horizontal, isToday"), "Today's date row is not inset")
     }
 
-    /// Today's numeral is white in the filled red circle it had before the strip, on top
-    /// of the lifted card.
     @Test
     func todaysNumeralSitsInTheRedCircle() throws {
         #expect(DPCalendarCellStyle.todayCircleDiameter == 20)
@@ -533,7 +531,6 @@ struct CalendarFlatDesignTests {
         #expect(tile.contains("DPCalendarTodayLift.Card("), "The circle sits on the lifted card")
     }
 
-    /// Today's pinned D-Day label keeps the tile's normal ink.
     @Test
     func todaysPinnedDDayLabelUsesTheNormalInk() throws {
         let cell = try declaration(

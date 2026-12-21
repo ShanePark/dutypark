@@ -169,8 +169,7 @@ describe('my inquiry list', () => {
 })
 
 /**
- * A reporter never hears back today, so the third tab is the only place the outcome shows up.
- * It must stay the reporter's own view: the admin memo and the moderator are internal.
+ * The third tab must stay the reporter's own view: the admin memo and the moderator are internal.
  */
 describe('my report list', () => {
   it('reads the signed-in member own reports ten at a time', () => {

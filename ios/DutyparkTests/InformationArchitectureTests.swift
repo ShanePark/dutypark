@@ -125,7 +125,7 @@ struct InformationArchitectureTests {
         ] {
             #expect(!settings.contains("\"\(key)\""), "\(key) is no longer shown anywhere")
         }
-        // The build metadata row in More still formats these two.
+        // `AppBuildMetadata.commitText` still formats these two.
         #expect(settings.contains("\"settings.buildInfo.modified\""))
         #expect(settings.contains("\"settings.buildInfo.unknown\""))
         #expect(!guest.contains("\"guest.guide.title\""), "the guest guide now uses settings.guide")

@@ -182,7 +182,6 @@ async function requestFriend(member: MemberPreviewDto) {
     await friendApi.sendFriendRequest(member.id)
     // Remove from search results to show it's been requested
     searchResult.value = searchResult.value.filter((m) => m.id !== member.id)
-    // Refresh friend requests section
     await loadFriendsDashboard()
     toastSuccess(t('dashboard.friendRequest.success', { name: member.name }))
   } catch (error) {
@@ -198,7 +197,6 @@ function goToPage(page: number) {
 
 onMounted(async () => {
   if (authStore.isLoggedIn) {
-    // Load both APIs in parallel
     await Promise.all([loadMyDashboard(), loadFriendsDashboard()])
   }
 })
@@ -209,7 +207,6 @@ watch(
     if (isLoggedIn) {
       await Promise.all([loadMyDashboard(), loadFriendsDashboard()])
     } else {
-      // Clear data on logout
       myInfo.value = null
       friendInfo.value = null
     }

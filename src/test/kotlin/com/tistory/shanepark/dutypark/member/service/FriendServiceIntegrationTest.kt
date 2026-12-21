@@ -122,34 +122,29 @@ class FriendServiceIntegrationTest : DutyparkIntegrationTest() {
 
     @Test
     fun `searchPossibleFriends should not load all friends and pending requests into memory`() {
-        // Given: Create 20 friends and 10 pending requests for member1
         val member = TestData.member
         val loginMember = loginMember(member)
 
         val friends = mutableListOf<Member>()
         val pendingTargets = mutableListOf<Member>()
 
-        // Create friends
         for (i in 1..20) {
             val friend = memberRepository.save(Member("friend$i", "friend$i@test.com", "pass"))
             friends.add(friend)
             setFriend(member, friend)
         }
 
-        // Create pending friend requests
         for (i in 1..10) {
             val target = memberRepository.save(Member("pending$i", "pending$i@test.com", "pass"))
             pendingTargets.add(target)
             friendRequestRepository.save(FriendRequest(fromMember = member, toMember = target))
         }
 
-        // Create potential friends (should appear in search result)
         val searchable = memberRepository.save(Member("searchable", "searchable@test.com", "pass"))
 
         em.flush()
         em.clear()
 
-        // Enable statistics
         val statistics = sessionFactory.statistics
         statistics.isStatisticsEnabled = true
         statistics.clear()
@@ -157,10 +152,8 @@ class FriendServiceIntegrationTest : DutyparkIntegrationTest() {
         val page = Pageable.ofSize(10)
         val searchResult = friendService.searchPossibleFriends(loginMember, "searchable", page)
 
-        // Expected: at most 2 queries (1 for search with subquery, 1 for count)
         val queryCount = statistics.prepareStatementCount
 
-        // Verify functionality still works
         assertThat(searchResult.content).hasSize(1)
         assertThat(searchResult.content[0].name).isEqualTo("searchable")
         assertThat(searchResult.content).noneMatch { it.id in friends.map { f -> f.id } }

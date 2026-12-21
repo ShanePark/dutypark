@@ -1,4 +1,3 @@
-// Auth types
 export interface LoginMember {
   id: number
   email: string | null
@@ -24,7 +23,6 @@ export interface Attachment {
   thumbnailAvailable: boolean
 }
 
-// Attachment types - Full DTO from backend
 export type AttachmentContextType = 'SCHEDULE' | 'PROFILE' | 'TEAM' | 'TODO'
 
 export interface AttachmentDto {
@@ -52,7 +50,6 @@ export interface CreateSessionResponse {
   contextType: AttachmentContextType
 }
 
-// Frontend attachment representation (normalized for UI)
 export interface NormalizedAttachment {
   id: string
   name: string
@@ -69,7 +66,6 @@ export interface NormalizedAttachment {
   previewUrl: string | null
 }
 
-// Todo types
 export interface Todo {
   id: string
   title: string
@@ -86,7 +82,6 @@ export interface Todo {
   tags: TodoTagMember[]
   assignees: TodoTagMember[]
   isAssignedToMe: boolean
-  // Frontend-only computed fields (for backward compatibility with existing components)
   hasAttachments?: boolean
   attachments?: Attachment[]
 }
@@ -102,7 +97,6 @@ export interface TodoTagMember {
 
 export type TodoStatus = 'TODO' | 'IN_PROGRESS' | 'DONE'
 
-// For kanban board
 export interface TodoBoard {
   todo: Todo[]
   inProgress: Todo[]
@@ -117,7 +111,6 @@ export interface TodoCounts {
   total: number
 }
 
-// API Request types
 export interface TodoCreateRequest {
   title: string
   content?: string
@@ -150,7 +143,6 @@ export interface TodoPositionUpdateRequest {
   orderedIds: string[]
 }
 
-// Dashboard types - matches backend DTOs
 export interface DashboardMemberDto {
   id: number | null
   name: string
@@ -237,7 +229,6 @@ export interface DashboardFriendInfo {
   pendingRequestsFrom: DashboardFriendRequestDto[]
 }
 
-// Pagination types
 export interface Page<T> {
   content: T[]
   totalElements: number
@@ -248,7 +239,6 @@ export interface Page<T> {
   last: boolean
 }
 
-// API Response types
 export interface ApiFieldError {
   field: string
   code: string
@@ -261,7 +251,6 @@ export interface ApiError {
   fieldErrors?: ApiFieldError[]
 }
 
-// Admin types
 export type MemberStatus = 'ACTIVE' | 'SUSPENDED' | 'DELETION_PENDING'
 
 export interface AdminMemberDto {
@@ -333,7 +322,6 @@ export interface TeamCreateDto {
 
 export type TeamNameCheckResult = 'OK' | 'TOO_SHORT' | 'TOO_LONG' | 'DUPLICATED'
 
-// Duty Calendar types - matches backend DutyDto
 export interface DutyCalendarDay {
   dutyAbbreviation?: string | null
   year: number
@@ -389,7 +377,6 @@ export interface DutyPatternUpdateDto {
   holidayOff: boolean
 }
 
-// Other duties response - for "view together" feature
 export interface OtherDutyResponse {
   memberId: number
   name: string
@@ -398,7 +385,6 @@ export interface OtherDutyResponse {
   duties: DutyCalendarDay[]
 }
 
-// Team DTO with duty types - matches backend TeamDto
 export interface TeamDto {
   id: number
   name: string
@@ -437,14 +423,12 @@ export interface DutyBatchTemplateDto {
   fileExtensions: string[]
 }
 
-// Holiday API response
 export interface HolidayDto {
   dateName: string
   isHoliday: boolean
   localDate: string // ISO date string (YYYY-MM-DD)
 }
 
-// Team API types
 export interface TeamDay {
   year: number
   month: number
@@ -490,7 +474,6 @@ export interface TeamScheduleSaveDto {
   endDateTime: string
 }
 
-// Member API types
 export interface MemberDto {
   id: number | null
   name: string
@@ -574,7 +557,6 @@ export interface RefreshTokenUserAgent {
   device: string
 }
 
-// Page response type
 export interface PageResponse<T> {
   content: T[]
   totalElements: number
@@ -585,7 +567,6 @@ export interface PageResponse<T> {
   last: boolean
 }
 
-// Duty Type management types
 export interface DutyTypeCreateDto {
   abbreviation?: string | null
   teamId: number
@@ -600,7 +581,6 @@ export interface DutyTypeUpdateDto {
   color: string
 }
 
-// Duty Batch types
 export interface DutyBatchResult {
   result: boolean
   errorCode?: string | null
@@ -620,7 +600,6 @@ export interface DutyBatchTeamResult {
   dutyBatchResult: [string, DutyBatchResult][]
 }
 
-// Notification Types
 export type NotificationType =
   | 'FRIEND_REQUEST_RECEIVED'
   | 'FRIEND_REQUEST_ACCEPTED'

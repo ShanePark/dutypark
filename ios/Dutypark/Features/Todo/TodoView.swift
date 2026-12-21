@@ -1008,8 +1008,8 @@ struct TodoView: View {
         .accessibilityIdentifier("todo.statusSelector")
     }
 
-    /// The widest layout that keeps the whole label: icon, label and count; then label and
-    /// count; then a slightly smaller label. The chip colour still names the status.
+    /// The widest layout that keeps the whole label: icon, label and count; then a smaller
+    /// icon with tighter spacing; then a slightly smaller label.
     private func statusChipContent(_ status: TodoStatus) -> some View {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: 5) {

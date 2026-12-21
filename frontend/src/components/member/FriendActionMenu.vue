@@ -144,7 +144,6 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <!-- Friend Menu (Teleported to body): bottom sheet on mobile, anchored action panel on desktop -->
   <Teleport to="body">
     <Transition name="friend-menu-overlay">
       <div

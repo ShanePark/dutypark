@@ -1,7 +1,3 @@
-/**
- * Check if a hex color is light (for text contrast decisions)
- * Uses luminance formula: 0.299*R + 0.587*G + 0.114*B
- */
 export function isLightColor(hexColor: string | null | undefined): boolean {
   if (!hexColor) return false
   const hex = hexColor.replace('#', '')

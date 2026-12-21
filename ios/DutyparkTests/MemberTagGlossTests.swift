@@ -84,7 +84,7 @@ struct MemberTagGlossTests {
         #expect(selector.contains("DPMemberTagSurface("), "The picker's selected tags match the tags they become")
     }
 
-    /// The surface sits behind the content, so a chip is exactly as large as before.
+    /// The surface sits behind the content, so it adds nothing to a chip's size.
     @MainActor
     @Test
     func theSurfaceDoesNotChangeAChipsSize() throws {

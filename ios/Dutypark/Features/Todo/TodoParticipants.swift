@@ -83,7 +83,6 @@ extension View {
         presentationDetents(TodoSheetSizing.detents(idealHeight: idealHeight, maximumHeight: maximumHeight))
     }
 
-    /// Reports this view's laid-out height.
     func todoMeasuredHeight(_ height: Binding<CGFloat>) -> some View {
         onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height.wrappedValue = $0 }
     }
@@ -142,7 +141,6 @@ struct TodoAuthorCrownBadge: View {
 }
 
 extension View {
-    /// Overlays the author crown on an avatar of `avatarSize`.
     func todoAuthorCrown(_ isAuthor: Bool, avatarSize: CGFloat, ringColor: Color = DPColor.backgroundCard) -> some View {
         overlay(alignment: .topLeading) {
             if isAuthor {

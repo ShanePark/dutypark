@@ -60,7 +60,6 @@ function toggleDropdown() {
   openDropdown()
 }
 
-// Expose close method for parent component
 defineExpose({ closeDropdown })
 
 onMounted(() => {

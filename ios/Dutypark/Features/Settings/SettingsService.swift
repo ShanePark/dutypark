@@ -30,8 +30,7 @@ nonisolated struct SettingsRefreshToken: Codable, Equatable, Identifiable, Senda
     let isCurrentLogin: Bool?
     var clientType: SessionClientType?
 
-    /// The server marker is optional on the wire until the backend change ships, so absent values
-    /// resolve to a browser session.
+    /// The marker is decoded as optional, so a response without it resolves to a browser session.
     var resolvedClientType: SessionClientType { clientType ?? .browser }
 
     private enum CodingKeys: String, CodingKey {

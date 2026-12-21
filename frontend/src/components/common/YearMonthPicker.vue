@@ -25,7 +25,6 @@ const monthNames = computed(() =>
   Array.from({ length: 12 }, (_, index) => monthFormatter.value.format(new Date(2024, index, 1))),
 )
 
-// Sync pickerYear when modal opens
 watch(() => props.isOpen, (open) => {
   if (open) {
     pickerYear.value = props.currentYear

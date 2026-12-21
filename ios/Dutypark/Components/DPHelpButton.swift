@@ -2,10 +2,8 @@ import SwiftUI
 
 /// Chrome shared by every "how does this screen work" affordance.
 ///
-/// Screens used to draw their own help entry point, which left the friend list with a
-/// bare glyph inside a grey chip next to the todo board's plain toolbar icon. Both now
-/// use the same control, and both name it with the information glyph: a question mark
-/// reads as "ask a question", while what the panels actually offer is an explanation.
+/// The glyph is information rather than a question mark: a question mark reads as "ask a
+/// question", while what the panels actually offer is an explanation.
 enum DPHelpChrome {
     static let systemImage = "info.circle"
     static let iconSize = DPSize.icon

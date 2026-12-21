@@ -141,7 +141,6 @@ enum DPRadius {
 }
 
 enum DPSize {
-    /// Minimum interactive target size used throughout the mobile UI.
     static let minimumTouchTarget: CGFloat = 44
     static let iconSmall: CGFloat = 16
     static let icon: CGFloat = 20
@@ -160,7 +159,7 @@ enum DPTypography {
     static let supporting = DPFont.light(size: 14, relativeTo: .subheadline)
     static let caption = DPFont.light(size: 12, relativeTo: .caption)
 
-    /// Stable metadata used by contract tests and visual regression tooling.
+    /// Stable metadata read by `DPDesignTokensTests`.
     static let webScaleSnapshot = "display:30/bold|pageTitle:24/bold|sectionTitle:20/bold|heading:18/semibold|body:16/regular|bodyMedium:16/medium|label:14/medium|supporting:14/regular|caption:12/regular|family:MaplestoryOTF"
 }
 

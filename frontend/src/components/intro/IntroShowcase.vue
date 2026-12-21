@@ -455,7 +455,6 @@ function scrollToFeature(index: number) {
   color: var(--dp-text-muted);
 }
 
-/* Typing animation styles */
 .intro-showcase-title {
   min-height: 1.2em;
 }

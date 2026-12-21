@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import Dutypark
 
-/// B5: one modal month picker for the personal and guest calendars.
+/// B5: one modal month picker for the personal, team and guest calendars.
 @MainActor
 struct DPMonthPickerModalTests {
     private static let root = URL(fileURLWithPath: #filePath)

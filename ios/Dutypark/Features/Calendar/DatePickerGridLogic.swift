@@ -1,6 +1,5 @@
 import Foundation
 
-/// One cell of the date picker's month grid.
 nonisolated struct DatePickerDay: Identifiable, Equatable, Sendable {
     let date: DateOnly
     let day: Int

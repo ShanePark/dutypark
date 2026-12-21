@@ -2,9 +2,8 @@ import { AppWindow, Globe, Monitor, MonitorSmartphone, Smartphone, Tablet } from
 import type { RefreshTokenDto } from '@/types'
 
 /**
- * Sessions may arrive from a backend that does not send `clientType` yet, so the
- * client type is read loosely and anything other than a known app value renders
- * as a browser session.
+ * The client type is read loosely: a missing value, or anything other than a
+ * known app value, renders as a browser session.
  */
 type SessionClientSource = Pick<RefreshTokenDto, 'userAgent'> & { clientType?: string }
 

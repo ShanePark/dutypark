@@ -59,9 +59,7 @@ nonisolated enum DPFriendTagSelectionLogic {
         selection.sorted()
     }
 
-    /// Bounds of one portrait card. Every portrait rail in the app shares them so the schedule
-    /// tag selector and the home friend list read as the same component rather than two that
-    /// happen to look alike.
+    /// Bounds of one portrait card in the selector's rail.
     static let minimumCardWidth: CGFloat = 60
     static let maximumCardWidth: CGFloat = 88
 

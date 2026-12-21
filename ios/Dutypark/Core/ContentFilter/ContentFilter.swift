@@ -7,7 +7,7 @@ import Foundation
 /// not a letter or a decimal digit. Dropping separators is what makes `f.u.c.k` and `시 발` match too.
 ///
 /// Matching is a plain substring test. See `src/main/resources/public-content/README.md` for the list rules
-/// that keep that from flagging everyday text, and `docs/design/content-filter.md` for the full contract.
+/// that keep that from flagging everyday text.
 nonisolated enum ContentFilter {
     static func normalizeForMatching(_ value: String) -> String {
         let kept = value.precomposedStringWithCompatibilityMapping

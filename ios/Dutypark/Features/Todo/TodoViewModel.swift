@@ -572,9 +572,9 @@ final class TodoViewModel: ObservableObject {
                 isShowingCachedData = true
                 lastSyncedAt = cachedAccount.storedAt
             } else {
-                // Preserve the pre-existing behavior for a non-transport
-                // friends failure: the board remains usable and an empty
-                // friends list simply disables optional tagging UI.
+                // After a non-transport friends failure the board remains
+                // usable; an empty friends list simply disables optional
+                // tagging UI.
                 friends = []
                 // Continue through the normal completion path so a fresh
                 // board can clear a prior fallback state and wake the
@@ -1154,7 +1154,7 @@ final class TodoViewModel: ObservableObject {
     /// A create response can be ambiguous even when the HTTP request reached
     /// the server: a 2xx with an empty or malformed body may have committed the
     /// Todo before decoding failed. Keep GET fallback strict, but preserve the
-    /// same idempotent create request for a later server reconciliation.
+    /// same create request for a later server reconciliation.
     private func isCreateOfflineEligible(_ error: Error) -> Bool {
         guard let error = error as? APIError else { return false }
         switch error {

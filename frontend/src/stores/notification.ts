@@ -95,10 +95,7 @@ export const useNotificationStore = defineStore('notification', () => {
     friendRequestCount.value > 99 ? '99+' : String(friendRequestCount.value)
   )
 
-  /**
-   * Fetch only unread count (lightweight for polling)
-   * Does NOT update friendRequestCount - that's only updated on specific events
-   */
+  /** Polled. Refreshes friendRequestCount only when the unread count grew and includes a friend or family request. */
   async function fetchUnreadCount(): Promise<void> {
     if (isFetchingUnreadCount.value) {
       return
@@ -112,7 +109,6 @@ export const useNotificationStore = defineStore('notification', () => {
       updateAppBadge(countData.unreadCount)
       consecutiveFailures.value = 0
 
-      // If new notifications arrived, check if any are friend requests
       if (countData.unreadCount > prevUnreadCount) {
         checkForNewFriendRequests()
       }
@@ -282,7 +278,6 @@ export const useNotificationStore = defineStore('notification', () => {
     teamRefreshTrigger.value++
   }
 
-  // Update app icon badge when unread count changes (iOS PWA)
   watch(unreadCount, (count) => {
     updateAppBadge(count)
   })

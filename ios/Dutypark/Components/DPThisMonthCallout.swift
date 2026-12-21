@@ -29,8 +29,8 @@ struct DPThisMonthCallout: View {
     // whatever the label reads.
     nonisolated static let tailCenter: CGFloat = hitInsetX + tailInset + tailWidth / 2
 
-    // The web calendar draws the tail near the leading edge of the bubble.
     private static let capsuleHeight: CGFloat = 20
+    // The web calendar draws the tail near the leading edge of the bubble.
     private nonisolated static let tailInset: CGFloat = 8
     private nonisolated static let tailWidth: CGFloat = 12
     private static let tailHeight: CGFloat = 6

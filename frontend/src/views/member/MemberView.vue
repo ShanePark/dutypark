@@ -83,7 +83,6 @@ const managedMembers = ref<MemberPreviewDto[]>([])
 const managedMembersLoading = ref(true)
 const impersonating = ref<number | null>(null)
 
-// Auxiliary account creation
 const showAuxiliaryModal = ref(false)
 const auxiliaryName = ref('')
 const creatingAuxiliary = ref(false)
@@ -196,7 +195,6 @@ const connectingSso = ref<SsoProvider | null>(null)
 const unlinkingSso = ref<SsoProvider | null>(null)
 const isSsoActionPending = computed(() => !!connectingSso.value || !!unlinkingSso.value)
 
-// Manager delegation
 const familyMembers = ref<MemberPreviewDto[]>([])
 const managers = ref<MemberPreviewDto[]>([])
 // Tracks only the first load so later refetches keep the current list in place.
@@ -261,7 +259,6 @@ async function unAssignManager(manager: MemberPreviewDto) {
   }
 }
 
-// Session management
 const tokens = ref<RefreshTokenDto[]>([])
 
 async function fetchTokens() {
@@ -331,7 +328,6 @@ async function deleteOtherTokens() {
   }
 }
 
-// SSO connections
 interface SsoConnection {
   provider: SsoProvider
   label: string
@@ -570,7 +566,6 @@ async function handleSocialLinkQuery() {
   )
 }
 
-// Password change
 const showPasswordModal = ref(false)
 const passwordForm = ref({
   currentPassword: '',
@@ -664,7 +659,6 @@ async function changePassword() {
   }
 }
 
-// Account deletion
 const showAccountDeletionModal = ref(false)
 const accountDeletionCompletion = ref<AccountDeletionCompletionResult | null>(null)
 
@@ -690,7 +684,6 @@ async function finishAccountDeletionCompletion() {
   await router.push('/')
 }
 
-// Member info (fetched from API)
 const memberInfo = ref<MemberDto | null>(null)
 const canChangePassword = computed(() =>
   canManageOwnAccount.value && !!memberInfo.value?.hasPassword && !!memberInfo.value.email?.trim()
@@ -706,7 +699,6 @@ async function fetchMemberInfo() {
   }
 }
 
-// Name change
 const showNameModal = ref(false)
 const nameDraft = ref('')
 const savingName = ref(false)
@@ -754,7 +746,6 @@ async function saveName() {
   }
 }
 
-// Initialize data
 onMounted(async () => {
   void prepareAppleLink()
   // Secondary sections load independently and show their own loading state.
@@ -820,13 +811,11 @@ onMounted(async () => {
     <template v-else>
     <PageHeader :title="t('member.pageTitle')" :icon="User" show-back back-fallback="/more" />
 
-    <!-- Loading State -->
     <div v-if="loading" class="flex items-center justify-center py-20">
       <Loader2 class="w-8 h-8 animate-spin text-dp-accent" />
     </div>
 
     <template v-else>
-      <!-- Profile Section -->
       <section class="rounded-xl shadow-sm p-6 mb-4 max-sm:rounded-lg max-sm:p-4 bg-dp-bg-card border border-dp-border-primary">
         <h2 class="text-lg font-semibold mb-4 flex items-center gap-2 text-dp-text-primary">
           <User class="w-5 h-5 text-dp-text-secondary" />
@@ -834,7 +823,6 @@ onMounted(async () => {
         </h2>
 
         <div class="flex items-center gap-4 sm:gap-6">
-          <!-- Profile Photo (Left) -->
           <div class="flex-shrink-0">
             <ProfilePhotoUploader
               v-if="memberInfo?.id"
@@ -845,7 +833,6 @@ onMounted(async () => {
             />
           </div>
 
-          <!-- Member Info (Right) -->
           <div class="flex flex-col justify-center space-y-2 sm:space-y-3 min-w-0">
             <div class="flex items-center gap-2 sm:gap-3">
               <User class="w-4 h-4 flex-shrink-0 text-dp-text-secondary" />
@@ -883,7 +870,6 @@ onMounted(async () => {
 
       <AiScheduleConsentCard />
 
-      <!-- Manager Delegation Section -->
       <section class="rounded-xl shadow-sm p-6 mb-4 max-sm:rounded-lg max-sm:p-4 bg-dp-bg-card border border-dp-border-primary">
         <h2 class="text-lg font-semibold mb-4 flex items-center gap-2 text-dp-text-primary">
           <Shield class="w-5 h-5 text-dp-text-secondary" />
@@ -895,7 +881,6 @@ onMounted(async () => {
             <span>{{ t('member.manager.info') }}</span>
           </div>
 
-          <!-- Add Manager -->
           <div class="flex items-center gap-3">
             <select
               v-model="selectedManagerToAdd"
@@ -912,7 +897,6 @@ onMounted(async () => {
             <Loader2 v-if="savingManager" class="w-5 h-5 animate-spin text-dp-accent" />
           </div>
 
-          <!-- Current Managers -->
           <div v-if="familyAndManagersLoading" data-testid="member-managers-loading" class="flex min-h-5 items-center">
             <Loader2 class="w-5 h-5 animate-spin text-dp-accent" />
           </div>
@@ -933,7 +917,6 @@ onMounted(async () => {
           </div>
           <p v-else class="text-sm text-dp-text-muted">{{ t('member.manager.empty') }}</p>
 
-          <!-- Managed Members (accounts I manage) -->
           <div class="mt-6 pt-4 border-t border-dp-border-primary">
             <div class="flex items-center gap-2 mb-3">
               <Users class="w-4 h-4 text-dp-text-secondary" />
@@ -965,7 +948,6 @@ onMounted(async () => {
                   <span class="hidden sm:inline">{{ t('member.manager.login') }}</span>
                 </button>
               </div>
-              <!-- Add auxiliary account card -->
               <button
                 @click="openAuxiliaryModal"
                 class="w-full flex items-center justify-center gap-2 p-3 rounded-lg border-2 border-dashed transition cursor-pointer hover:border-solid border-dp-border-primary hover:border-dp-border-hover hover:bg-dp-bg-hover hover:text-dp-text-secondary text-dp-text-muted"
@@ -978,7 +960,6 @@ onMounted(async () => {
         </div>
       </section>
 
-      <!-- Session Management Section -->
       <section class="rounded-xl shadow-sm p-6 mb-4 max-sm:rounded-lg max-sm:p-4 bg-dp-bg-card border border-dp-border-primary">
         <div class="flex items-center justify-between mb-4">
           <h2 class="text-lg font-semibold flex items-center gap-2 text-dp-text-primary">
@@ -1005,7 +986,6 @@ onMounted(async () => {
         />
       </section>
 
-      <!-- SSO Connections Section -->
       <section v-if="canManageOwnAccount" class="rounded-xl shadow-sm p-6 mb-4 max-sm:rounded-lg max-sm:p-4 bg-dp-bg-card border border-dp-border-primary">
         <h2 class="text-lg font-semibold mb-4 flex items-center gap-2 text-dp-text-primary">
           <Link class="w-5 h-5 text-dp-text-secondary" />
@@ -1088,7 +1068,6 @@ onMounted(async () => {
         </div>
       </section>
 
-      <!-- Account Management Section -->
       <section v-if="canManageOwnAccount" class="rounded-xl shadow-sm p-6 mb-4 max-sm:rounded-lg max-sm:p-4 bg-dp-bg-card border border-dp-border-primary">
         <h2 class="text-lg font-semibold mb-4 flex items-center gap-2 text-dp-text-primary">
           <Lock class="w-5 h-5 text-dp-text-secondary" />
@@ -1136,7 +1115,6 @@ onMounted(async () => {
       @unlink="unlinkSso(selectedSsoConnection)"
     />
 
-    <!-- Password Change Modal -->
     <BaseModal
       v-if="canChangePassword"
       :is-open="showPasswordModal"
@@ -1223,7 +1201,6 @@ onMounted(async () => {
       </div>
     </BaseModal>
 
-    <!-- Name Change Modal -->
     <BaseModal
       :is-open="showNameModal"
       size="md"
@@ -1281,7 +1258,6 @@ onMounted(async () => {
       </div>
     </BaseModal>
 
-    <!-- Auxiliary Account Modal -->
     <BaseModal
       :is-open="showAuxiliaryModal"
       size="md"
