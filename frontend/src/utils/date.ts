@@ -1,9 +1,5 @@
 import { getCurrentLocale } from '@/i18n'
 
-export function extractDatePart(dateTimeStr: string): string {
-  return dateTimeStr.split('T')[0] ?? dateTimeStr
-}
-
 /** Format a Date as a local YYYY-MM-DD string. */
 export function formatDateOnly(date: Date): string {
   const year = date.getFullYear()

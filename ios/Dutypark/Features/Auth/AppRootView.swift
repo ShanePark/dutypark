@@ -41,11 +41,12 @@ struct AppRootView: View {
             DutyparkWidgetRefreshService.syncAppLanguage(
                 languageCode: AppLocalization.locale.identifier
             )
-            ContentFilterStore.shared.load()
             #if DEBUG
             guard uiTestingDestination == nil else { return }
             #endif
             await session.restore()
+            // Any request may refresh an expiring token first, so this one must not race the restore.
+            ContentFilterStore.shared.load()
         }
         .onChange(of: scenePhase) { _, phase in
             guard phase == .active else { return }

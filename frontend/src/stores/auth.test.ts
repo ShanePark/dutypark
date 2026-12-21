@@ -219,6 +219,18 @@ describe('auth store redirect handling', async () => {
     expect(store.user).toEqual(member)
   })
 
+  it('refreshes a remembered member while the server does not send the expiry cookie yet', async () => {
+    documentStub.cookie = ''
+    localStorageMock.setItem('dp-login-member', JSON.stringify(member))
+    vi.mocked(authApi.getStatus).mockResolvedValueOnce(null).mockResolvedValueOnce(member)
+    vi.mocked(authApi.refresh).mockResolvedValue({ expiresIn: 1800 })
+    const store = useAuthStore()
+
+    await store.initialize()
+
+    expect(store.user).toEqual(member)
+  })
+
   it('confirms a session only after the startup check found a member', async () => {
     localStorageMock.setItem('dp-login-member', JSON.stringify(member))
     vi.mocked(authApi.getStatus).mockResolvedValue(member)

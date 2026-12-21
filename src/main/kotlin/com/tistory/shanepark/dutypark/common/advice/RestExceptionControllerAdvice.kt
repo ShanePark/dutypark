@@ -8,6 +8,7 @@ import jakarta.persistence.PessimisticLockException
 import org.springframework.core.Ordered
 import org.springframework.core.annotation.Order
 import org.springframework.dao.PessimisticLockingFailureException
+import org.springframework.data.core.PropertyReferenceException
 import org.springframework.http.ResponseEntity
 import org.springframework.http.converter.HttpMessageNotReadableException
 import org.springframework.transaction.TransactionTimedOutException
@@ -75,6 +76,14 @@ class RestExceptionControllerAdvice {
     @ResponseBody
     @ExceptionHandler
     fun missingRequestParameterHandler(e: MissingServletRequestParameterException): ResponseEntity<DutyParkErrorResponse> {
+        request()?.setAttribute("dutypark.logging.exceptionType", e.javaClass.name)
+        return errorResponse(status = 400, code = "common.badRequest")
+    }
+
+    /** An unknown property in a `sort` parameter. */
+    @ResponseBody
+    @ExceptionHandler
+    fun unknownSortPropertyHandler(e: PropertyReferenceException): ResponseEntity<DutyParkErrorResponse> {
         request()?.setAttribute("dutypark.logging.exceptionType", e.javaClass.name)
         return errorResponse(status = 400, code = "common.badRequest")
     }

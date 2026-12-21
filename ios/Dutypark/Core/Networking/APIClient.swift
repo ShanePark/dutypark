@@ -207,23 +207,11 @@ private actor AuthenticationMode {
             return
         }
 
-        guard authenticationEpoch == expectedEpoch else {
-            // A caller-provided session may have handled the cookie itself. Remove
-            // only a stale value that is still present, never a newer cookie from a
-            // later authentication transition.
-            for cookie in cookies {
-                guard let currentCookie = cookieStorage.cookies?.first(where: {
-                    $0.name == cookie.name
-                        && $0.domain == cookie.domain
-                        && $0.path == cookie.path
-                }), currentCookie.value == cookie.value
-                else { continue }
-                cookieStorage.deleteCookie(currentCookie)
-            }
-            return
-        }
-
-        guard let url = response.url else { return }
+        // Leave the stored cookies alone when an older epoch answers late: a refresh response repeats
+        // the refresh token it was sent, so the current session may still use the same value.
+        guard authenticationEpoch == expectedEpoch,
+              let url = response.url
+        else { return }
         cookieStorage.setCookies(cookies, for: url, mainDocumentURL: nil)
     }
 

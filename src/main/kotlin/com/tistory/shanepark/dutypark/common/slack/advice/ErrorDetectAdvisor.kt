@@ -11,6 +11,7 @@ import org.apache.catalina.connector.ClientAbortException
 import org.apache.coyote.CloseNowException
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
+import org.springframework.web.HttpMediaTypeNotSupportedException
 import org.springframework.web.HttpRequestMethodNotSupportedException
 import org.springframework.web.bind.annotation.ControllerAdvice
 import org.springframework.web.bind.annotation.ExceptionHandler
@@ -32,6 +33,7 @@ class ErrorDetectAdvisor(
         private const val MAX_EXCEPTION_CAUSE_DEPTH = 8
         private const val MAX_STACK_TRACE_FRAMES = 32
         private const val NOT_FOUND_CODE = "common.notFound"
+        private const val BAD_REQUEST_CODE = "common.badRequest"
 
         private val CONNECTION_TERMINATION_EXCEPTIONS: Set<Class<out Exception>> = setOf(
             ClientAbortException::class.java,
@@ -49,6 +51,19 @@ class ErrorDetectAdvisor(
         e: HttpRequestMethodNotSupportedException
     ): ResponseEntity<Void> {
         return ResponseEntity.status(404).build()
+    }
+
+    /** Handled here because it can also be thrown before a controller is chosen, like the method check above. */
+    @ExceptionHandler(HttpMediaTypeNotSupportedException::class)
+    @ResponseBody
+    fun handleMediaTypeNotSupported(
+        req: HttpServletRequest,
+        e: HttpMediaTypeNotSupportedException
+    ): ResponseEntity<DutyParkErrorResponse> {
+        val status = HttpStatus.UNSUPPORTED_MEDIA_TYPE.value()
+        req.setAttribute("dutypark.logging.exceptionType", e.javaClass.name)
+        req.setAttribute("dutypark.logging.errorCode", BAD_REQUEST_CODE)
+        return ResponseEntity.status(status).body(DutyParkErrorResponse.of(status, BAD_REQUEST_CODE))
     }
 
     /**

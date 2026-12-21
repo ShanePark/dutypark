@@ -151,10 +151,6 @@ class AccountDeletionJob(
         }
     }
 
-    fun clearReceiptTokenHash() {
-        receiptTokenHash = null
-    }
-
     companion object {
         private const val MAX_ERROR_LENGTH = 4_000
         private const val RECEIPT_TOKEN_HASH_LENGTH = 64

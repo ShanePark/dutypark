@@ -302,7 +302,6 @@ onUnmounted(() => {
     border-bottom: 0;
     border-left: 0;
     border-radius: 1.5rem 1.5rem 0 0;
-    box-shadow: var(--dp-shadow-dropdown);
   }
 
   .friend-menu-grabber {

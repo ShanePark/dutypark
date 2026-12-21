@@ -35,6 +35,18 @@ class NotificationControllerTest : RestDocsTest() {
     lateinit var notificationPayloadCodec: NotificationPayloadCodec
 
     @Test
+    fun `sorting by an unknown property returns bad request code`() {
+        mockMvc.perform(
+            RestDocumentationRequestBuilders.get("/api/notifications")
+                .param("sort", "unknownProperty")
+                .withAuth(TestData.member)
+        )
+            .andExpect(status().isBadRequest)
+            .andExpect(jsonPath("$.status").value(400))
+            .andExpect(jsonPath("$.code").value("common.badRequest"))
+    }
+
+    @Test
     fun `get notifications with pagination`() {
         createTestNotification()
         em.flush()

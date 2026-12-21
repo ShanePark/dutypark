@@ -121,8 +121,9 @@ export const useAuthStore = defineStore('auth', () => {
       }
 
       // The status response adds the expiry cookie to sessions older than the cookie, so without
-      // it there is nothing to refresh.
-      if (!status && hasRefreshableSession()) {
+      // it there is nothing to refresh. A remembered member is tried anyway: during a deployment the
+      // previous server version still answers, and it does not send the cookie.
+      if (!status && (hasRefreshableSession() || user.value)) {
         try {
           await authApi.refresh()
           resetRefreshState()

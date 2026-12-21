@@ -2794,6 +2794,43 @@ final class APIClientAuthTests: XCTestCase {
         )
     }
 
+    /// The server returns the refresh token it was sent, so a late response can carry the value that
+    /// the current session still uses.
+    func testLateRefreshFromPreviousAuthenticationEpochKeepsTheRefreshCookieItRepeats() async throws {
+        try Self.storeExpiringSession()
+        let delayedRefresh = DelayedSetCookieResponse(
+            setCookie: "refresh_token=old-refresh; Path=/api/auth; Secure; HttpOnly"
+        )
+        URLProtocolStub.handler = { request in
+            guard request.url?.path == "/api/auth/refresh" else {
+                return Self.response(request, status: 200, body: #"{"value":1}"#)
+            }
+            return delayedRefresh.response(for: request)
+        }
+
+        let client = makeClient()
+        let requestTask = Task {
+            _ = try? await client.request("protected") as ValueResponse
+        }
+        for _ in 0..<500 where !delayedRefresh.requestStarted {
+            try? await Task.sleep(for: .milliseconds(1))
+        }
+        XCTAssertTrue(delayedRefresh.requestStarted)
+
+        await client.setAuthenticationSessionContext(
+            AuthenticationSessionContext(memberID: 1, generation: 1)
+        )
+        delayedRefresh.release()
+        await requestTask.value
+
+        XCTAssertEqual(
+            HTTPCookieStorage.shared.cookies?.first(where: {
+                $0.name == "refresh_token"
+            })?.value,
+            "old-refresh"
+        )
+    }
+
     @MainActor
     func testAuthenticatedLoginFailureAfterReplacementCookieDoesNotRestorePreviousAccount() async throws {
         let boundary = SessionBoundaryProbe()
@@ -3275,8 +3312,13 @@ private final class DelayedUnauthorizedResponse: @unchecked Sendable {
 
 private final class DelayedSetCookieResponse: @unchecked Sendable {
     private let condition = NSCondition()
+    private let setCookie: String
     private var hasStarted = false
     private var isReleased = false
+
+    init(setCookie: String = "access_token=stale-token; Path=/; Secure; HttpOnly") {
+        self.setCookie = setCookie
+    }
 
     var requestStarted: Bool {
         condition.lock()
@@ -3297,9 +3339,7 @@ private final class DelayedSetCookieResponse: @unchecked Sendable {
                 url: request.url!,
                 statusCode: 200,
                 httpVersion: nil,
-                headerFields: [
-                    "Set-Cookie": "access_token=stale-token; Path=/; Secure; HttpOnly"
-                ]
+                headerFields: ["Set-Cookie": setCookie]
             )!,
             Data(#"{"value":1}"#.utf8)
         )
