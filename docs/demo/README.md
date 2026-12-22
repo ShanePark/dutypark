@@ -33,13 +33,15 @@ Re-running replaces only the content of the demo teams. Create anything extra
 through the app or its API: do not insert notification JSON or profile-photo
 paths directly into the database.
 
-The fixture is pinned to the `2026-11-28` (Asia/Seoul) capture date, and both of
-its D-Days have passed (as of 2026-12-22). Before a later capture, move the dates
-in the content script forward so Home shows the current day and the D-Days stay
-in the future. Pick a month without Korean public holidays, so the English
-Calendar, Team, and D-Day captures show no Korean labels, and set the same month
-in `ios/DutyparkUITests/DemoAppStoreCaptureUITests.swift`, which selects and
-checks November 2026.
+The fixture is pinned to the `2026-12-23` (Asia/Seoul) capture date, and its
+first D-Day is 2026-12-28. Before a later capture, move the dates in the content
+script forward so Home shows the current day and the D-Days stay in the future.
+The Korean Calendar and Team captures show the current month. The English
+Calendar, Team, and D-Day captures need a month without Korean public holidays,
+so that they show no Korean labels. December has Christmas, so they show
+November 2026. When the English month changes, set the same month in
+`ios/DutyparkUITests/DemoAppStoreCaptureUITests.swift`, which selects and checks
+it.
 
 ## Capture the screens
 

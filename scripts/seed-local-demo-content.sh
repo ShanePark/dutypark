@@ -21,14 +21,14 @@ readonly API_BASE_URL="${DUTYPARK_DEMO_API_BASE_URL:-http://127.0.0.1:8080}"
 readonly DEMO_CONFIRM_VALUE="1"
 readonly DEMO_PASSWORD="demo1234!"
 readonly DEMO_BCRYPT_HASH='$2a$10$J6nedueOD3J3OeDW8YDhbOswTZHT9v9GxFLFOEeNSsClA.WFsZUeG'
-readonly KO_TEAM_NAME="Dutypark Demo 2026"
-readonly EN_TEAM_NAME="Dutypark English Demo 2026"
-readonly KO_WARD_TEAM_NAME="Dutypark Ward Demo 2026"
-readonly EN_WARD_TEAM_NAME="Dutypark English Ward Demo 2026"
+readonly KO_TEAM_NAME="브랜드 디자인팀"
+readonly EN_TEAM_NAME="Brand Design"
+readonly KO_WARD_TEAM_NAME="3병동 간호팀"
+readonly EN_WARD_TEAM_NAME="Ward 3 Nurses"
 readonly KO_OWNER_EMAIL="demo.seoa@dutypark.local"
 readonly EN_OWNER_EMAIL="demo.en.emma@dutypark.local"
 readonly EN_WARD_ADMIN_EMAIL="demo.en.noah@dutypark.local"
-readonly CAPTURE_DATE="2026-11-28"
+readonly CAPTURE_DATE="2026-12-23"
 readonly ENGLISH_CALENDAR_MONTH="2026-11"
 
 readonly -a KO_MEMBERS=(
@@ -53,7 +53,8 @@ readonly -a EN_MEMBERS=(
     "Ava Panda|demo.en.ava@dutypark.local|nari-peach-red-panda.png"
 )
 
-readonly -a KO_DATES=(
+# Both the English November grid and the current December grid.
+readonly -a DUTY_DATES=(
     "2026-11-01" "2026-11-02" "2026-11-03" "2026-11-04"
     "2026-11-05" "2026-11-06" "2026-11-07" "2026-11-08"
     "2026-11-09" "2026-11-10" "2026-11-11" "2026-11-12"
@@ -62,37 +63,34 @@ readonly -a KO_DATES=(
     "2026-11-21" "2026-11-22" "2026-11-23" "2026-11-24"
     "2026-11-25" "2026-11-26" "2026-11-27" "2026-11-28"
     "2026-11-29" "2026-11-30" "2026-12-01" "2026-12-02"
-    "2026-12-03" "2026-12-04" "2026-12-05"
-)
-readonly -a EN_DATES=(
-    "2026-11-01" "2026-11-02" "2026-11-03" "2026-11-04"
-    "2026-11-05" "2026-11-06" "2026-11-07" "2026-11-08"
-    "2026-11-09" "2026-11-10" "2026-11-11" "2026-11-12"
-    "2026-11-13" "2026-11-14" "2026-11-15" "2026-11-16"
-    "2026-11-17" "2026-11-18" "2026-11-19" "2026-11-20"
-    "2026-11-21" "2026-11-22" "2026-11-23" "2026-11-24"
-    "2026-11-25" "2026-11-26" "2026-11-27" "2026-11-28"
-    "2026-11-29" "2026-11-30" "2026-12-01" "2026-12-02"
-    "2026-12-03" "2026-12-04" "2026-12-05"
+    "2026-12-03" "2026-12-04" "2026-12-05" "2026-12-06"
+    "2026-12-07" "2026-12-08" "2026-12-09" "2026-12-10"
+    "2026-12-11" "2026-12-12" "2026-12-13" "2026-12-14"
+    "2026-12-15" "2026-12-16" "2026-12-17" "2026-12-18"
+    "2026-12-19" "2026-12-20" "2026-12-21" "2026-12-22"
+    "2026-12-23" "2026-12-24" "2026-12-25" "2026-12-26"
+    "2026-12-27" "2026-12-28" "2026-12-29" "2026-12-30"
+    "2026-12-31" "2027-01-01" "2027-01-02"
 )
 
 # One roster per member, in KO_MEMBERS/EN_MEMBERS order, with one letter per
 # date above (2026-11-01 is a Sunday). W is an office work day; D, E, and N are
 # the ward's day, evening, and night shifts; O is the team's default OFF and
-# stores no duty row. The office rosters are weekdays only, with one day of
-# annual leave on 2026-11-13. The ward rosters run blocks of shifts, end every
+# stores no duty row. The office rosters are weekdays only, without Christmas
+# and New Year's Day, and the owner takes annual leave on 2026-11-13,
+# 2026-12-28, and 2026-12-29. The ward rosters run blocks of shifts, end every
 # night block with at least two OFF days, never go from Evening to Day or Day
-# to Night, give each nurse 8-9 OFF days in November, and cover every day with
+# to Night, give each nurse 8-10 OFF days a month, and cover every day with
 # Day >= Evening >= Night >= 1.
 readonly -a DUTY_ROSTERS=(
-    "OWWWWWOOWWWWOOOWWWWWOOWWWWWOOWWWWWO"
-    "OWWWWWOOWWWWWOOWWWWWOOWWWWWOOWWWWWO"
-    "DDDDODDDODDOEENNOODDDONNNOOEEEONNNO"
-    "DDOEENNNOODDDOEENNOODDDODDDDOEEOEEN"
-    "DODDDEEODDEEODDOEENNOODDONNNOODDDDE"
-    "OEEEODDONNNOODDDODDDEEODDDDONNNOODD"
-    "EENNNOODDODDDDODDOEENNOOEEEODDDEEOE"
-    "NNOODDOEEEONNNOODDODDDEEOODDDDODDDD"
+    "OWWWWWOOWWWWOOOWWWWWOOWWWWWOOWWWWWOOWWWWWOOWWWWWOOWWWWOOOOOWWOO"
+    "OWWWWWOOWWWWWOOWWWWWOOWWWWWOOWWWWWOOWWWWWOOWWWWWOOWWWWOOOWWWWOO"
+    "DDDDODDDODDOEENNOODDDONNNOOEEEONNNOOEEEEONNOOEEEEEODDDDDODEENNO"
+    "DDOEENNNOODDDOEENNOODDDODDDDOEEOEENNNOODDDDDODDDDODENNOODDDDODD"
+    "DODDDEEODDEEODDOEENNOODDONNNOODDDDEODDENNOOODEENNOODEEOEEENNOOO"
+    "OEEEODDONNNOODDDODDDEEODDDDONNNOODDDDODEEODEENNOODEOODEENNOODDE"
+    "EENNNOODDODDDDODDOEENNOOEEEODDDEEOEEONNOOEENNOODDDDODENNOODDEEN"
+    "NNOODDOEEEONNNOODDODDDEEOODDDDODDDDDODDDDDODDDDOONNNOODDDDDODDD"
 )
 
 CLEANUP_FILES=()
@@ -573,8 +571,6 @@ populate_locale() {
     eval "emails=(\"\${${emails_name}[@]}\")"
     eval "names=(\"\${${names_name}[@]}\")"
     eval "avatars=(\"\${${avatars_name}[@]}\")"
-    local -a dates
-    if [[ "$locale" == "ko" ]]; then dates=("${KO_DATES[@]}"); else dates=("${EN_DATES[@]}"); fi
     local owner_id="${ids[0]}" owner_cookie friend_cookie
     owner_cookie=$(mktemp "${TMPDIR:-/tmp}/dutypark-demo-owner.XXXXXX")
     cleanup_file "$owner_cookie"
@@ -587,28 +583,28 @@ populate_locale() {
         upload_avatar "$email" "$avatar" "$friend_cookie"
         login "$email" "$friend_cookie"
         if [[ "$locale" == "ko" ]]; then
-            schedule_id=$(create_schedule "$id" "$friend_cookie" '오늘의 집중 시간' '하루의 중요한 흐름을 가볍게 정리해요.' '2026-11-25T09:00:00' '2026-11-25T10:00:00' 'FRIENDS')
-            create_schedule "$id" "$friend_cookie" '점심 산책과 리프레시' '잠시 화면을 내려놓고 산책해요.' '2026-11-25T12:30:00' '2026-11-25T13:15:00' 'FRIENDS' >/dev/null
-            create_schedule "$id" "$friend_cookie" '저녁 약속 준비' '오늘의 약속을 차분히 준비해요.' '2026-11-25T18:30:00' '2026-11-25T19:30:00' 'PUBLIC' >/dev/null
-            create_schedule "$id" "$friend_cookie" '내일을 위한 메모' '내일 해야 할 일을 미리 적어두어요.' '2026-11-26T09:30:00' '2026-11-26T10:00:00' 'FRIENDS' >/dev/null
-            create_schedule "$id" "$friend_cookie" '친구와 함께하는 시간' '서로의 일정을 확인하고 약속을 맞춰요.' '2026-11-27T14:00:00' '2026-11-27T15:00:00' 'FRIENDS' >/dev/null
-            create_schedule "$id" "$friend_cookie" '주말 루틴 점검' '이번 주를 돌아보고 다음 주를 준비해요.' '2026-11-28T11:00:00' '2026-11-28T11:45:00' 'PUBLIC' >/dev/null
-            create_schedule "$id" "$friend_cookie" '마음 챙김 시간' '조금 느리게 쉬어가는 시간이에요.' '2026-11-29T16:00:00' '2026-11-29T17:00:00' 'FRIENDS' >/dev/null
-            create_schedule "$id" "$friend_cookie" '월말 계획 정리' '새로운 한 주의 계획을 정리해요.' '2026-11-30T20:00:00' '2026-11-30T21:00:00' 'FRIENDS' >/dev/null
-            create_schedule "$id" "$friend_cookie" '11월 집중 스프린트' '11월 계획을 위한 집중 시간이에요.' '2026-11-03T09:00:00' '2026-11-03T10:00:00' 'FRIENDS' >/dev/null
-            create_schedule "$id" "$friend_cookie" '11월 팀 싱크' '다음 목표를 함께 맞춰요.' '2026-11-05T14:00:00' '2026-11-05T15:00:00' 'PUBLIC' >/dev/null
-            create_schedule "$id" "$friend_cookie" '창작 스튜디오 시간' '아이디어를 차근차근 키워가요.' '2026-11-08T16:00:00' '2026-11-08T17:00:00' 'FRIENDS' >/dev/null
-            create_schedule "$id" "$friend_cookie" '월 중간 점검' '잘 되고 있는 것과 바꿀 것을 살펴봐요.' '2026-11-12T10:00:00' '2026-11-12T10:30:00' 'FRIENDS' >/dev/null
-            create_schedule "$id" "$friend_cookie" '친구들과 저녁 식사' '따뜻한 저녁을 함께 보내요.' '2026-11-15T18:00:00' '2026-11-15T20:00:00' 'PUBLIC' >/dev/null
-            create_schedule "$id" "$friend_cookie" '배움의 시간' '유용한 것을 배우는 시간을 가져요.' '2026-11-18T19:00:00' '2026-11-18T20:00:00' 'FRIENDS' >/dev/null
-            create_schedule "$id" "$friend_cookie" '11월 산책' '계절을 느끼며 천천히 걸어요.' '2026-11-21T11:00:00' '2026-11-21T12:00:00' 'PUBLIC' >/dev/null
-            create_schedule "$id" "$friend_cookie" '월말 돌아보기' '12월이 오기 전에 이번 달을 기록해요.' '2026-11-25T20:00:00' '2026-11-25T21:00:00' 'FRIENDS' >/dev/null
-            create_todo "$friend_cookie" '이번 주 우선순위 정리' '가장 중요한 일 세 가지를 골라요.' 'TODO' '2026-11-27' >/dev/null
-            todo_id=$(create_todo "$friend_cookie" '진행 중인 일정 확인' '친구들과 공유한 약속을 확인해요.' 'IN_PROGRESS' '2026-11-28')
-            create_todo "$friend_cookie" '완료한 일 돌아보기' '이번 주에 해낸 일을 기록해요.' 'DONE' '2026-11-24' >/dev/null
-            create_todo "$friend_cookie" '다음 주 준비하기' '새로운 주를 가볍게 시작할 준비를 해요.' 'TODO' '2026-11-30' >/dev/null
-            create_dday_if_missing "$id" "$friend_cookie" '겨울 휴가 시작' '2026-12-14' false
-            create_dday_if_missing "$id" "$friend_cookie" '새로운 계절을 맞이하는 날' '2026-12-01' false
+            schedule_id=$(create_schedule "$id" "$friend_cookie" '오늘의 집중 시간' '하루의 중요한 흐름을 가볍게 정리해요.' '2026-12-21T09:00:00' '2026-12-21T10:00:00' 'FRIENDS')
+            create_schedule "$id" "$friend_cookie" '점심 산책과 리프레시' '잠시 화면을 내려놓고 산책해요.' '2026-12-21T12:30:00' '2026-12-21T13:15:00' 'FRIENDS' >/dev/null
+            create_schedule "$id" "$friend_cookie" '저녁 약속 준비' '오늘의 약속을 차분히 준비해요.' '2026-12-21T18:30:00' '2026-12-21T19:30:00' 'PUBLIC' >/dev/null
+            create_schedule "$id" "$friend_cookie" '내일을 위한 메모' '내일 해야 할 일을 미리 적어두어요.' '2026-12-22T09:30:00' '2026-12-22T10:00:00' 'FRIENDS' >/dev/null
+            create_schedule "$id" "$friend_cookie" '친구와 함께하는 시간' '서로의 일정을 확인하고 약속을 맞춰요.' '2026-12-23T14:00:00' '2026-12-23T15:00:00' 'FRIENDS' >/dev/null
+            create_schedule "$id" "$friend_cookie" '주말 루틴 점검' '이번 주를 돌아보고 다음 주를 준비해요.' '2026-12-26T11:00:00' '2026-12-26T11:45:00' 'PUBLIC' >/dev/null
+            create_schedule "$id" "$friend_cookie" '마음 챙김 시간' '조금 느리게 쉬어가는 시간이에요.' '2026-12-27T16:00:00' '2026-12-27T17:00:00' 'FRIENDS' >/dev/null
+            create_schedule "$id" "$friend_cookie" '월말 계획 정리' '새로운 한 주의 계획을 정리해요.' '2026-12-28T20:00:00' '2026-12-28T21:00:00' 'FRIENDS' >/dev/null
+            create_schedule "$id" "$friend_cookie" '12월 집중 스프린트' '12월 계획을 위한 집중 시간이에요.' '2026-12-01T09:00:00' '2026-12-01T10:00:00' 'FRIENDS' >/dev/null
+            create_schedule "$id" "$friend_cookie" '12월 팀 싱크' '다음 목표를 함께 맞춰요.' '2026-12-03T14:00:00' '2026-12-03T15:00:00' 'PUBLIC' >/dev/null
+            create_schedule "$id" "$friend_cookie" '창작 스튜디오 시간' '아이디어를 차근차근 키워가요.' '2026-12-06T16:00:00' '2026-12-06T17:00:00' 'FRIENDS' >/dev/null
+            create_schedule "$id" "$friend_cookie" '월 중간 점검' '잘 되고 있는 것과 바꿀 것을 살펴봐요.' '2026-12-10T10:00:00' '2026-12-10T10:30:00' 'FRIENDS' >/dev/null
+            create_schedule "$id" "$friend_cookie" '친구들과 저녁 식사' '따뜻한 저녁을 함께 보내요.' '2026-12-13T18:00:00' '2026-12-13T20:00:00' 'PUBLIC' >/dev/null
+            create_schedule "$id" "$friend_cookie" '배움의 시간' '유용한 것을 배우는 시간을 가져요.' '2026-12-16T19:00:00' '2026-12-16T20:00:00' 'FRIENDS' >/dev/null
+            create_schedule "$id" "$friend_cookie" '12월 산책' '계절을 느끼며 천천히 걸어요.' '2026-12-19T11:00:00' '2026-12-19T12:00:00' 'PUBLIC' >/dev/null
+            create_schedule "$id" "$friend_cookie" '월말 돌아보기' '새해가 오기 전에 이번 달을 기록해요.' '2026-12-30T20:00:00' '2026-12-30T21:00:00' 'FRIENDS' >/dev/null
+            create_todo "$friend_cookie" '이번 주 우선순위 정리' '가장 중요한 일 세 가지를 골라요.' 'TODO' '2026-12-24' >/dev/null
+            todo_id=$(create_todo "$friend_cookie" '진행 중인 일정 확인' '친구들과 공유한 약속을 확인해요.' 'IN_PROGRESS' '2026-12-23')
+            create_todo "$friend_cookie" '완료한 일 돌아보기' '이번 주에 해낸 일을 기록해요.' 'DONE' '2026-12-21' >/dev/null
+            create_todo "$friend_cookie" '다음 주 준비하기' '새로운 주를 가볍게 시작할 준비를 해요.' 'TODO' '2026-12-28' >/dev/null
+            create_dday_if_missing "$id" "$friend_cookie" '겨울 휴가 시작' '2026-12-28' false
+            create_dday_if_missing "$id" "$friend_cookie" '새로운 계절을 맞이하는 날' '2027-03-01' false
         else
             schedule_id=$(create_schedule "$id" "$friend_cookie" 'Morning focus block' 'Plan the most important part of the day.' '2026-11-25T09:00:00' '2026-11-25T10:00:00' 'FRIENDS')
             create_schedule "$id" "$friend_cookie" 'Lunch walk and reset' 'A short walk to reset before the afternoon.' '2026-11-25T12:30:00' '2026-11-25T13:15:00' 'FRIENDS' >/dev/null
@@ -626,12 +622,13 @@ populate_locale() {
             create_schedule "$id" "$friend_cookie" 'Learning hour' 'Set aside time to learn something useful.' '2026-11-18T19:00:00' '2026-11-18T20:00:00' 'FRIENDS' >/dev/null
             create_schedule "$id" "$friend_cookie" 'November walk' 'Take a breath and enjoy the season.' '2026-11-21T11:00:00' '2026-11-21T12:00:00' 'PUBLIC' >/dev/null
             create_schedule "$id" "$friend_cookie" 'Month-end reflection' 'Capture the highlights before December.' '2026-11-25T20:00:00' '2026-11-25T21:00:00' 'FRIENDS' >/dev/null
-            create_todo "$friend_cookie" 'Plan this week' 'Choose the three tasks that matter most.' 'TODO' '2026-11-27' >/dev/null
-            todo_id=$(create_todo "$friend_cookie" 'Review shared plans' 'Check the plans shared with friends.' 'IN_PROGRESS' '2026-11-28')
-            create_todo "$friend_cookie" 'Celebrate completed work' 'Write down what went well this week.' 'DONE' '2026-11-24' >/dev/null
-            create_todo "$friend_cookie" 'Prepare next week' 'Start the next week with a light plan.' 'TODO' '2026-11-30' >/dev/null
-            create_dday_if_missing "$id" "$friend_cookie" 'Winter getaway' '2026-12-14' false
-            create_dday_if_missing "$id" "$friend_cookie" 'New season begins' '2026-12-01' false
+            create_schedule "$id" "$friend_cookie" 'Shared coffee break' 'Make space for a friendly check-in.' '2026-12-23T14:00:00' '2026-12-23T15:00:00' 'FRIENDS' >/dev/null
+            create_todo "$friend_cookie" 'Plan this week' 'Choose the three tasks that matter most.' 'TODO' '2026-12-24' >/dev/null
+            todo_id=$(create_todo "$friend_cookie" 'Review shared plans' 'Check the plans shared with friends.' 'IN_PROGRESS' '2026-12-23')
+            create_todo "$friend_cookie" 'Celebrate completed work' 'Write down what went well this week.' 'DONE' '2026-12-21' >/dev/null
+            create_todo "$friend_cookie" 'Prepare next week' 'Start the next week with a light plan.' 'TODO' '2026-12-28' >/dev/null
+            create_dday_if_missing "$id" "$friend_cookie" 'Winter getaway' '2026-12-28' false
+            create_dday_if_missing "$id" "$friend_cookie" 'New season begins' '2027-03-01' false
         fi
         if [[ "$id" == "$owner_id" ]]; then
             owner_primary_schedule_id="$schedule_id"
@@ -658,13 +655,13 @@ populate_locale() {
     local ward_admin_id="${ids[2]}"
     login "${emails[2]}" "$friend_cookie"
     if [[ "$locale" == "ko" ]]; then
-        create_team_schedule_if_missing "$ward_team_id" "$ward_admin_id" "$friend_cookie" '병동 컨퍼런스' '이번 주 환자 케어 사례를 함께 나눠요.' '2026-11-25T15:00:00' '2026-11-25T16:00:00'
-        create_team_schedule_if_missing "$ward_team_id" "$ward_admin_id" "$friend_cookie" '감염관리 교육' '근무 전후로 참석할 수 있게 두 번 진행해요.' '2026-11-26T12:00:00' '2026-11-26T13:00:00'
-        create_team_schedule_if_missing "$ward_team_id" "$ward_admin_id" "$friend_cookie" '월말 물품 점검' '병동 소모품과 장비를 함께 확인해요.' '2026-11-30T17:00:00' '2026-11-30T18:00:00'
-        create_team_schedule_if_missing "$ward_team_id" "$ward_admin_id" "$friend_cookie" '12월 근무표 공지' '다음 달 근무표를 확인하고 교환 신청을 받아요.' '2026-12-01T10:00:00' '2026-12-01T11:00:00'
-        create_team_schedule_if_missing "$ward_team_id" "$ward_admin_id" "$friend_cookie" '11월 근무표 확정' '이번 달 근무와 휴무를 확정했어요.' '2026-11-01T10:00:00' '2026-11-01T11:00:00'
+        create_team_schedule_if_missing "$ward_team_id" "$ward_admin_id" "$friend_cookie" '병동 컨퍼런스' '이번 주 환자 케어 사례를 함께 나눠요.' '2026-12-23T15:00:00' '2026-12-23T16:00:00'
+        create_team_schedule_if_missing "$ward_team_id" "$ward_admin_id" "$friend_cookie" '감염관리 교육' '근무 전후로 참석할 수 있게 두 번 진행해요.' '2026-12-24T12:00:00' '2026-12-24T13:00:00'
+        create_team_schedule_if_missing "$ward_team_id" "$ward_admin_id" "$friend_cookie" '월말 물품 점검' '병동 소모품과 장비를 함께 확인해요.' '2026-12-28T17:00:00' '2026-12-28T18:00:00'
+        create_team_schedule_if_missing "$ward_team_id" "$ward_admin_id" "$friend_cookie" '1월 근무표 공지' '다음 달 근무표를 확인하고 교환 신청을 받아요.' '2026-12-29T10:00:00' '2026-12-29T11:00:00'
+        create_team_schedule_if_missing "$ward_team_id" "$ward_admin_id" "$friend_cookie" '12월 근무표 확정' '이번 달 근무와 휴무를 확정했어요.' '2026-12-01T10:00:00' '2026-12-01T11:00:00'
     else
-        create_team_schedule_if_missing "$ward_team_id" "$ward_admin_id" "$friend_cookie" 'Ward conference' 'Share patient care cases from the week.' '2026-11-25T15:00:00' '2026-11-25T16:00:00'
+        create_team_schedule_if_missing "$ward_team_id" "$ward_admin_id" "$friend_cookie" 'Ward conference' 'Share patient care cases from the week.' '2026-11-23T15:00:00' '2026-11-23T16:00:00'
         create_team_schedule_if_missing "$ward_team_id" "$ward_admin_id" "$friend_cookie" 'Infection control training' 'Two sessions so every shift can attend.' '2026-11-26T12:00:00' '2026-11-26T13:00:00'
         create_team_schedule_if_missing "$ward_team_id" "$ward_admin_id" "$friend_cookie" 'Month-end supply check' 'Review ward supplies and equipment together.' '2026-11-30T17:00:00' '2026-11-30T18:00:00'
         create_team_schedule_if_missing "$ward_team_id" "$ward_admin_id" "$friend_cookie" 'November roster set' 'Shifts and days off for the month are final.' '2026-11-01T10:00:00' '2026-11-01T11:00:00'
@@ -676,13 +673,14 @@ populate_locale() {
 insert_duties() {
     local locale="$1"; shift
     local ids_name="$1"
-    local -a ids dates
+    local -a ids
+    local -a dates=("${DUTY_DATES[@]}")
     eval "ids=(\"\${${ids_name}[@]}\")"
     local work_name day_name evening_name night_name
     if [[ "$locale" == "ko" ]]; then
-        dates=("${KO_DATES[@]}"); work_name='출근'; day_name='데이'; evening_name='이브'; night_name='나이트'
+        work_name='출근'; day_name='데이'; evening_name='이브'; night_name='나이트'
     else
-        dates=("${EN_DATES[@]}"); work_name='Work'; day_name='Day'; evening_name='Evening'; night_name='Night'
+        work_name='Work'; day_name='Day'; evening_name='Evening'; night_name='Night'
     fi
     local duties_sql=$(mktemp "${TMPDIR:-/tmp}/dutypark-demo-duties.XXXXXX.sql")
     cleanup_file "$duties_sql"
@@ -782,7 +780,7 @@ ko_schedule_count=$(run_sql "SELECT COUNT(*) FROM schedule WHERE member_id IN ($
 en_schedule_count=$(run_sql "SELECT COUNT(*) FROM schedule WHERE member_id IN (${en_member_ids});")
 ko_todo_count_db=$(run_sql "SELECT COUNT(*) FROM todo WHERE member_id IN (${ko_member_ids});")
 en_todo_count_db=$(run_sql "SELECT COUNT(*) FROM todo WHERE member_id IN (${en_member_ids});")
-ko_duty_count=$(run_sql "SELECT COUNT(*) FROM duty WHERE member_id IN (${ko_member_ids}) AND duty_date BETWEEN '2026-11-01' AND '2026-11-30';")
+ko_duty_count=$(run_sql "SELECT COUNT(*) FROM duty WHERE member_id IN (${ko_member_ids}) AND duty_date BETWEEN '2026-12-01' AND '2026-12-31';")
 en_duty_count=$(run_sql "SELECT COUNT(*) FROM duty WHERE member_id IN (${en_member_ids}) AND duty_date BETWEEN '2026-11-01' AND '2026-11-30';")
 
 jq -n \

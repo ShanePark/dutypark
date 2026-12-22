@@ -19,18 +19,16 @@ scripts/compose-app-store-screenshots.sh docs/app-store/manifests/en.json
 ```
 
 The current submission set contains six screens per locale: Home, Calendar,
-Todo, Team, Social, and D-Day. The checked-in manifests are
+To-do, Team, Social, and D-Day. The checked-in manifests are
 `manifests/ko.json` and `manifests/en.json`; their outputs are written to
 `final/ko/01-home.png` through `06-dday.png` and the matching English paths.
 `more.png` is retained as a raw capture for future selection but is not part of
-the six-screen App Store set. Both localized final sets show app version 1.3.3
-(see the metadata below). The app has changed visibly since then, for example
-the English tab and board now read "To-do" instead of "Todo", so recapture both
-locales before the next screenshot update. The English raw captures use the
-Emma Moon demo account and English sample data.
+the six-screen App Store set. Both localized final sets show app version 1.5.1
+(see the metadata below). The English raw captures use the Emma Moon demo
+account and English sample data.
 Its Calendar, Team, and D-Day screens select the holiday-free November 2026
 fixture so the English submission set contains no Korean public-holiday labels.
-Home, Calendar, Todo, Social, and D-Day come from the office-worker owner
+Home, Calendar, To-do, Social, and D-Day come from the office-worker owner
 account. The Team screen comes from the ward admin account
 (`demo.doyoon@dutypark.local` or `demo.en.noah@dutypark.local`), so it shows a
 three-shift nurse rotation; see `docs/demo/README.md` for the demo data.
@@ -38,14 +36,14 @@ three-shift nurse rotation; see `docs/demo/README.md` for the demo data.
 Capture metadata for the current files:
 
 ```text
-Capture date: 2026-11-28 (Asia/Seoul)
+Capture date: 2026-12-23 (Asia/Seoul)
 Device: iPhone 17 Pro Max
 OS: iOS 27.0
-Xcode: 27.2
-App: 1.3.3 (1)
+Xcode: 27.3
+App: 1.5.1 (1), Debug build with the App Store icon
 Canvas: 1320x2868 portrait
 Account: local dutypark_demo (Team: ward admin)
-Source commit: c1f92fef (plus working tree)
+Source commit: 4ff58a09b (plus the capture test and demo data changes)
 Capture API: http://localhost:8081/api/
 Source: actual app capture, not generated UI
 Status bar: simctl override, 9:41, full bars, charged
@@ -88,7 +86,10 @@ back to the base name while still rejecting duplicate base names. After an
 explicitly requested UI-test run, point the Debug simulator build at the
 isolated demo backend and then extract the attachments with the repository
 script. Boot the capture simulator first and override its status bar so every
-capture shows the same clean status bar:
+capture shows the same clean status bar. Debug builds use the DEV-ribboned
+`AppIconDev`, which the Home header also shows, so the command selects the App
+Store icon. It sets the icon through a per-target variable because the Kakao SDK
+package targets fail to build with an app icon name:
 
 ```sh
 CAPTURE_SIM=<UDID of the iPhone 17 Pro Max capture simulator>
@@ -104,6 +105,8 @@ xcodebuild -project ios/Dutypark.xcodeproj \
   -resultBundlePath /tmp/dutypark-appstore-capture.xcresult \
   CODE_SIGNING_ALLOWED=NO \
   API_BASE_URL='http://localhost:8081/api/' \
+  'ASSETCATALOG_COMPILER_APPICON_NAME=$(CAPTURE_ICON_$(TARGET_NAME))' \
+  CAPTURE_ICON_Dutypark=AppIcon \
   -only-testing:DutyparkUITests/DemoAppStoreCaptureUITests test
 scripts/extract-app-store-captures.sh \
   --result /tmp/dutypark-appstore-capture.xcresult \
