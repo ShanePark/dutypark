@@ -117,6 +117,9 @@ retry. A 401 stops the drain without recording a retry.
 or expires within 60 seconds. After a 401 it refreshes once and repeats the
 request once, and a 401 that remains goes to `SessionStore`, which ends the
 session. An impersonated session is never refreshed.
+A failed account switch or return keeps the current account while its cookies are
+unchanged. If the server accepted the change but the new account can't be loaded, or
+the switch has expired, the app shows the retry screen instead of signing out.
 Logging out or switching accounts purges that account's cache and outbox, and
 authentication-generation guards prevent in-flight work from crossing into a
 different account. Offline mode does not provide conflict-free update/delete

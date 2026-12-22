@@ -162,13 +162,19 @@ struct AppRootView: View {
                         session.dismissAuthenticationTransitionFailure()
                     }
                 }
-            )
-        ) {
+            ),
+            presenting: session.authenticationTransitionFailure
+        ) { _ in
             Button("auth.transition.failure.ok", role: .cancel) {
                 session.dismissAuthenticationTransitionFailure()
             }
-        } message: {
-            Text("auth.transition.failure.message")
+        } message: { failure in
+            switch failure {
+            case .impersonationFailed:
+                Text("auth.transition.failure.message")
+            case .returnFailed:
+                Text("auth.transition.returnFailure.message")
+            }
         }
     }
 

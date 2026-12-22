@@ -320,7 +320,9 @@ struct MyInfoView: View {
                 SettingsLocalization.text(key)
             }
         }
-        .disabled(model.isWorking || confirmationAction.isWorking)
+        .disabled(
+            model.isWorking || confirmationAction.isWorking || session.isReturningToOriginalAccount
+        )
     }
 
     @ViewBuilder
@@ -704,15 +706,7 @@ struct MyInfoView: View {
         SettingsCard(title: "settings.managed.title", icon: "person.2") {
             if case .authenticated(let loginMember) = session.state, loginMember.isImpersonating {
                 Button {
-                    Task {
-                        do {
-                            try await model.restoreImpersonation()
-                            try await session.finishExternalLogin(emitsHaptic: false)
-                            DPHapticCenter.shared.emit(.success)
-                        } catch {
-                            DPHapticCenter.shared.emit(.error)
-                        }
-                    }
+                    Task { await session.restoreOriginalAccount() }
                 } label: {
                     Label(SettingsLocalization.string("settings.managed.restore"), systemImage: "arrow.uturn.backward")
                         .frame(maxWidth: .infinity)
@@ -744,6 +738,7 @@ struct MyInfoView: View {
                     }
                     .buttonStyle(.plain)
                     .foregroundStyle(DPColor.accent)
+                    .accessibilityLabel(SettingsLocalization.string("settings.managed.switch"))
                 }
                 .padding(DPSpacing.compact)
                 .background(DPColor.backgroundSecondary, in: RoundedRectangle(cornerRadius: DPRadius.standard))
@@ -1190,6 +1185,11 @@ struct MyInfoView: View {
                 } catch {
                     DPHapticCenter.shared.emit(.error)
                     confirmationAction.finish()
+                    // Otherwise the sign-out alert or the retry screen reports it.
+                    guard case .authenticated = session.state else { return }
+                    model.noticeIsError = true
+                    model.noticeKey = "settings.managed.switchFailed"
+                    dismiss()
                     return
                 }
             case .session(.session(let token)):

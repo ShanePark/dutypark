@@ -76,21 +76,20 @@ nonisolated struct AuthService: Sendable {
         }
     }
 
-    func impersonate(memberId: Int64) async throws -> (LoginMember, expiresIn: Int) {
+    /// Once this returns, the stored cookies belong to the managed account.
+    /// - Returns: The seconds until the switch expires.
+    func impersonate(memberId: Int64) async throws -> Int {
         let response: TokenResponse = try await client.request(
             "auth/impersonate/\(memberId)",
             method: .post,
-            body: EmptyRequest(),
-            retryingAfterUnauthorized: false
+            body: EmptyRequest()
         )
         await client.setImpersonating(true)
-        guard let member = try await status() else {
-            throw APIError.invalidResponse
-        }
-        return (member, response.expiresIn)
+        return response.expiresIn
     }
 
-    func restoreOriginalAccount() async throws -> LoginMember {
+    /// Once this returns, the stored cookies belong to the original account.
+    func restoreOriginalAccount() async throws {
         do {
             let _: TokenResponse = try await client.request(
                 "auth/restore",
@@ -109,10 +108,6 @@ nonisolated struct AuthService: Sendable {
             )
         }
         await client.setImpersonating(false)
-        guard let member = try await status() else {
-            throw APIError.invalidResponse
-        }
-        return member
     }
 
     func setImpersonating(_ value: Bool) async {

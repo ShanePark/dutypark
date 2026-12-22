@@ -75,6 +75,11 @@
     "en": "Couldn't switch accounts",
     "ios": ["Localizable/auth.transition.failure.title"]
   },
+  "Localizable/auth.transition.returnFailure.message": {
+    "ko": "내 계정으로 돌아가지 못했습니다. 잠시 후 다시 시도해 주세요.",
+    "en": "Couldn't return to your account. Please try again later.",
+    "ios": ["Localizable/auth.transition.returnFailure.message"]
+  },
   "Localizable/common.keyboard.done": {
     "ko": "완료",
     "en": "Done",

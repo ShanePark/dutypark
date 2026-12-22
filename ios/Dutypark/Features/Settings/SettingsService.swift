@@ -336,10 +336,6 @@ nonisolated struct SettingsService: AccountDeletionServicing, AccountDeletionSta
         _ = try await client.data("auth/impersonate/\(memberID)", method: .post)
     }
 
-    func restoreImpersonation() async throws {
-        _ = try await client.data("auth/restore", method: .post)
-    }
-
     func changePassword(_ request: PasswordChangeRequest) async throws {
         let body = try JSONEncoder().encode(request)
         _ = try await client.data(

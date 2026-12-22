@@ -2017,6 +2017,22 @@
         }
       }
     },
+    "settings.managed.switchFailed" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't switch accounts."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "계정 전환에 실패했습니다."
+          }
+        }
+      }
+    },
     "settings.managed.switchMessage" : {
       "localizations" : {
         "en" : {

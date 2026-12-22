@@ -10,7 +10,7 @@ final class APIClientAuthTests: XCTestCase {
         URLProtocolStub.handler = nil
         URLProtocolStub.error = nil
         URLProtocolStub.deliversAsynchronously = false
-        HTTPCookieStorage.shared.cookies?.forEach(HTTPCookieStorage.shared.deleteCookie)
+        Self.deleteCookies()
         super.tearDown()
     }
 
@@ -929,6 +929,194 @@ final class APIClientAuthTests: XCTestCase {
         XCTAssertEqual(store.state, .authenticated(Self.testMember))
         XCTAssertNil(store.impersonationExpiresAt)
         XCTAssertFalse(paths.values.contains("/api/auth/logout"))
+    }
+
+    @MainActor
+    func testFailedReturnKeepsTheManagedAccountForAnotherAttempt() async throws {
+        for failure in [AccountSwitchFailure.offline, .server(503)] {
+            Self.deleteCookies()
+            let purged = SessionBoundaryProbe()
+            let client = makeClient()
+            let store = try await makeImpersonatingStore(client: client, localDataPurger: purged)
+            let paths = Self.stubAccountSwitch(restoreStatus: failure.status)
+            URLProtocolStub.error = failure.error
+
+            await store.restoreOriginalAccount()
+
+            XCTAssertEqual(store.state, .authenticated(Self.managedMember), "\(failure)")
+            XCTAssertEqual(store.authenticationTransitionFailure, .returnFailed, "\(failure)")
+            XCTAssertNotNil(store.impersonationExpiresAt, "\(failure)")
+            XCTAssertTrue(Self.hasRefreshCookie, "\(failure)")
+            let purgedMemberIDs = await purged.memberIDs()
+            XCTAssertEqual(purgedMemberIDs, [], "\(failure)")
+
+            URLProtocolStub.error = nil
+            _ = Self.stubAccountSwitch()
+            await store.restoreOriginalAccount()
+
+            XCTAssertEqual(store.state, .authenticated(Self.testMember), "\(failure)")
+            XCTAssertNil(store.authenticationTransitionFailure, "\(failure)")
+            XCTAssertFalse(paths.values.contains("/api/auth/logout"), "\(failure)")
+        }
+    }
+
+    /// The expiry timer does nothing while a return is in flight, so the return has to notice it.
+    @MainActor
+    func testReturnFailingAfterTheSwitchExpiredOffersARetry() async throws {
+        let store = try await makeImpersonatingStore(expiresAt: Date().addingTimeInterval(0.1))
+        let paths = Self.stubAccountSwitch(restoreStatus: 503, onRestore: {
+            Thread.sleep(forTimeInterval: 0.3)
+        })
+        URLProtocolStub.deliversAsynchronously = true
+
+        await store.restoreOriginalAccount()
+
+        XCTAssertEqual(store.state, .restoreFailed)
+        XCTAssertTrue(Self.hasRefreshCookie)
+        XCTAssertFalse(paths.values.contains("/api/auth/logout"))
+    }
+
+    @MainActor
+    func testConnectionLostAfterTheReturnWasAcceptedOffersARetry() async throws {
+        let purged = SessionBoundaryProbe()
+        let store = try await makeImpersonatingStore(localDataPurger: purged)
+        let paths = Self.stubAccountSwitch(statusStatus: 503)
+
+        await store.restoreOriginalAccount()
+
+        XCTAssertEqual(store.state, .restoreFailed)
+        XCTAssertTrue(Self.hasRefreshCookie)
+        let purgedMemberIDs = await purged.memberIDs()
+        XCTAssertEqual(purgedMemberIDs, [2])
+        XCTAssertFalse(paths.values.contains("/api/auth/logout"))
+
+        _ = Self.stubAccountSwitch()
+        await store.retryRestore()
+
+        XCTAssertEqual(store.state, .authenticated(Self.testMember))
+        XCTAssertNil(store.impersonationExpiresAt)
+    }
+
+    @MainActor
+    func testFailedSwitchKeepsTheOriginalAccount() async throws {
+        for failure in [AccountSwitchFailure.offline, .server(503), .server(403)] {
+            Self.deleteCookies()
+            let purged = SessionBoundaryProbe()
+            let store = try await makeOriginalStore(localDataPurger: purged)
+            let paths = Self.stubAccountSwitch(switchStatus: failure.status)
+            URLProtocolStub.error = failure.error
+
+            do {
+                try await store.impersonate(memberId: 2)
+                XCTFail("Expected the switch to fail for \(failure)")
+            } catch {}
+
+            XCTAssertEqual(store.state, .authenticated(Self.testMember), "\(failure)")
+            XCTAssertNil(store.authenticationTransitionFailure, "\(failure)")
+            XCTAssertNil(store.impersonationExpiresAt, "\(failure)")
+            XCTAssertTrue(Self.hasRefreshCookie, "\(failure)")
+            let purgedMemberIDs = await purged.memberIDs()
+            XCTAssertEqual(purgedMemberIDs, [], "\(failure)")
+            XCTAssertFalse(paths.values.contains("/api/auth/logout"), "\(failure)")
+
+            URLProtocolStub.error = nil
+            _ = Self.stubAccountSwitch()
+            try await store.impersonate(memberId: 2)
+
+            XCTAssertEqual(store.state, .authenticated(Self.managedMember), "\(failure)")
+        }
+    }
+
+    /// The switch suspends the session, so a later rejection must still reach the kept account.
+    @MainActor
+    func testAccountKeptAfterAFailedSwitchStillEndsWithItsSession() async throws {
+        let client = makeClient()
+        let store = try await makeOriginalStore(client: client)
+        _ = Self.stubAccountSwitch(switchStatus: 503)
+        try? await store.impersonate(memberId: 2)
+        XCTAssertEqual(store.state, .authenticated(Self.testMember))
+
+        try Self.storeCookie("access_token", value: "expired-access")
+        _ = Self.stubAccountSwitch(refreshStatus: 401)
+        let _: ValueResponse? = try? await client.request("protected")
+
+        XCTAssertEqual(store.state, .guest)
+    }
+
+    @MainActor
+    func testSwitchRefreshesAnExpiredAccessTokenFirst() async throws {
+        let store = try await makeOriginalStore()
+        try Self.storeCookie("access_token", value: "expired-access")
+        let paths = Self.stubAccountSwitch()
+
+        try await store.impersonate(memberId: 2)
+
+        XCTAssertEqual(store.state, .authenticated(Self.managedMember))
+        XCTAssertNotNil(store.impersonationExpiresAt)
+        XCTAssertEqual(paths.values, [
+            "/api/auth/impersonate/2",
+            "/api/auth/refresh",
+            "/api/auth/impersonate/2",
+            "/api/auth/status",
+        ])
+    }
+
+    @MainActor
+    func testSwitchBecomesGuestWhenTheOriginalSessionEnded() async throws {
+        let store = try await makeOriginalStore()
+        try Self.storeCookie("access_token", value: "expired-access")
+        _ = Self.stubAccountSwitch(refreshStatus: 401)
+
+        do {
+            try await store.impersonate(memberId: 2)
+            XCTFail("Expected the switch to fail")
+        } catch {}
+
+        XCTAssertEqual(store.state, .guest)
+        XCTAssertEqual(store.authenticationTransitionFailure, .impersonationFailed)
+        XCTAssertFalse(Self.hasRefreshCookie)
+    }
+
+    /// The refresh token belongs to the original account, so it must not renew a managed one.
+    @MainActor
+    func testFailedSwitchFromAManagedAccountNeverRefreshes() async throws {
+        let store = try await makeImpersonatingStore()
+        try Self.storeCookie("access_token", value: "expired-access")
+        let paths = Self.stubAccountSwitch()
+
+        do {
+            try await store.impersonate(memberId: 3)
+            XCTFail("Expected the switch to fail")
+        } catch {}
+
+        XCTAssertEqual(store.state, .authenticated(Self.managedMember))
+        XCTAssertEqual(paths.values, ["/api/auth/impersonate/3"])
+        XCTAssertTrue(Self.hasRefreshCookie)
+    }
+
+    @MainActor
+    func testConnectionLostAfterTheSwitchWasAcceptedOffersARetry() async throws {
+        let purged = SessionBoundaryProbe()
+        let store = try await makeOriginalStore(localDataPurger: purged)
+        let paths = Self.stubAccountSwitch(statusStatus: 503)
+
+        do {
+            try await store.impersonate(memberId: 2)
+            XCTFail("Expected the switch to fail")
+        } catch {}
+
+        XCTAssertEqual(store.state, .restoreFailed)
+        XCTAssertNil(store.authenticationTransitionFailure)
+        XCTAssertTrue(Self.hasRefreshCookie)
+        let purgedMemberIDs = await purged.memberIDs()
+        XCTAssertEqual(purgedMemberIDs, [1])
+        XCTAssertFalse(paths.values.contains("/api/auth/logout"))
+
+        _ = Self.stubAccountSwitch()
+        await store.retryRestore()
+
+        XCTAssertEqual(store.state, .authenticated(Self.managedMember))
+        XCTAssertNotNil(store.impersonationExpiresAt)
     }
 
     func testLogoutCallsServerAndClearsCookie() async throws {
@@ -2079,7 +2267,7 @@ final class APIClientAuthTests: XCTestCase {
             }
         )
         let externalLoginTask = Task {
-            try? await store.finishExternalLogin(emitsHaptic: false)
+            try? await store.finishExternalLogin()
         }
         for _ in 0..<500 where !transition.cancellationStarted {
             try? await Task.sleep(for: .milliseconds(1))
@@ -2249,7 +2437,7 @@ final class APIClientAuthTests: XCTestCase {
             cancelOfflineSync: { _ in }
         )
         let externalLogin = Task {
-            try? await store.finishExternalLogin(emitsHaptic: false)
+            try? await store.finishExternalLogin()
         }
         for _ in 0..<500 where !delayedStatus.requestStarted {
             try? await Task.sleep(for: .milliseconds(1))
@@ -2440,7 +2628,11 @@ final class APIClientAuthTests: XCTestCase {
         URLProtocolStub.handler = { request in
             switch request.url?.path {
             case "/api/auth/restore":
-                return Self.response(request, status: 500)
+                return Self.response(
+                    request,
+                    status: 400,
+                    body: #"{"status":400,"code":"auth.restore.sessionInvalid"}"#
+                )
             case "/api/auth/token":
                 return Self.response(request, status: 200, body: #"{"expiresIn":3600}"#)
             case "/api/auth/status":
@@ -2996,11 +3188,13 @@ final class APIClientAuthTests: XCTestCase {
         }
         XCTAssertTrue(delayedRefresh.requestStarted)
 
-        let (member, _) = try await AuthService(client: client).impersonate(memberId: 2)
+        let authService = AuthService(client: client)
+        _ = try await authService.impersonate(memberId: 2)
+        let member = try await authService.status()
         delayedRefresh.release()
         await requestTask.value
 
-        XCTAssertEqual(member.id, 2)
+        XCTAssertEqual(member?.id, 2)
         XCTAssertEqual(
             HTTPCookieStorage.shared.cookies?.first(where: {
                 $0.name == "access_token"
@@ -3212,6 +3406,29 @@ final class APIClientAuthTests: XCTestCase {
         return store
     }
 
+    /// A store that is signed in to the original account, which manages member 2.
+    @MainActor
+    private func makeOriginalStore(
+        client: APIClient? = nil,
+        localDataPurger: any SessionLocalDataPurging = NoopSessionLocalDataPurger()
+    ) async throws -> SessionStore {
+        try Self.storeCookie("access_token", value: "original-access")
+        try Self.storeCookie("refresh_token", value: "original-refresh", path: "/api/auth")
+        _ = Self.stubAccountSwitch()
+        let store = SessionStore(
+            authService: AuthService(client: client ?? makeClient()),
+            offlineSessionStore: OfflineSessionStore(
+                directoryURL: FileManager.default.temporaryDirectory
+                    .appendingPathComponent(UUID().uuidString)
+            ),
+            localDataPurger: localDataPurger,
+            cancelOfflineSync: { _ in }
+        )
+        await store.restore()
+        XCTAssertEqual(store.state, .authenticated(Self.testMember))
+        return store
+    }
+
     @MainActor
     private func waitUntil(
         _ condition: @MainActor () -> Bool,
@@ -3271,6 +3488,89 @@ final class APIClientAuthTests: XCTestCase {
         return paths
     }
 
+    private enum AccountSwitchFailure {
+        case offline
+        case server(Int)
+
+        var error: URLError? {
+            if case .offline = self { URLError(.notConnectedToInternet) } else { nil }
+        }
+
+        var status: Int {
+            if case .server(let status) = self { status } else { 200 }
+        }
+    }
+
+    /// Answers like the server: the access token alone decides the account, and switching replaces
+    /// only that token.
+    private static func stubAccountSwitch(
+        switchStatus: Int = 200,
+        restoreStatus: Int = 200,
+        refreshStatus: Int = 200,
+        statusStatus: Int = 200,
+        onRestore: @escaping @Sendable () -> Void = {}
+    ) -> LockedRequests {
+        let paths = LockedRequests()
+        URLProtocolStub.handler = { request in
+            let path = request.url?.path ?? ""
+            paths.append(path)
+            let cookies = request.value(forHTTPHeaderField: "Cookie") ?? ""
+            let isOriginal = cookies.contains("access_token=original-access")
+            let isManaged = cookies.contains("access_token=managed-access")
+
+            func tokenResponse(status: Int, accessToken: String) -> (HTTPURLResponse, Data) {
+                guard status == 200 else { return Self.response(request, status: status) }
+                return Self.response(
+                    request,
+                    status: 200,
+                    headers: ["Set-Cookie": "access_token=\(accessToken); Path=/; Secure; HttpOnly"],
+                    body: #"{"expiresIn":3600}"#
+                )
+            }
+
+            switch path {
+            case "/api/auth/refresh":
+                return tokenResponse(status: refreshStatus, accessToken: "original-access")
+            case "/api/auth/status":
+                guard statusStatus == 200 else {
+                    return Self.response(request, status: statusStatus)
+                }
+                if isOriginal {
+                    return Self.response(
+                        request,
+                        status: 200,
+                        body: #"{"id":1,"email":"test@duty.park","name":"Test","teamId":null,"team":null,"isAdmin":false,"isImpersonating":false,"originalMemberId":null}"#
+                    )
+                }
+                return Self.response(
+                    request,
+                    status: 200,
+                    body: isManaged
+                        ? #"{"id":2,"email":null,"name":"Managed","teamId":null,"team":null,"isAdmin":false,"isImpersonating":true,"originalMemberId":1}"#
+                        : ""
+                )
+            case "/api/auth/logout":
+                return Self.response(request, status: 204)
+            case _ where !isOriginal && !isManaged:
+                return Self.response(request, status: 401, body: #"{"status":401,"code":"auth.required"}"#)
+            case "/api/auth/restore":
+                onRestore()
+                return tokenResponse(
+                    status: isManaged ? restoreStatus : 400,
+                    accessToken: "original-access"
+                )
+            case _ where path.hasPrefix("/api/auth/impersonate/"):
+                return tokenResponse(
+                    status: isOriginal ? switchStatus : 403,
+                    accessToken: "managed-access"
+                )
+            default:
+                return Self.response(request, status: 200, body: #"{"value":1}"#)
+            }
+        }
+        return paths
+    }
+
     private func makeClient(cookieStorage: HTTPCookieStorage = .shared) -> APIClient {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.protocolClasses = [URLProtocolStub.self]
@@ -3280,6 +3580,11 @@ final class APIClientAuthTests: XCTestCase {
             baseURL: baseURL,
             session: URLSession(configuration: configuration)
         )
+    }
+
+    /// `storeCookie` can't replace an HttpOnly cookie that an earlier response stored.
+    private static func deleteCookies() {
+        HTTPCookieStorage.shared.cookies?.forEach(HTTPCookieStorage.shared.deleteCookie)
     }
 
     private static func storeCookie(
