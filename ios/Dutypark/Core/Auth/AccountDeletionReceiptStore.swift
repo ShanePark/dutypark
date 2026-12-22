@@ -3,9 +3,8 @@ import Security
 
 @MainActor
 protocol AccountDeletionReceiptTokenStoring {
-    /// Throws when secure storage is temporarily unavailable (for example,
-    /// before the first device unlock). `nil` is reserved for a confirmed
-    /// missing item so its metadata can be cleaned up safely.
+    /// Throws when secure storage is temporarily unavailable, e.g. before first
+    /// unlock. `nil` means confirmed missing, so the metadata can be cleaned up.
     func loadToken() throws -> String?
     func saveToken(_ token: String) throws
     func clearToken()
@@ -33,9 +32,8 @@ nonisolated enum AccountDeletionReceiptTokenPolicy {
     }
 }
 
-/// Keeps the receipt token out of UserDefaults. The token is an opaque bearer
-/// handle for the public status endpoint, so it receives the same device-only
-/// protection as other short-lived credentials.
+/// The token is a short-lived opaque bearer handle for the public status endpoint, so
+/// it stays out of UserDefaults and gets device-only protection.
 @MainActor
 final class KeychainAccountDeletionReceiptTokenStore: AccountDeletionReceiptTokenStoring {
     private let service: String
@@ -98,10 +96,8 @@ final class KeychainAccountDeletionReceiptTokenStore: AccountDeletionReceiptToke
     }
 }
 
-/// The short-lived, opaque handle returned when account deletion is accepted.
-/// It is intentionally kept separate from the authenticated session so the app
-/// can ask for a terminal status after cookies and account-scoped caches are
-/// removed.
+/// Separate from the authenticated session so the app can ask for a terminal status
+/// after cookies and account-scoped caches are removed.
 @MainActor
 final class AccountDeletionReceiptStore {
     static let shared = AccountDeletionReceiptStore()
@@ -121,12 +117,10 @@ final class AccountDeletionReceiptStore {
     func load() -> AccountDeletionReceipt? {
         switch storedReceipt() {
         case .unavailable:
-            // Preserve metadata when Keychain is temporarily unavailable. It
-            // can become readable after the first device unlock.
+            // Keep the metadata: Keychain becomes readable after the first unlock.
             return nil
         case .missing:
-            // Metadata without its token cannot be used to query status and
-            // is safe to discard once Keychain confirmed the item is missing.
+            // Metadata is useless once Keychain confirms that its token is missing.
             defaults.removeObject(forKey: Self.key)
             return nil
         case .invalid:
@@ -147,8 +141,7 @@ final class AccountDeletionReceiptStore {
 
         switch storedReceipt() {
         case .unavailable:
-            // Do not overwrite an existing receipt while Keychain access is
-            // uncertain. This is especially important before first unlock.
+            // Never overwrite a receipt while Keychain access is uncertain.
             throw AccountDeletionReceiptStoreError.secureStorageFailed
         case .missing:
             defaults.removeObject(forKey: Self.key)
@@ -170,9 +163,8 @@ final class AccountDeletionReceiptStore {
         defaults.set(data, forKey: Self.key)
     }
 
-    /// Creates the token before the authenticated deletion request. Storing a
-    /// five-minute provisional ETA also lets a process restart after the server
-    /// accepted the request but before the response reached the app.
+    /// Called before the deletion request; the provisional ETA covers a restart after
+    /// the server accepted it but before the response reached the app.
     func prepareReceiptToken(ownerMemberID: Int64, now: Date = .now) throws -> String {
         guard ownerMemberID > 0 else {
             throw AccountDeletionReceiptStoreError.secureStorageFailed
@@ -199,9 +191,8 @@ final class AccountDeletionReceiptStore {
     }
 
     func clear() {
-        // Remove the bearer token first. If the process stops between these
-        // operations, the next load observes a missing token and removes the
-        // now-unusable metadata, so no orphaned secret is retained.
+        // Remove the token first: if the process stops in between, the next load
+        // removes the unusable metadata, so no orphaned secret is retained.
         tokenStore.clearToken()
         defaults.removeObject(forKey: Self.key)
     }
@@ -247,8 +238,7 @@ final class AccountDeletionReceiptStore {
             )
         }
         guard status == errSecSuccess else {
-            // SecRandomCopyBytes is backed by the system CSPRNG. Failing closed
-            // avoids ever sending a predictable receipt handle.
+            // Fail closed without the system CSPRNG: never send a predictable handle.
             throw AccountDeletionReceiptStoreError.randomGenerationFailed
         }
         return bytes.base64EncodedString()

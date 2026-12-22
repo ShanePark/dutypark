@@ -115,8 +115,7 @@ class TodoService(
     ): TodoResponse {
         val member = findMember(loginMember)
         val targetStatus = status ?: TodoStatus.TODO
-        // Keep duplicate detection and creation under the same owner lock so
-        // concurrent retries cannot both observe an empty result.
+        // Lock the owner so concurrent retries cannot both miss the duplicate and create two rows.
         val lockedMember = memberRepository
             .findMemberWithTeamForUpdate(member.id!!)
             .orElseThrow { IllegalStateException("Member not found") }
@@ -256,11 +255,8 @@ class TodoService(
     }
 
     /**
-     * Clears completed todos selected from the viewer's board.
-     *
-     * Owned todos are deleted together with their attachments. For a todo owned by another
-     * member, only the viewer's tag is removed. The repository query repeats the DONE and
-     * ownership/tag checks so stale, missing, or reopened ids are ignored safely.
+     * Deletes the viewer's own todos and only untags them from others' todos.
+     * Ids that are missing, reopened or no longer accessible are ignored.
      */
     fun deleteCompletedTodos(loginMember: LoginMember, ids: Collection<UUID>): TodoBulkDeleteResponse {
         val member = findMember(loginMember)
@@ -276,9 +272,7 @@ class TodoService(
         var deletedCount = 0
         var untaggedCount = 0
         completedTodos.forEach { todo ->
-            // Keep these guards even though the query filters by status and accessibility. They
-            // protect the mutation if a mocked repository or stale persistence state returns an
-            // id that changed before this transaction reached it.
+            // The query already filters by status, but an entity loaded earlier may still hold an old state.
             if (todo.status != TodoStatus.DONE) return@forEach
 
             if (todo.member.id == member.id) {
@@ -300,9 +294,8 @@ class TodoService(
     }
 
     /**
-     * Deletes a todo with its attachments, without any ownership check. Callers are responsible
-     * for authorization (admin moderation calls this directly). Unlike schedules, the todo context
-     * directory is intentionally left untouched, preserving the existing behaviour.
+     * Does not check ownership: callers must authorize first (admin moderation calls this directly).
+     * Unlike schedules, the todo context directory is intentionally left untouched.
      */
     internal fun deleteTodoInternal(todo: Todo, actor: AuditActor? = null) {
         val attachments =
@@ -361,14 +354,11 @@ class TodoService(
         verifyStatusChangePermission(todo, member, loginMember, newStatus, "change_status")
         val statusChanged = todo.status != newStatus
 
-        // Change status first, bumping every stakeholder (owner + tagged members)
-        // to the top of their own target column so the moved card surfaces on top.
         if (statusChanged) {
             bumpTodoToTopOfStatus(todo, newStatus, loginMember.toAuditActor())
             publishTodoStatusChangedEvents(todo, member, newStatus)
         }
 
-        // Persist the exact order of the actor's target column, if provided.
         if (orderedIds.isNotEmpty()) {
             applyViewerOrder(member, newStatus, orderedIds, loginMember.toAuditActor())
         } else if (!statusChanged) {
@@ -437,10 +427,7 @@ class TodoService(
             mapOf("taggedMemberId" to member.id, "reason" to "self_removed"))
     }
 
-    /**
-     * Sets the assignees of [todoId] to exactly [assigneeIds]. Any participant may do this, and every
-     * id must already be a participant; tags are never added or removed.
-     */
+    /** Any participant may do this, but every id must already be a participant: tags are never added or removed. */
     fun replaceAssignees(loginMember: LoginMember, todoId: UUID, assigneeIds: List<Long>): TodoResponse {
         val member = findMember(loginMember)
         val todo = findTodoForTagUpdate(todoId)
@@ -526,9 +513,8 @@ class TodoService(
     }
 
     /**
-     * The order value to place a todo on top of [viewer]'s [status] column. Considers
-     * both the viewer's own todos (Todo.position) and the todos the viewer is tagged in
-     * (TodoTag.tagOrder), which share a single ordering space on the viewer's board.
+     * The order value that puts a todo on top of [viewer]'s [status] column, where owned todos
+     * (Todo.position) and tagged todos (TodoTag.tagOrder) share one ordering space.
      */
     private fun topPositionForViewer(viewer: Member, status: TodoStatus): Int {
         val ownedMin = todoRepository.findMinPositionByMemberAndStatus(viewer, status)
@@ -537,9 +523,8 @@ class TodoService(
     }
 
     /**
-     * Move [todo] to [newStatus] and place it on top of every stakeholder's target column:
-     * the owner via Todo.position and each tagged member via their TodoTag.tagOrder.
-     * Tops are captured before the status change so the todo itself is not counted.
+     * Moves [todo] to the top of the [newStatus] column of the owner and of each tagged member.
+     * Tops are read before the status change so the todo itself is not counted.
      */
     private fun bumpTodoToTopOfStatus(todo: Todo, newStatus: TodoStatus, actor: AuditActor) {
         val previousStatus = todo.status
@@ -555,11 +540,6 @@ class TodoService(
         }
     }
 
-    /**
-     * Persist the exact order of [viewer]'s [status] column from [orderedIds]. Each todo
-     * must be in [status] and accessible to the viewer; owned todos update Todo.position,
-     * tagged todos update the viewer's TodoTag.tagOrder.
-     */
     private fun applyViewerOrder(viewer: Member, status: TodoStatus, orderedIds: List<UUID>, actor: AuditActor) {
         val indexMap = orderedIds.mapIndexed { index, id -> id to index }.toMap()
         val todos = todoRepository.findAllById(orderedIds)
@@ -664,8 +644,8 @@ class TodoService(
     }
 
     /**
-     * Sets the assignees of [todo] to exactly [assigneeIds]. Every non-owner id must already be
-     * tagged. Members newly assigned by someone else are notified, the owner included.
+     * Sets the assignees to exactly [assigneeIds]; every non-owner id must already be tagged.
+     * Members newly assigned by someone else are notified, the owner included.
      */
     private fun applyAssignees(todo: Todo, assigneeIds: Set<Long>, actor: Member, auditActor: AuditActor) {
         val owner = todo.member
@@ -695,8 +675,7 @@ class TodoService(
         if (!friendService.isFriend(todo.member, friend)) {
             throw ForbiddenException("todo.tag.notFriend")
         }
-        // Compute the top of the friend's target column before adding the tag so the
-        // freshly-tagged todo lands on top of the friend's board.
+        // Read before adding the tag so the todo itself is not counted.
         val tagOrder = topPositionForViewer(friend, todo.status)
         todo.addTag(friend)
         todo.tags.find { it.member.id == friend.id }?.tagOrder = tagOrder
@@ -748,8 +727,6 @@ class TodoService(
     }
 
     private fun boardOrderComparator(viewer: Member): Comparator<Todo> {
-        // Owned todos (Todo.position) and tagged todos (TodoTag.tagOrder) share one
-        // ordering space per column, so both interleave freely by drag-and-drop.
         return compareBy<Todo>({ effectiveOrder(it, viewer) })
             .thenBy { it.createdDate }
             .thenBy { it.id.toString() }

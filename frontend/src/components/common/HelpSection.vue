@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import type { Component } from 'vue'
 
-// `step` numbers the block, and is only worth setting when the blocks describe an
-// ordered procedure; a screen whose blocks stand on their own leaves it out.
+// Set `step` only when the blocks describe an ordered procedure.
 defineProps<{
   icon: Component
   title: string

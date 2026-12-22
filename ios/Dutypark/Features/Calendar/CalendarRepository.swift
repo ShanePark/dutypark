@@ -24,9 +24,8 @@ nonisolated protocol CalendarRepositoryProtocol: Sendable {
     func deleteDDay(id: Int64) async throws
 }
 
-/// Builds the calendar duty import request while keeping its in-memory transport body
-/// below the production proxy limit. The API client accepts an in-memory `Data` body, so
-/// the limit has to include every multipart header and delimiter, not just the spreadsheet.
+/// Keeps the in-memory request body below the production proxy limit, counting every
+/// multipart header and delimiter, not just the spreadsheet.
 nonisolated enum CalendarDutyBatchMultipart {
     static func body(
         memberID: MemberID,
@@ -48,9 +47,8 @@ nonisolated enum CalendarDutyBatchMultipart {
         )
         let closing = Data("\r\n--\(boundary)--\r\n".utf8)
 
-        // Check the complete request before appending the file. In addition to avoiding an
-        // oversized request, the checked additions keep a malformed/huge input from wrapping
-        // the Int calculation and bypassing the limit.
+        // Check the size before appending the file. The overflow checks keep a malformed or
+        // huge input from wrapping the Int total and bypassing the limit.
         let (withFile, fileOverflow) = body.count.addingReportingOverflow(data.count)
         let (total, closingOverflow) = withFile.addingReportingOverflow(closing.count)
         guard !fileOverflow,
@@ -66,9 +64,8 @@ nonisolated enum CalendarDutyBatchMultipart {
         return body
     }
 
-    /// Returns a filename that cannot terminate or inject the quoted multipart parameter.
-    /// Quotes, backslashes, line breaks, and Unicode control characters are replaced so the
-    /// header remains valid even when the local file name is user-controlled.
+    /// The local file name is user-controlled, so replace every character that could
+    /// terminate or inject the quoted multipart parameter.
     static func sanitizedFilename(_ filename: String) -> String {
         let sanitized = filename.unicodeScalars.map { scalar -> String in
             if CharacterSet.controlCharacters.contains(scalar)
@@ -197,8 +194,7 @@ nonisolated final class CalendarRepository: CalendarRepositoryProtocol, Sendable
             data: data,
             boundary: boundary
         ) else {
-            // This is the final transport guard. It covers multipart overhead even when a
-            // direct repository caller bypasses the URL and raw-data preflight.
+            // Covers the multipart overhead, which the raw-data check above does not.
             throw APIError.invalidResponse
         }
         let response = try await client.data(

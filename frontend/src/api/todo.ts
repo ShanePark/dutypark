@@ -24,16 +24,6 @@ export interface DeleteCompletedTodosResponse {
 }
 
 export const todoApi = {
-  completeTodo: async (id: string): Promise<Todo> => {
-    const response = await apiClient.patch<Todo>(`/todos/${id}/complete`)
-    return response.data
-  },
-
-  reopenTodo: async (id: string): Promise<Todo> => {
-    const response = await apiClient.patch<Todo>(`/todos/${id}/reopen`)
-    return response.data
-  },
-
   getBoard: async (): Promise<TodoBoard> => {
     const response = await apiClient.get<TodoBoard>('/todos/board')
     return response.data

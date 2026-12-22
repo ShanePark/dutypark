@@ -169,9 +169,8 @@ function handleDragMove(event: MoveEvent) {
   const toColumn = event.to.getAttribute('data-column') as TodoStatus | null
   if (!toColumn || toColumn === activeDragStatus) return
 
-  // After edge navigation starts, Sortable can keep reporting the source list until
-  // the moving viewport places the destination beneath the finger. Do not let that
-  // stale report undo the status the user just navigated to.
+  // After edge navigation, Sortable can keep reporting the source list until the destination is
+  // under the finger; that stale report must not undo the move.
   if (
     toColumn === dragStartStatus
     && activeDragStatus !== null
@@ -179,9 +178,8 @@ function handleDragMove(event: MoveEvent) {
   ) return
 
   activeDragStatus = toColumn
-  // Sortable keeps the fallback drag's Y-axis placement/reordering. We only move the
-  // board horizontally when the destination changes, so following a mobile column does
-  // not interfere with the user's vertical finger movement inside that column.
+  // Only the horizontal scroll follows the target column; Sortable keeps handling the vertical
+  // placement inside it.
   activeStatus.value = toColumn
   focusDraggedStatus(toColumn)
 }
@@ -231,9 +229,8 @@ function focusDraggedStatus(status: TodoStatus) {
   activeStatus.value = status
   dragFocusTargetStatus = status
 
-  // Mobile browsers may defer animation frames until the active touch gesture ends.
-  // Apply the actual board position in this touchmove so the column changes while
-  // the card is still held. Mouse dragging keeps the eased animation below.
+  // Mobile browsers may defer animation frames until the touch ends, so scroll in this touchmove.
+  // Mouse dragging keeps the eased animation below.
   if (dragUsesTouchInput) {
     if (dragFocusRafId !== null) {
       window.cancelAnimationFrame(dragFocusRafId)
@@ -258,9 +255,7 @@ function focusDraggedStatus(status: TodoStatus) {
 
   if (dragFocusRafId !== null) return
 
-  // A programmatic smooth scroll issued inside a mobile touchmove can be discarded
-  // when the browser finishes handling that same gesture. Drive the real scroll
-  // position from the next frame instead, and keep it pinned while the edge is held.
+  // Eases the scroll position frame by frame and keeps it pinned while the edge is held.
   const moveBoardToDraggedStatus = () => {
     dragFocusRafId = null
     const targetStatus = dragFocusTargetStatus
@@ -343,9 +338,8 @@ function applyTodoUpdate(updatedTodo: Todo) {
 }
 
 function reconcileTodoStatus(updatedTodo: Todo, orderedIds: string[] = []) {
-  // Keep the successful PATCH response visible immediately. The board refresh
-  // below is still useful for canonical ordering and other viewers, but it is
-  // allowed to fail without putting the selected todo back into its old status.
+  // Show the PATCH response now: the board refresh below may fail and must not bring the old
+  // status back.
   if (selectedTodo.value?.id === updatedTodo.id) {
     selectedTodo.value = updatedTodo
   }
@@ -365,8 +359,8 @@ function reconcileTodoStatus(updatedTodo: Todo, orderedIds: string[] = []) {
     done: currentBoard.done.filter((todo) => todo.id !== updatedTodo.id),
   }
 
-  // A drag supplies the complete destination order. For the detail picker the
-  // API bumps a moved todo to the top, so that response remains the first item.
+  // A drag supplies the complete destination order. For the detail picker the API bumps a moved
+  // todo to the top, so that response comes first.
   const targetById = new Map(targetList.map((todo) => [todo.id, todo]))
   targetById.set(updatedTodo.id, updatedTodo)
   const requestedIds = orderedIds.length > 0 ? orderedIds : [updatedTodo.id]
@@ -426,7 +420,6 @@ async function handleDragEnd(evt: SortableEvent, previousActiveStatus: TodoStatu
   const toColumn = evt.to.getAttribute('data-column') as TodoStatus
   const statusToRestore = previousActiveStatus ?? fromColumn
 
-  // Full order of the destination column after SortableJS moved the card.
   const orderedIds = collectOrderedIds(evt.to)
 
   if (fromColumn === toColumn) {
@@ -442,7 +435,6 @@ async function handleDragEnd(evt: SortableEvent, previousActiveStatus: TodoStatu
       await loadBoard()
     }
   } else {
-    // Cross-column move (status change) — persist the destination column order too.
     pendingStatusTodoIds.value.add(todoId)
     try {
       const updatedTodo = await todoApi.changeStatus(todoId, {
@@ -456,8 +448,7 @@ async function handleDragEnd(evt: SortableEvent, previousActiveStatus: TodoStatu
       console.error('Failed to change status:', error)
       showError(t('todoBoard.messages.changeStatusFailed'))
       await loadBoard()
-      // A failed save must return the board to the status that was visible before
-      // the live drag-follow moved the viewport to its destination.
+      // Return to the column that was visible before the drag moved the board.
       activeStatus.value = statusToRestore
       focusStatus(statusToRestore, 'smooth')
     } finally {
@@ -472,8 +463,7 @@ async function changeTodoStatus(todo: Todo, status: TodoStatus): Promise<Todo | 
 
   const statusToRestore = activeStatus.value
   pendingStatusTodoIds.value.add(todo.id)
-  // On mobile the destination column may be off screen. Move the board focus
-  // immediately so the explicit status action has the same visible result as a drag.
+  // On mobile the destination column may be off screen, so the board follows as it does for a drag.
   activeStatus.value = status
   try {
     const updatedTodo = await todoApi.changeStatus(todo.id, { status })
@@ -486,7 +476,6 @@ async function changeTodoStatus(todo: Todo, status: TodoStatus): Promise<Todo | 
     console.error('Failed to change status:', error)
     showError(t('todoBoard.messages.changeStatusFailed'))
     await loadBoard()
-    // Restore the column that was visible before the picker action failed.
     activeStatus.value = statusToRestore
     focusStatus(statusToRestore, 'smooth')
     return null
@@ -504,9 +493,7 @@ async function handleSelectedTodoStatusChange(status: TodoStatus) {
   if (selectedTodo.value?.id !== todo.id || !board.value) return
   if (!updatedTodo) return
 
-  // reconcileTodoStatus updates the selected todo from the PATCH response before
-  // any refresh. Keep this response assignment guarded against a newly opened
-  // detail modal while the request was pending.
+  // Another detail modal may have been opened while the request was pending.
   if (selectedTodo.value.id === updatedTodo.id) {
     selectedTodo.value = updatedTodo
   }
@@ -651,7 +638,6 @@ async function handleUpdateTodo(data: {
       orderedAttachmentIds: data.orderedAttachmentIds,
     })
     await loadBoard()
-    // Update selectedTodo with fresh data from the board so modal shows updated content
     if (selectedTodo.value && board.value) {
       const allTodos = [...board.value.todo, ...board.value.inProgress, ...board.value.done]
       const updatedTodo = allTodos.find(t => t.id === data.id)
@@ -695,8 +681,7 @@ async function handleDeleteTodo(todo: Pick<Todo, 'id' | 'title'>) {
 async function handleDeleteCompletedTodos() {
   if (isClearingCompleted.value) return
 
-  // Capture the current DONE snapshot before opening the confirmation. Any todo
-  // completed while the modal is open remains for the next cleanup action.
+  // Snapshot before the confirmation: a todo completed while it is open stays for the next cleanup.
   const completedTodos = doneList.value
   const completedTodoIds = completedTodos.map((todo) => todo.id)
   if (completedTodoIds.length === 0) return
@@ -776,8 +761,7 @@ async function handleReportSubmit(submission: ReportSubmission) {
     reportTarget.value = null
     toastSuccess(t('report.messages.submitted'))
 
-    // Blocking the Todo owner removes the tag, so refresh both the board and the
-    // friend list before leaving the detail view in that case.
+    // Blocking the owner also removes the tag, so both the board and the friend list are stale.
     if (submission.alsoBlock) {
       closeDetailModal()
       await Promise.all([loadBoard(), loadFriends()])
@@ -1046,7 +1030,7 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .todo-board-container {
-  /* Height calculation: 100dvh - header(48px) - footer(56px + safe-area) - extra buffer */
+  /* 100dvh - header (3rem) - footer plus a small gap (72px) - safe area */
   height: calc(100dvh - 3rem - 72px - env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
@@ -1060,7 +1044,7 @@ onBeforeUnmount(() => {
 
 @media (min-width: 640px) {
   .todo-board-container {
-    /* Desktop: header(56px) + footer(64px + safe-area) + extra buffer */
+    /* Desktop: header 3.5rem, footer plus a small gap 100px */
     height: calc(100dvh - 3.5rem - 100px - env(safe-area-inset-bottom));
     padding: 1rem;
     padding-bottom: 0;
@@ -1263,9 +1247,8 @@ onBeforeUnmount(() => {
 }
 
 .kanban-card-wrapper {
-  /* Let normal horizontal/vertical swipes reach the board or column scroller.
-     Sortable's 150ms touch delay still reserves a long press for intentional
-     card dragging, while a quick movement cancels that delayed drag. */
+  /* Quick swipes still scroll the board or column; Sortable's 150ms touch delay reserves a long
+     press for dragging. */
   touch-action: manipulation;
 }
 

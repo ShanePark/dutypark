@@ -30,9 +30,8 @@ export function isSaveShortcut(event: SaveShortcutEvent): boolean {
 }
 
 /**
- * Presses the save button itself, so the shortcut shares the click's handler and the button's
- * disabled guard instead of duplicating either. Only keys typed inside the button's own dialog
- * count, which keeps an open confirm dialog or another modal from submitting this form.
+ * Clicks the save button so the shortcut shares its handler and disabled guard. Only keys
+ * typed inside the button's own dialog count, so another open dialog never submits this form.
  */
 export function handleSaveShortcut(event: SaveShortcutEvent, button: HTMLButtonElement | null): boolean {
   if (!button || event.defaultPrevented || !isSaveShortcut(event)) return false

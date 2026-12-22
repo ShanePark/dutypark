@@ -135,7 +135,7 @@ final class NotificationConfirmationVisualUITests: XCTestCase {
 
         openNotificationCenter(in: app)
 
-        // The delete button rides behind the row now, so the swipe is part of the flow.
+        // The delete button rides behind the row, so the swipe is part of the flow.
         let row = app.descendants(matching: .any)[
             "notifications.row.\(unreadNotificationID).open"
         ]

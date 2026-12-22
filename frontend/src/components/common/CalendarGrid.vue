@@ -83,9 +83,7 @@ function isToday(day: CalendarDay): boolean {
   )
 }
 
-// The lit day is a hole cut in the dim overlay rather than a raised tile, so
-// a multi-day band crossing it stays visible and lit there. The hole follows the
-// day while the grid or the day resizes.
+// The lit day is a hole cut in the dim overlay, so a multi-day band crossing it stays lit.
 const spotlightHole = ref<{ left: number; top: number; right: number; bottom: number } | null>(null)
 let spotlightTracking: { grid: HTMLElement; cell: HTMLElement; observer: ResizeObserver } | null = null
 
@@ -134,7 +132,6 @@ function startSpotlight(event: AnimationEvent) {
   revealSpotlightCell(cell)
 }
 
-// The lit day may sit below the fold (on a phone); bring it on screen as the dim starts.
 function revealSpotlightCell(cell: HTMLElement) {
   const { top, bottom } = cell.getBoundingClientRect()
   if (top >= 0 && bottom <= window.innerHeight) return
@@ -143,8 +140,7 @@ function revealSpotlightCell(cell: HTMLElement) {
 
 onBeforeUnmount(stopSpotlightTracking)
 
-// A highlight is a one-off spotlight: every new highlightDay value, even the
-// same date again, replays it, and it clears itself when the animation ends.
+// Every new highlightDay value replays the spotlight, even the same date again.
 const flashDay = ref<Props['highlightDay']>(null)
 const flashKey = ref(0)
 
@@ -182,8 +178,7 @@ function isSelected(day: CalendarDay): boolean {
   )
 }
 
-// A selected today draws its ring on the lifted card instead of the cell's inset
-// ring, which the card would cover.
+// The lifted card would cover the cell's inset ring, so a selected today rings the card.
 function hasTodaySelectionBorder(day: CalendarDay): boolean {
   return !props.focusedDay && isToday(day) && isSelected(day) && !isHighlighted(day)
 }
@@ -199,8 +194,7 @@ function isFocused(day: CalendarDay): boolean {
 
 const OUTSIDE_DUTY_WEIGHT = 0.6
 
-// Duty tiles look identical in light and dark, so out-of-month days fade their
-// duty toward fixed white rather than a theme surface.
+// Duty tiles look identical in light and dark, so out-of-month days fade toward fixed white.
 function fadeOutsideDuty(hexColor: string): string {
   const hex = hexColor.replace('#', '')
   if (!/^[0-9a-f]{6}$/i.test(hex)) return hexColor
@@ -217,8 +211,7 @@ function getFillColor(day: CalendarDay): string | null {
   return isCurrentMonth(day) ? dutyColor : fadeOutsideDuty(dutyColor)
 }
 
-// The time chip is a tone-on-tone shade of the fill; without one it falls back
-// to the neutral ink chip in CSS.
+// Without chip colours the time chip falls back to the neutral ink chip in CSS.
 function getDayStyle(day: CalendarDay): Record<string, string> {
   const fill = getFillColor(day)
   if (fill) {
@@ -238,17 +231,16 @@ function getSpanGlass(day: CalendarDay, surface?: string): string {
   return `color-mix(in srgb, var(--calendar-span-empty-tint) var(--calendar-span-empty-glass), ${tile})`
 }
 
-// The ink of a covered day, as the tile's ink classes would set it.
+// The same ink the tile's ink classes would set.
 function getSpanInk(day: CalendarDay): string {
   const fill = getFillColor(day)
   if (!fill) return 'var(--dp-text-primary)'
   return isLightColor(fill) ? 'var(--dp-text-on-light)' : 'var(--dp-text-on-dark)'
 }
 
-// Offsets inside a band are in band coordinates, where one day plus its gutter
-// is (band width + insets + gap) / days, so they land on the grid's own gutters.
-// Today's card overhangs its cell on inner sides (getDayLiftStyle), so the
-// boundaries beside it move out by that share of a cell to the card's edge.
+// In band coordinates one day plus its gutter is (band width + insets + gap) / days, so
+// offsets land on the grid's own gutters. Next to today they move out to the edge of its
+// lifted card.
 function getSpanGutterOffset(firstIndex: number, n: number, days: number, gapShare: string): string {
   const day = `(100% + var(--calendar-span-start) + var(--calendar-span-end) + var(--calendar-gap)) / ${days}`
   const overhang = `var(--calendar-lift-overhang) * (${day} - var(--calendar-gap))`
@@ -258,9 +250,8 @@ function getSpanGutterOffset(firstIndex: number, n: number, days: number, gapSha
   return `calc(${n} * ${day} - var(--calendar-span-start) - ${gapShare}${toCard})`
 }
 
-// The band is opaque: each day's stretch is the glass over that day's tile, and
-// neighbouring days meet in the middle of the gutter between them, under its
-// divider. The rim takes each day's ink the same way.
+// The band is opaque: each day's stretch is the glass over that day's tile, and neighbouring
+// days meet in the middle of the gutter between them, under its divider.
 function getSpanStyle(firstIndex: number, segment: CalendarSpanSegment<TSpan>): Record<string, string | number> {
   const { days } = segment
   const covered = visibleDays.value.slice(firstIndex, firstIndex + days)
@@ -287,8 +278,8 @@ function getSpanStyle(firstIndex: number, segment: CalendarSpanSegment<TSpan>): 
   }
 }
 
-// On a grid edge today's card pulls in from its cell (getDayLiftStyle), so a band
-// ends at the card there rather than running past its halo.
+// On a grid edge today's card pulls in from its cell, so a band ends at the card there, not
+// past its halo.
 function getSpanCardEnds(firstIndex: number, segment: CalendarSpanSegment<TSpan>): Record<string, string> {
   const lastIndex = firstIndex + segment.days - 1
   const atCard = (rounded: boolean) => rounded
@@ -302,8 +293,7 @@ function getSpanCardEnds(firstIndex: number, segment: CalendarSpanSegment<TSpan>
   return ends
 }
 
-// The divider over the gutter before covered day n is a box, not a gradient
-// stop, so it snaps to device pixels exactly like the gutter it covers.
+// A box, not a gradient stop, so it snaps to device pixels exactly like the gutter it covers.
 function getSpanDividerStyle(firstIndex: number, n: number, days: number): Record<string, string> {
   return {
     left: getSpanGutterOffset(firstIndex, n, days, 'var(--calendar-gap)'),
@@ -326,8 +316,7 @@ function getInkClass(day: CalendarDay): string | null {
 const WEEKEND_INK_ON_LIGHT_FILL = { sunday: '#991B1B', saturday: '#1E40AF' } as const
 const WEEKEND_INK_ON_DARK_FILL = { sunday: '#FCA5A5', saturday: '#93C5FD' } as const
 
-// Duty fills are theme-independent, so their weekend ink is fixed; only empty
-// tiles follow the theme's weekend colours.
+// Duty fills are theme-independent, so their weekend ink is fixed too.
 function getWeekendColor(day: CalendarDay, weekend: 'sunday' | 'saturday'): string {
   const fill = getFillColor(day)
   if (!fill) return `var(--dp-${weekend})`
@@ -346,9 +335,9 @@ function getHolidayColor(day: CalendarDay, holiday: HolidayDto): string {
   return 'var(--calendar-ink-muted)'
 }
 
-// The grid clips its rounded edges, so on a grid edge today's card pulls in and
-// grows outward only on its inner sides. The first week faces the weekday row, not
-// an edge, so its card rises over that row like any week's over the week above.
+// The grid clips its rounded edges, so on a grid edge today's card pulls in instead of
+// growing. The first week faces the weekday row, not an edge, so its card may rise over that
+// row.
 function getDayLiftStyle(day: CalendarDay, index: number): Record<string, string> | null {
   if (!isToday(day)) return null
   const column = index % 7
@@ -356,7 +345,7 @@ function getDayLiftStyle(day: CalendarDay, index: number): Record<string, string
   const side = (atEdge: boolean) => atEdge ? 'var(--calendar-lift-edge)' : 'var(--calendar-lift-grow)'
   const lastRow = Math.ceil(visibleDays.value.length / 7) - 1
   return {
-    // Only the card paints the tile, so that gap shows the gutter, not a sliver of tile.
+    // Where the card pulls in, the gutter must show, not a sliver of tile.
     backgroundColor: 'transparent',
     '--calendar-lift-fill': getFillColor(day) ?? (isCurrentMonth(day) ? 'var(--dp-calendar-cell-bg)' : 'var(--calendar-surface)'),
     '--calendar-lift-inset': [false, column === 6, row === lastRow, column === 0].map(side).join(' '),
@@ -432,8 +421,8 @@ function handleDayClick(day: CalendarDay, index: number) {
       </div>
 
       <div class="calendar-day-body">
-        <!-- A band lives in the first cell of its week segment and reaches over the
-             following cells; they keep an empty lane of the same height beneath it. -->
+        <!-- A band lives in the first cell of its week segment; the cells it covers keep an
+             empty lane. -->
         <div v-if="spanLanes[getSourceIndex(idx)]?.length" class="calendar-span-lanes">
           <div
             v-for="(lane, laneIndex) in spanLanes[getSourceIndex(idx)]"
@@ -489,19 +478,18 @@ function handleDayClick(day: CalendarDay, index: number) {
 </template>
 
 <style scoped>
-/* Flat month grid: the gutters between tiles are the only separators, so equal
-   duty colours on neighbouring days still read as separate days. */
+/* The gutters are the only separators, so equal duty colours on neighbouring days still read
+   as separate. */
 .calendar-grid {
   --calendar-gutter: var(--dp-border-primary);
   --calendar-surface: var(--dp-calendar-cell-prev-next);
   --calendar-today-halo: #fff;
-  /* Today's card grows 1.5% on inner sides (a 1.03 card), which keeps it clear of
-     the next row's date on a phone; on a grid edge it sits in by its halo's width,
-     so the halo lands flush on the clipped edge and corners. The overhang is a
-     number so the bands can size today's stretch to the card (getSpanGutterOffset). */
+  /* Today's card grows 1.5% on inner sides, which keeps it clear of the next row's date on
+     a phone. A number, so the bands can size today's stretch to the card
+     (getSpanGutterOffset). */
   --calendar-lift-overhang: 0.015;
   --calendar-lift-grow: calc(var(--calendar-lift-overhang) * -100%);
-  /* 1.5px matches iOS on a phone; larger tiles take a heavier halo from 640px. */
+  /* Matches iOS. */
   --calendar-today-halo-width: 1.5px;
   --calendar-lift-edge: var(--calendar-today-halo-width);
   /* Phones use the 1pt iOS gutter. */
@@ -521,14 +509,11 @@ function handleDayClick(day: CalendarDay, index: number) {
   background: var(--calendar-gutter);
 }
 
-/* The dark prev/next surface is the page colour, so the header sits on the card instead. */
 :global(.dark .calendar-grid) {
   --calendar-today-halo: #111827;
   --calendar-span-empty-tint: #fff;
   --calendar-span-empty-glass: 10%;
-}
-
-:global(.dark) .calendar-grid {
+  /* The dark prev/next surface is the page colour, so the header sits on the card instead. */
   --calendar-header-surface: var(--dp-calendar-cell-bg);
 }
 
@@ -551,9 +536,8 @@ function handleDayClick(day: CalendarDay, index: number) {
   --calendar-ink-muted: var(--dp-text-muted);
   --calendar-rule: var(--dp-border-primary);
 
-  /* Each day spans a header row and a body row of its week, shared through
-     subgrid, so the multi-day lanes under the date line up across the week even
-     when one day's header wraps. */
+  /* Header and body rows are shared across the week through subgrid, so the multi-day lanes
+     line up even when one day's header wraps. */
   position: relative;
   display: grid;
   grid-row: span 2;
@@ -564,8 +548,6 @@ function handleDayClick(day: CalendarDay, index: number) {
   color: var(--calendar-ink);
 }
 
-/* The header row holds the date and pinned content; the tallest header of the
-   week sets where every day's lanes start. */
 .calendar-day-head {
   min-width: 0;
 }
@@ -592,7 +574,6 @@ function handleDayClick(day: CalendarDay, index: number) {
   background: var(--calendar-surface);
 }
 
-/* Softer ink marks out-of-month duty tiles as "not this month" in both themes. */
 .calendar-day--outside.calendar-day--on-light {
   --calendar-ink: color-mix(in srgb, var(--dp-text-on-light) 82%, transparent);
   --calendar-ink-muted: color-mix(in srgb, var(--dp-text-on-light) 58%, transparent);
@@ -603,9 +584,8 @@ function handleDayClick(day: CalendarDay, index: number) {
   z-index: 1;
 }
 
-/* The card is a layer under today's content, not the cell itself, so a band that
-   starts on today keeps its geometry. The hover veil and frame and the
-   selection ring lift with it. */
+/* The card is a layer under today's content, not the cell itself, so a band that starts on
+   today keeps its geometry. */
 .calendar-day-lift,
 .calendar-day--today .calendar-day-selection-border,
 .calendar-day--today.calendar-day-hoverable::before,
@@ -670,12 +650,9 @@ function handleDayClick(day: CalendarDay, index: number) {
   z-index: 1;
 }
 
-/* Spotlight: one overlay dims the whole grid, multi-day bands (z-index 2)
-   included, except the lit day clipped out of it (spotlightStyle), for 0.25s
-   in, a hold until 1.05s and 0.9s out, as on iOS. The grid's overflow keeps it
-   inside the rounded corners. It rests invisible, so nothing lingers even
-   before animationend removes it. Dimming is not motion, so reduced motion
-   keeps it. */
+/* Dims the whole grid except the lit day clipped out of it (spotlightStyle): 0.25s in, hold
+   until 1.05s, 0.9s out, as on iOS. Invisible at rest, so nothing lingers before
+   animationend. Dimming is not motion, so reduced motion keeps it. */
 .calendar-grid-spotlight {
   position: absolute;
   inset: 0;
@@ -731,7 +708,6 @@ function handleDayClick(day: CalendarDay, index: number) {
   }
 }
 
-/* Day items rendered by the slot owners share one quiet text style. */
 :slotted(.calendar-items) {
   display: flex;
   flex-direction: column;
@@ -767,9 +743,9 @@ function handleDayClick(day: CalendarDay, index: number) {
   overflow-wrap: anywhere;
 }
 
-/* Only overflowing titles retain a clamped box, keeping their time visible.
-   Titles that fit two lines flow inline so the time can use their final line.
-   The line contains the floated time chip, so a wrapped chip adds to its height. */
+/* Titles that fit two lines flow inline so the time can use their last line; only longer ones
+   keep a clamped box. The line contains the floated time chip, so a wrapped chip adds to its
+   height. */
 :slotted(.calendar-item__line--chip) {
   display: flow-root;
   overflow: visible;
@@ -793,20 +769,17 @@ function handleDayClick(day: CalendarDay, index: number) {
   vertical-align: baseline;
 }
 
-/* The gap before the chip, as on iOS: a preserved space takes room when the chip
-   shares the title's last line, but hangs at a line end, so it neither wraps the
-   title nor narrows a chip on its own line. */
+/* The gap before the chip: a preserved space takes room when the chip shares the title's last
+   line, but hangs at a line end, so it neither wraps the title nor narrows a chip on its own
+   line. */
 :slotted(.calendar-item__line--chip > .calendar-item__text--flow)::after {
   content: ' ';
   white-space: pre-wrap;
 }
 
-/* Floated after the title, the whole pill sits at the right edge of the title's
-   last line when it fits beside it, and at the right edge of the next line
-   otherwise. Only a range wider than the line breaks inside it, at the <wbr>
-   after "~", with both lines flush right. On a duty fill the tile sets a
-   tone-on-tone pair; otherwise the chip is a neutral ink tint. On phones a short
-   box with the iOS tracking and a hairline of side room fits a narrow row. */
+/* Floated, so the whole pill sits at the right edge of the title's last line, or of the next
+   line when it does not fit. Only a range wider than the line breaks inside it, at the <wbr>
+   after "~". The phone tracking matches iOS. */
 :slotted(.calendar-item__time) {
   display: inline-block;
   float: right;
@@ -825,8 +798,7 @@ function handleDayClick(day: CalendarDay, index: number) {
   text-align: right;
 }
 
-/* A lone time has room to spare on a phone row, so it stops short of the edge;
-   a range keeps the whole row. */
+/* A range needs the whole phone row; a lone time stops short of the edge. */
 :slotted(.calendar-item__time--single) {
   margin-right: 2px;
 }
@@ -836,7 +808,6 @@ function handleDayClick(day: CalendarDay, index: number) {
   overflow-wrap: normal;
 }
 
-/* Multi-day lanes sit under the date, above every other item of the day. */
 .calendar-span-lanes {
   display: flex;
   flex-direction: column;
@@ -849,13 +820,9 @@ function handleDayClick(day: CalendarDay, index: number) {
   height: 16px;
 }
 
-/* One soft-glass ribbon per week segment. It spans its days and the gutters
-   between them, is inset with rounded ends only at the schedule's true start
-   and end, and runs square to the row edge where the schedule continues into
-   another week. Clicks fall through to the day underneath. Its fill is glass
-   over each covered day (getSpanStyle), rimmed in each day's ink. Its title
-   follows the tile it starts in; each tag follows the tile under it, and the
-   end time and chevron the tile it ends in. */
+/* One ribbon per week segment, over its days and the gutters between them. Its ends are inset
+   and rounded only where the schedule truly starts or ends; elsewhere it runs square to the
+   row edge. */
 .calendar-span {
   --calendar-span-inset: 2px;
   --calendar-span-radius: 4px;
@@ -890,13 +857,12 @@ function handleDayClick(day: CalendarDay, index: number) {
   container-type: inline-size;
 }
 
-:global(.dark) .calendar-span {
+:global(.dark .calendar-span) {
   --calendar-span-shadow: 0 1px 2px rgb(0 0 0 / 40%);
 }
 
-/* The rim: a transparent 1px border shows the per-day ink outline over the
-   band's fill while the padding box repaints the fill, so it follows the
-   rounded ends. */
+/* The rim: the outline shows only under the transparent border because the padding box
+   repaints the fill, so it follows the rounded ends. */
 .calendar-span::before {
   content: '';
   position: absolute;
@@ -908,8 +874,7 @@ function handleDayClick(day: CalendarDay, index: number) {
   background-origin: border-box;
 }
 
-/* Light gutters show through each side's glass, keeping their light polarity
-   through the band. The opaque divider covers the fill's seam inside the rim. */
+/* Light gutters show through each side's glass; the opaque divider covers the fill's seam. */
 .calendar-span__divider {
   position: absolute;
   z-index: -1;
@@ -987,7 +952,6 @@ function handleDayClick(day: CalendarDay, index: number) {
 
 @media (min-width: 640px) {
   .calendar-grid {
-    /* Larger tiles take the fuller 1.07 lift and a heavier halo. */
     --calendar-lift-overhang: 0.035;
     --calendar-today-halo-width: 2.5px;
     --calendar-gap: 2px;

@@ -201,13 +201,18 @@ function toNormalizedAttachments(attachments: Schedule['attachments']): Normaliz
   )
 }
 
+// The server sends an empty name for a member whose account was deleted.
+function memberName(member: { name: string }) {
+  return member.name || t('duty.schedule.deletedMember')
+}
+
 function getDisplayTagMembers(schedule: Schedule) {
   return buildDisplayTagMembers({
     itemKey: schedule.id,
     isTagged: schedule.isTagged,
     owner: schedule.owner,
     taggedBy: schedule.taggedBy,
-    taggedByMember: schedule.createdBy?.id != null ? { ...schedule.createdBy, id: schedule.createdBy.id } : schedule.taggedByMember,
+    taggedByMember: schedule.createdBy?.id != null ? { ...schedule.createdBy, name: memberName(schedule.createdBy) } : schedule.taggedByMember,
     tags: schedule.tags,
     excludeMemberId: props.memberId,
   })
@@ -372,8 +377,8 @@ function handleTagClick(schedule: Schedule) {
 
             <div v-if="schedule.lastEditedBy && schedule.lastEditedBy.id !== (schedule.createdBy?.id ?? schedule.ownerMemberId ?? schedule.taggedByMember?.id ?? memberId)" class="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-dp-text-muted">
               <span>{{ t('duty.schedule.list.lastEditor') }}</span>
-              <ProfileAvatar :member-id="schedule.lastEditedBy.id" :name="schedule.lastEditedBy.name" :has-profile-photo="schedule.lastEditedBy.hasProfilePhoto" :profile-photo-version="schedule.lastEditedBy.profilePhotoVersion" size="xs" />
-              <span>{{ schedule.lastEditedBy.name }}</span>
+              <ProfileAvatar :member-id="schedule.lastEditedBy.id" :name="memberName(schedule.lastEditedBy)" :has-profile-photo="schedule.lastEditedBy.hasProfilePhoto" :profile-photo-version="schedule.lastEditedBy.profilePhotoVersion" size="xs" />
+              <span>{{ memberName(schedule.lastEditedBy) }}</span>
               <time v-if="schedule.lastEditedAt" :datetime="schedule.lastEditedAt">{{ formatDisplayDateTime(schedule.lastEditedAt) }}</time>
             </div>
 
@@ -405,7 +410,7 @@ function handleTagClick(schedule: Schedule) {
   box-shadow: 0 4px 12px var(--dp-accent-ring);
 }
 
-/* Show only title when dragging - applies to all items in drag mode */
+/* While dragging, every item shows only its title. */
 .is-dragging .schedule-item .flex-1 > *:not(:first-child),
 .is-dragging .schedule-item .schedule-action-row {
   display: none !important;

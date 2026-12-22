@@ -1,11 +1,7 @@
 import SwiftUI
 
-/// The "Add attachment" control's label, shared by every editor that adds files, so a
-/// narrow form column (the schedule editor's) shows the same one-line row as a full-width
-/// one (the todo editor's) instead of wrapping the title into a centred block.
-///
-/// Use it as the label of the menu that offers the sources:
-/// `Menu { … } label: { DPAttachmentAddButtonLabel(title: …) }`.
+/// Label of the "Add attachment" menu. It stays on one line so a narrow form column (the
+/// schedule editor's) does not wrap the title.
 struct DPAttachmentAddButtonLabel: View {
     static let minimumHeight: CGFloat = 52
 

@@ -26,7 +26,7 @@ class ScheduleRevisionService(
         endDateTime = schedule.endDateTime,
         visibility = schedule.visibility,
         ownerMemberId = schedule.member.id!!,
-        tags = schedule.tags.map { ScheduleMemberSnapshot(it.member.id!!, it.member.name) }.sortedBy { it.id },
+        tagIds = schedule.tags.map { it.member.id!! }.sorted(),
         attachments = attachmentRepository.findAllByContextTypeAndContextId(AttachmentContextType.SCHEDULE, schedule.id.toString())
             .sortedWith(compareBy({ it.orderIndex }, { it.id }))
             .map { ScheduleAttachmentSnapshot(it.id, it.originalFilename, it.orderIndex) },
@@ -50,7 +50,6 @@ class ScheduleRevisionService(
         schedule.version += 1
         if (actor != null && source == "HUMAN") {
             schedule.lastEditedById = actor.id
-            schedule.lastEditedByName = actor.name
             schedule.lastEditedAt = LocalDateTime.now()
         }
         save(schedule, after, actor, source)
@@ -83,11 +82,11 @@ class ScheduleRevisionService(
             version = revision.version,
             snapshot = snapshot(revision),
             history = revisionRepository.findAllByScheduleIdAndVersionLessThanEqualOrderByVersionAsc(schedule.id, revision.version)
-                .map { ScheduleRevisionEvidence(it.version, it.actorId, it.actorName, it.source, it.createdDate, snapshot(it)) },
+                .map { ScheduleRevisionEvidence(it.version, it.actorId, it.source, it.createdDate, snapshot(it)) },
         )
     }
 
     private fun save(schedule: Schedule, snapshot: ScheduleSnapshot, actor: LoginMember?, source: String) {
-        revisionRepository.save(ScheduleRevision(schedule, schedule.version, actor?.id, actor?.name, source, objectMapper.writeValueAsString(snapshot)))
+        revisionRepository.save(ScheduleRevision(schedule, schedule.version, actor?.id, source, objectMapper.writeValueAsString(snapshot)))
     }
 }

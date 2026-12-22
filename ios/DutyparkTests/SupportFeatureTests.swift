@@ -603,7 +603,7 @@ struct SupportFeatureTests {
         #expect(MyReportPresentation.reasonText(.spam) == ReportLocalization.text("report.reason.spam"))
     }
 
-    /// The reporter-side terms from docs/design/admin-moderation.md R6: 접수됨 / 조치 완료 /
+    /// The reporter-side terms: 접수됨 / 조치 완료 /
     /// 조치 없음 / 철회됨, a neutral dismissal that does not claim the terms were not breached,
     /// and "신고 철회" for the reporter's own withdrawal.
     @Test
@@ -619,7 +619,7 @@ struct SupportFeatureTests {
             #expect(SupportLocalization.text(MyReportPresentation.statusKey(status), locale: .english) == english)
         }
 
-        // The result line repeats the reporter notification from R4 word for word.
+        // The result line repeats the reporter notification word for word.
         #expect(
             SupportLocalization.text("support.reports.statusDescription.resolved", locale: .korean)
                 == "신고하신 내용을 검토해 조치했습니다."

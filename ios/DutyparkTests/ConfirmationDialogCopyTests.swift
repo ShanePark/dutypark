@@ -2,7 +2,7 @@ import Foundation
 import XCTest
 @testable import Dutypark
 
-/// A3: every two-choice confirmation uses the shared panel, asks about its target in
+/// Every two-choice confirmation uses the shared panel, asks about its target in
 /// the title, and labels its buttons with a short verb and "취소 / Cancel".
 @MainActor
 final class ConfirmationDialogCopyTests: XCTestCase {
@@ -14,7 +14,6 @@ final class ConfirmationDialogCopyTests: XCTestCase {
     }
 
     private static let expectedCopy: [Expected] = [
-        // Social
         Expected(table: "Social", key: "social.confirm.reject.title", ko: "요청을 거절할까요?", en: "Reject this request?"),
         Expected(table: "Social", key: "social.confirm.reject.action", ko: "거절", en: "Reject"),
         Expected(table: "Social", key: "social.confirm.cancel.title", ko: "요청을 철회할까요?", en: "Withdraw this request?"),
@@ -32,7 +31,6 @@ final class ConfirmationDialogCopyTests: XCTestCase {
         Expected(table: "Social", key: "social.confirm.sendFriend.title", ko: "친구 요청을 보낼까요?", en: "Send a friend request?"),
         Expected(table: "Social", key: "social.confirm.sendFriend.action", ko: "보내기", en: "Send"),
         Expected(table: "Social", key: "social.action.cancelDialog", ko: "취소", en: "Cancel"),
-        // Todo
         Expected(table: "Todo", key: "todo.confirm.deleteTitle", ko: "할 일을 삭제할까요?", en: "Delete this to-do?"),
         Expected(table: "Todo", key: "todo.action.delete", ko: "삭제", en: "Delete"),
         Expected(table: "Todo", key: "todo.confirm.leaveTitle", ko: "참여를 취소할까요?", en: "Leave this to-do?"),
@@ -42,7 +40,6 @@ final class ConfirmationDialogCopyTests: XCTestCase {
         Expected(table: "Todo", key: "todo.confirm.clearCompletedTitle", ko: "완료 항목을 정리할까요?", en: "Clear completed items?"),
         Expected(table: "Todo", key: "todo.confirm.clearCompletedAction", ko: "정리", en: "Clear"),
         Expected(table: "Todo", key: "common.cancel", ko: "취소", en: "Cancel"),
-        // Settings
         Expected(table: "Settings", key: "settings.photo.deleteConfirmTitle", ko: "기본 이미지로 변경할까요?", en: "Use the default image?"),
         Expected(table: "Settings", key: "settings.photo.deleteConfirmAction", ko: "변경", en: "Change"),
         Expected(table: "Settings", key: "settings.manager.removeTitle", ko: "이 관리자를 해제할까요?", en: "Remove this manager?"),
@@ -64,20 +61,16 @@ final class ConfirmationDialogCopyTests: XCTestCase {
         Expected(table: "Settings", key: "settings.push.permissionTitle", ko: "알림을 켤까요?", en: "Turn on notifications?"),
         Expected(table: "Settings", key: "settings.push.continue", ko: "계속", en: "Continue"),
         Expected(table: "Settings", key: "settings.action.cancel", ko: "취소", en: "Cancel"),
-        // Auth
         Expected(table: "OAuth", key: "auth.oauth.signup.discard.title", ko: "회원가입 내용을 버릴까요?", en: "Discard signup?"),
         Expected(table: "OAuth", key: "auth.oauth.signup.discard.action", ko: "버리기", en: "Discard"),
         Expected(table: "OAuth", key: "auth.oauth.cancel", ko: "취소", en: "Cancel"),
-        // Support
         Expected(table: "Support", key: "support.reports.cancel.confirmTitle", ko: "신고를 철회할까요?", en: "Withdraw this report?"),
         Expected(table: "Support", key: "support.reports.cancel.confirmAction", ko: "철회", en: "Withdraw"),
         Expected(table: "Support", key: "support.reports.cancel.dismiss", ko: "취소", en: "Cancel"),
-        // Notifications
         Expected(table: "Notifications", key: "notifications.list.deleteConfirmTitle", ko: "알림을 삭제할까요?", en: "Delete this notification?"),
         Expected(table: "Notifications", key: "notifications.list.deleteAllReadTitle", ko: "읽은 알림을 삭제할까요?", en: "Delete read notifications?"),
         Expected(table: "Notifications", key: "notifications.common.delete", ko: "삭제", en: "Delete"),
         Expected(table: "Notifications", key: "notifications.common.cancel", ko: "취소", en: "Cancel"),
-        // Attachments
         Expected(table: "Attachments", key: "attachment.delete.title", ko: "이 첨부파일을 삭제할까요?", en: "Delete this attachment?"),
         Expected(table: "Attachments", key: "attachment.action.delete", ko: "삭제", en: "Delete"),
         Expected(table: "Attachments", key: "attachment.action.cancel", ko: "취소", en: "Cancel"),
@@ -156,7 +149,7 @@ final class ConfirmationDialogCopyTests: XCTestCase {
         }
     }
 
-    /// The confirm button is the verb of the action that opened it (n03, n05): short enough
+    /// The confirm button is the verb of the action that opened it: short enough
     /// to show in full, and still recognisably the same action. "취소 / Cancel" stays the
     /// dismiss label only. Removing a family tag keeps the friendship, so it is not styled as
     /// destructive (web parity).
@@ -223,8 +216,8 @@ final class ConfirmationDialogCopyTests: XCTestCase {
         XCTAssertEqual(NotificationDeletionConfirmation.allRead.confirmTitleKey, "notifications.common.delete")
     }
 
-    /// Two-choice native alerts in this scope moved to the shared panel. Single-OK
-    /// notices and errors stay native (A5).
+    /// Two-choice confirmations use the shared panel; single-OK notices and errors stay
+    /// native.
     func testTwoChoiceConfirmationsUseTheSharedPanel() throws {
         let social = try Self.projectSource(at: "Dutypark/Features/Social/SocialView.swift")
         XCTAssertFalse(social.contains(".alert(item: $candidate)"))

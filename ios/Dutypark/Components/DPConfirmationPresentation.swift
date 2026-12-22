@@ -1,11 +1,9 @@
 import SwiftUI
 
-/// Authorized immediate-dismiss closure handed to the confirmation actions by
-/// `DPModalOverlay`. Calling it plays the dismissal animation before the
+/// Dismiss closure from `DPModalOverlay`. It plays the dismissal animation before the
 /// presentation state is reset.
 typealias DPConfirmationDismiss = () -> Void
 
-/// Text and emphasis shown by a `DPConfirmationPanel` presentation.
 nonisolated struct DPConfirmationCopy: Equatable, Sendable {
     let title: String
     let message: String
@@ -28,9 +26,6 @@ nonisolated struct DPConfirmationCopy: Equatable, Sendable {
     }
 }
 
-/// The `DPModalOverlay` + `DPConfirmationPanel` pairing every confirmation cover
-/// repeats. Kept in one place so the overlay width, dismissal policy and panel
-/// wiring stay identical across the app.
 private struct DPConfirmationCover: View {
     let copy: DPConfirmationCopy
     let isWorking: Bool
@@ -46,10 +41,8 @@ private struct DPConfirmationCover: View {
             onDismiss: finishDismissal,
             closeOnBackdrop: closeOnBackdrop,
             canDismiss: canDismiss,
-            // The confirmation buttons already provide press feedback. A
-            // cancellation is a no-op, and a confirm action gets its result
-            // feedback from the owning feature, so the scaffold must not add a
-            // second dismissal tick.
+            // A backdrop tap or VoiceOver escape cancels the confirmation, so it stays
+            // silent; the buttons already play their own press haptic.
             dismissHaptic: nil
         ) { availableSize, dismiss in
             DPConfirmationPanel(
@@ -75,17 +68,13 @@ private struct DPConfirmationCover: View {
 }
 
 extension View {
-    /// Presents the shared confirmation panel while `isPresented` is `true`.
-    ///
     /// - Parameters:
-    ///   - isWorking: Shows the in-button spinner and blocks both buttons while an
-    ///     action is in flight. System dialogs cannot do this, which is why the app
-    ///     keeps its own panel.
-    ///   - finishDismissal: Resets the presentation state once the dismissal
-    ///     animation finishes. Defaults to clearing `isPresented`.
-    ///   - cancel: Receives the authorized dismiss closure. Defaults to dismissing.
-    ///   - confirm: Receives the authorized dismiss closure so the call site keeps
-    ///     control over whether it dismisses before, after, or instead of its action.
+    ///   - isWorking: Shows a spinner in the confirm button and disables both buttons.
+    ///     System dialogs cannot do this, which is why the app has its own panel.
+    ///   - finishDismissal: Runs after the dismissal animation. Defaults to clearing
+    ///     `isPresented`.
+    ///   - cancel: Defaults to dismissing.
+    ///   - confirm: Must call the dismiss closure to close the panel.
     func dpConfirmation(
         isPresented: Binding<Bool>,
         copy: DPConfirmationCopy,
@@ -115,10 +104,6 @@ extension View {
         }
     }
 
-    /// Presents the shared confirmation panel for a non-`nil` `item`.
-    ///
-    /// `copy` and `confirm` receive the presented item so the panel text and the
-    /// action can be derived from it.
     func dpConfirmation<Item: Identifiable>(
         item: Binding<Item?>,
         copy: @escaping (Item) -> DPConfirmationCopy,

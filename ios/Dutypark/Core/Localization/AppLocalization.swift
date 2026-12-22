@@ -8,7 +8,6 @@ nonisolated enum AppLocalization {
         supportedLocale(languageCode: Bundle.main.preferredLocalizations.first ?? "")
     }
 
-    /// Narrows an arbitrary language tag to the two languages the app ships.
     static func supportedLocale(
         languageCode: String,
         preferredLanguages: [String] = Locale.preferredLanguages

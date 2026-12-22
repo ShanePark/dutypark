@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Someone involved in a to-do: its author or a tagged member (R4).
+/// Someone involved in a to-do: its author or a tagged member.
 nonisolated struct TodoParticipant: Identifiable, Equatable, Sendable {
     /// `nil` only for an author an older shared to-do remembers by name alone.
     let memberID: MemberID?
@@ -33,7 +33,7 @@ nonisolated struct TodoParticipant: Identifiable, Equatable, Sendable {
     }
 }
 
-/// The phone's collapsed participants row (R5).
+/// The phone's collapsed participants row.
 nonisolated enum TodoParticipantSummary {
     static let maximumAvatars = 4
 
@@ -66,10 +66,9 @@ nonisolated enum TodoParticipantSummary {
     }
 }
 
-/// The detail's bottom sheets size to their content.
 nonisolated enum TodoSheetSizing {
-    /// A detent that fits the measured content, capped at `maximumHeight`; taller content can
-    /// still be pulled to `.large`. Before the first measurement it falls back to `.medium`.
+    /// Fits the measured content up to `maximumHeight`; taller content can still be pulled to
+    /// `.large`.
     static func detents(idealHeight: CGFloat, maximumHeight: CGFloat) -> Set<PresentationDetent> {
         guard idealHeight > 0 else { return [.medium] }
         let height = idealHeight.rounded(.up)
@@ -83,13 +82,11 @@ extension View {
         presentationDetents(TodoSheetSizing.detents(idealHeight: idealHeight, maximumHeight: maximumHeight))
     }
 
-    /// Reports this view's laid-out height.
     func todoMeasuredHeight(_ height: Binding<CGFloat>) -> some View {
         onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height.wrappedValue = $0 }
     }
 }
 
-/// A small pill after a participant's name: accent for an assignee, neutral otherwise.
 struct TodoParticipantPill: View {
     let title: String
     var isAccent = false
@@ -109,9 +106,7 @@ struct TodoParticipantPill: View {
     }
 }
 
-/// Marks the author's avatar: a gold crown in a small circle on its top-right edge, ringed in
-/// the surface colour so it reads on light and dark backgrounds. Decorative; each row says
-/// "author" through `TodoParticipantAccessibility` instead.
+/// Decorative: rows say "author" through `TodoParticipantAccessibility` instead.
 struct TodoAuthorCrownBadge: View {
     let avatarSize: CGFloat
     var ringColor: Color = DPColor.backgroundCard
@@ -142,7 +137,6 @@ struct TodoAuthorCrownBadge: View {
 }
 
 extension View {
-    /// Overlays the author crown on an avatar of `avatarSize`.
     func todoAuthorCrown(_ isAuthor: Bool, avatarSize: CGFloat, ringColor: Color = DPColor.backgroundCard) -> some View {
         overlay(alignment: .topLeading) {
             if isAuthor {
@@ -152,8 +146,7 @@ extension View {
     }
 }
 
-/// What VoiceOver reads for a participant row: the crown is decorative, so the author is
-/// named in words, as is an assignee where the row does not show that otherwise.
+/// The author is always named in words, an assignee only where the row does not show it otherwise.
 nonisolated enum TodoParticipantAccessibility {
     static func label(for participant: TodoParticipant, includesAssignment: Bool = true, locale: Locale? = nil) -> String {
         var parts = [participant.name]
@@ -167,8 +160,7 @@ nonisolated enum TodoParticipantAccessibility {
     }
 }
 
-/// Overlapping avatars, each ringed in the surface colour so the overlap reads cleanly.
-/// The ring is drawn outside the avatar's frame, so it takes no width from the summary beside it.
+/// Each ring is drawn outside its avatar's frame, so it takes no width from the summary beside it.
 struct TodoParticipantAvatarStack: View {
     nonisolated static let avatarSize: CGFloat = 24
     nonisolated static let ringWidth: CGFloat = 1.5
@@ -177,7 +169,6 @@ struct TodoParticipantAvatarStack: View {
     let participants: [TodoParticipant]
     var ringColor: Color = DPColor.backgroundSecondary
 
-    /// The stack's laid-out width for `count` participants, capped at the stack's maximum.
     nonisolated static func width(count: Int) -> CGFloat {
         let shown = CGFloat(min(max(count, 0), TodoParticipantSummary.maximumAvatars))
         guard shown > 0 else { return 0 }
@@ -211,7 +202,6 @@ struct TodoParticipantAvatarStack: View {
     }
 }
 
-/// Every participant with their avatar (crowned for the author), name and assigned pill (R5).
 struct TodoParticipantsSheet: View {
     nonisolated static let avatarSize: CGFloat = 40
 

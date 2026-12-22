@@ -1,7 +1,6 @@
 import Combine
 import SwiftUI
 
-/// Someone a to-do can be assigned to.
 nonisolated struct TodoAssigneeCandidate: Identifiable, Equatable, Sendable {
     let id: MemberID
     let name: String
@@ -36,13 +35,11 @@ nonisolated struct TodoAssigneeCandidate: Identifiable, Equatable, Sendable {
     }
 }
 
-/// Only the to-do's participants — its owner and its tagged members — can be assigned.
-/// The owner assigns through the create and edit form; every participant can also change
-/// the assignees from the detail, through `TodoAssigneeEditorView`.
+/// Only the to-do's owner and its tagged members can be assigned. The owner assigns through the
+/// form; every participant can do it from the detail, through `TodoAssigneeEditorView`.
 nonisolated enum TodoAssigneeCandidates {
-    /// The form's candidates. Friends are tagged first, so only the account and the tagged
-    /// members are offered, in tag order: the to-do's own tags as it lists them, then newly
-    /// tagged friends in friend order.
+    /// The account first, then the to-do's own tags as it lists them, then newly tagged friends in
+    /// friend order.
     static func form(
         accountID: MemberID?,
         accountPhoto: DPAccountProfilePhoto? = nil,
@@ -83,9 +80,9 @@ nonisolated enum TodoAssigneeCandidates {
         return candidates
     }
 
-    /// The account's own pill, named "me" by the picker. The login carries no photo, so it
-    /// takes the account's profile, else the to-do's own record of the account; when
-    /// neither is known the photo stays unknown, so the avatar still asks for one.
+    /// The picker names this one "me". The login carries no photo, so it comes from the profile,
+    /// else from the to-do's own record of the account. With neither it stays unknown, so the
+    /// avatar still asks for one.
     private static func account(
         _ accountID: MemberID,
         photo: DPAccountProfilePhoto?,
@@ -111,11 +108,9 @@ nonisolated enum TodoAssigneeCandidates {
     }
 }
 
-/// Haptics for the form's assignee picker.
 nonisolated enum TodoAssigneeFeedback {
-    /// Untagging an assigned friend also drops their assignment. While the tag selector
-    /// is on screen it reports that change itself, so the picker stays silent to keep one
-    /// event per toggle.
+    /// Untagging an assigned friend also unassigns them. The tag selector reports that change
+    /// itself while it is on screen, so stay silent to keep one event per toggle.
     static func feedback(
         isEnabled: Bool,
         previous: TodoAssigneeFeedbackState,
@@ -138,8 +133,7 @@ nonisolated struct TodoAssigneeFeedbackState: Equatable, Sendable {
     let showsTagSelector: Bool
 }
 
-/// Toggleable pills, one per candidate, used by the create and edit form. The picker only
-/// reports toggles; the form owns the selection and the haptics.
+/// Only reports toggles; the form owns the selection and the haptics.
 struct TodoAssigneePicker: View {
     let candidates: [TodoAssigneeCandidate]
     let selectedIDs: Set<MemberID>
@@ -147,9 +141,8 @@ struct TodoAssigneePicker: View {
     let disabled: Bool
     let onToggle: (MemberID, Bool) -> Void
 
-    /// Half the gap between two pills. Each pill pads its 44pt touch target by this much,
-    /// so the flow itself adds no spacing: pills sit `2 × pillInset` apart side by side,
-    /// and wrapped rows only the target's slack above the 32pt capsule.
+    /// Half the gap between two pills. The flow adds no spacing of its own, because the 44pt touch
+    /// targets already keep wrapped rows of 32pt capsules apart.
     private static let pillInset: CGFloat = DPSpacing.extraSmall
 
     var body: some View {
@@ -217,7 +210,7 @@ struct TodoAssigneePicker: View {
     }
 }
 
-/// The detail editor's local selection (R7). Toggles change only this; Done saves it whole.
+/// The detail editor's local selection. Toggles change only this; Done saves it whole.
 nonisolated struct TodoAssigneePickerSelection: Equatable, Sendable {
     private(set) var selectedIDs: Set<MemberID>
 
@@ -225,7 +218,6 @@ nonisolated struct TodoAssigneePickerSelection: Equatable, Sendable {
         selectedIDs = Set(todo.assignees.compactMap(\.id))
     }
 
-    /// Everyone the editor offers: the participants with a member to assign, author first.
     static func candidates(from participants: [TodoParticipant]) -> [TodoParticipant] {
         participants.filter { $0.memberID != nil }
     }
@@ -242,22 +234,18 @@ nonisolated struct TodoAssigneePickerSelection: Equatable, Sendable {
         selectedIDs != Set(todo.assignees.compactMap(\.id))
     }
 
-    /// The selection in participant order, as Done sends it.
     func orderedIDs(in participants: [TodoParticipant]) -> [MemberID] {
         participants.compactMap(\.memberID).filter(selectedIDs.contains)
     }
 }
 
-/// Haptics for the detail's assignee editor. A toggle is a discrete value change; the save's
-/// outcome comes from the view model, and Cancel stays silent.
 nonisolated enum TodoAssigneePickerFeedback {
     static func toggle(isEnabled: Bool) -> DPHapticKind? {
         isEnabled ? .selection : nil
     }
 }
 
-/// The detail's in-place assignee editing (R7). It lives as long as the detail, so closing
-/// the detail discards an unsaved selection.
+/// Lives as long as the detail, so closing the detail discards an unsaved selection.
 @MainActor
 final class TodoAssigneeEditor: ObservableObject {
     enum SaveOutcome: Equatable {
@@ -285,7 +273,6 @@ final class TodoAssigneeEditor: ObservableObject {
         )
     }
 
-    /// Starts from the current assignees.
     func begin(todo: TodoDTO) {
         guard selection == nil else { return }
         selection = TodoAssigneePickerSelection(todo: todo)
@@ -305,7 +292,6 @@ final class TodoAssigneeEditor: ObservableObject {
         selection = nil
     }
 
-    /// Saves the whole selection in one request. The view model gives the outcome feedback.
     func save(todo: TodoDTO, participants: [TodoParticipant], model: TodoViewModel) async -> SaveOutcome {
         guard !isSaving, let current = selection else { return .ignored }
         guard current.hasChanges(from: todo) else {
@@ -321,9 +307,8 @@ final class TodoAssigneeEditor: ObservableObject {
     }
 }
 
-/// The expanded 담당자 row (R7): every participant with a checkbox, then the selected count,
-/// Cancel and Done. Its buttons give no press feedback: toggles tick through the editor, a save
-/// ends in the view model's outcome, and Cancel is silent.
+/// The buttons give no press feedback: toggles tick through the editor, a save ends in the view
+/// model's outcome, and Cancel is silent.
 struct TodoAssigneeEditorView: View {
     nonisolated static let avatarSize: CGFloat = 32
 

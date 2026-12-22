@@ -157,7 +157,7 @@ describe('DDayList', () => {
     expect(findHostNode(root, n => n.props['data-testid'] === 'dday-add')).toBeNull()
   })
 
-  it('shows a phone empty state with an add action when my list is empty (B1)', async () => {
+  it('shows a phone empty state with an add action when my list is empty', async () => {
     const { root, emitted } = mountList({ pinnedDDayId: null, isMyCalendar: true, dDays: [] })
     await nextTick()
 

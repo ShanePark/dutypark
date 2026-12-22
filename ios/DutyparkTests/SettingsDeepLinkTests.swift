@@ -14,8 +14,8 @@ final class SettingsDeepLinkTests: XCTestCase {
         XCTAssertNil(route("https://dutypark.o-r.kr/guide/extra"))
     }
 
-    // The account sections moved out of settings, so only the preference-owned
-    // documents may keep landing on the settings screen.
+    // The account sections live in My Info, so only the preference-owned documents
+    // land on the settings screen.
     func testRoutesEachMoreDestinationToTheScreenThatOwnsIt() {
         XCTAssertEqual(moreRoute("https://dutypark.o-r.kr/guide"), .guide)
         XCTAssertEqual(moreRoute("https://dutypark.o-r.kr/terms"), .settings)

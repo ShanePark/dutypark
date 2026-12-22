@@ -67,8 +67,7 @@ nonisolated struct FriendDTO: Codable, Equatable, Sendable {
     let hasProfilePhoto: Bool
     let profilePhotoVersion: Int64
     let isFamily: Bool
-    /// The user's order for this friend. A nil value means the server has no
-    /// persisted order yet; clients fall back to their stable default order.
+    /// Nil when the server has no saved order; clients use their stable default order.
     let displayOrder: Int64?
 }
 

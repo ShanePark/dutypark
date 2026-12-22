@@ -1,9 +1,8 @@
 import { reactive, ref } from 'vue'
 
 /**
- * A5: a field shows its invalid state only once the user has touched it (edited and left,
- * or cleared), or once every field is touched by a submit attempt. Pass the result of
- * `showInvalid(key, invalid)` to the existing input chrome.
+ * Invalid state shows only after the field was edited and left, cleared, or a submit was
+ * tried.
  */
 export function useTouchedFields<K extends string>() {
   const touched = reactive(new Set<K>()) as Set<K>

@@ -236,7 +236,7 @@ async function inviteMember(member: MemberInviteCandidateDto) {
       </div>
     </div>
 
-    <!-- A1: a read-only picker closes from its header X on phones, so the footer close is desktop-only. -->
+    <!-- A read-only picker closes from its header X on phones, so the footer close is desktop-only. -->
     <div class="m-hidden modal-actions modal-actions-end modal-footer-safe">
       <button
         type="button"

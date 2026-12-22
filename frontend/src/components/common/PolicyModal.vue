@@ -54,7 +54,6 @@ function close() {
     height="viewport"
     @close="close"
   >
-        <!-- Modal Header -->
         <div class="modal-header">
           <h2>{{ modalTitle }}</h2>
           <button
@@ -68,7 +67,6 @@ function close() {
             </svg>
           </button>
         </div>
-        <!-- Modal Body -->
         <div
           class="flex-1 overflow-y-auto p-6 prose max-w-none text-dp-text-secondary"
         >
@@ -83,7 +81,6 @@ function close() {
             {{ t('policy.unavailable') }}
           </div>
         </div>
-        <!-- Modal Footer -->
         <div class="modal-footer-safe flex-shrink-0 p-4 border-t border-dp-border-primary">
           <button
             type="button"

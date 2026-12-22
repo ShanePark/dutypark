@@ -1,29 +1,18 @@
 import { computed, onScopeDispose, readonly, ref } from 'vue'
 import { useDragClickGuard } from '@/composables/useDragClickGuard'
 
-/** How far the finger has to travel sideways before lifting it changes the month. */
 export const MONTH_SWIPE_THRESHOLD = 56
 
-/**
- * A vertical scroll drifts sideways as the thumb rolls, so the horizontal travel has
- * to beat the vertical travel by this much before the drag counts as a month swipe.
- */
+/** Horizontal travel must beat vertical by this much; a vertical scroll drifts sideways. */
 export const MONTH_SWIPE_VERTICAL_TOLERANCE = 28
 
-/**
- * The furthest the calendar follows the finger. A drag that turns out to be a scroll
- * therefore never pulls the calendar meaningfully off its column.
- */
+/** Caps how far the calendar follows the finger, so a scroll barely moves it sideways. */
 export const MONTH_SWIPE_MAX_FOLLOW = 72
 
 export const MONTH_SLIDE_OUT_MS = 160
 export const MONTH_SLIDE_IN_MS = 220
 
-/**
- * The month offset a finished drag asks for: -1 for the previous month when the finger
- * travelled left to right, 1 for the next month, and 0 when the drag was too short or
- * too vertical to be a month swipe.
- */
+/** -1 for the previous month (left-to-right swipe), 1 for the next, 0 for no swipe. */
 export function resolveMonthSwipe(deltaX: number, deltaY: number): -1 | 0 | 1 {
   const horizontal = Math.abs(deltaX)
   if (horizontal < MONTH_SWIPE_THRESHOLD) return 0
@@ -32,9 +21,7 @@ export function resolveMonthSwipe(deltaX: number, deltaY: number): -1 | 0 | 1 {
 }
 
 /**
- * How far the calendar sits from its column while the finger is down. The travel is
- * rubber-banded towards MONTH_SWIPE_MAX_FOLLOW: the first few pixels follow the finger
- * almost exactly, and a long drag stops well before the calendar leaves.
+ * Rubber-banded: follows the finger at first, then levels off at MONTH_SWIPE_MAX_FOLLOW.
  */
 export function monthSwipeFollowOffset(deltaX: number, deltaY: number): number {
   if (Math.abs(deltaX) <= Math.abs(deltaY)) return 0
@@ -50,13 +37,9 @@ interface CalendarMonthSwipeOptions {
 }
 
 /**
- * Moves a calendar a month at a time when it is swiped sideways, so changing month does
- * not have to go through the small chevrons in the header.
- *
- * The calendar is a scrollable surface full of tappable days, so the gesture stays a
- * passenger: touch listeners are passive and `touch-action: pan-y` leaves the vertical
- * scroll to the browser, only a clearly sideways drag commits, and the click the browser
- * emits after the swipe is swallowed so a day modal never opens behind the new month.
+ * The calendar also scrolls and is full of tappable days: attach the touch listeners as
+ * passive with `touch-action: pan-y`. The click after a swipe is swallowed so no day modal
+ * opens.
  */
 export function useCalendarMonthSwipe(options: CalendarMonthSwipeOptions) {
   const dragClickGuard = useDragClickGuard({ resetDelay: 250 })
@@ -73,8 +56,8 @@ export function useCalendarMonthSwipe(options: CalendarMonthSwipeOptions) {
   let slideTimer: ReturnType<typeof setTimeout> | null = null
   let frameHandle: number | null = null
 
-  // An idle calendar carries no transform at all: a permanent one would turn the
-  // calendar into the containing block of anything fixed inside a day cell.
+  // No transform while idle: it would make the calendar the containing block of anything
+  // fixed inside a day cell.
   const trackStyle = computed(() => {
     if (offset.value === 0 && !isAnimating.value) return {}
     const duration = isSliding.value ? MONTH_SLIDE_OUT_MS : MONTH_SLIDE_IN_MS
@@ -145,8 +128,8 @@ export function useCalendarMonthSwipe(options: CalendarMonthSwipeOptions) {
     const deltaX = (touch?.clientX ?? lastX) - startX
     const deltaY = (touch?.clientY ?? lastY) - startY
     const direction = resolveMonthSwipe(deltaX, deltaY)
-    // A finger that pulled the calendar sideways was swiping, not tapping, even when
-    // it gave up short of the next month, so its click never reaches a day.
+    // Any sideways pull counts as a swipe, even a short one, so its click never reaches a
+    // day.
     const wasSwiping = hasFollowedFinger
 
     resetTouch()
@@ -176,11 +159,7 @@ export function useCalendarMonthSwipe(options: CalendarMonthSwipeOptions) {
     settle()
   }
 
-  /**
-   * The month changes now and its days arrive later, so the calendar slides out,
-   * reappears on the far side and slides back in without waiting for the response; a
-   * slow month lands its days in a calendar that is already home.
-   */
+  /** Slides out and back in without waiting for the new month's days, which load later. */
   function slideToMonth(direction: -1 | 1) {
     const travel = Math.max(options.getWidth(), MONTH_SWIPE_MAX_FOLLOW)
     clearSlideTimer()
@@ -193,8 +172,7 @@ export function useCalendarMonthSwipe(options: CalendarMonthSwipeOptions) {
       if (direction > 0) options.onNextMonth()
       else options.onPrevMonth()
 
-      // The far side has to be painted before the slide back in, or the browser
-      // collapses the two transforms into one and nothing slides in at all.
+      // Paint the far side first, or the browser merges both transforms and nothing slides.
       isAnimating.value = false
       offset.value = direction > 0 ? travel : -travel
       frameHandle = requestAnimationFrame(() => {

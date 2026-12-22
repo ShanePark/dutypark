@@ -1,22 +1,19 @@
 import SwiftUI
 import UIKit
 
-/// A UIKit long-press recognizer attached directly to its SwiftUI content.
-/// Unlike an overlaid representable view, this participates in the content's
-/// existing hit-test chain and can recognize alongside an enclosing scroll view.
+/// Attached directly to the content, unlike an overlaid representable view, so it stays in
+/// the content's hit-test chain and can recognize alongside an enclosing scroll view.
 @available(iOS 18.0, *)
 struct DPLongPressGestureRecognizer: UIGestureRecognizerRepresentable {
     let isSceneActive: Bool
     let minimumDuration: TimeInterval
     let maximumMovement: CGFloat
     let coordinateSpaceName: String
-    /// Touch down, long before the press succeeds. Reported by the recognizer
-    /// itself rather than by a second gesture: an extra `DragGesture` layered on
-    /// the card competes with the enclosing scroll view and breaks both scrolling
-    /// and the reorder it was meant to illustrate.
+    /// Touch down, before the press succeeds. The recognizer reports it because an extra
+    /// `DragGesture` on the card competes with the enclosing scroll view and breaks both
+    /// scrolling and the reorder.
     let onPressBegan: () -> Void
-    /// The finger left, drifted too far, or the press turned into a drag — every
-    /// way the countdown can stop.
+    /// The finger left, drifted too far, or the press turned into a drag.
     let onPressEnded: () -> Void
     let onBegan: (CGPoint) -> Void
     let onChanged: (CGPoint) -> Void
@@ -104,12 +101,8 @@ struct DPLongPressGestureRecognizer: UIGestureRecognizerRepresentable {
     }
 }
 
-/// A long press that also reports the part of itself the target-action mechanism
-/// cannot: the stretch before the press succeeds, which is exactly the stretch the
-/// press progress ring counts down.
-///
-/// `.possible` never fires an action, so the touch callbacks are the only place
-/// this is observable from inside the recognizer.
+/// Also reports the time before the press succeeds, which the press progress ring counts
+/// down. Target-action cannot: `.possible` never fires an action.
 final class DPPressReportingLongPressGestureRecognizer: UILongPressGestureRecognizer {
     var onPressBegan: (() -> Void)?
     var onPressEnded: (() -> Void)?
@@ -133,9 +126,8 @@ final class DPPressReportingLongPressGestureRecognizer: UILongPressGestureRecogn
         reportPressEnded()
     }
 
-    /// Covers the endings the touch callbacks do not: drifting past
-    /// `allowableMovement`, losing to another recognizer, and the successful press
-    /// itself, all of which land here on the way back to `.possible`.
+    /// Covers the endings the touch callbacks miss: drifting past `allowableMovement`,
+    /// losing to another recognizer, and the successful press itself.
     override func reset() {
         super.reset()
         reportPressEnded()

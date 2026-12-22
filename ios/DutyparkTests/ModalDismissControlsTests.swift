@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-/// A1 modal dismiss rules: every custom modal uses the shared `DPModalHeader`; read-only
+/// Modal dismiss rules: every custom modal uses the shared `DPModalHeader`; read-only
 /// modals dismiss only through its X, and form footers offer 취소 rather than 닫기.
 struct ModalDismissControlsTests {
     private static let root = URL(fileURLWithPath: #filePath)
@@ -139,7 +139,7 @@ struct ModalDismissControlsTests {
         #expect(!footer.contains("common.close"))
     }
 
-    /// A1: an edit opened from the detail shows `<` back to the detail, and X closes the
+    /// An edit opened from the detail shows `<` back to the detail, and X closes the
     /// whole modal, like the D-Day edit opened from its detail.
     @Test
     func todoEditFromDetailShowsBackToTheDetailAndCloseForTheWholeModal() throws {

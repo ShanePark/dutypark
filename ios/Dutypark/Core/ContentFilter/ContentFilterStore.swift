@@ -1,9 +1,8 @@
 import Combine
 import Foundation
 
-/// Serves the cached banned word list immediately and refreshes it once per launch, so a list update
-/// reaches the app without a release. A cold launch with no cache and no network uses the bundled list
-/// so content filtering remains effective while offline.
+/// Serves the cached list immediately and refreshes it once per launch, so a list update needs no
+/// release. Without cache and network, the bundled list keeps filtering effective.
 @MainActor
 final class ContentFilterStore: ObservableObject {
     static let shared = ContentFilterStore()
@@ -84,10 +83,9 @@ final class ContentFilterStore: ObservableObject {
         let words: [String]
     }
 
-    /// The server resource is shipped with the app as a last-known-good safety list. The static
-    /// fallback keeps filtering fail-closed even if a malformed/missing bundle resource is ever
-    /// produced; it mirrors the canonical resource and is intentionally not used after a cache or
-    /// successful network response is available.
+    /// The server resource shipped with the app as a last-known-good list. The static fallback mirrors
+    /// it and keeps filtering fail-closed if the bundle resource is malformed or missing; it is not used
+    /// after a cache hit or a successful network response.
     private static let bundledWords: [String] = {
         let bundles = [Bundle(for: ContentFilterStore.self), Bundle.main]
         for bundle in bundles {

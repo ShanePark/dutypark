@@ -4,8 +4,7 @@ private struct TeamTopScrollEdgeEffectModifier: ViewModifier {
     @ViewBuilder
     func body(content: Content) -> some View {
         if #available(iOS 26.0, *) {
-            // Same soft top edge as Calendar: only the bar controls float over the scrolled
-            // content instead of the default opaque band.
+            // Soft as in Calendar, instead of the default opaque band.
             content.scrollEdgeEffectStyle(.soft, for: .top)
         } else {
             content
@@ -346,13 +345,10 @@ struct TeamView: View {
         .toolbar { teamToolbar(team) }
     }
 
-    // The calendar starts right below the bar, where Calendar has its legend row, so the
-    // callout would cover the weekday row. The room stays open in every month so the
+    // Keeps the callout off the weekday row. The room stays open in every month so the
     // calendar does not jump when the callout appears.
     private static let thisMonthCalloutClearance: CGFloat = 10
 
-    // Hosted by the body rather than the navigation-bar item, as on Calendar, so the bar
-    // keeps its native height.
     @ViewBuilder
     private var thisMonthCalloutLayer: some View {
         if !isCurrentMonth {
@@ -364,7 +360,6 @@ struct TeamView: View {
         }
     }
 
-    // The same principal header as Calendar, so the capsule sits on the same centre in both tabs.
     @ToolbarContentBuilder
     private func teamToolbar(_ team: TeamDTO) -> some ToolbarContent {
         DPDashboardHeaderToolbarItem(placement: .principal) {
@@ -411,15 +406,20 @@ struct TeamView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
-    // Not interactive, so it reads as the bar's title, like Calendar's member name, not a chip.
     private func teamNameChip(_ team: TeamDTO) -> some View {
-        Text(verbatim: team.name)
-            .font(DPFont.bold(size: 12, relativeTo: .caption))
-            .foregroundStyle(DPColor.textPrimary)
-            .lineLimit(1)
-            .minimumScaleFactor(0.75)
-            .frame(minHeight: DPSize.minimumTouchTarget)
-            .accessibilityAddTraits(.isHeader)
+        ViewThatFits(in: .horizontal) {
+            Text(verbatim: team.name)
+                .font(DPFont.bold(size: 16, relativeTo: .headline))
+                .lineLimit(1)
+            Text(verbatim: team.name)
+                .font(DPFont.bold(size: 13, relativeTo: .caption))
+                .lineLimit(3)
+        }
+        .foregroundStyle(DPColor.textPrimary)
+        .accessibilityAddTraits(.isHeader)
+        // The bar fits the header to its ideal width, so a short name would drift towards the
+        // capsule. This asks for more room than any phone has beside it.
+        .frame(idealWidth: 160, maxWidth: .infinity, minHeight: DPSize.minimumTouchTarget, alignment: .leading)
     }
 
     private func manageControl(_ team: TeamDTO) -> some View {
@@ -500,9 +500,8 @@ struct TeamView: View {
             today: Date(),
             calendar: CalendarDateSupport.calendar
         )
-        // The weekday header and the day cells are indexed from zero, so sharing one
-        // grid makes the first week collide with the header row in the grid's
-        // identity space and render blank. Two grids keep the identities apart.
+        // Two grids: header and day cells are both indexed from zero, so in one grid their
+        // identities collide and the first week renders blank.
         return VStack(spacing: gutter) {
             LazyVGrid(columns: columns, spacing: 0) {
                 ForEach(Array(TeamLocalization.shortStandaloneWeekdaySymbols().enumerated()), id: \.offset) { index, weekday in
@@ -929,8 +928,7 @@ private struct TeamMemberAvatar: View {
 }
 
 nonisolated enum TeamCalendarCellSchedules {
-    /// Multi-day schedules ride in the ribbon lanes, as in the personal calendar; the tile
-    /// lists the rest in their incoming order.
+    /// Multi-day schedules are drawn in the ribbon lanes, so the tile lists only the rest.
     static func singleDay(_ schedules: [TeamScheduleDTO]) -> [TeamScheduleDTO] {
         schedules.filter { !DPCalendarSpanLanes.isSpan(daysFromStart: $0.daysFromStart, totalDays: $0.totalDays) }
     }
@@ -976,7 +974,6 @@ private struct TeamCalendarDayCell: View {
                                 : mutedInk)
                             .lineLimit(1)
                     }
-                    // Every schedule is drawn; the tile grows instead of hiding any behind a count.
                     ForEach(Array(TeamCalendarCellSchedules.singleDay(schedules).enumerated()), id: \.offset) { index, schedule in
                         DPCalendarItemRow(showsRule: index > 0, rule: rule) {
                             Text(verbatim: schedule.content)
@@ -1125,8 +1122,6 @@ private struct TeamScheduleEditor: View {
         )
     }
 
-    // The same label style, gap and date field as the personal schedule editor, so a team
-    // schedule reads and edits like any other schedule.
     private var editorForm: some View {
         VStack(alignment: .leading, spacing: DPSpacing.small) {
             formRow("team.view.schedule.form.contentLabel") {
@@ -1193,7 +1188,6 @@ private struct TeamScheduleEditor: View {
         .onChange(of: expandedDateField) { _, field in
             if field != nil { focusedField = nil }
         }
-        // Edits that move the start past the end carry the end along, as the personal editor does.
         .onChange(of: draft.startDate) { _, start in
             if draft.endDate < start { draft.endDate = start }
         }
@@ -1328,9 +1322,8 @@ private struct TeamScheduleEditor: View {
 }
 
 nonisolated enum TeamScheduleEditorLayout {
-    /// The personal editor's English column is sized for "Attachments", a row this editor does
-    /// not have. Its own longest label is "Details", so the column hugs that with the same few
-    /// points of slack, which also leaves the title placeholder room to show in full.
+    /// Fits "Details", this editor's longest English label; the personal editor's column is
+    /// sized for "Attachments", a row this editor does not have.
     static func labelWidth(locale: Locale) -> CGFloat {
         locale.language.languageCode?.identifier == "ko"
             ? CalendarVisualLogic.formLabelWidth(locale: locale)
@@ -1619,8 +1612,6 @@ nonisolated enum TeamVisualStyle {
     }
 }
 
-/// Like the web, a duty nobody works that day gets no card: its header would sit over an
-/// empty band.
 nonisolated enum TeamShiftListPolicy {
     static func visibleShifts(_ shifts: [DutyByShiftDTO]) -> [DutyByShiftDTO] {
         shifts.filter { !$0.members.isEmpty }

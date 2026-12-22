@@ -1,8 +1,7 @@
 import Foundation
 
-/// The on-disk format is deliberately versioned independently from the API
-/// DTOs. A server response changing shape must never make a previously saved
-/// cache unsafe to read.
+/// The on-disk format is versioned independently from the API DTOs: a changed server
+/// response must never make a saved cache unsafe to read.
 nonisolated enum OfflineStorageConstants {
     static let schemaVersion = 1
     static let rootDirectoryName = "Offline"
@@ -72,8 +71,7 @@ nonisolated struct OfflineAccountSnapshot: Codable, Equatable, Sendable {
     let schemaVersion: Int
     let memberID: MemberID
     let profile: OfflineProfileSnapshot
-    /// Friend metadata is sufficient for calendar comparison and does not
-    /// contain provider login identifiers.
+    /// Friend metadata for comparison; contains no provider login identifiers.
     let friends: [FriendDTO]
     let dDays: [DDayDTO]
     let storedAt: Date
@@ -133,8 +131,7 @@ nonisolated struct OfflineAccountSnapshot: Codable, Equatable, Sendable {
     }
 }
 
-/// A calendar month is kept as a value instead of a Date so that cache paths
-/// are stable across time zones and daylight-saving changes.
+/// A value, not a Date, so cache paths survive time zone and daylight-saving changes.
 nonisolated struct OfflineMonthKey: Codable, Equatable, Hashable, Comparable, Sendable {
     let year: Int
     let month: Int
@@ -192,9 +189,8 @@ nonisolated struct OfflineCacheRangePolicy: Equatable, Sendable {
     }
 }
 
-/// The API's MemberDTO includes OAuth provider identifiers. They are not
-/// needed to render a cached schedule, so month persistence uses this reduced
-/// representation and reconstructs MemberDTO values with those fields nil.
+/// MemberDTO includes OAuth provider identifiers that a cached schedule does not need.
+/// They are not persisted, and the restored MemberDTO has them nil.
 nonisolated private struct OfflineCachedMemberSnapshot: Codable, Equatable, Sendable {
     let id: MemberID?
     let name: String
@@ -311,27 +307,23 @@ nonisolated private struct OfflineCachedScheduleSnapshot: Codable, Equatable, Se
 }
 
 nonisolated struct OfflineMonthSnapshot: Codable, Equatable, Sendable {
-    // The comparison selection is an additive optional field. Keeping the storage
-    // schema version stable lets existing month files migrate lazily: they remain
+    // Not raised for the optional comparison selection: existing month files stay
     // readable, but their unidentifiable comparison payload is never rendered.
     static let currentSchemaVersion = OfflineStorageConstants.schemaVersion
 
     let schemaVersion: Int
     let accountID: MemberID
     let key: OfflineMonthKey
-    /// The server returns one calendar/schedule/holiday array for each of the
-    /// 42 cells in a month view. Keeping the shape unchanged makes the cached
-    /// value directly consumable by CalendarViewModel.
+    /// The calendar, schedule and holiday arrays keep the server shape: one item for
+    /// each of the 42 cells in a month view.
     let calendar: [TeamDayDTO]
     let schedules: [[ScheduleDTO]]
     let duties: [DutyDTO]
     let holidays: [[HolidayDTO]]
     let otherDuties: [OtherDutyResponse]
-    /// The comparison selection that produced `otherDuties`.
-    ///
-    /// This is optional only for snapshots written before comparison identities were
-    /// persisted. A missing value is deliberately different from an empty selection:
-    /// legacy comparison results cannot be associated with the current selection safely.
+    /// The comparison selection that produced `otherDuties`; nil in snapshots written
+    /// before it was persisted. Nil is not an empty selection: those results cannot be
+    /// matched safely.
     let comparedMemberIDs: Set<MemberID>?
     let storedAt: Date
 
@@ -397,8 +389,6 @@ nonisolated struct OfflineMonthSnapshot: Codable, Equatable, Sendable {
         duties = try container.decode([DutyDTO].self, forKey: .duties)
         holidays = try container.decode([[HolidayDTO]].self, forKey: .holidays)
         otherDuties = try container.decode([OtherDutyResponse].self, forKey: .otherDuties)
-        // Snapshots written before comparison identities were added remain readable,
-        // but CalendarViewModel will not apply their comparison payload.
         comparedMemberIDs = try container.decodeIfPresent(Set<MemberID>.self, forKey: .comparedMemberIDs)
         storedAt = try container.decode(Date.self, forKey: .storedAt)
     }

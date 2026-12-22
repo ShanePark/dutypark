@@ -12,12 +12,8 @@ nonisolated enum DPModalDismissAction: Equatable, Sendable {
     case dismissImmediately
 }
 
-/// Maps an authorized dismissal to its optional semantic feedback.
-///
-/// Only an immediate dismissal is a completed, user-visible transition. A
-/// request can still be rejected by the presentation owner, while an ignored
-/// action is a no-op. Keeping this mapping separate makes it difficult for a
-/// passive binding change or an in-flight dismissal to accidentally tick.
+/// Only an immediate dismissal plays feedback: the presentation owner can still reject a
+/// request.
 nonisolated enum DPModalDismissFeedback {
     static func kind(
         for action: DPModalDismissAction,
@@ -71,17 +67,15 @@ struct DPModalOverlay<Content: View>: View {
     let maximumContentWidth: CGFloat
     let closeOnBackdrop: Bool
     let canDismiss: Bool
-    /// `true` when the overlay is placed with `.overlay` instead of `.fullScreenCover`.
-    /// A cover is its own presentation context, so a material inside the ZStack samples
-    /// nothing there and reads as flat grey; only `.presentationBackground` frosts the app
-    /// behind it. An inline overlay shares the presenting view's context, where the reverse
-    /// holds: `.presentationBackground` is inert and the material has to sit in the ZStack.
+    /// `true` when placed with `.overlay` instead of `.fullScreenCover`. In a cover only
+    /// `.presentationBackground` can frost the app behind it; a material in the ZStack reads as
+    /// flat grey. Inline, `.presentationBackground` is inert and the material must be in the ZStack.
     let isHostedInline: Bool
     /// Intercepts backdrop and VoiceOver escape requests without closing immediately.
     /// `closeOnBackdrop == false` suppresses backdrop requests; `canDismiss == false` suppresses all requests.
     let onDismissRequest: ((DPModalDismissSource) -> Void)?
-    /// Feedback emitted only for an authorized immediate dismissal. Confirmation
-    /// panels pass `nil` because their buttons already acknowledge the press.
+    /// Played when a backdrop tap or VoiceOver escape closes the modal immediately. Content
+    /// controls play their own.
     let dismissHaptic: DPHapticKind?
     /// Receives an authorized immediate-dismiss closure that bypasses `onDismissRequest`.
     private let content: (CGSize, @escaping () -> Void) -> Content
@@ -232,9 +226,8 @@ struct DPModalOverlay<Content: View>: View {
             onDismissRequest?(source)
             return
         case .dismissImmediately:
-            // Content controls already acknowledge their own press. Reserve the
-            // overlay-level tick for backdrop and accessibility dismissals so a
-            // close button never produces two impacts for one transition.
+            // Content controls already play their own press haptic; a second one here would
+            // double it.
             let configuredFeedback = source == .content ? nil : dismissHaptic
             dismissImmediately(
                 feedback: DPModalDismissFeedback.kind(

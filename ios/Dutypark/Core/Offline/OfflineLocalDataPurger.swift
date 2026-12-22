@@ -1,8 +1,7 @@
 import Foundation
 
-/// Connects the session boundary to both durable offline stores. Account
-/// logout only removes that account's directory; a nil member ID is reserved
-/// for a full local-data reset and removes the entire Offline root.
+/// Account logout removes only that account's directory; a nil member ID is a full
+/// local-data reset and removes the entire Offline root.
 nonisolated struct OfflineLocalDataPurger: SessionLocalDataPurging, Sendable {
     static let shared = OfflineLocalDataPurger()
 
@@ -21,8 +20,7 @@ nonisolated struct OfflineLocalDataPurger: SessionLocalDataPurging, Sendable {
     }
 
     nonisolated func purgeLocalData(for memberID: Int64?) async {
-        // Private attachment downloads live outside the durable offline stores.
-        // Purge them for every session boundary, including a full reset.
+        // Attachment downloads live outside the offline stores; purge them as well.
         await temporaryFileStore.purge()
 
         if let memberID {
@@ -51,9 +49,8 @@ nonisolated struct OfflineLocalDataPurger: SessionLocalDataPurging, Sendable {
         }
     }
 
-    /// Reopens the write barrier after authentication succeeds. This must be
-    /// called by the session boundary for the newly active account; purge is
-    /// deliberately a persistent tombstone against stale in-flight work.
+    /// Call for the newly active account after authentication succeeds; purge is a
+    /// persistent tombstone against stale in-flight work.
     nonisolated func reopenLocalData(for memberID: Int64?) async {
         if let memberID {
             guard memberID > 0 else { return }

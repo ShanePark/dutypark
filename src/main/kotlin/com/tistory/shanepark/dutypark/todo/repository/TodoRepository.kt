@@ -23,12 +23,6 @@ interface TodoRepository : JpaRepository<Todo, UUID> {
 
     fun countByMemberId(memberId: Long): Long
 
-    fun countByMemberIdAndStatus(memberId: Long, status: TodoStatus): Long
-
-    fun countByMemberIdAndStatusNotAndDueDateBefore(memberId: Long, status: TodoStatus, dueDate: LocalDate): Long
-
-    fun countByMemberIdAndStatusNotAndDueDate(memberId: Long, status: TodoStatus, dueDate: LocalDate): Long
-
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT t FROM Todo t WHERE t.id = :id")
     fun findByIdForUpdate(
@@ -56,22 +50,6 @@ interface TodoRepository : JpaRepository<Todo, UUID> {
         @Param("member") member: Member,
         @Param("status") status: TodoStatus
     ): Int?
-
-    @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query(
-        """
-        SELECT t
-        FROM Todo t
-        WHERE t.id IN :ids
-          AND t.member = :member
-          AND t.status = :status
-        """
-    )
-    fun findAllByIdAndMemberAndStatusForUpdate(
-        @Param("ids") ids: Collection<UUID>,
-        @Param("member") member: Member,
-        @Param("status") status: TodoStatus,
-    ): List<Todo>
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query(

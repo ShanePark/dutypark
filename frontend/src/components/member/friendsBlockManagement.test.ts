@@ -335,7 +335,7 @@ describe('block translations', () => {
   })
 })
 
-describe('blocked member dates (A7)', () => {
+describe('blocked member dates', () => {
   it('shows the block date in the shared display format', () => {
     expect(blockedMemberList).toContain("t('friends.block.blockedAt', { date: formatDisplayDate(member.blockedAt) })")
     expect(blockedMemberList).not.toContain('formatDateNumeric')

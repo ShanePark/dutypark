@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-/// A3 confirmation rules for the Calendar, Guest and Report features: every two-choice
+/// Confirmation rules for the Calendar, Guest and Report features: every two-choice
 /// confirmation goes through the shared `dpConfirmation` panel, single-OK notices stay
 /// native, and the copy names the target with a short confirm verb.
 struct CalendarConfirmationDialogsTests {
@@ -115,7 +115,7 @@ struct CalendarConfirmationDialogsTests {
 
         #expect(calendar.contains(#".alert(CalendarLocalization.text("calendar.duty.excel.title")"#))
         #expect(report.contains(#"ReportLocalization.text("report.success.title")"#))
-        // A5: a failed report is told inline above the footer, not in an alert.
+        // A failed report is told inline above the footer, not in an alert.
         #expect(report.contains("DPInlineErrorMessage(errorMessage)"))
         #expect(report.contains(#"ReportLocalization.text("report.error.title")"#) == false)
     }
@@ -156,7 +156,7 @@ struct CalendarConfirmationDialogsTests {
         }
     }
 
-    /// The shared copy style in docs/design/shared-i18n.md ("Copy style"): every locale keeps
+    /// The shared copy style (frontend/src/i18n/copyStyle.test.ts): every locale keeps
     /// straight quotes and the single-character ellipsis; Korean also asks with `~할까요?`,
     /// spaces `해 주세요` and follows the standard spacing.
     @Test(arguments: [

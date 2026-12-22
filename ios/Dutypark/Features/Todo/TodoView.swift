@@ -10,19 +10,16 @@ enum TodoBoardLayout {
     static let columnGap: CGFloat = 10
     static let columnRadius: CGFloat = 12
     static let cardRadius: CGFloat = 14
-    /// Shared with the press progress ring so the gauge empties exactly when the
-    /// card lifts instead of counting down its own copy of the threshold.
+    /// Same value as the press progress ring, so the ring empties exactly when the card lifts.
     static let dragLongPressDuration: TimeInterval = DPDragActivation.pressDuration
     static let dragLongPressMaximumDistance: CGFloat = DPDragActivation.maximumPressMovement
     static let dragCollisionHysteresis: CGFloat = 2
     static let dragPushAnimationDuration = 0.1
     static let dragAutoScrollDuration: TimeInterval = 0.3
     static let dragAutoScrollInterval = Duration.milliseconds(300)
-    /// One dash for the drop target and the add card, matching the web's 2px dashed outline.
     static let dashedBorder = StrokeStyle(lineWidth: 2, dash: [7, 5])
 
-    /// The web draws the add card in `--dp-accent-border`, which is the accent at about half
-    /// strength in light mode and the full accent in dark mode.
+    /// Matches the web's `--dp-accent-border`: about half-strength accent in light, full in dark.
     static func addCardBorderOpacity(for colorScheme: ColorScheme) -> Double {
         colorScheme == .dark ? 1 : 0.5
     }
@@ -31,8 +28,6 @@ enum TodoBoardLayout {
         containerWidth * mobileColumnWidthRatio
     }
 
-    /// Mirrors the responsive web board: the edge columns snap to the viewport
-    /// edges while the middle column remains centered.
     static func scrollAnchor(for status: TodoStatus) -> UnitPoint {
         switch status {
         case .todo:
@@ -114,9 +109,8 @@ nonisolated enum TodoFormStatusSelectionPolicy {
     }
 }
 
-/// Persists attachment sessions whose discard request may outlive the Todo
-/// form. Session IDs are account-scoped so a later login can retry only its
-/// own cleanup work. These IDs do not contain attachment contents or tokens.
+/// Attachment sessions still to be discarded, stored per account so a later login retries only
+/// its own. Holds session IDs only, never attachment contents or tokens.
 @MainActor
 final class TodoAttachmentDiscardStore {
     static let shared = TodoAttachmentDiscardStore()
@@ -172,21 +166,14 @@ final class TodoAttachmentDiscardStore {
     }
 }
 
-/// Finishes cleanup for an attachment session after a Todo form has left the
-/// hierarchy. A form is allowed to disappear immediately, but its temporary
-/// server session is persisted until a discard succeeds. The coordinator is
-/// shared by the authenticated session rather than owned by the form or a
-/// particular view model, so retry state survives SwiftUI teardown.
+/// Discards temporary attachment sessions after their Todo form has gone. Pending IDs are stored
+/// per account and survive logout and account switches; in-flight work is cancelled there, so it
+/// never runs with another account's credentials.
 @MainActor
 final class TodoAttachmentDiscardCoordinator {
-    /// The cleanup coordinator is session-scoped rather than view-scoped. A
-    /// Todo board and Calendar detail can both present attachment forms, and
-    /// authentication transitions must be able to cancel their in-flight
-    /// requests before replacing credentials.
     static let shared = TodoAttachmentDiscardCoordinator()
 
-    /// Mirrors the app outbox's five-second exponential retry cadence while
-    /// keeping this cleanup bounded to a short retry window.
+    /// Same five-second doubling as the app outbox, but only three retries.
     static let defaultRetryDelays: [Duration] = [
         .seconds(5),
         .seconds(10),
@@ -237,8 +224,6 @@ final class TodoAttachmentDiscardCoordinator {
         self.persistedDiscard = persistedDiscard
     }
 
-    /// Sessions that still need a successful discard for the authenticated
-    /// account. The account argument is mandatory to avoid cross-account work.
     func pendingSessionIDs(accountID: MemberID) -> Set<UUID> {
         guard accountID > 0 else { return [] }
         let stored = store.pendingSessionIDs(accountID: accountID)
@@ -248,35 +233,25 @@ final class TodoAttachmentDiscardCoordinator {
         return Set(stored + inMemory)
     }
 
-    /// Changes the account boundary and stops old-account retry tasks without
-    /// deleting their persisted records. They can be retried after that exact
-    /// account authenticates again.
     func activate(accountID: MemberID, sessionGeneration: UInt64) {
         guard accountID > 0 else { return }
         let session = AuthenticationSessionContext(
             memberID: accountID,
             generation: sessionGeneration
         )
-        // SessionStore is the authority that crosses authentication
-        // boundaries. It calls `cancelAll()` before activating a new context.
-        // Refuse a different context here so a stale Todo view cannot move the
-        // coordinator back to an old account (or revive an old generation)
-        // after logout or account switch.
+        // SessionStore calls `cancelAll()` before activating a new context. Refuse any other
+        // one, so a stale caller cannot revive an old account or generation after logout or switch.
         guard activeSession == nil || activeSession == session else { return }
         activeSession = session
     }
 
-    /// Cancels only in-memory work for an account. Its durable pending IDs are
-    /// intentionally retained for same-account recovery after re-login.
     func cancel(accountID: MemberID) {
         guard accountID > 0 else { return }
         for key in Array(tasks.keys) where key.accountID == accountID {
             tasks[key]?.cancel()
             tasks[key] = nil
         }
-        // Do not retain a model-backed closure after the credentials it would
-        // use have been invalidated. The durable session ID is rehydrated with
-        // a fresh API client when this exact account authenticates again.
+        // Drop these closures too: the credentials they would use are no longer valid.
         for key in Array(pendingOperations.keys) where key.accountID == accountID {
             pendingOperations[key] = nil
         }
@@ -285,11 +260,7 @@ final class TodoAttachmentDiscardCoordinator {
         }
     }
 
-    /// Cancels in-flight model-backed requests at an authentication boundary
-    /// while retaining the durable IDs for a same-account retry. The task
-    /// cancellation is deliberately separate from store purging: logout and
-    /// account switching must preserve cleanup work, while account deletion
-    /// decides when to purge it explicitly.
+    /// Does not purge the store: logout and account switches must keep the cleanup work.
     func cancelAll() {
         for task in tasks.values {
             task.cancel()
@@ -299,8 +270,7 @@ final class TodoAttachmentDiscardCoordinator {
         activeSession = nil
     }
 
-    /// Schedules at most one discard task for a session. Calling this from
-    /// multiple disappearance callbacks is therefore harmless.
+    /// Safe to call again for the same session: at most one discard task runs.
     func schedule(
         model: AttachmentPickerModel,
         accountID: MemberID,
@@ -332,9 +302,6 @@ final class TodoAttachmentDiscardCoordinator {
         start(key: key)
     }
 
-    /// Rehydrates pending IDs for this authenticated account and starts their
-    /// cleanup through a fresh API client. IDs for every other account remain
-    /// untouched and cannot be sent with the current account's credentials.
     func retryPending(accountID: MemberID, sessionGeneration: UInt64) {
         guard accountID > 0,
               activeSession == AuthenticationSessionContext(
@@ -753,10 +720,8 @@ struct TodoView: View {
         }
     }
 
-    /// VoiceOver status actions use the regular status-mutation result boundary
-    /// so a completed move gets the same success feedback as the detail footer.
-    /// Reordering by drag/drop remains on `model.drop`, whose drag feedback is
-    /// intentionally emitted at lift/retarget time instead.
+    /// For VoiceOver actions. Drops go through `model.drop`, which gives no success haptic because
+    /// a drag has its own feedback at lift and retarget time.
     private func changeStatus(_ todo: TodoDTO, to destination: TodoStatus) {
         guard model.canPerformOnlineMutations, !model.isSaving else { return }
         Task { @MainActor in
@@ -782,8 +747,7 @@ struct TodoView: View {
         )
         if let status = nextAutoScrollStatus {
             lastAutoScrolledStatus = status
-            // Keep the selector and scroll-position binding in lockstep before
-            // the animated scroll has delivered its next preference frame.
+            // Update both now: the animated scroll has not reported its new position yet.
             model.selectedStatus = status
             visibleStatus = status
             scrollTo(status)
@@ -837,9 +801,8 @@ struct TodoView: View {
         let target = TodoDragTargetResolver.resolve(
             location: location,
             draggedTodoID: todo.uuid,
-            // These preferences move with the ScrollView. Keeping a snapshot
-            // from lift time would resolve against stale coordinates after an
-            // automatic column scroll and prevent Y-axis reordering there.
+            // Use the live frames: frames from lift time go stale after an automatic column
+            // scroll and break vertical reordering there.
             cards: cardDropTargets,
             columns: columnDropTargets,
             statuses: statusDropTargets,
@@ -862,9 +825,8 @@ struct TodoView: View {
         dragAutoScrollGeneration += 1
         let generation = dragAutoScrollGeneration
 
-        // A long-press drag may not emit another gesture sample while the finger
-        // stays at the edge. Keep advancing at the same cadence as the scroll
-        // animation so a single hold can cross more than one column.
+        // The drag may send no samples while the finger rests at the edge, so keep advancing here
+        // to let a single hold cross more than one column.
         dragAutoScrollTask = Task { @MainActor in
             while !Task.isCancelled,
                   draggedTodoID == todo.uuid,
@@ -884,9 +846,8 @@ struct TodoView: View {
                 ) != nil
 
                 lastAutoScrolledStatus = nil
-                // Re-run target resolution after every animation, including the
-                // final boundary tick, so lifting immediately after a scroll
-                // still commits the column now under the finger.
+                // Also after the last scroll, so lifting right away still commits the column
+                // now under the finger.
                 updateInteractiveDrag(
                     todo: todo,
                     location: location,
@@ -915,8 +876,7 @@ struct TodoView: View {
             clearInteractiveDrag()
             return
         }
-        // The same placement the drag was already rendering, so swapping the live
-        // projection for the committed one on lift changes nothing on screen.
+        // Must equal the placement the drag was already rendering, or the board jumps on drop.
         let placement = TodoDragPlacement(
             todoID: todo.uuid,
             destinationStatus: destinationStatus,
@@ -937,9 +897,8 @@ struct TodoView: View {
     }
 
     private func endPress(on todo: TodoDTO) {
-        // A card's ending can arrive after the next card's press has begun — a
-        // finger that slides straight from one card to another reports that way.
-        // Only the card the ring is currently counting down for may clear it.
+        // The previous card's ending can arrive after the next card's press has begun, so only the
+        // card the ring is counting down for may clear it.
         guard pressedTodoID == todo.uuid else { return }
         pressedTodoID = nil
     }
@@ -1008,8 +967,6 @@ struct TodoView: View {
         .accessibilityIdentifier("todo.statusSelector")
     }
 
-    /// The widest layout that keeps the whole label: icon, label and count; then label and
-    /// count; then a slightly smaller label. The chip colour still names the status.
     private func statusChipContent(_ status: TodoStatus) -> some View {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: 5) {
@@ -1144,9 +1101,9 @@ struct TodoView: View {
                                     }
                                 )
                                 .id(status)
-                                // containerRelativeFrame resolved against the scroll view's
-                                // shifting safe area during the first layout passes and could
-                                // settle 83pt short, leaving stale card pixels below the column.
+                                // containerRelativeFrame follows the scroll view's shifting safe
+                                // area and could settle 83pt short, leaving stale card pixels below
+                                // the column.
                                 .frame(height: proxy.size.height)
                             }
                         }
@@ -1200,8 +1157,7 @@ struct TodoView: View {
                   from: model.todos(for: .done)
               )
         else { return }
-        // The destructive confirmation button owns the warning haptic. Keeping
-        // this request silent avoids warning feedback for a cancelled cleanup.
+        // No haptic: the confirmation button gives the warning, so a cancelled cleanup is silent.
         completedCleanupConfirmation = selection
     }
 
@@ -1234,9 +1190,7 @@ struct TodoView: View {
         }
     }
 
-    /// The drop target resolved from the current gesture sample, expressed as the
-    /// placement the drop would commit. Rendering it makes the neighbouring cards
-    /// step aside live and turns the hidden dragged row into a moving placeholder.
+    /// The placement a drop would commit right now, rendered live so neighbouring cards step aside.
     private var inlineDropPlacement: TodoDragPlacement? {
         guard let draggedTodoID, let dragTargetStatus else { return nil }
         return TodoDragPlacement(
@@ -1247,10 +1201,7 @@ struct TodoView: View {
         )
     }
 
-    /// The slot the drop would land in right now, which is what the retarget tick
-    /// counts. It shares the drag state with `inlineDropPlacement` but drops the
-    /// moving card from it: the finger feels where it is pointing, and the card it
-    /// is carrying never changes mid-drag.
+    /// What the retarget haptic counts. Leaves out the moving card, which never changes mid-drag.
     private var retargetDropSlot: TodoDropSlot? {
         TodoDropSlot.resolved(
             draggedTodoID: draggedTodoID,
@@ -1614,9 +1565,8 @@ private struct TodoCard: View {
     }
 }
 
-/// The card's due-date pill. Dark mode's danger red on the dark red surface is about 4.3:1,
-/// so the overdue date reads in the primary text colour there while the red icon and surface
-/// keep the overdue signal.
+/// Dark mode's danger red on the dark red surface is only about 4.3:1, so the overdue date uses
+/// the primary text colour there; the red icon and surface keep the overdue signal.
 nonisolated enum TodoDueDatePillStyle {
     static func foreground(isOverdue: Bool, colorScheme: ColorScheme) -> Color {
         guard isOverdue else { return DPColor.textSecondary }
@@ -1652,9 +1602,7 @@ private struct TodoCardGestureModifier: ViewModifier {
     let updateDrag: (CGPoint) -> Void
     let finishDrag: () -> Void
     let cancelDrag: () -> Void
-    /// Touch down and its ending, which is what the press progress ring counts
-    /// down. Reported by the reorder gesture itself so no second gesture has to be
-    /// layered on the card to notice the finger.
+    /// Reported by the reorder gesture itself, so the progress ring needs no second gesture.
     let onPressBegan: () -> Void
     let onPressEnded: () -> Void
 
@@ -1755,9 +1703,7 @@ private enum TodoDropEdge: Equatable {
     case after
 }
 
-/// The dashed add card: full height in an empty column, and a compact inline
-/// row after the last card of a non-empty one.
-/// Drawn in its column's tint, like the column header above it.
+/// Full height in an empty column, a compact row after the last card of a non-empty one.
 private struct TodoColumnAddCard: View {
     let isCompact: Bool
     let tint: Color
@@ -1825,8 +1771,6 @@ private struct TodoDragPreview: View {
             todo: todo,
             status: status,
             accountID: accountID,
-            // This copy is the held card itself, so it is past the countdown the
-            // ring shows: it is already dragging, and never pressing.
             isDragging: true,
             isPressing: false,
             canMoveUp: false,
@@ -1892,9 +1836,8 @@ nonisolated struct TodoDropSlot: Equatable, Sendable {
     let targetTodoID: TodoID?
     let insertAfter: Bool
 
-    /// `nil` whenever no drop is on offer — nothing held, or the finger outside
-    /// every column — which is what leaves the edges of a drag to the lift and
-    /// drop haptics and keeps the tick for genuine crossings between slots.
+    /// `nil` when nothing is held or the finger is outside every column, so the retarget tick is
+    /// kept for crossings between slots and lift and drop keep their own haptics.
     static func resolved(
         draggedTodoID: TodoID?,
         targetStatus: TodoStatus?,
@@ -1911,10 +1854,7 @@ nonisolated struct TodoDropSlot: Equatable, Sendable {
 }
 
 enum TodoDragPresentation {
-    /// The board follows the finger: while a card is held the live interactive
-    /// placement drives the layout, and the committed placement takes over for
-    /// the frames between the lift and the model update. Both project the same
-    /// board at the hand-off, so the card never jumps on drop.
+    /// The committed placement covers the frames between the drop and the model update.
     static func columns(
         from columns: [TodoStatus: [TodoDTO]],
         interactivePlacement: TodoDragPlacement? = nil,
@@ -1928,10 +1868,7 @@ enum TodoDragPresentation {
 }
 
 enum TodoDragProjection {
-    /// Mirrors `TodoViewModel.drop` so the projected board is exactly the board
-    /// the drop will commit. The moving card is looked up in whichever column
-    /// currently holds it, which is what lets the same projection drive both a
-    /// same-column reorder and a cross-column preview.
+    /// Must mirror `TodoViewModel.drop`, so the preview is exactly the board the drop will commit.
     static func columns(
         projecting placement: TodoDragPlacement?,
         from columns: [TodoStatus: [TodoDTO]]
@@ -2137,26 +2074,21 @@ enum TodoDragTargetResolver {
 }
 
 
-/// The people a to-do names.
-///
-/// Someone else's to-do names whoever tagged you into it; your own names the friends
-/// you tagged. Either way the tag carries the member behind it so it can show a face.
+/// Someone else's to-do names whoever tagged you into it; your own names the friends you tagged.
 nonisolated enum TodoMemberTagAdapter {
     static func items(of todo: TodoDTO) -> [DPMemberTagItem] {
         guard todo.isTagged else {
             return todo.tags.map { DPMemberTagItem($0) }
         }
-        // A to-do can remember its owner by name alone, so that tag keeps the name and
-        // goes without a face rather than disappearing.
+        // The owner can be known by name alone; that tag then has no face.
         guard let taggedByMember = todo.taggedByMember else {
             return [DPMemberTagItem(memberID: nil, name: todo.owner)]
         }
         return [DPMemberTagItem(taggedByMember)]
     }
 
-    /// The card's chips. On a to-do shared with you the author leads, marked as the author.
-    /// Then come the assigned members and the tags not already shown, so an assignee
-    /// appears once, badged. The account's own chip is left to the detail.
+    /// The author first, only on a to-do shared with you, then the assignees, then the remaining
+    /// tags. The account's own chip is left to the detail.
     static func cardItems(of todo: TodoDTO, accountID: MemberID?) -> [DPMemberTagItem] {
         let author = todo.isTagged ? items(of: todo).map { authored($0) }.map { highlighted($0, in: todo) } : []
         let authorID = author.first?.memberID
@@ -2172,7 +2104,6 @@ nonisolated enum TodoMemberTagAdapter {
         return author + assigned + tagged
     }
 
-    /// The detail's assignee row: only the assigned members, the account named "me", unbadged.
     static func detailAssigneeItems(of todo: TodoDTO, accountID: MemberID?) -> [DPMemberTagItem] {
         todo.assignees.map { assignee in
             guard let accountID, assignee.id == accountID else { return DPMemberTagItem(assignee) }
@@ -2185,10 +2116,7 @@ nonisolated enum TodoMemberTagAdapter {
         }
     }
 
-    /// Everyone involved (R4): the author first, then every tagged member in tag order,
-    /// the account included and named "me". Each person appears once. The account's photo
-    /// comes from its profile, else the to-do's own record of it; when neither is known it
-    /// stays unknown, so the avatar still asks for one.
+    /// The author first, then every tagged member in tag order, each person once.
     static func detailParticipants(
         of todo: TodoDTO,
         accountID: MemberID?,
@@ -2317,10 +2245,8 @@ struct TodoFormSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dpAccountProfilePhoto) private var accountPhoto
     @State private var draft: TodoDraft
-    /// The dismissal baseline is pinned to the same snapshot that seeded `draft` and
-    /// `attachmentModel`. Presenters rebuild `initialDraft` on every render, so reading it
-    /// directly would let an unrelated re-render redefine "unchanged" and mark an untouched
-    /// form dirty.
+    /// Pinned when the form is created: presenters rebuild `initialDraft` on every render, and
+    /// comparing against that would mark an untouched form dirty.
     @State private var baselineDraft: TodoDraft
     @State private var baselineAttachmentIDs: [AttachmentID]
     @State private var didSave = false
@@ -2333,10 +2259,8 @@ struct TodoFormSheet: View {
     @State private var isTitleEdited = false
     @State private var isTitleTouched = false
     @StateObject private var attachmentModel: AttachmentPickerModel
-    /// Keep the authentication context from the presentation that created the
-    /// attachment session. SwiftUI may render this form again after the
-    /// session changes, but a late disappearance must never reschedule the old
-    /// session with the new credentials.
+    /// The session that opened this form. SwiftUI may render it again after the session changes,
+    /// and a late disappearance must not reschedule the old session with the new credentials.
     @State private var boundAccountID: MemberID?
     @State private var boundSessionGeneration: UInt64?
     @FocusState private var focusedField: TodoFormField?
@@ -2396,15 +2320,13 @@ struct TodoFormSheet: View {
         )
     }
 
-    /// `DPModalOverlay` always measures the height available to the panel; the fallback
-    /// keeps the panel bounded when a presenter provides no measurement.
+    /// The fallback keeps the panel bounded when a presenter provides no measured height.
     private var maximumPanelHeight: CGFloat {
         min(maximumHeight.map { $0 * TodoModalLayout.maximumPanelHeightRatio } ?? .infinity, 786)
     }
 
-    /// An open due-date calendar outranks everything: it grows below the fold the moment it
-    /// opens. The tag search field belongs to `DPFriendTagSelector`, so it never appears in
-    /// `focusedField`; fall back to it only when no field of this sheet holds focus.
+    /// The open calendar comes first because it grows below the fold. The tag search field belongs
+    /// to `DPFriendTagSelector`, so it never appears in `focusedField`.
     private var scrollTarget: TodoFormField? {
         if isDueDateCalendarOpen { return .dueDate }
         return focusedField ?? (isTagSearchFocused ? .tags : nil)
@@ -2444,8 +2366,7 @@ struct TodoFormSheet: View {
                     isConfirming: isDiscarding,
                     isSaving: isDiscardConfirmationSaving
                 ),
-                // The destructive confirmation button already acknowledges its
-                // press; avoid a second haptic as the panel closes.
+                // The confirmation button already gives a haptic.
                 dismissHaptic: nil
             ) { availableSize, confirmationDismiss in
                 DPConfirmationPanel(
@@ -2474,9 +2395,8 @@ struct TodoFormSheet: View {
         )
     }
 
-    /// The footer cancel already ticks through `DPOutlineButtonStyle`; the header's plain
-    /// chevron gives the same single routine impact here, so `backAction` stays silent.
-    /// The X stays silent like every other `DPModalHeader` close.
+    /// The header chevron has no press haptic, so it is emitted here. The footer cancel gets one
+    /// from `DPOutlineButtonStyle`, so `backAction` must stay silent.
     private var headerBackAction: (() -> Void)? {
         guard backAction != nil else { return nil }
         return backFromHeader
@@ -2532,8 +2452,7 @@ struct TodoFormSheet: View {
                         model.emitHaptic(.selection)
                     }
 
-                    // The field gets the whole row so every part of the box opens the calendar,
-                    // and the calendar it expands has the width its seven columns need.
+                    // The field gets the whole row: its calendar needs the width for seven columns.
                     if draft.hasDueDate {
                         DPDateField(
                             value: $draft.dueDay,
@@ -2648,8 +2567,6 @@ struct TodoFormSheet: View {
                     .foregroundStyle(draft.title.count > 50 ? DPColor.danger : DPColor.textMuted)
             }
 
-            // The header above spans the whole row, so its counter ends where the row does;
-            // the status picker shares the field's line under it.
             HStack(spacing: DPSpacing.small) {
                 TextField("", text: $draft.title, prompt: Text(todoLocalized("todo.field.title")))
                     .textInputAutocapitalization(.sentences)
@@ -2864,9 +2781,8 @@ struct TodoFormSheet: View {
                 await Task.yield()
                 dismissForm(saved: true)
             } else {
-                // A save failure stays inline in this form's footer with the input
-                // intact. Taking the key in the same main-actor turn that set it keeps
-                // the alert presenters bound to `errorKey` from showing it too.
+                // Shown inline in the footer. Taking the key in the same main-actor turn that set
+                // it keeps the alert presenters bound to `errorKey` from showing it too.
                 saveFailureKey = model.errorKey
                 model.errorKey = nil
                 isSubmitting = false

@@ -4,11 +4,11 @@ import Testing
 import UIKit
 @testable import Dutypark
 
-/// The redesigned detail (R3–R9): participants, the phone summary, the assignee picker and
+/// The redesigned detail: participants, the phone summary, the assignee picker and
 /// the `PUT /todos/{id}/assignees` contract.
 @MainActor
 struct TodoDetailAssigneesTests {
-    // MARK: Participants (R4)
+    // MARK: Participants
 
     /// On a to-do shared with you the author leads, then every tagged member in tag order,
     /// you included and named "me". Each person appears once.
@@ -73,7 +73,7 @@ struct TodoDetailAssigneesTests {
         #expect(TodoAssigneePickerSelection.candidates(from: participants).map(\.memberID) == [42])
     }
 
-    // MARK: Summary (R5)
+    // MARK: Summary
 
     @Test
     func summaryNamesTheAuthorAndCountsTheOthers() {
@@ -107,7 +107,7 @@ struct TodoDetailAssigneesTests {
         #expect(TodoDetailHeader.createdBy(own, timestamp: "11월 28일", locale: ko) == "나 · 11월 28일 작성")
     }
 
-    // MARK: Picker (R7)
+    // MARK: Picker
 
     /// The picker lists every participant who can be picked, author first, with the
     /// current assignees checked. Done sends the ids in participant order.
@@ -186,7 +186,7 @@ struct TodoDetailAssigneesTests {
         #expect(todoLocalized("todo.error.replaceAssignees", locale: Locale(identifier: "en")) == "Couldn't change assignees.")
     }
 
-    /// Q6: the picker needs the network; offline, Done fails with the offline error.
+    /// The picker needs the network; offline, Done fails with the offline error.
     @Test
     func offlineDoneReturnsTheOfflineErrorWithoutARequest() async {
         let todo = makeTodo(isTagged: false, owner: "나", tags: [member(3, "민수")])
@@ -233,7 +233,7 @@ struct TodoDetailAssigneesTests {
         #expect(json.count == 1)
     }
 
-    // MARK: Source checks (R2, R3, R8, R9)
+    // MARK: Source checks
 
     @Test
     func detailDropsTheAuthorRowAndShowsTheCreatedByLine() throws {
@@ -250,17 +250,17 @@ struct TodoDetailAssigneesTests {
         #expect(detail.contains(#"todoLocalized("todo.field.tags")"#))
         #expect(detail.contains(#"todoLocalized("todo.action.change")"#))
         #expect(detail.contains(#"todoLocalized("todo.action.assign")"#))
-        // R7: assignees are edited in place; nothing opens on top of the detail.
+        // Assignees are edited in place; nothing opens on top of the detail.
         #expect(!detail.contains("TodoAssigneePickerSheet"))
         #expect(!detail.contains("showingAssigneePicker"))
         #expect(detail.contains("TodoAssigneeEditorView("))
         #expect(detail.contains("TodoParticipantsSheet("))
-        // R13: content stays selectable, with no copy button.
+        // Content stays selectable, with no copy button.
         #expect(detail.contains(".textSelection(.enabled)"))
         #expect(!detail.contains("UIPasteboard"))
     }
 
-    /// R8: the tagged viewer's leave button is danger-tinted, keeps the `.warning` press,
+    /// The tagged viewer's leave button is danger-tinted, keeps the `.warning` press,
     /// and sits beside the report menu; no extra "more" button is added.
     @Test
     func leaveUsesTheTintedDestructiveStyle() throws {
@@ -281,7 +281,7 @@ struct TodoDetailAssigneesTests {
         #expect(style.contains("isTinted ? DPColor.dangerSoft"))
     }
 
-    /// R3/R8: the status menu lives once, in the 상태 row of the property table, as a bordered
+    /// The status menu lives once, in the 상태 row of the property table, as a bordered
     /// button with the status dot, label and chevron. Offline the row shows a read-only badge.
     /// The footer holds only the actions.
     @Test
@@ -327,7 +327,7 @@ struct TodoDetailAssigneesTests {
         #expect(!detail.contains("TodoModalFooterActionLabel"))
     }
 
-    // MARK: In-place editor (R7, R9)
+    // MARK: In-place editor
 
     /// 변경 (or + 담당자 지정) enters edit mode with the current assignees checked. Toggles are
     /// local and tick `.selection`; 취소 discards them silently, without a request.
@@ -453,7 +453,7 @@ struct TodoDetailAssigneesTests {
         #expect(model.todos(for: .todo).first?.assignees.isEmpty == true)
     }
 
-    /// Q6: offline, 완료 fails with the offline error and keeps the selection.
+    /// Offline, 완료 fails with the offline error and keeps the selection.
     @Test
     func offlineDoneKeepsTheSelectionWithTheOfflineError() async {
         let todo = makeTodo(isTagged: false, owner: "나", tags: [member(3, "민수")])
@@ -503,7 +503,7 @@ struct TodoDetailAssigneesTests {
         #expect(!editor.isEditing)
     }
 
-    /// R7/R9: the 담당자 row turns into the checklist in place. 변경 and + 담당자 지정 both enter
+    /// The 담당자 row turns into the checklist in place. 변경 and + 담당자 지정 both enter
     /// it, 변경 and the collapsed 참여자 row are hidden while editing, and nothing is presented.
     @Test
     func theAssigneesRowEditsInPlace() throws {
@@ -570,7 +570,7 @@ struct TodoDetailAssigneesTests {
 
     // MARK: Visual fixes
 
-    /// D1: on the narrowest supported phone (iPhone 13 mini, a 343pt panel) the collapsed
+    /// On the narrowest supported phone (iPhone 13 mini, a 343pt panel) the collapsed
     /// participants row keeps "Me and 4 others" and a three-syllable author with two others
     /// whole beside the widest label, in both languages.
     @Test(arguments: ["en", "ko"])
@@ -604,7 +604,7 @@ struct TodoDetailAssigneesTests {
         }
     }
 
-    /// D1: the row lays out with the measured budget, not ad-hoc spacing.
+    /// The row lays out with the measured budget, not ad-hoc spacing.
     @Test
     func participantsRowUsesThePropertyLayoutBudget() throws {
         let detail = try source(of: "Dutypark/Features/Todo/TodoModalViews.swift")
@@ -624,7 +624,7 @@ struct TodoDetailAssigneesTests {
         #expect(stack.contains("size: Self.avatarSize"))
     }
 
-    /// D3: the participants sheet fits its content: one measured detent when it fits under
+    /// The participants sheet fits its content: one measured detent when it fits under
     /// the cap, else the cap and `.large`. Before the first measurement, `.medium`.
     @Test
     func sheetsSizeToTheirContent() throws {
@@ -642,7 +642,7 @@ struct TodoDetailAssigneesTests {
         #expect(!picker.contains(".todoSheetFitsContent(idealHeight:"))
     }
 
-    /// D4: Edit and Delete share one label layout, so their titles sit on the same line with
+    /// Edit and Delete share one label layout, so their titles sit on the same line with
     /// the same weight whatever the icon's height.
     @Test
     func editAndDeleteShareOneLabelLayout() throws {
@@ -663,7 +663,7 @@ struct TodoDetailAssigneesTests {
         #expect(content.contains(".frame(width: TodoModalActionContent.iconSize, height: TodoModalActionContent.iconSize)"))
     }
 
-    /// D6: the neutral pill stands out on the picker's accent-tinted selected row as well as on
+    /// The neutral pill stands out on the picker's accent-tinted selected row as well as on
     /// plain rows, and the participants sheet right-aligns the pills as the board does.
     @Test
     func pillsStandOutAndSitAtTheRowEndInTheParticipantsSheet() throws {

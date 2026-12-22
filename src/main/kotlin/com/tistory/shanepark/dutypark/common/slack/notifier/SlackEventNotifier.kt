@@ -14,15 +14,10 @@ import org.springframework.transaction.support.TransactionSynchronization
 import org.springframework.transaction.support.TransactionSynchronizationManager
 
 /**
- * [SlackEvent] 를 슬랙 메시지 한 덩어리로 그린다.
+ * [SlackEvent] 를 첨부 하나로 그려 보낸다. 같은 문구가 두 번 나오지 않도록 메시지 본문은 비워 둔다.
  *
- * 제목과 운영 신호를 첨부 하나에 담아 색 막대 안에서 끝나게 하고, 메시지 본문은 비워 둔다.
- * 같은 문구가 첨부 위아래로 두 번 나오면 그만큼 세로로 길어지기 때문이다.
- *
- * headline 과 chips 에는 팀 이름처럼 사용자가 정한 라벨이 들어올 수 있으므로 그릴 때 한곳에서 길이를 자르고
- * 슬랙 제어 문자를 이스케이프한다. 이름이 `<!channel>` 이어도 멘션이나 링크가 되지 않고 굵게·코드 표시도 깨지지 않는다.
- *
- * 전송은 요청 스레드를 붙잡지 않도록 전용 executor 로 넘기고, 알림 실패가 원래 작업에 번지지 않게 로그로만 남긴다.
+ * headline 과 chips 에는 팀 이름처럼 사용자가 정한 라벨이 들어올 수 있다. 이름이 `<!channel>` 이어도 멘션이 되지
+ * 않도록 여기서 길이를 자르고 이스케이프한다. 알림 실패는 원래 작업에 번지지 않게 로그로만 남긴다.
  */
 @Component
 class SlackEventNotifier(

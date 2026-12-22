@@ -117,7 +117,6 @@ final class DPFriendTagSelectorLayoutTests: XCTestCase {
         )
     }
 
-    /// The tag selector still uses portrait sizing independently of the home grid.
     func testPortraitBoundsApplyToTheTagSelectorOnly() throws {
         let source = try Self.selectorSource()
         let home = try Self.homeSource()

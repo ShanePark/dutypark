@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { calendarTagLabel, memberInitials } from './memberName'
 
-// Shared with iOS MemberNameInitials (docs/design/member-name-length.md).
+// Shared with iOS MemberNameInitials.
 describe('memberInitials', () => {
   it.each([
     ['Shane Park', 'S.P'],

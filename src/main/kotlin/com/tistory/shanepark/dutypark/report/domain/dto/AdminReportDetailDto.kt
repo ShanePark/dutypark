@@ -7,7 +7,6 @@ import com.tistory.shanepark.dutypark.report.domain.enums.ReportDismissReason
 import com.tistory.shanepark.dutypark.report.domain.enums.ReportReason
 import com.tistory.shanepark.dutypark.report.domain.enums.ReportStatus
 import com.tistory.shanepark.dutypark.report.domain.enums.ReportTargetType
-import com.tistory.shanepark.dutypark.schedule.domain.dto.ScheduleSnapshot
 import java.time.LocalDateTime
 import java.util.*
 
@@ -43,7 +42,7 @@ data class AdminReportDetailDto(
     val scheduleEvidence: String? = null,
     val targetVersionChanged: Boolean = false,
     val currentScheduleVersion: Long? = null,
-    val currentScheduleSnapshot: ScheduleSnapshot? = null,
+    val currentScheduleSnapshot: ScheduleReportSnapshotDto? = null,
 ) {
     companion object {
         @Suppress("LongParameterList")
@@ -56,7 +55,7 @@ data class AdminReportDetailDto(
             history: List<AdminActionLogDto>,
             targetVersionChanged: Boolean = false,
             currentScheduleVersion: Long? = null,
-            currentScheduleSnapshot: ScheduleSnapshot? = null,
+            currentScheduleSnapshot: ScheduleReportSnapshotDto? = null,
             now: LocalDateTime = LocalDateTime.now(),
         ): AdminReportDetailDto {
             return AdminReportDetailDto(

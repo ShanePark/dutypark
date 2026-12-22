@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// The block list is small enough to render unpaged, and it always renders so a
-/// member can find the unblock control even while nobody is blocked.
+/// Always rendered, so a member can find the unblock control even while nobody
+/// is blocked.
 struct BlockedMembersPanel: View {
     let members: [BlockedMemberDTO]
     let isDisabled: Bool
@@ -97,8 +97,7 @@ struct BlockedMembersPanel: View {
 }
 
 private extension BlockedMemberDTO {
-    /// Adapts a blocked member to the shared social avatar input; the block list
-    /// carries no team information.
+    /// The block list carries no team information.
     var memberPreview: MemberPreviewDTO {
         MemberPreviewDTO(
             id: id,
@@ -112,8 +111,8 @@ private extension BlockedMemberDTO {
 }
 
 nonisolated enum BlockedMemberPresentation {
-    /// The server sends a `LocalDateTime`, so the value is parsed without
-    /// assuming a time zone and rendered as a plain calendar date.
+    /// The server's `LocalDateTime` has no time zone, so it is read and shown in the
+    /// device time zone.
     static func blockedDate(
         _ value: LocalDateTimeValue,
         locale: Locale = AppLocalization.locale

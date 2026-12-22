@@ -3,9 +3,7 @@ import { useI18n } from 'vue-i18n'
 import { Info, X } from '@lucide/vue'
 import BaseModal from '@/components/common/BaseModal.vue'
 
-// Screens supply their own blocks — HelpSection for the explanations, HelpNote for
-// the closing aside — and the panel owns everything around them, so two help panels
-// can never drift apart in header, sizing or body spacing.
+// The slot takes HelpSection blocks and a closing HelpNote.
 defineProps<{
   isOpen: boolean
   title: string
@@ -61,9 +59,8 @@ const { t } = useI18n()
   color: var(--dp-accent);
 }
 
-/* Mirrors .modal-body-form-lg, but spaces the blocks with a gap instead of the
-   utility's sibling margins: the blocks arrive through the slot, so the panel has to
-   own the rhythm between them. */
+/* Mirrors .modal-body-form-lg, but with a gap instead of sibling margins, because the
+   blocks arrive through the slot. */
 .help-modal-body {
   display: flex;
   flex-direction: column;

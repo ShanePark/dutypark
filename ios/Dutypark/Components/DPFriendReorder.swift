@@ -1,11 +1,7 @@
 import SwiftUI
 
-/// Long-press activation thresholds for the friend reorder drag, shared by
-/// the Home dashboard list and the Social friend list so both screens lift a card
-/// after the same deliberate press.
-///
-/// The threshold itself comes from `DPDragActivation` so the press progress ring
-/// empties exactly when the card lifts.
+/// The press thresholds come from `DPDragActivation` so the press progress ring
+/// finishes exactly when the card lifts.
 enum DPFriendDragLayout {
     static let minimumPressDuration: TimeInterval = DPDragActivation.pressDuration
     static let maximumPressDistance: CGFloat = DPDragActivation.maximumPressMovement
@@ -58,27 +54,17 @@ enum DPFriendLiveOrder {
     }
 }
 
-/// The long-press-then-drag reorder gesture behind the friend lists.
-///
-/// iOS 18 attaches the UIKit recognizer (`DPLongPressGestureRecognizer`) so the
-/// drag participates in the card's own hit-test chain and can recognize alongside
-/// the enclosing scroll view. iOS 17 has no `UIGestureRecognizerRepresentable`, so
-/// it keeps the `LongPressGesture.sequenced(before: DragGesture)` fallback; the
-/// deployment target is still 17.0, so both paths have to stay.
-///
-/// The two paths do not report the same events, and the callbacks say so rather
-/// than papering over it:
-/// - only the iOS 18 path reports a distinct lift through `onBegan`; the fallback
-///   reports its first movement through `onChanged`.
-/// - only the fallback publishes a final drag location, so `onEnded` receives one
-///   there and `nil` on iOS 18.
+/// Long-press-then-drag reorder for the friend lists. iOS 17 has no
+/// `UIGestureRecognizerRepresentable`, so it uses a SwiftUI fallback, and the two
+/// paths report different events:
+/// - `onBegan` fires only on iOS 18; the fallback reports its first movement
+///   through `onChanged`.
+/// - `onEnded` receives the final location from the fallback and `nil` on iOS 18.
 struct DPFriendReorderGesture: ViewModifier {
     @Environment(\.scenePhase) private var scenePhase
     let isEnabled: Bool
     let coordinateSpaceName: String
-    /// Touch down and its ending, which is what the press progress ring counts
-    /// down. Reported by the reorder gesture itself so no second gesture has to be
-    /// layered on the card to notice the finger.
+    /// Touch down and its end, which drive the press progress ring.
     let onPressBegan: () -> Void
     let onPressEnded: () -> Void
     let onBegan: (CGPoint) -> Void

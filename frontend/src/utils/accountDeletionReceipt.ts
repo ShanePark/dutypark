@@ -48,9 +48,8 @@ export function isAccountDeletionReceiptBeforeExpectedCompletion(
 }
 
 /**
- * A request response can be lost while the server is committing the first job row. Keep
- * polling a provisional receipt briefly after the advertised ETA before treating it as
- * unavailable, but never use this grace period for a receipt that has a known job id.
+ * The response can be lost while the server commits the first job row, so a provisional receipt is
+ * still polled briefly after the advertised ETA. A receipt with a known job id gets no such grace.
  */
 export function isAccountDeletionReceiptWithinProvisionalGrace(
   receipt: AccountDeletionReceipt,
@@ -75,9 +74,8 @@ export function saveAccountDeletionReceipt(receipt: AccountDeletionReceipt): boo
       if (!isAccountDeletionReceipt(existing)
         || existing.ownerMemberId !== receipt.ownerMemberId
         || existing.receiptToken !== receipt.receiptToken) {
-        // Never replace an existing account's capability, or rotate a token
-        // while its request is still unresolved. The caller can explicitly
-        // dismiss a terminal result before beginning a new request.
+        // Never replace an existing account's capability or rotate the token of an unresolved
+        // request. The caller can dismiss a terminal result before beginning a new request.
         return false
       }
     }
@@ -103,8 +101,8 @@ export function readAccountDeletionReceipt(): AccountDeletionReceipt | null {
 }
 
 /**
- * Distinguishes an empty slot from malformed/legacy data. The latter is intentionally not
- * overwritten automatically because it might represent a receipt from an older build.
+ * Also true for malformed or legacy data, which is not overwritten automatically because it might
+ * be a receipt from an older build.
  */
 export function hasStoredAccountDeletionReceiptEntry(): boolean {
   const storage = getStorage()

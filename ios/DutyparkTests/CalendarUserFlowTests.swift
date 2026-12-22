@@ -18,8 +18,8 @@ final class CalendarUserFlowTests: XCTestCase {
         expectedBaseline.canManage = 0
         XCTAssertEqual(baseline, expectedBaseline)
 
-        // Due-date bubbles are unconditional now that the Todo visibility toggle is gone,
-        // so both TODO and IN_PROGRESS items land on their day without any extra fetch.
+        // Due-date bubbles are unconditional, so both TODO and IN_PROGRESS items land on
+        // their day without any extra fetch.
         var actualFetchCounts = await repository.fetchCounts
         XCTAssertEqual(actualFetchCounts, baseline)
         XCTAssertEqual(

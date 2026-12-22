@@ -4,8 +4,8 @@ import Foundation
 nonisolated enum DutyAbbreviation {
     static let maximumLength = 3
 
-    /// Prepares a request value while preserving an explicit empty string reset.
-    /// The server turns that blank value into a null stored override.
+    /// Keeps an empty string as an explicit reset: the server stores it as a null
+    /// override.
     static func normalizeForSubmission(_ value: String?) -> String? {
         guard let value else { return nil }
         let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)

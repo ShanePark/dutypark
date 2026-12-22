@@ -3,8 +3,8 @@ import { ref } from 'vue'
 import { publicContentApi } from '@/api/publicContent'
 import { findBannedWord } from '@/utils/contentFilter'
 
-// Earlier versions persisted the list here. It stays in memory now so the raw words never sit in a
-// browser's storage, where a user inspecting the site could stumble on them.
+// Earlier versions persisted the list here. It stays in memory now, so the raw words never sit in
+// a browser's storage.
 const LEGACY_BANNED_WORDS_CACHE_KEY = 'dp-banned-words'
 
 function removeLegacyCache() {
@@ -21,10 +21,9 @@ export const useContentFilterStore = defineStore('contentFilter', () => {
   let inFlight: Promise<void> | null = null
 
   /**
-   * Fetches the list once per page load, so a list update reaches the web without a redeploy. Until the
-   * response arrives, or when it fails, the list is empty and blocks nothing. The server remains the final
-   * guard for supported shared mutations such as public D-Days and duty types, while client-only paths
-   * remain fail-open until this list is available.
+   * Fetched once per page load, so a list update needs no redeploy. Until it arrives, or when it
+   * fails, the list is empty and blocks nothing; the server remains the final guard for shared
+   * mutations such as public D-Days and duty types.
    */
   function load(): Promise<void> {
     if (inFlight) return inFlight

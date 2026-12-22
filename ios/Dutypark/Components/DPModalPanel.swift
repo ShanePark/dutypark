@@ -19,12 +19,9 @@ struct DPModalPanelSizingPolicy {
     }
 }
 
-/// Content panel for `DPModalOverlay` that hugs its content height,
-/// caps at `maximumPanelHeight`, and scrolls the body when content exceeds the cap.
-///
-/// A plain `.frame(maxHeight:)` cannot do this: with only a max constraint,
-/// a frame greedily stretches to the max whenever the proposal is larger than
-/// its content, which left panels with dead space below their footers.
+/// Hugs its content height up to `maximumPanelHeight`, then scrolls the body. It measures
+/// the content because `.frame(maxHeight:)` stretches to the max whenever the proposal is
+/// larger, which leaves dead space below the footer.
 struct DPModalPanel<Header: View, PanelContent: View, Footer: View>: View {
     private let maximumPanelHeight: CGFloat
     private let minimumBodyHeight: CGFloat
@@ -38,9 +35,8 @@ struct DPModalPanel<Header: View, PanelContent: View, Footer: View>: View {
     @State private var bodyContentHeight: CGFloat = 0
     @State private var footerHeight: CGFloat = 0
 
-    /// - Parameter scrollTarget: identifier of the body element that must stay visible,
-    ///   typically the focused field. The body scrolls to the matching `.id(_:)` whenever
-    ///   this changes, so the keyboard cannot hide the field the user is editing.
+    /// - Parameter scrollTarget: `.id(_:)` of the body element that must stay visible above the
+    ///   keyboard, typically the focused field. The body scrolls to it whenever this changes.
     init(
         maximumPanelHeight: CGFloat,
         minimumBodyHeight: CGFloat = DPSize.minimumTouchTarget,
@@ -111,9 +107,8 @@ struct DPModalPanel<Header: View, PanelContent: View, Footer: View>: View {
         guard let scrollTarget else { return }
 
         scroll(proxy, to: scrollTarget)
-        // Focusing a field also raises the keyboard, which shrinks the body underneath the
-        // scroll that just ran. Repeat once the keyboard animation settles so the field
-        // ends up inside the smaller body instead of below it.
+        // Focusing a field also raises the keyboard, which shrinks the body after the scroll
+        // above, so scroll again once the keyboard animation settles.
         try? await Task.sleep(for: .milliseconds(DPModalPanelLayout.keyboardSettlingDelayMilliseconds))
         scroll(proxy, to: scrollTarget)
     }

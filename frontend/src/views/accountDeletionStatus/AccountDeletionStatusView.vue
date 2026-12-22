@@ -94,8 +94,7 @@ async function refreshStatus() {
   } catch (error) {
     if (isNotFound(error)) {
       if (isProvisionalReceiptWithinGrace()) {
-        // A provisional receipt can legitimately race the server's first commit.
-        // Keep the page quiet while polling through the advertised ETA.
+        // A provisional receipt can race the server's first commit, so poll without an error.
         requestFailed.value = false
         viewState.value = 'processing'
         schedulePoll()

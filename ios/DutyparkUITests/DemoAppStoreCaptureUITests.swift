@@ -1,6 +1,6 @@
 import XCTest
 
-/// Captures the real local demo account for README and App Store artwork.
+/// Captures the real local demo account for App Store artwork.
 ///
 /// This suite intentionally does not use any `-ui-testing-*` fixture. The account is
 /// seeded by the local backend, and the app's `-capture-demo-local-only` launch guard

@@ -1,13 +1,10 @@
 import SwiftUI
 import UIKit
 
-/// Semantic colors mirrored from `frontend/src/style.css`.
+/// Semantic colors mirrored from `frontend/src/style.css`. Use them instead of system colors.
 ///
-/// Screens should use these names instead of system colors so light and dark
-/// mode stay aligned with the web/PWA theme.
-/// Color values are resolved by SwiftUI's asynchronous renderer as well as the
-/// main actor. Keep this namespace nonisolated so UIKit's dynamic color
-/// provider never inherits the app target's default MainActor isolation.
+/// Must stay nonisolated: SwiftUI's asynchronous renderer also resolves these colors, so the
+/// dynamic color provider must not inherit the app target's default MainActor isolation.
 nonisolated enum DPColor {
     // MARK: Surfaces
 
@@ -19,9 +16,8 @@ nonisolated enum DPColor {
     static let backgroundInput = adaptive(light: 0xFFFFFF, dark: 0x374151)
     static let backgroundModal = adaptive(light: 0xFFFFFF, dark: 0x1F2937)
     static let backgroundFooter = adaptive(light: 0x1F2937, dark: 0x030712)
-    /// Scrim behind a modal or dropdown. Lighter than the web's `--dp-overlay-scrim`
-    /// because the native backdrop pairs it with `DPChrome.overlayMaterial`, which
-    /// already dims and desaturates whatever it samples.
+    /// Lighter than the web's `--dp-overlay-scrim` because `DPChrome.overlayMaterial` behind
+    /// it already dims the screen.
     static let overlayScrim = fixed(0x000000, opacity: 0.28)
 
     // MARK: Text
@@ -39,8 +35,8 @@ nonisolated enum DPColor {
         lightHighContrast: 0x374151,
         darkHighContrast: 0xD1D5DB
     )
-    /// The prompt colour SwiftUI gives a `TextField`. A `TextEditor` has no prompt, so its
-    /// overlaid placeholder uses this to read as a hint rather than as entered text.
+    /// The prompt colour of a `TextField`, for the placeholder overlaid on a `TextEditor`,
+    /// which has no prompt.
     static let textPlaceholder = Color(uiColor: .placeholderText)
     static let textOnDark = fixed(0xFFFFFF)
     static let textOnDarkMuted = fixed(0xFFFFFF, opacity: 0.70)
@@ -99,10 +95,8 @@ nonisolated enum DPColor {
         Color(uiColor: UIColor(hex: hex, alpha: opacity))
     }
 
-    /// `light`/`dark` stay the literal `frontend/src/style.css` values so the native
-    /// theme keeps parity with the web UI. The optional high-contrast variants are
-    /// additive: they only apply when the user turns on Increase Contrast, and a
-    /// token without them simply keeps its web value in that mode.
+    /// `light`/`dark` must equal the `frontend/src/style.css` values. The high-contrast
+    /// variants apply only with Increase Contrast on.
     private static func adaptive(
         light: UInt32,
         dark: UInt32,
@@ -141,7 +135,6 @@ enum DPRadius {
 }
 
 enum DPSize {
-    /// Minimum interactive target size used throughout the mobile UI.
     static let minimumTouchTarget: CGFloat = 44
     static let iconSmall: CGFloat = 16
     static let icon: CGFloat = 20
@@ -160,7 +153,7 @@ enum DPTypography {
     static let supporting = DPFont.light(size: 14, relativeTo: .subheadline)
     static let caption = DPFont.light(size: 12, relativeTo: .caption)
 
-    /// Stable metadata used by contract tests and visual regression tooling.
+    /// Stable metadata read by `DPDesignTokensTests`.
     static let webScaleSnapshot = "display:30/bold|pageTitle:24/bold|sectionTitle:20/bold|heading:18/semibold|body:16/regular|bodyMedium:16/medium|label:14/medium|supporting:14/regular|caption:12/regular|family:MaplestoryOTF"
 }
 
@@ -173,10 +166,8 @@ enum DPChrome {
     static let disabledOpacity: Double = 0.5
     /// Frosted backdrop behind modals and dropdowns; the web's `--dp-overlay-blur`.
     static let overlayMaterial: Material = .ultraThinMaterial
-    /// How much of that material is laid down. Even the thinnest system material
-    /// blurs far harder than the web's 4px, and its radius cannot be dialled in
-    /// numerically, so the backdrop is composited part-way instead: the screen
-    /// behind a modal stays readable as shapes rather than going blank.
+    /// Even the thinnest system material blurs far more than the web's 4px and its radius
+    /// cannot be set, so the material is drawn partly transparent.
     static let overlayMaterialOpacity: Double = 0.45
 
     static func shadowOpacity(for colorScheme: ColorScheme) -> Double {

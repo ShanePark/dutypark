@@ -138,9 +138,6 @@ nonisolated enum OfflineOutboxStoreError: Error, Equatable, Sendable {
     case encodingFailed
 }
 
-/// Async seam consumed by the sync coordinator. It keeps the coordinator
-/// independent from the JSON representation and makes queue behavior easy to
-/// exercise with a temporary or in-memory implementation.
 nonisolated protocol OfflineOutboxProviding: Sendable {
     func enqueueScheduleCreate(
         accountID: MemberID,
@@ -185,10 +182,9 @@ extension OfflineOutboxProviding {
     func reopenAll() async {}
 }
 
-/// Persistent queue for the two write operations supported in offline mode.
-/// Entries are account-scoped and operation IDs identify one local create
-/// operation, so a retry after an ambiguous network failure cannot enqueue a
-/// second local operation. The server owns content-based duplicate handling.
+/// In the offline queue an operation ID identifies one local create, so a retry after
+/// an ambiguous network failure cannot enqueue a second. The server owns
+/// content-based duplicate handling.
 actor OfflineOutboxStore {
     static let shared = OfflineOutboxStore()
 
@@ -294,8 +290,6 @@ actor OfflineOutboxStore {
         }
     }
 
-    /// Records a transient failure and leaves the operation eligible for a
-    /// future retry. The caller supplies its backoff deadline.
     func recordRetry(
         accountID: MemberID,
         operationID: UUID,
@@ -327,8 +321,6 @@ actor OfflineOutboxStore {
         }
     }
 
-    /// Allows an explicit user retry after a permanent server validation
-    /// failure has been corrected or acknowledged.
     func retryPermanentFailure(
         accountID: MemberID,
         operationID: UUID,
@@ -353,8 +345,7 @@ actor OfflineOutboxStore {
         }
     }
 
-    /// Removes only the queue file. The cache store owns the enclosing account
-    /// directory and can therefore be purged independently.
+    /// Removes only the queue file; the cache store owns the account directory.
     func purge(accountID: MemberID) throws {
         guard accountID > 0 else { throw OfflineOutboxStoreError.accountMismatch }
         writeBarrier.close(accountID: accountID)
@@ -366,9 +357,7 @@ actor OfflineOutboxStore {
         try fileSystem.removeItem(at: rootURL)
     }
 
-    /// Reopens an account after the authenticated session has been restored.
-    /// Purge intentionally leaves a tombstone so stale in-flight work cannot
-    /// recreate the account directory until this explicit boundary is crossed.
+    /// Purge keeps the account closed to stale in-flight work until this is called.
     func reopen(accountID: MemberID) async {
         writeBarrier.reopen(accountID: accountID)
     }
@@ -443,8 +432,7 @@ actor OfflineOutboxStore {
                 discardInvalidFile(at: url)
                 return nil
             }
-            // Normalize decoded payloads and enforce account ownership before
-            // handing entries to the sync coordinator.
+            // Enforce account ownership before the coordinator gets the entries.
             let normalizedEntries = file.entries
                 .filter { $0.accountID == accountID }
                 .compactMap(normalizedEntry)
@@ -454,9 +442,8 @@ actor OfflineOutboxStore {
                     discardInvalidFile(at: url)
                     return nil
                 }
-                // Rewrite only after decoding succeeded. Data.write(.atomic)
-                // preserves the valid pending operations if the process is
-                // interrupted during salvage.
+                // Rewrite only after decoding succeeded; the atomic write keeps the
+                // valid pending operations if the process is interrupted.
                 try? saveFile(file, accountID: accountID)
             }
             guard normalizedEntries.allSatisfy({ $0.accountID == accountID }) else {

@@ -78,7 +78,6 @@ function memberRequestContext() {
 }
 const teamId = ref<number | null>(null)
 
-// isMyCalendar: true if viewing own calendar (id matches logged-in user)
 const isMyCalendar = computed(() => {
   const loggedInUserId = authStore.user?.id
   return loggedInUserId !== undefined && loggedInUserId === memberId.value
@@ -87,15 +86,12 @@ const loggedInMemberId = computed(() => authStore.user?.id ?? null)
 const amIManager = ref(false)
 const isLoggedIn = computed(() => authStore.isLoggedIn)
 
-// canEdit: true if own calendar or manager of target member
 const canEdit = computed(() => isMyCalendar.value || amIManager.value)
 const canEditMyCalendar = computed(() => canEdit.value && isMyCalendar.value)
-// Duty entries belong to a team's duty types. Keep the broader calendar edit
-// permission above so teamless members can still manage schedules and D-Days.
+// Duty entries need a team's duty types; teamless members can still manage schedules and D-Days.
 const canEditDuty = computed(() => canEdit.value && (!isMyCalendar.value || teamId.value !== null))
 const canEditMyDutyCalendar = computed(() => canEditDuty.value && isMyCalendar.value)
 
-// canSearch: true if can search schedules (same as canEdit)
 const canSearch = canEdit
 
 const isLoading = ref(false)
@@ -117,17 +113,17 @@ const isDDayModalOpen = ref(false)
 const isDDayDetailModalOpen = ref(false)
 const isDDayEditFromDetail = ref(false)
 const isSavingDDay = ref(false)
-// A5: a failed D-Day save is shown inline in the modal, which keeps the user's input.
+// A failed D-Day save is shown inline in the modal, which keeps the user's input.
 const ddaySaveError = ref<string | null>(null)
 const isSearchResultModalOpen = ref(false)
 const isOtherDutiesModalOpen = ref(false)
 
-// Search highlight - tracks the date to highlight after search navigation
+// The day to highlight after a search or a notification leads here.
 const searchDay = ref<{ year: number; month: number; day: number } | null>(null)
 const isYearMonthPickerOpen = ref(false)
 
 function handleYearMonthSelect(year: number, month: number) {
-  searchDay.value = null // Clear search highlight when navigating
+  searchDay.value = null
   currentYear.value = year
   currentMonth.value = month
   isYearMonthPickerOpen.value = false
@@ -141,11 +137,9 @@ const pinnedDDay = ref<LocalDDay | null>(null)
 const todos = ref<LocalTodo[]>([])
 const pendingTodoStatusIds = ref<Set<string>>(new Set())
 
-// Todos with due dates computed from existing todos
 const todosDueByDays = computed(() => {
   if (!isMyCalendar.value || !calendarDays.value.length) return []
 
-  // Build map by date from todos that have dueDate
   const todoMap = new Map<string, TodoDueItem[]>()
   todos.value.forEach((todo) => {
     if (!todo.dueDate) return
@@ -161,7 +155,6 @@ const todosDueByDays = computed(() => {
     })
   })
 
-  // Map to calendarDays structure
   return calendarDays.value.map((day) => {
     const key = `${day.year}-${String(day.month).padStart(2, '0')}-${String(day.day).padStart(2, '0')}`
     return todoMap.get(key) || []
@@ -175,7 +168,6 @@ function handleTodoBubbleClick(todo: LocalTodo | { id: string }) {
   }
 }
 
-// Convert API Todo to LocalTodo
 function mapToLocalTodo(apiTodo: TodoDto): LocalTodo {
   return {
     id: apiTodo.id,
@@ -216,7 +208,6 @@ function applyTodoUpdate(apiTodo: TodoDto) {
   }
 }
 
-// Convert API DDayDto to LocalDDay
 function mapToLocalDDay(apiDDay: DDayDto): LocalDDay {
   const dDayText = apiDDay.calc === 0 ? 'D-Day' : apiDDay.calc < 0 ? `D+${Math.abs(apiDDay.calc)}` : `D-${apiDDay.calc}`
   return {
@@ -229,7 +220,6 @@ function mapToLocalDDay(apiDDay: DDayDto): LocalDDay {
   }
 }
 
-// Load todos from API
 async function loadTodos() {
   if (!isMyCalendar.value) return
   const context = memberRequestContext()
@@ -237,7 +227,6 @@ async function loadTodos() {
   try {
     const board = await todoApi.getBoard()
     if (!context.isCurrent()) return
-    // Combine TODO and IN_PROGRESS for active todos
     todos.value = [...board.todo, ...board.inProgress].map(mapToLocalTodo)
   } catch (error) {
     if (!context.isCurrent()) return
@@ -249,7 +238,6 @@ function sortDDays() {
   dDays.value.sort(compareDDays)
 }
 
-// Load D-Days from API
 async function loadDDays() {
   const context = memberRequestContext()
   isLoadingDDays.value = true
@@ -262,7 +250,6 @@ async function loadDDays() {
     }
     if (!context.isCurrent()) return
     dDays.value = apiDDays.map(mapToLocalDDay)
-    // Sort D-Days after loading
     sortDDays()
   } catch (error) {
     if (!context.isCurrent()) return
@@ -272,7 +259,6 @@ async function loadDDays() {
   }
 }
 
-// Convert ScheduleDto to Schedule for UI
 function mapToSchedule(dto: ScheduleDto): Schedule {
   const taggedByMember = dto.isTagged && dto.taggedByMember?.id != null
     ? {
@@ -323,7 +309,6 @@ function mapToSchedule(dto: ScheduleDto): Schedule {
   }
 }
 
-// Load schedules from API
 const isLoadingSchedules = ref(false)
 let scheduleLoadSequence = 0
 
@@ -341,14 +326,10 @@ async function loadSchedules() {
       context.month
     )
     if (!isCurrent()) return
-    // API returns array indexed by day (0 = day 1, etc.)
-    // We need to map this to our calendarDays structure
     const schedulesMap = new Map<string, Schedule[]>()
 
-    // Process each day's schedules from API response
     response.forEach((daySchedules) => {
       daySchedules.forEach((dto) => {
-        // Create key from the date in the DTO
         const key = `${dto.year}-${dto.month}-${dto.dayOfMonth}`
         if (!schedulesMap.has(key)) {
           schedulesMap.set(key, [])
@@ -357,7 +338,6 @@ async function loadSchedules() {
       })
     })
 
-    // Map to calendarDays structure
     schedulesByDays.value = calendarDays.value.map((day) => {
       const key = `${day.year}-${day.month}-${day.day}`
       return schedulesMap.get(key) || []
@@ -370,7 +350,6 @@ async function loadSchedules() {
   }
 }
 
-// Load holidays from API
 async function loadHolidays() {
   const context = calendarRequestContext()
   try {
@@ -445,7 +424,6 @@ const searchPageInfo = ref(emptySearchPageInfo())
 // Bumped when the search closes, so an answer to a search from before then is dropped.
 let searchGeneration = 0
 
-// Load calendar structure from backend API (cached)
 async function loadCalendar(): Promise<boolean> {
   const context = calendarRequestContext()
   const { year, month } = context
@@ -471,7 +449,6 @@ async function loadCalendar(): Promise<boolean> {
   }
 }
 
-// Generate calendar days from backend data with additional UI properties
 const calendarDays = computed(() => {
   const today = new Date()
 
@@ -494,10 +471,8 @@ const calendarDays = computed(() => {
   })
 })
 
-// Duties computed from raw API data
 const duties = computed<Array<DutyDay | null>>(() => {
   return calendarDays.value.map((day) => {
-    // Find matching duty from raw data
     const duty = rawDuties.value.find(
       (d) => d.year === day.year && d.month === day.month && d.day === day.day
     )
@@ -543,7 +518,6 @@ const selectedDaySchedules = computed(() => {
   return schedulesByDays.value[dayIndex] ?? []
 })
 
-// Get duty for the currently focused day (for highlighting quick input buttons)
 const focusedDayDuty = computed(() => {
   if (!focusedDay.value) return null
   const dayIndex = calendarDays.value.findIndex(d => d.day === focusedDay.value && d.isCurrentMonth)
@@ -552,7 +526,6 @@ const focusedDayDuty = computed(() => {
 })
 const focusedDayDutyType = computed(() => focusedDayDuty.value?.dutyType ?? null)
 
-// Get duty color for CalendarGrid component
 function getDutyColorForDay(day: CalendarDay): string | null {
   const idx = calendarDays.value.findIndex(
     (d) => d.year === day.year && d.month === day.month && d.day === day.day
@@ -560,7 +533,6 @@ function getDutyColorForDay(day: CalendarDay): string | null {
   return duties.value[idx]?.dutyColor ?? null
 }
 
-// Load team info and duty types
 async function loadTeam() {
   if (!teamId.value) return
   const context = memberRequestContext()
@@ -570,7 +542,6 @@ async function loadTeam() {
     const loadedTeam = await dutyApi.getTeam(requestedTeamId)
     if (!context.isCurrent() || requestedTeamId !== teamId.value) return
     team.value = loadedTeam
-    // Map duty types from team
     dutyTypes.value = team.value.dutyTypes.filter((dt) => !dt.hidden).map((dt) => ({
       id: dt.id,
       name: dt.name,
@@ -584,7 +555,6 @@ async function loadTeam() {
   }
 }
 
-/** Switches to the access-denied state when another member's calendar refuses the viewer. */
 function denyCalendarAccess(error: unknown): boolean {
   if (isMyCalendar.value || !(error instanceof AxiosError) || error.response?.status !== 403) return false
   // Only a signed-in viewer can act on a friends-only answer; every other refusal stays generic.
@@ -632,7 +602,6 @@ async function sendCalendarFriendRequest() {
   }
 }
 
-// Load duties from API
 let dutyLoadSequence = 0
 async function loadDuties() {
   if (!memberId.value) return
@@ -661,7 +630,6 @@ async function loadDuties() {
   }
 }
 
-// Check if user can manage this member's duties
 async function checkCanManage() {
   amIManager.value = false
   if (!authStore.user?.id || !memberId.value) return
@@ -679,7 +647,6 @@ async function checkCanManage() {
   }
 }
 
-// Load member info (for both own and friend's calendar)
 async function loadMemberInfo() {
   const context = memberRequestContext()
   try {
@@ -702,7 +669,6 @@ async function loadMemberInfo() {
     if (!context.isCurrent()) return
     console.error('Failed to load member info:', error)
     if (denyCalendarAccess(error)) return
-    // Fallback to auth store for own calendar
     if (isMyCalendar.value && authStore.user) {
       memberName.value = authStore.user.name
       teamId.value = authStore.user.teamId
@@ -712,19 +678,16 @@ async function loadMemberInfo() {
   }
 }
 
-// Initialize on mount
 onMounted(async () => {
   const context = memberRequestContext()
   isLoading.value = true
   loadError.value = null
 
-  // Listen for "go to today" event from footer navigation
   window.addEventListener('duty-go-to-today', goToToday)
-  // Listen for "go to date" event from notification navigation
   window.addEventListener('duty-go-to-date', handleGoToDate)
 
   try {
-    // Load calendar structure first (needed for index alignment with holidays)
+    // The per-day arrays, such as holidays, line up with the calendar days by index.
     await loadCalendar()
     if (!context.isCurrent()) return
 
@@ -732,7 +695,6 @@ onMounted(async () => {
     await loadMemberInfo()
     if (!context.isCurrent() || accessDenied.value) return
 
-    // Load data in parallel
     await Promise.all([
       loadTodos(),
       loadDuties(),
@@ -745,13 +707,11 @@ onMounted(async () => {
     if (!context.isCurrent()) return
     if (accessDenied.value) return clearDeniedCalendar()
 
-    // Load team info for duty types
     if (teamId.value) {
       await loadTeam()
     }
     if (!context.isCurrent()) return
 
-    // Set pinned DDay from localStorage (after D-Days are loaded)
     const storedDDay = localStorage.getItem(`selectedDday_${memberId.value}`)
     if (storedDDay) {
       const id = parseInt(storedDDay)
@@ -767,7 +727,6 @@ onMounted(async () => {
         currentYear.value = year
         currentMonth.value = month
         searchDay.value = { year, month, day }
-        // Reload data for the target month
         await loadCalendar()
         await Promise.all([loadDuties(), loadSchedules(), loadOtherDuties(), loadHolidays()])
       }
@@ -781,7 +740,6 @@ onMounted(async () => {
   }
 })
 
-// Cleanup on unmount
 onUnmounted(() => {
   calendarContextRevision++
   memberContextRevision++
@@ -804,12 +762,10 @@ watch(memberId, () => {
   isLoadingFriends.value = false
 }, { flush: 'sync' })
 
-// Watch for month changes to reload data
 watch(
   () => [currentYear.value, currentMonth.value],
   async () => {
-    // Keep the quick-duty focus inside the newly selected month. Without this,
-    // moving from a 31-day month to February leaves an impossible day selected.
+    // Moving from a 31-day month to February must not leave an impossible day focused.
     if (focusedDay.value !== null) {
       focusedDay.value = Math.min(focusedDay.value, lastDayInMonth.value)
     }
@@ -817,7 +773,6 @@ watch(
     const sequence = ++monthLoadSequence
     isMonthLoading.value = true
     try {
-      // Load calendar first to ensure index alignment.
       const calendarLoaded = await loadCalendar()
       if (!calendarLoaded) return
       await Promise.all([loadDuties(), loadSchedules(), loadOtherDuties(), loadHolidays()])
@@ -828,16 +783,14 @@ watch(
   }
 )
 
-// Watch for batch edit mode changes to initialize/reset focused day
 watch(batchEditMode, (newVal) => {
   if (newVal) {
-    focusedDay.value = 1  // Start from day 1 when entering edit mode
+    focusedDay.value = 1
   } else {
-    focusedDay.value = null  // Clear focus when exiting edit mode
+    focusedDay.value = null
   }
 })
 
-// Watch for route params changes (when navigating between calendars)
 watch(
   () => route.params.id,
   async () => {
@@ -847,7 +800,6 @@ watch(
     accessDenied.value = null
     friendRequestState.value = 'idle'
 
-    // Reset state
     const now = new Date()
     currentYear.value = now.getFullYear()
     currentMonth.value = now.getMonth() + 1
@@ -874,7 +826,6 @@ watch(
     amIManager.value = false
 
     try {
-      // Load calendar first to ensure index alignment
       await loadCalendar()
       if (!context.isCurrent()) return
       await loadMemberInfo()
@@ -894,7 +845,6 @@ watch(
         await loadTeam()
       }
       if (!context.isCurrent()) return
-      // Restore pinned D-Day from localStorage
       const storedDDay = localStorage.getItem(`selectedDday_${memberId.value}`)
       if (storedDDay) {
         const id = parseInt(storedDDay)
@@ -911,7 +861,7 @@ watch(
 )
 
 function prevMonth() {
-  searchDay.value = null // Clear search highlight when navigating
+  searchDay.value = null
   if (currentMonth.value === 1) {
     currentMonth.value = 12
     currentYear.value--
@@ -921,7 +871,7 @@ function prevMonth() {
 }
 
 function nextMonth() {
-  searchDay.value = null // Clear search highlight when navigating
+  searchDay.value = null
   if (currentMonth.value === 12) {
     currentMonth.value = 1
     currentYear.value++
@@ -931,7 +881,7 @@ function nextMonth() {
 }
 
 function goToToday() {
-  searchDay.value = null // Clear search highlight when navigating
+  searchDay.value = null
   const today = new Date()
   currentYear.value = today.getFullYear()
   currentMonth.value = today.getMonth() + 1
@@ -941,7 +891,6 @@ function goToTeam() {
   router.push('/team')
 }
 
-// Handle "go to date" event from notification navigation
 async function handleGoToDate(event: Event) {
   const customEvent = event as CustomEvent<{ year: number; month: number; day: number }>
   const { year, month, day } = customEvent.detail
@@ -955,11 +904,9 @@ async function handleGoToDate(event: Event) {
   }
 }
 
-// Day click handler
 function handleDayClick(day: CalendarDay, _index: number) {
   if (!isCalendarMonthLoaded.value) return
 
-  // In batch edit mode, clicking a day moves the focus to that day
   if (batchEditMode.value) {
     if (day.isCurrentMonth) {
       focusedDay.value = day.day
@@ -971,7 +918,6 @@ function handleDayClick(day: CalendarDay, _index: number) {
   isDayDetailModalOpen.value = true
 }
 
-// Batch edit mode: change duty type directly on cell
 async function handleBatchDutyChange(day: CalendarDay, dutyTypeId: number | null) {
   if (!isCalendarMonthLoaded.value) return
   if (!memberId.value) return
@@ -989,7 +935,6 @@ async function handleBatchDutyChange(day: CalendarDay, dutyTypeId: number | null
   }
 }
 
-// Debounced duty reload to avoid multiple rapid reloads
 let dutyReloadTimeout: ReturnType<typeof setTimeout> | null = null
 function debouncedLoadDuties() {
   if (dutyReloadTimeout) clearTimeout(dutyReloadTimeout)
@@ -998,28 +943,23 @@ function debouncedLoadDuties() {
   }, 300)
 }
 
-// Quick duty change: apply to focused day and move to next day
 function handleQuickDutyChange(dutyTypeId: number | null) {
   if (!isCalendarMonthLoaded.value) return
   if (!focusedDay.value || !memberId.value || !canEditDuty.value) return
 
-  // Capture current day before incrementing
   const currentDay = focusedDay.value
   const year = currentYear.value
   const month = currentMonth.value
 
-  // Move to next day immediately (stop at last day of month)
   const lastDay = lastDayInMonth.value
   if (focusedDay.value < lastDay) {
     focusedDay.value++
   }
 
-  // Find the duty type info for optimistic update
   const dutyType = dutyTypes.value.find(dt => dt.id === dutyTypeId)
   const newDutyType = dutyType?.name || null
   const newDutyColor = dutyType?.color || null
 
-  // Optimistic update: immediately update rawDuties
   const dutyIndex = rawDuties.value.findIndex(
     d => d.year === year && d.month === month && d.day === currentDay
   )
@@ -1048,12 +988,10 @@ function handleQuickDutyChange(dutyTypeId: number | null) {
     }
   }
 
-  // Fire API call - rollback on failure
   dutyApi.updateDuty(memberId.value, year, month, currentDay, dutyTypeId)
     .then(() => debouncedLoadDuties())
     .catch((error) => {
       console.error('Failed to change duty type:', error)
-      // Rollback on failure
       if (previousDuty && dutyIndex !== -1) {
         rawDuties.value[dutyIndex] = previousDuty
       }
@@ -1102,9 +1040,8 @@ async function handleDDaySave(dday: { id?: number; title: string; date: string; 
   if (isSavingDDay.value) return
   ddaySaveError.value = null
 
-  // Private D-Days are not shared UGC and are intentionally exempt from the
-  // client-side community-content check. The API applies the same policy to
-  // public D-Days as a final server-side guard.
+  // Private D-Days are not shared content, so they skip this check; the API repeats it for public
+  // ones.
   if (!dday.isPrivate && contentFilterStore.isBlocked(dday.title)) {
     ddaySaveError.value = t('contentFilter.blocked')
     return
@@ -1123,22 +1060,17 @@ async function handleDDaySave(dday: { id?: number; title: string; date: string; 
     const localDDay = mapToLocalDDay(savedDDay)
 
     if (dday.id) {
-      // Update existing in local list
       const idx = dDays.value.findIndex((d) => d.id === dday.id)
       if (idx >= 0) {
         dDays.value[idx] = localDDay
       }
-      // Update pinned D-Day if it's the one being edited
       if (pinnedDDay.value?.id === dday.id) {
         pinnedDDay.value = localDDay
       }
-      // Update selectedDDay for detail modal
       selectedDDay.value = localDDay
     } else {
-      // Add new to local list
       dDays.value.push(localDDay)
     }
-    // Re-sort after add/update
     sortDDays()
     succeeded = true
   } catch (error) {
@@ -1153,7 +1085,6 @@ async function handleDDaySave(dday: { id?: number; title: string; date: string; 
   if (!succeeded) return
 
   isDDayModalOpen.value = false
-  // Return to detail modal if editing from there
   if (isDDayEditFromDetail.value) {
     isDDayDetailModalOpen.value = true
     isDDayEditFromDetail.value = false
@@ -1263,7 +1194,6 @@ async function handleTodoDelete(todo: Pick<LocalTodo, 'id' | 'title'>) {
   } finally {
     pendingTodoStatusIds.value.delete(todo.id)
   }
-  // Only close detail modal if called from detail modal
   if (fromDetailModal) {
     isTodoDetailModalOpen.value = false
   }
@@ -1302,7 +1232,6 @@ function handleTodoBackToList() {
 const isSearching = ref(false)
 
 function openSearchModal() {
-  // Open modal without searching - user can enter query in modal
   isSearchResultModalOpen.value = true
 }
 
@@ -1366,7 +1295,6 @@ function handleSearchGoToDate(result: any) {
   const date = new Date(result.startDateTime)
   currentYear.value = date.getFullYear()
   currentMonth.value = date.getMonth() + 1
-  // Set searchDay to highlight the selected date on the calendar
   searchDay.value = {
     year: date.getFullYear(),
     month: date.getMonth() + 1,
@@ -1402,10 +1330,8 @@ async function handleMyDutiesToggle() {
 
 async function handleToggleOtherDuties() {
   if (isMyCalendar.value) {
-    // My calendar: open friend selection modal
     isOtherDutiesModalOpen.value = true
   } else {
-    // Other's calendar: toggle my duties directly
     await handleMyDutiesToggle()
   }
 }
@@ -1415,9 +1341,7 @@ async function loadOtherDuties() {
   const context = calendarRequestContext()
   const sequence = ++otherDutiesLoadSequence
   const isCurrent = () => context.isCurrent() && sequence === otherDutiesLoadSequence
-  // Build list of member IDs to fetch
   const memberIdsToFetch = [...selectedFriendIds.value]
-  // Add logged-in user ID when "show my duties" is enabled on other's calendar
   if (showMyDuties.value && authStore.user?.id) {
     memberIdsToFetch.push(authStore.user.id)
   }
@@ -1591,8 +1515,7 @@ async function handleUntagSelf(schedule: Pick<Schedule, 'id' | 'content'>) {
 const reportTarget = ref<ReportTarget | null>(null)
 const isSubmittingReport = ref(false)
 
-// The to-do detail modal on this view only ever shows my own board, so a to-do is
-// someone else's content exactly when it was tagged onto me.
+// On my own calendar, a to-do is someone else's content exactly when it was tagged onto me.
 const canReportSelectedTodo = computed(
   () => isLoggedIn.value && (!isMyCalendar.value || !!selectedTodo.value?.isTagged)
 )
@@ -1681,10 +1604,7 @@ async function handleReportSubmit(submission: ReportSubmission) {
   }
 }
 
-/**
- * Blocking also ends the friendship, so on my own calendar the blocked member's tagged content,
- * the friend selector and any duties overlaid from them are stale until they are refetched.
- */
+/** Blocking also ends the friendship: tagged content, friends and overlaid duties are stale. */
 async function refreshAfterBlock() {
   await loadFriends()
   const remainingFriendIds = new Set(friends.value.map((friend) => friend.id))

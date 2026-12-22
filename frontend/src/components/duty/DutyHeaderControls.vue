@@ -56,15 +56,12 @@ function handleSearchClick() {
 </script>
 
 <template>
-  <!-- Header: Profile + Year-Month (centered) + Search -->
   <div class="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center mb-2 px-1 gap-0.5 sm:gap-1">
-    <!-- Left: Profile Photo + Name -->
     <div
       class="flex items-center min-w-0"
       :class="showBack ? 'gap-0 sm:gap-1.5' : 'gap-1.5'"
     >
-      <!-- Back (only when viewing someone else's calendar). Keep the chevron narrow
-           so the member identity remains visible on small screens, like iOS. -->
+      <!-- Kept narrow, so the member identity remains visible on small screens. -->
       <button
         v-if="showBack"
         type="button"
@@ -75,9 +72,7 @@ function handleSearchClick() {
         <ChevronLeft class="h-4 w-4 sm:h-6 sm:w-6" />
       </button>
 
-      <!-- The identity itself opens the member actions, so the header needs no
-           separate overflow button. The photo stays beside the compact back control
-           on mobile, matching the iOS member identity bar. -->
+      <!-- The identity itself opens the member actions, so there is no overflow button. -->
       <OverflowMenu
         v-if="showMemberMenu"
         :menu-label="t('report.actions.menu')"
@@ -116,7 +111,6 @@ function handleSearchClick() {
       </template>
     </div>
 
-    <!-- Center: Year-Month Navigation -->
     <CalendarMonthNavigator
       :current-year="currentYear"
       :current-month="currentMonth"
@@ -127,7 +121,6 @@ function handleSearchClick() {
       @go-to-this-month="emit('go-to-this-month')"
     />
 
-    <!-- Right: Search -->
     <div class="flex min-w-0 items-center justify-end gap-0.5 sm:gap-1">
       <button
         v-if="canSearch"

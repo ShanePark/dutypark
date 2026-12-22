@@ -16,8 +16,6 @@ class ScheduleRevision(
     val version: Long,
     @Column(name = "actor_id", updatable = false)
     val actorId: Long?,
-    @Column(name = "actor_name", length = 50, updatable = false)
-    val actorName: String?,
     @Column(nullable = false, length = 20, updatable = false)
     val source: String,
     @Lob

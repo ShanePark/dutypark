@@ -290,7 +290,6 @@ watch(
   () => props.isOpen,
   (open) => {
     if (open) {
-      // Reset form when opening
       initialDraft.value = emptyDraft(props.initialStatus)
       title.value = ''
       content.value = ''
@@ -399,7 +398,6 @@ function onUploadError(message: string) {
     aria-labelledby="todo-add-modal-title"
     @close="handleClose"
   >
-    <!-- Header -->
     <div class="modal-header">
       <h2 id="todo-add-modal-title">{{ t('duty.todo.actions.add') }}</h2>
       <button
@@ -414,7 +412,6 @@ function onUploadError(message: string) {
       </button>
     </div>
 
-    <!-- Content -->
     <div class="todo-add-modal-body">
       <div class="todo-add-modal-columns">
         <section class="todo-add-modal-main-column" aria-labelledby="todo-add-main-fields-title">
@@ -590,7 +587,6 @@ function onUploadError(message: string) {
       </div>
     </div>
 
-    <!-- Footer (sticky at bottom) -->
     <div class="todo-add-modal-footer modal-actions-compact modal-actions-end modal-footer-safe">
       <button
         type="button"
@@ -861,8 +857,7 @@ function onUploadError(message: string) {
     border-left: 1px solid var(--dp-border-primary);
     padding-left: 1.25rem;
     gap: 0.5rem;
-    /* The rail scrolls inside a fixed-height modal. Fading its lower edge shows that more
-       follows instead of cutting a line in half; the padding lets the last item scroll clear. */
+    /* The fade shows that the rail scrolls on, and the padding lets the last item scroll clear. */
     padding-bottom: 1.5rem;
     -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 1.5rem), transparent);
     mask-image: linear-gradient(to bottom, #000 calc(100% - 1.5rem), transparent);
@@ -891,9 +886,7 @@ function onUploadError(message: string) {
     max-width: 100%;
   }
 
-  /* The options rail is deliberately denser than the full ScheduleForm. It keeps the inline
-     selector readable while leaving enough room for the date and attachment controls beside the
-     large content field. */
+  /* Denser than ScheduleForm, so the date and attachment controls fit beside the content field. */
   .todo-add-modal-side-section {
     gap: 0.25rem;
   }
@@ -1020,7 +1013,6 @@ function onUploadError(message: string) {
   outline-offset: 2px;
 }
 
-/* TODO status - Blue */
 .status-card-todo {
   background-color: color-mix(in srgb, var(--dp-accent) 8%, var(--dp-bg-tertiary));
   color: var(--dp-accent);
@@ -1036,7 +1028,6 @@ function onUploadError(message: string) {
   box-shadow: 0 0 0 3px var(--dp-accent-ring);
 }
 
-/* IN_PROGRESS status - Orange/Warning */
 .status-card-in-progress {
   background-color: color-mix(in srgb, var(--dp-warning) 8%, var(--dp-bg-tertiary));
   color: var(--dp-warning);
@@ -1052,7 +1043,6 @@ function onUploadError(message: string) {
   box-shadow: 0 0 0 3px var(--dp-warning-ring);
 }
 
-/* DONE status - Green/Success */
 .status-card-done {
   background-color: color-mix(in srgb, var(--dp-success) 8%, var(--dp-bg-tertiary));
   color: var(--dp-success);
@@ -1068,7 +1058,7 @@ function onUploadError(message: string) {
   box-shadow: 0 0 0 3px var(--dp-success-ring);
 }
 
-/* Keep the compact status cards touch-sized on narrow screens after the shared card defaults. */
+/* After the shared card defaults, so the status cards stay touch-sized on narrow screens. */
 @media (max-width: 639px) {
   .todo-add-modal-content-input {
     height: 7rem;

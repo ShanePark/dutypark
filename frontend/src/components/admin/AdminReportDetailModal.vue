@@ -143,6 +143,7 @@ const reportedMemberLabel = computed(() =>
 
 interface EvidenceRevision {
   version: number
+  actorId: number | null
   actorName: string | null
   source: string
   editedAt: string
@@ -152,6 +153,12 @@ const evidenceHistory = computed<EvidenceRevision[]>(() => {
   try { return JSON.parse(props.report?.scheduleEvidence ?? '{}').history ?? [] }
   catch { return [] }
 })
+
+// An actor id without a name is a member whose account was already deleted when the report was made.
+function revisionActorLabel(revision: EvidenceRevision) {
+  if (revision.actorName) return revision.actorName
+  return revision.actorId == null ? revision.source : t('admin.reports.detail.values.withdrawnMember')
+}
 
 function formatDateTime(value: string | null) {
   return value ? formatDisplayDateTime(value) : t('admin.reports.detail.values.none')
@@ -348,7 +355,7 @@ function historySummary(entry: AdminActionLogDto): string[] {
             <summary class="cursor-pointer text-sm font-semibold text-dp-text-primary">{{ t('admin.reports.detail.evidence.versionHistory') }}</summary>
             <div class="mt-2 max-h-96 overflow-auto space-y-2">
               <article v-for="revision in evidenceHistory" :key="revision.version" class="rounded-lg bg-dp-bg-tertiary p-3 text-sm text-dp-text-secondary">
-                <p class="font-semibold text-dp-text-primary">{{ t('admin.reports.detail.evidence.versionLabel', { version: revision.version }) }} · {{ revision.actorName || revision.source }} · {{ formatDateTime(revision.editedAt) }}</p>
+                <p class="font-semibold text-dp-text-primary">{{ t('admin.reports.detail.evidence.versionLabel', { version: revision.version }) }} · {{ revisionActorLabel(revision) }} · {{ formatDateTime(revision.editedAt) }}</p>
                 <p class="mt-2">{{ revision.changedFields.map(field => t(`admin.reports.detail.evidence.fields.${field}`)).join(', ') }}</p>
               </article>
             </div>
@@ -364,7 +371,7 @@ function historySummary(entry: AdminActionLogDto): string[] {
           <p class="mt-2 font-medium text-dp-text-primary">{{ report.currentScheduleSnapshot.content }}</p>
           <p class="mt-1 whitespace-pre-wrap break-words text-sm text-dp-text-secondary">{{ report.currentScheduleSnapshot.description }}</p>
           <p class="mt-2 text-sm text-dp-text-secondary">{{ formatDateTime(report.currentScheduleSnapshot.startDateTime) }} – {{ formatDateTime(report.currentScheduleSnapshot.endDateTime) }}</p>
-          <p class="text-sm text-dp-text-secondary">{{ getVisibilityLabel(report.currentScheduleSnapshot.visibility) }}<template v-if="report.currentScheduleSnapshot.tags.length"> · {{ report.currentScheduleSnapshot.tags.map(member => member.name).join(', ') }}</template></p>
+          <p class="text-sm text-dp-text-secondary">{{ getVisibilityLabel(report.currentScheduleSnapshot.visibility) }}<template v-if="report.currentScheduleSnapshot.tags.length"> · {{ report.currentScheduleSnapshot.tags.map(member => member.name || t('admin.reports.detail.values.withdrawnMember')).join(', ') }}</template></p>
           <ul v-if="report.currentScheduleSnapshot.attachments.length" class="mt-2 list-disc pl-5 text-sm text-dp-text-secondary"><li v-for="attachment in report.currentScheduleSnapshot.attachments" :key="attachment.id">{{ attachment.originalFilename }}</li></ul>
         </section>
 

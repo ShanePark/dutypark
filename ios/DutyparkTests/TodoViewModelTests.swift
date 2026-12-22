@@ -545,7 +545,7 @@ struct TodoViewModelTests {
         let footer = String(source[footerStart.lowerBound..<footerEnd.lowerBound])
 
         #expect(!header.contains("statusMenu"))
-        // The status menu sits in the property table's 상태 row (R3), not in the footer (R8).
+        // The status menu sits in the property table's 상태 row, not in the footer.
         #expect(!footer.contains("statusMenu"))
         #expect(!footer.contains("statusControl"))
         #expect(!footer.contains("statusAction"))

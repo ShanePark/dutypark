@@ -10,9 +10,8 @@ type GuardedClickEvent = Pick<MouseEvent, 'detail' | 'preventDefault' | 'stopPro
 const DEFAULT_RESET_DELAY = 100
 
 /**
- * Separates a drag or swipe gesture from the pointer click some browsers emit after it.
- * Attach handleClick to a shared ancestor with @click.capture so future actions inside
- * the draggable area are protected without adding guards to every click handler.
+ * Swallows the pointer click some browsers emit after a drag or swipe. Attach handleClick
+ * to a shared ancestor with @click.capture to protect every action inside it.
  */
 export function useDragClickGuard(options: DragClickGuardOptions = {}) {
   const isDragging = ref(false)
@@ -62,8 +61,7 @@ export function useDragClickGuard(options: DragClickGuardOptions = {}) {
   }
 
   function handlePointerDown() {
-    // A real follow-up interaction starts with a new pointerdown. The browser-generated
-    // click after a drag does not, so clearing here avoids swallowing a deliberate click.
+    // Only a deliberate click starts with a new pointerdown, unlike the click after a drag.
     if (!isDragging.value) {
       clearSuppression()
     }

@@ -1,12 +1,10 @@
 /**
  * Client-side check that keeps prohibited content from being posted, as App Store Guideline 1.2 requires.
  *
- * The banned word list is served already normalized by `GET /api/public-content/banned-words`, so input
- * must be normalized the same way before matching: NFKC, lowercased, and stripped of everything that is
- * not a Unicode letter or digit. Dropping separators is what makes `f.u.c.k` and `시 발` match too.
- *
- * Matching is a plain substring test. See `src/main/resources/public-content/README.md` for the list rules
- * that keep that from flagging everyday text.
+ * `GET /api/public-content/banned-words` serves the list already normalized, so input must be
+ * normalized the same way: NFKC, lowercased, only Unicode letters and digits. Dropping separators
+ * makes `f.u.c.k` and `시 발` match too. Matching is a plain substring test; the list rules in
+ * `src/main/resources/public-content/README.md` keep it from flagging everyday text.
  */
 const NON_ALPHANUMERIC = /[^\p{L}\p{Nd}]/gu
 

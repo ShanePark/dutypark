@@ -28,7 +28,6 @@ data class UserAgentInfo(
         }
         private val analyzer: UserAgentAnalyzer by analyzerDelegate
 
-        /** Building the analyzer takes about a second, so do it before the first request needs it. */
         fun warmUp() {
             analyzer
         }

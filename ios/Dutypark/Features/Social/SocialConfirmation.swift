@@ -67,10 +67,8 @@ enum SocialConfirmation: Identifiable {
         }
     }
 
-    /// Undoing a block and sending a family request both need a confirmation, but neither
-    /// takes anything away, so only the removing actions get the destructive styling.
-    /// Removing a family tag keeps the friendship; its trigger is the amber caution action,
-    /// not a red one, so the confirmation is not styled as destructive either (web parity).
+    /// Removing a family tag keeps the friendship, so like unblocking and sending a request it
+    /// is not styled as destructive (web parity).
     var isDestructive: Bool {
         switch self {
         case .reject, .cancel, .removeFriend, .block: true

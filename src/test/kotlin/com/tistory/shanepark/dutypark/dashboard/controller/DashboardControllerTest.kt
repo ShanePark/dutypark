@@ -183,8 +183,8 @@ class DashboardControllerTest : RestDocsTest() {
                         fieldWithPath("friends[].schedules").description("Friend's today schedules"),
                         fieldWithPath("friends[].isFamily").description("Is family member"),
                         fieldWithPath("friends[].displayOrder").description("Friend display order for sorting"),
-                        fieldWithPath("pendingRequestsTo").description("Pending friend requests sent"),
-                        fieldWithPath("pendingRequestsFrom").description("Pending friend requests received")
+                        fieldWithPath("pendingRequestsTo").description("Pending friend requests received"),
+                        fieldWithPath("pendingRequestsFrom").description("Pending friend requests sent")
                     )
                 )
             )

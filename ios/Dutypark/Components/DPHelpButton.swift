@@ -1,21 +1,13 @@
 import SwiftUI
 
-/// Chrome shared by every "how does this screen work" affordance.
-///
-/// Screens used to draw their own help entry point, which left the friend list with a
-/// bare glyph inside a grey chip next to the todo board's plain toolbar icon. Both now
-/// use the same control, and both name it with the information glyph: a question mark
-/// reads as "ask a question", while what the panels actually offer is an explanation.
 enum DPHelpChrome {
     static let systemImage = "info.circle"
     static let iconSize = DPSize.icon
 
-    /// Fraction of the space the overlay offers that a help panel may fill, and the
-    /// hard cap it keeps on tall devices so the copy never stretches edge to edge.
+    /// Share of the height the overlay offers; the fixed cap applies on tall devices.
     static let maximumPanelHeightRatio: CGFloat = 0.9
     static let maximumPanelHeight: CGFloat = 720
 
-    /// The button is a bare glyph, so a press can only be acknowledged by dimming it.
     static let pressedOpacity: Double = 0.55
 }
 
@@ -48,10 +40,7 @@ private struct DPHelpButtonStyle: ButtonStyle {
     }
 }
 
-/// The single entry point to a screen's `DPHelpModal`.
-///
-/// `label` names the panel it opens for VoiceOver, because the glyph alone cannot say
-/// which screen the help is about.
+/// Opens a screen's `DPHelpModal`. `label` names that panel for VoiceOver.
 struct DPHelpButton: View {
     let label: String
     var inNavigationBar = false

@@ -1305,6 +1305,7 @@ export default {
         createBadge: '새 일정',
         editBadge: '일정 수정',
       },
+      deletedMember: '탈퇴한 회원',
       fields: {
         attachments: '첨부파일',
         description: '상세',

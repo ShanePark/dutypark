@@ -191,7 +191,7 @@ function inlineError(root: HostNode): string | null {
   return node ? hostText(node).trim() : null
 }
 
-describe('DDayModal validation and errors (A5)', () => {
+describe('DDayModal validation and errors', () => {
   beforeEach(() => {
     vi.clearAllMocks()
   })
@@ -243,7 +243,7 @@ describe('DDayModal validation and errors (A5)', () => {
     expect(inlineError(mounted.root)).toBeNull()
   })
 
-  it('labels the footer dismiss as cancel, never close (A1)', async () => {
+  it('labels the footer dismiss as cancel, never close', async () => {
     const mounted = mountDday()
     await flush()
     const buttons = [] as string[]
@@ -284,7 +284,7 @@ describe('DDayModal validation and errors (A5)', () => {
     expect(ddayModalSource).toMatch(/\.date-adjust-btn--today,\s*\.date-adjust-btn--today:hover \{\s*border-color: var\(--dp-accent-border\);/)
   })
 
-  it('never offers a delete action in the editor (B1)', () => {
+  it('never offers a delete action in the editor', () => {
     expect(ddayModalSource).not.toMatch(/emit\('delete'|Trash2|common\.actions\.delete/)
   })
 })

@@ -14,10 +14,8 @@ nonisolated struct MyInfoAccountActionVisibility {
     }
 }
 
-/// Account-owned settings: the member profile, the duty pattern, the calendar visibility
-/// and AI time parsing consent stored on the account, managers and managed accounts,
-/// sessions, linked social logins and the account actions. Preferences that are not tied
-/// to the account identity stay in `SettingsView`.
+/// Account-owned settings. Preferences that are not tied to the account identity stay in
+/// `SettingsView`.
 struct MyInfoView: View {
     /// How far the name's edit button reaches above and below its row: a 44pt target over a
     /// row about 20pt tall.
@@ -431,8 +429,6 @@ struct MyInfoView: View {
                                     .contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
-                            // The 44pt target overhangs the row instead of making the name row
-                            // taller than the affiliation and email rows.
                             .padding(.vertical, -Self.nameEditTargetOverhang)
                             .accessibilityLabel(SettingsLocalization.text("settings.name.change"))
                             .accessibilityIdentifier("settings.name.change")
@@ -869,8 +865,7 @@ struct MyInfoView: View {
 
     private var accountSection: some View {
         SettingsCard(title: "settings.account.title", icon: "lock") {
-            // Side by side when both labels fit whole; otherwise stacked, so neither
-            // "Change password" nor "Delete account" is truncated at 375pt.
+            // Stacked when both labels do not fit whole, so neither is truncated at 375pt.
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: DPSpacing.compact) { accountButtons }
                 VStack(spacing: DPSpacing.compact) { accountButtons }
@@ -902,8 +897,6 @@ struct MyInfoView: View {
         .accessibilityIdentifier("settings.account.delete")
     }
 
-    /// Keys the re-entry snapshot to the signed-in session, so logout, account switches and
-    /// impersonation changes can never show another member's data.
     private var snapshotScope: MyInfoSnapshotScope? {
         guard case .authenticated(let member) = session.state,
               let generation = session.authenticationSessionGenerationForCurrentAccount
@@ -959,8 +952,7 @@ struct MyInfoView: View {
         Binding(get: { photoToCrop != nil }, set: { if !$0 { photoToCrop = nil } })
     }
 
-    /// Identifiers such as the email stay on one line, shrink slightly and truncate in the
-    /// middle only when still too long; other values wrap so they stay fully readable.
+    /// Identifiers such as the email stay on one line and truncate in the middle; others wrap.
     private func memberInfoRow(
         _ icon: String,
         _ labelKey: String,
@@ -1255,8 +1247,8 @@ private struct ProfileCameraPicker: UIViewControllerRepresentable {
     }
 }
 
-/// Every session, pushed from My info. It owns its confirmation and notice because a
-/// presentation attached to the covered My info screen cannot appear above this one.
+/// Owns its confirmation and notice because a presentation attached to the covered My info
+/// screen cannot appear above this one.
 private struct SettingsSessionListView: View {
     @ObservedObject var model: SettingsViewModel
     @State private var confirmation: SettingsSessionConfirmation?
@@ -1265,7 +1257,6 @@ private struct SettingsSessionListView: View {
 
     var body: some View {
         ScrollView {
-            // Lazy so a long session list only builds the cards on screen.
             LazyVStack(alignment: .leading, spacing: DPSpacing.medium) {
                 if model.sessions.isEmpty {
                     SettingsLocalization.text("settings.sessions.empty")
@@ -1457,7 +1448,6 @@ private struct DashedSettingsButtonStyle: ButtonStyle {
 }
 
 nonisolated enum DutyPatternDisplay {
-    /// `effectiveFrom` is an API `LocalDate`; it is shown in the shared display format.
     static func effectiveFrom(_ value: DateOnly, locale: Locale = AppLocalization.locale) -> String {
         let parser = DateFormatter()
         parser.calendar = Calendar(identifier: .gregorian)
@@ -1522,8 +1512,6 @@ private struct DutyPatternSummary: View {
                                 .padding(.vertical, DPSpacing.extraSmall)
                                 .background(DPColor.backgroundTertiary, in: Capsule())
                         }
-                        // Two lines at most beside the pill and the edit link: the label, then
-                        // the date kept whole on its own line.
                         VStack(alignment: .leading, spacing: 0) {
                             Text(CalendarLocalization.text("calendar.pattern.effectiveFrom"))
                                 .lineLimit(1)
@@ -2103,8 +2091,7 @@ private struct PasswordChangeView: View {
                 )
                 await completion()
             } catch {
-                // The failure stays inside the modal; clearing the notice keeps the
-                // screen-level alert from repeating it after the modal closes.
+                // Shown inside the modal; the screen-level alert must not repeat it afterwards.
                 failureKey = model.noticeKey ?? "settings.password.failed"
                 model.clearNotice()
             }
@@ -2126,7 +2113,6 @@ private struct PasswordChangeView: View {
                 .focused($focusedField, equals: field)
                 .dpInputChrome(isFocused: focusedField == field, isInvalid: visibleIssue?.field == field)
                 .onChange(of: text.wrappedValue) { _, value in
-                    // Leaving an edited field marks it touched (see `body`); so does clearing it.
                     editedFields.insert(field)
                     if value.isEmpty { touchedFields.insert(field) }
                     failureKey = nil
@@ -2241,8 +2227,7 @@ private struct ProfileNameChangeModal: View {
         return SettingsLocalization.string(key)
     }
 
-    // A failure belongs to this modal only, so the screen-level notice alert must
-    // not repeat it once the modal closes.
+    // Otherwise the screen-level notice alert repeats the failure once the modal closes.
     private func clearError() {
         if model.noticeIsError { model.clearNotice() }
     }

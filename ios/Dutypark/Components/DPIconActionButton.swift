@@ -1,8 +1,5 @@
 import SwiftUI
 
-/// Tone of a row-level action control. Each case maps onto the soft-surface and
-/// border token pair the rest of the app already uses for that status, so an edit,
-/// a delete and an untag stay recognisable apart without inventing new colors.
 nonisolated enum DPIconActionTone {
     case accent
     case warning
@@ -55,23 +52,17 @@ nonisolated enum DPIconActionTone {
 }
 
 enum DPIconActionMetrics {
-    /// Painted size of the chip. Smaller than a touch target on purpose: three of
-    /// these sit side by side in a card row, and a 44pt block each would crowd out
-    /// the content they act on.
+    /// Painted size. Smaller than a touch target because three of these sit side by
+    /// side in a card row.
     static let controlSize: CGFloat = 32
 
-    /// Transparent reach added around the chip so the control still answers to the
-    /// full `DPSize.minimumTouchTarget`.
+    /// Transparent padding that extends the hit area to `DPSize.minimumTouchTarget`.
     static let touchPadding: CGFloat = (DPSize.minimumTouchTarget - controlSize) / 2
 
     static let iconSize: CGFloat = 14
 }
 
-/// Chrome for compact row actions such as edit, delete, untag or report.
-///
-/// These used to be drawn as a bare glyph on the card background, which read as
-/// decoration rather than as something tappable. The style gives each of them a
-/// filled, bordered surface in its own tone while keeping the full touch target.
+/// For compact row actions such as edit, delete, untag or report.
 struct DPIconActionButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
 
@@ -111,11 +102,8 @@ struct DPIconActionButtonStyle: ButtonStyle {
     }
 }
 
-/// A row action drawn as a bordered chip.
-///
-/// `label` always names the action for VoiceOver; `showsLabel` decides whether it is
-/// spelled out next to the icon as well, which is worth the width for an action the
-/// icon alone cannot explain.
+/// `label` always names the action for VoiceOver; `showsLabel` also draws it beside
+/// the icon, for an action the icon alone cannot explain.
 struct DPIconActionButton: View {
     let systemImage: String
     let label: String

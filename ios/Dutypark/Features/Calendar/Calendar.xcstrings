@@ -1457,6 +1457,22 @@
         }
       }
     },
+    "calendar.schedule.deletedMember" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deleted account"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "탈퇴한 회원"
+          }
+        }
+      }
+    },
     "calendar.schedule.description" : {
       "localizations" : {
         "en" : {

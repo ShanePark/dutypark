@@ -184,8 +184,7 @@ nonisolated struct TodoCompletedCleanupResponse: Codable, Equatable, Sendable {
     private enum CodingKeys: String, CodingKey {
         case deletedCount
         case untaggedCount
-        // Keep decoding the pre-count-split response while older servers are
-        // being rolled out. New clients always send and consume both counts.
+        // Decode-only fallback for older servers that returned a single count.
         case count
     }
 

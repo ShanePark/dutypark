@@ -16,9 +16,9 @@ nonisolated struct LiveSupportRepository: SupportRepository {
 
     func submitInquiry(_ request: CreateInquiryRequest, authenticated: Bool) async throws {
         if authenticated {
-            // The create endpoint also accepts guests, so an expired access cookie would
-            // otherwise return 201 while silently dropping the member association. Probe
-            // a protected endpoint first to use the shared refresh/logout lifecycle.
+            // The create endpoint also accepts guests, so an expired access cookie would return
+            // 201 without the member association. Probe a protected endpoint first to use the
+            // shared refresh/logout lifecycle.
             _ = try await client.data(
                 "inquiries/me",
                 queryItems: [
@@ -38,14 +38,13 @@ nonisolated struct LiveSupportRepository: SupportRepository {
             "inquiries",
             method: .post,
             body: body,
-            // Guests must be able to use the public endpoint without entering the
-            // authenticated session failure path. Members were verified above.
+            // Guests must not enter the authenticated session failure path; members were
+            // verified above.
             retryingAfterUnauthorized: false
         )
     }
 
-    /// Members only. The server scopes the page to the caller's own inquiries, so no
-    /// member identifier is sent.
+    /// Members only; the server scopes the page to the caller's own inquiries.
     func fetchMyInquiries(page: Int, size: Int) async throws -> PageResponse<MyInquiryDTO> {
         try await client.request(
             "inquiries/me",
@@ -67,10 +66,8 @@ nonisolated struct LiveSupportRepository: SupportRepository {
         )
     }
 
-    /// Withdraws the caller's own open report. The server answers with the updated row,
-    /// so the list can show the new state without refetching the page the reporter is on.
-    /// A report that is not the caller's own is answered `404` exactly like one that does
-    /// not exist, so nothing here can confirm another member's report.
+    /// Answers with the updated row. Another member's report is answered `404` exactly like a
+    /// missing one, so nothing here can confirm that it exists.
     func cancelReport(id: UUID) async throws -> MyReportDTO {
         try await client.request("reports/\(id.uuidString)/cancel", method: .post)
     }

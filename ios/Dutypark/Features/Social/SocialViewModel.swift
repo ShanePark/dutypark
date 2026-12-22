@@ -138,7 +138,6 @@ final class SocialViewModel: ObservableObject {
         }
     }
 
-    /// Pages through the last search that ran, whatever the field holds now.
     func showSearchPage(_ page: Int) async {
         guard let searchedKeyword else { return }
         await search(keyword: searchedKeyword, page: page)
@@ -236,8 +235,8 @@ final class SocialViewModel: ObservableObject {
         }
     }
 
-    /// Blocking unfriends both directions on the server, so the confirmed
-    /// mutation is reconciled instead of patched locally.
+    /// The server unfriends both directions and drops pending requests, so the
+    /// dashboard is reloaded after the optimistic update.
     func block(_ friend: DashboardFriendDetailDTO) async {
         guard let id = friend.member.id else { return }
         let affectsReceivedRequestCount = receivedRequests.contains {
@@ -344,14 +343,10 @@ final class SocialViewModel: ObservableObject {
             return
         }
         self.errorKey = nil
-        // Emit immediately after the server confirms the mutation. Reloading the
-        // dashboard below is reconciliation, not part of the mutation result, so
-        // a transient refresh failure must not turn a completed action into an
-        // error haptic.
+        // The server has confirmed the mutation, so a failed reload below must not
+        // roll it back or be reported as an action failure.
         haptics.emit(.success)
         if reconcileAfterMutation {
-            // The mutation is already confirmed. A transient reconciliation
-            // failure must not roll it back or be reported as an action failure.
             try? await reload()
         }
         await onMutation(affectsReceivedRequestCount)

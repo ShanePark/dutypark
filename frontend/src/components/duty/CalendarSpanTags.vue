@@ -17,9 +17,8 @@ const props = defineProps<{
   formatLabel: (name: string) => string
 }>()
 
-// The tag cluster of a multi-day ribbon. It sits in the ribbon's flex row and
-// shows the richest level that fits beside the title's minimum width, and at
-// least the first member's avatar whenever the band can hold one.
+// The tag cluster of a multi-day ribbon: the richest level that fits beside the title's minimum
+// width, and at least the first member's avatar whenever the band can hold one.
 const root = ref<HTMLElement | null>(null)
 const measure = ref<HTMLElement | null>(null)
 const fit = ref<CalendarSpanTagFit>({ level: 'none', shown: 0 })
@@ -228,9 +227,8 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
-/* Fills the ribbon's free space and right-aligns its content, so the end time
-   and chevron follow it directly. It never shrinks: the title gives way. Until
-   its items are placed over their days, it takes the ink of the band's last day. */
+/* Right-aligned, so the end time and chevron follow it directly; it never shrinks, the title gives
+   way. Until its items are placed over their days, it takes the ink of the band's last day. */
 .calendar-span__tags {
   --calendar-ink: var(--calendar-span-end-ink);
 
@@ -296,7 +294,6 @@ onUnmounted(() => {
   height: 10px;
 }
 
-/* Rings match the band over the tile, never a stark white. */
 .span-tag-chip .span-tag-avatar.profile-avatar {
   border: 1px solid var(--calendar-span-ring);
 }
@@ -338,9 +335,8 @@ onUnmounted(() => {
   line-height: 1;
 }
 
-/* The lone avatar counts the other members in a notification-style badge on
-   its bottom-right corner. The badge overhangs the avatar, and the padding
-   reserves that overhang so the band never clips it. */
+/* The badge overhangs the avatar's corner; the padding reserves that overhang so the band never
+   clips it. */
 .span-tag-lone {
   position: relative;
   display: inline-flex;
@@ -372,8 +368,7 @@ onUnmounted(() => {
   text-align: center;
 }
 
-/* The first member's avatar sits inside the pill, inset evenly; the "+N"
-   after it keeps the pill's usual right padding. */
+/* Insets the avatar evenly; the "+N" after it keeps the pill's usual right padding. */
 .span-tag-pill--compact {
   padding: 0 1.5px;
 }

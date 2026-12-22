@@ -329,9 +329,8 @@ async function submit() {
     )
     const responseData: unknown = response?.data
     if (!isTrustedAcceptedResponse(responseData, receiptToken)) {
-      // A successful response with a different token is a protocol violation. The
-      // request may still have been accepted, so preserve the provisional receipt
-      // and let the caller sign out into the status flow instead of resubmitting.
+      // A different token violates the protocol, but the request may still have been accepted, so
+      // keep the provisional receipt and sign out into the status flow instead of resubmitting.
       completionResult = uncertainCompletionResult()
     } else {
       const receipt = accountDeletionReceiptFromAcceptedResponse(responseData)
@@ -346,8 +345,7 @@ async function submit() {
       const serverReceipt = accountDeletionReceiptFromUnknown(error)
       completionResult = {
         completion: 'alreadyPending',
-        // Do not replace the pre-request credential if an error payload carries
-        // a different token; that is another protocol ambiguity.
+        // An error payload with a different token must not replace the pre-request credential.
         receipt: serverReceipt?.receiptToken === receiptToken
           ? serverReceipt
           : currentMemberReceipt(pendingReceipt.value ?? readAccountDeletionReceipt()),

@@ -29,7 +29,6 @@ export interface ScheduleDto {
   visibility?: CalendarVisibility
   dateToCompare: string
   attachments: ScheduleAttachmentDto[]
-  // Computed fields from backend
   startDate: string
   daysFromStart: number
   endDate: string
@@ -101,7 +100,7 @@ export const scheduleApi = {
     return response.data
   },
 
-  // The response is indexed by zero-based day of month for the calendar view.
+  // One list per day of the 42-day calendar view, which starts with the previous month's last days.
   getSchedules: async (
     memberId: number,
     year: number,

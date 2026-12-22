@@ -10,16 +10,12 @@ import {
 } from '@/utils/scheduleDateTime'
 
 /**
- * The end date control is bounded at the start, but a bound on it cannot stop the *start* from
- * moving past it, which edit mode allows — so the end follows the start rather than being left in
- * a range the modal would only reject on save. The date rises to the start's day, and an end time
- * the start has caught up with is re-proposed by the same rule that first offered one. An end
- * without a time needs no bump: it means that whole day, and `effectiveEndDateTime` already folds
- * a same-day one onto the start.
+ * Edit mode can move the start past the end, so the end follows it: its date rises to the start's
+ * day, and an end time the start has caught up with is proposed again.
  *
- * The end time is passed in rather than read back out of the end, because "no end time" is stored
- * as an end equal to the start: once the start has moved, the old start would read back as a real
- * end time. Mirrors `ScheduleEditorTimePolicy.endFollowingStart` in the iOS editor.
+ * The end time is passed in because "no end time" is stored as an end equal to the start: once the
+ * start has moved, the old start would read back as a real end time. Mirrors
+ * `ScheduleEditorTimePolicy.endFollowingStart` in the iOS editor.
  */
 export function endFollowingStart(
   startDateTime: string,
@@ -78,14 +74,9 @@ const props = defineProps<{
   selectedTagSummaries: SelectedTagSummary[]
 }>()
 
-/**
- * "No end time" is stored as an end equal to the start, so every change to the start has to
- * renormalize it — otherwise moving the start would resurrect the old start as an end time.
- * Both halves of the end are therefore read through the *old* start, before it moves.
- */
+/** Reads the end before the start moves; afterwards "no end time" could not be recognised. */
 function setStart(date: string, time: string | null) {
-  // Midnight is how "no time" is stored, so a start that loses its time takes the end time with
-  // it: an end time left behind on its own would read back against a real 00:00 start.
+  // An end time left without a start time would read back against a real 00:00 start.
   const nextEndTime = time === null ? null : endTime.value
   const currentEndDate = endDate.value
   props.form.startDateTime = joinDateTime(date, time)
@@ -99,17 +90,12 @@ const startDate = computed({
 
 const endDate = computed({
   get: () => extractDate(props.form.endDateTime),
-  // The picker cannot offer a day before the start, but it does offer the start's own day, on
-  // which the end's existing clock reading may no longer fall after the start.
+  // The start's own day can be picked, and on it the end time may no longer fall after the start.
   set: (date: string) => {
     props.form.endDateTime = endFollowingStart(props.form.startDateTime, date, endTime.value)
   },
 })
 
-/**
- * The time is optional: until it is added the field stays empty instead of showing a
- * midnight the user would feel obliged to correct.
- */
 const startTime = computed({
   get: () => extractTime(props.form.startDateTime),
   set: (time: string | null) => setStart(startDate.value, time),
@@ -149,7 +135,7 @@ const isTimeRangeInvalid = computed(() =>
 // Saved trimmed, so only the trimmed text counts against the limit.
 const isDescriptionTooLong = computed(() => isScheduleDescriptionTooLong(props.form.description.trim()))
 
-// A5: a field shows as invalid only once the user has left it empty or changed the range.
+// A field shows as invalid only once the user has left it empty or changed the range.
 const { touch, showInvalid } = useTouchedFields<'title' | 'range'>()
 watch(() => props.form.content, (content) => {
   if (!content.trim()) touch('title')
@@ -209,14 +195,12 @@ defineExpose({
       </div>
     </div>
 
-    <!-- Start and end share one grid so their date and time controls line up in columns. -->
     <div
       class="schedule-form__datetime"
       :class="{ 'schedule-form__datetime--locked-start': !isEditMode }"
     >
       <label class="schedule-form__label text-sm text-dp-text-secondary">{{ t('duty.schedule.fields.startDateTime') }}</label>
-      <!-- A new schedule belongs to the day that opened the modal, so its start date is fixed.
-           It stays the same date control, only read-only, so both rows render alike. -->
+      <!-- A new schedule belongs to the day that opened the modal, so its start date is fixed. -->
       <DatePickerField
         v-if="!isEditMode"
         :model-value="startDate"
@@ -258,10 +242,7 @@ defineExpose({
       </div>
 
       <label class="schedule-form__label text-sm text-dp-text-secondary">{{ t('duty.schedule.fields.endDateTime') }}</label>
-      <!-- The end is picked as a range anchored at the start: the span paints as one block and
-           every day before the start is unreachable, so an end earlier than the start can no
-           longer be chosen and then flagged. `min` says the same thing the anchor implies, at the
-           one place a reader looks for the bound. -->
+      <!-- Anchored at the start, so no earlier end can be picked; `min` states the same bound. -->
       <DatePickerField
         v-model="endDate"
         mode="range"
@@ -291,8 +272,7 @@ defineExpose({
             <X class="w-4 h-4" />
           </button>
         </template>
-        <!-- The end time depends on the start, so until a start time exists the end offers no
-             button at all: an always-visible control the user cannot use reads as broken. -->
+        <!-- The end time depends on the start, so there is no button until a start time exists. -->
         <button
           v-else-if="startTime !== null"
           type="button"
@@ -367,7 +347,6 @@ defineExpose({
       </div>
     </div>
 
-    <!-- Attachment Upload Area -->
     <div class="schedule-form__row schedule-form__row--top">
       <label class="schedule-form__label schedule-form__label--top text-sm text-dp-text-secondary">{{ t('duty.schedule.fields.attachments') }}</label>
       <FileUploader
@@ -395,8 +374,7 @@ defineExpose({
 </template>
 
 <style scoped>
-/* The whole form is one column grid: every row is laid out from the same label width, column gap
-   and row gap tokens, so every control starts at one x and ends at one x. */
+/* Every row uses the same label width, column gap and row gap tokens, so all controls line up. */
 .schedule-form {
   --schedule-form-label-width: 5.5rem;
   --schedule-form-label-line: 1.25rem;
@@ -410,10 +388,8 @@ defineExpose({
   gap: var(--schedule-form-row-gap);
 }
 
-/* Korean labels are all two-character words ("공개 범위", "첨부파일"), so a two-character column
-   wraps the four-character ones into an even block and every row's control starts at the same x —
-   room the narrow screens need. Latin labels have no such break point inside a word, so they keep
-   a column wide enough for the longest of them. */
+/* Korean labels consist of two-character words, so a two-character column wraps them evenly and
+   leaves room on narrow screens. Latin words cannot break, so they keep a wider column. */
 .schedule-form:lang(ko) {
   --schedule-form-label-width: 2rem;
 }
@@ -425,7 +401,6 @@ defineExpose({
   column-gap: var(--schedule-form-column-gap);
 }
 
-/* A control taller than one line keeps its label on the first line instead of centring it. */
 .schedule-form__row--top {
   align-items: start;
 }
@@ -435,8 +410,8 @@ defineExpose({
   line-height: var(--schedule-form-label-line);
 }
 
-/* The label's first line has to land on the control's first line: the control's border and padding
-   push its text down, and the two line boxes differ in height. */
+/* Puts the label's first line on the control's, whose border, padding and taller line box push its
+   text down. */
 .schedule-form__label--top {
   padding-top: calc(
     var(--schedule-form-control-pad-y) + 1px +
@@ -444,10 +419,8 @@ defineExpose({
   );
 }
 
-/* The Korean label column is exactly two Hangul characters wide, so a required marker sharing the
-   label's box would wrap onto a second line. The marker hangs into the column gap instead of
-   widening the column every control is aligned to, and takes a margin rather than a space so it
-   stays clear of the control beside it. */
+/* The Korean label column is exactly two characters wide, so a required marker inside the label
+   would wrap. It hangs into the column gap instead of widening the column for every row. */
 .schedule-form__label--required {
   white-space: nowrap;
 }
@@ -456,14 +429,12 @@ defineExpose({
   margin-left: 0.125rem;
 }
 
-/* A grid item's automatic minimum size is its content, so without this a long value would push the
-   control column past the row's right edge. */
+/* A grid item's minimum size is its content, so a long value would push the column past the row. */
 .schedule-form__control {
   min-width: 0;
 }
 
-/* Label, date, time — the date and the time split what is left of the row evenly, so the two
-   rows read as one aligned grid instead of two differently sized pairs. */
+/* Label, date, time: start and end share this grid so their controls line up in columns. */
 .schedule-form__datetime {
   display: grid;
   grid-template-columns: var(--schedule-form-label-width) minmax(0, 1fr) minmax(0, 1fr);
@@ -472,8 +443,7 @@ defineExpose({
   row-gap: var(--schedule-form-row-gap);
 }
 
-/* The clear button keeps its own column whether or not a time is set, so adding or removing a time
-   never resizes the date and time halves, and the row ends at the same x either way. */
+/* The clear button keeps its column when no time is set, so adding a time resizes nothing. */
 .schedule-form__time-slot {
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--schedule-form-time-clear-width);
@@ -482,16 +452,14 @@ defineExpose({
   min-width: 0;
 }
 
-/* The time control and the chip that creates it fill the same box. */
 .schedule-form__time,
 .schedule-form__time-add {
   grid-column: 1;
   width: 100%;
 }
 
-/* One height for every single-line control, so a row is the same height whichever controls it
-   holds and the rows keep an even rhythm. The date control is a component with more than one root
-   node, which never inherits this file's scope id, so its rules have to reach it through :deep(). */
+/* One height, so every row is equally tall. The date control has more than one root node and never
+   inherits this file's scope id, so its rules need :deep(). */
 input.schedule-form__input,
 .schedule-form__time-add,
 :deep(.schedule-form__date) {
@@ -566,11 +534,9 @@ input.schedule-form__input,
     font-size: 0.8125rem;
   }
 
-  /* iOS DPDateField's ViewThatFits: the locked start keeps its lock icon, which costs the date
-     the last few pixels it needs beside the time on the narrowest phones (about 318px of form for
-     the whole "2026.11.24 (화)"). Below that the time drops under the date, as the Latin layout
-     always does, rather than clipping the date. An editable start drops its calendar icon instead
-     and still fits, so the edit form keeps its single row. */
+  /* The locked start keeps its lock icon, so on the narrowest phones the whole date (about 318px of
+     form for "2026.11.24 (화)") no longer fits beside the time, and the time drops below it. An
+     editable start drops its calendar icon instead and still fits. */
   @container schedule-form (max-width: 20rem) {
     .schedule-form__datetime--locked-start {
       grid-template-columns: var(--schedule-form-label-width) minmax(0, 1fr);
@@ -591,11 +557,9 @@ input.schedule-form__input,
     }
   }
 
-  /* A two-character Korean label leaves just enough of a phone row for both native controls once
-     the gap after the label tightens, and the last of the width comes from the time field's picker
-     button: tapping the field opens the picker anyway, and the clear button beside it still marks
-     the control. The gap tightens through the token so every row moves together — narrowing the
-     date/time grid alone would start its controls 4px left of every other row. */
+  /* Both native controls fit a phone row only with a tighter gap and without the time field's
+     picker button; tapping the field opens the picker anyway. The gap changes through the token so
+     that every row stays aligned. */
   .schedule-form:lang(ko) {
     --schedule-form-column-gap: 0.25rem;
   }
@@ -604,8 +568,8 @@ input.schedule-form__input,
     display: none;
   }
 
-  /* A Latin label has no break point inside a word, so its column leaves too little of the row for
-     two native controls: there the time drops under the date and keeps its own width. */
+  /* Latin labels cannot break inside a word and leave too little room for two native controls, so
+     the time drops under the date. */
   .schedule-form:not(:lang(ko)) .schedule-form__datetime {
     grid-template-columns: var(--schedule-form-label-width) minmax(0, 1fr);
   }

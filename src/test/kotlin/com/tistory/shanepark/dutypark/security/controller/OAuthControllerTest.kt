@@ -402,6 +402,33 @@ class OAuthControllerTest : DutyparkIntegrationTest() {
     }
 
     @Test
+    fun `completed sso signup deletes the pending registration and rejects a repeated submit`() {
+        saveCurrentPolicies()
+        val ssoRegister = memberSsoRegisterRepository.save(MemberSsoRegister(SsoType.NAVER, "repeated-id"))
+        val request = SsoSignupRequest(
+            uuid = ssoRegister.uuid,
+            username = "repeated",
+            termAgree = true,
+            privacyAgree = true,
+            termsVersion = CURRENT_TERMS_VERSION,
+            privacyVersion = CURRENT_PRIVACY_VERSION
+        )
+        fun submit() = mockMvc.perform(
+            MockMvcRequestBuilders.post("/api/auth/sso/signup/token")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(request))
+        )
+
+        submit().andExpect(status().isOk)
+        submit()
+            .andExpect(status().isBadRequest)
+            .andExpect(jsonPath("$.code").value("sso.uuid.invalid"))
+
+        assertThat(memberSsoRegisterRepository.findByUuid(ssoRegister.uuid)).isEmpty
+        assertThat(memberRepository.findAll().filter { it.name == "repeated" }).hasSize(1)
+    }
+
+    @Test
     fun `sso signup returns bad request before creating member when terms version is outdated`() {
         saveCurrentPolicies()
         val ssoRegister = memberSsoRegisterRepository.save(MemberSsoRegister(SsoType.KAKAO, "stale-terms-id"))

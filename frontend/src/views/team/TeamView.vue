@@ -82,6 +82,8 @@ const isCreateTeamDisabled = computed(() =>
 )
 
 const hasTeam = ref(false)
+// A phone fits about six characters beside the month at the full title size.
+const isLongTeamName = computed(() => (team.value?.name.length ?? 0) > 6)
 const loadError = ref(false)
 const isTeamManager = ref(false)
 const loginMemberId = computed(() => authStore.user?.id ?? 0)
@@ -428,9 +430,8 @@ async function handleCreateTeam() {
     const createdTeamId = response.data.id
     const memberBeforeRefresh = authStore.user
 
-    // Keep the local session useful even if the follow-up status request is
-    // temporarily unavailable. A successful create has already assigned this
-    // member to the returned team.
+    // A successful create has already assigned this member to the returned team, so keep the
+    // session usable even if the refresh below fails.
     if (memberBeforeRefresh) {
       authStore.setUser({
         ...memberBeforeRefresh,
@@ -439,14 +440,12 @@ async function handleCreateTeam() {
       })
     }
 
-    // Team creation also changes the member's team claim. Refresh the auth
-    // store before navigating so the rest of the app sees the new membership.
+    // The member's team claim changed too; refresh it before navigating so the app sees it.
     try {
       await authStore.checkAuth()
     } catch (error) {
       console.error('Failed to refresh member team after creation:', error)
-      // checkAuth clears the store for 401/403 responses. Keep that
-      // unauthenticated state instead of restoring the pre-refresh member.
+      // checkAuth clears the store on 401/403; keep that instead of restoring the old member.
     }
 
     toastSuccess(t('team.view.createTeam.messages.createSuccess'))
@@ -660,17 +659,14 @@ watch(() => notificationStore.teamRefreshTrigger, () => {
     </template>
 
     <template v-else-if="team">
-      <!-- The calendar starts right below the header, so keep room for the "this month"
-           bubble that hangs under the month capsule; it stays open so nothing jumps. -->
-      <div class="flex items-center justify-between gap-1 mb-7">
-        <div class="w-20 sm:w-24 flex-shrink-0 flex items-center justify-start">
-          <div class="m-hidden flex items-center gap-1.5 px-2 py-1 rounded-full border bg-dp-bg-tertiary border-dp-border-secondary">
-            <Building2 class="w-3.5 h-3.5 flex-shrink-0 text-dp-text-secondary" />
-            <span class="text-xs sm:text-sm font-semibold truncate max-w-[60px] sm:max-w-[72px] text-dp-text-primary">{{ team.name }}</span>
-          </div>
-          <!-- Not interactive, so on phones it reads as the bar's title rather than a chip. -->
-          <h2 class="m-only min-w-0 truncate text-xs font-bold text-dp-text-primary">{{ team.name }}</h2>
-        </div>
+      <!-- Keeps room for the "this month" bubble under the month capsule, so nothing jumps. -->
+      <div class="mb-7 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 sm:gap-4">
+        <!-- Not interactive, so it reads as the page's title rather than a chip. -->
+        <h2
+          class="break-keep pl-0.5 font-bold leading-tight text-dp-text-primary [overflow-wrap:anywhere] sm:text-xl"
+          :class="isLongTeamName ? 'line-clamp-3 text-[13px] sm:line-clamp-2' : 'line-clamp-2 text-base max-[359px]:text-[13px]'"
+          :title="team.name"
+        >{{ team.name }}</h2>
 
         <CalendarMonthNavigator
           :current-year="currentYear"
@@ -681,16 +677,15 @@ watch(() => notificationStore.teamRefreshTrigger, () => {
           @go-to-this-month="goToToday"
         />
 
-        <div class="flex-shrink-0">
+        <div class="flex justify-end">
           <button
             v-if="isTeamManager"
             @click="goToTeamManage"
-            class="px-3 py-2 border rounded-lg flex items-center gap-1 hover-interactive cursor-pointer border-dp-border-secondary"
+            class="px-3 py-2 border rounded-lg flex flex-shrink-0 items-center gap-1 hover-interactive cursor-pointer border-dp-border-secondary"
           >
             <Settings class="w-4 h-4" />
             <span class="hidden sm:inline">{{ t('team.view.actions.manage') }}</span>
           </button>
-          <div v-else class="w-16 sm:w-20"></div>
         </div>
       </div>
 
@@ -988,7 +983,6 @@ watch(() => notificationStore.teamRefreshTrigger, () => {
         </button>
       </div>
 
-      <!-- On phones every row lays out from one label column, like the personal schedule form. -->
       <div class="modal-body-form team-schedule-form">
         <div class="team-schedule-form__row">
           <label class="form-label team-schedule-form__label" for="team-schedule-content">
@@ -1048,8 +1042,8 @@ watch(() => notificationStore.teamRefreshTrigger, () => {
             <label class="form-label team-schedule-form__label">
               {{ t('team.view.schedule.modal.endDate') }}
             </label>
-            <!-- Range mode makes the anchor the floor, so `invalid` is left for what the control
-                 cannot reach: a schedule opened without a start date, where there is no anchor. -->
+            <!-- Range mode already bars an earlier end, so `invalid` is left for a schedule opened
+                 without a start date, where there is no anchor. -->
             <DatePickerField
               v-model="scheduleForm.endDate"
               mode="range"

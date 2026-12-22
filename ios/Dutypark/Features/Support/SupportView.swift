@@ -6,12 +6,8 @@ nonisolated enum SupportLocalization {
     }
 }
 
-/// Public contact point required by App Review 1.2: it explains how reporting and
-/// blocking work and carries the inquiry form. Guests reach it from the landing screen,
-/// members from the "more" menu.
-///
-/// Only members get the two history tabs: they need a session, and the signed-out screen
-/// has to keep working as the public contact page.
+/// Public contact point required by App Review 1.2, so it has to work signed out. The two
+/// history tabs need a session, so only members get them.
 struct SupportView: View {
     private enum Field: Hashable {
         case email
@@ -264,7 +260,6 @@ struct SupportView: View {
             }
             .padding(DPSpacing.medium)
         }
-        // A submit failure is cleared as soon as the user edits the inquiry again.
         .onChange(of: model.email) { _, _ in model.errorKey = nil }
         .onChange(of: model.subject) { _, _ in model.errorKey = nil }
         .onChange(of: model.content) { _, _ in model.errorKey = nil }
@@ -326,8 +321,6 @@ struct SupportView: View {
     }
 }
 
-/// Shared card chrome for the support screen so the inquiry history matches the
-/// guidance and form cards it sits beside.
 struct SupportCard<Content: View>: View {
     private let content: Content
 

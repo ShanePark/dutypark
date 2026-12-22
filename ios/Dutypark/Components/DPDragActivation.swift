@@ -1,32 +1,22 @@
 import SwiftUI
 
-/// Timing, geometry and rules for the "hold to reorder" affordance shared by every
-/// drag surface: the ring that fills while the press is held, and the highlight the
-/// card wears once the press has turned into a drag.
-///
-/// The ring only helps if it empties exactly when the card lifts, so the press
-/// threshold lives here and the surfaces read it from here rather than declaring
-/// their own copy that can drift away from the animation.
+/// Timing and geometry of hold-to-reorder: the ring that fills during the press and the
+/// lifted card. Drag surfaces must take their press threshold from here, or the ring does
+/// not finish exactly when the card lifts.
 nonisolated enum DPDragActivation {
-    /// How long a card has to be held before it lifts.
     static let pressDuration: TimeInterval = 0.35
 
-    /// How far the finger may drift before the press is abandoned. Matches the
-    /// recognizer's own `allowableMovement`, so the ring never keeps filling for a
-    /// press the recognizer has already given up on.
+    /// Becomes the recognizer's `allowableMovement`.
     static let maximumPressMovement: CGFloat = 10
 
-    /// The ring stays invisible for this long after touch down, so a tap and the
-    /// first moments of a scroll never flash it. The fill underneath still starts
-    /// at touch down, which is why the arc is already part-way round when it
-    /// appears — it shows the time actually left, not the time since it faded in.
+    /// Keeps a tap or the start of a scroll from flashing the ring. The fill still starts at
+    /// touch down, so the arc is already part-way round when it appears.
     static let ringAppearDelay: TimeInterval = 0.1
     static let ringFadeDuration: TimeInterval = 0.12
     static let ringDiameter: CGFloat = 38
     static let ringLineWidth: CGFloat = 3
     static let ringRestingScale: CGFloat = 0.7
 
-    /// The lifted card, once the press has turned into a drag.
     static let liftScale: CGFloat = 1.05
     static let liftRingWidth: CGFloat = 2.5
     static let liftGlowRadius: CGFloat = 10
@@ -35,20 +25,16 @@ nonisolated enum DPDragActivation {
     static let liftShadowOpacity: Double = 0.22
     static let liftShadowOffsetY: CGFloat = 8
 
-    /// The gap a lifted card leaves behind.
     static let sourceSlotFillOpacity: Double = 0.06
     static let sourceSlotStrokeOpacity: Double = 0.45
     static let sourceSlotStrokeWidth: CGFloat = 2
     static let sourceSlotDash: [CGFloat] = [6, 4]
 
-    /// How much of the ring is already filled at the moment it fades in.
     static var progressWhenRingAppears: Double {
         ringAppearDelay / pressDuration
     }
 }
 
-/// The gauge that fills while a reorder press is held, so the hold has a visible end
-/// instead of leaving the finger to guess how much longer to wait.
 struct DPPressProgressRing: View {
     let progress: Double
     let tint: Color
@@ -77,12 +63,9 @@ struct DPPressProgressRing: View {
     }
 }
 
-/// Draws `DPPressProgressRing` for a press the surface is already tracking.
-///
-/// Deliberately gesture-free: the ring is driven by the reorder recognizer's own
-/// touch-down report. An extra `DragGesture` layered on the card to detect the
-/// press competes with the enclosing scroll view, which breaks vertical scrolling
-/// from a card and the reorder drag itself.
+/// Has no gesture of its own: an extra `DragGesture` on the card competes with the enclosing
+/// scroll view and breaks both scrolling and the reorder drag. The reorder recognizer
+/// reports the press instead.
 private struct DPPressProgressModifier: ViewModifier {
     let isPressing: Bool
     let isDragging: Bool
@@ -95,9 +78,8 @@ private struct DPPressProgressModifier: ViewModifier {
     func body(content: Content) -> some View {
         content
             .overlay {
-                // Kept in the tree rather than inserted on press: the fill is an
-                // animation of `progress`, and a view inserted after that animation
-                // started would snap straight to a full ring.
+                // Always in the tree: a ring inserted after the `progress` animation started
+                // would snap straight to full.
                 DPPressProgressRing(progress: progress, tint: tint)
                     .scaleEffect(
                         DPDragActivation.ringRestingScale
@@ -132,7 +114,7 @@ private struct DPPressProgressModifier: ViewModifier {
         ) {
             progress = 1
         } completion: {
-            // The card has lifted by now, so the ring has said all it can say.
+            // The card has lifted by now.
             endPress()
         }
     }
@@ -148,14 +130,8 @@ private struct DPPressProgressModifier: ViewModifier {
 }
 
 extension View {
-    /// Fills a ring over this item while a reorder press is held on it, and clears
-    /// it as soon as the press is released, drifts away, or turns into a drag.
-    ///
-    /// - Parameters:
-    ///   - isPressing: whether the finger is currently down on this item, as
-    ///     reported by the surface's own reorder recognizer.
-    ///   - isDragging: whether this item is the one currently held.
-    ///   - tint: the surface's own accent, so the ring matches what it is filling towards.
+    /// Fills a ring over this item while a reorder press is held on it. `isPressing` must
+    /// come from the surface's own reorder recognizer.
     func dpPressProgress(
         isPressing: Bool,
         isDragging: Bool,
@@ -164,9 +140,7 @@ extension View {
         modifier(DPPressProgressModifier(isPressing: isPressing, isDragging: isDragging, tint: tint))
     }
 
-    /// The card under the finger once it is actually draggable: lifted, ringed in
-    /// the surface's tint and raised off a deeper shadow, so "you can move this now"
-    /// reads without having to notice that the card moved.
+    /// Highlights the card under the finger once the press has become a drag.
     func dpDragLift(tint: Color, cornerRadius: CGFloat) -> some View {
         overlay {
             RoundedRectangle(cornerRadius: cornerRadius)
@@ -185,8 +159,7 @@ extension View {
         .scaleEffect(DPDragActivation.liftScale)
     }
 
-    /// The gap a lifted card leaves behind. A dashed slot instead of an empty hole
-    /// keeps the origin readable while the neighbours shift around it.
+    /// The gap a lifted card leaves behind, drawn as a dashed slot.
     func dpDragSourceSlot(isLifted: Bool, tint: Color, cornerRadius: CGFloat) -> some View {
         opacity(isLifted ? 0 : 1)
             .overlay {

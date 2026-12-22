@@ -4,28 +4,43 @@ import axios, {
   type InternalAxiosRequestConfig,
 } from 'axios'
 import type { ApiError } from '@/types'
+import { isAccessTokenExpiring } from './accessTokenExpiry'
+import { isImpersonatedInAnyWindow } from './impersonationExpiry'
 import { shouldSkipUnauthorizedRefresh } from './unauthorizedRetryPolicy'
 
-let isRefreshing = false
+type SessionRequestConfig = InternalAxiosRequestConfig & { _retry?: boolean }
+
+const SESSION_ENDPOINTS = [
+  '/auth/token',
+  '/auth/login',
+  '/auth/status',
+  '/auth/refresh',
+  '/auth/logout',
+  '/auth/restore',
+  '/auth/impersonate',
+]
+
+let refreshPromise: Promise<void> | null = null
 let refreshFailed = false
+let isSwitchingAccount = false
+let deviceClockUnreliable = false
 let authFailureHandled = false
 let impersonationExpiredHandled = false
-let failedQueue: Array<{
-  resolve: (value?: unknown) => void
-  reject: (reason?: unknown) => void
-}> = []
 
-// Callback for handling auth failure - set by auth store
 let onAuthFailure: (() => void) | null = null
 
-// Callback for checking if currently impersonating - set by auth store
+let hasConfirmedSession: (() => boolean) | null = null
+
 let isImpersonatingChecker: (() => boolean) | null = null
 
-// Callback for handling impersonation session expiration
 let onImpersonationExpired: (() => void) | null = null
 
 export function setAuthFailureHandler(handler: () => void) {
   onAuthFailure = handler
+}
+
+export function setSessionChecker(checker: () => boolean) {
+  hasConfirmedSession = checker
 }
 
 export function setImpersonationHandlers(
@@ -48,15 +63,85 @@ function handleAuthFailureOnce() {
   onAuthFailure()
 }
 
-const processQueue = (error: Error | null) => {
-  failedQueue.forEach((prom) => {
-    if (error) {
-      prom.reject(error)
-    } else {
-      prom.resolve()
-    }
+function isSessionEndpoint(url: string | undefined): boolean {
+  const path = url?.split('?', 1)[0]
+  // Whole segments only: `/auth/refresh-tokens` is an ordinary request.
+  return SESSION_ENDPOINTS.some(endpoint => path === endpoint || path?.startsWith(`${endpoint}/`))
+}
+
+function isTransientError(error: unknown): boolean {
+  const { code, response } = error as AxiosError
+  return code === 'ERR_NETWORK' || !response || response.status >= 500
+}
+
+function refreshSession(): Promise<void> {
+  refreshPromise ??= requestRefresh().finally(() => {
+    refreshPromise = null
   })
-  failedQueue = []
+  return refreshPromise
+}
+
+async function requestRefresh(): Promise<void> {
+  try {
+    await axios.post(
+      '/api/auth/refresh',
+      {},
+      {
+        withCredentials: true,
+        timeout: 30000,
+      }
+    )
+    refreshFailed = false
+  } catch (error) {
+    // Keep session when server is down or returning 5xx
+    if (!isTransientError(error)) {
+      // Mark refresh as failed to prevent infinite loops
+      refreshFailed = true
+      handleAuthFailureOnce()
+    }
+    throw error
+  }
+}
+
+/** A refresh returns the original account's token, so finishing after the switch would undo it. */
+export async function withoutConcurrentRefresh<T>(switchAccount: () => Promise<T>): Promise<T> {
+  isSwitchingAccount = true
+  try {
+    await refreshPromise?.catch(() => {})
+    return await switchAccount()
+  } finally {
+    isSwitchingAccount = false
+  }
+}
+
+/**
+ * Endpoints open to guests answer an expired token with guest data instead of a 401, so waiting
+ * for the 401 would miss them. Until the app has confirmed a session, a rejected refresh must not
+ * send a visitor of a public page to the login.
+ */
+async function refreshExpiringSession(config: SessionRequestConfig): Promise<void> {
+  if (
+    config._retry ||
+    refreshFailed ||
+    deviceClockUnreliable ||
+    isSessionEndpoint(config.url) ||
+    !hasConfirmedSession?.() ||
+    // The refresh token belongs to the original account.
+    isSwitchingAccount ||
+    isImpersonatingChecker?.() ||
+    isImpersonatedInAnyWindow() ||
+    !isAccessTokenExpiring()
+  ) {
+    return
+  }
+
+  try {
+    await refreshSession()
+    // A new token that already looks expired means the device clock runs ahead.
+    deviceClockUnreliable = isAccessTokenExpiring()
+  } catch (error) {
+    if (!isTransientError(error)) throw error
+  }
 }
 
 /**
@@ -73,12 +158,12 @@ function createSessionClient(baseURL: string): AxiosInstance {
     withCredentials: true,
   })
 
-  // Request interceptor - handle FormData content type
-  client.interceptors.request.use((config) => {
+  client.interceptors.request.use(async (config) => {
     if (config.data instanceof FormData) {
       delete config.headers['Content-Type']
     }
 
+    await refreshExpiringSession(config)
     return config
   })
 
@@ -86,23 +171,12 @@ function createSessionClient(baseURL: string): AxiosInstance {
   return client
 }
 
-// Response interceptor - handle 401 and refresh token via HttpOnly cookies
 async function handleResponseError(client: AxiosInstance, error: AxiosError<ApiError>) {
-  const originalRequest = error.config as InternalAxiosRequestConfig & {
-    _retry?: boolean
-  }
+  const originalRequest = error.config as SessionRequestConfig
 
-  // Skip auto-refresh for auth endpoints
   const isAuthEndpoint = shouldSkipUnauthorizedRefresh(originalRequest?.method, originalRequest?.url) ||
-                         originalRequest?.url?.includes('/auth/token') ||
-                         originalRequest?.url?.includes('/auth/login') ||
-                         originalRequest?.url?.includes('/auth/status') ||
-                         originalRequest?.url?.includes('/auth/refresh') ||
-                         originalRequest?.url?.includes('/auth/logout') ||
-                         originalRequest?.url?.includes('/auth/restore') ||
-                         originalRequest?.url?.includes('/auth/impersonate')
+                         isSessionEndpoint(originalRequest?.url)
 
-  // Handle 401 - try to refresh token
   if (error.response?.status === 401 && originalRequest) {
     // A replay that is still unauthorized cannot be recovered by refreshing again.
     if (originalRequest._retry) {
@@ -115,7 +189,6 @@ async function handleResponseError(client: AxiosInstance, error: AxiosError<ApiE
       return Promise.reject(error)
     }
 
-    // If impersonating, don't try to refresh - trigger expiration handler instead
     if (isImpersonatingChecker?.()) {
       if (onImpersonationExpired && !impersonationExpiredHandled) {
         impersonationExpiredHandled = true
@@ -124,62 +197,14 @@ async function handleResponseError(client: AxiosInstance, error: AxiosError<ApiE
       return Promise.reject(error)
     }
 
-    // If refresh already failed, don't retry
     if (refreshFailed) {
       return Promise.reject(error)
     }
 
-    if (isRefreshing) {
-      // A queued request gets exactly one replay, just like the request that
-      // started the refresh. Otherwise another 401 could start a refresh loop.
-      originalRequest._retry = true
-      return new Promise((resolve, reject) => {
-        failedQueue.push({ resolve, reject })
-      })
-        .then(() => client(originalRequest))
-        .catch((err) => Promise.reject(err))
-    }
-
+    // One replay only, or another 401 could loop.
     originalRequest._retry = true
-    isRefreshing = true
-
-    try {
-      // Cookie is sent automatically via withCredentials
-      await axios.post(
-        '/api/auth/refresh',
-        {},
-        {
-          withCredentials: true,
-        }
-      )
-
-      // Reset refresh failure flag on successful refresh
-      refreshFailed = false
-      processQueue(null)
-
-      return client(originalRequest)
-    } catch (refreshError) {
-      processQueue(refreshError as Error)
-
-      const axiosError = refreshError as AxiosError
-      const status = axiosError.response?.status
-      const isNetworkError = axiosError.code === 'ERR_NETWORK' || !axiosError.response
-
-      // Keep session when server is down or returning 5xx
-      if (isNetworkError || (status !== undefined && status >= 500)) {
-        return Promise.reject(refreshError)
-      }
-
-      // Mark refresh as failed to prevent infinite loops
-      refreshFailed = true
-
-      // Clear auth state and redirect to login
-      handleAuthFailureOnce()
-
-      return Promise.reject(refreshError)
-    } finally {
-      isRefreshing = false
-    }
+    await refreshSession()
+    return client(originalRequest)
   }
 
   if (error.response?.status === 403) {

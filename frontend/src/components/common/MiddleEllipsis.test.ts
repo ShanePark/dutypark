@@ -20,7 +20,7 @@ function ruleFor(selector: string) {
   return style.slice(start, style.indexOf('}', start))
 }
 
-describe('MiddleEllipsis (A8)', () => {
+describe('MiddleEllipsis', () => {
   // The iOS regression: a short e-mail was middle-truncated although it fitted.
   it('keeps every character in the DOM and never inserts its own ellipsis', () => {
     const root = mount({ text: 'test@duty.park' })

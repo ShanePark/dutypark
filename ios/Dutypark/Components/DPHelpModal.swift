@@ -1,10 +1,7 @@
 import SwiftUI
 
-/// The panel a `DPHelpButton` opens, presented inside `DPModalOverlay`.
-///
-/// Screens supply their own blocks — `DPHelpSection` for the explanations and
-/// `DPHelpNote` for the closing aside — and the panel owns everything around them, so
-/// two help panels can never drift apart in header, spacing or scroll behaviour.
+/// The panel a `DPHelpButton` opens, presented inside `DPModalOverlay`. Its content is
+/// `DPHelpSection` blocks and a closing `DPHelpNote`.
 struct DPHelpModal<Content: View>: View {
     let title: String
     let maximumHeight: CGFloat
@@ -46,10 +43,7 @@ enum DPHelpSectionLayout {
     static let stepSize: CGFloat = 26
 }
 
-/// One explanation inside a `DPHelpModal`.
-///
-/// `step` numbers the block, and is only worth setting when the blocks describe an
-/// ordered procedure; a screen whose blocks stand on their own leaves it out.
+/// Set `step` only when the blocks describe an ordered procedure.
 struct DPHelpSection: View {
     let systemImage: String
     let title: String
@@ -88,9 +82,8 @@ struct DPHelpSection: View {
     }
 }
 
-/// The aside a help panel closes with: a tips list, or a single caveat the sections
-/// above should not interrupt. A titled note bullets its lines; an untitled one is a
-/// single remark and stays beside its icon.
+/// The closing note of a help panel: a bulleted list when it has a title, otherwise a
+/// remark beside the icon.
 struct DPHelpNote: View {
     var systemImage: String = DPHelpChrome.systemImage
     var title: String?

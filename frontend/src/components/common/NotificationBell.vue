@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, watch, onUnmounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Bell } from '@lucide/vue'
 import { useNotificationStore } from '@/stores/notification'
@@ -22,8 +22,7 @@ async function refreshDropdownNotifications() {
     return
   }
 
-  // Opening the bell counts as reading the notifications the user came to see,
-  // so every notification that was unread at open time is marked read on close.
+  // Opening the bell counts as reading, so what was unread then is marked read on close.
   shouldMarkAllReadOnClose =
     notificationStore.hasUnread ||
     notificationStore.recentNotifications.some(n => !n.isRead)
@@ -44,8 +43,7 @@ function closeDropdown() {
     emit('toggle', false)
   }
 
-  // An admin acting as a managed account is only looking, so closing must not
-  // consume the member's unread notifications.
+  // An admin acting as a managed account must not mark the member's notifications read.
   if (markAll && !authStore.isImpersonating) {
     void notificationStore.markAllAsRead()
   }
@@ -60,14 +58,18 @@ function toggleDropdown() {
   openDropdown()
 }
 
-// Expose close method for parent component
 defineExpose({ closeDropdown })
 
-onMounted(() => {
-  if (authStore.isLoggedIn) {
-    notificationStore.startPolling()
-  }
-})
+// The header already renders for a cached member, before the session check has renewed the token.
+watch(
+  () => authStore.isInitialized && authStore.isLoggedIn,
+  (sessionConfirmed) => {
+    if (sessionConfirmed) {
+      notificationStore.startPolling()
+    }
+  },
+  { immediate: true }
+)
 
 onUnmounted(() => {
   shouldMarkAllReadOnClose = false

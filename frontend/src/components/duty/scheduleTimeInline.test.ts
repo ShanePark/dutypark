@@ -5,7 +5,7 @@ import dutyCalendarContent from './DutyCalendarContent.vue?raw'
 import calendarGrid from '../common/CalendarGrid.vue?raw'
 
 describe('schedule time inline display', () => {
-  it('shows the last edit time in the shared display format (A7)', () => {
+  it('shows the last edit time in the shared display format', () => {
     expect(scheduleList).toContain('{{ formatDisplayDateTime(schedule.lastEditedAt) }}')
     expect(scheduleList).not.toContain('toLocaleString()')
   })

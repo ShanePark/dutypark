@@ -6,12 +6,9 @@ import KakaoSDKUser
 import NidThirdPartyLogin
 import UIKit
 
-/// Credentials returned by a provider's native SDK.
-///
-/// The associated value is deliberately limited to the token that the
-/// server-side native exchange accepts for that provider. In particular, the
-/// Naver client secret never leaves the SDK process and is never represented
-/// by this type.
+/// Carries only the token the server-side native exchange accepts for that provider.
+/// The Naver client secret never leaves the SDK and is never represented by this
+/// type.
 nonisolated enum NativeOAuthCredential: Equatable, Sendable {
     case kakao(accessToken: String)
     case naver(refreshToken: String)
@@ -155,8 +152,6 @@ private final class NaverNativeOAuthProvider: NativeOAuthProvider {
         return try await withCheckedThrowingContinuation { continuation in
             sdk.requestLogin { _, refreshToken, error in
                 if let error {
-                    // Naver's app callback can report cancellation as an
-                    // authError instead of clientError.canceledByUser.
                     continuation.resume(throwing: NativeOAuthErrorMapping.naver(error))
                     return
                 }
@@ -177,18 +172,16 @@ private final class NaverNativeOAuthProvider: NativeOAuthProvider {
 
 }
 
-/// Converts SDK failures into the app's auth error contract without exposing
-/// provider error descriptions (which may contain token or request details).
+/// Provider error descriptions are never exposed: they may contain token or request
+/// details.
 ///
-/// Naver's current SDK maps an app callback's numeric error codes 6...10 to
-/// `serverError(.authError(...))`. Older Naver app protocol responses used
-/// code `2` for user cancellation; when the current SDK receives that value it
-/// reports `undefined` and carries the original detail. Both representations
-/// are handled here while unknown auth errors remain visible as failures.
+/// Naver's current SDK maps callback codes 6...10 to `serverError(.authError(...))`.
+/// Older Naver apps send code `2` for user cancellation, which the SDK reports as
+/// `undefined` with the original detail. Both are handled; unknown auth errors remain
+/// failures.
 nonisolated enum NativeOAuthErrorMapping {
     static let providerFailure = MobileOAuthError.provider("auth.oauth.mobile.provider.failed")
-    /// The provider app cannot handle native login (for example, it is not
-    /// installed), so the caller can continue with the web authorization flow.
+    /// Native login is impossible, e.g. the app is not installed; use the web flow.
     static let providerUnavailable = MobileOAuthError.provider(
         "auth.oauth.mobile.provider.unavailable"
     )
@@ -290,10 +283,9 @@ private final class LiveNaverOAuthSDK: NaverOAuthSDK {
     }
 
     func requestLogin(completion: @escaping (String?, String?, Error?) -> Void) {
-        // The SDK refreshes a previously stored Naver token for the default
-        // login behavior. Clearing only that SDK-local token ensures every
-        // explicit Dutypark login/link opens Naver for the account the user
-        // just chose; this does not disconnect the Naver service.
+        // The SDK would refresh a stored Naver token. Clearing that local token makes
+        // every login or link open Naver for the account the user chose; it does not
+        // disconnect the service.
         NidOAuth.shared.logout()
         NidOAuth.shared.setLoginBehavior(.app)
         NidOAuth.shared.requestLogin(from: nil) { result in
@@ -315,19 +307,17 @@ private final class LiveNaverOAuthSDK: NaverOAuthSDK {
     }
 }
 
-/// Reads native provider credentials from build settings exposed through the
-/// app's Info.plist. Unexpanded build-setting placeholders are treated as
-/// missing so a checkout without local credentials keeps the web flow.
+/// Unexpanded placeholders from build settings count as missing, so a checkout
+/// without local credentials keeps the web flow.
 nonisolated struct OAuthNativeConfiguration: Equatable, Sendable {
     let kakaoNativeAppKey: String?
     let naverClientID: String?
     let naverClientSecret: String?
     let naverAppName: String
 
-    /// A provider-specific scheme prevents Naver's app callback from being
-    /// mistaken for Dutypark's existing browser OAuth callback. It follows the
-    /// bundle ID, as `CFBundleURLTypes` does, so the Release and Debug apps
-    /// each receive only their own callback.
+    /// Differs from the browser OAuth callback so the two are not confused. It
+    /// follows the bundle ID, as `CFBundleURLTypes` does, so the Release and Debug
+    /// apps each receive only their own.
     static let naverCallbackScheme = naverCallbackScheme(bundleIdentifier: Bundle.main.bundleIdentifier)
     static let naverCallbackHost = "thirdPartyLoginResult"
 
@@ -390,7 +380,6 @@ nonisolated struct OAuthNativeConfiguration: Equatable, Sendable {
     }
 }
 
-/// One-time SDK initialization and app-wide callback routing.
 @MainActor
 enum OAuthNativeRuntime {
     private static var didConfigure = false

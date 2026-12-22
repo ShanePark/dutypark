@@ -134,7 +134,7 @@ function handleAttachmentClick(index: number) {
   const attachment = props.attachments[index]
   if (!attachment) return
 
-  // Only open image viewer for images; non-image files require explicit download button click
+  // Other files are downloaded only through their download button.
   if (attachment.contentType?.startsWith('image/')) {
     openImageViewer(index)
   }

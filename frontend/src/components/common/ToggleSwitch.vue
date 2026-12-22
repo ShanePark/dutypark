@@ -42,7 +42,6 @@ function toggle() {
 </template>
 
 <style scoped>
-/* Moved from SettingsView's `.push-switch`. */
 .toggle-switch {
   position: relative;
   display: inline-flex;

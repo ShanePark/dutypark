@@ -554,8 +554,6 @@ class TodoServiceTest {
 
     private fun otherMember(): Member = memberWithId(2L)
 
-    // ========== getBoard Tests ==========
-
     @Test
     fun `getBoard should return empty board when no todos exist`() {
         `when`(memberRepository.findById(loginMember.id)).thenReturn(Optional.of(member))
@@ -667,8 +665,6 @@ class TodoServiceTest {
         assertEquals(true, board.todo[0].hasAttachments)
     }
 
-    // ========== getByStatus Tests ==========
-
     @Test
     fun `getByStatus should return only todos with specified status`() {
         val todo1 = createTodo("todo1", TodoStatus.TODO, 0)
@@ -695,8 +691,6 @@ class TodoServiceTest {
 
         assertEquals(0, result.size)
     }
-
-    // ========== changeStatus Tests - All 6 Transitions ==========
 
     @Test
     fun `changeStatus TODO to IN_PROGRESS should update status and position`() {
@@ -1013,8 +1007,6 @@ class TodoServiceTest {
         assertEquals(2, todo3.position)
     }
 
-    // ========== updatePositionsByStatus Tests ==========
-
     @Test
     fun `updatePositionsByStatus should update positions correctly`() {
         val todo1 = createTodo("task1", TodoStatus.IN_PROGRESS, 0)
@@ -1068,8 +1060,6 @@ class TodoServiceTest {
         }
         assertEquals("todo.forbidden", exception.message)
     }
-
-    // ========== completeTodo Edge Cases ==========
 
     @Test
     fun `completeTodo from IN_PROGRESS should set position and completedDate`() {
@@ -1155,8 +1145,6 @@ class TodoServiceTest {
         assertEquals(TodoStatus.DONE, result.status)
         assertEquals(3, result.position)
     }
-
-    // ========== reopenTodo Edge Cases ==========
 
     @Test
     fun `reopenTodo should throw exception if not owner`() {
@@ -1248,8 +1236,6 @@ class TodoServiceTest {
         verify(todoRepository).findByIdForUpdate(todoId)
     }
 
-    // ========== updatePosition Edge Cases ==========
-
     @Test
     fun `updatePosition should throw exception for non-TODO status`() {
         val todo = createTodo("task", TodoStatus.IN_PROGRESS, 0)
@@ -1264,8 +1250,6 @@ class TodoServiceTest {
         }
         assertEquals("Cannot reorder non-TODO status todo", exception.message)
     }
-
-    // ========== Due Date Tests ==========
 
     @Test
     fun `getTodosByMonth should return todos with due dates in specified month`() {
@@ -1318,8 +1302,6 @@ class TodoServiceTest {
         assertEquals(1, result.size)
         assertEquals("overdue task", result[0].title)
     }
-
-    // ========== Empty List Edge Cases ==========
 
     @Test
     fun `todoList should return empty list when no todos exist`() {
@@ -1383,8 +1365,6 @@ class TodoServiceTest {
         assertEquals(0, result.size)
     }
 
-    // ========== Not Found Edge Cases ==========
-
     @Test
     fun `editTodo should throw exception when todo not found`() {
         val todoId = UUID.randomUUID()
@@ -1435,8 +1415,6 @@ class TodoServiceTest {
         }
     }
 
-    // ========== Member Not Found Edge Cases ==========
-
     @Test
     fun `addTodo should throw exception when member not found`() {
         `when`(memberRepository.findById(loginMember.id)).thenReturn(Optional.empty())
@@ -1454,8 +1432,6 @@ class TodoServiceTest {
             todoService.getBoard(loginMember)
         }
     }
-
-    // ========== updatePosition Edge Cases ==========
 
     @Test
     fun `updatePosition with empty list should not throw exception`() {
@@ -1486,8 +1462,6 @@ class TodoServiceTest {
         assertEquals("todo.forbidden", exception.message)
     }
 
-    // ========== updatePositionsByStatus Edge Cases ==========
-
     @Test
     fun `updatePositionsByStatus with empty list should not throw exception`() {
         `when`(memberRepository.findById(loginMember.id)).thenReturn(Optional.of(member))
@@ -1515,8 +1489,6 @@ class TodoServiceTest {
         }
         assertEquals("Todo $id2 is not in IN_PROGRESS status", exception.message)
     }
-
-    // ========== addTodo Position Calculation ==========
 
     @Test
     fun `addTodo should calculate position as minPosition minus 1`() {
@@ -1547,8 +1519,6 @@ class TodoServiceTest {
 
         verify(todoRepository).save(any(Todo::class.java))
     }
-
-    // ========== addTodo with DueDate ==========
 
     @Test
     fun `addTodo should set dueDate when provided`() {
@@ -1590,8 +1560,6 @@ class TodoServiceTest {
 
         verify(todoRepository).save(any(Todo::class.java))
     }
-
-    // ========== editTodo Edge Cases ==========
 
     @Test
     fun `editTodo should update dueDate`() {
@@ -1635,8 +1603,6 @@ class TodoServiceTest {
         assertNull(todo.dueDate)
     }
 
-    // ========== Board Counts Verification ==========
-
     @Test
     fun `getBoard counts should be accurate`() {
         val todos = listOf(
@@ -1658,8 +1624,6 @@ class TodoServiceTest {
         assertEquals(3, board.counts.done)
         assertEquals(6, board.counts.total)
     }
-
-    // ========== Status Transition with completedDate ==========
 
     @Test
     fun `completeTodo should verify completedDate is set`() {
@@ -1692,8 +1656,6 @@ class TodoServiceTest {
 
         assertNull(todo.completedDate)
     }
-
-    // ========== addTodo with Status Tests ==========
 
     @Test
     fun `addTodo with IN_PROGRESS status should create todo in IN_PROGRESS`() {
@@ -1787,8 +1749,6 @@ class TodoServiceTest {
 
         verify(todoRepository).findMinPositionByMemberAndStatus(member, TodoStatus.IN_PROGRESS)
     }
-
-    // ========== editTodo with Status Change Tests ==========
 
     @Test
     fun `editTodo with status change from TODO to IN_PROGRESS should update status and position`() {
@@ -2034,8 +1994,6 @@ class TodoServiceTest {
 
         assertTrue(todo.tags.none { it.member.id == member.id })
     }
-
-    // ========== Tagged Todo Ordering Tests ==========
 
     @Test
     fun `updatePositionsByStatus should reorder tagged todos by tag order for tagged viewer`() {
@@ -2293,8 +2251,6 @@ class TodoServiceTest {
         assertEquals(5, todo.tags.first().tagOrder)
     }
 
-    // ========== Assignee Tests ==========
-
     @Test
     fun `addTodo with assigneeIds tags non owner assignees and marks them assigned`() {
         val friend = memberWithId(2L)
@@ -2509,8 +2465,6 @@ class TodoServiceTest {
         assertFalse(todo.isAssigned(member))
         assertTrue(todo.assignedMembers().isEmpty())
     }
-
-    // ========== Replace Assignees Tests ==========
 
     @Test
     fun `replaceAssignees loads the todo with a pessimistic write lookup`() {
@@ -2728,8 +2682,6 @@ class TodoServiceTest {
         `when`(memberRepository.findById(target.id!!)).thenReturn(Optional.of(target))
         `when`(todoRepository.findById(todo.id)).thenReturn(Optional.of(todo))
     }
-
-    // ========== Helper Methods ==========
 
     private fun createTodo(title: String, status: TodoStatus, position: Int): Todo {
         return Todo(

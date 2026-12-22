@@ -97,7 +97,6 @@ export const routes: RouteRecordRaw[] = [
     component: () => import('@/views/notification/NotificationListView.vue'),
     meta: { requiresAuth: true, phoneSubPage: true },
   },
-  // Admin routes
   {
     path: '/admin',
     name: 'admin',
@@ -135,14 +134,12 @@ export const routes: RouteRecordRaw[] = [
     component: () => import('@/views/support/SupportView.vue'),
     meta: { requiresAuth: false, phoneSubPage: true },
   },
-  // Guide page
   {
     path: '/guide',
     name: 'guide',
     component: () => import('@/views/guide/GuideView.vue'),
     meta: { requiresAuth: false },
   },
-  // Policy pages
   {
     path: '/terms',
     name: 'terms',

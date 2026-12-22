@@ -15,7 +15,7 @@ class DataGoKrConfig {
 
     @Bean
     fun dataGoApi(): DataGoKrApi {
-        // It usually responds in 50ms, but Sometimes it takes more than 5 seconds.
+        // It usually responds in 50 ms but sometimes takes more than 5 seconds.
         val httpClient: HttpClient = HttpClient.create()
             .responseTimeout(Duration.ofSeconds(10))
         val connector: ClientHttpConnector = ReactorClientHttpConnector(httpClient)

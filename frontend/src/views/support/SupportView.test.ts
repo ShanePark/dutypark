@@ -169,8 +169,7 @@ describe('my inquiry list', () => {
 })
 
 /**
- * A reporter never hears back today, so the third tab is the only place the outcome shows up.
- * It must stay the reporter's own view: the admin memo and the moderator are internal.
+ * The third tab must stay the reporter's own view: the admin memo and the moderator are internal.
  */
 describe('my report list', () => {
   it('reads the signed-in member own reports ten at a time', () => {
@@ -278,7 +277,7 @@ describe('my report reason (iOS parity)', () => {
   })
 })
 
-describe('support history dates (A7)', () => {
+describe('support history dates', () => {
   it('uses the shared display date and time', () => {
     expect(formatSupportDateTime('2026-11-29T10:05:00', 'ko')).toBe('2026.11.29 (일) 10:05')
     expect(formatSupportDateTime('2026-11-29T10:05:00', 'en')).toBe('2026.11.29 (Sun) 10:05')

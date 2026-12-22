@@ -92,8 +92,6 @@ nonisolated enum DPCalendarTimeChipPalette {
 }
 
 extension DPCalendarCellStyle {
-    /// The time chip on a tile: tone-on-tone on a duty fill, otherwise the tile's ink at
-    /// 8.5% behind the ink at 82%.
     static func timeChipColors(dutyColor: String?, isCurrentMonth: Bool) -> (background: Color, foreground: Color) {
         if let chip = DPCalendarTimeChipPalette.toneOnTone(
             fillHex: fillHex(dutyColor: dutyColor, isCurrentMonth: isCurrentMonth)
@@ -105,11 +103,12 @@ extension DPCalendarCellStyle {
     }
 }
 
-/// A schedule's time in a month tile: a chip on its own line under the title, so the
-/// title's two-line limit can never clip it. A range wraps only after its "~".
+/// The month tile's time chip. `DPCalendarScheduleLine` and the ribbon's times share its
+/// measurements. A range wraps only after its "~".
 struct DPCalendarScheduleTime: View {
     static let tracking: CGFloat = -0.36
-    /// 0.77em of the tile's item text, so a full range fits one line in a 375pt-wide tile.
+    /// 0.77em of the tile's item text, so a typical full range fits one line in a tile on a
+    /// 375pt-wide screen.
     static let fontSize: CGFloat = CalendarTypography.cellContent * 0.77
     /// The chip box hugs its digits: 1pt each side, 1.2em tall, 2.5pt corners.
     static let horizontalPadding: CGFloat = 1

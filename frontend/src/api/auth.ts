@@ -1,4 +1,4 @@
-import apiClient from './client'
+import apiClient, { withoutConcurrentRefresh } from './client'
 import type { LoginDto, LoginMember } from '@/types'
 
 export interface SsoSignupDto {
@@ -30,17 +30,11 @@ export interface AppleExchangeResponse {
 
 
 export const authApi = {
-  /**
-   * Login with HttpOnly cookie
-   */
   login: async (data: LoginDto): Promise<AuthResponse> => {
     const response = await apiClient.post<AuthResponse>('/auth/token', data)
     return response.data
   },
 
-  /**
-   * Logout - clears HttpOnly cookies on server
-   */
   logout: async (): Promise<void> => {
     await apiClient.post('/auth/logout')
   },
@@ -59,17 +53,12 @@ export const authApi = {
     await apiClient.put('/auth/password', data)
   },
 
-  /**
-   * Refresh token - cookie is sent automatically
-   */
+  /** The refresh token cookie is sent automatically. */
   refresh: async (): Promise<AuthResponse> => {
     const response = await apiClient.post<AuthResponse>('/auth/refresh')
     return response.data
   },
 
-  /**
-   * SSO signup with HttpOnly cookie
-   */
   ssoSignup: async (data: SsoSignupDto): Promise<AuthResponse> => {
     const response = await apiClient.post<AuthResponse>('/auth/sso/signup/token', data)
     return response.data
@@ -80,17 +69,14 @@ export const authApi = {
     return response.data
   },
 
-  /**
-   * Impersonate - switch to managed account
-   */
   impersonate: async (targetMemberId: number): Promise<AuthResponse> => {
-    const response = await apiClient.post<AuthResponse>(`/auth/impersonate/${targetMemberId}`)
+    const response = await withoutConcurrentRefresh(
+      () => apiClient.post<AuthResponse>(`/auth/impersonate/${targetMemberId}`)
+    )
     return response.data
   },
 
-  /**
-   * Restore - return to original account from impersonation
-   */
+  /** Return to the original account from impersonation. */
   restore: async (): Promise<AuthResponse> => {
     const response = await apiClient.post<AuthResponse>('/auth/restore')
     return response.data

@@ -65,7 +65,7 @@ function scrollToFeatures() {
 </template>
 
 <style scoped>
-/* Title uses global styles from style.css for gradient + dark mode support */
+/* Title uses global styles from styles/intro.css for gradient + dark mode support */
 .intro-hero-title {
   transform: translateY(40px);
   transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);

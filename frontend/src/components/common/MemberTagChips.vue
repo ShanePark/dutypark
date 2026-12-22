@@ -184,11 +184,8 @@ function handleChipClick(member: DisplayTagMember) {
   border-color: color-mix(in srgb, var(--dp-accent-border) 70%, var(--dp-text-secondary));
 }
 
-/*
- * An assignee keeps the plain tag look and wears a check badge on its top-right corner.
- * The ring matches --dp-bg-card (and the identical --dp-bg-modal) so the badge reads as cut
- * out of the surface. Only to-do chips set isAssignee.
- */
+/* The ring matches --dp-bg-card (and the identical --dp-bg-modal) so the badge reads as cut
+   out of the surface. */
 .member-tag-chip--assignee {
   position: relative;
 }

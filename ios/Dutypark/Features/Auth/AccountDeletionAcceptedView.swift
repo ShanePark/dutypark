@@ -73,8 +73,7 @@ final class AccountDeletionStatusViewModel: ObservableObject {
         }
     }
 
-    /// Performs at most one request. The in-flight guard prevents a manual
-    /// retry and the periodic loop from issuing duplicate status calls.
+    /// At most one request: a manual retry and the periodic loop must not overlap.
     func pollOnce() async {
         guard !isRequestInFlight,
               !presentation.isTerminal,
@@ -100,11 +99,10 @@ final class AccountDeletionStatusViewModel: ObservableObject {
                 transition(to: .unavailable)
             }
         } catch let error as APIError where Self.statusCode(of: error) == 404 {
-            // A missing/expired receipt gives no evidence that deletion
-            // completed. A just-created job can briefly be invisible to the
-            // public endpoint, so keep polling until its provisional ETA. If
-            // the ETA is absent or malformed, polling cannot be bounded and
-            // the status must be surfaced as unavailable instead.
+            // A missing receipt gives no evidence that deletion completed. A
+            // just-created job can briefly be invisible to the public endpoint, so
+            // keep polling until its provisional ETA; with an absent or malformed ETA
+            // polling is unbounded, so report the status as unavailable.
             switch Self.estimatedCompletionState(
                 receipt.estimatedCompletionAt,
                 at: now()
@@ -187,8 +185,7 @@ struct AccountDeletionAcceptedView: View {
         ))
     }
 
-    /// Compatibility initializer for previews and older callers that only need
-    /// a static accepted screen.
+    /// For previews and older callers that only need a static accepted screen.
     init(onConfirm: @escaping () -> Void) {
         self.init(
             receipt: nil,

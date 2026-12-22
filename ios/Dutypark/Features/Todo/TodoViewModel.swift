@@ -11,10 +11,7 @@ final class TodoViewModel: ObservableObject {
     @Published private(set) var isSaving = false
     @Published var selectedStatus: TodoStatus = .inProgress
     @Published var errorKey: String?
-    /// True while the board shown to the user came from the durable cache
-    /// instead of the latest server response.  Mutating operations stay
-    /// disabled in this state, except for the deliberately supported plain
-    /// Todo create flow.
+    /// While true, every mutation is disabled except creating a plain Todo.
     @Published private(set) var isOffline = false
     @Published private(set) var isShowingCachedData = false
     @Published private(set) var lastSyncedAt: Date?
@@ -26,10 +23,8 @@ final class TodoViewModel: ObservableObject {
     var cacheStoredAt: Date? { lastSyncedAt }
     var pendingTodoCount: Int { pendingOperationCount }
 
-    /// Whether a caller may issue a network-backed Todo mutation for the
-    /// currently bound session. Existing standalone model users retain their
-    /// historical default until they bind a session; screens that can show a
-    /// cached item without loading the board must bind explicitly.
+    /// A model that never bound a session counts as online, so screens that can show a cached item
+    /// without loading the board must bind one explicitly.
     var canPerformOnlineMutations: Bool {
         guard !isOffline else { return false }
         guard hasBoundSessionContext else { return true }
@@ -48,14 +43,9 @@ final class TodoViewModel: ObservableObject {
     private var accountID: MemberID?
     private var sessionGeneration: UInt64?
     private var sessionAvailability: SessionAvailability?
-    /// Calendar can present a cached Todo without loading the Todo board first.
-    /// Bind that detail model to the current session explicitly so its mutation
-    /// guards do not mistake an unconfigured model for an online session.
     private var hasBoundSessionContext = false
-    /// A detail-only model can patch one Todo into an otherwise empty board.
-    /// Such a board is useful for rendering the mutation result, but it is not
-    /// safe to persist as the account's full-board cache. This remains true
-    /// until a complete server or durable-cache board has been loaded.
+    /// False while the board may hold only Todos patched in by a detail-only model. Such a partial
+    /// board must not be saved as the account's full-board cache.
     private var hasLoadedCompleteBoard = false
     private var recoveryTask: Task<Void, Never>?
     private var recoveryGeneration = 0
@@ -92,17 +82,11 @@ final class TodoViewModel: ObservableObject {
         recoveryTask?.cancel()
     }
 
-    /// Emits semantic feedback from the view-model result boundary. Keeping the
-    /// event center injectable makes mutation feedback testable without needing
-    /// a device, while the app default still routes through the root haptic host.
     @discardableResult
     func emitHaptic(_ kind: DPHapticKind) -> DPHapticEvent {
         hapticCenter.emit(kind)
     }
 
-    /// Keeps temporary attachment cleanup independent from the Todo form's
-    /// SwiftUI lifetime. The form can dismiss immediately while this
-    /// coordinator retries a transient server failure in the background.
     func scheduleAttachmentDiscard(
         for attachmentModel: AttachmentPickerModel,
         accountID: MemberID?,
@@ -119,8 +103,6 @@ final class TodoViewModel: ObservableObject {
         )
     }
 
-    /// Gives retained cleanup sessions another opportunity whenever this
-    /// view model becomes active again after a failed or cancelled attempt.
     func retryPendingAttachmentDiscards() {
         guard sessionAvailability?.isOffline != true,
               let accountID,
@@ -157,8 +139,7 @@ final class TodoViewModel: ObservableObject {
         }
     }
 
-    /// Selects the matching board column and returns the Todo for presentation.
-    /// Notification routing uses this after the latest board has loaded.
+    /// Also selects the Todo's column. The board must already be loaded.
     func open(todoID: TodoID) -> TodoDTO? {
         for status in [TodoStatus.todo, .inProgress, .done] {
             if let todo = todos(for: status).first(where: { $0.uuid == todoID }) {
@@ -230,44 +211,33 @@ final class TodoViewModel: ObservableObject {
         await fetchBoardAndFriends(requestGeneration: requestGeneration)
     }
 
-    /// Public seam used by the outbox synchronizer after it has successfully
-    /// sent queued creates. It intentionally goes through the same cache
-    /// refresh path as a user pull-to-refresh so a provisional card is
-    /// replaced by its server representation.
+    /// Reloads the board so provisional cards are replaced by their server versions.
     func refreshAfterSync(
         accountID: MemberID? = nil,
         availability: SessionAvailability? = nil
     ) async {
         await refresh(
             accountID: accountID ?? self.accountID,
-            // A completed outbox sync is itself proof that a live transport
-            // is available, so this seam must not remain in the cached-only
-            // branch left by the previous offline session.
+            // A completed sync proves the transport works, so leave the cached-only branch.
             availability: availability ?? .online,
             sessionGeneration: sessionGeneration
         )
     }
 
-    /// Called by the app-level outbox coordinator after a successful drain.
-    /// This refresh intentionally emits no haptic feedback: the background
-    /// sync is not a direct user action.
+    /// Emits no haptic: the background sync is not a direct user action.
     func handleOfflineSyncCompleted(accountID: MemberID? = nil) async {
         guard let accountID = accountID ?? self.accountID else { return }
         await refreshAfterSync(accountID: accountID, availability: .online)
     }
 
-    /// Stops the bounded server-recovery loop when the view leaves the
-    /// hierarchy. A later appearance starts a fresh load and can schedule a
-    /// new loop if the server is still unavailable.
+    /// Stops the server-recovery loop. A later load can schedule a new one.
     func cancelRecovery() {
         recoveryGeneration &+= 1
         recoveryTask?.cancel()
         recoveryTask = nil
     }
 
-    /// Binds a detail-only model to the authenticated session that owns the
-    /// displayed Todo. Calendar uses this before presenting a cached Todo,
-    /// because it intentionally does not load the full Todo board first.
+    /// Binds a model that shows a cached Todo without loading the board, as Calendar does.
     func configureSession(
         accountID: MemberID?,
         availability: SessionAvailability,
@@ -572,13 +542,10 @@ final class TodoViewModel: ObservableObject {
                 isShowingCachedData = true
                 lastSyncedAt = cachedAccount.storedAt
             } else {
-                // Preserve the pre-existing behavior for a non-transport
-                // friends failure: the board remains usable and an empty
-                // friends list simply disables optional tagging UI.
+                // The board stays usable; an empty friends list only disables tagging.
                 friends = []
-                // Continue through the normal completion path so a fresh
-                // board can clear a prior fallback state and wake the
-                // outbox even when friends have no usable cache.
+                // Do not return here: a fresh board must still clear a prior fallback
+                // state and wake the outbox.
                 if !usedFallback {
                     isOffline = false
                     isShowingCachedData = false
@@ -618,9 +585,7 @@ final class TodoViewModel: ObservableObject {
     }
 
     func loadAttachments(for todo: TodoDTO) async {
-        // Opening a cached detail is a read-only action while offline. Do not
-        // turn the automatic attachment preload into an error or haptic; just
-        // wait for an online session before attempting the request.
+        // Opening a cached detail offline must not turn this automatic preload into an error.
         guard canPerformOnlineMutations else { return }
         guard todo.hasAttachments, attachmentsByTodoID[todo.uuid] == nil else {
             if !todo.hasAttachments { attachmentsByTodoID[todo.uuid] = [] }
@@ -670,9 +635,8 @@ final class TodoViewModel: ObservableObject {
 
         isSaving = true
         defer { isSaving = false }
-        // Keep this UUID for the entire attempt. If the transport fails, the
-        // exact request and local operation identity are placed in the durable
-        // outbox; the server applies its content-based duplicate policy.
+        // One ID for the whole attempt: if the transport fails, the outbox entry reuses it. The
+        // server applies its content-based duplicate policy.
         let operationID = UUID()
         let request = draft.request()
         if isOffline {
@@ -811,9 +775,8 @@ final class TodoViewModel: ObservableObject {
         )
     }
 
-    /// Optimistically applies the exact order the viewer sees, then persists it
-    /// using the same contract as the web Kanban board. Owned and tagged cards
-    /// deliberately share one ordering space on each viewer's board.
+    /// Applies the order optimistically, then persists it. Owned and tagged cards deliberately
+    /// share one ordering on each viewer's board.
     @discardableResult
     func drop(
         todoID: TodoID,
@@ -916,8 +879,7 @@ final class TodoViewModel: ObservableObject {
         }
     }
 
-    /// Saves the picker's whole selection. An unchanged selection makes no request and
-    /// stays silent; otherwise the outcome feedback comes from `performMutation`.
+    /// An unchanged selection makes no request and stays silent.
     func replaceAssignees(todo: TodoDTO, ids: [MemberID]) async -> Bool {
         guard Set(ids) != Set(todo.assignees.compactMap(\.id)) else { return true }
         guard ensureOnlineMutationAllowed() else { return false }
@@ -1112,8 +1074,7 @@ final class TodoViewModel: ObservableObject {
                       self.boardRequestGeneration == requestGeneration
                 else { return }
 
-                // Keep this request silent. The user did not initiate a new
-                // mutation, and the regular refresh path never emits haptics.
+                // No haptic: the user did not start this request.
                 await self.fetchBoardAndFriends(
                     allowsRecoveryScheduling: false,
                     requestGeneration: requestGeneration
@@ -1133,9 +1094,8 @@ final class TodoViewModel: ObservableObject {
             $0.state == .pending
         }
         guard hasPending else { return }
-        // The coordinator uses a satisfied transport hint here deliberately:
-        // this path exists for a server outage with an unchanged NWPath, where
-        // waiting for another path transition would leave the queue stuck.
+        // Sync without waiting for a network path change: after a server outage the NWPath is
+        // unchanged, and waiting for another transition would leave the queue stuck.
         await syncQueuedOutbox(accountID)
     }
 
@@ -1151,10 +1111,8 @@ final class TodoViewModel: ObservableObject {
         }
     }
 
-    /// A create response can be ambiguous even when the HTTP request reached
-    /// the server: a 2xx with an empty or malformed body may have committed the
-    /// Todo before decoding failed. Keep GET fallback strict, but preserve the
-    /// same idempotent create request for a later server reconciliation.
+    /// A 2xx with an empty or malformed body may have committed the Todo before decoding failed, so
+    /// the same create request is kept for later reconciliation. The GET fallback stays strict.
     private func isCreateOfflineEligible(_ error: Error) -> Bool {
         guard let error = error as? APIError else { return false }
         switch error {
@@ -1241,9 +1199,8 @@ final class TodoViewModel: ObservableObject {
         )
     }
 
-    /// Rebuilds locally-created cards from the durable outbox on every board
-    /// load. The cache is normally enough, but this overlay also survives an
-    /// interrupted cache write and keeps a queued card visible after a relaunch.
+    /// Adds queued creates from the outbox to the board, so their cards stay visible after a
+    /// relaunch even if the cache write was interrupted.
     private func overlayQueuedTodos(
         accountID: MemberID,
         requestGeneration: Int,
@@ -1304,9 +1261,7 @@ final class TodoViewModel: ObservableObject {
                 now: .now
             )
         } catch {
-            // A failed durable write must never be presented as a queued
-            // success. Keep the in-memory board untouched so the caller can
-            // retry without losing the last confirmed state.
+            // A failed durable write must not look like a queued success, so keep the board as is.
             guard isCurrentMutation(
                 requestGeneration: requestGeneration,
                 accountID: accountID,
@@ -1348,8 +1303,7 @@ final class TodoViewModel: ObservableObject {
             sessionGeneration: sessionGeneration
         ) else { return false }
         errorKey = nil
-        // The user's local save completed durably; the later network drain
-        // is silent and must not emit a second success event.
+        // The local save is durable now; the later network drain must not emit a second success.
         emitHaptic(.success)
         if triggerSync {
             let sync = syncQueuedOutbox
@@ -1397,10 +1351,8 @@ final class TodoViewModel: ObservableObject {
         return true
     }
 
-    /// API and cache payloads keep Todo IDs as strings for compatibility with
-    /// the web client. A malformed ID cannot participate in UUID-keyed Todo
-    /// operations, so discard that card at the board boundary instead of
-    /// letting a later view or mutation force-unwrap it.
+    /// Todo IDs arrive as strings. Cards with a malformed one are dropped here because Todo
+    /// operations are keyed by UUID.
     private func boardWithValidIDs(_ board: TodoBoardDTO) -> TodoBoardDTO {
         let todo = board.todo.filter(\.hasValidUUID)
         let inProgress = board.inProgress.filter(\.hasValidUUID)
@@ -1690,8 +1642,8 @@ struct TodoDraft: Equatable {
         }
     }
 
-    /// The due date as the calendar day the date field speaks. Picking the day already held
-    /// leaves `dueDate` alone, so closing the calendar on it cannot make the form dirty.
+    /// Picking the day already held leaves `dueDate` alone, so closing the calendar on it cannot
+    /// make the form dirty.
     var dueDay: DateOnly {
         get { DateOnly(rawValue: TodoDateFormatter.string(from: dueDate)) }
         set {
@@ -1738,8 +1690,7 @@ enum TodoDateFormatter {
     }
 }
 
-/// Read-only Todo dates in the app's shared display format. Values the server sent in
-/// an unexpected shape are shown as they arrived rather than hidden.
+/// Values the server sent in an unexpected shape are shown as they arrived rather than hidden.
 enum TodoDisplayDate {
     static func dueDate(_ value: DateOnly, locale: Locale = AppLocalization.locale) -> String {
         guard let date = TodoDateFormatter.date(from: value.rawValue) else { return value.rawValue }
@@ -1772,9 +1723,7 @@ extension TodoDTO {
 
     fileprivate var hasValidUUID: Bool { UUID(uuidString: id) != nil }
 
-    /// The board boundary drops malformed IDs before they reach the UI. This
-    /// deterministic fallback keeps any defensive direct access stable while
-    /// still avoiding a process-crashing force unwrap.
+    /// The board drops malformed IDs; any other access gets a stable UUID instead of a crash.
     nonisolated private static func fallbackUUID(for id: String) -> UUID {
         var bytes = Array(SHA256.hash(data: Data(id.utf8)).prefix(16))
         bytes[6] = (bytes[6] & 0x0f) | 0x50

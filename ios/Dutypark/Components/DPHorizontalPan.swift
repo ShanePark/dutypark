@@ -38,26 +38,20 @@ nonisolated enum DPHorizontalPanPolicy {
 }
 
 extension View {
-    /// Follows sideways drags across this view without ever taking one that the
-    /// scroll view underneath should have had.
+    /// Reports sideways drags without blocking the scroll view underneath.
     ///
-    /// SwiftUI's own `DragGesture` claims a drag the instant it passes its minimum
-    /// distance, whichever way it went, and from then on the scroll view sees
-    /// nothing: a scroll that began with the smallest sideways roll of a thumb simply
-    /// did not move the page. A simultaneous UIKit recogniser leaves the scroll free
-    /// to move and sends pager updates only after enough sideways travel.
-    ///
-    /// `translation` arrives in the same shape `DragGesture` reports it, so callers
-    /// read it the same way.
+    /// SwiftUI's `DragGesture` claims a drag in any direction once it passes its minimum
+    /// distance, and the scroll view then receives nothing. A simultaneous UIKit
+    /// recogniser leaves the scroll free to move.
     func dpHorizontalPan(
         isEnabled: Bool = true,
         onChanged: @escaping (CGSize) -> Void,
         onEnded: @escaping (CGSize, CGSize) -> Void,
         onCancelled: @escaping (CGSize) -> Void
     ) -> some View {
-        // Group distributes a background to its current branch. A pager replacing
-        // that branch on its first change would remove the in-flight recognizer.
-        // Keep its anchor on a stable layout owner across content replacements.
+        // A background on a Group attaches to its current branch, so a pager replacing
+        // that branch mid-swipe would remove the in-flight recognizer. The stack keeps
+        // the anchor across content replacements.
         ZStack(alignment: .topLeading) { self }
             .background(DPHorizontalPanBridge(isEnabled: isEnabled, onChanged: onChanged, onEnded: onEnded, onCancelled: onCancelled))
     }
@@ -89,9 +83,8 @@ private struct DPHorizontalPanBridge: UIViewRepresentable {
     }
 }
 
-/// Sits behind the decorated view purely to mark out its bounds; the recogniser rides
-/// on the scrolling ancestor, which is the one view guaranteed to see every touch the
-/// page receives.
+/// Marks out the bounds of the decorated view. The recogniser itself is on the
+/// scrolling ancestor, which sees every touch the page receives.
 private final class DPHorizontalPanAnchorView: UIView {
     private let gesture: UIPanGestureRecognizer
 
@@ -132,8 +125,8 @@ private final class DPHorizontalPanAnchorView: UIView {
 
 @MainActor
 final class DPHorizontalPanCoordinator: NSObject, UIGestureRecognizerDelegate {
-    /// Weak so that the recogniser, which the scrolling ancestor owns and this object
-    /// is the target of, never keeps the view it measures alive.
+    /// Weak: the scrolling ancestor owns the recogniser, which must not keep the
+    /// measured view alive.
     weak var anchor: UIView?
     var onChanged: (CGSize) -> Void = { _ in }
     var onEnded: (CGSize, CGSize) -> Void = { _, _ in }
@@ -147,8 +140,8 @@ final class DPHorizontalPanCoordinator: NSObject, UIGestureRecognizerDelegate {
     lazy var gesture: UIPanGestureRecognizer = {
         let gesture = UIPanGestureRecognizer(target: self, action: #selector(handlePan(_:)))
         gesture.delegate = self
-        // The decorated view keeps its own taps; a drag that turns out to be a swipe
-        // is turned away by the caller rather than by cancelling the touch.
+        // The decorated view keeps its own taps; the caller ignores a tap that turned
+        // out to be a swipe.
         gesture.cancelsTouchesInView = false
         gesture.maximumNumberOfTouches = 1
         return gesture

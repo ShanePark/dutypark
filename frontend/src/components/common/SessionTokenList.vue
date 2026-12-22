@@ -17,10 +17,7 @@ const props = withDefaults(defineProps<{
   showDeleteButton?: boolean
   compact?: boolean
   collapsible?: boolean
-  /**
-   * Lists the current session plus this many most recent others until the
-   * viewer asks for all of them. Unset lists every session.
-   */
+  /** Current session plus this many most recent others until expanded; unset lists all. */
   recentLimit?: number
 }>(), {
   loading: false,

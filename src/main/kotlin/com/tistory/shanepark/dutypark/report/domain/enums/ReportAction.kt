@@ -1,6 +1,5 @@
 package com.tistory.shanepark.dutypark.report.domain.enums
 
-/** Actions an admin can take when closing a report as [ReportStatus.RESOLVED]. */
 enum class ReportAction {
     DELETE_CONTENT,
     REMOVE_PROFILE_PHOTO,

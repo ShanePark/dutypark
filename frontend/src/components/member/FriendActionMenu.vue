@@ -40,8 +40,7 @@ const menuTitleId = computed(() => {
   return `friend-action-menu-title-${memberId}`
 })
 
-// The caller anchors the desktop menu to the top of the friend card. On small screens the CSS
-// turns the same element into a bottom sheet, so the calculated desktop position is ignored.
+// Desktop only: on small screens CSS turns the menu into a bottom sheet and ignores the position.
 watch(
   () => [props.friend, props.position] as const,
   ([friend, position]) => {
@@ -91,8 +90,7 @@ function requestClose() {
   emit('close')
 }
 
-// Actions open a confirmation dialog immediately after the parent closes this menu. Do not move
-// focus back to the card in that path or the confirmation dialog would lose keyboard focus.
+// Restoring focus to the card would take it from the confirmation dialog the action opens next.
 function runAction(action: 'addFamily' | 'removeFamily' | 'unfriend' | 'block') {
   shouldRestoreFocus = false
   switch (action) {
@@ -144,7 +142,6 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <!-- Friend Menu (Teleported to body): bottom sheet on mobile, anchored action panel on desktop -->
   <Teleport to="body">
     <Transition name="friend-menu-overlay">
       <div
@@ -264,7 +261,7 @@ onUnmounted(() => {
   overscroll-behavior: contain;
 }
 
-:global(.dark) .friend-menu {
+:global(.dark .friend-menu) {
   box-shadow: var(--dp-shadow-dropdown-dark);
 }
 
@@ -305,7 +302,6 @@ onUnmounted(() => {
     border-bottom: 0;
     border-left: 0;
     border-radius: 1.5rem 1.5rem 0 0;
-    box-shadow: var(--dp-shadow-dropdown);
   }
 
   .friend-menu-grabber {

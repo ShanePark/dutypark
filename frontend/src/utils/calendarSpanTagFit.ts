@@ -76,7 +76,6 @@ export function calendarSpanDayAt(x: number, band: CalendarSpanBand): number {
 
 const MAX_STACKED_AVATARS: Record<CalendarSpanTagScale, number> = { pc: 3, mobile: 2 }
 
-// Picks the richest tag level that fits beside the title's minimum width.
 export function fitCalendarSpanTags(input: CalendarSpanTagFitInput): CalendarSpanTagFit {
   const { nameChipWidths, chipWidths, gap } = input
   const total = chipWidths.length

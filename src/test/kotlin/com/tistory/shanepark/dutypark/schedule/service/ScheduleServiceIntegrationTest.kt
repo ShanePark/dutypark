@@ -615,7 +615,6 @@ class ScheduleServiceIntegrationTest : DutyparkIntegrationTest() {
 
     @Test
     fun `tagged schedule is visible even if it is only for family`() {
-        // member2 creates a schedule and then tags member1
         val member1 = TestData.member
         val member2 = TestData.member2
         val loginMember2 = loginMember(member2)

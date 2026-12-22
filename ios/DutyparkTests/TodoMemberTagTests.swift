@@ -260,8 +260,8 @@ struct TodoMemberTagTests {
     }
 
     /// The detail's assignee row lists only the members actually assigned, the account
-    /// named "me", unbadged. Every participant changes them through the detail's picker
-    /// sheet (R6), which saves the whole list at once rather than per member.
+    /// named "me", unbadged. Every participant changes them through the detail's in-place
+    /// editor, which saves the whole list at once rather than per member.
     @Test
     func detailAssigneeRowShowsOnlyTheAssigneesUnbadged() throws {
         let me = todoLocalized("todo.field.me")
@@ -400,7 +400,7 @@ struct TodoMemberTagTests {
         )
         let footer = String(source[footerStart.lowerBound..<footerEnd.lowerBound])
 
-        // The status menu moved to the property table's status row (R3, R8).
+        // The status menu lives in the property table's status row.
         #expect(!footer.contains("statusMenu"))
         #expect(!footer.contains("statusControl"))
         #expect(!footer.contains("statusAction"))
@@ -420,7 +420,7 @@ struct TodoMemberTagTests {
 
     /// Edit and Delete are one pair: the same outline, size and weight as the D-Day detail's,
     /// with only Delete in red. Both styles emit their own press feedback, so the actions add
-    /// none. The overflow control beside "Remove my tag" wears the same outline.
+    /// none. The overflow control beside "Leave to-do" wears the same outline.
     @Test
     func detailFooterActionsShareTheOutlineTreatment() throws {
         let source = try source(of: "Dutypark/Features/Todo/TodoModalViews.swift")

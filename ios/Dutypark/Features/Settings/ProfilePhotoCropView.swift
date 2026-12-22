@@ -5,8 +5,7 @@ import UIKit
 import UniformTypeIdentifiers
 
 nonisolated enum ProfilePhotoProcessingPolicy {
-    /// A profile photo does not need camera-original dimensions. Keeping the image
-    /// at this size bounds the decoded bitmap before it reaches the crop screen.
+    /// Bounds the decoded bitmap before it reaches the crop screen.
     static let maxInputPixelDimension = 2_048
     static let maxInputFileBytes = 50 * 1_024 * 1_024
     static let maxOutputPixelDimension = 1_024
@@ -56,9 +55,8 @@ nonisolated enum ProfilePhotoUploadError: Error, Equatable, Sendable, LocalizedE
     }
 }
 
-/// The Photos picker imports a file representation so ImageIO can downsample it
-/// directly from disk. Loading `Data` first would materialize a camera-original
-/// image before the size limit can be applied.
+/// Imported as a file so ImageIO can downsample it from disk; loading `Data` first would
+/// put a camera-original image in memory before the size limit applies.
 struct ProfilePhotoPickerImage: Transferable, @unchecked Sendable {
     let image: UIImage
 

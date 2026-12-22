@@ -56,6 +56,21 @@ struct RootLifecycleTests {
     }
 
     @Test
+    func bannedWordsLoadOnlyAfterTheSessionIsRestored() throws {
+        let rootSource = try String(
+            contentsOf: URL(fileURLWithPath: #filePath)
+                .deletingLastPathComponent()
+                .deletingLastPathComponent()
+                .appending(path: "Dutypark/Features/Auth/AppRootView.swift"),
+            encoding: .utf8
+        )
+
+        let restore = try #require(rootSource.range(of: "await session.restore()"))
+        let load = try #require(rootSource.range(of: "ContentFilterStore.shared.load()"))
+        #expect(restore.upperBound <= load.lowerBound)
+    }
+
+    @Test
     func automaticHomeRefreshCoalescesImmediateSceneAndTabTriggers() {
         var policy = RootHomeRefreshPolicy()
         let now = Date(timeIntervalSince1970: 1_000)

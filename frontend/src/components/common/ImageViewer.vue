@@ -289,7 +289,6 @@ function handleTouchEnd(e: TouchEvent) {
   const deltaX = endX - touchStartX.value
   const deltaY = Math.abs(endY - touchStartY.value)
 
-  // Only handle horizontal swipes (ignore vertical scrolling), and not while the image is zoomed.
   if (!isZoomed.value && Math.abs(deltaX) > SWIPE_THRESHOLD && Math.abs(deltaX) > deltaY) {
     dragClickGuard.suppressNextClick()
     if (deltaX > 0) {

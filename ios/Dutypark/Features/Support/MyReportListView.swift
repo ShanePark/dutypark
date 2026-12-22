@@ -1,8 +1,7 @@
 import SwiftUI
 
-/// The reporter's own view of every report they filed, with how far each one has been
-/// handled. It deliberately stops at the outcome: what was actually done to the other
-/// member is their private matter, so the row explains the state instead.
+/// Shows only how far each report has been handled: what was done to the other member is
+/// their private matter.
 struct MyReportListView: View {
     @ObservedObject var model: SupportViewModel
     @State private var expandedReportID: UUID?
@@ -27,8 +26,7 @@ struct MyReportListView: View {
                 )
             },
             confirm: { report, dismiss in
-                // The row carries the in-flight state, so the panel can leave immediately
-                // instead of holding the reporter in a modal.
+                // The row shows the in-flight state, so the panel can close immediately.
                 dismiss()
                 Task { await model.cancelReport(id: report.id) }
             }
@@ -216,8 +214,6 @@ struct MyReportListView: View {
             Divider()
                 .overlay(DPColor.borderPrimary)
 
-            // The result sentence gets the full width; the date sits on its own line so it
-            // never squeezes the sentence into an early wrap.
             VStack(alignment: .leading, spacing: DPSpacing.extraSmall) {
                 Text(verbatim: SupportLocalization.text(MyReportPresentation.statusDescriptionKey(report.status)))
                     .font(DPTypography.supporting)
@@ -252,9 +248,6 @@ struct MyReportListView: View {
         .padding(.bottom, DPSpacing.medium)
     }
 
-    /// Withdrawing is undoing one's own report, not deleting someone else's data, so only the
-    /// label carries the danger colour: the chrome stays the neutral outline every other
-    /// secondary control uses, which separates it from "load more" without reading as a delete.
     private func cancelButton(_ report: MyReportDTO) -> some View {
         let isCanceling = model.isCancelingReport(report.id)
 
@@ -305,9 +298,7 @@ struct MyReportListView: View {
         )
     }
 
-    /// A dismissed report is not a failure on the reporter's side, so it stays neutral
-    /// rather than being coloured like an error. A withdrawn one was the reporter's own
-    /// decision, which is no more of an error, so it reads the same way.
+    /// Dismissed and withdrawn reports are not errors on the reporter's side, so they stay neutral.
     private func statusForeground(_ status: ReportStatus) -> Color {
         switch status {
         case .open: DPColor.warningHover

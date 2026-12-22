@@ -37,7 +37,7 @@ describe('in-cell tag chip gloss', () => {
     expect(chip).toContain('box-shadow: inset 0 0.5px 0 var(--dp-tag-chip-highlight), var(--dp-tag-chip-drop-mini);')
   })
 
-  // White glass over any duty fill: the gradient averages the former 0.72 white.
+  // White glass over any duty fill: the gradient averages about 0.73 white.
   it('glosses chips on duty fills with fixed white glass', () => {
     const chip = ruleBody('.calendar-day--on-light .schedule-tag')
     expect(chip).toContain('background-color: transparent;')

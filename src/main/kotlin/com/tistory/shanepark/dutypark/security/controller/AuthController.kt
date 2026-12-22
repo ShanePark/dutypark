@@ -55,14 +55,14 @@ class AuthController(
     @GetMapping("/status")
     fun loginStatus(
         @Login(required = false)
-        loginMember: LoginMember?
+        loginMember: LoginMember?,
+        req: HttpServletRequest,
+        resp: HttpServletResponse
     ): LoginMember? {
+        cookieService.addMissingExpiryCookie(req, resp)
         return loginMember
     }
 
-    /**
-     * SPA login API with HttpOnly cookies
-     */
     @PostMapping("/token")
     fun loginForToken(
         @Valid @RequestBody loginDto: LoginDto,
@@ -106,9 +106,6 @@ class AuthController(
         }
     }
 
-    /**
-     * Token refresh API - reads refresh token from HttpOnly cookie
-     */
     @PostMapping("/refresh")
     fun refreshToken(
         req: HttpServletRequest,
@@ -126,9 +123,6 @@ class AuthController(
         }
     }
 
-    /**
-     * Logout API - clears cookies and invalidates refresh token
-     */
     @PostMapping("/logout")
     fun logout(
         req: HttpServletRequest,
@@ -146,7 +140,6 @@ class AuthController(
     }
 
     /**
-     * Impersonate API - switch to managed account
      * Only sets access token cookie (no refresh token) so impersonation auto-expires
      */
     @PostMapping("/impersonate/{targetMemberId}")
@@ -173,7 +166,6 @@ class AuthController(
     }
 
     /**
-     * Restore API - switch back to original account
      * Reuses existing refresh token from cookie to avoid token accumulation
      */
     @PostMapping("/restore")

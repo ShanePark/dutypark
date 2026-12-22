@@ -120,11 +120,7 @@ class PublicContentService(
         words = bannedWordsResource.content.words,
     )
 
-    /**
-     * Applies the same normalization and substring matching as the public banned-words contract.
-     * User-generated text must be checked here as well as by clients because API callers can bypass
-     * the client-side preflight.
-     */
+    /** Repeats the clients' banned-words check, which direct API callers can bypass. */
     fun validateContent(value: String) {
         val normalized = normalizeForMatching(value)
         if (bannedWordsResource.content.words.any(normalized::contains)) {

@@ -52,9 +52,8 @@ const { goBack } = useNavigateBack()
 </template>
 
 <style>
-/* W4: on phone sub-pages (route meta `phoneSubPage`, see AppLayout) the app header is
-   hidden and this header becomes the fixed title bar in its place: back at the leading
-   edge, a centered title and the page actions at the trailing edge. Desktop is untouched. */
+/* On phone sub-pages (route meta `phoneSubPage`, see AppLayout) the app header is hidden and
+   this header becomes the fixed title bar in its place. */
 @media (max-width: 639px) {
   .app-layout--phone-subpage .page-header {
     position: fixed;

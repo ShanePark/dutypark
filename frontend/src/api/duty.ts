@@ -11,9 +11,6 @@ import type {
 } from '@/types'
 
 export const dutyApi = {
-  /**
-   * Get duties for a member for a specific month
-   */
   getDuties: async (
     memberId: number,
     year: number,
@@ -25,9 +22,6 @@ export const dutyApi = {
     return response.data
   },
 
-  /**
-   * Get duties for other members (friends) - for "view together" feature
-   */
   getOtherDuties: async (
     memberIds: number[],
     year: number,
@@ -43,9 +37,6 @@ export const dutyApi = {
     return response.data
   },
 
-  /**
-   * Update a single duty
-   */
   updateDuty: async (
     memberId: number,
     year: number,
@@ -77,18 +68,12 @@ export const dutyApi = {
     await apiClient.delete('/duty/pattern/me')
   },
 
-  /**
-   * Get team info with duty types
-   */
   getTeam: async (teamId: number): Promise<TeamDto> => {
     const response = await apiClient.get<TeamDto>(`/teams/${teamId}`)
     return response.data
   },
 
-  /**
-   * Get calendar structure for a month (cached on server)
-   * Returns array of CalendarDay with year, month, day for each cell
-   */
+  /** The 42 days of the calendar view: the month plus the adjacent days that fill the grid. */
   getCalendar: async (year: number, month: number): Promise<TeamDay[]> => {
     const response = await apiClient.get<TeamDay[]>('/calendar', {
       params: { year, month },
@@ -96,17 +81,12 @@ export const dutyApi = {
     return response.data
   },
 
-  /**
-   * Check if current user can manage the target member's duties
-   */
   canManage: async (memberId: number): Promise<boolean> => {
     const response = await apiClient.get<boolean>(`/members/${memberId}/canManage`)
     return response.data
   },
 
-  /**
-   * Get holidays for a month (returns Array<List<HolidayDto>> - one list per day index)
-   */
+  /** One list per day, in the same order as getCalendar. */
   getHolidays: async (year: number, month: number): Promise<HolidayDto[][]> => {
     const response = await apiClient.get<HolidayDto[][]>('/holidays', {
       params: { year, month },
@@ -114,9 +94,6 @@ export const dutyApi = {
     return response.data
   },
 
-  /**
-   * Upload Excel file for batch duty update
-   */
   uploadDutyBatch: async (
     memberId: number,
     year: number,

@@ -16,7 +16,7 @@ import en from '@/i18n/messages/en'
 import ko from '@/i18n/messages/ko'
 
 /**
- * A3: every confirmation in Stream C asks a question in its title, keeps the
+ * Every confirmation on these screens asks a question in its title, keeps the
  * body for what the title does not say, and names its action with a short verb.
  */
 
@@ -112,7 +112,7 @@ describe('friends confirmations', () => {
   it('makes the friend search submit the primary accent button', () => {
     const submit = friendSearchModal.slice(friendSearchModal.lastIndexOf('<button', friendSearchModal.indexOf("@click=\"emit('search')\"")))
     const classes = submit.slice(0, submit.indexOf('>'))
-    // Phone only (D1): desktop keeps its dark gradient button.
+    // Phone only: desktop keeps its dark gradient button.
     expect(classes).toContain('m-btn m-btn-primary')
     expect(classes).toContain('max-sm:bg-none')
   })
@@ -217,12 +217,12 @@ describe('logout, notifications and other confirmations', () => {
     expect(confirmCall(source)).toContain(`title: '${title}'`)
   })
 
-  it('marks the photo reset as destructive (B6)', () => {
+  it('marks the photo reset as destructive', () => {
     expect(confirmCall(profilePhotoUploader)).toContain('destructive: true')
   })
 })
 
-describe('settings and my info cards (W7)', () => {
+describe('settings and my info cards', () => {
   it.each([
     ['MemberView', memberView],
     ['DutyPatternCard', dutyPatternCard],
@@ -236,7 +236,7 @@ describe('settings and my info cards (W7)', () => {
   })
 })
 
-describe('settings switches (B7)', () => {
+describe('settings switches', () => {
   it.each([
     ['SettingsView', settingsView, 'isPushOn'],
     ['AiScheduleConsentCard', aiScheduleConsentCard, 'aiConsentOn'],

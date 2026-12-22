@@ -239,7 +239,7 @@ struct SettingsFeatureTests {
         #expect(!model.noticeIsError)
     }
 
-    /// A8: identifiers such as the email stay on one line and truncate in the middle,
+    /// Identifiers such as the email stay on one line and truncate in the middle,
     /// while other basic-info values keep wrapping.
     @Test
     func myInfoEmailStaysOnOneLineWhileOtherValuesWrap() throws {
@@ -506,7 +506,7 @@ struct SettingsFeatureTests {
         #expect(DutyPatternDisplay.effectiveFrom(DateOnly(rawValue: "invalid"), locale: .english) == "invalid")
     }
 
-    /// 102: beside the holiday pill and the edit link, "Effective from 2026.07.14 (Tue)" wrapped
+    /// Beside the holiday pill and the edit link, "Effective from 2026.07.14 (Tue)" wrapped
     /// to three lines with the weekday on its own. The label and the date are two lines at most,
     /// and the date stays whole on its own line.
     @Test
@@ -708,14 +708,17 @@ struct SettingsFeatureTests {
         let cookieStorage = HTTPCookieStorage.sharedCookieStorage(
             forGroupContainerIdentifier: "SettingsFeatureTests-\(UUID().uuidString)"
         )
-        let cookie = try #require(HTTPCookie(properties: [
-            .domain: "dutypark.test",
-            .path: "/",
-            .name: "refresh_token",
-            .value: "current-session",
-            .secure: "TRUE",
-        ]))
-        cookieStorage.setCookie(cookie)
+        // Without an access token the client would refresh the session first.
+        for (name, value) in [("access_token", "current-access"), ("refresh_token", "current-session")] {
+            let cookie = try #require(HTTPCookie(properties: [
+                .domain: "dutypark.test",
+                .path: "/",
+                .name: name,
+                .value: value,
+                .secure: "TRUE",
+            ]))
+            cookieStorage.setCookie(cookie)
+        }
 
         let configuration = URLSessionConfiguration.ephemeral
         configuration.protocolClasses = [SettingsURLProtocolStub.self]

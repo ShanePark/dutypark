@@ -116,7 +116,7 @@ class DutyPatternService(
             mapOf("memberId" to memberId, "patternId" to active.id), mapOf("effectiveUntil" to today))
     }
 
-    /** Team transfer/removal flows call this before changing member.team. */
+    /** Called when a member leaves or is removed from a team, before member.team is cleared. */
     @Transactional(timeout = 20)
     fun terminateActivePattern(member: Member, actor: LoginMember? = null) {
         val today = today()

@@ -1,6 +1,5 @@
 import Foundation
 
-/// One cell of the date picker's month grid.
 nonisolated struct DatePickerDay: Identifiable, Equatable, Sendable {
     let date: DateOnly
     let day: Int
@@ -17,7 +16,6 @@ nonisolated struct DatePickerMonth: Equatable, Sendable {
     let month: Int
 }
 
-/// How one day sits inside the previewed span; drives the continuous hotel-style block.
 nonisolated enum DatePickerRangeState: Equatable, Sendable {
     case none
     case start
@@ -26,17 +24,12 @@ nonisolated enum DatePickerRangeState: Equatable, Sendable {
     case single
 }
 
-/// Date picking policy mirrored from `frontend/src/components/common/datePickerGrid.ts`,
-/// so the native picker and the web picker answer identically. Kept value-only so the
-/// whole contract can be covered without SwiftUI snapshots.
-///
-/// The web module passes ISO `YYYY-MM-DD` strings around; this one passes `DateOnly`, which
-/// is the same text but is already the app's currency for a calendar day — every calendar
-/// cell, schedule bound and Todo due date is one. All arithmetic and ordering still runs
-/// through `CalendarDateSupport.calendar`, never over the text, so a month boundary or a DST
-/// switch is the calendar's problem rather than this module's.
+/// Date picking policy mirrored from `frontend/src/components/common/datePickerGrid.ts` so the
+/// native and web pickers answer identically. Days are `DateOnly`, as in every calendar cell,
+/// schedule bound and Todo due date, but arithmetic and ordering go through
+/// `CalendarDateSupport.calendar`, never over the text.
 nonisolated enum DatePickerGridLogic {
-    /// Every grid is six weeks, so the popover keeps one height all year.
+    /// Every grid is six weeks, so the picker keeps one height all year.
     static let weeksPerGrid = 6
     static let daysPerWeek = 7
 
@@ -53,9 +46,8 @@ nonisolated enum DatePickerGridLogic {
         ))
     }
 
-    /// True only for a value that names a real day. `Foundation.Calendar` rolls an overflow
-    /// such as `2026-02-30` forward to a valid date instead of rejecting it, so the round trip
-    /// back to text is what catches it — the same guard the web module makes.
+    /// `Foundation.Calendar` rolls an overflow such as `2026-02-30` forward instead of
+    /// rejecting it, so the value is checked by a round trip back to text.
     static func isValidDay(_ value: DateOnly?) -> Bool {
         resolve(value) != nil
     }
@@ -75,8 +67,7 @@ nonisolated enum DatePickerGridLogic {
         return day(from: moved)
     }
 
-    /// `Foundation.Calendar` already clamps the day of month onto a shorter target month, so
-    /// the web module's explicit clamp has no counterpart here.
+    /// `Foundation.Calendar` already clamps the day of month onto a shorter target month.
     static func addingMonths(_ amount: Int, to value: DateOnly) -> DateOnly? {
         guard let date = resolve(value),
               let moved = calendar.date(byAdding: .month, value: amount, to: date)
@@ -120,12 +111,6 @@ nonisolated enum DatePickerGridLogic {
 
     // MARK: - Grid
 
-    /// The six-week grid for one month: the days of the month itself plus however many
-    /// leading and trailing days from its neighbours it takes to fill whole weeks.
-    ///
-    /// The web builds bare cells and decorates them in the component; the flags are folded in
-    /// here instead so the SwiftUI view can stay a plain `ForEach` over finished cells and the
-    /// decoration is covered by the same tests as the shape.
     static func monthGrid(
         year: Int,
         month: Int,
@@ -155,8 +140,7 @@ nonisolated enum DatePickerGridLogic {
         }
     }
 
-    /// Weekday names in the grid's own column order, taken from the strings the calendar
-    /// screen's header already uses so the two surfaces cannot drift apart.
+    /// In the grid's column order, with the same strings as the calendar screen's header.
     static func weekdayLabels(locale: Locale = AppLocalization.locale) -> [String] {
         let keys = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"]
         return (0..<daysPerWeek).map { index in
@@ -191,10 +175,9 @@ nonisolated enum DatePickerGridLogic {
 
     // MARK: - Range mode
 
-    /// The floor of a range-mode grid: the anchor the range is measured from, or the caller's
-    /// `minimum` when that is even later. Feeding it to `isDisabled` is what makes every day
-    /// before the anchor untappable rather than merely invalid on submit. An unusable bound
-    /// normalises to `nil` so callers can keep testing it with `isValidDay`.
+    /// The later of the anchor and `minimum`. Passed to `isDisabled`, it makes every day
+    /// before the anchor untappable, not just invalid on submit. An unusable bound becomes
+    /// `nil`, so callers can keep testing it with `isValidDay`.
     static func rangeMinimum(_ minimum: DateOnly?, anchor: DateOnly?) -> DateOnly? {
         let floor = isValidDay(minimum) ? minimum : nil
         guard let anchor, let anchorDate = resolve(anchor) else { return floor }
@@ -202,9 +185,7 @@ nonisolated enum DatePickerGridLogic {
         return floorDate > anchorDate ? floor : anchor
     }
 
-    /// Where `value` falls in the span between the anchor and the day being previewed. The
-    /// ends are ordered defensively so a caller that hands over an end before the anchor still
-    /// paints a span rather than nothing.
+    /// The ends are ordered here, so an end before the anchor still paints a span.
     static func rangeDayState(
         _ value: DateOnly,
         anchor: DateOnly?,
@@ -223,9 +204,8 @@ nonisolated enum DatePickerGridLogic {
         return date == to ? .end : .middle
     }
 
-    /// Length of a span counting both ends, so a same-day range is 1. Counted in calendar days
-    /// rather than elapsed time, because a span containing a DST switch is not a whole number
-    /// of 24-hour days.
+    /// A same-day range is 1. Counted in calendar days, because a span containing a DST switch
+    /// is not a whole number of 24-hour days.
     static func inclusiveDayCount(from: DateOnly?, to: DateOnly?) -> Int {
         guard let start = resolve(from), let end = resolve(to) else { return 0 }
         let difference = calendar.dateComponents(
@@ -239,9 +219,8 @@ nonisolated enum DatePickerGridLogic {
 
     // MARK: - Opening month
 
-    /// The month the picker opens on: the selected day when there is one, otherwise today
-    /// pulled inside the bounds so a picker whose range excludes today still opens somewhere
-    /// selectable.
+    /// The selected day's month, otherwise today pulled inside the bounds, so a picker whose
+    /// range excludes today still opens somewhere selectable.
     static func initialMonth(
         selected: DateOnly?,
         minimum: DateOnly? = nil,
@@ -269,7 +248,7 @@ nonisolated enum DatePickerGridLogic {
     /// The text on the field itself; empty for an unset or unusable value.
     static func fieldLabel(_ value: DateOnly?, locale: Locale = AppLocalization.locale) -> String {
         guard let date = resolve(value) else { return "" }
-        // A7: a field shows its value in the app's display format, `2026.08.20 (목)`.
+        // A field shows its value in the app's display format, `2026.08.20 (목)`.
         return DPDisplayDateFormat.date(date, locale: locale, timeZone: calendar.timeZone)
     }
 
@@ -284,8 +263,7 @@ nonisolated enum DatePickerGridLogic {
 
     // MARK: - Internals
 
-    /// How far `date` sits from the start of its displayed week, honouring the first weekday
-    /// the calendar screen is built on rather than assuming Sunday.
+    /// Honours the calendar's first weekday rather than assuming Sunday.
     private static func weekOffset(of date: Date) -> Int {
         (calendar.component(.weekday, from: date) - calendar.firstWeekday + daysPerWeek) % daysPerWeek
     }
@@ -301,10 +279,8 @@ nonisolated enum DatePickerGridLogic {
         return DatePickerMonth(year: parts.year ?? 0, month: parts.month ?? 1)
     }
 
-    // The web caches one `Intl.DateTimeFormat` per locale because a month of accessible day
-    // labels builds 42 of them. `DateFormatter` is not safe to hold in shared static storage
-    // under Swift 6 strict concurrency, so each label builds its own; the calendar screen
-    // formats its dates the same way.
+    // `DateFormatter` is not safe to hold in shared static storage under Swift 6 strict
+    // concurrency, so each label builds its own.
     private static func formatted(_ date: Date, template: String, locale: Locale) -> String {
         let formatter = DateFormatter()
         formatter.calendar = calendar

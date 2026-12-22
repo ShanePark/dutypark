@@ -79,7 +79,6 @@ fun LoginMember.toAuditActor(): AuditActor = AuditActor(
 
 fun Member.toAuditActor(): AuditActor = AuditActor(id = id, name = name)
 
-/** Renders safe, scalar context as one JSON object suitable for a single log line. */
 fun auditContext(fields: Map<String, Any?>): String {
     val context = linkedMapOf<String, Any?>()
     MDC.get("requestId")?.let { context["requestId"] = it }

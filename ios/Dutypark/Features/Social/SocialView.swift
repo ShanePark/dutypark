@@ -11,14 +11,12 @@ struct SocialView: View {
     @State private var isPerformingConfirmation = false
     @State private var actionCandidate: ActionCandidate?
     @State private var pendingFriendAction: SocialConfirmation?
-    /// Content buttons dismiss through the overlay's authorized closure. The
-    /// overlay calls `onDismiss` after the animation for every dismissal source,
-    /// so this flag keeps an explicit close from producing two routine ticks.
+    /// The overlay calls `onDismiss` for every dismissal source, so this flag keeps
+    /// an explicit close from producing two routine ticks.
     @State private var modalDismissHapticSent = false
     @State private var inlineFriendOrder: [MemberID]?
     @State private var draggedFriendID: MemberID?
-    /// The card the finger is currently down on, as reported by the reorder
-    /// recognizer. Only the press progress ring reads it.
+    /// The card under the finger, read only by the press progress ring.
     @State private var pressedFriendID: MemberID?
     @State private var friendDragLocation: CGPoint?
     @State private var friendDragPreviewSize: CGSize?
@@ -55,9 +53,6 @@ struct SocialView: View {
             }
         }
         .background(DPColor.backgroundSecondary.ignoresSafeArea())
-        // The screen names itself once, in the navigation bar it is pushed under, and
-        // hangs its actions there as well. Pushed from the dashboard that bar held a
-        // back button and nothing else, while the content below repeated the name.
         .dpCenteredNavigationTitle(social("social.title"))
         .toolbar { headerActions }
         .task { await viewModel.load() }
@@ -204,10 +199,9 @@ struct SocialView: View {
 
     private var friendContent: some View {
         ScrollView {
-            // The panels stack eagerly: the friend panel's own `LazyVStack` keeps
-            // the rows lazy, while a lazy outer stack made the scroll content
-            // height unstable once a panel followed the friend list, and the
-            // friend drop-target geometry then re-published forever.
+            // The outer stack must stay eager: a lazy one made the content height
+            // unstable, and the friend drop-target geometry re-published forever.
+            // The friend panel's own `LazyVStack` keeps the rows lazy.
             VStack(spacing: DPSpacing.large) {
                 if viewModel.hasPendingRequests {
                     requestsPanel
@@ -237,9 +231,6 @@ struct SocialView: View {
         .accessibilityIdentifier("social.list")
     }
 
-    // Help and add friend live in the navigation bar next to the screen's name, so
-    // the list starts at the top of the content instead of under a header row that
-    // said the same thing as the bar above it.
     @ToolbarContentBuilder
     private var headerActions: some ToolbarContent {
         ToolbarItemGroup(placement: .topBarTrailing) {
@@ -519,9 +510,8 @@ struct SocialView: View {
         }
         .frame(maxWidth: .infinity, minHeight: SocialFriendCardLayout.rowHeight)
         .contentShape(Rectangle())
-        // Attach the reorder recognizer to the whole row so a long press over
-        // the management control still starts a reorder, while a short press
-        // remains owned by that control's button.
+        // On the whole row, so a long press over the management control starts a
+        // reorder while a short press still goes to that control's button.
         .modifier(friendReorderGesture(friend, isDragPreview: isDragPreview))
         .background {
             if isDragPreview {
@@ -584,10 +574,8 @@ struct SocialView: View {
         !isDragPreview && viewModel.orderedFriends.count >= 2
     }
 
-    /// Social arms the tap suppression inside `updateFriendDrag`, so both
-    /// gesture paths suppress the lift that ends a drag, and the final drag
-    /// location the iOS 17 fallback reports is unused: the last `onChanged`
-    /// already applied it.
+    /// The final drag location the iOS 17 fallback reports is unused: the last
+    /// `onChanged` already applied it.
     private func friendReorderGesture(
         _ friend: DashboardFriendDetailDTO,
         isDragPreview: Bool
@@ -600,9 +588,8 @@ struct SocialView: View {
                 pressedFriendID = memberID
             },
             onPressEnded: {
-                // Only this card may end its own press: a late ending from a card
-                // released moments ago must not empty a ring that has since
-                // started filling somewhere else.
+                // A late ending from a card released moments ago must not empty
+                // a ring that has since started filling on another card.
                 guard pressedFriendID == friend.member.id else { return }
                 pressedFriendID = nil
             },
@@ -640,9 +627,8 @@ struct SocialView: View {
         return moves
     }
 
-    /// The slot the held card currently occupies. Only a drag has a slot, so an
-    /// accessibility move — and the inline order being dropped once a save
-    /// settles — rewrite `inlineFriendOrder` without ticking.
+    /// The slot the held card occupies. Nil without a drag, so accessibility moves and
+    /// the order reset after a save do not tick.
     private var friendDragRetargetSlot: Int? {
         guard let draggedFriendID, let inlineFriendOrder else { return nil }
         return inlineFriendOrder.firstIndex(of: draggedFriendID)
@@ -746,8 +732,8 @@ struct SocialView: View {
             let didSave = await viewModel.saveFriendOrder(ids)
             isSavingFriendOrder = false
             withAnimation(.snappy(duration: 0.16, extraBounce: 0)) {
-                // A failed request restores the model's previous order and the
-                // model presents the localized reorder error through its alert.
+                // On failure the model has already restored its previous order
+                // and shows the reorder error.
                 inlineFriendOrder = nil
             }
             if !didSave {
@@ -777,9 +763,8 @@ struct SocialView: View {
     }
 
     private func finishFriendActionSheetDismissal() {
-        // The native sheet callback also runs for passive teardown. Explicit
-        // close already acknowledges itself; only an action carries work
-        // forward into the confirmation cover.
+        // Also runs for passive teardown, and an explicit close already gave its
+        // haptic, so nothing is emitted here.
         if let pendingFriendAction {
             self.pendingFriendAction = nil
             presentConfirmation(pendingFriendAction)
@@ -815,7 +800,6 @@ struct SocialView: View {
         return labels.joined(separator: ",")
     }
 
-    /// The number of friend rows the `LazyVStack` currently publishes a frame for.
     private var uiTestingPublishedDropTargetCount: Int {
         var seen = Set<MemberID>()
         for target in friendDropTargets {
@@ -910,8 +894,8 @@ struct SocialView: View {
     }
 
     private func dismissModalAfterOutcome(_ dismiss: @escaping () -> Void) {
-        // The mutation VM already emitted the success event. Suppress the
-        // routine close tick so a successful request is acknowledged once.
+        // The view model already emitted the success event, so skip the routine
+        // close tick.
         modalDismissHapticSent = true
         dismiss()
     }
@@ -1051,7 +1035,6 @@ private func requestTypeLabel(_ type: FriendRequestType) -> String {
     social(type == .family ? "social.request.family" : "social.request.friend")
 }
 
-/// Shared by every file in the Social feature.
 func social(_ key: String) -> String {
     AppLocalization.string(key, table: "Social")
 }
@@ -1060,8 +1043,7 @@ func socialFormat(_ key: String, _ arguments: CVarArg...) -> String {
     AppLocalization.format(key, table: "Social", arguments: arguments)
 }
 
-/// The compact request/search action buttons draw their own colours, so the style
-/// only adds the shared pressed and disabled dimming that `.plain` lacks.
+/// Adds the shared pressed and disabled dimming that `.plain` lacks.
 struct SocialCompactActionButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
 

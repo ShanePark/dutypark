@@ -11,7 +11,7 @@ const notificationStore = reactive({
   startPolling: vi.fn(),
   stopPolling: vi.fn(),
 })
-const authStore = reactive({ isLoggedIn: true, isImpersonating: false })
+const authStore = reactive({ isInitialized: true, isLoggedIn: true, isImpersonating: false })
 
 vi.mock('vue-i18n', () => ({ useI18n: () => ({ t: (key: string) => key }) }))
 vi.mock('@/stores/notification', () => ({ useNotificationStore: () => notificationStore }))
@@ -40,6 +40,8 @@ async function openThenClose() {
 
 beforeEach(() => {
   vi.clearAllMocks()
+  authStore.isInitialized = true
+  authStore.isLoggedIn = true
   authStore.isImpersonating = false
 })
 afterEach(() => { apps.splice(0).forEach(app => app.unmount()) })
@@ -55,5 +57,49 @@ describe('NotificationBell close policy', () => {
     await openThenClose()
     expect(notificationStore.fetchRecentNotifications).toHaveBeenCalledTimes(1)
     expect(notificationStore.markAllAsRead).not.toHaveBeenCalled()
+  })
+})
+
+describe('NotificationBell polling', () => {
+  function mountBell() {
+    const { app } = mountHost(NotificationBell)
+    apps.push(app)
+    return app
+  }
+
+  it('waits for the session check before polling for a cached user', async () => {
+    authStore.isInitialized = false
+    mountBell()
+    await settle()
+    expect(notificationStore.startPolling).not.toHaveBeenCalled()
+
+    authStore.isInitialized = true
+    await settle()
+    expect(notificationStore.startPolling).toHaveBeenCalledTimes(1)
+  })
+
+  it('starts polling right away once the session is confirmed', () => {
+    mountBell()
+    expect(notificationStore.startPolling).toHaveBeenCalledTimes(1)
+  })
+
+  it('never polls when the session check ends in guest state', async () => {
+    authStore.isInitialized = false
+    mountBell()
+    authStore.isLoggedIn = false
+    authStore.isInitialized = true
+    await settle()
+    expect(notificationStore.startPolling).not.toHaveBeenCalled()
+  })
+
+  it('does not start polling when it unmounts before the session check completes', async () => {
+    authStore.isInitialized = false
+    const app = mountBell()
+    app.unmount()
+    apps.pop()
+    authStore.isInitialized = true
+    await settle()
+    expect(notificationStore.startPolling).not.toHaveBeenCalled()
+    expect(notificationStore.stopPolling).toHaveBeenCalledTimes(1)
   })
 })

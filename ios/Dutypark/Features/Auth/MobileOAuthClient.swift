@@ -192,9 +192,8 @@ nonisolated private struct NativeOAuthExchangeRequest: Encodable, Sendable {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(provider, forKey: .provider)
         try container.encode(purpose, forKey: .purpose)
-        // The backend contract requires provider-specific credentials and
-        // rejects the unused field, so omit nil values instead of encoding
-        // JSON nulls.
+        // The backend rejects the unused credential field, so omit nil instead of encoding
+        // null.
         try container.encodeIfPresent(accessToken, forKey: .accessToken)
         try container.encodeIfPresent(refreshToken, forKey: .refreshToken)
     }
@@ -292,7 +291,6 @@ final class MobileOAuthClient {
         return .authenticated
     }
 
-    /// Authenticated settings screens can use this to connect a social account.
     func link(provider: OAuthProvider) async throws {
         guard provider != .apple else { throw MobileOAuthError.invalidAuthorizationURL }
 
@@ -410,9 +408,8 @@ final class MobileOAuthClient {
         }
     }
 
-    /// Returns `nil` when the provider app cannot handle native login, so the
-    /// caller continues with the web flow. Cancellation and other failures
-    /// still propagate.
+    /// `nil` when the provider app cannot handle native login; the caller continues with
+    /// the web flow. Cancellation and other failures still propagate.
     private func nativeCredential(for provider: OAuthProvider) async throws -> NativeOAuthCredential? {
         do {
             return try await nativeOAuth.authenticate(provider: provider)

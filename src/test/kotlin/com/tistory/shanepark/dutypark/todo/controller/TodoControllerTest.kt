@@ -764,8 +764,6 @@ class TodoControllerTest : RestDocsTest() {
             .andExpect(jsonPath("$.todo[0].tags.length()").value(1))
     }
 
-    // ========== Kanban Board Endpoints ==========
-
     @Test
     fun `getBoard test`() {
         todoRepository.saveAll(
@@ -949,8 +947,6 @@ class TodoControllerTest : RestDocsTest() {
             )
     }
 
-    // ========== Due Date Endpoints ==========
-
     @Test
     fun `getTodosByCalendar test`() {
         todoRepository.save(
@@ -1048,8 +1044,6 @@ class TodoControllerTest : RestDocsTest() {
             )
     }
 
-    // ========== 401 Unauthorized Tests ==========
-
     @Test
     fun `todoList without auth returns 401`() {
         mockMvc.perform(
@@ -1082,8 +1076,6 @@ class TodoControllerTest : RestDocsTest() {
         )
             .andExpect(status().isUnauthorized)
     }
-
-    // ========== 404 Not Found Tests ==========
 
     @Test
     fun `editTodo with non-existent id returns 400`() {
@@ -1152,8 +1144,6 @@ class TodoControllerTest : RestDocsTest() {
         )
             .andExpect(status().isBadRequest)
     }
-
-    // ========== 403/400 Ownership Violation Tests ==========
 
     @Test
     fun `editTodo by different member returns 403`() {
@@ -1318,8 +1308,6 @@ class TodoControllerTest : RestDocsTest() {
             .andExpect(jsonPath("$.code").value("todo.forbidden"))
     }
 
-    // ========== 400 Bad Request - Validation Tests ==========
-
     @Test
     fun `updatePosition with non-TODO status returns 400`() {
         val saved = todoRepository.save(
@@ -1402,8 +1390,6 @@ class TodoControllerTest : RestDocsTest() {
         )
             .andExpect(status().isBadRequest)
     }
-
-    // ========== Edge Case Tests ==========
 
     @Test
     fun `todoList returns empty array when no todos`() {
@@ -1918,8 +1904,6 @@ class TodoControllerTest : RestDocsTest() {
             .andExpect(jsonPath("$.dueDate").isEmpty)
     }
 
-    // ========== addTodo with Status Tests ==========
-
     @Test
     fun `addTodo with IN_PROGRESS status creates todo in IN_PROGRESS`() {
         val json = """
@@ -2008,8 +1992,6 @@ class TodoControllerTest : RestDocsTest() {
             .andExpect(jsonPath("$.status").value("IN_PROGRESS"))
             .andExpect(jsonPath("$.dueDate").value("2025-12-31"))
     }
-
-    // ========== editTodo with Status Change Tests ==========
 
     @Test
     fun `editTodo with status change from TODO to IN_PROGRESS`() {
@@ -2268,8 +2250,6 @@ class TodoControllerTest : RestDocsTest() {
             .andExpect(jsonPath("$.status").value("IN_PROGRESS"))
             .andExpect(jsonPath("$.dueDate").value("2025-12-31"))
     }
-
-    // ========== Tagged Todo Ordering Endpoints ==========
 
     @Test
     fun `tagged member reorders tagged cards via positions endpoint`() {

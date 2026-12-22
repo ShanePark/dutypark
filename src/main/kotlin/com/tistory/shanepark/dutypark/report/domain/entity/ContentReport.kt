@@ -111,6 +111,4 @@ class ContentReport(
     @Column(name = "snapshot_photo_purged_at")
     var snapshotPhotoPurgedAt: LocalDateTime? = null
 
-    fun isClosed(): Boolean = status != ReportStatus.OPEN
-
 }

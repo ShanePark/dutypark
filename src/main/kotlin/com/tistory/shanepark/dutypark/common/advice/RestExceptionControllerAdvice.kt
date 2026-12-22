@@ -8,10 +8,12 @@ import jakarta.persistence.PessimisticLockException
 import org.springframework.core.Ordered
 import org.springframework.core.annotation.Order
 import org.springframework.dao.PessimisticLockingFailureException
+import org.springframework.data.core.PropertyReferenceException
 import org.springframework.http.ResponseEntity
 import org.springframework.http.converter.HttpMessageNotReadableException
 import org.springframework.transaction.TransactionTimedOutException
 import org.springframework.web.bind.MethodArgumentNotValidException
+import org.springframework.web.bind.MissingServletRequestParameterException
 import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.bind.annotation.ResponseBody
 import org.springframework.web.bind.annotation.RestController
@@ -19,6 +21,8 @@ import org.springframework.web.bind.annotation.RestControllerAdvice
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException
 import org.springframework.web.context.request.RequestContextHolder
 import org.springframework.web.context.request.ServletRequestAttributes
+import org.springframework.web.multipart.MultipartException
+import org.springframework.web.multipart.support.MissingServletRequestPartException
 
 @RestControllerAdvice(annotations = [RestController::class])
 @Order(Ordered.HIGHEST_PRECEDENCE)
@@ -65,6 +69,32 @@ class RestExceptionControllerAdvice {
     @ResponseBody
     @ExceptionHandler
     fun methodArgumentTypeMismatchHandler(e: MethodArgumentTypeMismatchException): ResponseEntity<DutyParkErrorResponse> {
+        request()?.setAttribute("dutypark.logging.exceptionType", e.javaClass.name)
+        return errorResponse(status = 400, code = "common.badRequest")
+    }
+
+    @ResponseBody
+    @ExceptionHandler
+    fun missingRequestParameterHandler(e: MissingServletRequestParameterException): ResponseEntity<DutyParkErrorResponse> {
+        request()?.setAttribute("dutypark.logging.exceptionType", e.javaClass.name)
+        return errorResponse(status = 400, code = "common.badRequest")
+    }
+
+    /** An unknown property in a `sort` parameter. */
+    @ResponseBody
+    @ExceptionHandler
+    fun unknownSortPropertyHandler(e: PropertyReferenceException): ResponseEntity<DutyParkErrorResponse> {
+        request()?.setAttribute("dutypark.logging.exceptionType", e.javaClass.name)
+        return errorResponse(status = 400, code = "common.badRequest")
+    }
+
+    /**
+     * An upload without its file. A body that cannot be parsed fails before a handler is resolved, so it
+     * does not reach this advice and stays an unhandled error.
+     */
+    @ResponseBody
+    @ExceptionHandler(MissingServletRequestPartException::class, MultipartException::class)
+    fun missingFileHandler(e: Exception): ResponseEntity<DutyParkErrorResponse> {
         request()?.setAttribute("dutypark.logging.exceptionType", e.javaClass.name)
         return errorResponse(status = 400, code = "common.badRequest")
     }

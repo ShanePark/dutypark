@@ -332,6 +332,36 @@ class AttachmentControllerEdgeCaseTest : RestDocsTest() {
     }
 
     @Test
+    fun `list attachments without required parameters returns bad request code`() {
+        mockMvc.perform(get("/api/attachments"))
+            .andExpect(status().isBadRequest)
+            .andExpect(jsonPath("$.status").value(400))
+            .andExpect(jsonPath("$.code").value("common.badRequest"))
+    }
+
+    @Test
+    fun `upload without a file part returns bad request code`() {
+        mockMvc.perform(
+            multipart("/api/attachments")
+                .param("sessionId", UUID.randomUUID().toString())
+                .header(org.springframework.http.HttpHeaders.AUTHORIZATION, "Bearer ${getJwt(TestData.member)}")
+        ).andExpect(status().isBadRequest)
+            .andExpect(jsonPath("$.status").value(400))
+            .andExpect(jsonPath("$.code").value("common.badRequest"))
+    }
+
+    @Test
+    fun `upload that is not multipart returns bad request code`() {
+        mockMvc.perform(
+            post("/api/attachments")
+                .param("sessionId", UUID.randomUUID().toString())
+                .header(org.springframework.http.HttpHeaders.AUTHORIZATION, "Bearer ${getJwt(TestData.member)}")
+        ).andExpect(status().isBadRequest)
+            .andExpect(jsonPath("$.status").value(400))
+            .andExpect(jsonPath("$.code").value("common.badRequest"))
+    }
+
+    @Test
     fun `download attachment with filename containing newlines is sanitized`() {
         val member = TestData.member
         val jwt = getJwt(member)

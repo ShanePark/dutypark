@@ -14,21 +14,25 @@ data class ScheduleTimeParsingResponse(
     @get:JsonIgnore
     val errorType: String? = null,
 ) {
+    /** The schedule text and the model's answer are logged only for a failure, to find its cause. */
     fun toLogMessage(
         request: ScheduleTimeParsingRequest,
         context: Map<String, Any?> = emptyMap(),
-    ): String = auditContext(
-        context + linkedMapOf(
+    ): String {
+        val outcome = linkedMapOf(
             "date" to request.date,
-            "contentBefore" to request.content,
-            "contentAfter" to contentForLog(),
             "time" to parsedTimeForLog(),
             "hasTime" to hasTime,
             "result" to result,
+        )
+        val diagnostics = if (result) emptyMap() else linkedMapOf(
+            "contentBefore" to request.content,
+            "contentAfter" to contentForLog(),
             "errorType" to errorType,
             "rawResponse" to rawResponse,
         )
-    )
+        return auditContext(context + outcome + diagnostics)
+    }
 
     private fun contentForLog(): String {
         return content ?: "<null>"

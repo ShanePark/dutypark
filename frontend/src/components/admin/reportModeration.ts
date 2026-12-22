@@ -140,8 +140,8 @@ export interface ReportSnapshotEntry {
   valueKey: 'present' | 'none' | null
 }
 
-// The backend stores these fixed Korean formats (ReportService): the name and title are single lines, the
-// attachment list is the last line, and the content in between may span lines and contain label-like text.
+// Fixed Korean formats written by the backend (ReportService). The content between the first and
+// the last line may span lines and contain label-like text.
 const MEMBER_SNAPSHOT = /^이름: ?([^\n]*)\n프로필 사진: ?([^\n]*)$/
 const CONTENT_SNAPSHOT = /^제목: ?([^\n]*)\n내용: ?([\s\S]*)\n첨부: ?([^\n]*)$/
 // The photo version is internal and not useful to an admin.
@@ -215,7 +215,7 @@ export function formatElapsedMinutes(minutes: number, t: Translate): string {
     : t('admin.reports.elapsed.daysHours', { days, hours })
 }
 
-/** "N 대기" while open, "N 만에 종결" once closed; under a minute gets its own phrase, as "방금 대기" reads wrong. */
+/** "N 대기" while open, "N 만에 종결" once closed; under a minute has its own phrase. */
 export function formatReportElapsed(report: { status: ReportStatus; elapsedMinutes: number }, t: Translate): string {
   const open = report.status === 'OPEN'
   if (report.elapsedMinutes < 1) return t(open ? 'admin.reports.row.waitingJustNow' : 'admin.reports.row.handledJustNow')

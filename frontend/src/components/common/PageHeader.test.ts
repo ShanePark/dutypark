@@ -20,7 +20,7 @@ function header(root: ReturnType<typeof mount>) {
   return findHostNode(root, node => node.type === 'header')!
 }
 
-describe('PageHeader (W4)', () => {
+describe('PageHeader', () => {
   it('renders on every width unless phoneOnly is set', () => {
     expect(String(header(mount({ title: 'Settings' })).props.class)).not.toContain('m-only')
     expect(String(header(mount({ title: 'Team', phoneOnly: true })).props.class)).toContain('m-only')
@@ -49,7 +49,7 @@ describe('PageHeader (W4)', () => {
   })
 })
 
-describe('phone sub-page routes (W4/W5)', () => {
+describe('phone sub-page routes', () => {
   const subPages = routes.filter(route => route.meta?.phoneSubPage).map(route => route.name)
 
   it('covers the pages reached from More and team manage', () => {

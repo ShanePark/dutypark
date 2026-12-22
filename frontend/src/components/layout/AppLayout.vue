@@ -15,7 +15,7 @@ const showLayout = computed(() => {
   return !route.meta.hideLayout
 })
 
-/** W4/W5: on phones a sub-page's PageHeader becomes the title bar in place of the app header. */
+/** On phones a sub-page's PageHeader becomes the title bar in place of the app header. */
 const isPhoneSubPage = computed(() => {
   return showLayout.value && authStore.isLoggedIn && Boolean(route.meta.phoneSubPage)
 })

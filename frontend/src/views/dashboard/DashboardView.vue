@@ -182,7 +182,6 @@ async function requestFriend(member: MemberPreviewDto) {
     await friendApi.sendFriendRequest(member.id)
     // Remove from search results to show it's been requested
     searchResult.value = searchResult.value.filter((m) => m.id !== member.id)
-    // Refresh friend requests section
     await loadFriendsDashboard()
     toastSuccess(t('dashboard.friendRequest.success', { name: member.name }))
   } catch (error) {
@@ -198,7 +197,6 @@ function goToPage(page: number) {
 
 onMounted(async () => {
   if (authStore.isLoggedIn) {
-    // Load both APIs in parallel
     await Promise.all([loadMyDashboard(), loadFriendsDashboard()])
   }
 })
@@ -209,7 +207,6 @@ watch(
     if (isLoggedIn) {
       await Promise.all([loadMyDashboard(), loadFriendsDashboard()])
     } else {
-      // Clear data on logout
       myInfo.value = null
       friendInfo.value = null
     }
@@ -419,13 +416,14 @@ watch(
 }
 
 .dashboard-friend-card {
-  --photo-size: 2.5rem;
+  /* The combined height of the three text rows, so the photo never makes the card taller. */
+  --photo-size: 4.6875rem;
   display: grid;
-  grid-template-columns: var(--photo-size) minmax(0, 1fr);
+  grid-template-columns: min(45%, var(--photo-size)) minmax(0, 1fr);
   grid-template-rows: 1.25rem 1.125rem auto;
-  gap: 0.125rem 0.625rem;
+  gap: 0.125rem 0.5rem;
   text-align: left;
-  padding: 0.6875rem;
+  padding: 0.6875rem 0.5rem;
   border: 1px solid var(--dp-border-primary);
   border-radius: 0.875rem;
   background: var(--dp-bg-card);
@@ -439,9 +437,11 @@ watch(
 }
 
 .dashboard-friend-card__photo {
-  grid-row: 1 / 3;
-  width: var(--photo-size);
-  height: var(--photo-size);
+  grid-row: 1 / 4;
+  align-self: center;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
   border-width: 1px;
 }
 
@@ -465,7 +465,7 @@ watch(
 }
 
 .dashboard-friend-card__duty {
-  grid-column: 1 / -1;
+  grid-column: 2;
   grid-row: 3;
   margin-top: 0.4375rem;
   padding: 0.125rem 0.375rem;
@@ -496,10 +496,10 @@ watch(
   }
 
   .dashboard-friend-card {
-    --photo-size: 3.125rem;
+    --photo-size: 5.875rem;
     grid-template-rows: 1.6875rem 1.3125rem auto;
-    column-gap: 0.8125rem;
-    padding: 1rem;
+    column-gap: 0.75rem;
+    padding: 0.875rem 0.75rem;
   }
 
   .dashboard-friend-card__name {

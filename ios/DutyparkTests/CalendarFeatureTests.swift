@@ -29,7 +29,7 @@ final class CalendarFeatureTests: XCTestCase {
     }
 
     func testSearchResultDateOmitsMidnightPlaceholderButKeepsExplicitTime() {
-        // A7: the display format, without seconds; 2026-08-22 is a Saturday.
+        // The display format, without seconds; 2026-08-22 is a Saturday.
         XCTAssertEqual(
             CalendarVisualLogic.searchResultDateText(
                 LocalDateTimeValue(rawValue: "2026-08-22T00:00:00"),
@@ -600,8 +600,8 @@ final class CalendarFeatureTests: XCTestCase {
         )
 
         XCTAssertTrue(dayCell.contains("DPCalendarDayTile("), "The month cell should be drawn by the shared flat tile")
-        // Round 2 (53): quick duty editing still lifts today, like the month view, and its
-        // focus ring then follows the lifted card instead of today vanishing.
+        // Quick duty editing still lifts today, like the month view, and its focus ring
+        // then follows the lifted card instead of today vanishing.
         XCTAssertTrue(
             dayCell.contains("isToday: isToday,"),
             "Today keeps its lifted card in quick duty editing as well"
@@ -713,8 +713,8 @@ final class CalendarFeatureTests: XCTestCase {
             contentsOf: projectRoot.appending(path: "Dutypark/Features/Calendar/CalendarView.swift"),
             encoding: .utf8
         )
-        // The identity chip is the back control of a pushed member calendar, and the
-        // screen is genuinely pushed, so the back action is a pop and the system edge
+        // The identity bar's chevron is the back control of a pushed member calendar, and
+        // the screen is genuinely pushed, so the back action is a pop and the system edge
         // gesture is restored instead of being re-implemented.
         for wiring in [
             "private let isPushedMemberCalendar: Bool",
@@ -1054,7 +1054,7 @@ final class CalendarFeatureTests: XCTestCase {
     }
 
     func testDDayEditorHasNoDeleteOfItsOwn() throws {
-        // B1: delete lives only in the D-Day detail footer.
+        // Delete lives only in the D-Day detail footer.
         let source = try String(
             contentsOf: URL(fileURLWithPath: #filePath)
                 .deletingLastPathComponent()
@@ -1077,8 +1077,8 @@ final class CalendarFeatureTests: XCTestCase {
         let detailEnd = try XCTUnwrap(source.range(of: "private func detailField(", range: detailStart.upperBound..<source.endIndex))
         let detailFooter = String(source[detailStart.lowerBound..<detailEnd.lowerBound])
         XCTAssertTrue(detailFooter.contains("Button(action: delete)"))
-        // Round 2: the detail's delete only opens a confirmation, so it is not a final
-        // action and takes the destructive outline rather than a red fill.
+        // The detail's delete only opens a confirmation, so it is not a final action
+        // and takes the destructive outline rather than a red fill.
         XCTAssertTrue(detailFooter.contains(".buttonStyle(DPDestructiveOutlineButtonStyle())"))
         XCTAssertFalse(detailFooter.contains("DPDestructiveButtonStyle()"))
     }
@@ -1404,8 +1404,6 @@ final class CalendarFeatureTests: XCTestCase {
         )
     }
 
-    /// An end time only makes sense once a start time exists, and a control the user cannot
-    /// use reads as broken — so the end offers no button at all until then.
     /// The per-locale width is only the column's floor: Korean labels are short, Latin ones need
     /// room for the longest of them before anything is measured.
     func testFormLabelColumnIsTwoCharactersWideInKorean() {
@@ -1952,7 +1950,7 @@ final class CalendarFeatureTests: XCTestCase {
     }
 
     /// Reads one declaration out of the view's source so a check meant for the shared date
-    /// builder cannot be satisfied by an unrelated line elsewhere in a 4,000-line file.
+    /// builder cannot be satisfied by an unrelated line elsewhere in the file.
     private static func declaration(named signature: String, in source: String) throws -> String {
         let start = try XCTUnwrap(
             source.range(of: signature),

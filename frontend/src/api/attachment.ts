@@ -8,7 +8,6 @@ import type {
   NormalizedAttachment,
 } from '@/types'
 
-// Validation configuration
 export const attachmentValidation = {
   // Matches dutypark.storage.max-file-size: the proxy's 10 MiB body limit minus 64 KiB for the multipart envelope.
   maxFileSizeBytes: 10 * 1024 * 1024 - 64 * 1024,
@@ -25,7 +24,6 @@ export const attachmentValidation = {
   },
 }
 
-// Normalize AttachmentDto to frontend representation
 export function normalizeAttachment(dto: AttachmentDto): NormalizedAttachment {
   return {
     id: dto.id,
@@ -44,7 +42,6 @@ export function normalizeAttachment(dto: AttachmentDto): NormalizedAttachment {
   }
 }
 
-// Get download URL with optional inline parameter
 export function getDownloadUrl(
   attachment: NormalizedAttachment | AttachmentDto,
   inline = false
@@ -55,7 +52,6 @@ export function getDownloadUrl(
   return inline ? `${baseUrl}?inline=true` : baseUrl
 }
 
-// Format bytes to human-readable string
 export function formatBytes(bytes: number): string {
   if (!bytes) return '0 Bytes'
   const k = 1024
@@ -64,7 +60,6 @@ export function formatBytes(bytes: number): string {
   return `${Math.round((bytes / Math.pow(k, i)) * 100) / 100} ${sizes[i]}`
 }
 
-// Get file extension from filename
 export function getFileExtension(filename: string): string {
   if (!filename || filename.indexOf('.') === -1) {
     return ''
@@ -72,7 +67,6 @@ export function getFileExtension(filename: string): string {
   return filename.split('.').pop()?.toLowerCase() || ''
 }
 
-// Icon class mapping by extension
 const ICON_BY_EXTENSION: Record<string, string> = {
   pdf: 'file-text',
   doc: 'file-text',
@@ -105,7 +99,7 @@ const ICON_BY_EXTENSION: Record<string, string> = {
   '7z': 'file-archive',
 }
 
-// Get icon name for attachment (lucide icon name)
+// Returns a lucide icon name.
 export function getAttachmentIcon(
   attachment: NormalizedAttachment | AttachmentDto | { originalFilename?: string; contentType?: string }
 ): string {
@@ -125,7 +119,6 @@ export function getAttachmentIcon(
   return 'file'
 }
 
-// Validate file before upload
 export function validateFile(file: File): { valid: boolean; message?: string } {
   if (!file) {
     return { valid: false, message: translateGlobal('attachmentValidation.missingFile') }
@@ -139,7 +132,6 @@ export function validateFile(file: File): { valid: boolean; message?: string } {
   return { valid: true }
 }
 
-// Fetch image with authentication and return blob URL
 export async function fetchAuthenticatedImage(url: string): Promise<string | null> {
   try {
     const response = await fetch(url, {
@@ -153,26 +145,16 @@ export async function fetchAuthenticatedImage(url: string): Promise<string | nul
   }
 }
 
-// API functions
 export const attachmentApi = {
-  /**
-   * Create upload session
-   */
   createSession: async (request: CreateSessionRequest): Promise<CreateSessionResponse> => {
     const response = await apiClient.post<CreateSessionResponse>('/attachments/sessions', request)
     return response.data
   },
 
-  /**
-   * Discard upload session
-   */
   discardSession: async (sessionId: string): Promise<void> => {
     await apiClient.delete(`/attachments/sessions/${sessionId}`)
   },
 
-  /**
-   * List attachments for a context
-   */
   listAttachments: async (
     contextType: AttachmentContextType,
     contextId: string

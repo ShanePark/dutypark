@@ -64,8 +64,8 @@ class MemberSocialAccountService(
     }
 
     /**
-     * Removes only Dutypark's local provider-to-member mapping. This deliberately does not call
-     * Kakao or Naver APIs to revoke the user's provider account or provider-side authorization.
+     * Removes Dutypark's local provider-to-member mapping. This deliberately does not call Kakao or
+     * Naver APIs to revoke the user's provider-side authorization; only Apple credentials are revoked.
      */
     fun unlink(loginMember: LoginMember, provider: SsoType) {
         if (loginMember.isImpersonating) {

@@ -122,8 +122,8 @@ struct DPDateFieldTests {
         #expect(DPDateFieldPolicy.canGoToNextMonth(from: august, maximum: value("2026-09-01")))
     }
 
-    /// The header shortcut only navigates, so it has to be shut off exactly when today is not a
-    /// month the grid may show — which in range mode means an anchor in the future.
+    /// The header shortcut has to be shut off exactly when today is not a day the grid may show —
+    /// which in range mode means an anchor in the future.
     @Test
     func todayIsOnlyOfferedWhileItIsInsideTheBounds() throws {
         let today = try date("2026-08-20")
@@ -600,7 +600,7 @@ struct DPDateFieldTests {
 
     /// The middle of a span has to be visible, not merely present. `accentSoft` is the tint the
     /// app puts *behind text*, and in dark mode — the mode this app is used in — it is `#1E3A5F`
-    /// on the card's `#1F2937`: at 1.2:1 the block between the two ends all but disappears, and
+    /// on the card's `#1F2937`: at 1.28:1 the block between the two ends all but disappears, and
     /// a five-night stay reads as two marks with a gap. The next step of the same family carries
     /// it while still reading as softer than the ends it runs between.
     @Test

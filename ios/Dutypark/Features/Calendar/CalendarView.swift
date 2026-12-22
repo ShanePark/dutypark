@@ -44,9 +44,8 @@ struct CalendarMonthCellGrid<Item: Identifiable, Cell: View>: View {
     @ViewBuilder let content: (Int, Item) -> Cell
 
     var body: some View {
-        // Not a LazyVGrid: a lazy grid keeps the row heights it estimated for the
-        // month it showed before, so a month body measured taller (or shorter) than
-        // its own rows, and the swipe viewport and D-Day cards jumped on commit.
+        // Not a LazyVGrid: it keeps the row heights it estimated for the previous month, so the
+        // month body measures wrong and the swipe viewport and D-Day cards jump on commit.
         CalendarMonthRowsLayout(spacing: DPCalendarCellStyle.gutterWidth) {
             ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
                 content(index, item)
@@ -127,9 +126,8 @@ struct CalendarMonthPageTrack<Page: Identifiable, Content: View>: View {
     }
 }
 
-/// Cuts a month body off at its sides and bottom, but leaves the weekday strip's height
-/// open above it: today's lifted card in the first week rises over the strip, as it
-/// rises over the week above in any other week. The grid's rounded clip bounds it there.
+/// Clips a month body at its sides and bottom, but leaves the weekday strip's height open
+/// above it so today's lifted card in the first week can rise over the strip.
 struct CalendarMonthBodyClip: Shape {
     nonisolated func path(in rect: CGRect) -> Path {
         let reach = DPCalendarCellStyle.weekdayHeaderHeight + DPCalendarCellStyle.gutterWidth
@@ -186,14 +184,9 @@ nonisolated enum CalendarReportPolicy {
     }
 }
 
-/// Whether tapping a day is worth anything.
-///
-/// The day detail lists schedules and nothing else: the duty is already told by the
-/// colour of the cell, and holidays, D-Days and to-dos are drawn in the cell itself.
-/// So a reader who cannot write opens a sheet with nothing in it on a day that holds
-/// no schedule — a tap that answers with silence — and the day stays shut instead.
-/// Where the reader can write, on their own calendar or one they manage, an empty day
-/// is the way a schedule gets added and always opens.
+/// The day detail lists only schedules, so for a reader who cannot write, a day without any
+/// stays shut rather than answer the tap with an empty sheet. For one who can, an empty day
+/// opens because that is how a schedule is added.
 nonisolated enum CalendarDayOpenPolicy {
     static func showsNothing(_ day: CalendarDayContent) -> Bool {
         day.schedules.isEmpty
@@ -204,10 +197,8 @@ nonisolated enum CalendarDayOpenPolicy {
     }
 }
 
-/// Together view: compared duties sit right under the date number, above the ribbon
-/// lanes. Each tile gives every member compared anywhere in the month its own row, in
-/// member order, kept empty on a day without that member's duty; with one-line chips of
-/// a fixed height, the lanes below start at the same height in every tile of a week row.
+/// Compared duties, between the date number and the ribbon lanes. Every member compared in the
+/// month gets a fixed-height row in every tile, so the lanes line up across a week row.
 nonisolated enum CalendarComparedDutyRows {
     static let chipHeight: CGFloat = 17
 
@@ -219,11 +210,8 @@ nonisolated enum CalendarComparedDutyRows {
     }
 }
 
-/// Who a schedule names, in the order the web names them.
-///
-/// A schedule's tags leave out the member whose calendar is being read — their own
-/// name beside their own day says nothing — and whoever did the tagging comes first,
-/// because on a tagged schedule they are the one the reader does not already know.
+/// Who a schedule names, in the web's order: whoever did the tagging first, and never the
+/// member whose calendar is being read.
 nonisolated enum ScheduleTagDisplayPolicy {
     static func displayTags(for schedule: ScheduleDTO, calendarMemberID: MemberID?) -> [DPMemberTagItem] {
         var items = schedule.tags
@@ -232,23 +220,31 @@ nonisolated enum ScheduleTagDisplayPolicy {
 
         guard schedule.isTagged else { return items }
 
-        if let taggedBy = schedule.createdBy ?? schedule.taggedByMember, !taggedBy.name.isEmpty {
-            let owner = DPMemberTagItem(
-                memberID: taggedBy.id,
-                name: taggedBy.name,
-                hasProfilePhoto: taggedBy.hasProfilePhoto,
-                profilePhotoVersion: taggedBy.profilePhotoVersion,
-                isAuthor: true
-            )
+        let taggedByMember = schedule.taggedByMember.flatMap { $0.name.isEmpty ? nil : $0 }
+        if let taggedBy = schedule.createdBy ?? taggedByMember {
+            let owner = item(for: taggedBy, isAuthor: true)
             if let ownerID = owner.memberID { items.removeAll { $0.memberID == ownerID } }
             items.insert(owner, at: 0)
         } else if !schedule.owner.isEmpty {
-            // A tagger whose account is gone is remembered by name alone, so the tag
-            // carries the name without a photo rather than disappearing.
+            // No known tagger: name the schedule's owner instead, without a photo.
             items.insert(DPMemberTagItem(memberID: nil, name: schedule.owner, isAuthor: true), at: 0)
         }
 
         return items
+    }
+
+    /// The tag for a schedule's creator or last editor. The server sends an empty name
+    /// for a member whose account was deleted, so the tag says that instead.
+    static func item(for member: MemberPreviewDTO, isAuthor: Bool = false) -> DPMemberTagItem {
+        DPMemberTagItem(
+            memberID: member.id,
+            name: member.name.isEmpty
+                ? CalendarLocalization.text("calendar.schedule.deletedMember")
+                : member.name,
+            hasProfilePhoto: member.hasProfilePhoto,
+            profilePhotoVersion: member.profilePhotoVersion,
+            isAuthor: isAuthor
+        )
     }
 }
 
@@ -256,8 +252,7 @@ private struct CalendarTopScrollEdgeEffectModifier: ViewModifier {
     @ViewBuilder
     func body(content: Content) -> some View {
         if #available(iOS 26.0, *) {
-            // Keep the top boundary readable when the calendar rows scroll under the
-            // fixed navigation controls, while leaving the iOS 17 behaviour untouched.
+            // Keeps the top edge readable when rows scroll under the fixed navigation controls.
             content.scrollEdgeEffectStyle(.soft, for: .top)
         } else {
             content
@@ -274,8 +269,7 @@ struct CalendarView: View {
     @State private var showsSearch = false
     /// Set once UIKit reports the screen fully on, after any push or tab transition.
     @State private var hasFinishedAppearing = false
-    /// Stays true until UIKit has finished sliding the search cover away, which is
-    /// after `showsSearch` turns false.
+    /// Unlike `showsSearch`, stays true until the search cover has finished sliding away.
     @State private var isSearchCoverOnScreen = false
     @State private var dDayModalSelection: DDayModalSelection?
     @State private var showsMonthPicker = false
@@ -350,9 +344,8 @@ struct CalendarView: View {
         .dpKeyboardDismissToolbar()
         .background(DPColor.backgroundPrimary)
         .navigationBarBackButtonHidden(isPushedMemberCalendar)
-        // The identity chip stands in for the system back button, so the pushed screen
-        // restores UIKit's edge pop itself; at the calendar tab root there is nothing to
-        // pop and the gesture policy declines it.
+        // The identity bar's chevron replaces the system back button, so the edge pop has to be
+        // restored here; the gesture policy declines it at the tab root, where nothing can pop.
         .dpInteractivePopGestureEnabled()
         .background(CalendarAppearanceReporter { hasFinishedAppearing = $0 })
         .onChange(of: isDateSpotlightRevealable, initial: true) { _, revealable in
@@ -596,8 +589,7 @@ struct CalendarView: View {
         )) { Button(CalendarLocalization.text("calendar.ok"), role: .cancel) { model.dutyBatchMessage = nil } } message: { Text(model.dutyBatchMessage ?? "") }
     }
 
-    /// A spotlight waits until the dim can be seen arriving: the screen has finished
-    /// sliding or switching in, and the search that picked the date has fully closed.
+    /// The spotlight waits until it can be seen: the screen is fully in and the search is gone.
     private var isDateSpotlightRevealable: Bool {
         hasFinishedAppearing && !isSearchCoverOnScreen
     }
@@ -630,8 +622,7 @@ struct CalendarView: View {
                     )
                 }
                 .scrollDisabled(isCalendarScrollLocked)
-                // A spotlit day off screen or under the tab bar is brought into view; one
-                // already visible stays put, and ordinary navigation never scrolls here.
+                // Brings a spotlit day into view; one that is already visible stays put.
                 .onChange(of: model.dateFlash?.id) { _, _ in
                     guard let target = CalendarDateFlash.scrollTarget(for: model.dateFlash) else { return }
                     withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.3)) {
@@ -685,8 +676,7 @@ struct CalendarView: View {
         .accessibilityIdentifier("calendar.offline.banner")
     }
 
-    // A refusal is not a failed load: there is nothing to retry, and only a
-    // friends-only calendar offers the one action that can open it.
+    // A refusal is not a failed load, so it offers no retry.
     private func accessDeniedState(_ denial: CalendarAccessDenial) -> some View {
         ContentUnavailableView {
             Label {
@@ -828,16 +818,12 @@ struct CalendarView: View {
         }
     }
 
-    // Report and block belong to someone else's calendar opened from another screen.
     private var showsMemberActions: Bool {
         isPushedMemberCalendar && !model.isMyCalendar && model.me != nil
     }
 
-    // The avatar and the name are the menu label, the way a social app opens member
-    // actions from the identity itself instead of a separate overflow button.
     private var memberActionsMenu: some View {
         Menu {
-            // The same siren in the same red as every other report in the app.
             Button(role: .destructive) {
                 guard let memberID = model.targetMemberID else { return }
                 DPHapticCenter.shared.emit(.routine)
@@ -872,10 +858,8 @@ struct CalendarView: View {
         .accessibilityIdentifier("calendar.member.menu")
     }
 
-    // A member calendar is pushed onto the stack of the tab it was opened from, so back
-    // is a plain pop. Whose calendar it is does not matter: a team shift grid and Admin
-    // can both open your own calendar, and that push needs a way back too. The calendar
-    // tab root is not pushed and keeps the bare identity.
+    // Depends on the push, not on whose calendar it is: a team shift grid and Admin can push
+    // your own calendar too, and that push needs a way back.
     private var memberBackAction: (() -> Void)? {
         guard isPushedMemberCalendar else { return nil }
         return {
@@ -884,9 +868,6 @@ struct CalendarView: View {
         }
     }
 
-    // Back is a control of its own so the avatar and the name stay free to open the
-    // member actions. The leading bar slot cannot fit two 44pt-wide controls, so the
-    // chevron claims only its own width and the identity takes the rest.
     private var memberIdentityBar: some View {
         HStack(spacing: 0) {
             if let memberBackAction {
@@ -935,14 +916,12 @@ struct CalendarView: View {
         CalendarVisualLogic.showsThisMonthCallout(year: model.year, month: model.month, today: Date())
     }
 
-    // The trailing search control is narrower than `DPSize.minimumTouchTarget`; the 44pt-tall
-    // navigation bar cannot fit the leading identity, the month navigation and the trailing
-    // action otherwise. Height stays at the full touch target.
+    // Narrower than `DPSize.minimumTouchTarget` because the navigation bar cannot fit the
+    // identity, the month navigation and this control otherwise. Height stays at the full target.
     private static let barControlWidth: CGFloat = 36
 
-    // Back sits inside the leading slot next to the identity, so it claims barely
-    // more than the chevron itself and leaves the name its room. Height still spans
-    // the full touch target.
+    // The leading slot cannot fit two 44pt-wide controls, so back is barely wider than its
+    // chevron. Height stays at the full touch target.
     private static let barBackWidth: CGFloat = 16
 
     // The centred capsule leaves the leading slot about 73pt on a 375pt screen. Beside the
@@ -950,9 +929,8 @@ struct CalendarView: View {
     private static let barAvatarSize: CGFloat = 32
     private static let barAvatarSizeBesideBack: CGFloat = 24
 
-    // The callout is hosted by the full calendar body rather than the navigation-bar item.
-    // That keeps the item at its native 44pt height while the body still owns the callout's
-    // scaled hit area.
+    // Hosted by the calendar body, not the navigation-bar item, so the item keeps its native
+    // 44pt height and the callout keeps its scaled hit area.
     @ViewBuilder
     private var thisMonthCalloutLayer: some View {
         if showsThisMonthCallout {
@@ -989,8 +967,6 @@ struct CalendarView: View {
         .disabled(model.isLoading || isSlidingMonth)
     }
 
-    // The navigation bar has no room for the inline query field; tapping opens the
-    // search modal, which already carries its own field and the full placeholder.
     private var searchControl: some View {
         Button(action: performSearch) {
             Image(systemName: "magnifyingglass")
@@ -1031,8 +1007,7 @@ struct CalendarView: View {
         leaveBlockedMemberCalendar()
     }
 
-    // A blocked member's calendar stops loading immediately, so the screen this one was
-    // pushed from is the only place left to land. Every caller is a cover's dismissal
+    // A blocked member's calendar no longer loads, so leave it. Call only from a cover's dismissal
     // callback: SwiftUI drops navigation requested while a cover is still on screen.
     private func leaveBlockedMemberCalendar() {
         guard leavesAfterBlock else { return }
@@ -1125,10 +1100,6 @@ struct CalendarView: View {
         .overlay(RoundedRectangle(cornerRadius: DPRadius.standard).stroke(DPColor.borderSecondary))
     }
 
-    // Edit mode used to be a notice card with a full-width exit button stacked on top of
-    // a loose row of controls, which read as two unrelated blocks and pushed the calendar
-    // itself off the first screen. One panel says the mode once and keeps its controls
-    // inside it.
     private var quickDutyPanel: some View {
         VStack(alignment: .leading, spacing: DPSpacing.small) {
             editModeHeader
@@ -1210,8 +1181,6 @@ struct CalendarView: View {
         })
     }
 
-    // Every control on this row is a card-coloured chip of the same height and corner
-    // radius, so the day stepper and the duty types read as one set.
     private var quickDutyBar: some View {
         CalendarFlowLayout(spacing: DPSpacing.small) {
             HStack(spacing: 0) {
@@ -1269,8 +1238,6 @@ struct CalendarView: View {
                 .frame(minHeight: DPSize.minimumTouchTarget)
                 .background(color)
                 .clipShape(RoundedRectangle(cornerRadius: DPRadius.standard))
-                // The selected type keeps a ring rather than a 3pt slab: at that weight the
-                // stroke ate into the duty colour it is meant to point at.
                 .overlay {
                     RoundedRectangle(cornerRadius: DPRadius.standard)
                         .stroke(
@@ -1288,8 +1255,7 @@ struct CalendarView: View {
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
-    // The stepper's chevrons stay narrower than a full touch target so the day readout
-    // between them keeps its room; the group is still 44pt tall.
+    // Narrower than a full touch target to leave room for the day readout; still 44pt tall.
     private static let quickDutyStepWidth: CGFloat = 36
 
     private var visibleCalendarDays: [CalendarDayContent] {
@@ -1314,7 +1280,6 @@ struct CalendarView: View {
         ))
     }
 
-    // A flat, connected grid: the gutter colour shows through the gaps between tiles.
     private var calendarGrid: some View {
         VStack(spacing: DPCalendarCellStyle.gutterWidth) {
             calendarWeekdayHeader
@@ -1335,8 +1300,7 @@ struct CalendarView: View {
         )
     }
 
-    // Swipes move only the date rows. The static weekday strip remains above the
-    // clipped, three-month track, so an adjacent page is always touching the current one.
+    // Swipes move only the date rows; the weekday strip above them stays still.
     private var monthBodyPager: some View {
         Group {
             if let transition = monthTransition {
@@ -1378,9 +1342,8 @@ struct CalendarView: View {
         }
         .background(DPCalendarCellStyle.gutterColor)
         .clipShape(CalendarMonthBodyClip())
-        // A plain DragGesture claimed every drag that passed its minimum distance,
-        // so a scroll that set off with the slightest sideways lean never reached
-        // the page underneath. This one takes sideways drags and nothing else.
+        // A plain DragGesture claims a drag with the slightest sideways lean, which keeps the
+        // page underneath from scrolling.
         .dpHorizontalPan(
             isEnabled: !isCalendarZoomActive,
             onChanged: followMonthSwipe,
@@ -1440,8 +1403,7 @@ struct CalendarView: View {
                 )
                 if opensDetail {
                     cell.onTapGesture {
-                        // A finger that pulled the grid sideways was swiping, not
-                        // tapping, even when it gave up short of the next month.
+                        // A sideways pull is a swipe, even when it stops short of the next month.
                         guard !isSwipingMonth, !isSlidingMonth else { return }
                         // The finger lifted last after a pinch was zooming, not tapping.
                         guard !isCalendarTapIgnored else { return }
@@ -1467,8 +1429,6 @@ struct CalendarView: View {
         .accessibilityHidden(!isInteractive)
     }
 
-    /// Starts a swipe on the already-fetched neighbouring month when it is ready;
-    /// otherwise date-only cells keep the neutral no-duty surface.
     private func placeholderMonthPage(for key: OfflineMonthKey) -> CalendarMonthPage {
         if let days = model.readyMonthPreview(year: key.year, month: key.month) {
             return CalendarMonthPage(key: key, days: days)
@@ -1511,8 +1471,7 @@ struct CalendarView: View {
         calendarGridWidth = width
     }
 
-    // Swiping the grid sideways is the quick way through the months; the chevrons in
-    // the navigation bar stay for taps and for VoiceOver, which never sees this drag.
+    // VoiceOver never sees this drag; it changes months with the navigation bar's chevrons.
     private var swipeableCalendarGrid: some View {
         DPCalendarZoom(
             resetID: AnyHashable("\(model.targetMemberID?.description ?? "self")-\(displayedMonthKey.year)-\(displayedMonthKey.month)-\(model.isQuickDutyEditing)"),
@@ -1697,8 +1656,6 @@ struct CalendarView: View {
         withoutPresentationAnimation { dDayModalSelection = .detail(item) }
     }
 
-    // A flat list in one surface: every row keeps the same geometry whatever its
-    // state or title, and a D-Day's state only changes the colour of its counter.
     @ViewBuilder
     private var dDaySection: some View {
         if !model.dDays.isEmpty || model.isMyCalendar {
@@ -1767,7 +1724,7 @@ struct CalendarView: View {
         }
     }
 
-    /// B1: only the owner sees the section without D-Days, so it always offers the add action.
+    /// Only the owner sees the section without D-Days, so it always offers the add action.
     private var dDayEmptyState: some View {
         VStack(spacing: DPSpacing.small) {
             Image(systemName: "calendar.badge.plus")
@@ -1878,7 +1835,6 @@ enum CalendarCompactModalLayout {
     }
 }
 
-/// The Calendar copy for the shared `DPMonthPickerModal`.
 enum CalendarMonthPickerLabels {
     static func labels(month: Int) -> DPMonthPickerModal.Labels {
         DPMonthPickerModal.Labels(
@@ -2127,7 +2083,6 @@ private struct CalendarDateSpotlightTarget {
     let lift: DPCalendarTodayLift.Placement?
 }
 
-/// The frame of the spotlit day, reported up to the month grid.
 private struct CalendarDateSpotlightTargetKey: PreferenceKey {
     static let defaultValue: CalendarDateSpotlightTarget? = nil
 
@@ -2136,9 +2091,8 @@ private struct CalendarDateSpotlightTargetKey: PreferenceKey {
     }
 }
 
-/// One black layer over the month grid with the jumped-to day cut out, so everything
-/// else dims while the day keeps its full brightness, then fades away. Each new flash
-/// gets a fresh view, so the timeline replays from the start.
+/// Dims the month grid around the jumped-to day, then fades away. Each new flash needs a
+/// fresh view so the timeline replays from the start.
 private struct CalendarDateSpotlight: View {
     let target: CGRect
     /// Today's lift: the hole is then its lifted, rounded card.
@@ -2191,7 +2145,6 @@ private struct CalendarDayCell: View {
     let spanLanes: [DPCalendarSpanLanes.Placement<ScheduleDTO>?]
     let weekDays: [DPCalendarSpanRibbonDay]
     let highlighted: Bool
-    /// Whether the grid is spotlighting this day after the calendar jumped to it.
     let isSpotlit: Bool
     let pinnedDDay: DDayDTO?
     let hidesDetails: Bool
@@ -2232,19 +2185,14 @@ private struct CalendarDayCell: View {
             isSpotlit && !hidesDetails ? CalendarDateSpotlightTarget(bounds: $0, lift: isToday ? liftPlacement : nil) : nil
         }
         .contentShape(Rectangle())
-        // The day gesture belongs to the whole cell. Without an explicit accessibility
-        // boundary, SwiftUI propagates this label and button trait to every nested schedule,
-        // comparison chip and Todo button, producing duplicate date targets whose small
-        // subframes are often reported as non-hittable by VoiceOver and UI automation.
+        // Without this boundary SwiftUI copies the date label and button trait onto every nested
+        // schedule, chip and Todo button, giving VoiceOver and UI automation duplicate targets.
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(day.cell.date.rawValue)
         .accessibilityIdentifier("calendar.day.\(day.cell.date.rawValue)")
-        // A day that opens nothing carries no tap gesture, so it must not offer itself
-        // as a button either.
+        // A day that opens nothing has no tap gesture, so it must not be offered as a button.
         .accessibilityAddTraits(opensDetail ? .isButton : [])
-        // The visual Todo and D-Day buttons remain nested in the cell. Re-expose them as
-        // custom actions after collapsing the cell so VoiceOver keeps both the day action
-        // and direct access without recreating duplicate date elements.
+        // The collapsed cell hides its Todo and D-Day buttons, so offer them as custom actions.
         .accessibilityActions {
             if !hidesDetails {
                 if let openDDay {
@@ -2259,8 +2207,7 @@ private struct CalendarDayCell: View {
         }
     }
 
-    // Every schedule and due to-do of the day is drawn: the tile grows instead of hiding
-    // any behind a count.
+    // Draws every schedule and due to-do: the tile grows instead of hiding any behind a count.
     private var details: some View {
         VStack(alignment: .leading, spacing: 0) {
             if !comparedDuties.isEmpty {
@@ -2389,8 +2336,7 @@ private struct CalendarDayCell: View {
             )
 
             if !tags.isEmpty {
-                // Two tags already outgrow a 47pt cell, so they wrap and settle against
-                // the trailing edge, as they do in the same cell on the web.
+                // Two tags already outgrow a 47pt cell, so they wrap.
                 DPMemberTagChips(
                     items: tags,
                     size: .micro,
@@ -2407,7 +2353,7 @@ private struct CalendarDayCell: View {
         isMyCalendar && !schedule.isTagged && schedule.visibility == .privateAccess
     }
 
-    /// One week-row segment of a multi-day schedule, with its private badge and details mark.
+    /// One week-row segment of a multi-day schedule.
     private func spanRibbon(_ placement: DPCalendarSpanLanes.Placement<ScheduleDTO>) -> some View {
         let schedule = placement.item
         return DPCalendarSpanRibbonBand(
@@ -2471,7 +2417,6 @@ private struct CalendarDayCell: View {
                 profilePhotoVersion: item.profilePhotoVersion,
                 size: 10
             )
-            // One line at a fixed height: the ribbon lanes below line up across the week.
             Text(item.duty.dutyType ?? CalendarLocalization.text("calendar.off"))
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
@@ -2618,8 +2563,7 @@ private struct DayDetailView: View {
     @State private var createsSchedule = false
     @State private var destructiveAction: CalendarScheduleDestructiveAction?
     @State private var isPerformingDestructiveAction = false
-    /// A failed delete or untag reports its error once the confirmation has left;
-    /// the Day detail cannot present an alert while the confirmation covers it.
+    /// Shown once the confirmation has left; no alert can be presented while it covers this view.
     @State private var deferredDestructiveErrorMessage: String?
     @State private var isEditorWorking = false
     @State private var editorDismissRequest = 0
@@ -2757,8 +2701,7 @@ private struct DayDetailView: View {
                 }
             }
         } accessory: {
-            // Somebody else's duty is already told by the colour of the day in the grid
-            // behind this sheet, so the sheet does not repeat it.
+            // The duty types are for editing only; the grid already shows the day's duty colour.
             if model.canEditDuty, !showsEditor, !model.visibleDutyTypes.isEmpty {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 6) {
@@ -2850,16 +2793,11 @@ private struct DayDetailView: View {
                         }
                     }
 
-                    // Untag and report both act on somebody else's doing rather than on
-                    // the schedule's content, and a schedule you were tagged into offers
-                    // the two at once. One overflow keeps them from competing with edit
-                    // and delete for the same corner of the row.
                     if canUntag(schedule) || canReport(schedule) {
                         scheduleOverflowMenu(schedule)
                     }
                 }
-                // The chips carry their own touch padding, so the row lines them up with
-                // the title instead of adding another gap on top of it.
+                // Cancels the chips' own touch padding so they line up with the title.
                 .padding(.top, -DPIconActionMetrics.touchPadding)
                 .padding(.trailing, -DPIconActionMetrics.touchPadding)
             }
@@ -2870,11 +2808,7 @@ private struct DayDetailView: View {
                     Text(CalendarLocalization.text("calendar.schedule.lastEditor"))
                         .font(DPTypography.caption)
                         .foregroundStyle(DPColor.textMuted)
-                    DPMemberTagChips(items: [DPMemberTagItem(
-                        memberID: editor.id, name: editor.name,
-                        hasProfilePhoto: editor.hasProfilePhoto,
-                        profilePhotoVersion: editor.profilePhotoVersion
-                    )], size: .regular)
+                    DPMemberTagChips(items: [ScheduleTagDisplayPolicy.item(for: editor)], size: .regular)
                     if let editedAt = schedule.lastEditedAt,
                        let date = NotificationPresentation.date(from: editedAt) {
                         Text(NotificationPresentation.absoluteDate(date))
@@ -2933,8 +2867,6 @@ private struct DayDetailView: View {
             }
 
             if canReport(schedule) {
-                // Reporting is the one action here that reaches another member, so it
-                // carries the siren the rest of the app reports with, in danger red.
                 Button(role: .destructive) {
                     withoutPresentationAnimation {
                         reportBlockEndsCalendarAccess = blockEndsCalendarAccess(schedule)
@@ -2978,14 +2910,11 @@ private struct DayDetailView: View {
         .accessibilityIdentifier("calendar.schedule.menu")
     }
 
-    // Only the tagged member can shed a tag, and only from their own calendar, where
-    // the schedule is somebody else's doing.
+    // Only the tagged member can remove their tag, and only from their own calendar.
     private func canUntag(_ schedule: ScheduleDTO) -> Bool {
         schedule.isTagged && model.isMyCalendar
     }
 
-    // Only a signed-in member can report, and only content that is not their own:
-    // another member's calendar, or a schedule someone else tagged them into.
     private func canReport(_ schedule: ScheduleDTO) -> Bool {
         schedule.canReport ?? CalendarReportPolicy.canReport(
             isSignedIn: model.me != nil,
@@ -2996,10 +2925,8 @@ private struct DayDetailView: View {
         )
     }
 
-    // Reporting with "also block" blocks whoever owns the reported schedule, and only
-    // the calendar's own member owning it revokes access to this screen. A schedule a
-    // third party tagged this member into belongs to somebody else, whose block leaves
-    // the calendar perfectly readable.
+    // Reporting with "also block" blocks the schedule's owner, which ends access here only when
+    // that is the calendar's own member. A tagged schedule belongs to a third party.
     private func blockEndsCalendarAccess(_ schedule: ScheduleDTO) -> Bool {
         !model.isMyCalendar && !schedule.isTagged
     }
@@ -3195,7 +3122,6 @@ private struct DayDetailView: View {
     }
 }
 
-/// Discard-changes copy shared by the schedule and D-Day editors.
 enum CalendarDiscardConfirmation {
     static var copy: DPConfirmationCopy {
         DPConfirmationCopy(
@@ -3208,7 +3134,6 @@ enum CalendarDiscardConfirmation {
     }
 }
 
-/// The two ways out of the schedule editor nested in the Day detail modal.
 nonisolated enum ScheduleEditorExit: Equatable, Sendable {
     /// `<`, the footer cancel and outside requests: back to the day's schedule list.
     case returnToList
@@ -3226,17 +3151,12 @@ private struct ScheduleEditorView<Header: View>: View {
     let day: CalendarDayContent
     let existing: ScheduleDTO?
     let maximumPanelHeight: CGFloat
-    /// Returns to the schedule list.
     let onCancel: () -> Void
-    /// Closes the whole Day detail modal.
     let onClose: () -> Void
     let onSaved: () -> Void
     let dismissRequest: Int
     let onWorkingChange: (Bool) -> Void
     let header: (ScheduleEditorHeaderActions) -> Header
-    /// The dismissal baseline is pinned to the same snapshot that seeded the editable state.
-    /// Recomputing it per render lets an unrelated re-render redefine "unchanged" — the
-    /// `?? base` fallbacks resolve to a fresh `Date()` — and marks an untouched editor dirty.
     @State private var initialContent: String
     @State private var initialDescription: String
     @State private var initialVisibility: Visibility
@@ -3247,8 +3167,6 @@ private struct ScheduleEditorView<Header: View>: View {
     @State private var content: String
     @State private var description: String
     @State private var visibility: Visibility
-    /// The schedule model stores "no time" as midnight, so the editor keeps each date and
-    /// its optional time apart and only recombines them for saving and dirty checks.
     @State private var startDate: Date
     @State private var startTime: Date?
     @State private var endDate: Date
@@ -3259,9 +3177,9 @@ private struct ScheduleEditorView<Header: View>: View {
     @State private var showsDiscardConfirmation = false
     @State private var discardsAfterConfirmation = false
     @State private var pendingExit: ScheduleEditorExit = .returnToList
-    /// A5: the title shows as invalid only once it has been edited or left.
+    /// The title shows as invalid only once it has been edited or left.
     @State private var titleTouched = false
-    /// A5: a failed save is shown above the footer buttons until the next attempt or edit.
+    /// A failed save is shown above the footer buttons until the next attempt or edit.
     @State private var saveError: String?
     @State private var pendingAIConsentPolicy: PolicyDTO?
     @StateObject private var attachmentModel: AttachmentPickerModel
@@ -3275,8 +3193,7 @@ private struct ScheduleEditorView<Header: View>: View {
     @State private var labelWidths: [String: CGFloat] = [:]
     /// What the start and end rows need, so both put their time in the same place.
     @State private var dateAccessoryFit = DPDateFieldAccessoryFit()
-    /// Reserved on every date and time cell so a row keeps its height in each of the time's
-    /// states. It follows the body text style because the pickers it has to fit do.
+    /// Follows the body text style because the pickers it has to fit do.
     @ScaledMetric(relativeTo: .body) private var dateRowHeight: CGFloat =
         CalendarVisualLogic.scheduleDateRowHeight
 
@@ -3286,10 +3203,8 @@ private struct ScheduleEditorView<Header: View>: View {
         case tags
     }
 
-    /// Which of the two date rows has its calendar open, if any. The editor has to know: an
-    /// outside tap has to close that calendar rather than the whole form, and the panel has to
-    /// scroll the calendar's own confirm into view. One value covers both rows, so opening one
-    /// calendar closes the other.
+    /// The date row whose calendar is open. The editor holds it so an outside tap can close the
+    /// calendar instead of the form, and the panel can scroll the calendar's confirm into view.
     private enum ScheduleDateField: Hashable {
         case start
         case end
@@ -3373,12 +3288,9 @@ private struct ScheduleEditorView<Header: View>: View {
         )
     }
 
-    /// What the panel keeps in view. An open date calendar outranks everything: it is the
-    /// tallest thing this form can grow, and its own confirm lands below the modal's footer the
-    /// moment it opens — a step the user has to see to take. Otherwise it is the focused field,
-    /// and finally the tag search, which belongs to `DPFriendTagSelector` and so never appears
-    /// in `focusedField` at all. Expanding friend tags targets the reserved summary at the
-    /// selector's bottom edge, so the zero-selection state is visible before the first pick.
+    /// An open date calendar comes first because its own confirm lands below the modal's footer.
+    /// The tag search is separate because `DPFriendTagSelector` keeps its own focus. Expanding tags
+    /// targets the selector's summary, so the zero-selection state shows before the first pick.
     private var scrollTarget: AnyHashable? {
         if let expandedDateField { return AnyHashable(expandedDateField) }
         if let focusedField { return AnyHashable(focusedField) }
@@ -3593,16 +3505,8 @@ private struct ScheduleEditorView<Header: View>: View {
         .padding(DPSpacing.compact)
     }
 
-    /// Start and end are two rows of one shape: a label, the day, and the optional time beside
-    /// it — the arrangement the web keeps as well. The rows decide that shape together: both
-    /// put their time beside the date when the widest date and the widest time fit the row,
-    /// and both put it below when they do not (an iPhone 13 mini in English). Beside the date,
-    /// every row reserves the same time column, so the two date boxes end at one edge whether
-    /// or not a row has a time yet.
-    ///
-    /// The calendar the day is picked in does not share the row's width: it bleeds back across
-    /// the label column, because seven columns squeezed into what the label leaves are 29
-    /// points wide in English.
+    /// The day calendar bleeds back across the label column: in the width the label leaves, its
+    /// seven columns would be only 29 points wide in English.
     private var scheduleDateSection: some View {
         VStack(alignment: .leading, spacing: DPSpacing.small) {
             formRow("calendar.schedule.start", alignment: .top) {
@@ -3615,25 +3519,18 @@ private struct ScheduleEditorView<Header: View>: View {
             .id(ScheduleDateField.end)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        // The two rows decide together where their times go, so a few points' difference
-        // between them can no longer put one time beside its date and the other below.
         .onPreferenceChange(DPDateFieldAccessoryFitKey.self) { dateAccessoryFit = $0 }
-        // The calendar needs the height the keyboard is holding, and it has just taken the
-        // screen from whatever field was being typed into.
+        // The open calendar needs the height the keyboard is holding.
         .onChange(of: expandedDateField) { _, field in
             if field != nil { focusedField = nil }
         }
-        // Bounding the end controls cannot stop the *start* from moving past the end, which
-        // edit mode allows, so the end follows the start whenever the start changes. The end
-        // date is watched too: its clock has to stay anchored to the day it is shown on for
-        // the bound on the end time to mean anything.
+        // The end date is watched too: the bound on the end time only works while its clock stays
+        // anchored to the day it is shown on.
         .onChange(of: startDate) { _, _ in alignEndWithStart() }
         .onChange(of: startTime) { _, _ in alignEndWithStart() }
         .onChange(of: endDate) { _, _ in alignEndWithStart() }
     }
 
-    /// The day the start falls on: the floor the end calendar is measured from, and the anchor
-    /// its range is painted from.
     private var startDay: DateOnly {
         ScheduleEditorTimePolicy.day(of: startDate)
     }
@@ -3649,14 +3546,8 @@ private struct ScheduleEditorView<Header: View>: View {
         if aligned.time != endTime { endTime = aligned.time }
     }
 
-    /// A new schedule belongs to the day that opened the editor, so its start date is fixed —
-    /// but it stays the very field the end row draws, only handed its read-only state. That
-    /// state is what carries the lock, the drained colour and the one static VoiceOver reading;
-    /// the editor no longer bolts decoration on beside an editable control to imitate them.
-    ///
-    /// An existing schedule's start is editable and deliberately single-select: only the end is
-    /// a range, exactly as the web has it. A start picked as a range would ask the user to
-    /// confirm a span whose other end the end row already owns.
+    /// A new schedule belongs to the day that opened the editor, so its start date is read-only.
+    /// The start stays single-select: only the end is picked as a range, as on the web.
     private var startDateControl: some View {
         dateControl(
             $startDate,
@@ -3677,17 +3568,13 @@ private struct ScheduleEditorView<Header: View>: View {
                 },
                 remove: {
                     startTime = nil
-                    // Midnight is how the model stores "no time", so an end time left behind on
-                    // its own would read back as a real 00:00 start.
+                    // An end time cannot exist without a start time.
                     endTime = nil
                 }
             )
         }
     }
 
-    /// The end is picked as a range anchored at the start, so the calendar paints the schedule's
-    /// whole span as the user moves through it and every day before the start is untappable.
-    /// The bound lives on the control, not on a check run once an impossible date is already in.
     private var endDateControl: some View {
         dateControl(
             $endDate,
@@ -3707,7 +3594,7 @@ private struct ScheduleEditorView<Header: View>: View {
                         endDate: endDate,
                         calendar: CalendarDateSupport.calendar
                     )
-                    // The default can have to move the end date itself, so it sets both.
+                    // The default can roll the end onto the next day, so it sets the date too.
                     endDate = defaultEnd
                     endTime = ScheduleEditorTimePolicy.time(
                         of: defaultEnd,
@@ -3719,9 +3606,7 @@ private struct ScheduleEditorView<Header: View>: View {
         }
     }
 
-    /// Both date rows go through this one builder, so the locked start and the range end differ
-    /// in nothing but the state handed to them. No fixed height wraps the field: it is told the
-    /// row height it must hold when collapsed and grows past it when its calendar opens.
+    /// No fixed height wraps the field: it grows past its row height when its calendar opens.
     private func dateControl<Accessory: View>(
         _ selection: Binding<Date>,
         fieldKey: String,
@@ -3746,10 +3631,7 @@ private struct ScheduleEditorView<Header: View>: View {
         )
     }
 
-    /// The editor holds the open state so it can answer for the calendar — closing it on an
-    /// outside tap and keeping its confirm in view — while the field goes on driving it.
-    /// Writing `false` only ever closes the field's own calendar, never one that has since
-    /// taken over.
+    /// Writing `false` closes only this field's own calendar, never one that has since taken over.
     private func expansion(of field: ScheduleDateField) -> Binding<Bool> {
         Binding(
             get: { expandedDateField == field },
@@ -3763,9 +3645,6 @@ private struct ScheduleEditorView<Header: View>: View {
         )
     }
 
-    /// The editor stores instants and the field speaks calendar days, so a written day moves the
-    /// stored date without disturbing the clock it carries — the time controls beside it are
-    /// still editing that clock.
     private func dayBinding(_ selection: Binding<Date>) -> Binding<DateOnly> {
         Binding(
             get: { ScheduleEditorTimePolicy.day(of: selection.wrappedValue) },
@@ -3779,13 +3658,8 @@ private struct ScheduleEditorView<Header: View>: View {
         )
     }
 
-    /// The time is optional: until it is added the field stays empty instead of showing a
-    /// midnight the user would feel obliged to correct.
-    ///
-    /// The end time depends on the start, so until a start time exists the end offers no button
-    /// at all: an always-visible control the user cannot use reads as something broken. With
-    /// nothing to offer the cell is no view at all, so a stacked row leaves no band under its
-    /// date and a row beside it is held to the shared column by the date field instead.
+    /// Until a start time exists the end offers no button, because its time depends on the start.
+    /// The cell is then no view at all, so a stacked row leaves no band under its date.
     @ViewBuilder
     private func timeControl(
         time: Binding<Date?>,
@@ -3795,15 +3669,12 @@ private struct ScheduleEditorView<Header: View>: View {
         add: @escaping () -> Void,
         remove: @escaping () -> Void
     ) -> some View {
-        // The button that adds a time is shorter than the picker that replaces it, so a cell
-        // sized to whichever it holds moved every field below it the moment a time was added.
-        // The height is fixed rather than a floor because a picker handed a taller proposal
-        // grows into it, and `fixedSize` keeps each control at its own size within that height.
+        // The add button is shorter than the picker, so without one fixed height the fields below
+        // would move when a time is added. A minimum height would not do: the picker grows into it.
         if time.wrappedValue != nil {
             HStack(spacing: DPSpacing.extraSmall) {
-                // The bound is a whole instant, not a clock reading, so it only narrows the
-                // wheel while the end sits on the start's own day; a later end day is free.
-                // That holds because the end's clock is kept anchored to the end's own date.
+                // The bound is an instant, so it narrows the wheel only while the end is on the
+                // start's day. That relies on the end's clock being anchored to the end's own date.
                 DatePicker(
                     CalendarLocalization.text(fieldKey),
                     selection: Binding(
@@ -3918,9 +3789,6 @@ private struct ScheduleEditorView<Header: View>: View {
         .buttonStyle(.plain)
     }
 
-    /// A tap on the modal's backdrop, or a VoiceOver escape, arrives here. It closes the
-    /// innermost thing that is open: with a calendar expanded that is the calendar, whose own
-    /// backdrop is the editor's, and only otherwise the editor itself.
     private func handleOutsideDismissRequest() {
         switch ScheduleEditorDismissalPolicy.outsideRequest(
             hasOpenDateCalendar: expandedDateField != nil
@@ -4032,8 +3900,7 @@ private struct ScheduleEditorView<Header: View>: View {
         if saved {
             onSaved()
         } else if let message = model.errorMessage {
-            // Inline instead of the Day detail's alert, so the input stays in place; the
-            // model has already given the failure's haptic.
+            // Shown inline so the input stays in place; the model already emitted the haptic.
             saveError = message
             model.errorMessage = nil
         }
@@ -4117,12 +3984,10 @@ nonisolated enum ScheduleFriendTagSelectorPolicy {
     }
 }
 
-/// The schedule model has no "has a time" flag: midnight means the schedule carries no
-/// time at all, which is why the editor edits a date and an optional time separately and
-/// only folds them back together on save.
+/// The schedule model has no "has a time" flag: midnight means no time. The editor therefore
+/// keeps each date and its optional time apart and combines them only to save or compare.
 nonisolated enum ScheduleEditorTimePolicy {
-    /// `nil` for a stored value that means "no time", so the editor leaves the field empty
-    /// instead of offering a midnight the user feels obliged to change.
+    /// `nil` when the stored value means "no time".
     static func time(of date: Date, calendar: Foundation.Calendar) -> Date? {
         let parts = calendar.dateComponents([.hour, .minute, .second], from: date)
         let isMidnight = (parts.hour ?? 0) == 0
@@ -4131,8 +3996,6 @@ nonisolated enum ScheduleEditorTimePolicy {
         return isMidnight ? nil : date
     }
 
-    /// Takes the calendar day from `date` and the clock reading from `time`; a missing time
-    /// folds back to midnight, which is exactly how the model records "no time".
     static func combine(date: Date, time: Date?, calendar: Foundation.Calendar) -> Date {
         var parts = calendar.dateComponents([.year, .month, .day], from: date)
         let timeParts = time.map { calendar.dateComponents([.hour, .minute, .second], from: $0) }
@@ -4142,17 +4005,12 @@ nonisolated enum ScheduleEditorTimePolicy {
         return calendar.date(from: parts) ?? date
     }
 
-    /// The calendar day a stored instant falls on. The editor keeps instants; the date field
-    /// speaks days, so this is one half of the bridge between them. It reads through the app
-    /// calendar's own time zone — the same one every calendar cell and schedule bound is built
-    /// on — so a late-evening start cannot read back as the following day.
+    /// Read in the app calendar's own time zone, so a late-evening start stays on its day.
     static func day(of date: Date) -> DateOnly {
         DatePickerGridLogic.day(from: date)
     }
 
-    /// `date` moved onto `day`, carrying its clock with it: the editor still needs the time it
-    /// holds, and only the day is being picked. A value that names no real day leaves the
-    /// instant alone rather than collapsing it onto some fallback.
+    /// Keeps the clock of `date`; a `day` that names no real day leaves the instant alone.
     static func date(_ date: Date, movedTo day: DateOnly, calendar: Foundation.Calendar) -> Date {
         guard DatePickerGridLogic.isValidDay(day),
               let target = CalendarDateSupport.date(from: day)
@@ -4160,15 +4018,13 @@ nonisolated enum ScheduleEditorTimePolicy {
         return combine(date: target, time: date, calendar: calendar)
     }
 
-    /// An end equal to the start is how the model stores a schedule that has a start time
-    /// but no end time — it rejects an end before the start — so it reads back as no end time.
+    /// The model rejects an end before the start, so an end equal to it means "no end time".
     static func endTime(of end: Date, start: Date, calendar: Foundation.Calendar) -> Date? {
         end == start ? nil : time(of: end, calendar: calendar)
     }
 
-    /// Without an end time the end means that whole day, but the model rejects an end before
-    /// the start, so a same-day end collapses onto the start — which is exactly how the day
-    /// list already renders it, as a single time.
+    /// Without an end time the end means that whole day, but the model rejects an end before the
+    /// start, so a same-day end collapses onto the start.
     static func effectiveEnd(
         start: Date,
         endDate: Date,
@@ -4180,8 +4036,7 @@ nonisolated enum ScheduleEditorTimePolicy {
         return start
     }
 
-    /// The next full hour, so adding a time lands on something usable — and never on
-    /// midnight, which the model would read back as no time at all.
+    /// The next full hour, or 9:00 when that would be midnight, which reads back as no time.
     static func defaultStartTime(on date: Date, now: Date, calendar: Foundation.Calendar) -> Date {
         let nextHour = calendar.component(.hour, from: now) + 1
         var parts = calendar.dateComponents([.year, .month, .day], from: date)
@@ -4191,11 +4046,8 @@ nonisolated enum ScheduleEditorTimePolicy {
         return calendar.date(from: parts) ?? date
     }
 
-    /// An hour after the start. An added end has to stay visible, so it can be neither midnight
-    /// — which reads back as no time at all — nor equal to the start, which reads back as no end
-    /// time: it falls back to the last minute of the chosen end date, and rolls a day forward
-    /// only when the start already sits on that minute. The end date can move, so this answers
-    /// with the whole end rather than a clock reading.
+    /// An hour after the start, but never midnight (reads back as no time) or the start itself
+    /// (reads back as no end time): a late start gets the end date's last minute or the next day.
     static func defaultEnd(start: Date, endDate: Date, calendar: Foundation.Calendar) -> Date {
         let parts = calendar.dateComponents([.hour, .minute], from: start)
         let hour = parts.hour ?? 0
@@ -4209,19 +4061,14 @@ nonisolated enum ScheduleEditorTimePolicy {
         return at(hour: 0, minute: minute, on: nextDay, calendar: calendar)
     }
 
-    /// The end may never precede the start, so the end date control is bounded here rather
-    /// than corrected after the fact. The bound is the start of the start's day: the start's
-    /// own date has to stay selectable whatever time of it the start carries.
+    /// The start of the start's day, so the start's own date stays selectable whatever its time.
     static func endDateLowerBound(start: Date, calendar: Foundation.Calendar) -> Date {
         calendar.startOfDay(for: start)
     }
 
-    /// A bound on the end control cannot stop the start from moving past it, which edit mode
-    /// allows — so the end follows the start instead of being left in a range the editor would
-    /// only reject on save. The date rises to the start's day, and an end time that no longer
-    /// falls after the start is re-proposed by the same rule that first offered one. An end
-    /// without a time needs no bump: that end means the whole day, and `effectiveEnd` already
-    /// folds a same-day one onto the start.
+    /// Edit mode can move the start past the end, so the end follows it; an end time that no
+    /// longer falls after the start gets the default again. An end without a time needs no
+    /// change because `effectiveEnd` already folds a same-day one onto the start.
     static func endFollowingStart(
         start: Date,
         endDate: Date,
@@ -4231,8 +4078,7 @@ nonisolated enum ScheduleEditorTimePolicy {
         let floor = endDateLowerBound(start: start, calendar: calendar)
         let date = calendar.startOfDay(for: endDate) < floor ? floor : endDate
         guard let endTime else { return (date, nil) }
-        // The clock is kept on the end's own day so the bound on the end time control weighs
-        // it against the day the user is actually editing.
+        // Kept on the end's own day, which the bound on the end time control relies on.
         let anchored = combine(date: date, time: endTime, calendar: calendar)
         if anchored > start { return (date, anchored) }
         let proposed = defaultEnd(start: start, endDate: date, calendar: calendar)
@@ -4263,21 +4109,16 @@ nonisolated enum ScheduleEditorInteractionPolicy {
     }
 }
 
-/// What a dismissal asked for from outside the editor — a tap on the modal's backdrop, or a
-/// VoiceOver escape — should actually close.
+/// What an outside request (a backdrop tap or a VoiceOver escape) closes.
 nonisolated enum ScheduleEditorOutsideRequestAction: Equatable, Sendable {
     case closeDateCalendar
     case requestEditorDismissal
 }
 
 nonisolated enum ScheduleEditorDismissalPolicy {
-    /// An outside request closes the innermost thing that is open. The date field's calendar
-    /// expands inside the editor rather than on a layer of its own, so the backdrop behind it
-    /// is the editor's: left to reach the editor's own dismissal, a tap next to the calendar
-    /// threw the user out of the form — and offered to discard it on the way.
-    ///
-    /// The close button is deliberately not routed through here: pressing it is an explicit
-    /// intent to leave, whatever else happens to be open.
+    /// Closes the innermost open thing. The date calendar expands inside the editor without a
+    /// backdrop of its own, so a tap beside it would otherwise close the whole form. The close
+    /// button does not come through here: pressing it always means leaving.
     static func outsideRequest(hasOpenDateCalendar: Bool) -> ScheduleEditorOutsideRequestAction {
         hasOpenDateCalendar ? .closeDateCalendar : .requestEditorDismissal
     }
@@ -4400,7 +4241,6 @@ private struct ScheduleSearchView: View {
             .padding(.top, DPSpacing.medium)
             .padding(.bottom, DPSpacing.small)
 
-            // B4: before a search the hint shows once, in the results area.
             if let searchedQuery = model.searchedQuery {
                 HStack {
                     Text(CalendarLocalization.format("calendar.search.summary", searchedQuery, model.searchResults.count))
@@ -4471,8 +4311,6 @@ private struct ScheduleSearchView: View {
         .padding(DPSpacing.medium)
     }
 
-    /// The return key and the button both submit here, so either one hands the screen from the
-    /// keyboard to the results.
     private func performSearch() {
         isQueryFocused = false
         guard !trimmedQuery.isEmpty, !model.isSearching else { return }
@@ -4512,8 +4350,7 @@ private struct DDayModalView: View {
     @State private var isConfirmingDelete = false
     @State private var isDeleting = false
     @State private var deleteSucceeded = false
-    /// A failed delete reports its error once the confirmation has left; this modal
-    /// cannot present an alert while the confirmation covers it.
+    /// Shown once the confirmation has left; no alert can be presented while it covers this modal.
     @State private var deferredDeleteErrorMessage: String?
     @State private var isChildWorking = false
 
@@ -4659,7 +4496,6 @@ private struct DDayModalView: View {
     private func finishDeleteConfirmationDismissal() {
         isConfirmingDelete = false
         if deleteSucceeded {
-            // The confirmation has left, so the D-Day modal itself can now close.
             Task {
                 await CalendarDDayDeleteSuccessDismissalPolicy.prepareForDismiss(
                     authorizeDismiss: { onDismissabilityChange(true) },
@@ -4701,8 +4537,7 @@ private struct DDayDetailModal: View {
     }
 
     var body: some View {
-        // An info modal: the header X is its only dismiss control, so the footer exists
-        // only to carry the management actions.
+        // The header X is the only dismiss control; the footer only carries management actions.
         if canManage {
             DPModalPanel(maximumPanelHeight: maximumPanelHeight) {
                 header
@@ -4787,14 +4622,12 @@ private struct DDayDetailModal: View {
         .buttonStyle(DPOutlineButtonStyle())
 
         Button(action: delete) {
-            // A8: "Delete" stays on one line beside "Edit" rather than wrapping a letter.
             Label(CalendarLocalization.text("calendar.delete"), systemImage: "trash")
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
                 .frame(maxWidth: .infinity)
         }
-        // Delete here only opens the confirmation, so it is outlined; the red fill
-        // belongs to that confirmation's final Delete.
+        // Only opens the confirmation, so it is outlined; the red fill belongs to the final Delete.
         .buttonStyle(DPDestructiveOutlineButtonStyle())
     }
 
@@ -4825,7 +4658,6 @@ private struct DDayDetailModal: View {
         )
     }
 
-    /// B1: the same state colours as the D-Day list's counter.
     private var state: DDayListPresentation.State {
         DDayListPresentation.state(calc: item.calc)
     }
@@ -4938,7 +4770,6 @@ struct DDayRow: View {
 
     private var valueColor: Color { Self.valueColor(for: state) }
 
-    /// The counter's colour for a D-Day state: the list's counter and the detail badge's text.
     static func valueColor(for state: DDayListPresentation.State) -> Color {
         switch state {
         case .past: DPColor.textMuted
@@ -4948,8 +4779,7 @@ struct DDayRow: View {
         }
     }
 
-    /// The detail badge's fill: a light tint of the counter colour, so the coloured text
-    /// keeps its contrast on every state (never white text on yellow).
+    /// A light tint of the counter colour, so the coloured text keeps its contrast on every state.
     static func badgeFill(for state: DDayListPresentation.State) -> Color {
         state == .future ? DPColor.backgroundTertiary : valueColor(for: state).opacity(0.12)
     }
@@ -4983,14 +4813,12 @@ private struct DDayEditorView: View {
     let existing: DDayDTO?
     let maximumHeight: CGFloat
     let dismiss: () -> Void
-    /// Set when the editor is nested in the D-Day detail: `<`, the footer cancel and
-    /// outside requests return to the detail, and the header X closes the whole modal.
+    /// Set when the editor is nested in the D-Day detail; returns there.
     let onCancel: (() -> Void)?
     let dismissRequest: Int
     let onWorkingChange: (Bool) -> Void
-    /// The dismissal baseline is pinned to the same snapshot that seeded the editable state.
-    /// Recomputing it per render lets an unrelated re-render redefine "unchanged" — for a new
-    /// D-Day the fallback is a fresh `Date()` — and marks an untouched editor dirty.
+    /// The dismissal baseline is pinned to the snapshot that seeded the editable state: a new D-Day
+    /// falls back to a fresh `Date()`, so recomputing it would mark an untouched editor dirty.
     @State private var initialTitle: String
     @State private var initialDate: Date
     @State private var initialIsPrivate: Bool
@@ -5001,9 +4829,9 @@ private struct DDayEditorView: View {
     @State private var showsDiscardConfirmation = false
     @State private var discardsAfterConfirmation = false
     @State private var pendingExit: Exit = .back
-    /// A5: the name shows as invalid only once it has been edited or left.
+    /// The name shows as invalid only once it has been edited or left.
     @State private var titleTouched = false
-    /// A5: a failed save is shown above the footer buttons until the next attempt or edit.
+    /// A failed save is shown above the footer buttons until the next attempt or edit.
     @State private var saveError: String?
     @State private var isDateCalendarOpen = false
     @FocusState private var focusedField: Field?
@@ -5053,9 +4881,8 @@ private struct DDayEditorView: View {
     var body: some View {
         DPModalPanel(
             maximumPanelHeight: maximumPanelHeight,
-            // An open calendar outranks focus. Anchored at the name rather than the date, the
-            // name stays in view above it: the two fields and the calendar fit an iPhone 13
-            // mini together once the day steps step aside.
+            // Anchored at the name, not the date: once the day steps make way, the name, the date
+            // and the open calendar fit an iPhone 13 mini together.
             scrollTarget: isDateCalendarOpen ? Field.title : focusedField
         ) {
             header
@@ -5129,7 +4956,6 @@ private struct DDayEditorView: View {
                 Text("calendar.dday.date", tableName: "Calendar")
                     .font(DPTypography.label)
                     .foregroundStyle(DPColor.textSecondary)
-                // The whole box is the control, and the field emits the pick's own haptic.
                 DPDateField(
                     value: dayBinding,
                     fieldName: CalendarLocalization.text("calendar.dday.date"),
@@ -5145,8 +4971,7 @@ private struct DDayEditorView: View {
                 if isOpen { focusedField = nil }
             }
 
-            // The open calendar picks any day and has its own Today, so the steps make way for
-            // it rather than pushing the name off screen.
+            // The open calendar needs this room; the steps would push the name off screen.
             if !isDateCalendarOpen {
                 dayStepButtons
             }
@@ -5193,13 +5018,11 @@ private struct DDayEditorView: View {
         }
     }
 
-    /// The editor keeps an instant and the field speaks calendar days; a picked day moves the
-    /// instant without touching its clock, so picking the day already held changes nothing.
     private var dayBinding: Binding<DateOnly> {
         Binding(
             get: { ScheduleEditorTimePolicy.day(of: date) },
             set: {
-                // A picked day clears a failed save; the field itself owns the date haptic.
+                // The field emits its own haptic for the pick.
                 saveError = nil
                 date = ScheduleEditorTimePolicy.date(date, movedTo: $0, calendar: CalendarDateSupport.calendar)
             }
@@ -5280,8 +5103,7 @@ private struct DDayEditorView: View {
             if saved {
                 dismiss()
             } else if let message = model.errorMessage {
-                // Inline instead of the D-Day modal's alert, so the input stays in place;
-                // the model has already given the failure's haptic.
+                // Shown inline so the input stays in place; the model already emitted the haptic.
                 saveError = message
                 model.errorMessage = nil
             }

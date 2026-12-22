@@ -15,7 +15,7 @@ vi.mock('vue-router', () => ({
   useRouter: () => ({ push: mocks.push, replace: mocks.replace }),
 }))
 vi.mock('@/stores/auth', () => ({ useAuthStore: () => ({ checkAuth: mocks.checkAuth, login: vi.fn() }) }))
-vi.mock('@/composables/useKakao', () => ({ useKakao: () => ({ initKakao: vi.fn(), kakaoLogin: vi.fn() }) }))
+vi.mock('@/composables/useKakao', () => ({ useKakao: () => ({ kakaoLogin: vi.fn() }) }))
 vi.mock('@/composables/useNaver', () => ({ useNaver: () => ({ isNaverEnabled: false, naverLogin: vi.fn() }) }))
 vi.mock('@/composables/useApple', () => ({
   AppleSignInError: class extends Error {},

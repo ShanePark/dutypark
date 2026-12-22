@@ -21,7 +21,6 @@ function listParams(params: AdminMemberListParams): Record<string, unknown> {
   return query
 }
 
-/** Admin member management (`/admin/api/members`). */
 export const adminMembersApi = {
   getMembers(params: AdminMemberListParams, signal?: AbortSignal) {
     return adminClient.get<PageResponse<AdminMemberListItem>>('/members', {

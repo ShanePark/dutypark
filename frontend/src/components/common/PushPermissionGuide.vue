@@ -39,7 +39,6 @@ const isDismissed = computed(() => {
 async function checkVisibility() {
   checkDevMode()
 
-  // Only show for iOS PWA (standalone mode) or dev mode
   if (!forceShow.value && (!isIOS.value || !isStandalone.value)) {
     isVisible.value = false
     return
@@ -50,20 +49,17 @@ async function checkVisibility() {
     return
   }
 
-  // Check push support
   pushNotification.checkSupport()
   if (!forceShow.value && !pushNotification.isSupported.value) {
     isVisible.value = false
     return
   }
 
-  // Check if already granted (skip in dev mode to test UI)
   if (!forceShow.value && pushNotification.permission.value === 'granted') {
     isVisible.value = false
     return
   }
 
-  // Check if server has push enabled
   await pushNotification.checkEnabled()
   if (!forceShow.value && !pushNotification.isEnabled.value) {
     isVisible.value = false

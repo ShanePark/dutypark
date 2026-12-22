@@ -145,8 +145,7 @@ const unavailableCurrentDuty = computed(() => {
     : props.duty
 })
 
-// Sync selectedDutyType with both the selected date and duty prop.
-// The modal instance is reused across days, so date changes must also reset this state.
+// The modal instance is reused across days, so a date change must also reset this state.
 watch(
   () => [props.date.year, props.date.month, props.date.day, props.duty?.dutyType] as const,
   ([, , , dutyType]) => {
@@ -454,8 +453,7 @@ function buildScheduleData(): ScheduleSaveData {
   const startDateTime = newSchedule.value.startDateTime
     ? `${newSchedule.value.startDateTime}:00`
     : defaultDateTime
-  // An end with no time of its own on the start's own day collapses onto the start: the
-  // API rejects an end before the start, so that is how "no end time" has to be stored.
+  // The API rejects an end before the start, so a same-day end without a time becomes the start.
   const endDateTime = newSchedule.value.endDateTime
     ? effectiveEndDateTime(startDateTime, `${newSchedule.value.endDateTime}:00`)
     : defaultDateTime
@@ -626,8 +624,7 @@ function handleUploadError(message: string) {
             <X class="w-6 h-6 text-dp-text-primary" />
           </button>
         </div>
-        <!-- A reader who cannot change the duty is told it by the colour of the day in
-             the grid behind this modal, so the modal does not repeat it. -->
+        <!-- Readers see the duty as the day's colour in the grid behind, so it is not repeated. -->
         <div v-if="!isCreateMode && !isEditMode && canEditDuty && dutyTypes.length > 0" class="flex flex-wrap gap-1.5 mt-2">
           <span
             v-if="unavailableCurrentDuty"

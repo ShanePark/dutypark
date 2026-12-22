@@ -413,7 +413,6 @@ final class SocialFeatureTests: XCTestCase {
         XCTAssertFalse(modal.contains("search(page: viewModel.searchPage"), "Paging does not read the live field")
     }
 
-    /// The friend search submit is the shared primary button, like the calendar search.
     func testFriendSearchSubmitUsesThePrimaryButtonStyle() throws {
         let modal = try Self.projectSource(at: "Dutypark/Features/Social/FriendSearchModalView.swift")
         let start = try XCTUnwrap(modal.range(of: "private var searchBar: some View"))
@@ -426,7 +425,7 @@ final class SocialFeatureTests: XCTestCase {
         XCTAssertFalse(bar.contains(".opacity("), "the style owns the disabled look")
     }
 
-    /// 51: a submitted search puts the keyboard away, from the return key and the button alike,
+    /// A submitted search puts the keyboard away, from the return key and the button alike,
     /// so the results are not hidden behind it.
     func testFriendSearchSubmitDismissesTheKeyboard() throws {
         let modal = try Self.projectSource(at: "Dutypark/Features/Social/FriendSearchModalView.swift")

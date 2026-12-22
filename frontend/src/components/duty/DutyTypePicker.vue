@@ -23,9 +23,8 @@ const pickerRef = ref<HTMLDivElement | null>(null)
 const triggerRef = ref<HTMLButtonElement | null>(null)
 const isOpen = ref(false)
 const openUpward = ref(false)
-// On mobile the modal body clips absolutely-positioned menus, so the menu is
-// fixed-positioned from the trigger's viewport rect instead (the invisible
-// full-screen scrim blocks scrolling, keeping the anchor valid while open).
+// On mobile the modal body clips absolutely-positioned menus, so the menu is fixed-positioned from
+// the trigger's viewport rect; the full-screen scrim blocks scrolling, which keeps that rect valid.
 const menuStyle = ref<CSSProperties | undefined>()
 const listMaxHeight = ref<string | undefined>()
 

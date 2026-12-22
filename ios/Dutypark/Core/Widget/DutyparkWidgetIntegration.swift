@@ -4,7 +4,6 @@ import Foundation
 import WidgetKit
 #endif
 
-/// Converts the app's calendar response into the Foundation-only widget contract.
 nonisolated enum DutyparkWidgetSnapshotBuilder {
     static func make(
         accountID: MemberID,
@@ -116,8 +115,7 @@ nonisolated enum DutyparkWidgetSnapshotBuilder {
     }
 }
 
-/// Publishes cached months on app launch and refreshes the current month with the
-/// authenticated API. This keeps the widget useful before the user opens Calendar.
+/// Runs at app launch so the widget is useful before the user opens Calendar.
 @MainActor
 enum DutyparkWidgetRefreshService {
     static func syncAppLanguage(
@@ -269,8 +267,7 @@ enum DutyparkWidgetRefreshService {
             month: current.month
         )
         async let todoBoardResult: TodoBoardDTO? = try? await repository.todoBoard()
-        // Todo is an independent widget surface. Publish a successful board
-        // even when the monthly calendar/duty request below fails.
+        // Publish a successful Todo board even when the month request fails.
         let todoBoard = await todoBoardResult
         if let todoBoard,
            store.isActive(
@@ -323,8 +320,7 @@ enum DutyparkWidgetRefreshService {
                         : nil
                 }
             } catch {
-                // A holiday outage must not discard a successful calendar and
-                // duty response. Prefer the freshest cached holiday labels.
+                // Likewise, a holiday outage falls back to the cached labels.
                 holidayData = cachedMonth?.holidays.count == calendar.count
                     ? cachedMonth?.holidays
                     : nil

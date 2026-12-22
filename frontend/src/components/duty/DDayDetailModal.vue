@@ -57,7 +57,7 @@ function handleTogglePin() {
 
 const formattedDate = computed(() => (props.dday ? formatDisplayDate(props.dday.date) : ''))
 
-// Phones follow the D-Day list's colour rule (DDayList `stateClass`); desktop keeps the badges above.
+// Phones follow the D-Day list's colour rule (DDayList `stateClass`); desktop uses `ddayBadgeClass`.
 const ddayPhoneBadgeClass = computed(() => {
   if (!props.dday) return ''
   const calc = props.dday.calc
@@ -67,22 +67,17 @@ const ddayPhoneBadgeClass = computed(() => {
   return 'dday-detail-badge--future'
 })
 
-// Get D-Day badge color based on calc value
 const ddayBadgeClass = computed(() => {
   if (!props.dday) return ''
   const calc = props.dday.calc
 
   if (calc === 0) {
-    // D-DAY
     return 'dday-badge-today'
   } else if (calc < 0) {
-    // D+ (past)
     return 'dday-badge-past'
   } else if (calc <= 3) {
-    // D-1 to D-3 (upcoming)
     return `dday-badge-upcoming-${calc}`
   } else {
-    // D-4 or more
     return 'dday-badge-future'
   }
 })
@@ -198,7 +193,7 @@ const ddayBadgeClass = computed(() => {
 </template>
 
 <style scoped>
-/* B1: a 12% tint of the list's state colour, so the text keeps its contrast. */
+/* A 12% tint of the list's state colour, so the text keeps its contrast. */
 @media (max-width: 639px) {
   .dday-detail-badge {
     box-shadow: none;

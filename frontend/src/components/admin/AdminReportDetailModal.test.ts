@@ -80,6 +80,30 @@ describe('AdminReportDetailModal', () => {
     expect(renderText(tagged)).toContain(`${getVisibilityLabel('FRIENDS')} · A, B`)
   })
 
+  it('labels a tagged member whose account was deleted', () => {
+    const tagged = {
+      ...report,
+      currentScheduleSnapshot: { ...report.currentScheduleSnapshot!, tags: [{ id: 1, name: 'A' }, { id: 2, name: '' }] },
+    }
+    expect(renderText(tagged)).toContain(`${getVisibilityLabel('FRIENDS')} · A, admin.reports.detail.values.withdrawnMember`)
+  })
+
+  it('names who made each revision, a deleted account by its label and no member by its source', () => {
+    const revision = { source: 'HUMAN', editedAt: '2026-11-01T10:00:00', changedFields: ['content'] }
+    const text = renderText({
+      ...report,
+      scheduleEvidence: JSON.stringify({
+        history: [
+          { ...revision, version: 1, actorId: null, actorName: null, source: 'BASELINE' },
+          { ...revision, version: 2, actorId: 7, actorName: 'Editor' },
+          { ...revision, version: 3, actorId: 8, actorName: null },
+        ],
+      }),
+    })
+    const actors = [...text.matchAll(/versionLabel · (.+?) · /g)].map(match => match[1])
+    expect(actors).toEqual(['BASELINE', 'Editor', 'admin.reports.detail.values.withdrawnMember'])
+  })
+
   it('shows the current schedule visibility as its label, not the raw enum', () => {
     const root = mountHost(createHostWrapper(() => h(AdminReportDetailModal, {
       open: true,

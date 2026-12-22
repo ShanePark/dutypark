@@ -187,7 +187,7 @@ beforeEach(() => {
   mocks.isBlocked.mockReturnValue(false)
 })
 
-describe('DayDetailModal header (A1, A7)', () => {
+describe('DayDetailModal header', () => {
   it('shows the day in the shared display format', async () => {
     const { root } = mountModal({ canEdit: true })
     await flush()
@@ -213,7 +213,7 @@ describe('DayDetailModal header (A1, A7)', () => {
   })
 })
 
-describe('DayDetailModal footer (A1, A4)', () => {
+describe('DayDetailModal footer', () => {
   it('has no footer at all for a read-only day', async () => {
     const { root } = mountModal({ canEdit: false })
     await flush()
@@ -240,7 +240,7 @@ describe('DayDetailModal footer (A1, A4)', () => {
   })
 })
 
-describe('DayDetailModal save outcome (A5)', () => {
+describe('DayDetailModal save outcome', () => {
   it('keeps the editor open with the failure inline, then closes on success', async () => {
     const { root, created } = mountModal({ canEdit: true })
     await flush()
@@ -313,7 +313,7 @@ describe('DayDetailModal save outcome (A5)', () => {
   })
 })
 
-describe('DayDetailModal confirmations (A3)', () => {
+describe('DayDetailModal confirmations', () => {
   it('asks to remove my tag through the shared confirmation', async () => {
     mocks.confirmAction.mockResolvedValue(true)
     const { root, untagged } = mountModal({ canEdit: true })

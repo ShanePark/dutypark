@@ -1,10 +1,5 @@
 import SwiftUI
 
-/// The friend management surface used by both compact and regular iPhone layouts.
-///
-/// The web presents this content as a mobile bottom sheet. Keeping the same order and
-/// grouping here makes the trailing management area predictable: identity first, the
-/// family relationship second, and destructive actions in their own group.
 struct FriendActionSheet: View {
     let friend: DashboardFriendDetailDTO
     let close: () -> Void

@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { authApi } from '@/api/auth'
+import { resetRefreshState } from '@/api/client'
 
 const push = vi.fn()
 const currentRoute = {
@@ -11,6 +12,7 @@ const currentRoute = {
 
 let authFailureHandler: (() => void) | null = null
 let impersonationExpiredHandler: (() => void) | null = null
+let hasConfirmedSession: (() => boolean) | null = null
 
 const localStorageMock = {
   getItem: vi.fn<(key: string) => string | null>(() => null),
@@ -41,6 +43,9 @@ vi.mock('@/api/client', () => ({
   setImpersonationHandlers: vi.fn((_checker: () => boolean, handler: () => void) => {
     impersonationExpiredHandler = handler
   }),
+  setSessionChecker: vi.fn((checker: () => boolean) => {
+    hasConfirmedSession = checker
+  }),
   resetRefreshState: vi.fn(),
 }))
 
@@ -50,6 +55,9 @@ vi.mock('@/router', () => ({
     currentRoute,
   },
 }))
+
+const documentStub = { cookie: '' }
+vi.stubGlobal('document', documentStub)
 
 describe('auth store redirect handling', async () => {
   const { useAuthStore } = await import('./auth')
@@ -71,6 +79,8 @@ describe('auth store redirect handling', async () => {
     currentRoute.value.fullPath = '/duty/5?month=2'
     authFailureHandler = null
     impersonationExpiredHandler = null
+    hasConfirmedSession = null
+    documentStub.cookie = 'access_token_expires_at=0'
     localStorageMock.getItem.mockReset()
     const storage = new Map<string, string>()
     localStorageMock.getItem.mockImplementation(key => storage.get(key) ?? null)
@@ -84,6 +94,7 @@ describe('auth store redirect handling', async () => {
     vi.mocked(authApi.getStatus).mockReset()
     vi.mocked(authApi.impersonate).mockReset()
     vi.mocked(authApi.restore).mockReset()
+    vi.mocked(resetRefreshState).mockClear()
   })
 
   it('redirects auth failures back to the original page after login', () => {
@@ -180,6 +191,61 @@ describe('auth store redirect handling', async () => {
     expect(authApi.refresh).toHaveBeenCalledTimes(1)
   })
 
+  it('does not try to refresh for a visitor without a session', async () => {
+    documentStub.cookie = ''
+    vi.mocked(authApi.getStatus).mockResolvedValue(null)
+    const store = useAuthStore()
+
+    await store.initialize()
+
+    expect(store.isLoggedIn).toBe(false)
+    expect(store.sessionCheckFailed).toBe(false)
+    expect(authApi.refresh).not.toHaveBeenCalled()
+  })
+
+  it('refreshes a session whose expiry cookie arrives with the status response', async () => {
+    documentStub.cookie = ''
+    vi.mocked(authApi.getStatus)
+      .mockImplementationOnce(async () => {
+        documentStub.cookie = 'access_token_expires_at=0'
+        return null
+      })
+      .mockResolvedValueOnce(member)
+    vi.mocked(authApi.refresh).mockResolvedValue({ expiresIn: 1800 })
+    const store = useAuthStore()
+
+    await store.initialize()
+
+    expect(store.user).toEqual(member)
+  })
+
+  it('refreshes a remembered member while the server does not send the expiry cookie yet', async () => {
+    documentStub.cookie = ''
+    localStorageMock.setItem('dp-login-member', JSON.stringify(member))
+    vi.mocked(authApi.getStatus).mockResolvedValueOnce(null).mockResolvedValueOnce(member)
+    vi.mocked(authApi.refresh).mockResolvedValue({ expiresIn: 1800 })
+    const store = useAuthStore()
+
+    await store.initialize()
+
+    expect(store.user).toEqual(member)
+  })
+
+  it('confirms a session only after the startup check found a member', async () => {
+    localStorageMock.setItem('dp-login-member', JSON.stringify(member))
+    vi.mocked(authApi.getStatus).mockResolvedValue(member)
+    const store = useAuthStore()
+
+    expect(store.isLoggedIn).toBe(true)
+    expect(hasConfirmedSession?.()).toBe(false)
+
+    await store.initialize()
+    expect(hasConfirmedSession?.()).toBe(true)
+
+    authFailureHandler?.()
+    expect(hasConfirmedSession?.()).toBe(false)
+  })
+
   it('stays in guest state after a transient refresh failure and retries on reload', async () => {
     vi.mocked(authApi.getStatus).mockResolvedValueOnce(null)
     vi.mocked(authApi.refresh).mockRejectedValue({ response: { status: 500 } })
@@ -220,6 +286,17 @@ describe('auth store redirect handling', async () => {
     await reloadedStore.initialize()
     expect(reloadedStore.user).toEqual(member)
     expect(reloadedStore.sessionCheckFailed).toBe(false)
+  })
+
+  it('allows refreshes again once checkAuth confirms a new sign-in', async () => {
+    const store = useAuthStore()
+    vi.mocked(authApi.getStatus).mockResolvedValueOnce(null).mockResolvedValueOnce(member)
+
+    await store.checkAuth()
+    expect(resetRefreshState).not.toHaveBeenCalled()
+
+    await store.checkAuth()
+    expect(resetRefreshState).toHaveBeenCalledOnce()
   })
 
   it('keeps a browser with an existing explicit-login requirement in guest state on reload', async () => {

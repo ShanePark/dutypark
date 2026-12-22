@@ -23,10 +23,7 @@ class OpenAiTimeoutConfig @Autowired constructor(
     @Value("\${spring.ai.openai.chat.completions-path:/v1/chat/completions}")
     private val completionsPath: String = DEFAULT_COMPLETIONS_PATH,
 ) {
-    /**
-     * Spring AI 2 uses the official OpenAI Java client, so customize its OkHttp
-     * transport instead of providing the removed OpenAiApi bean.
-     */
+    /** Spring AI 2 uses the official OpenAI Java client, so customize its OkHttp transport. */
     @Bean
     fun openAiHttpClientBuilderCustomizer(): OpenAiHttpClientBuilderCustomizer =
         OpenAiHttpClientBuilderCustomizer { builder ->
@@ -42,9 +39,8 @@ class OpenAiTimeoutConfig @Autowired constructor(
         }
 
     /**
-     * Spring AI's common-property resolver treats a null chat key as absent but keeps an
-     * explicitly bound blank key. Normalize that edge case before auto-configuration resolves
-     * the common/chat connection so environment-provided blank overrides keep the old fallback.
+     * Spring AI treats a null chat key as absent but keeps a blank one, so a blank environment override
+     * must be replaced with the common key before auto-configuration resolves the connection.
      */
     @Bean
     fun openAiChatPropertiesFallbackPostProcessor(environment: Environment): BeanPostProcessor =
@@ -84,11 +80,9 @@ class OpenAiTimeoutConfig @Autowired constructor(
                 requestBuilder.url(rewrittenUrl)
             }
 
-            // Spring AI passes RequestOptions.timeout to the SDK for every request. That
-            // value is applied to all OkHttp phase timeout categories and would otherwise
-            // replace the separate connect/read settings configured above. Restore the phase
-            // settings at the actual call boundary; leave call timeout untouched so an
-            // explicit per-request timeout still has its documented meaning.
+            // Spring AI sends RequestOptions.timeout with every request and the SDK applies it to all OkHttp
+            // phases, replacing the connect/read settings above, so restore them here. The call timeout is
+            // left alone because an explicit per-request timeout sets it.
             val timeoutChain = chain
                 .withConnectTimeout(connectTimeoutMillis, TimeUnit.MILLISECONDS)
                 .withReadTimeout(readTimeoutMillis, TimeUnit.MILLISECONDS)

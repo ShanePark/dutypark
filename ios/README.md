@@ -28,8 +28,11 @@ never commit these values. Register the iOS bundle ID
 `io.github.shanepark.dutypark.naver` as the Naver iOS URL scheme; the SDK
 returns to `io.github.shanepark.dutypark.naver://thirdPartyLoginResult`.
 Keep the `KAKAO_NATIVE_CALLBACK_SCHEME` line from the example file so the
-Kakao URL scheme matches the app key. The app also declares the provider query
-schemes required to detect installed apps.
+Kakao URL scheme matches the app key. Native Naver login is used only when
+the Naver app is installed; `LSApplicationQueriesSchemes` declares the
+`naversearchthirdlogin` scheme for that check. KakaoTalk is not probed: the SDK
+opens it through a universal link, and when it cannot handle the login the app
+falls back to the web flow.
 
 Debug builds use a separate development identity so they install beside the
 TestFlight / App Store app: bundle ID `io.github.shanepark.dutypark.dev`
@@ -89,14 +92,15 @@ Only these new, plain creates can be persisted while offline:
 - schedules with content/title, description, visibility, and start/end times;
 - Todos with title, content, status, and due date.
 
-Tags, attachments, AI time parsing, edits, deletes, duty changes, D-Day
-changes, friend/team actions, and notification operations require a connection.
-Each queued create receives a local UUID operation ID. The ID identifies the
-local outbox entry only; it is not sent as an API idempotency header. On the
-server, duplicate creates are suppressed by content: schedule owner + content +
-description + start/end time, and Todo owner + effective status + title +
-content. Schedule visibility and Todo due date are intentionally excluded from
-that identity.
+Schedules can be queued only for the signed-in member's own calendar. Tags,
+Todo assignees, attachments, AI time parsing, edits, deletes, duty changes,
+D-Day changes, friend/team actions, and notification operations require a
+connection. Each queued create receives a local UUID operation ID. The ID
+identifies the local outbox entry only; it is not sent as an API idempotency
+header. On the server, duplicate creates are suppressed by content: schedule
+owner + content + description + start/end time, and Todo owner + effective
+status + title + content. Schedule visibility and Todo due date are
+intentionally excluded from that identity.
 The schedule save response includes `created`: `true` for a new schedule and
 `false` when an existing schedule is returned or an existing ID is updated.
 A direct duplicate create shows a notice rather than creation-success feedback.
@@ -108,13 +112,18 @@ last failure, and the next retry time. Recovery drains entries in creation
 order. Transport/decoding failures and HTTP 408, 425, 429, and 5xx responses
 use exponential backoff from five seconds up to five minutes. Validation and
 permission 4xx responses become permanent failures and require an explicit
-retry; 401 handling belongs to `SessionStore` and the authentication boundary.
+retry. A 401 stops the drain without recording a retry.
+`APIClient` refreshes the access token before a request when the token is missing
+or expires within 60 seconds. After a 401 it refreshes once and repeats the
+request once, and a 401 that remains goes to `SessionStore`, which ends the
+session. An impersonated session is never refreshed.
 Logging out or switching accounts purges that account's cache and outbox, and
 authentication-generation guards prevent in-flight work from crossing into a
 different account. Offline mode does not provide conflict-free update/delete
 sync; the server is authoritative after recovery.
 
-The implementation lives in `Dutypark/Core/Offline/` and is covered by focused
+The implementation lives in `Dutypark/Core/Offline/`, with the offline session
+in `Dutypark/Core/Auth/OfflineSessionStore.swift`, and is covered by focused
 unit tests in `DutyparkTests` (cache, outbox, session fallback, and sync
 coordinator behavior).
 
@@ -137,13 +146,15 @@ The app and the extension share the App Group from the `APP_GROUP_ID` build
 setting: `group.io.github.shanepark.dutypark` in Release and
 `group.io.github.shanepark.dutypark.dev` in Debug. Both entitlements files use
 it, and the Info.plist key `DutyparkAppGroupIdentifier` exposes it to Swift.
-The app saves monthly duty snapshots in
-that container, and the widget reads the current month's snapshot without
-its own login session or network request. Server changes become visible after
-the app next opens online and refreshes the current month, or after a calendar
-refresh. Cached months remain available across month boundaries; a month
-without saved data shows a sync prompt. Logging out clears the account's
-widget data and requests a widget reload.
+The app saves monthly snapshots (duties, holiday names, and each day's first
+schedule title and schedule count), a Todo snapshot, and the app language in
+that container, and the widgets read them without their own login session or
+network request.
+Server changes become visible after the app next opens online and refreshes the
+current month, or after a calendar or Todo refresh. Cached months remain
+available across month boundaries; a month without saved data shows a sync
+prompt. Logging out clears the account's widget data and requests a widget
+reload.
 
 Before signing for a device or TestFlight, register the App Group and enable
 it for both `io.github.shanepark.dutypark` and the extension App ID
@@ -248,8 +259,8 @@ the build's processing state and TestFlight availability in App Store Connect
 before calling a release verified. The same marketing version/build number
 cannot be uploaded twice: use an explicitly increasing `BUILD_NUMBER` for a
 second run on the same day. The script also refuses to overwrite an existing
-archive or export path, so preserve the paths for investigation or choose a
-new build/path when retrying.
+archive or export path, so preserve the paths for investigation and set a new
+`BUILD_NUMBER`, or `ARCHIVE_PATH` and `EXPORT_PATH`, when retrying.
 
 For a command preview without archiving or uploading:
 
@@ -290,8 +301,8 @@ xcodebuild -exportArchive \
 Set `ASC_KEY_ID` and `ASC_ISSUER_ID`, or pass `--key-id` and `--issuer-id`. The
 key is read from `~/.appstoreconnect/private_keys/AuthKey_<key-id>.p8` unless
 `--key-path` is given. Write the What's New text to UTF-8 files. Also write a
-one-sentence review summary of what this release changes, without the leading
-`Version x.y.z` (for example `restores tagged friends on multi-day ribbons.`).
+one-sentence review summary of what this release changes, ending with a period
+and without the leading `Version x.y.z` (for example `restores tagged friends on multi-day ribbons.`).
 The script replaces the notes' first sentence with `Version <x.y.z> <summary>`
 and keeps the rest of the notes. Then run:
 
@@ -343,14 +354,14 @@ profile photos through the authenticated profile-photo flow before generating
 tag/friend events so notification actor snapshots carry the same photo version.
 
 Korean and English capture runs use separate local demo datasets; the harness
-logs out first and signs in with the owner account for the selected locale.
+logs out first and signs in with the owner account for the selected locale,
+then signs in again as the ward admin for the Team screen.
 
 Keep raw app captures separate from App Store compositions. Produce Korean and
 English sets independently, and keep UI text/data in the real app capture.
 Image-generation tools may add only a restrained outer marketing canvas,
 mascot, or decorative sticker; they must not redraw or translate UI text,
-icons, status bars, or data. Store repository assets under
-`docs/screenshots/readme/` for the README gallery. Keep App Store raw captures,
+icons, status bars, or data. Keep App Store raw captures,
 generated artwork, and final Korean/English deliverables under
 `docs/app-store/{raw,generated,final}/`; see
 [`docs/app-store/README.md`](../docs/app-store/README.md). The current 6.9-inch
@@ -395,8 +406,9 @@ xcodebuild \
 - `Dutypark/Domain`: Shared domain types
 - `Dutypark/Features`: Screen-specific features
 - `Dutypark/Components`: Shared SwiftUI components
-- `Dutypark/Resources`: String Catalog and future app assets
-- `Dutypark/Config`: Build environment configuration
+- `Dutypark/Resources`: Shared String Catalogs, asset catalog, fonts, and launch screen (some features keep their own String Catalog in `Dutypark/Features`)
+- `Config`: Marketing version and OAuth build settings (`.xcconfig`)
+- `scripts`: Release, App Review submission, build metadata, and pagination benchmark scripts
 - `DutyparkTests`: Unit tests
 - `DutyparkUITests`: UI tests
 - `DutyparkWidgets`: Home screen WidgetKit extension
@@ -408,6 +420,6 @@ The Xcode project uses filesystem-synchronized groups. In most cases, adding fil
 
 ## Signing Status
 
-The individual Apple Developer Program membership was approved on 2026-08-14. The Team ID is `2V47G42CDS`, and the bundle identifier in the Xcode project is set to the registered Explicit App ID `io.github.shanepark.dutypark`. The Sign in with Apple, Push Notifications, and Associated Domains capabilities are enabled.
+The individual Apple Developer Program membership was approved on 2026-08-14. The Team ID is `2V47G42CDS`, and the Release bundle identifier in the Xcode project is set to the registered Explicit App ID `io.github.shanepark.dutypark` (Debug uses the `.dev` identity described above). The Sign in with Apple, Push Notifications, and Associated Domains capabilities are enabled; the entitlements also declare the App Group shared with the widgets.
 
 After switching the Xcode Development Team and Bundle ID, a generic iOS Release build with development signing succeeded. A distribution export and App Store Connect transport upload were verified on 2026-08-22 using the local Xcode account. That archive record confirms upload acceptance only; verify App Store Connect processing/validation and TestFlight availability separately before release. When releasing under an individual membership, the account holder's legal name may appear as the App Store seller name.

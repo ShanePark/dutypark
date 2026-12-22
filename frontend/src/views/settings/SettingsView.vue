@@ -16,7 +16,6 @@ const localeStore = useLocaleStore()
 const { t } = useI18n()
 const { showError, toastSuccess } = useSwal()
 
-// Push notification settings
 const pushNotification = usePushNotification()
 const togglingPush = ref(false)
 
@@ -68,7 +67,6 @@ async function initPushNotification() {
   }
 }
 
-// Theme settings
 const themeOptions = computed<{ value: ThemeMode; label: string; icon: typeof Sun }[]>(() => [
   { value: 'light', label: t('member.theme.options.light'), icon: Sun },
   { value: 'dark', label: t('member.theme.options.dark'), icon: Moon },
@@ -90,9 +88,7 @@ const localeOptions = computed(() => localeStore.supportedLocales.map((value) =>
   label: getLocaleNativeLabel(value),
 })))
 
-// Loading states
 const loading = ref(false)
-// Initialize data
 onMounted(async () => {
   loading.value = true
   try {
@@ -109,11 +105,9 @@ onMounted(async () => {
   <div class="max-w-4xl mx-auto px-4 py-6">
     <PageHeader :title="t('header.menu.settings')" :icon="Settings" show-back back-fallback="/more" />
 
-    <!-- Loading State -->
     <LoadingState v-if="loading" />
 
     <template v-else>
-      <!-- Theme Settings Section -->
       <section class="rounded-xl shadow-sm p-6 mb-4 max-sm:rounded-lg max-sm:p-4 bg-dp-bg-card border border-dp-border-primary">
         <h2 class="text-lg font-semibold mb-4 flex items-center gap-2 text-dp-text-primary">
           <Sun class="w-5 h-5 text-dp-text-secondary" />
@@ -141,7 +135,6 @@ onMounted(async () => {
         </p>
       </section>
 
-      <!-- Language Settings Section -->
       <section class="rounded-xl shadow-sm p-6 mb-4 max-sm:rounded-lg max-sm:p-4 bg-dp-bg-card border border-dp-border-primary">
         <h2 class="text-lg font-semibold mb-4 flex items-center gap-2 text-dp-text-primary">
           <Languages class="w-5 h-5 text-dp-text-secondary" />
@@ -167,7 +160,6 @@ onMounted(async () => {
         </div>
       </section>
 
-      <!-- Push Notification Settings Section -->
       <section v-if="showPushSettings" class="rounded-xl shadow-sm p-6 mb-4 max-sm:rounded-lg max-sm:p-4 bg-dp-bg-card border border-dp-border-primary">
         <h2 class="text-lg font-semibold mb-4 flex items-center gap-2 text-dp-text-primary">
           <Bell class="w-5 h-5 text-dp-text-secondary" />

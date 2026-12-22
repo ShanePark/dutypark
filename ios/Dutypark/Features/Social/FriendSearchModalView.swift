@@ -6,8 +6,7 @@ struct FriendSearchModalView: View {
     @FocusState private var focusedField: Field?
 
     let availableSize: CGSize
-    /// The hosting screen owns the send-request confirmation so it stays beside
-    /// the screen's other confirmations.
+    /// The hosting screen confirms and sends the request.
     let onSelectCandidate: (MemberPreviewDTO) -> Void
     let onDismiss: () -> Void
 
@@ -91,7 +90,6 @@ struct FriendSearchModalView: View {
                     .stroke(DPColor.borderInput, lineWidth: DPChrome.borderWidth)
             }
 
-            // Same primary submit as the calendar search; the style owns the disabled look.
             Button { search() } label: {
                 Group {
                     if viewModel.isSearching {

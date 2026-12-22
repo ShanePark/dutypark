@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-/// A1 modal dismiss rules for the Calendar, Guest and Report modals: each uses the shared
+/// Modal dismiss rules for the Calendar, Guest and Report modals: each uses the shared
 /// `DPModalHeader`; read-only modals dismiss only through its X; form and picker footers
 /// offer 취소 rather than 닫기; the nested schedule editor has `<` back and an X that closes
 /// the whole Day detail modal.

@@ -33,10 +33,8 @@ nonisolated enum CalendarDateSupport {
         }
     }
 
-    /// Builds the date-only geometry for a neighbouring month while its calendar
-    /// snapshot is not cached yet. The dates always belong to the requested month
-    /// grid, so a placeholder can never make the previous month's contents appear
-    /// under a new month label.
+    /// Date-only cells for a neighbouring month whose snapshot is not cached yet. They belong to
+    /// the requested month, so the previous month's contents never show under the new label.
     static func placeholderCells(year: Int, month: Int) -> [CalendarCell] {
         guard (1...12).contains(month),
               let firstDay = calendar.date(from: DateComponents(year: year, month: month, day: 1))
@@ -64,9 +62,8 @@ nonisolated enum CalendarDateSupport {
         }
     }
 
-    /// The API and cache keep six Sunday-first rows. Some months that begin on Sunday have a
-    /// complete previous week at the front of that data, so derive the displayed slice from
-    /// the actual dates instead of rebuilding the grid from the month alone.
+    /// The API and cache always keep six Sunday-first rows, so a month can have a full previous
+    /// week in front. Take the visible rows from the dates, not from the month alone.
     static func visibleCellRange(year: Int, month: Int, cells: [CalendarCell]) -> Range<Int> {
         let firstMonthCell = cells.firstIndex { $0.year == year && $0.month == month }
         let lastMonthCell = cells.lastIndex { $0.year == year && $0.month == month }
@@ -91,9 +88,8 @@ nonisolated enum CalendarDateSupport {
         visibleCellRange(year: year, month: month, cells: cells).count / 7
     }
 
-    /// The requested month can change before its server days arrive. Keep drawing the month
-    /// already carried by `cells` until the replacement grid is ready, rather than mistaking
-    /// the old grid's few overlapping dates for a complete week of the requested month.
+    /// The requested month can change before its server days arrive, so use the month `cells`
+    /// carry: the old grid's few overlapping dates are not a full week of the requested month.
     static func displayedCellRange(in cells: [CalendarCell]) -> Range<Int> {
         guard let displayedMonth = cells.first(where: { $0.isCurrentMonth }) else {
             return 0..<cells.count
@@ -184,7 +180,6 @@ nonisolated enum CalendarLocalization {
 }
 
 /// Layout and contrast rules mirrored from the mobile web calendar.
-/// Kept value-only so the visual contract can be covered without SwiftUI snapshots.
 nonisolated enum CalendarVisualLogic {
     private struct ScheduleClock: Equatable {
         let hour: Int
@@ -202,45 +197,33 @@ nonisolated enum CalendarVisualLogic {
     static let compactCellMinimumHeight: CGFloat = DPCalendarCellStyle.cellMinimumHeight
     /// A to-do bubble in a narrow tile keeps this many characters, as on the mobile web.
     static let cellTodoTitleLimit = 6
-    /// A cell can show three faces beside a schedule before the row stops reading as
-    /// names and starts reading as texture; the rest are counted, as on the mobile web.
+    /// The rest are counted, as on the mobile web, so the row still reads as names.
     static let maximumTagsPerCellSchedule = 3
 
-    /// The floor of a form's label column before its labels are measured: Korean labels are
-    /// short, Latin ones need room for the longest of them.
+    /// The minimum label column width before labels are measured; only Korean labels are short.
     static func formLabelWidth(locale: Locale) -> CGFloat {
         locale.language.languageCode?.identifier == "ko" ? 28 : 88
     }
 
-    /// The label column holds its widest label on one line — a label wrapped inside it read as
-    /// two labels and made its row taller than the control beside it — and never shrinks below
-    /// the floor. Whole points, so sub-point text metrics do not move every row.
+    /// Fits the widest label on one line, never narrower than the minimum. Rounded up to whole
+    /// points so sub-point text metrics do not move every row.
     static func formLabelColumnWidth(minimum: CGFloat, labelWidths: some Sequence<CGFloat>) -> CGFloat {
         max(minimum, (labelWidths.max() ?? 0).rounded(.up))
     }
 
-    /// How far a form row's content sits from the form's own leading edge: the label column and
-    /// the gap after it. Most controls belong in that column, but one does not — the date
-    /// field's expanded calendar is a seven-column grid, and a label column charged against it
-    /// leaves cells too narrow to hit. It bleeds back across exactly this much instead.
-    ///
-    /// The gap is `DPSpacing.small`, inlined because that token is main-actor isolated in this
-    /// target and this table is not.
+    /// The label column and the gap after it. The date field's expanded calendar bleeds back by
+    /// this much, because its seven columns are too narrow to hit beside the label column. The
+    /// gap is `DPSpacing.small`, inlined because that token is main-actor isolated here.
     static func formRowContentInset(labelWidth: CGFloat) -> CGFloat {
         labelWidth + 8
     }
 
-    /// A start or end row holds this height whether or not it carries a time: the time is
-    /// optional, and a row sized to whichever control it happened to hold moved every field
-    /// below it the moment a time was added. The value clears the tallest of the three — the
-    /// compact time `DatePicker` (35) — as well as the date picker (33) and the button that
-    /// adds a time (29).
+    /// Fixed so that adding the optional time does not move the fields below. The value clears
+    /// the tallest control in the row, the compact time `DatePicker` (35).
     static let scheduleDateRowHeight: CGFloat = 36
 
-    /// The month grid mirrors the web calendar: the first day contributes the start time,
-    /// the last day contributes the end time, and a midnight value is the model's
-    /// no-explicit-time sentinel. A one-day schedule can show both ends, except when they
-    /// are the same instant, in which case the start time is sufficient.
+    /// As on the web, the first day shows the start time and the last day the end time. Midnight
+    /// means no explicit time.
     static func calendarScheduleTimeText(
         start: LocalDateTimeValue,
         end: LocalDateTimeValue,
@@ -268,9 +251,8 @@ nonisolated enum CalendarVisualLogic {
         return nil
     }
 
-    /// A multi-day ribbon segment shows the start time only where it holds the true start
-    /// ("14:00~") and the end time only where it holds the true end ("~18:00"); midnight is
-    /// the no-explicit-time sentinel.
+    /// The start time shows only on the segment that holds the true start ("14:00~"), the end
+    /// time only on the one that holds the true end ("~18:00").
     static func spanSegmentTimes(
         start: LocalDateTimeValue,
         end: LocalDateTimeValue,
@@ -285,17 +267,15 @@ nonisolated enum CalendarVisualLogic {
         )
     }
 
-    /// A month tile's time line may wrap only right after a range's "~" ("12:00~" / "13:00").
-    /// Digits, ":" and "~" offer no break opportunity of their own, so without the zero-width
-    /// space a narrow tile would break the time wherever the width ran out, even inside "12:00".
+    /// Lets a time wrap only right after a range's "~" ("12:00~" / "13:00"). Without the
+    /// zero-width space a narrow tile could break it even inside "12:00".
     static func wrappableScheduleTime(_ time: String) -> String {
         guard let tilde = time.firstIndex(of: "~"), tilde != time.startIndex else { return time }
         return time.replacingCharacters(in: tilde...tilde, with: "~\u{200B}")
     }
 
-    /// The day detail follows the web schedule list: equal times collapse to one time, an
-    /// omitted end stays omitted, and an omitted start remains the explicit 00:00 side of a
-    /// range when only the end carries a time.
+    /// As in the web schedule list: equal times collapse to one, an omitted end stays omitted,
+    /// and an omitted start shows as 00:00 when only the end has a time.
     static func scheduleListTimeText(
         start: LocalDateTimeValue,
         end: LocalDateTimeValue
@@ -316,8 +296,6 @@ nonisolated enum CalendarVisualLogic {
         return "(\(startClock.text)~\(endClock.text))"
     }
 
-    /// Schedule titles and their optional time belong to one readable text flow. Keep the
-    /// separator here so the month cell and day-detail cards cannot drift apart.
     static func scheduleTitleText(content: String, time: String?, dayCounter: String? = nil) -> String {
         var result = content
         if let time, !time.isEmpty {
@@ -350,16 +328,14 @@ nonisolated enum CalendarVisualLogic {
         return lhsDate == rhsDate
     }
 
-    /// The "this month" callout only makes sense while another month is on screen. Year and
-    /// month are compared together, so the same month of another year still offers the way back.
+    /// The "this month" callout shows only while another month is on screen.
     static func showsThisMonthCallout(year: Int, month: Int, today: Date) -> Bool {
         let current = CalendarDateSupport.calendar.dateComponents([.year, .month], from: today)
         return current.year != year || current.month != month
     }
 
-    /// Midnight is the server's sentinel for a schedule without an explicitly selected time,
-    /// so it shows the date alone; a real time shows as `2026.08.22 (토) 09:30` (A7, no
-    /// seconds). An unparseable value keeps its raw text.
+    /// Midnight is the server's sentinel for no explicit time, so it shows the date alone; a
+    /// real time shows as `2026.08.22 (토) 09:30`.
     static func searchResultDateText(
         _ value: LocalDateTimeValue,
         locale: Locale = AppLocalization.locale
@@ -372,9 +348,7 @@ nonisolated enum CalendarVisualLogic {
         return DPDisplayDateFormat.dateTime(date, locale: locale)
     }
 
-    /// The pinned D-day is drawn next to the day number, where only a few characters fit,
-    /// so it carries the counter alone as the web calendar does. Its title is already
-    /// shown as a bubble on the D-day's own date.
+    /// The counter alone, because only a few characters fit next to the day number.
     static func pinnedDDayLabel(cell: DateOnly, target: DateOnly) -> String? {
         guard let cellDate = CalendarDateSupport.date(from: cell),
               let targetDate = CalendarDateSupport.date(from: target),
@@ -400,13 +374,12 @@ nonisolated enum CalendarVisualLogic {
     }
 }
 
-/// Type sizes for the dense calendar surface, kept in one place so the
-/// 375-point layout stays compact without falling below the mobile web scale.
 nonisolated struct CalendarSpanSegmentTimes: Equatable {
     let start: String?
     let end: String?
 }
 
+/// Type sizes for a 375-point layout, none below the mobile web scale.
 nonisolated enum CalendarTypography {
     static let weekday = DPCalendarCellStyle.weekdayFontSize
     static let dayNumber = DPCalendarCellStyle.dayNumberFontSize
@@ -416,8 +389,7 @@ nonisolated enum CalendarTypography {
     static let detailMetadata: CGFloat = 14
 }
 
-/// The flat D-Day list: every row has the same geometry, and a D-Day's state only
-/// changes the colour of its counter.
+/// Every row has the same height; a D-Day's state only changes the colour of its counter.
 nonisolated enum DDayListPresentation {
     enum State: Equatable {
         case past

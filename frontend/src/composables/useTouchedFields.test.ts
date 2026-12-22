@@ -4,7 +4,7 @@ import { useTouchedFields } from './useTouchedFields'
 
 type Field = 'title' | 'startDate' | 'endDate'
 
-describe('useTouchedFields (A5)', () => {
+describe('useTouchedFields', () => {
   it('shows nothing invalid on a fresh form', () => {
     const fields = useTouchedFields<Field>()
 

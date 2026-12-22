@@ -5,12 +5,10 @@ import { buildLoginRoute } from '@/utils/redirect'
 export const authGuard: NavigationGuard = async (to) => {
   const authStore = useAuthStore()
 
-  // Initialize auth state on first navigation
   if (!authStore.isInitialized) {
     await authStore.initialize()
   }
 
-  // Check authentication requirements
   if (to.meta.requiresAuth && !authStore.isLoggedIn) {
     return buildLoginRoute(to.fullPath)
   }
@@ -22,7 +20,6 @@ export const authGuard: NavigationGuard = async (to) => {
     return { name: 'dashboard', replace: true }
   }
 
-  // Check admin requirements
   if (to.meta.requiresAdmin && !authStore.isAdmin) {
     return { name: 'dashboard', replace: true }
   }

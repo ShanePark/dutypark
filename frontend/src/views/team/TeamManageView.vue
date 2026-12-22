@@ -305,7 +305,6 @@ async function swapPosition(index1: number, index2: number) {
   saving.value = true
   try {
     await teamApi.swapDutyTypePosition(teamId, dt1.id, dt2.id)
-    // Swap locally for immediate feedback
     team.value.dutyTypes[index1] = dt2
     team.value.dutyTypes[index2] = dt1
     toastSuccess(t('team.manage.messages.reorderDutyTypesSuccess'))

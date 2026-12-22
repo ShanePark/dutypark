@@ -9,6 +9,7 @@ import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.CsvSource
 import org.junit.jupiter.params.provider.ValueSource
 import org.slf4j.LoggerFactory
 import org.slf4j.MDC
@@ -106,9 +107,42 @@ class RequestLoggingFilterTest {
         }
         assertThat(events).hasSize(1)
         assertThat(events.single().formattedMessage).contains("auth.required", "<unmatched>").doesNotContain("/private", "/secret")
-        assertThat(events.single().level.toString()).isEqualTo("WARN")
+        assertThat(events.single().level).isEqualTo(Level.INFO)
         assertThat(MDC.get("requestId")).isNull()
     }
+
+    @ParameterizedTest
+    @CsvSource(
+        "auth.required,com.tistory.shanepark.dutypark.common.exceptions.AuthException",
+        "auth.unauthorized,com.tistory.shanepark.dutypark.common.exceptions.AuthException",
+        "attachment.todo.auth.required,com.tistory.shanepark.dutypark.common.exceptions.AuthException",
+        "attachment.session.auth.required,com.tistory.shanepark.dutypark.common.exceptions.AuthException",
+        "auth.refresh.invalid,",
+    )
+    fun `missing or expired session logs at info level`(errorCode: String, exceptionType: String?) {
+        assertThat(unauthorizedLevel(errorCode, exceptionType)).isEqualTo(Level.INFO)
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        "auth.login.failed,",
+        "member.visibility.forbidden,com.tistory.shanepark.dutypark.common.exceptions.AuthException",
+        "auth.refresh.invalid,com.tistory.shanepark.dutypark.common.exceptions.AuthException",
+        "auth.refresh.expired,com.tistory.shanepark.dutypark.common.exceptions.AuthException",
+        ",",
+    )
+    fun `login failure rejected refresh token and unclassified 401 stay at warn level`(errorCode: String?, exceptionType: String?) {
+        assertThat(unauthorizedLevel(errorCode, exceptionType)).isEqualTo(Level.WARN)
+    }
+
+    private fun unauthorizedLevel(errorCode: String?, exceptionType: String?): Level =
+        capture {
+            RequestLoggingFilter().doFilter(MockHttpServletRequest("GET", "/private"), MockHttpServletResponse()) { req, resp ->
+                req.setAttribute("dutypark.logging.errorCode", errorCode)
+                req.setAttribute("dutypark.logging.exceptionType", exceptionType)
+                (resp as MockHttpServletResponse).status = 401
+            }
+        }.single().level
 
     @Test
     fun `unhandled failure outcome reports 500 and preserves original throwable`() {

@@ -6,12 +6,16 @@ func homeLocalized(_ key: String, locale: Locale? = nil) -> String {
 
 enum HomeFriendCardLayout {
     static let spacing: CGFloat = 10
-    /// Reserves the line box for a friend without a team. Rendering nothing would
-    /// shorten the card, and a written placeholder would read as a team name.
+    /// Rendering nothing would shorten the card; a written placeholder would read as a
+    /// team name.
     static let blankLine = " "
     static let missingDuty = "-"
     static let dragAutoScrollDuration: TimeInterval = 0.24
     static let dragAutoScrollInterval = Duration.milliseconds(280)
+
+    nonisolated static func photoDiameter(contentWidth: CGFloat, textHeight: CGFloat) -> CGFloat {
+        min(contentWidth * 0.45, textHeight)
+    }
 
     static func teamLine(for team: String?) -> String {
         guard let team, !team.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
@@ -30,9 +34,8 @@ enum HomeFriendCardLayout {
     }
 }
 
-/// Stand-in data for laying out the loaded sections, hidden, under the loading
-/// spinner. It matches the most common loaded shape — a duty badge and no
-/// schedules — so the panels keep their height when the real dashboard arrives.
+/// Laid out hidden under the spinner so the panels keep their height when data arrives. A
+/// duty badge and no schedules is the most common loaded shape.
 enum HomeLoadingPlaceholder {
     private static let duty = DutyDTO(
         year: 2000,
@@ -244,8 +247,6 @@ struct HomeView: View {
             Group {
                 switch viewModel.myState {
                 case .idle, .loading:
-                    // Lay out the loaded section, hidden, so the spinner already
-                    // has its height and the friends panel does not jump on load.
                     myDashboardContent(HomeLoadingPlaceholder.myDashboard)
                         .hidden()
                         .accessibilityHidden(true)
@@ -842,23 +843,57 @@ private struct HomeScheduleRow: View {
     }
 }
 
+/// Places a round photo beside the text. The text alone sets the height; each of its lines
+/// is limited to one, so that height does not depend on the width.
+private struct HomeFriendCardColumns: Layout {
+    let spacing: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = proposal.replacingUnspecifiedDimensions().width
+        return CGSize(width: width, height: textHeight(of: subviews[1], width: width))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let diameter = HomeFriendCardLayout.photoDiameter(
+            contentWidth: bounds.width,
+            textHeight: textHeight(of: subviews[1], width: bounds.width)
+        )
+        subviews[0].place(
+            at: CGPoint(x: bounds.minX, y: bounds.midY),
+            anchor: .leading,
+            proposal: ProposedViewSize(width: diameter, height: diameter)
+        )
+        subviews[1].place(
+            at: CGPoint(x: bounds.minX + diameter + spacing, y: bounds.midY),
+            anchor: .leading,
+            proposal: ProposedViewSize(width: max(0, bounds.width - diameter - spacing), height: nil)
+        )
+    }
+
+    private func textHeight(of text: LayoutSubview, width: CGFloat) -> CGFloat {
+        text.sizeThatFits(ProposedViewSize(width: width, height: nil)).height
+    }
+}
+
 private struct HomeFriendCard: View {
     let friend: DashboardFriendDetailDTO
     let openCalendar: () -> Void
     let consumeDragSuppression: () -> Bool
 
     var body: some View {
-        VStack(spacing: DPSpacing.small) {
-            HStack(spacing: HomeFriendCardLayout.spacing) {
+        HomeFriendCardColumns(spacing: DPSpacing.small) {
+            GeometryReader { proxy in
                 DPProfileAvatar(
                     memberID: friend.member.id,
                     hasProfilePhoto: friend.member.hasProfilePhoto,
                     profilePhotoVersion: friend.member.profilePhotoVersion,
-                    size: 40
+                    size: proxy.size
                 )
                 .overlay { Circle().stroke(DPColor.borderPrimary) }
-                .accessibilityHidden(true)
+            }
+            .accessibilityHidden(true)
 
+            VStack(spacing: DPSpacing.small) {
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: DPSpacing.extraSmall) {
                         DPFittedMemberName(name: friend.member.name)
@@ -878,10 +913,11 @@ private struct HomeFriendCard: View {
                         .lineLimit(1)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
+                HomeFriendDutyBadge(duty: friend.duty)
             }
-            HomeFriendDutyBadge(duty: friend.duty)
         }
-        .padding(11)
+        .padding(.vertical, 11)
+        .padding(.horizontal, DPSpacing.small)
         .contentShape(Rectangle())
         .onTapGesture {
             guard !consumeDragSuppression() else { return }

@@ -1,12 +1,6 @@
 import SwiftUI
 import UIKit
 
-/// One person, drawn as a tag: their photo and their name.
-///
-/// A tag names somebody, and a bare name is slow to recognise among several. Every
-/// other surface that names a person shows their face, so tags carry one too, and
-/// they carry the same one everywhere — a member reads identically in a calendar
-/// cell, on a to-do card and in a detail sheet.
 nonisolated struct DPMemberTagItem: Identifiable, Equatable, Sendable {
     let memberID: MemberID?
     let name: String
@@ -17,8 +11,7 @@ nonisolated struct DPMemberTagItem: Identifiable, Equatable, Sendable {
     /// the chip wears a check badge and the role is spoken after the name. `nil` for a plain tag.
     let highlightRole: String?
 
-    /// Tags can arrive without a member id — a schedule remembers who tagged it by
-    /// name once that account is gone — so identity falls back to the name.
+    /// An owner known only by name has no member id, so identity falls back to the name.
     var id: String { memberID.map(String.init) ?? "name:\(name)" }
 
     init(
@@ -56,13 +49,12 @@ nonisolated struct DPMemberTagItem: Identifiable, Equatable, Sendable {
     }
 }
 
-/// How much room the surface can spare for a tag.
 nonisolated enum DPMemberTagSize: Sendable {
-    /// A calendar month cell: a few points of height, several tags competing for it.
+    /// A calendar month cell.
     case micro
-    /// A list card, where a tag sits beside other supporting text.
+    /// A list card.
     case compact
-    /// A detail sheet, where the tag is content rather than a hint.
+    /// A detail sheet.
     case regular
 
     var avatarDiameter: CGFloat {
@@ -113,8 +105,7 @@ nonisolated enum DPMemberTagSize: Sendable {
         }
     }
 
-    /// A month cell cannot hold a full name next to two others, so it shows just
-    /// enough of one to tell the tags apart. Wider surfaces show the whole name.
+    /// A month cell cannot hold a full name next to two others. `nil` shows the whole name.
     var nameCharacterLimit: Int? {
         switch self {
         case .micro: 2
@@ -124,9 +115,8 @@ nonisolated enum DPMemberTagSize: Sendable {
 }
 
 nonisolated enum DPMemberTagPresentation {
-    /// Shortens a name only when it would not fit, so a name already short enough
-    /// never gains an ellipsis it does not need. A name too long for the limit shows its
-    /// initials when it has them, as the web's `calendarTagLabel` does.
+    /// A name one character over the limit stays whole: an ellipsis would save no room. A longer
+    /// one shows its initials when it has them, as the web's `calendarTagLabel` does.
     static func displayName(_ name: String, limit: Int?) -> String {
         guard let limit, limit > 0 else { return name }
         let characters = Array(name)
@@ -142,8 +132,7 @@ nonisolated enum DPMemberTagPresentation {
         return AppLocalization.format("todo.chip.accessibilityLabel", table: "Todo", arguments: [name, role], locale: locale)
     }
 
-    /// The photo the tag draws, versioned so a changed photo defeats the year-long
-    /// cache the endpoint asks for.
+    /// Versioned so a changed photo bypasses the endpoint's year-long cache.
     static func profilePhotoURL(memberID: MemberID, version: Int64) -> URL {
         AppConfiguration.apiBaseURL
             .appending(path: "members/\(memberID)/profile-photo")
@@ -154,13 +143,10 @@ nonisolated enum DPMemberTagPresentation {
     }
 }
 
-/// Tag colours. A calendar duty fill is the same in light and dark, so a chip drawn on
-/// it uses fixed colours (the web's `rgba(255,255,255,.72)` / `#374151`).
-///
-/// The surface is the web's "A" gloss: a gradient lit slightly from above, a hairline top
-/// highlight and a faint shadow just below.
+/// A calendar duty fill is the same in light and dark, so a chip drawn on it uses fixed
+/// colours (the web's white glass and `#374151`).
 nonisolated enum DPMemberTagPalette {
-    /// Averages the web's flat `rgba(255,255,255,.72)`, so the fill contract holds.
+    /// The web's in-cell tag gradient on a duty fill.
     static let fillGradientTop = Color(white: 1, opacity: 0.84)
     static let fillGradientBottom = Color(white: 1, opacity: 0.62)
     static let fillBorder = Color(red: 31 / 255, green: 41 / 255, blue: 55 / 255).opacity(0.14)
@@ -186,8 +172,8 @@ nonisolated enum DPMemberTagPalette {
         onCalendarFill ? fillHighlight : themeHighlight
     }
 
-    /// The web's soft `0 1px 2px` shadow drawn as an unblurred capsule a point lower, so a
-    /// month of chips costs no blur passes.
+    /// The web's `0 1px 2px` shadow, drawn as an unblurred capsule a point lower so chips cost
+    /// no blur passes.
     static let shadow = Color(uiColor: UIColor { traits in
         traits.userInterfaceStyle == .dark
             ? UIColor(white: 0, alpha: 0.35)
@@ -195,8 +181,8 @@ nonisolated enum DPMemberTagPalette {
     })
     static let shadowOffset: CGFloat = 1
 
-    /// A translucent chip on a duty fill would show the shadow through itself, and a month
-    /// cell has neither the room nor the budget for one.
+    /// A chip on a duty fill is translucent and would show the shadow through itself; a month
+    /// cell has no room for one.
     static func castsShadow(size: DPMemberTagSize, onCalendarFill: Bool) -> Bool {
         !onCalendarFill && size != .micro
     }
@@ -244,9 +230,8 @@ nonisolated enum DPMemberTagPalette {
     }
 }
 
-/// The check badge an assignee's chip wears on its top-right corner, matching the web's
-/// `.member-tag-chip--assignee::after`: an accent circle overhanging the corner, ringed in
-/// the card colour so it reads as cut out of the card.
+/// The check badge on an assignee's chip, matching the web's `.member-tag-chip--assignee::after`:
+/// an accent circle overhanging the corner, ringed in the card colour.
 nonisolated enum DPMemberTagBadge {
     static let diameter: CGFloat = 14
     static let ringWidth: CGFloat = 2
@@ -258,15 +243,12 @@ nonisolated enum DPMemberTagBadge {
 }
 
 nonisolated extension DPMemberTagSize {
-    /// A card chip is only 20pt tall, so the badge sits beside the name rather than above
-    /// it; a badged chip pads its name clear of the badge instead of letting it cover the
-    /// last letters.
+    /// Keeps a badged chip's name clear of the badge, which would cover its last letters.
     func trailingPadding(badged: Bool) -> CGFloat {
         badged ? max(horizontalPadding, DPMemberTagBadge.nameClearance) : horizontalPadding
     }
 }
 
-/// A member's photo, circular, falling back to the shared profile asset.
 struct DPMemberAvatar: View {
     let item: DPMemberTagItem
     var diameter: CGFloat
@@ -282,8 +264,7 @@ struct DPMemberAvatar: View {
     }
 }
 
-/// The capsule behind a member tag: the gradient, its top highlight just inside the
-/// border, and the hard shadow when the chip casts one. The border stays with the chip.
+/// The capsule behind a member tag, without the border, which the chip draws.
 struct DPMemberTagSurface: View {
     var onCalendarFill = false
     var castsShadow = false
@@ -311,11 +292,9 @@ struct DPMemberTagSurface: View {
     }
 }
 
-/// A single member tag.
 struct DPMemberTagChip: View {
     let item: DPMemberTagItem
     var size: DPMemberTagSize = .regular
-    /// On a calendar duty fill the chip keeps fixed colours, identical in light and dark.
     var onCalendarFill = false
 
     var body: some View {
@@ -342,8 +321,8 @@ struct DPMemberTagChip: View {
                 lineWidth: DPChrome.borderWidth
             )
         }
-        // An overlay leaves the chip's size alone, so the badge overhangs the corner the
-        // way the web's ::after does instead of pushing its neighbours aside.
+        // An overlay leaves the chip's size alone, so the badge does not push its neighbours
+        // aside.
         .overlay(alignment: .topTrailing) {
             if item.highlightRole != nil {
                 DPMemberTagCheckBadge()
@@ -358,7 +337,6 @@ struct DPMemberTagChip: View {
     }
 }
 
-/// The assignee check: white on an accent circle, ringed in the card colour.
 private struct DPMemberTagCheckBadge: View {
     var body: some View {
         Image(systemName: "checkmark")
@@ -372,12 +350,8 @@ private struct DPMemberTagCheckBadge: View {
     }
 }
 
-/// Lays tags out in rows, wrapping onto the next one when a tag will not fit.
-///
-/// A calendar cell is 47pt wide on the smallest phone — narrower than two tags side by
-/// side — so a row that cannot wrap either spills over the neighbouring day or loses
-/// the tags to a clip. The web wraps in that same cell, pushing each row to its
-/// trailing edge, and this reads the same.
+/// Lays tags out in wrapping rows. A calendar cell is 47pt wide on the smallest phone,
+/// narrower than two tags, so a single row would spill into the next day or be clipped.
 struct DPMemberTagFlow: Layout {
     let spacing: CGFloat
     var alignment: HorizontalAlignment = .leading
@@ -418,8 +392,7 @@ struct DPMemberTagFlow: Layout {
         for index in subviews.indices {
             let size = subviews[index].sizeThatFits(.unspecified)
             let widthWithTag = row.indices.isEmpty ? size.width : row.width + spacing + size.width
-            // A tag wider than the whole row still gets a row of its own rather than
-            // being dropped, so an over-long name spills rather than vanishing.
+            // A tag wider than the whole row still gets a row of its own instead of being dropped.
             if !row.indices.isEmpty, widthWithTag > availableWidth {
                 rows.append(row)
                 row = Row()
@@ -434,11 +407,10 @@ struct DPMemberTagFlow: Layout {
     }
 }
 
-/// Member tags, wrapping across rows and trailing a `+N` once the count is capped.
 struct DPMemberTagChips: View {
     let items: [DPMemberTagItem]
     var size: DPMemberTagSize = .regular
-    /// How many tags to draw before collapsing the rest into a count. `nil` draws all.
+    /// Tags drawn before the rest collapse into a `+N`. `nil` draws all.
     var limit: Int?
     var alignment: HorizontalAlignment = .leading
     var onCalendarFill = false

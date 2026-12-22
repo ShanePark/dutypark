@@ -313,7 +313,6 @@ class ProfilePhotoServiceTest : DutyparkIntegrationTest() {
         )
         val loginMember = loginMember(member)
 
-        // Track the directory for cleanup
         val profileDir = storagePathResolver.getStorageRoot().resolve("PROFILE/${member.id}")
         createdDirectories.add(profileDir)
 
@@ -326,7 +325,6 @@ class ProfilePhotoServiceTest : DutyparkIntegrationTest() {
         assertThat(updatedMember.profilePhotoPath).startsWith("PROFILE/${member.id}/")
         assertThat(updatedMember.profilePhotoPath).endsWith(".png")
 
-        // Verify files exist
         val originalPath = storagePathResolver.getStorageRoot().resolve(updatedMember.profilePhotoPath!!)
         assertThat(Files.exists(originalPath)).isTrue()
 
@@ -371,7 +369,6 @@ class ProfilePhotoServiceTest : DutyparkIntegrationTest() {
         val profileDir = storagePathResolver.getStorageRoot().resolve("PROFILE/${member.id}")
         createdDirectories.add(profileDir)
 
-        // When - First upload
         val firstImage = createTestPngImage()
         val firstFile = MockMultipartFile("file", "first.png", "image/png", firstImage)
         profilePhotoService.setProfilePhoto(loginMember, firstFile)
@@ -381,7 +378,6 @@ class ProfilePhotoServiceTest : DutyparkIntegrationTest() {
         var updatedMember = memberRepository.findById(member.id!!).orElseThrow()
         assertThat(updatedMember.profilePhotoVersion).isEqualTo(6)
 
-        // When - Second upload
         val secondImage = createTestPngImage()
         val secondFile = MockMultipartFile("file", "second.png", "image/png", secondImage)
         profilePhotoService.setProfilePhoto(loginMember, secondFile)
@@ -404,7 +400,6 @@ class ProfilePhotoServiceTest : DutyparkIntegrationTest() {
         val profileDir = storagePathResolver.getStorageRoot().resolve("PROFILE/${member.id}")
         createdDirectories.add(profileDir)
 
-        // Upload first photo
         val firstImage = createTestPngImage()
         val firstFile = MockMultipartFile("file", "first.png", "image/png", firstImage)
         profilePhotoService.setProfilePhoto(loginMember, firstFile)
@@ -415,7 +410,6 @@ class ProfilePhotoServiceTest : DutyparkIntegrationTest() {
         val firstPhotoPath = firstMember.profilePhotoPath!!
         val firstOriginalPath = storagePathResolver.getStorageRoot().resolve(firstPhotoPath)
 
-        // When - Upload second photo
         val secondImage = createTestPngImage()
         val secondFile = MockMultipartFile("file", "second.png", "image/png", secondImage)
         profilePhotoService.setProfilePhoto(loginMember, secondFile)
@@ -426,10 +420,8 @@ class ProfilePhotoServiceTest : DutyparkIntegrationTest() {
         assertThat(updatedMember.profilePhotoPath).isNotNull
         assertThat(updatedMember.profilePhotoPath).isNotEqualTo(firstPhotoPath)
 
-        // Old files should be deleted
         assertThat(Files.exists(firstOriginalPath)).isFalse()
 
-        // New files should exist
         val newOriginalPath = storagePathResolver.getStorageRoot().resolve(updatedMember.profilePhotoPath!!)
         assertThat(Files.exists(newOriginalPath)).isTrue()
     }
@@ -446,7 +438,6 @@ class ProfilePhotoServiceTest : DutyparkIntegrationTest() {
         val profileDir = storagePathResolver.getStorageRoot().resolve("PROFILE/${member.id}")
         createdDirectories.add(profileDir)
 
-        // Upload photo first
         val imageBytes = createTestPngImage()
         val file = MockMultipartFile("file", "test.png", "image/png", imageBytes)
         profilePhotoService.setProfilePhoto(loginMember, file)
@@ -480,7 +471,6 @@ class ProfilePhotoServiceTest : DutyparkIntegrationTest() {
         val profileDir = storagePathResolver.getStorageRoot().resolve("PROFILE/${member.id}")
         createdDirectories.add(profileDir)
 
-        // Upload photo first (version becomes 1)
         val imageBytes = createTestPngImage()
         val file = MockMultipartFile("file", "test.png", "image/png", imageBytes)
         profilePhotoService.setProfilePhoto(loginMember, file)
@@ -490,7 +480,6 @@ class ProfilePhotoServiceTest : DutyparkIntegrationTest() {
         val memberWithPhoto = memberRepository.findById(member.id!!).orElseThrow()
         assertThat(memberWithPhoto.profilePhotoVersion).isEqualTo(1)
 
-        // When - delete photo (version becomes 2)
         profilePhotoService.deleteProfilePhoto(loginMember)
         em.flush()
         em.clear()

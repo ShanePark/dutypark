@@ -10,8 +10,6 @@ const sources = import.meta.glob(
   { query: '?raw', import: 'default', eager: true },
 ) as Record<string, string>
 
-// ---------------------------------------------------------------- comment stripping
-
 const blank = (text: string) => text.replace(/[^\n]/g, ' ')
 
 // Characters after which a `/` starts a regular expression rather than a division.
@@ -124,8 +122,6 @@ function stripComments(path: string, source: string): string {
 
 const lineOf = (source: string, index: number) => source.slice(0, index).split('\n').length
 
-// ---------------------------------------------------------------- message keys
-
 const KEY_CALL = /(?<![\w$.])(\$t|t|te|translateGlobal|i18n\.global\.t|i18n\.global\.te)\(\s*/g
 const QUOTED = `(?:'[^'\\\\\\n]*'|"[^"\\\\\\n]*"|\`[^\`\\\\$]*\`)`
 // A whole first argument that is one literal, or a ternary between two literals.
@@ -169,8 +165,6 @@ function isMessage(messages: unknown, key: string): boolean {
 /** Literal keys known to be missing, per source. Only for defects tracked elsewhere; fix rather than add. */
 const KNOWN_MISSING_KEYS: Record<string, { reason: string; keys: string[] }> = {}
 
-// ---------------------------------------------------------------- Hangul
-
 const HANGUL_RUN = /[\u1100-\u11FF\u3130-\u318F\uAC00-\uD7A3]+/g
 
 /** Lines that still contain Hangul once comments are removed: string literals, regexes or template text. */
@@ -205,8 +199,6 @@ const HANGUL_ALLOWLIST: Record<string, { reason: string; runs: string[] }> = {
     runs: ['으로', '로'],
   },
 }
-
-// ---------------------------------------------------------------- tests
 
 describe('source scanning', () => {
   it('finds literal keys in calls, ternaries and <i18n-t>', () => {

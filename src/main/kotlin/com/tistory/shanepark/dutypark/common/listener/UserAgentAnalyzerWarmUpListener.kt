@@ -7,7 +7,7 @@ import org.springframework.context.event.EventListener
 import org.springframework.stereotype.Component
 import kotlin.concurrent.thread
 
-/** Builds the user agent analyzer off the request path so the first session list request does not pay for it. */
+/** Building the user agent analyzer takes about a second, so do it before the first session list request. */
 @Component
 class UserAgentAnalyzerWarmUpListener {
 

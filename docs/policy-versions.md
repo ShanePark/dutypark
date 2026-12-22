@@ -13,4 +13,4 @@ Terms of Service (`TERMS`), the Privacy Policy (`PRIVACY`) and the AI schedule p
   "This English version is provided for convenience. If it differs from the Korean version, the Korean version prevails."
 - Clients request `?locale=ko|en` on `GET /api/policies/current`, `GET /api/policies/{type}` and
   `GET|PUT /api/consents/ai-schedule-parsing`. A missing locale means Korean, and English falls back to Korean
-  for versions without `content_en` (versions published before `V2.2.64`).
+  for versions without `content_en` (versions already superseded when `V2.2.64` translated the then-current ones).

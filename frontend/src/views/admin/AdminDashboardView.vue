@@ -54,8 +54,6 @@ function navigate(state: AdminMemberListState, memberId: number | null = openMem
   router.replace({ query })
 }
 
-// List
-
 const members = ref<AdminMemberListItem[]>([])
 const totalElements = ref(0)
 const totalPages = ref(0)
@@ -98,8 +96,6 @@ async function fetchMembers() {
 
 const filtered = computed(() => hasMemberListFilters(listState.value))
 
-// Search
-
 const searchText = ref(listState.value.q)
 let searchTimer: ReturnType<typeof setTimeout> | null = null
 
@@ -140,8 +136,6 @@ function changePageSize(size: number) {
   navigate({ ...listState.value, size, page: 0 })
 }
 
-// Stats
-
 const summary = ref<AdminMemberSummary | null>(null)
 const summaryFailed = ref(false)
 
@@ -163,8 +157,6 @@ function applyStat(key: AdminMemberStatKey) {
   searchText.value = next.q
   navigate(next)
 }
-
-// Detail drawer
 
 const memberDetail = ref<AdminMemberDetail | null>(null)
 const isDetailLoading = ref(false)
@@ -225,8 +217,6 @@ async function goToMemberSchedule(memberId: number) {
   await router.push({ name: 'duty', params: { id: String(memberId) } })
 }
 
-// Suspension
-
 const isSuspensionWorking = ref(false)
 const suspendTarget = ref<AdminMemberRef | null>(null)
 const suspendError = ref<string | null>(null)
@@ -277,8 +267,6 @@ async function handleUnsuspendMember(member: AdminMemberRef) {
   }
 }
 
-// Password
-
 const showPasswordModal = ref(false)
 const passwordTargetMember = ref<AdminMemberRef | null>(null)
 const newPassword = ref('')
@@ -328,8 +316,6 @@ async function handleChangePassword() {
     changingPassword.value = false
   }
 }
-
-// Wiring
 
 watch(listKey, () => {
   if (authStore.isAdmin) fetchMembers()

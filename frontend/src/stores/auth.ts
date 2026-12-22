@@ -3,12 +3,18 @@ import { ref, computed } from 'vue'
 import type { AxiosError } from 'axios'
 import type { LoginMember, LoginDto } from '@/types'
 import { authApi } from '@/api/auth'
-import { setAuthFailureHandler, setImpersonationHandlers, resetRefreshState } from '@/api/client'
+import { hasRefreshableSession } from '@/api/accessTokenExpiry'
+import { loadImpersonationExpiresAt, saveImpersonationExpiresAt } from '@/api/impersonationExpiry'
+import {
+  setAuthFailureHandler,
+  setImpersonationHandlers,
+  setSessionChecker,
+  resetRefreshState,
+} from '@/api/client'
 import router from '@/router'
 import { buildLoginRoute } from '@/utils/redirect'
 
 const USER_CACHE_KEY = 'dp-login-member'
-const IMPERSONATION_EXPIRES_KEY = 'dp-impersonation-expires'
 const EXPLICIT_LOGIN_REQUIRED_KEY = 'dp-session-recovery-login-required'
 
 function isTransientSessionError(error: unknown): boolean {
@@ -50,23 +56,6 @@ function saveExplicitLoginRequired(required: boolean) {
   localStorage.removeItem(EXPLICIT_LOGIN_REQUIRED_KEY)
 }
 
-function loadImpersonationExpiresAt(): number | null {
-  try {
-    const cached = localStorage.getItem(IMPERSONATION_EXPIRES_KEY)
-    return cached ? parseInt(cached, 10) : null
-  } catch {
-    return null
-  }
-}
-
-function saveImpersonationExpiresAt(expiresAt: number | null) {
-  if (expiresAt === null) {
-    localStorage.removeItem(IMPERSONATION_EXPIRES_KEY)
-    return
-  }
-  localStorage.setItem(IMPERSONATION_EXPIRES_KEY, expiresAt.toString())
-}
-
 export const useAuthStore = defineStore('auth', () => {
   const user = ref<LoginMember | null>(loadCachedUser())
   const isLoading = ref(false)
@@ -74,7 +63,6 @@ export const useAuthStore = defineStore('auth', () => {
   const sessionCheckFailed = ref(false)
   const impersonationExpiresAt = ref<number | null>(loadImpersonationExpiresAt())
 
-  // Impersonation state derived from user's JWT token
   const isImpersonating = computed(() => user.value?.isImpersonating ?? false)
 
   const isLoggedIn = computed(() => user.value !== null)
@@ -115,7 +103,10 @@ export const useAuthStore = defineStore('auth', () => {
         }
       }
 
-      if (!status) {
+      // The status response adds the expiry cookie to sessions older than the cookie, so without
+      // it there is nothing to refresh. A remembered member is tried anyway: during a deployment the
+      // previous server version still answers, and it does not send the cookie.
+      if (!status && (hasRefreshableSession() || user.value)) {
         try {
           await authApi.refresh()
           resetRefreshState()
@@ -208,7 +199,6 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   function handleImpersonationExpired() {
-    // Clear impersonation state and redirect to login
     // The restore API requires valid access token which is already expired
     impersonationExpiresAt.value = null
     saveImpersonationExpiresAt(null)
@@ -217,10 +207,11 @@ export const useAuthStore = defineStore('auth', () => {
     router.push(buildLoginRoute(router.currentRoute.value.fullPath))
   }
 
-  // Register auth failure handler with API client
   setAuthFailureHandler(handleAuthFailure)
 
-  // Register impersonation handlers with API client
+  // Until the startup check completes, `user` is only the member cached by the last visit.
+  setSessionChecker(() => isInitialized.value && isLoggedIn.value)
+
   setImpersonationHandlers(
     () => isImpersonating.value,
     handleImpersonationExpired
@@ -230,6 +221,8 @@ export const useAuthStore = defineStore('auth', () => {
     isLoading.value = true
     try {
       user.value = await authApi.getStatus()
+      // Apple sign-in ends here without a page load, so an earlier rejected refresh is still remembered.
+      if (user.value) resetRefreshState()
       isInitialized.value = true
       saveCachedUser(user.value)
       sessionCheckFailed.value = false
@@ -254,12 +247,10 @@ export const useAuthStore = defineStore('auth', () => {
     try {
       const response = await authApi.impersonate(targetMemberId)
 
-      // Calculate and save expiration time
       const expiresAt = Date.now() + response.expiresIn * 1000
       impersonationExpiresAt.value = expiresAt
       saveImpersonationExpiresAt(expiresAt)
 
-      // Refresh user info after impersonation (includes isImpersonating from JWT)
       user.value = await authApi.getStatus()
       saveCachedUser(user.value)
       sessionCheckFailed.value = false
@@ -274,11 +265,9 @@ export const useAuthStore = defineStore('auth', () => {
     try {
       await authApi.restore()
 
-      // Clear impersonation expiration
       impersonationExpiresAt.value = null
       saveImpersonationExpiresAt(null)
 
-      // Refresh user info after restore (isImpersonating will be false)
       user.value = await authApi.getStatus()
       saveCachedUser(user.value)
       sessionCheckFailed.value = false

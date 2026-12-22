@@ -4,33 +4,27 @@
    without this, dark: utilities would follow prefers-color-scheme. */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* ====================================
-   Font Face Declarations
-   ==================================== */
+/* Font Face Declarations */
 
 @font-face {
     font-family: 'NexonMaplestory';
-    src: url('./assets/fonts/MaplestoryOTFLight.woff') format('woff');
+    src: url('./assets/fonts/MaplestoryOTFLight.woff2') format('woff2');
     font-weight: 100 500;
     font-style: normal;
 }
 
 @font-face {
     font-family: 'NexonMaplestory';
-    src: url('./assets/fonts/MaplestoryOTFBold.woff') format('woff');
+    src: url('./assets/fonts/MaplestoryOTFBold.woff2') format('woff2');
     font-weight: 600 900;
     font-style: normal;
 }
 
-/* ====================================
-   Dutypark Design Tokens
-   ==================================== */
+/* Dutypark Design Tokens */
 
 @theme {
-    /* Fonts */
     --font-sans: 'NexonMaplestory', system-ui, -apple-system, sans-serif;
 
-    /* Semantic palette from Dutypark tokens */
     --color-dp-bg-primary: var(--dp-bg-primary);
     --color-dp-bg-secondary: var(--dp-bg-secondary);
     --color-dp-bg-tertiary: var(--dp-bg-tertiary);
@@ -43,9 +37,7 @@
     --color-dp-text-primary: var(--dp-text-primary);
     --color-dp-text-secondary: var(--dp-text-secondary);
     --color-dp-text-muted: var(--dp-text-muted);
-    /* Inverse follows the current theme surface contrast. */
     --color-dp-text-inverse: var(--dp-text-inverse);
-    /* On-dark is fixed bright text for strong/overlay backgrounds. */
     --color-dp-text-on-dark: var(--dp-text-on-dark);
     --color-dp-text-on-dark-strong: var(--dp-text-on-dark-strong);
     --color-dp-text-on-dark-soft: var(--dp-text-on-dark-soft);
@@ -101,7 +93,6 @@
     --color-dp-duty-fallback: var(--dp-duty-fallback);
     --color-dp-duty-type-fallback: var(--dp-duty-type-fallback);
 
-    /* Kakao OAuth */
     --color-kakao: #fee500;
     --color-kakao-text: #000000;
     --color-naver: #03c75a;
@@ -109,17 +100,13 @@
 }
 
 @layer base {
-/* ====================================
-   Dark Mode CSS Variables
-   ==================================== */
+/* Theme CSS Variables */
 
 :root {
-    /* Light mode (default) */
     --dp-bg-primary: #ffffff;
     --dp-bg-secondary: #f9fafb;
     --dp-bg-tertiary: #f3f4f6;
-    /* Hover wash must stay distinguishable from bg-primary/secondary/tertiary
-       so hovers read on every surface tier. */
+    /* Must stay distinguishable from bg-primary, secondary and tertiary in both themes. */
     --dp-bg-hover: #e5e7eb;
     --dp-bg-card: #ffffff;
     --dp-bg-input: #ffffff;
@@ -208,8 +195,7 @@
     --dp-overlay-transparent: rgba(0, 0, 0, 0);
     --dp-overlay-blur: 4px;
     --dp-chip-on-dark-bg: rgba(255, 255, 255, 0.9);
-    /* Member tag chip gloss. The sheen is a translucent overlay, so a chip's own
-       background-color (and its hover colour) shows through underneath. */
+    /* Translucent, so a chip's own background and hover colour show through. */
     --dp-tag-chip-sheen: linear-gradient(180deg, rgb(255 255 255 / 0) 0%, rgb(15 23 42 / 0.05) 100%);
     --dp-tag-chip-highlight: rgb(255 255 255 / 0.95);
     --dp-tag-chip-drop: 0 1px 2px rgb(15 23 42 / 0.08), 0 1px 1px rgb(15 23 42 / 0.04);
@@ -223,12 +209,9 @@
 }
 
 .dark {
-    /* Dark mode */
     --dp-bg-primary: #111827;
     --dp-bg-secondary: #1f2937;
     --dp-bg-tertiary: #374151;
-    /* Hover wash must stay distinguishable from bg-primary/secondary/tertiary
-       so hovers read on every surface tier. */
     --dp-bg-hover: #4b5563;
     --dp-bg-card: #1f2937;
     --dp-bg-input: #374151;
@@ -327,9 +310,7 @@
     --dp-duty-type-fallback: var(--dp-bg-tertiary);
 }
 
-/* ====================================
-   Base Styles
-   ==================================== */
+/* Base Styles */
 
 body {
     @apply min-h-screen antialiased;
@@ -339,7 +320,6 @@ body {
     transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-/* Dark mode transition for smoother theme switching */
 html {
     /* Keep centered content in place when a modal locks body scrolling. */
     scrollbar-gutter: stable;
@@ -350,18 +330,14 @@ html.dark {
     color-scheme: dark;
 }
 
-/* Vue Cloak */
 [v-cloak] {
     @apply hidden;
 }
 }
 
 @layer components {
-/* ====================================
-   Component Classes
-   ==================================== */
+/* Component Classes */
 
-/* Buttons */
 .btn {
     @apply inline-flex items-center justify-center px-4 py-2 font-medium rounded-lg transition-all duration-200;
 }
@@ -381,7 +357,6 @@ html.dark {
     @apply hover:bg-dp-surface-strong-hover;
 }
 
-/* Cards */
 .card {
     @apply rounded-lg;
     background-color: var(--dp-bg-card);
@@ -393,7 +368,6 @@ html.dark {
     @apply p-4;
 }
 
-/* Form Controls */
 .form-control {
     @apply w-full px-3 py-2 rounded-lg focus:border-transparent;
     background-color: var(--dp-bg-input);
@@ -426,7 +400,6 @@ html.dark {
     color: var(--dp-text-secondary);
 }
 
-/* Friend Cards */
 .friend-card {
     @apply relative cursor-pointer;
     background-color: transparent;
@@ -441,7 +414,6 @@ html.dark {
     background-color: var(--dp-bg-tertiary);
 }
 
-/* D-Day Badge Colors */
 .dday-badge-today {
     background: linear-gradient(135deg, var(--dp-danger), var(--dp-danger-hover));
     color: var(--dp-text-on-dark);
@@ -486,7 +458,6 @@ html.dark {
     }
 }
 
-/* Friend section - prevent hover effects while sorting */
 .friend-section-sorting .friend-card:hover {
     background-color: inherit;
 }
@@ -497,14 +468,12 @@ html.dark {
     }
 }
 
-/* Modal */
 .modal-overlay {
     @apply fixed inset-0 flex justify-center bg-dp-overlay-dark/35;
     align-items: center;
     backdrop-filter: blur(var(--dp-overlay-blur));
-    /* A soft keyboard shrinks the visual viewport but not the layout viewport that
-       `inset: 0` resolves against, so `useVisualViewport` supplies the visible box
-       while a modal is open. Without it the fallbacks reproduce `inset: 0`. */
+    /* A soft keyboard shrinks only the visual viewport, which `inset: 0` ignores, so
+       `useVisualViewport` supplies the visible box while a modal is open. */
     top: var(--dp-viewport-offset-top, 0px);
     bottom: auto;
     height: var(--dp-viewport-height, 100%);
@@ -631,7 +600,7 @@ html.dark {
     @apply justify-center;
 }
 
-/* A5: a save failure shown right before `.modal-actions`, so the user's input stays put. */
+/* A save failure shown right before `.modal-actions`, so the user's input stays put. */
 .modal-inline-error {
     @apply flex items-start gap-1.5 px-4 pt-3 text-sm flex-shrink-0;
     color: var(--dp-danger);
@@ -698,7 +667,6 @@ html.dark {
     }
 }
 
-/* Footer navigation selection states */
 .footer-nav-active {
     background-color: var(--dp-footer-active-bg);
     color: var(--dp-text-on-dark);
@@ -724,7 +692,6 @@ html.dark {
     -webkit-text-fill-color: var(--dp-text-on-dark-strong);
 }
 
-/* Schedule Tags */
 .schedule-tag {
     @apply text-[8px] sm:text-xs px-1.5 py-px rounded-full whitespace-nowrap inline-block;
     @apply shadow-sm font-medium;
@@ -733,41 +700,34 @@ html.dark {
     color: var(--dp-text-secondary);
 }
 
-/* Duty Type Button (in DayDetailModal) */
 .duty-type-btn {
     transition: all 0.15s ease;
     border: 1px solid var(--dp-border-secondary);
 }
 
-/* Selected state */
 .duty-type-btn-selected {
     border-color: var(--dp-accent) !important;
     box-shadow: 0 0 0 1px var(--dp-accent), 0 0 0 3px var(--dp-accent-ring);
 }
 
-/* Utility Classes */
 .hover-bg-light {
     transition: all 0.15s ease;
 }
 
-/* Interactive hover effect for clickable items */
 .hover-interactive {
     transition: all 0.15s ease;
 }
 
-/* For buttons whose colors come from inline :style — filter/shadow/transform
-   still apply on top of inline background/border, unlike hover:bg-* classes. */
+/* For buttons with inline :style colors, which hover:bg-* classes cannot override. */
 .hover-lift {
     transition: all 0.15s ease;
 }
 
-/* Close button hover effect */
 .hover-close-btn {
     transition: all 0.15s ease;
     border-radius: 9999px;
 }
 
-/* A1: the leading back control of a nested modal editor, styled like the close button. */
 .modal-back-btn {
     @apply inline-flex items-center justify-center p-2 flex-shrink-0 cursor-pointer;
     transition: all 0.15s ease;
@@ -775,30 +735,25 @@ html.dark {
     color: var(--dp-text-primary);
 }
 
-/* Icon button hover effect */
 .hover-icon-btn {
     transition: all 0.15s ease;
 }
 
-/* Card selection hover effect */
 .hover-card-select {
     transition: all 0.15s ease;
 }
 
-/* Danger hover effect (for delete buttons) */
 .hover-danger {
     transition: all 0.15s ease;
 }
 
-/* Calendar Navigation Buttons */
 .calendar-nav-btn {
     transition: all 0.15s ease;
     color: var(--dp-text-secondary);
 }
 
-/* Calendar month capsule: previous / year-month / next as one control. Each arrow keeps
-   the capsule's full height as its tap area but shows a soft circle, so the segments read
-   as separate buttons on touch screens that never hover. */
+/* Calendar month capsule. Each arrow's tap area is the capsule's full height; the soft circle marks it
+   as a separate button on touch screens, which never hover. */
 .calendar-nav-group {
     display: inline-flex;
     align-items: stretch;
@@ -824,7 +779,6 @@ html.dark {
     cursor: pointer;
 }
 
-/* A fixed size keeps it round inside the narrower compact segments. */
 .calendar-nav-arrow::before {
     content: "";
     position: absolute;
@@ -888,9 +842,8 @@ html.dark {
     background-color: var(--dp-accent-bg-hover);
 }
 
-/* The duty header has to fit the member identity, month controls and search slot on
-   narrow screens, so its year-month label tightens below the sm breakpoint. The arrows
-   stay square: a narrower segment pushes the circle off-centre from the capsule's end. */
+/* The duty header is tight on phones, so its year-month label shrinks. The arrows keep their width: a
+   narrower one pushes the circle off-centre from the capsule's end. */
 .calendar-nav-group-compact .calendar-nav-month {
     min-width: 0;
     font-size: 1rem;
@@ -929,8 +882,7 @@ html.dark {
     }
 }
 
-/* Phone-width duty header search: the month capsule leaves no room for a field, so a
-   single icon in the same card style opens the search modal instead. */
+/* On phones the month capsule leaves no room for a search field, so this icon opens the search modal. */
 .duty-header-search-icon {
     display: flex;
     flex-shrink: 0;
@@ -952,7 +904,6 @@ html.dark {
     color: var(--dp-accent);
 }
 
-/* "This month" speech bubble, pinned below the year-month button */
 .this-month-bubble {
     position: absolute;
     top: calc(100% + 0.125rem);
@@ -997,8 +948,7 @@ html.dark {
     }
 }
 
-/* Tail sits near the left edge and points up at the year-month text; its centre (0.75rem)
-   is what `left` on the bubble aligns with the label */
+/* The tail's centre (0.75rem) is what `left` on the bubble aligns with the label. */
 .this-month-bubble-tail {
     position: absolute;
     left: 0.5rem;
@@ -1041,9 +991,7 @@ html.dark {
     }
 }
 
-/* ====================================
-   Color Picker (Pickr)
-   ==================================== */
+/* Color Picker (Pickr) */
 
 .color-picker-wrapper {
     @apply flex flex-col gap-2;
@@ -1053,11 +1001,8 @@ html.dark {
     @apply w-full max-w-[300px] rounded-lg;
 }
 
-/* ====================================
-   Friend Request Cards
-   ==================================== */
+/* Friend Request Cards */
 
-/* Received friend request card (blue theme) */
 .friend-request-received {
     background-color: var(--dp-accent-bg);
     border: 1px solid var(--dp-accent-border);
@@ -1067,7 +1012,6 @@ html.dark {
     color: var(--dp-text-primary);
 }
 
-/* Sent friend request card (amber theme) */
 .friend-request-sent {
     background-color: var(--dp-warning-bg);
     border: 1px solid var(--dp-warning-border);
@@ -1077,9 +1021,7 @@ html.dark {
     color: var(--dp-text-primary);
 }
 
-/* ====================================
-   Duty Calendar Focus Animation
-   ==================================== */
+/* Duty Calendar Focus Animation */
 
 @keyframes focus-pulse {
     0%, 100% {
@@ -1100,9 +1042,7 @@ html.dark {
     outline-color: color-mix(in srgb, var(--dp-warning) 85%, var(--dp-bg-card)) !important;
 }
 
-/* ====================================
-   Duty Quick Input Buttons
-   ==================================== */
+/* Duty Quick Input Buttons */
 
 .duty-quick-btn {
     position: relative;
@@ -1143,7 +1083,7 @@ html.dark {
     }
 }
 
-/* Current duty type for focused day - only style */
+/* The focused day's current duty type */
 .duty-quick-btn-active .duty-quick-btn-inner {
     box-shadow:
         0 2px 4px rgba(0, 0, 0, 0.1),
@@ -1153,9 +1093,7 @@ html.dark {
         0 0 0 3px var(--dp-warning);
 }
 
-/* ====================================
-   Markdown Prose Styles
-   ==================================== */
+/* Markdown Prose Styles */
 
 .prose p {
     @apply my-3;
@@ -1220,20 +1158,14 @@ html.dark {
 }
 }
 
-/* Interaction states that paint over utilities.
-   Utilities outrank @layer components, so a component state rule loses to a plain utility on the
-   same element: `.hover-interactive:hover` could not replace `bg-dp-bg-tertiary`. A state rule
-   that sets a property its element's base rules leave to utilities or inline styles therefore
-   lives here, after Tailwind's own utilities: `.x:hover` (0,2,0) beats `bg-*` (0,1,0) and wins
-   the tie with `hover:bg-*` on source order. Base rules stay in @layer components.
-   style.test.ts (G4) enforces this. */
+/* State rules for properties that the base rules leave to utilities or inline styles. Utilities outrank
+   @layer components, so `.x:hover` there would lose to a plain `bg-*` on the same element.
+   style.test.ts enforces this. */
 @layer utilities {
-/* Buttons */
 .btn-primary:disabled {
     @apply cursor-not-allowed opacity-50;
 }
 
-/* Form Controls */
 .form-control:focus {
     @apply ring-2 ring-dp-accent;
 }
@@ -1262,7 +1194,6 @@ html.dark {
     background-color: var(--dp-bg-tertiary);
 }
 
-/* Duty Type Button (in DayDetailModal) */
 .duty-type-btn:not(.duty-type-btn-selected):hover {
     background-color: var(--dp-bg-hover);
     border-color: var(--dp-border-hover);
@@ -1270,7 +1201,6 @@ html.dark {
     box-shadow: var(--dp-shadow-sm);
 }
 
-/* Hover helpers */
 .hover-bg-light:hover {
     background-color: var(--dp-bg-hover);
 }
@@ -1278,8 +1208,7 @@ html.dark {
 .hover-interactive:hover {
     background-color: var(--dp-bg-hover);
     transform: translateY(-1px);
-    /* brightness still applies when an inline :style background overrides
-       the background-color above */
+    /* Still visible when an inline :style background overrides the background-color above. */
     filter: brightness(0.97);
 }
 
@@ -1346,9 +1275,7 @@ html.dark {
     background-color: var(--dp-bg-hover);
 }
 
-/* Calendar Navigation */
-/* Hover only on real pointers — on touch it sticks after a tap and the arrow
-   keeps looking pressed until something else is tapped */
+/* On touch, hover sticks after a tap and the arrow would keep looking pressed. */
 @media (hover: hover) and (pointer: fine) {
     .calendar-nav-btn:hover {
         background-color: var(--dp-bg-hover);
@@ -1402,12 +1329,10 @@ html.dark {
     outline-offset: 2px;
 }
 
-/* Duty quick buttons */
 .duty-quick-btn:hover .duty-quick-btn-inner {
     filter: brightness(1.1);
 }
 
-/* Prose */
 .prose tbody tr:hover {
     background-color: var(--dp-bg-hover);
 }
@@ -1417,7 +1342,6 @@ html.dark {
    Unlayered so they beat the vendors' own unlayered CSS. Only rules that name a
    .sortable-, .pcr-, .pickr, .swal2- or .colored-toast class belong here. */
 
-/* Sortable (Drag & Drop) */
 .sortable-ghost {
     @apply opacity-100 outline outline-2 outline-dp-accent -outline-offset-2 shadow-lg rounded-lg;
     background-color: var(--dp-accent-bg);
@@ -1433,7 +1357,6 @@ html.dark {
     @apply border-dp-accent-border shadow-sm;
 }
 
-/* Pickr */
 .pickr {
     @apply relative;
 }
@@ -1449,7 +1372,6 @@ html.dark {
     display: none !important;
 }
 
-/* Monolith theme adjustments */
 .pickr .pcr-app.monolith {
     @apply rounded-lg shadow-md;
 }
@@ -1462,9 +1384,7 @@ html.dark {
     height: 112px !important;
 }
 
-/* ====================================
-   SweetAlert2 Custom Styles
-   ==================================== */
+/* SweetAlert2 Custom Styles */
 
 /* Toasts share the full-screen container but show no backdrop, so only dialogs frost. */
 body:not(.swal2-toast-shown) .swal2-container {
@@ -1539,7 +1459,6 @@ body:not(.swal2-toast-shown) .swal2-container {
     box-shadow: 0 0 0 3px rgba(107, 114, 128, 0.2), 0 1px 2px rgba(0, 0, 0, 0.05);
 }
 
-/* Toast styles */
 .swal2-popup.swal2-toast {
     @apply rounded-xl shadow-md py-2.5 px-4;
     min-width: auto;
@@ -1552,7 +1471,7 @@ body:not(.swal2-toast-shown) .swal2-container {
     @apply text-sm font-medium;
 }
 
-/* Toast container z-index. Toasts start below the app header (h-12, sm:h-14) so they never cover the bell. */
+/* Toasts start below the app header (h-12, sm:h-14) so they never cover the bell. */
 .swal2-container.swal2-top-end {
     z-index: 99999 !important;
     padding: 1rem !important;
@@ -1630,9 +1549,8 @@ div.swal2-popup.swal2-toast.colored-toast-success .swal2-title::before {
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
-/* Mobile web parity: phone-only overrides (docs/design/mobile-web-parity.md).
-   Keep these two blocks last and unlayered: an unlayered rule beats every layer, so they
-   override the component classes and any utility on the same element.
+/* Mobile web parity: phone-only overrides.
+   Keep these two blocks last and unlayered, so they beat every layer and any utility on the same element.
    Desktop (>= 640px) must stay pixel-identical, so nothing here may leak past 639px. */
 
 @media (min-width: 640px) {
@@ -1659,13 +1577,11 @@ div.swal2-popup.swal2-toast.colored-toast-success .swal2-title::before {
         text-overflow: ellipsis;
     }
 
-    /* W2 */
     .modal-container {
         border-radius: 1rem;
         border: 1px solid var(--dp-border-primary);
     }
 
-    /* A1 */
     .modal-header {
         min-height: 56px;
     }
@@ -1694,7 +1610,6 @@ div.swal2-popup.swal2-toast.colored-toast-success .swal2-title::before {
         opacity: 0.5;
     }
 
-    /* A4 footers */
     .modal-actions,
     .modal-actions-compact {
         background-color: var(--dp-bg-modal) !important;
@@ -1763,9 +1678,8 @@ div.swal2-popup.swal2-toast.colored-toast-success .swal2-title::before {
         cursor: not-allowed;
     }
 
-    /* Equal footer halves: a long label wraps between words instead of clipping,
-       like the SweetAlert rule below. The tighter inline padding keeps
-       "Permanently" whole beside an icon at 360px. */
+    /* Equal footer halves: a long label wraps between words instead of clipping. The tighter inline padding
+       keeps "Permanently" whole beside an icon at 360px. */
     .modal-actions .m-btn-wrap {
         padding: 0.5rem;
         white-space: normal;
@@ -1774,7 +1688,7 @@ div.swal2-popup.swal2-toast.colored-toast-success .swal2-title::before {
         line-height: 1.25;
     }
 
-    /* W1/A3: SweetAlert confirmations. Every selector excludes toasts. */
+    /* SweetAlert confirmations. Every selector excludes toasts. */
     .swal2-popup:not(.swal2-toast) {
         width: min(340px, 100vw - 2rem) !important;
         min-width: 0;
@@ -1798,7 +1712,6 @@ div.swal2-popup.swal2-toast.colored-toast-success .swal2-title::before {
         /* Every button carries the cancel outline's 1px border so the equal halves stay equal. */
         border: 1px solid transparent;
         padding-inline: 0.75rem;
-        /* A label too long for its half wraps between words instead of being cut off. */
         white-space: normal;
         word-break: keep-all;
         overflow-wrap: anywhere;

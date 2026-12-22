@@ -2,8 +2,6 @@ import Combine
 import SwiftUI
 import UIKit
 
-/// The shape used by a profile avatar. Most member surfaces use a circle, while
-/// portrait rails use a rounded rectangle to match the card's crop.
 nonisolated enum DPProfileAvatarShape: Sendable {
     case circle
     case roundedRectangle(cornerRadius: CGFloat)
@@ -12,12 +10,8 @@ nonisolated enum DPProfileAvatarShape: Sendable {
 nonisolated enum DPProfileAvatarPresentation {
     static let defaultAssetName = "DefaultProfile"
 
-    /// `hasProfilePhoto` comes from the same member/actor payload as the ID. A
-    /// false value is authoritative for this render, so photo-less members do
-    /// not create a request that can only end in a 404. A missing value means
-    /// the payload is older than this contract, so it remains fetchable and a
-    /// real photo can still win. A later payload with a new photo (and its
-    /// version) changes the view task identity and retries.
+    /// A false `hasProfilePhoto` skips a request that can only end in a 404. A missing
+    /// value means an older payload without the field, so the photo is still requested.
     static func profilePhotoURL(
         memberID: MemberID?,
         hasProfilePhoto: Bool?,
@@ -33,11 +27,8 @@ nonisolated enum DPProfileAvatarPresentation {
     }
 }
 
-/// Loads profile photos independently from SwiftUI's lazy view lifetime.
-///
-/// A lazy container can cancel an image request while a card is being
-/// materialized. The loader deliberately does not remember failures, so the
-/// next appearance of the same avatar can request the same URL again.
+/// A lazy container can cancel a request while a card is being materialized, so
+/// failures are not remembered and the next appearance requests the URL again.
 @MainActor
 final class DPProfileImageLoader: ObservableObject {
     typealias DataLoader = @Sendable (URL) async throws -> Data
@@ -57,7 +48,6 @@ final class DPProfileImageLoader: ObservableObject {
         self.dataLoader = dataLoader
     }
 
-    /// Requests the supplied URL, retrying a transient transport failure once.
     /// Only successful, decodable responses are cached.
     func load(_ url: URL?) async {
         guard !Task.isCancelled else { return }
@@ -98,9 +88,8 @@ final class DPProfileImageLoader: ObservableObject {
                 image = loadedImage
                 return
             } catch {
-                // A cancelled task must stop immediately. A cancellation error
-                // from a still-active request is treated as transient and gets
-                // the one bounded retry below.
+                // A cancellation error can arrive while this request is still active; it
+                // counts as transient and gets the one retry below.
                 guard !Task.isCancelled, activeRequestID == requestID else {
                     return
                 }
@@ -144,9 +133,8 @@ final class DPProfileImageLoader: ObservableObject {
     }
 }
 
-/// The signed-in account's photo. The login payload carries no photo, so the root
-/// learns it from the account's own profile and hands it down to surfaces that draw
-/// the account among other members.
+/// The signed-in account's photo. The login payload carries no photo, so the root view
+/// takes it from the account's own profile.
 nonisolated struct DPAccountProfilePhoto: Equatable, Sendable {
     let hasProfilePhoto: Bool
     let profilePhotoVersion: Int64
@@ -157,9 +145,8 @@ extension EnvironmentValues {
     @Entry var dpAccountProfilePhoto: DPAccountProfilePhoto?
 }
 
-/// A profile image with one app-wide fallback. The fallback intentionally does
-/// not include a member initial: names remain text next to the avatar, while
-/// the generated silhouette keeps every profile surface visually consistent.
+/// The fallback image deliberately has no member initial: the name is shown as text
+/// next to the avatar.
 struct DPProfileAvatar: View {
     let memberID: MemberID?
     let hasProfilePhoto: Bool?

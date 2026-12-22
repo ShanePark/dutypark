@@ -474,8 +474,7 @@ function getSubtitle(friend: TaggableFriend) {
   border-radius: 9999px;
 }
 
-/* Three portraits plus a peek of the next one always fit the visible rail, so the
-   sideways scroll is discoverable, and cards never grow past a comfortable size. */
+/* Three portraits plus a peek of the next one always fit, so the sideways scroll is discoverable. */
 .friend-tag-selector__card {
   --friend-card-width: clamp(
     var(--friend-card-min),
@@ -553,8 +552,8 @@ function getSubtitle(friend: TaggableFriend) {
   color: var(--dp-accent);
 }
 
-/* An empty element collapses, so the blank slot of a team-less friend needs its one line
-   reserved explicitly; 1.2em matches the line box this font-size and line-height produce. */
+/* An empty element collapses, so reserve a line for a friend without a team; 1.2em matches the line
+   box. */
 .friend-tag-selector__card-team {
   overflow: hidden;
   min-height: 1.2em;
@@ -604,8 +603,8 @@ function getSubtitle(friend: TaggableFriend) {
   right: 0.25rem;
 }
 
-/* Touch users flick the rail, so the arrows only earn their space on pointer devices,
-   and they stay out of the portraits until the pointer or keyboard reaches the rail. */
+/* Touch users flick the rail. With a mouse, the arrows stay off the portraits until the pointer or
+   keyboard reaches the rail. */
 @media (hover: hover) and (pointer: fine) {
   .friend-tag-selector__rail-nav {
     display: inline-flex;

@@ -22,7 +22,6 @@ class MemberServiceIntegrationTest : DutyparkIntegrationTest() {
     @Test
     fun `Search member with sorting and filtering`() {
         val viewer = TestData.member
-        // Given - create members without team assignment
         val member1 = memberRepository.save(Member("xshane", "xshane_email", "pass"))
         val member2 = memberRepository.save(Member("xjenny", "xjenny_email", "pass"))
         val member3 = memberRepository.save(Member("xjohn", "xjohn_email", "pass"))
@@ -40,11 +39,9 @@ class MemberServiceIntegrationTest : DutyparkIntegrationTest() {
             assertThat(it.teamId).isNull()
         }
 
-        // verify exact match
         val searchXjohn = memberService.searchMembersToInviteTeam(page, "xjohn", viewer.id!!)
         assertThat(searchXjohn.content.map { it.id }).containsExactly(member3.id)
 
-        // verify partial match
         val searchHan = memberService.searchMembersToInviteTeam(page, "han", viewer.id!!)
         assertThat(searchHan.content.map { it.id }).containsExactly(member1.id)
     }

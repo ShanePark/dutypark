@@ -61,7 +61,7 @@ class HolidayControllerTest : RestDocsTest() {
                         parameterWithName("month").description("Month")
                     ),
                     responseFields(
-                        fieldWithPath("[]").description("Days of the requested calendar month"),
+                        fieldWithPath("[]").description("Days of the 42-day calendar view for the requested month, including days of the neighbouring months"),
                         fieldWithPath("[].[]").description("Holiday List"),
                         fieldWithPath("[].[].dateName").description("Holiday Name"),
                         fieldWithPath("[].[].isHoliday").description("Is it a Holiday"),

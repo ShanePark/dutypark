@@ -4,8 +4,8 @@ nonisolated enum SessionClientType: String, Codable, Equatable, Sendable {
     case browser = "BROWSER"
     case iosApp = "IOS_APP"
 
-    /// Sessions created before the server started sending the marker, and markers this app build does
-    /// not know yet, must keep rendering as browser sessions instead of failing the whole decode.
+    /// Markers this app build does not know yet must decode as browser sessions
+    /// instead of failing the whole list.
     init(from decoder: any Decoder) throws {
         let raw = try? decoder.singleValueContainer().decode(String.self)
         self = raw.flatMap(SessionClientType.init(rawValue:)) ?? .browser
@@ -30,8 +30,7 @@ nonisolated struct SettingsRefreshToken: Codable, Equatable, Identifiable, Senda
     let isCurrentLogin: Bool?
     var clientType: SessionClientType?
 
-    /// The server marker is optional on the wire until the backend change ships, so absent values
-    /// resolve to a browser session.
+    /// Sessions created before the server started sending the marker have none.
     var resolvedClientType: SessionClientType { clientType ?? .browser }
 
     private enum CodingKeys: String, CodingKey {

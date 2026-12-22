@@ -70,7 +70,7 @@ function footer(root: HostNode): HostNode {
 }
 
 describe('DDayDetailModal', () => {
-  it('shows the date in the shared display format (A7)', async () => {
+  it('shows the date in the shared display format', async () => {
     const { root } = mountModal()
     await nextTick()
     expect(hostText(root)).toContain('2026.11.14 (토)')
@@ -83,7 +83,7 @@ describe('DDayDetailModal', () => {
     [4, 'soon'],
     [14, 'soon'],
     [15, 'future'],
-  ])('gives D%s the list colour state %s on phones (B1)', async (calc, state) => {
+  ])('gives D%s the list colour state %s on phones', async (calc, state) => {
     const { root } = mountModal({ calc })
     await nextTick()
     const badge = findHostNode(root, hasClass('dday-detail-badge'))
@@ -91,7 +91,7 @@ describe('DDayDetailModal', () => {
     expect(classOf(badge!)).toContain(`dday-detail-badge--${state}`)
   })
 
-  it('keeps tinted phone badges readable, with no white text on yellow (B1)', () => {
+  it('keeps tinted phone badges readable, with no white text on yellow', () => {
     const phone = ddayDetailModalSource.slice(ddayDetailModalSource.indexOf('@media (max-width: 639px)'))
     expect(phone).toMatch(/\.dday-detail-badge--soon\s*\{[^}]*color: var\(--dp-warning-hover\)/)
     expect(phone).toMatch(/\.dday-detail-badge--urgent\s*\{[^}]*color: var\(--dp-danger-hover\)/)
@@ -112,7 +112,7 @@ describe('DDayDetailModal', () => {
     expect(ddayDetailModalSource).toMatch(/class="m-hidden relative inline-flex h-6 w-11/)
   })
 
-  it('keeps edit and delete in the footer but drops the phone close (A1)', async () => {
+  it('keeps edit and delete in the footer but drops the phone close', async () => {
     const { root } = mountModal({ canEdit: true })
     await nextTick()
     const node = footer(root)
@@ -123,7 +123,7 @@ describe('DDayDetailModal', () => {
     expect(classOf(close!)).toContain('m-hidden')
   })
 
-  it('has no phone footer when the reader cannot manage the D-Day (A1)', async () => {
+  it('has no phone footer when the reader cannot manage the D-Day', async () => {
     const { root } = mountModal({ canEdit: false })
     await nextTick()
     expect(classOf(footer(root))).toContain('m-hidden')

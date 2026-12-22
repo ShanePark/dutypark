@@ -11,9 +11,8 @@ nonisolated enum ReportLocalization {
     }
 }
 
-/// The one client-side rule of the report form: `OTHER` has no fixed meaning, so it
-/// only says something once the reporter writes it down. The server enforces the same
-/// rule with `report.detail.required`.
+/// `OTHER` has no fixed meaning, so it says something only once the reporter writes a
+/// detail. The server enforces the same rule with `report.detail.required`.
 nonisolated enum ReportSubmissionPolicy {
     static let detailLimit = 500
 
@@ -43,8 +42,8 @@ final class ReportViewModel: ObservableObject {
     @Published var alsoBlock = false
     @Published private(set) var isSubmitting = false
     @Published private(set) var didSubmit = false
-    /// Whether the accepted report also blocked the reported member. Snapshotting the
-    /// toggle keeps the outcome true to what the server was actually asked to do.
+    /// Whether the accepted report also blocked the member. Taken from the request, so
+    /// the outcome matches what the server was asked to do.
     @Published private(set) var didBlock = false
     @Published var errorMessage: String?
 
@@ -86,8 +85,8 @@ final class ReportViewModel: ObservableObject {
             && ReportSubmissionPolicy.canSubmit(reason: reason, detail: detail)
     }
 
-    /// Picker and toggle bindings call these methods so a repeated value assignment is
-    /// silent while every committed choice still gets one selection tick.
+    /// Picker and toggle bindings call these methods; a repeated value assignment is
+    /// silent.
     func selectReason(_ reason: ReportReason) {
         guard self.reason != reason else { return }
         self.reason = reason
@@ -134,8 +133,8 @@ final class ReportViewModel: ObservableObject {
     }
 }
 
-/// Blocking from the member calendar overflow menu. Kept apart from `ReportViewModel`
-/// because it is bound to a member rather than to one report form.
+/// Blocking from the member calendar overflow menu, bound to a member, not to one report
+/// form.
 @MainActor
 final class MemberBlockViewModel: ObservableObject {
     @Published private(set) var isBlocking = false

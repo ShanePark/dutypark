@@ -1,7 +1,5 @@
 import SwiftUI
 
-/// The tail of the "this month" callout: a slender pointer that climbs from the capsule to
-/// the month label sitting in the navigation bar above it.
 private struct DPThisMonthCalloutTail: Shape {
     nonisolated func path(in rect: CGRect) -> Path {
         Path { path in
@@ -13,9 +11,9 @@ private struct DPThisMonthCalloutTail: Shape {
     }
 }
 
-/// The labelled speech bubble that returns a month-capsule header to the current month,
-/// matching the web calendar's. Hosts lay it over the top of their body, below the 44pt
-/// navigation bar, with `verticalOffset` and `tailCenter`, so the bar keeps its native height.
+/// The speech bubble that returns a month-capsule header to the current month. Hosts lay it over
+/// the top of their body, below the 44pt navigation bar, with `verticalOffset` and `tailCenter`,
+/// so the bar keeps its native height.
 ///
 /// The month change owns its haptic, so the callout itself stays silent.
 struct DPThisMonthCallout: View {
@@ -29,22 +27,19 @@ struct DPThisMonthCallout: View {
     // whatever the label reads.
     nonisolated static let tailCenter: CGFloat = hitInsetX + tailInset + tailWidth / 2
 
-    // The web calendar draws the tail near the leading edge of the bubble.
     private static let capsuleHeight: CGFloat = 20
     private nonisolated static let tailInset: CGFloat = 8
     private nonisolated static let tailWidth: CGFloat = 12
     private static let tailHeight: CGFloat = 6
     // Overlap that keeps the tail and the capsule reading as one shape.
     private static let tailOverlap: CGFloat = 2
-    // The capsule is shorter than a touch target, so it takes what room the bar leaves
-    // around itself; a taller hit area would only reach past the bar, which passes on
-    // nothing it does not draw.
+    // Shorter than a touch target: a taller hit area would only reach into the navigation bar,
+    // which does not pass touches on.
     private nonisolated static let hitInsetX: CGFloat = 6
     private static let hitInsetY: CGFloat = 6
 
-    // Keep the callout's upper-left corner fixed while giving its label and hit area ten
-    // percent more room toward the lower-right. A transform leaves the layout footprint
-    // unchanged, so the tail stays where the host aligned it.
+    // A transform from the upper-left corner leaves the layout footprint unchanged, so the tail
+    // stays where the host aligned it.
     private static let scale: CGFloat = 1.1
 
     var body: some View {

@@ -1,13 +1,10 @@
 import SwiftUI
 
-/// The one year/month picker modal (B5): `DPModalHeader`, a year stepper, a
-/// 4-column month grid and the footer [취소][이번 달]. Present it inside
-/// `DPModalOverlay`; the host owns the data, so selection runs through async
-/// closures and the modal closes once they finish.
+/// The year/month picker modal, presented inside `DPModalOverlay`. The host owns the
+/// data, so selection runs through async closures and the modal closes once they finish.
 ///
-/// Feedback: the year stepper ticks `.selection`, the footer buttons tick on
-/// press through their button styles, and the month grid stays silent so the
-/// host's `onSelect` decides whether the committed month change gives feedback.
+/// The month grid gives no haptic: the host's `onSelect` decides whether the committed
+/// month change gives feedback.
 struct DPMonthPickerModal: View {
     struct Labels {
         let title: String
@@ -20,7 +17,6 @@ struct DPMonthPickerModal: View {
         let nextYear: (Int) -> String
     }
 
-    /// The compact panel never takes more than this share of the overlay's height.
     static let maximumPanelHeightRatio: CGFloat = 0.9
 
     let selectedYear: Int

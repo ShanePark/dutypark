@@ -6,6 +6,7 @@ import com.tistory.shanepark.dutypark.attachment.domain.enums.AttachmentContextT
 import com.tistory.shanepark.dutypark.attachment.repository.AttachmentRepository
 import com.tistory.shanepark.dutypark.attachment.service.StoragePathResolver
 import com.tistory.shanepark.dutypark.common.exceptions.BadRequestException
+import com.tistory.shanepark.dutypark.member.accountdeletion.worker.AccountDeletionDatabaseCleaner
 import com.tistory.shanepark.dutypark.member.domain.entity.Member
 import com.tistory.shanepark.dutypark.member.domain.enums.MemberStatus
 import com.tistory.shanepark.dutypark.report.domain.dto.ChangeReportDecisionRequest
@@ -28,6 +29,7 @@ import com.tistory.shanepark.dutypark.report.domain.enums.ReportTargetType
 import com.tistory.shanepark.dutypark.report.repository.ContentReportRepository
 import com.tistory.shanepark.dutypark.schedule.domain.entity.Schedule
 import com.tistory.shanepark.dutypark.schedule.repository.ScheduleRepository
+import com.tistory.shanepark.dutypark.schedule.service.ScheduleRevisionService
 import com.tistory.shanepark.dutypark.todo.domain.entity.Todo
 import com.tistory.shanepark.dutypark.todo.repository.TodoRepository
 import org.assertj.core.api.Assertions.assertThat
@@ -73,6 +75,12 @@ class AdminReportServiceIntegrationTest : DutyparkIntegrationTest() {
 
     @Autowired
     lateinit var pathResolver: StoragePathResolver
+
+    @Autowired
+    lateinit var revisionService: ScheduleRevisionService
+
+    @Autowired
+    lateinit var accountCleaner: AccountDeletionDatabaseCleaner
 
     @Test
     fun `find reports lists open reports oldest first and then closed reports newest first`() {
@@ -671,6 +679,31 @@ class AdminReportServiceIntegrationTest : DutyparkIntegrationTest() {
         assertThrows<NoSuchElementException> { adminReportService.findSnapshotPhoto(report.id) }
     }
 
+    @Test
+    fun `detail of a changed schedule lists the tagged members with their current names`() {
+        val tagged = memberRepository.save(Member("tagged", "tagged@duty.park", "pass"))
+        val former = memberRepository.save(Member("former", "former@duty.park", "pass"))
+        val schedule = saveSchedule(TestData.member2)
+        val report = saveReport(targetType = ReportTargetType.SCHEDULE, targetId = schedule.id.toString(), scheduleVersion = 0)
+        val before = revisionService.capture(schedule)
+        schedule.addTag(tagged)
+        schedule.addTag(former)
+        revisionService.recordChange(schedule, before, LoginMember(id = TestData.member2.id!!, name = TestData.member2.name))
+        flushAndClear()
+        reload(tagged).name = "tagged-now"
+        accountCleaner.clean(listOf(former.id!!), emptyList())
+        flushAndClear()
+
+        val detail = objectMapper.readTree(objectMapper.writeValueAsString(adminReportService.findReport(report.id)))
+
+        val snapshot = detail["currentScheduleSnapshot"]
+        assertThat(snapshot.propertyNames()).containsExactlyInAnyOrder(
+            "content", "displayContent", "description", "startDateTime", "endDateTime", "visibility",
+            "ownerMemberId", "tags", "attachments")
+        assertThat(snapshot["tags"]).isEqualTo(objectMapper.readTree(
+            """[{"id":${tagged.id},"name":"tagged-now"},{"id":${former.id},"name":""}]"""))
+    }
+
     private fun admin() = LoginMember(id = TestData.admin.id!!, email = TestData.admin.email, name = TestData.admin.name,
         isAdmin = true)
 
@@ -692,6 +725,7 @@ class AdminReportServiceIntegrationTest : DutyparkIntegrationTest() {
         detail: String? = null,
         contentSnapshot: String = "이름: ${reported.name}\n프로필 사진: 없음(version 0)",
         status: ReportStatus = ReportStatus.OPEN,
+        scheduleVersion: Long? = null,
     ): ContentReport {
         val report = ContentReport(
             reporter = reload(reporter),
@@ -703,6 +737,7 @@ class AdminReportServiceIntegrationTest : DutyparkIntegrationTest() {
             contentSnapshot = contentSnapshot,
             reporterName = reporter.name,
             reportedMemberName = reported.name,
+            scheduleVersion = scheduleVersion,
         )
         report.status = status
         return contentReportRepository.save(report)

@@ -9,22 +9,6 @@ DutyPark Server REST API
 
 == Authentication
 
-=== Login (Bearer Token)
-
-operation::auth/login-token[]
-
-==== Login [Unauthorized]
-
-operation::auth/login-token-unauthorized[]
-
-=== Login Status
-
-operation::auth/status[]
-
-==== Login Status [Unauthenticated]
-
-operation::auth/status-unauthenticated[]
-
 === Refresh Token
 
 operation::auth/refresh[]
@@ -36,10 +20,6 @@ operation::auth/refresh-unauthorized[]
 === Logout
 
 operation::auth/logout[]
-
-=== Change Password
-
-operation::auth/change-password[]
 
 == Dashboard
 
@@ -56,6 +36,10 @@ operation::dashboard/my-unauthorized[]
 operation::dashboard/friends[]
 
 == Member
+
+=== Update My Name
+
+operation::members/update-name[]
 
 === Calendar Visibility
 
@@ -175,7 +159,8 @@ other visible types continue normally. Restoring the type resumes those days.
 Calendar lookup materializes missing pattern dates as `Duty` rows without
 overwriting existing dates. Pattern update or deletion takes effect from today
 in Asia/Seoul and deletes every duty from today onward, including manual
-entries, before the new pattern is materialized on the next lookup.
+entries, before the new pattern is materialized on the next lookup. An update
+identical to the current pattern changes nothing.
 ====
 
 === Update My Weekly Duty Pattern
@@ -188,10 +173,10 @@ operation::duty-pattern/delete-mine[]
 
 [NOTE]
 ====
-Duty and weekly-pattern mutation endpoints can return HTTP `409` with code
-`common.concurrentUpdate` when another update holds the member lock or the
-bounded transaction cannot finish in time. Clients should refresh the current
-state before retrying.
+Duty and weekly-pattern mutation endpoints, and duty lookups that first have to
+save pattern duties, can return HTTP `409` with code `common.concurrentUpdate`
+when another update holds the member lock or the bounded transaction cannot
+finish in time. Clients should refresh the current state before retrying.
 ====
 
 == Team Duty Types
@@ -236,6 +221,26 @@ operation::todos/get-list[]
 
 operation::todos/get-completed-list[]
 
+=== GET Board
+
+operation::todos/get-board[]
+
+=== GET List by Status
+
+operation::todos/get-by-status[]
+
+=== GET Calendar
+
+operation::todos/get-calendar[]
+
+=== GET Due
+
+operation::todos/get-due[]
+
+=== GET Overdue
+
+operation::todos/get-overdue[]
+
 === CREATE
 
 operation::todos/create[]
@@ -264,6 +269,14 @@ operation::todos/assignees[]
 
 operation::todos/update-position[]
 
+=== UPDATE-POSITIONS by Status
+
+operation::todos/update-positions-by-status[]
+
+=== CHANGE-STATUS
+
+operation::todos/change-status[]
+
 === COMPLETE
 
 operation::todos/complete[]
@@ -275,6 +288,10 @@ operation::todos/reopen[]
 === DELETE
 
 operation::todos/delete[]
+
+=== DELETE Completed
+
+operation::todos/delete-completed[]
 
 == D-Day
 
@@ -404,6 +421,18 @@ operation::reports/create-self[]
 
 operation::reports/create-detail-required[]
 
+=== My Reports
+
+operation::reports/my-list[]
+
+=== Cancel Report
+
+operation::reports/cancel[]
+
+==== Cancel Report [Not Open]
+
+operation::reports/cancel-not-open[]
+
 == Inquiries
 
 === Create Inquiry
@@ -462,7 +491,7 @@ operation::push/vapid-public-key[]
 
 operation::push/subscribe[]
 
-==== Subscribe [Unauthorized]
+==== Subscribe [Forbidden]
 
 operation::push/subscribe-unauthorized[]
 
@@ -470,7 +499,7 @@ operation::push/subscribe-unauthorized[]
 
 operation::push/unsubscribe[]
 
-==== Unsubscribe [Unauthorized]
+==== Unsubscribe [Forbidden]
 
 operation::push/unsubscribe-unauthorized[]
 

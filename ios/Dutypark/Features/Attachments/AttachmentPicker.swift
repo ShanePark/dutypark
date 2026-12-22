@@ -21,9 +21,8 @@ final class AttachmentPickerModel: ObservableObject {
     private let client: any AttachmentPickerClient
     private let haptics: DPHapticCenter
     private let temporaryFileStore: AttachmentTemporaryFileStore
-    /// Copies of the files added here, in the purgeable temporary store. An upload is not
-    /// bound to its schedule or todo until the form is saved, and the server refuses to
-    /// download it back until then, so these files preview from their copy instead.
+    /// Previews of files added here use these copies, in the purgeable temporary store: the
+    /// server refuses to download an upload until its schedule or todo is saved.
     private var localFiles: [AttachmentID: URL] = [:]
 
     init(
@@ -65,9 +64,7 @@ final class AttachmentPickerModel: ObservableObject {
         }
     }
 
-    /// Loads and uploads one selected item at a time. Keeping the loader in
-    /// the loop prevents a multi-selection from retaining every source Data
-    /// buffer while another file is being uploaded.
+    /// Loads one item at a time so a multi-selection never retains every source Data buffer.
     func add(
         totalFileCount: Int,
         load: @escaping @MainActor @Sendable (Int) async throws -> AttachmentUploadFile
@@ -133,10 +130,8 @@ final class AttachmentPickerModel: ObservableObject {
         haptics.emit(.error)
     }
 
-    /// A file for Quick Look, with the gallery's routine impact once it can open: the local
-    /// copy of a file added here, otherwise a download into the purgeable temporary store, the
-    /// way the gallery previews one. `nil` when the download fails (recorded) or is cancelled
-    /// (silent, leaving no file behind).
+    /// A local copy of a file added here, otherwise a download into the purgeable temporary
+    /// store. `nil` when it fails (recorded) or is cancelled (silent, no file left behind).
     func previewFile(for attachment: AttachmentDTO) async -> URL? {
         if let local = localFiles[attachment.id], FileManager.default.fileExists(atPath: local.path) {
             haptics.emit(.routine)
@@ -495,8 +490,7 @@ struct AttachmentPicker: View {
 
     private func pickerRow(_ attachment: AttachmentDTO, at index: Int) -> some View {
         HStack(spacing: DPSpacing.compact) {
-            // The thumbnail and its name open the preview together, like a gallery card,
-            // so the target is larger than the 40pt thumbnail alone.
+            // Includes the name so the target is larger than the 40pt thumbnail alone.
             Button {
                 preview(attachment)
             } label: {

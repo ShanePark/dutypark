@@ -23,8 +23,9 @@ import java.time.LocalDateTime
 import java.util.UUID
 
 /**
- * Append-only record of an admin action. The member references become NULL when an account is
- * deleted, so the name snapshots stay authoritative.
+ * Append-only record of an admin action. Deleting an account removes the rows about that member that
+ * no report refers to. In the remaining rows the member references become NULL, so the name snapshots
+ * stay authoritative.
  */
 @Entity
 @Table(

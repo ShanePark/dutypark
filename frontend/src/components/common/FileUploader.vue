@@ -78,15 +78,14 @@ const attachmentHighlightDurationMs = 1800
 const isUploading = computed(() => Object.keys(uploadMeta.value).length > 0)
 const hasAttachments = computed(() => uploadedAttachments.value.length > 0)
 
-// Track last emitted IDs to prevent infinite loops
-// Initialize with existing attachment IDs so removal triggers emit properly
+// Prevents an emit loop. Starts from the existing IDs so that removing one of them still emits.
 let lastEmittedIds = props.existingAttachments.map(a => a.id).join(',')
 
 watch(
   () => props.existingAttachments,
   (newVal) => {
     const newIds = newVal.map(a => a.id).join(',')
-    // Only update if different from what we last emitted (external change)
+    // Differs from our last emit, so the change came from outside.
     if (newIds !== lastEmittedIds) {
       uploadedAttachments.value = [...newVal]
       lastEmittedIds = newIds
@@ -97,7 +96,6 @@ watch(
 
 watch(uploadedAttachments, (newVal) => {
   const currentIds = newVal.map(a => a.id).join(',')
-  // Only emit if actually different
   if (currentIds !== lastEmittedIds) {
     lastEmittedIds = currentIds
     emit('update:attachments', [...newVal])
@@ -414,13 +412,12 @@ function setupUppy() {
       const existing = uploadedAttachments.value[index]
       const oldPreviewUrl = existing?.previewUrl
 
-      // Keep the local blob URL for display
       if (normalized.isImage && oldPreviewUrl?.startsWith('blob:')) {
         imageBlobUrls.value[normalized.id] = oldPreviewUrl
         localFullImageIds.add(normalized.id)
       }
 
-      // Create new array reference to trigger watcher and emit updated attachment IDs
+      // The watcher that emits the update only fires on a new array reference.
       uploadedAttachments.value = uploadedAttachments.value.map((a, i) =>
         i === index ? normalized : a
       )
@@ -472,7 +469,7 @@ function removeFileFromState(fileId: string) {
   if (attachment && attachment.previewUrl?.startsWith('blob:')) {
     URL.revokeObjectURL(attachment.previewUrl)
   }
-  // Use filter instead of splice to create a new array reference for proper reactivity
+  // Not splice: the watcher only fires on a new array reference.
   uploadedAttachments.value = uploadedAttachments.value.filter((a) => a.id !== fileId)
 
   delete uploadProgress.value[fileId]
@@ -559,7 +556,6 @@ function cleanup() {
     }
   })
 
-  // Cleanup cached blob URLs
   Object.values(imageBlobUrls.value).forEach((url) => {
     URL.revokeObjectURL(url)
   })
@@ -617,12 +613,10 @@ function getIconComponent(attachment: NormalizedAttachment) {
 }
 
 function getDisplayImageUrl(attachment: NormalizedAttachment): string | null {
-  // First check blob URL cache
   const blobUrl = imageBlobUrls.value[attachment.id]
   if (blobUrl) {
     return blobUrl
   }
-  // Then check previewUrl (local blob URL from upload)
   if (attachment.previewUrl?.startsWith('blob:')) {
     return attachment.previewUrl
   }

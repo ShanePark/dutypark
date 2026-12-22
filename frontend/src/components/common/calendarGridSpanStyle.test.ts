@@ -109,7 +109,7 @@ describe('multi-day schedule bands', () => {
     expect(rim).toContain('border-radius: inherit')
     expect(rim).toContain('background: var(--calendar-span-fill) padding-box, var(--calendar-span-outline) border-box')
     expect(rim).toContain('background-origin: border-box')
-    expect(ruleBody(baseBlock, ':global(.dark) .calendar-span'))
+    expect(ruleBody(baseBlock, ':global(.dark .calendar-span)'))
       .toContain('--calendar-span-shadow: 0 1px 2px rgb(0 0 0 / 40%)')
     expect(style).not.toContain('--calendar-span-edge')
     expect(style).not.toContain('--calendar-span-empty-edge')

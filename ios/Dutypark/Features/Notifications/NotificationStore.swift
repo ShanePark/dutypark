@@ -67,8 +67,8 @@ final class NotificationStore: ObservableObject {
         _ = await performRefresh()
     }
 
-    /// Reuses a recent successful snapshot and joins an in-flight refresh when possible.
-    /// Explicit pull-to-refresh continues to call `refresh()` and always requests fresh data.
+    /// Skips the request after a recent successful refresh. Pull-to-refresh calls `refresh()`
+    /// instead, which ignores how recent the last one was.
     @discardableResult
     func refreshIfStale(minimumInterval: TimeInterval = NotificationStore.basePollingInterval) async -> Bool {
         if let lastSuccessfulRefreshAt,
@@ -202,7 +202,7 @@ final class NotificationStore: ObservableObject {
         return NotificationRoute(notification: notification)
     }
 
-    /// Resolves a notification opened from an APNs payload using the same server contract as the web app.
+    /// Opens a notification from an APNs payload.
     func open(
         id: NotificationID,
         emitsHaptic: Bool = true
@@ -270,9 +270,8 @@ final class NotificationStore: ObservableObject {
         haptics.emit(.success)
     }
 
-    /// Accepts or rejects a team invitation, read or not. The server consumes the
-    /// notification, so it leaves the list before the list and unread count reload.
-    /// Returns false without a request while the same invitation is already being decided.
+    /// The server consumes the notification, so it leaves the list before the reload. Returns false
+    /// without a request while the same invitation is already being decided.
     @discardableResult
     func decideTeamInvitation(
         _ notification: NotificationDTO,
@@ -337,8 +336,8 @@ final class NotificationStore: ObservableObject {
     func setForeground(_ foreground: Bool) async {
         isForeground = foreground
         if foreground {
-            // A scene resume can include changes made by another session, including
-            // read-notification deletion that does not alter the unread count.
+            // Another session may have changed the list without changing the unread count, for
+            // example by deleting read notifications.
             _ = await refreshIfStale()
         }
     }

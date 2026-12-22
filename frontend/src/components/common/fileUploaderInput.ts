@@ -1,10 +1,4 @@
-/**
- * Read image files exposed by the clipboard without touching text clipboard items.
- *
- * A clipboard can contain both text and a rendered image (for example, a screenshot copied
- * from an editor). Only the image item belongs to the attachment uploader; leaving string items
- * alone also lets normal text paste continue through the focused form control.
- */
+/** Text items are left alone so that a normal text paste still reaches the focused control. */
 export function extractClipboardImageFiles(
   dataTransfer: Pick<DataTransfer, 'files' | 'items'> | null | undefined,
 ): File[] {
@@ -99,11 +93,7 @@ function isTextInputElement(target: EventTarget | null | undefined): boolean {
   return false
 }
 
-/**
- * Return whether a clipboard carries a textual representation that the browser may paste into
- * the focused editor. DataTransferItem.kind is the most reliable signal, while `types` covers
- * browsers that omit items from ClipboardEvent.clipboardData.
- */
+/** `types` covers browsers that omit items from ClipboardEvent.clipboardData. */
 function hasClipboardText(dataTransfer: ClipboardDataTransfer | null | undefined): boolean {
   if (!dataTransfer) return false
   if (Array.from(dataTransfer.items ?? []).some((item) => item.kind === 'string')) return true
@@ -112,9 +102,8 @@ function hasClipboardText(dataTransfer: ClipboardDataTransfer | null | undefined
 }
 
 /**
- * Decide whether the attachment uploader should claim the browser's paste default. Image files
- * are still returned and uploaded by FileUploader even when this is false; the false case only
- * preserves the focused text control's normal insertion behavior for mixed clipboard contents.
+ * False when the paste carries text for a focused text control, so its normal insertion still
+ * happens. FileUploader uploads the image files either way.
  */
 export function shouldPreventClipboardDefault(
   target: EventTarget | null | undefined,
@@ -125,8 +114,7 @@ export function shouldPreventClipboardDefault(
 }
 
 /**
- * Tell drag handlers whether taking ownership of the event is appropriate. This keeps ordinary
- * text and link dragging inside form controls working while still accepting browsers that expose
+ * False for text and link drags, so they keep working inside form controls. Some browsers expose
  * a file item before they populate `dataTransfer.files`.
  */
 export function hasDroppedFiles(
@@ -139,9 +127,8 @@ export function hasDroppedFiles(
 }
 
 /**
- * Read files from a drop. Some browsers expose a FileList directly, while an image dragged from
- * another browser window may only expose file DataTransferItems. Prefer the FileList so items are
- * not queried twice, then use getAsFile as the browser-compatible fallback.
+ * An image dragged from another browser window may expose only file DataTransferItems. Prefer the
+ * FileList so items are not queried twice.
  */
 export function extractDroppedFiles(
   dataTransfer: Pick<DataTransfer, 'files' | 'items'> | null | undefined,

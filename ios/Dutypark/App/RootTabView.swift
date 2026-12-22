@@ -30,9 +30,8 @@ enum RootSceneLifecycleAction {
         resumePush: () async -> Void,
         consumePendingPush: () async -> Void
     ) async {
-        // NotificationStore.refreshIfStale() is called when foreground becomes
-        // true. Keep it false while the account is offline so scene activation
-        // cannot create a request storm.
+        // Going foreground refreshes notifications. Stay false while offline so scene
+        // activation cannot create a request storm.
         await setNotificationForeground(isActive && isNetworkAvailable)
         guard isActive, isNetworkAvailable else { return }
         refreshHome()
@@ -42,9 +41,8 @@ enum RootSceneLifecycleAction {
     }
 }
 
-/// Coordinates the boundary between a cached session and the online-only root
-/// features. The path monitor only permits an attempt; `revalidate` decides
-/// whether the server session is actually alive.
+/// The path monitor only permits an attempt; `revalidate` decides whether the server
+/// session is actually alive.
 @MainActor
 enum RootConnectivityRecoveryAction {
     static func perform(
@@ -177,12 +175,10 @@ struct RootTabView: View {
     @State private var todoTarget: TodoID?
     @State private var settingsDestination: SettingsDestination?
     @State private var supportPresentationID = 0
-    // Bumped when the profile photo changes so the cached avatar in the "more" tab is
-    // refetched instead of showing the replaced image.
+    // Bumped so the cached "more" tab avatar is refetched after a photo change.
     @State private var profilePhotoVersion: Int64 = 0
-    // Auth status intentionally stays small and does not contain profile-photo
-    // metadata. Home/My Info publish the full member payload when available;
-    // nil keeps the single More avatar backward-compatible until then.
+    // Nil until Home or My Info publishes the full member: the auth status carries no
+    // profile-photo metadata.
     @State private var hasProfilePhoto: Bool?
     @State private var showsNotifications = false
     @State private var notificationTargetID: NotificationID?
@@ -192,10 +188,8 @@ struct RootTabView: View {
     @State private var isLoggingOut = false
 
     var body: some View {
-        // The banner is stacked above the tab content rather than attached with
-        // `safeAreaInset`: the tabs' UIKit navigation bars do not adopt a safe-area
-        // inset applied outside the `TabView`, so the banner would paint on top of
-        // the header instead of pushing it down.
+        // Not `safeAreaInset`: the tabs' UIKit navigation bars do not adopt an inset
+        // applied outside the `TabView`, so the banner would paint on top of the header.
         VStack(spacing: 0) {
             if authenticatedMember?.isImpersonating == true {
                 ImpersonationBanner()
@@ -242,8 +236,6 @@ struct RootTabView: View {
                             }
                     }
                 }
-                // The tab bar already names this tab, and the menu carries no toolbar of
-                // its own, so an empty navigation bar would only push the list down.
                 primaryTab(.more, path: $morePath) {
                     MoreView(
                         profile: moreProfile,
@@ -560,8 +552,6 @@ struct RootTabView: View {
             .accessibilityIdentifier("screen.\(tab.rawValue)")
     }
 
-    // A member calendar is a pushed screen wherever it is opened from, so it carries the
-    // navigation bar it needs and pops with the system back affordances.
     private func memberCalendar(_ route: MemberCalendarRoute) -> some View {
         CalendarView(
             memberID: route.memberID,
@@ -582,8 +572,6 @@ struct RootTabView: View {
         )
     }
 
-    // The notification list is a screen like every other menu entry, so it is pushed onto
-    // the stack it was opened from and leaves with the same back affordances.
     private func notificationCenter(targetID: Binding<NotificationID?>) -> some View {
         NotificationCenterView(
             store: notifications,
@@ -643,8 +631,6 @@ struct RootTabView: View {
         )
     }
 
-    // Every tab owns a navigation stack, so a tab-bar tap returns that tab to its root
-    // screen; the calendar tab root is the authenticated member's own calendar.
     private func popToRoot(_ tab: AppTab, origin: RootTabSelectionOrigin) {
         guard RootNavigationPolicy.popsToRoot(origin: origin) else { return }
         switch tab {
@@ -672,15 +658,13 @@ struct RootTabView: View {
         tabSelection.wrappedValue = .team
     }
 
-    // Routed entries have no "more" menu behind them, so friend management replaces the
-    // home tab root instead of being pushed onto the menu's stack.
+    // A routed entry has no "more" menu behind it, so friends open on the home stack.
     private func openFriends() {
         homePath = [.friends]
         selectedTab = .home
     }
 
-    // The bell lives on the home tab root, so opening the full list from its dropdown
-    // pushes onto the home stack: back returns to the dashboard the bell belongs to.
+    // The bell lives on the home tab, so back returns to the dashboard it belongs to.
     private func openNotifications() {
         notificationTargetID = nil
         homePath = [.notifications]
@@ -779,8 +763,7 @@ struct RootTabView: View {
         }
     }
 
-    // Routed entries have no menu screen behind them, so the requested screen becomes
-    // the only thing on the "more" stack instead of stacking on whatever was open.
+    // Replaces the stack so a routed entry does not pile on whatever was open.
     private func openMore(
         _ destination: MoreDestination,
         settingsDestination: SettingsDestination? = nil,
@@ -866,8 +849,7 @@ struct RootTabView: View {
     }
 
     private func openDropdownNotification(_ notification: NotificationDTO) async {
-        // The compact dropdown row has no room for accept and reject, so the
-        // invitation opens in the full list where they are.
+        // The dropdown row has no room for accept and reject; the full list has them.
         if RootNotificationDropdownPolicy.opensInFullList(notification) {
             DPHapticCenter.shared.emit(RootHapticPolicy.notificationNavigationFeedback)
             openNotifications(targeting: notification.id)
@@ -889,8 +871,6 @@ struct RootTabView: View {
         }
     }
 
-    // The calendar is pushed onto the stack of the tab it was opened from, so back is a
-    // real pop to the member card or friend row that opened it.
     private func openMemberCalendar(_ memberID: MemberID) {
         let host = RootNavigationPolicy.memberCalendarHost(for: selectedTab)
         push(MemberCalendarRoute(memberID: memberID), onto: host)
@@ -910,9 +890,8 @@ struct RootTabView: View {
         }
     }
 
-    // Routed entries have no in-app screen behind them, so they push onto the calendar
-    // tab: back lands on the authenticated member's own calendar instead of a stale
-    // origin.
+    // Routed entries push onto the calendar tab: back lands on the member's own calendar,
+    // not a stale origin.
     private func routeToMemberCalendar(_ memberID: MemberID) {
         routeToCalendar(MemberCalendarRoute(memberID: memberID))
     }
@@ -1074,15 +1053,13 @@ nonisolated enum RootNavigationPolicy {
             && url.host?.lowercased() == "dutypark.o-r.kr"
     }
 
-    // Tapping a tab in the tab bar goes to that tab's root screen; a programmatic route
-    // keeps the stack it just pushed.
+    // A programmatic route must keep the stack it just pushed.
     static func popsToRoot(origin: RootTabSelectionOrigin) -> Bool {
         origin == .tabBar
     }
 
-    // A member calendar is pushed onto the stack of the tab that opened it, so back
-    // returns to the screen it was opened from. The todo tab has no entry point, so a
-    // calendar reached from it falls back to the calendar tab's own stack.
+    // Back returns to the tab that opened the calendar. The todo tab has no entry point,
+    // so it falls back to the calendar tab's own stack.
     static func memberCalendarHost(for tab: AppTab) -> AppTab {
         switch tab {
         case .home, .calendar, .team, .more:
@@ -1092,8 +1069,6 @@ nonisolated enum RootNavigationPolicy {
         }
     }
 
-    // The "more" tab owns its own navigation stack, so a menu entry with a screen is
-    // pushed onto it instead of switching tabs: back returns to the menu it came from.
     static func moreDestination(for item: MoreMenuItem) -> MoreDestination? {
         switch item {
         case .friends:
@@ -1120,10 +1095,9 @@ nonisolated enum RootNavigationPolicy {
         destination == .settings ? requested : nil
     }
 
-    /// The entry a route pushes onto the "more" stack. Support carries its route in the
-    /// entry: only an explicit request opens a history tab, so a stale request cannot
-    /// follow the member, and every route gets a new presentation ID, so reopening
-    /// rebuilds the screen even when the requested tab has not changed.
+    /// Support opens a history tab only when asked, so a stale request cannot follow the
+    /// member, and gets a new presentation ID so reopening the same tab rebuilds the
+    /// screen.
     static func moreStackEntry(
         for destination: MoreDestination,
         supportTab requested: SupportTab?,
@@ -1195,9 +1169,8 @@ nonisolated enum RootLogoutConfirmationPolicy {
     }
 }
 
-/// Semantic feedback decisions for root-level interactions. Programmatic routes do not
-/// call the tab-bar binding or menu callbacks, so keeping these rules at their user-action
-/// boundaries prevents navigation driven by a deep link or push notification from buzzing.
+/// Emitted only at user-action boundaries, so navigation driven by a deep link or push
+/// notification does not buzz.
 nonisolated enum RootHapticPolicy {
     static func tabSelectionFeedback(
         from current: AppTab,
@@ -1211,8 +1184,7 @@ nonisolated enum RootHapticPolicy {
     }
 
     static func moreMenuFeedback(for item: MoreMenuItem) -> DPHapticKind? {
-        // Logout's destructive confirmation button owns the warning feedback. The menu
-        // row only presents that confirmation and should not warn twice for one action.
+        // The logout confirmation button owns the warning; the row must not warn as well.
         item == .logout ? nil : .routine
     }
 
@@ -1275,25 +1247,21 @@ nonisolated enum MoreDestination: Hashable, Sendable {
     case memberCalendar(MemberCalendarRoute)
 }
 
-/// The support screen's entry on the "more" stack. The destination reads its tab and
-/// identity from here because the entry is the one value it is guaranteed to see
-/// current when the screen is pushed.
+/// The destination reads its tab and identity from the stack entry, the one value
+/// guaranteed to be current when the screen is pushed.
 nonisolated struct SupportRoute: Hashable, Sendable {
     var tab: SupportTab = .form
     var presentationID = 0
 }
 
-/// A member calendar pushed onto a tab's navigation stack. It carries the deep-link
-/// details the calendar screen needs, so a schedule notification can highlight its day
-/// on the pushed screen instead of replacing a tab root.
+/// Carries the deep-link details so a schedule notification can highlight its day.
 nonisolated struct MemberCalendarRoute: Hashable, Sendable {
     var memberID: MemberID?
     var date: DateOnly?
     var scheduleID: ScheduleID?
 }
 
-/// Routes first-party links to the "more" tab screen that owns them. The account
-/// sections moved to `MyInfoView`, so a member link no longer lands on settings.
+/// The account sections live in `MyInfoView`, so a member link opens it, not settings.
 nonisolated enum RootMoreDeepLinkPolicy {
     static func destination(
         from url: URL,
@@ -1310,8 +1278,6 @@ nonisolated enum RootMoreDeepLinkPolicy {
         else { return nil }
 
         let components = url.pathComponents.filter { $0 != "/" }
-        // Support is not a preference document, so it opens directly under More
-        // instead of going through the settings screen.
         if components == ["support"] {
             return .support()
         }
@@ -1319,14 +1285,12 @@ nonisolated enum RootMoreDeepLinkPolicy {
         return .myInfo
     }
 
-    // The guide has no dependency on the settings model, so it opens directly under
-    // More; the policy screens are rendered by the settings model and stay behind it.
+    // The policy screens are rendered by the settings model, so they stay behind settings.
     static func destination(for settingsDestination: SettingsDestination) -> MoreDestination {
         settingsDestination == .guide ? .guide : .settings
     }
 
-    /// The web carries the section in `?tab=`, so a link to either history opens there.
-    /// The form needs no request: it is where support opens anyway.
+    /// The web carries the section in `?tab=`; the form is the default, so it needs none.
     static func supportTab(
         from url: URL,
         allowedHost: String = "dutypark.o-r.kr"
@@ -1361,8 +1325,7 @@ private struct ImpersonationBanner: View {
                     }
                 }
                 Spacer(minLength: 4)
-                // The way back is the one action here, so its label is never cut;
-                // the status text wraps instead.
+                // The restore label must never be cut; the status text wraps instead.
                 Button {
                     Task { await session.restoreOriginalAccount() }
                 } label: {
@@ -1376,9 +1339,7 @@ private struct ImpersonationBanner: View {
             .padding(.horizontal, 12)
             .padding(.vertical, 6)
             .frame(maxWidth: .infinity)
-            // Opaque so the tab content behind it never shows through, and extended
-            // upwards so the status bar strip is tinted with the banner instead of
-            // being left unpainted.
+            // Opaque, and extended upwards so the status bar strip is not left unpainted.
             .background(DPColor.warningSoft.ignoresSafeArea(edges: .top))
             .overlay(alignment: .bottom) {
                 Rectangle()
@@ -1522,8 +1483,7 @@ private struct NotificationDropdown: View {
             height: DPSize.minimumTouchTarget,
             alignment: .bottom
         )
-        // The 44pt interaction area belongs to the underlying footer row. Keeping
-        // this visual overlay out of hit testing preserves the footer's tap action.
+        // The footer row underneath is the tap area; this overlay must not take its taps.
         .allowsHitTesting(false)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(

@@ -58,7 +58,7 @@ class DDayControllerTest : RestDocsTest() {
                         fieldWithPath("title").description("D-Day title"),
                         fieldWithPath("date").description("Target date"),
                         fieldWithPath("isPrivate").description("Private flag"),
-                        fieldWithPath("calc").description("Calculated days string"),
+                        fieldWithPath("calc").description("D-Day number: days left, minus 1 more once the date has passed"),
                         fieldWithPath("daysLeft").description("Days left (negative if past)")
                     )
                 )
@@ -131,7 +131,7 @@ class DDayControllerTest : RestDocsTest() {
                         fieldWithPath("title").description("D-Day title"),
                         fieldWithPath("date").description("Target date"),
                         fieldWithPath("isPrivate").description("Private flag"),
-                        fieldWithPath("calc").description("Calculated days string"),
+                        fieldWithPath("calc").description("D-Day number: days left, minus 1 more once the date has passed"),
                         fieldWithPath("daysLeft").description("Days left")
                     )
                 )
@@ -197,7 +197,7 @@ class DDayControllerTest : RestDocsTest() {
                         fieldWithPath("[].title").description("D-Day title"),
                         fieldWithPath("[].date").description("Target date"),
                         fieldWithPath("[].isPrivate").description("Private flag"),
-                        fieldWithPath("[].calc").description("Calculated days string"),
+                        fieldWithPath("[].calc").description("D-Day number: days left, minus 1 more once the date has passed"),
                         fieldWithPath("[].daysLeft").description("Days left")
                     )
                 )
@@ -233,7 +233,7 @@ class DDayControllerTest : RestDocsTest() {
                         fieldWithPath("[].title").description("D-Day title"),
                         fieldWithPath("[].date").description("Target date"),
                         fieldWithPath("[].isPrivate").description("Private flag"),
-                        fieldWithPath("[].calc").description("Calculated days string"),
+                        fieldWithPath("[].calc").description("D-Day number: days left, minus 1 more once the date has passed"),
                         fieldWithPath("[].daysLeft").description("Days left")
                     )
                 )

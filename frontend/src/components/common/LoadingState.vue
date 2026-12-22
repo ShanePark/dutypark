@@ -3,7 +3,6 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Loader2 } from '@lucide/vue'
 
-// `page` matches the existing page loader (`py-20`) pixel for pixel.
 const props = withDefaults(defineProps<{
   label?: string
   size?: 'page' | 'section'

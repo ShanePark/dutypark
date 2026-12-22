@@ -25,7 +25,6 @@ const monthNames = computed(() =>
   Array.from({ length: 12 }, (_, index) => monthFormatter.value.format(new Date(2024, index, 1))),
 )
 
-// Sync pickerYear when modal opens
 watch(() => props.isOpen, (open) => {
   if (open) {
     pickerYear.value = props.currentYear
@@ -51,7 +50,7 @@ function handleGoToThisMonth() {
     :aria-labelledby="titleId"
     @close="emit('close')"
   >
-    <!-- Desktop keeps the year stepper as its header; phones get the B5 title + X header. -->
+    <!-- Desktop keeps the year stepper as its header; phones get the title + X header. -->
     <div class="modal-header m-hidden">
       <button
         @click="pickerYear--"

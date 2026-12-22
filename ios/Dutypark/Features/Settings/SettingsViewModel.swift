@@ -60,9 +60,8 @@ nonisolated enum SettingsLoadedSection: Hashable, Sendable {
     case policies
 }
 
-/// The account and preference screens render different sections, so each one loads
-/// only the resources its own sections need. The member profile is always loaded
-/// because both screens read it.
+/// Each screen loads only the resources its own sections need. The member profile is always
+/// loaded because both screens read it.
 nonisolated struct SettingsLoadPlan: Equatable, Sendable {
     var familyMembers = false
     var friends = false
@@ -154,10 +153,9 @@ final class SettingsViewModel: ObservableObject {
         }
     }
 
-    /// Each section is applied as soon as its own request finishes, so the screen can render
-    /// once the member arrives instead of waiting for the slowest request. With a
-    /// `snapshotScope`, the last snapshot for the same signed-in session is shown first while
-    /// everything refreshes in the background.
+    /// Applies each section as soon as its own request finishes, so the slowest one does not hold
+    /// back the screen. With a `snapshotScope`, the last snapshot of the same signed-in session is
+    /// shown first.
     func load(_ plan: SettingsLoadPlan = .all, snapshotScope: MyInfoSnapshotScope? = nil) async {
         guard !isLoading else { return }
 #if DEBUG
@@ -669,8 +667,8 @@ final class MyInfoSnapshotStore {
     }
 }
 
-/// Fetches one My Info resource off the main actor. Sessions are sorted here, once, so the
-/// view never sorts or parses dates while rendering.
+/// Sessions are sorted here, off the main actor, so the view never sorts or parses dates while
+/// rendering.
 nonisolated enum SettingsLoadResult: Sendable {
     case member(MemberDTO?)
     case family([MemberPreviewDTO]?)

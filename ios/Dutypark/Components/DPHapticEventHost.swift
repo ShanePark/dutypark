@@ -1,11 +1,7 @@
 import Combine
 import SwiftUI
 
-/// Semantic haptic events shared by feature views and view models.
-///
-/// The kind intentionally describes the meaning of an interaction instead of the
-/// control that caused it. This keeps navigation, completed mutations, and
-/// actionable failures consistent across the app.
+/// Named for what an interaction means, not for the control that caused it.
 nonisolated enum DPHapticKind: Equatable, Sendable {
     case selection
     case routine
@@ -13,7 +9,6 @@ nonisolated enum DPHapticKind: Equatable, Sendable {
     case warning
     case error
 
-    /// The SwiftUI feedback represented by this semantic event.
     var sensoryFeedback: SensoryFeedback {
         switch self {
         case .selection:
@@ -30,20 +25,14 @@ nonisolated enum DPHapticKind: Equatable, Sendable {
     }
 }
 
-/// One haptic event delivered through the app-level host.
-///
-/// `id` is part of the value so two consecutive events with the same kind still
-/// produce a trigger transition for SwiftUI's `sensoryFeedback` modifier.
+/// `id` makes two consecutive events of the same kind differ; otherwise SwiftUI's
+/// `sensoryFeedback` would not trigger for the second one.
 nonisolated struct DPHapticEvent: Equatable, Identifiable, Sendable {
     let id: UInt64
     let kind: DPHapticKind
 }
 
-/// Main-actor event center used by the whole app.
-///
-/// Feature code should emit semantic events only after the corresponding
-/// action/result boundary has been reached. The root host observes the latest
-/// event and translates it into the system haptic on the view hierarchy.
+/// Emit an event only once the action or result it describes has been reached.
 @MainActor
 final class DPHapticCenter: ObservableObject {
     static let shared = DPHapticCenter()
@@ -60,7 +49,6 @@ final class DPHapticCenter: ObservableObject {
     }
 }
 
-/// A root-level SwiftUI host for semantic haptic events.
 @MainActor
 struct DPHapticEventHost: ViewModifier {
     @StateObject private var center: DPHapticCenter
@@ -82,13 +70,11 @@ struct DPHapticEventHost: ViewModifier {
 }
 
 extension View {
-    /// Installs the shared haptic event host for this view hierarchy.
     @MainActor
     func dpHapticEventHost() -> some View {
         modifier(DPHapticEventHost())
     }
 
-    /// Installs a haptic event host backed by the supplied center.
     @MainActor
     func dpHapticEventHost(_ center: DPHapticCenter) -> some View {
         modifier(DPHapticEventHost(center: center))

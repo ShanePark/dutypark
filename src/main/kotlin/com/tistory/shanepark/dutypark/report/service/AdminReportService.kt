@@ -19,6 +19,7 @@ import com.tistory.shanepark.dutypark.report.domain.dto.ChangeReportDecisionRequ
 import com.tistory.shanepark.dutypark.report.domain.dto.DismissReportRequest
 import com.tistory.shanepark.dutypark.report.domain.dto.ResolveReportRequest
 import com.tistory.shanepark.dutypark.report.domain.dto.SameTargetReportDto
+import com.tistory.shanepark.dutypark.report.domain.dto.ScheduleReportSnapshotDto
 import com.tistory.shanepark.dutypark.report.domain.entity.ContentReport
 import com.tistory.shanepark.dutypark.report.domain.enums.ReportAction
 import com.tistory.shanepark.dutypark.report.domain.enums.ReportDismissReason
@@ -107,7 +108,6 @@ class AdminReportService(
         return toDetail(report)
     }
 
-    /** 조치 없이 종결. */
     @Transactional
     fun dismiss(reportId: UUID, request: DismissReportRequest, actor: LoginMember): AdminReportDetailDto {
         val reason = requireNotNull(request.reason)
@@ -342,10 +342,14 @@ class AdminReportService(
             history = adminActionLogService.findByReport(report.id),
             targetVersionChanged = targetVersionChanged,
             currentScheduleVersion = currentSchedule?.version.takeIf { targetVersionChanged },
-            currentScheduleSnapshot = currentSchedule?.takeIf { targetVersionChanged }?.let {
-                scheduleRevisionService.snapshot(scheduleRevisionService.findRevision(it, it.version))
-            },
+            currentScheduleSnapshot = currentSchedule?.takeIf { targetVersionChanged }?.let(::currentScheduleSnapshot),
         )
+    }
+
+    private fun currentScheduleSnapshot(schedule: Schedule): ScheduleReportSnapshotDto {
+        val snapshot = scheduleRevisionService.snapshot(scheduleRevisionService.findRevision(schedule, schedule.version))
+        val memberNames = memberRepository.findAllById(snapshot.tagIds).associate { it.id!! to it.name }
+        return ScheduleReportSnapshotDto.of(snapshot, memberNames)
     }
 
     private fun targetExists(report: ContentReport): Boolean {

@@ -71,10 +71,7 @@ function load(force = false): Promise<void> {
   ]).then(() => undefined)
 }
 
-/**
- * Resets the module-level state for isolated consumers and tests. In-flight
- * requests are allowed to finish but cannot overwrite the next generation.
- */
+/** For isolated consumers and tests. In-flight requests cannot overwrite the next state. */
 export function resetAdminModerationCounts() {
   requestGeneration += 1
   reportsLoaded = false

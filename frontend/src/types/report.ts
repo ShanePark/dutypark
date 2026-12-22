@@ -28,7 +28,6 @@ export interface CreateReportResponse {
   id: string
 }
 
-/** What the report modal is currently pointed at. */
 export interface ReportTarget {
   canBlockWithReport?: boolean
   scheduleVersion?: number

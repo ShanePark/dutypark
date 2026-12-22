@@ -1,6 +1,5 @@
 import { formatDateOnly, formatDisplayDate, parseDateOnly } from '@/utils/date'
 
-/** One cell of the popover's month grid. */
 export interface DatePickerDay {
   /** ISO `YYYY-MM-DD`. */
   date: string
@@ -18,17 +17,12 @@ export interface DatePickerMonth {
 export const WEEKS_PER_GRID = 6
 export const DAYS_PER_WEEK = 7
 
-/** Breathing room between the popover and the edge of the viewport. */
 export const POPOVER_VIEWPORT_MARGIN = 8
-/** Gap between the field and the popover hanging off it. */
 export const POPOVER_ANCHOR_GAP = 6
 
 const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/
 
-/**
- * True only for a `YYYY-MM-DD` string that names a real day. The round trip through the
- * calendar is what rejects overflow dates such as `2026-02-30`, which the pattern accepts.
- */
+/** The round trip through the calendar rejects overflow dates such as `2026-02-30`. */
 export function isIsoDate(value: string | null | undefined): value is string {
   if (!value || !ISO_DATE_PATTERN.test(value)) {
     return false
@@ -103,15 +97,9 @@ export function clampIsoToRange(iso: string, min?: string, max?: string): string
   return iso
 }
 
-/** How one day sits inside the previewed span; drives the continuous hotel-style block. */
 export type RangeDayState = 'none' | 'start' | 'middle' | 'end' | 'single'
 
-/**
- * The floor of a range-mode grid: the anchor the range is measured from, or the caller's `min`
- * when that is even later. Feeding it to `isDateDisabled` is what makes every day before the
- * anchor unclickable and unreachable by keyboard rather than merely invalid on submit.
- * An unusable bound normalises to `undefined` so callers can keep testing with `isIsoDate`.
- */
+/** The later of `min` and the range anchor; an unusable bound is ignored. */
 export function resolveRangeMin(
   min: string | undefined,
   rangeStart: string | undefined,
@@ -123,11 +111,7 @@ export function resolveRangeMin(
   return floor !== undefined && floor > rangeStart ? floor : rangeStart
 }
 
-/**
- * Where `date` falls in the span between the anchor and the day being previewed. The ends are
- * ordered defensively so a caller that hands over an end before the anchor still paints a span
- * rather than nothing.
- */
+/** The ends may come in either order, so an end before the anchor still paints a span. */
 export function resolveRangeDayState(date: string, anchor: string, end: string): RangeDayState {
   if (!isIsoDate(anchor) || !isIsoDate(end)) {
     return 'none'
@@ -147,8 +131,8 @@ export function resolveRangeDayState(date: string, anchor: string, end: string):
 }
 
 /**
- * Length of a span counting both ends, so a same-day range is 1. Compared in UTC because a span
- * containing a DST switch is not a whole number of 24-hour days in local time.
+ * Counts both ends. Compared in UTC because a local span across a DST switch is not a whole number of
+ * days.
  */
 export function countDaysInclusive(from: string, to: string): number {
   if (!isIsoDate(from) || !isIsoDate(to)) {
@@ -161,10 +145,7 @@ export function countDaysInclusive(from: string, to: string): number {
   return Math.abs(endUtc - startUtc) / 86_400_000 + 1
 }
 
-/**
- * The month the popover opens on: the selected day when there is one, otherwise today
- * pulled inside the bounds so an out-of-range field still opens somewhere selectable.
- */
+/** The selected day's month, otherwise today's, clamped to the bounds so it opens somewhere selectable. */
 export function resolveInitialMonth(
   modelValue: string,
   min: string | undefined,
@@ -177,8 +158,7 @@ export function resolveInitialMonth(
   return toMonth(clampIsoToRange(todayIso, min, max))
 }
 
-// A month grid formats 42 accessible day labels at once, and building an Intl formatter is
-// far more expensive than using one, so formatters are kept per locale + option set.
+// Building an Intl formatter is far more expensive than using one, and a month grid formats 42 labels.
 const formatterCache = new Map<string, Intl.DateTimeFormat>()
 
 function getFormatter(locale: string, options: Intl.DateTimeFormatOptions): Intl.DateTimeFormat {
@@ -210,14 +190,13 @@ export function formatMonthLabel(year: number, month: number, locale: string): s
   )
 }
 
-/** A compact month-and-day label for controls that focus one day in a month. */
 export function formatMonthDayLabel(year: number, month: number, day: number, locale: string): string {
   return getFormatter(locale, { month: 'short', day: 'numeric' }).format(
     new Date(year, month - 1, day),
   )
 }
 
-/** The text on the field itself, in the shared display format; empty for an unset or unparseable value. */
+/** Empty for an unset or unparseable value. */
 export function formatFieldValue(modelValue: string, locale: string): string {
   if (!isIsoDate(modelValue)) {
     return ''
@@ -258,16 +237,11 @@ export interface PopoverPosition {
   placement: 'below' | 'above'
 }
 
-/** The widest a popover may be before it would touch the viewport edges. */
 export function maxPopoverWidth(viewportWidth: number): number {
   return viewportWidth - POPOVER_VIEWPORT_MARGIN * 2
 }
 
-/**
- * Places the popover in viewport (fixed) coordinates: hanging under the field by default,
- * flipped above it when the space below is too small, and always clamped horizontally so a
- * field near the right edge of a phone cannot push the popover off screen.
- */
+/** In viewport (fixed) coordinates; flips above the field when the space below is too small. */
 export function resolvePopoverPosition(
   anchor: AnchorRect,
   popover: PopoverSize,

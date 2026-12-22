@@ -27,12 +27,10 @@ nonisolated enum NotificationRoute: Equatable, Hashable, Sendable {
         case .member:
             guard let value = notification.referenceId, let id = Int64(value) else { return nil }
             self = .member(id)
-        // The inquiry itself has no screen of its own: the answer is read in the
-        // support screen's history tab, which loads the member's whole list.
+        // An inquiry has no screen of its own; its answer is in the support history tab.
         case .inquiry:
             self = .support(.history)
-        // A reviewed report reads its outcome in the reporter's own report list, the
-        // same `/support?tab=reports` the push carries.
+        // The same destination as the `/support?tab=reports` the push carries.
         case .report:
             self = .support(.reports)
         // A name reset sends the member to My info, where the name is edited.
@@ -260,9 +258,8 @@ nonisolated enum NotificationPresentation {
         return normalized.count > 100 ? String(normalized.prefix(100)) + "…" : normalized
     }
 
-    /// A time range wraps as one piece: only the " → " between two ranges may break a line,
-    /// so "11/28 09:00–" never ends a line above "09:30". A no-break space joins the date
-    /// and the clock, and word joiners hold the dash to both ends.
+    /// Keeps a time range in one piece: only the " → " between two ranges may break a line. A
+    /// no-break space joins the date and the clock, and word joiners hold the dash to both ends.
     private static let rangeSpace = "\u{00A0}"
     private static let rangeDash = "\u{2060}–\u{2060}"
 
@@ -350,8 +347,8 @@ nonisolated enum NotificationPresentation {
         return formatter.localizedString(from: components)
     }
 
-    /// Report and moderation notices are whole sentences with no screen behind them that
-    /// repeats the wording, so they get three lines wherever a row shows them.
+    /// Report and moderation notices are whole sentences that no other screen repeats, so they get
+    /// three lines.
     static func messageLineLimit(for type: NotificationType, ordinaryLineLimit: Int) -> Int? {
         switch type {
         case .scheduleUpdated: nil
@@ -360,20 +357,18 @@ nonisolated enum NotificationPresentation {
         }
     }
 
-    /// Notices sent by the service rather than a member show a type icon in place of the
-    /// profile silhouette, which would otherwise make them look member-sent.
+    /// Service notices get a type icon, because the profile silhouette would make them look
+    /// member-sent.
     static func systemIcon(for type: NotificationType) -> NotificationSystemIcon? {
         switch type {
         case .reportReviewed: NotificationSystemIcon(systemName: "checkmark.shield.fill", tint: .success)
-        // SF Symbols has no person-with-pencil glyph; the name card stands for the
-        // profile name that was reset.
+        // SF Symbols has no person-with-pencil glyph.
         case .profileNameReset: NotificationSystemIcon(systemName: "person.text.rectangle.fill", tint: .warning)
         case .inquiryAnswered: NotificationSystemIcon(systemName: "bubble.left.fill", tint: .accent)
         default: nil
         }
     }
 
-    /// Matches the locale-specific absolute timestamp shown beside relative time on the web list.
     static func absoluteDate(
         _ date: Date,
         locale: Locale = AppLocalization.locale,
@@ -394,8 +389,7 @@ nonisolated enum NotificationPresentation {
         return String(format: localized(key, locale: locale), locale: locale, actor)
     }
 
-    /// The answering administrator stays anonymous, so an inquiry message is built
-    /// from its own subject instead of an actor name.
+    /// Takes no actor name: the answering administrator stays anonymous.
     private static func subjectMessage(
         _ subject: String?,
         key: String,

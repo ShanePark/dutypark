@@ -73,15 +73,14 @@ services:
     image: nginx:alpine
     container_name: dutypark-nginx
     restart: unless-stopped
-    # ports removed - Caddy handles external traffic
+    # No published ports: Caddy handles external traffic
     environment:
       TZ: ${TZ:-Asia/Seoul}
       DOMAIN_NAME: ${DOMAIN_NAME}
     volumes:
       - ./data/${NGINX_CONF_NAME:-nginx.conf}:/tmp/nginx.template:ro
       - ./frontend/dist:/usr/share/nginx/html:ro
-      # SSL certificate volumes - ensure Let's Encrypt certificates are obtained first
-      # Run: sudo certbot certonly --standalone -d ${DOMAIN_NAME} before deploying
+      # Not read by nginx.conf, which serves plain HTTP because Caddy terminates TLS.
       - /etc/letsencrypt/live/${DOMAIN_NAME}:/etc/letsencrypt/live/${DOMAIN_NAME}:ro
       - /etc/letsencrypt/archive/${DOMAIN_NAME}:/etc/letsencrypt/archive/${DOMAIN_NAME}:ro
     command: /bin/sh -c "envsubst '$$DOMAIN_NAME' < /tmp/nginx.template > /etc/nginx/nginx.conf && nginx -g 'daemon off;'"
