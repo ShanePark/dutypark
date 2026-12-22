@@ -287,6 +287,21 @@ final class HomeDashboardTests: XCTestCase {
         XCTAssertFalse(HomeFriendCardLayout.teamLine(for: "   ").isEmpty)
     }
 
+    /// The round photo spans the text rows, including the duty, and stops growing on narrow
+    /// cards so the name and duty stay readable.
+    func testFriendCardPhotoSpansTheTextRowsAndLeavesRoomForThem() throws {
+        XCTAssertEqual(HomeFriendCardLayout.photoDiameter(contentWidth: 140, textHeight: 80), 63, accuracy: 0.001)
+        XCTAssertEqual(HomeFriendCardLayout.photoDiameter(contentWidth: 300, textHeight: 80), 80, accuracy: 0.001)
+
+        let source = try Self.projectSource(at: "Dutypark/Features/Home/HomeView.swift")
+        let card = try XCTUnwrap(source.components(separatedBy: "private struct HomeFriendCard: View {").last)
+        let columns = try XCTUnwrap(card.components(separatedBy: "HomeFriendCardColumns(spacing: DPSpacing.small) {").dropFirst().first)
+        let photo = try XCTUnwrap(columns.range(of: "size: proxy.size"))
+        let badge = try XCTUnwrap(columns.range(of: "HomeFriendDutyBadge(duty: friend.duty)"))
+        XCTAssertLessThan(photo.lowerBound, badge.lowerBound)
+        XCTAssertFalse(columns.contains("shape: .roundedRectangle"))
+    }
+
     /// The duty line keeps the wording the full-width row used: a duty without a
     /// type reads as off duty, and a missing duty reads as a dash.
     func testFriendCardDutyLineKeepsTheOffDutyWording() {

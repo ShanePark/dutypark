@@ -111,19 +111,26 @@ describe('home friend grid', () => {
     expect(style).toContain('.dashboard-friend-card:focus-visible')
   })
 
-  it('fits the member name and family indicator beside the circular avatar', () => {
-    expect(template).toContain('shape="circle"')
+  it('shows a round photo that spans the text rows and leaves room for the text on narrow cards', () => {
+    expect(tagWith('class="dashboard-friend-card__photo"')).toContain('shape="circle"')
+    const photo = ruleFor('.dashboard-friend-card__photo')
+    expect(photo).toContain('grid-row: 1 / 4')
+    expect(photo).toContain('aspect-ratio: 1')
+    expect(photo).toContain('align-self: center')
+    expect(ruleFor('.dashboard-friend-card')).toContain('grid-template-columns: min(45%, var(--photo-size)) minmax(0, 1fr)')
+  })
+
+  it('fits the member name and family indicator beside the photo', () => {
     expect(template).toContain('<FittedMemberName')
     expect(template).toContain('v-if="friend.isFamily"')
     expect(ruleFor('.dashboard-friend-card__name')).toContain('min-width: 0')
-    expect(ruleFor('.dashboard-friend-card__photo')).toContain('grid-row: 1 / 3')
   })
 
-  it('aligns the duty across both columns even when the team is missing', () => {
+  it('aligns the duty beside the photo even when the team is missing', () => {
     expect(tagWith('dashboard-friend-card__team')).not.toContain('v-if')
     expect(tagWith('dashboard-friend-card__duty')).not.toContain('v-if')
     const duty = ruleFor('.dashboard-friend-card__duty')
-    expect(duty).toContain('grid-column: 1 / -1')
+    expect(duty).toContain('grid-column: 2')
     expect(duty).toContain('grid-row: 3')
     expect(tagWith('dashboard-friend-card__duty')).toContain('truncate')
     expect(tagWith('dashboard-friend-card__team')).toContain('truncate')

@@ -43,8 +43,8 @@
         "pr-462": {
           "title": "로그인 유지 개선",
           "changes": [
-            "로그인이 더 안정적으로 유지되고, iOS 앱에서 가끔 저절로 로그아웃되던 문제를 고쳤습니다.",
-            "웹의 접속 세션 관리에서 목록이 열리지 않거나 세션이 종료되지 않던 문제를 고쳤습니다.",
+            "로그인이 더 안정적으로 유지되고, iOS에서 저절로 로그아웃되거나 웹에서 접속 세션 관리가 되지 않던 문제를 고쳤습니다.",
+            "홈의 친구 카드에서 프로필 사진을 더 크게 볼 수 있습니다.",
             "일정을 등록하거나 수정한 사람이 탈퇴하면 이름 대신 '탈퇴한 회원'으로 표시합니다."
           ]
         },
@@ -2284,8 +2284,8 @@
         "pr-462": {
           "title": "More reliable sign-in",
           "changes": [
-            "You stay signed in more reliably, and the iOS app no longer signs you out unexpectedly.",
-            "On the web, Sessions no longer fails to load or to end a session.",
+            "You stay signed in more reliably, with fixes for unexpected sign-outs on iOS and for Sessions not working on the web.",
+            "Profile photos are larger on the friend cards in Home.",
             "When someone who added or edited a schedule deletes their account, \"Deleted account\" appears instead of their name."
           ]
         },
@@ -4495,6 +4495,7 @@
       "areas": [
         "auth",
         "schedule",
+        "dashboard",
         "security"
       ]
     },
