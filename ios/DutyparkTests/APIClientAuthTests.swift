@@ -1119,6 +1119,110 @@ final class APIClientAuthTests: XCTestCase {
         XCTAssertNotNil(store.impersonationExpiresAt)
     }
 
+    /// The new cookies arrive before the new account is loaded. Until then the screen still belongs to
+    /// the previous account, so its requests must not reach the new one.
+    @MainActor
+    func testScreenOfThePreviousAccountCannotUseTheNextAccount() async throws {
+        for (isReturn, restoreStatus) in [(false, 200), (true, 200), (true, 401)] {
+            let name = "isReturn: \(isReturn), restoreStatus: \(restoreStatus)"
+            Self.deleteCookies()
+            URLProtocolStub.deliversAsynchronously = false
+            let client = makeClient()
+            let store = isReturn
+                ? try await makeImpersonatingStore(client: client)
+                : try await makeOriginalStore(client: client)
+            let previousState = store.state
+            let status = ResponseHold()
+            let paths = Self.stubAccountSwitch(
+                restoreStatus: restoreStatus,
+                onStatus: { status.wait() }
+            )
+            URLProtocolStub.deliversAsynchronously = true
+
+            let transition = Task {
+                if isReturn {
+                    await store.restoreOriginalAccount()
+                } else {
+                    try await store.impersonate(memberId: 2)
+                }
+            }
+            try await waitUntil { status.hasStarted }
+            XCTAssertEqual(store.state, previousState, name)
+            let hasFinished = LockedFlag()
+            let request = Task {
+                defer { hasFinished.set() }
+                let _: ValueResponse = try await client.request("notifications/count")
+            }
+            try await Task.sleep(for: .milliseconds(200))
+            XCTAssertFalse(hasFinished.value, "An error would appear on the screen, \(name)")
+
+            status.release()
+            try await transition.value
+            let result = await request.result
+            XCTAssertThrowsError(try result.get(), name) { XCTAssertTrue($0 is CancellationError, name) }
+            XCTAssertFalse(paths.values.contains("/api/notifications/count"), name)
+            XCTAssertEqual(
+                store.state,
+                .authenticated(isReturn ? Self.testMember : Self.managedMember),
+                name
+            )
+            let response: ValueResponse = try await client.request("notifications/count")
+            XCTAssertEqual(response.value, 1, name)
+        }
+    }
+
+    @MainActor
+    func testRequestRejectedDuringAReturnIsNotRepeatedForTheOriginalAccount() async throws {
+        let client = makeClient()
+        let store = try await makeImpersonatingStore(client: client)
+        let restore = ResponseHold()
+        let status = ResponseHold()
+        let rejection = ResponseHold()
+        let paths = Self.stubAccountSwitch(
+            protectedResponse: { request in
+                guard request.value(forHTTPHeaderField: "Cookie")?
+                    .contains("access_token=managed-access") == true
+                else { return Self.response(request, status: 200, body: #"{"value":1}"#) }
+                rejection.wait()
+                return Self.response(request, status: 401)
+            },
+            onRestore: { restore.wait() },
+            onStatus: { status.wait() }
+        )
+        URLProtocolStub.deliversAsynchronously = true
+
+        let transition = Task { await store.restoreOriginalAccount() }
+        try await waitUntil { restore.hasStarted }
+        let request = Task { let _: ValueResponse = try await client.request("protected") }
+        try await waitUntil { rejection.hasStarted }
+        restore.release()
+        try await waitUntil { status.hasStarted }
+        rejection.release()
+        try await Task.sleep(for: .milliseconds(200))
+        status.release()
+        await transition.value
+        let result = await request.result
+
+        XCTAssertThrowsError(try result.get()) { XCTAssertTrue($0 is CancellationError, "\($0)") }
+        XCTAssertEqual(paths.values.filter { $0 == "/api/protected" }.count, 1)
+        XCTAssertEqual(store.state, .authenticated(Self.testMember))
+    }
+
+    /// Signing out has to remove this device's push token while the cookies are still there.
+    @MainActor
+    func testSignOutAfterAnAcceptedReturnCanStillReachTheServer() async throws {
+        let client = makeClient()
+        let store = try await makeImpersonatingStore(client: client, unregisterPush: {
+            _ = try? await client.data("push", method: .delete)
+        })
+        let paths = Self.stubAccountSwitch(statusStatus: 400)
+
+        await store.restoreOriginalAccount()
+
+        XCTAssertEqual(store.state, .guest)
+        XCTAssertEqual(paths.values.suffix(2), ["/api/push", "/api/auth/logout"])
+    }
+
     func testLogoutCallsServerAndClearsCookie() async throws {
         let cookie = HTTPCookie(properties: [
             .domain: "dutypark.test",
@@ -3380,6 +3484,7 @@ final class APIClientAuthTests: XCTestCase {
     private func makeImpersonatingStore(
         client: APIClient? = nil,
         expiresAt: Date = Date().addingTimeInterval(60),
+        unregisterPush: @escaping @MainActor @Sendable () async -> Void = {},
         localDataPurger: any SessionLocalDataPurging = NoopSessionLocalDataPurger()
     ) async throws -> SessionStore {
         try Self.storeCookie("access_token", value: "managed-access")
@@ -3394,6 +3499,7 @@ final class APIClientAuthTests: XCTestCase {
         let store = SessionStore(
             authService: AuthService(client: client ?? makeClient()),
             impersonationExpiresAt: expiresAt,
+            unregisterPush: unregisterPush,
             offlineSessionStore: OfflineSessionStore(
                 directoryURL: FileManager.default.temporaryDirectory
                     .appendingPathComponent(UUID().uuidString)
@@ -3508,7 +3614,9 @@ final class APIClientAuthTests: XCTestCase {
         restoreStatus: Int = 200,
         refreshStatus: Int = 200,
         statusStatus: Int = 200,
-        onRestore: @escaping @Sendable () -> Void = {}
+        protectedResponse: (@Sendable (URLRequest) -> (HTTPURLResponse, Data))? = nil,
+        onRestore: @escaping @Sendable () -> Void = {},
+        onStatus: @escaping @Sendable () -> Void = {}
     ) -> LockedRequests {
         let paths = LockedRequests()
         URLProtocolStub.handler = { request in
@@ -3532,6 +3640,7 @@ final class APIClientAuthTests: XCTestCase {
             case "/api/auth/refresh":
                 return tokenResponse(status: refreshStatus, accessToken: "original-access")
             case "/api/auth/status":
+                onStatus()
                 guard statusStatus == 200 else {
                     return Self.response(request, status: statusStatus)
                 }
@@ -3565,7 +3674,8 @@ final class APIClientAuthTests: XCTestCase {
                     accessToken: "managed-access"
                 )
             default:
-                return Self.response(request, status: 200, body: #"{"value":1}"#)
+                return protectedResponse?(request)
+                    ?? Self.response(request, status: 200, body: #"{"value":1}"#)
             }
         }
         return paths
@@ -3683,6 +3793,24 @@ private final class LockedFlag: @unchecked Sendable {
         lock.lock()
         defer { lock.unlock() }
         return storedValue
+    }
+}
+
+/// Holds a stubbed response back until the test releases it.
+private final class ResponseHold: @unchecked Sendable {
+    private let started = LockedFlag()
+    private let released = DispatchSemaphore(value: 0)
+
+    var hasStarted: Bool { started.value }
+
+    func wait() {
+        started.set()
+        released.wait()
+        released.signal()
+    }
+
+    func release() {
+        released.signal()
     }
 }
 

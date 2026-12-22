@@ -120,6 +120,9 @@ session. An impersonated session is never refreshed.
 A failed account switch or return keeps the current account while its cookies are
 unchanged. If the server accepted the change but the new account can't be loaded, or
 the switch has expired, the app shows the retry screen instead of signing out.
+After the server accepts a switch or return, `APIClient` holds every request except the
+session endpoints and cancels them once the new account's session starts, so the previous
+account's screen can't load or change the next account's data.
 Logging out or switching accounts purges that account's cache and outbox, and
 authentication-generation guards prevent in-flight work from crossing into a
 different account. Offline mode does not provide conflict-free update/delete
