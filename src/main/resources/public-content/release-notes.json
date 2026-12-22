@@ -40,6 +40,14 @@
         }
       },
       "entries": {
+        "pr-462": {
+          "title": "로그인 유지 개선",
+          "changes": [
+            "로그인이 더 안정적으로 유지되고, iOS 앱에서 가끔 저절로 로그아웃되던 문제를 고쳤습니다.",
+            "웹의 접속 세션 관리에서 목록이 열리지 않거나 세션이 종료되지 않던 문제를 고쳤습니다.",
+            "일정을 등록하거나 수정한 사람이 탈퇴하면 이름 대신 '탈퇴한 회원'으로 표시합니다."
+          ]
+        },
         "pr-461": {
           "title": "팀 초대 알림 보완",
           "changes": [
@@ -2273,6 +2281,14 @@
         }
       },
       "entries": {
+        "pr-462": {
+          "title": "More reliable sign-in",
+          "changes": [
+            "You stay signed in more reliably, and the iOS app no longer signs you out unexpectedly.",
+            "On the web, Sessions no longer fails to load or to end a session.",
+            "When someone who added or edited a schedule deletes their account, \"Deleted account\" appears instead of their name."
+          ]
+        },
         "pr-461": {
           "title": "Team invitation fixes",
           "changes": [
@@ -4469,6 +4485,19 @@
     }
   },
   "items": [
+    {
+      "id": "pr-462",
+      "version": "2026.12.22",
+      "date": "2026-12-22",
+      "pr": 462,
+      "url": "https://github.com/ShanePark/dutypark/pull/462",
+      "category": "improvement",
+      "areas": [
+        "auth",
+        "schedule",
+        "security"
+      ]
+    },
     {
       "id": "pr-461",
       "version": "2026.12.14",
