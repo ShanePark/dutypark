@@ -43,6 +43,7 @@ final class SessionStore: ObservableObject {
     private let cancelOfflineSync: @MainActor @Sendable (MemberID?) async -> Void
     private let accountDeletionReceiptStore: AccountDeletionReceiptStore
     private var impersonationExpiryTask: Task<Void, Never>?
+    private var isReturningToOriginalAccount = false
     private var isTerminatingSession = false
     private var sessionTerminationWaiters: [CheckedContinuation<Void, Never>] = []
     private var authenticationSessionGeneration: UInt64 = 0
@@ -533,6 +534,20 @@ final class SessionStore: ObservableObject {
     }
 
     func restoreOriginalAccount() async {
+        await returnToOriginalAccount(afterExpiry: false)
+    }
+
+    /// - Parameter afterExpiry: The user did not ask for it, so a lost connection keeps the refresh
+    ///   token and offers a retry instead of signing out.
+    private func returnToOriginalAccount(afterExpiry: Bool) async {
+        // The banner button, the expiry timer and a rejected request can ask at the same time, and
+        // the server refuses to restore an account that is already the original one.
+        guard !isReturningToOriginalAccount,
+              memberForCurrentState?.isImpersonating == true
+        else { return }
+        isReturningToOriginalAccount = true
+        defer { isReturningToOriginalAccount = false }
+
         let transition = await beginAuthenticationTransition()
         do {
             let member = try await authService.restoreOriginalAccount()
@@ -549,6 +564,15 @@ final class SessionStore: ObservableObject {
             DPHapticCenter.shared.emit(.success)
         } catch {
             guard isCurrentAuthenticationTransition(transition) else { return }
+            if afterExpiry, (error as? APIError)?.supportsOfflineSessionFallback == true {
+                await discardLocalSessionData(
+                    memberID: transition.previousMember?.id,
+                    syncAlreadyCancelled: true
+                )
+                guard isCurrentAuthenticationTransition(transition) else { return }
+                state = .restoreFailed
+                return
+            }
             pendingDestination = nil
             // The server-side transition is terminal, so the policy is to end the local session
             // on failure. Its sync was already cancelled before the auth call.
@@ -668,6 +692,12 @@ final class SessionStore: ObservableObject {
               member.id == context.memberID
         else { return }
 
+        if member.isImpersonating {
+            // In its own task, because the rejected request may belong to a view that disappears
+            // with the managed account and cancels its work.
+            await Task { await returnToOriginalAccount(afterExpiry: true) }.value
+            return
+        }
         pendingDestination = nil
         await terminateSession(reportServerFailure: true)
     }
@@ -729,8 +759,10 @@ final class SessionStore: ObservableObject {
         impersonationExpiryTask = Task { [weak self] in
             let delay = max(0, expiration.timeIntervalSinceNow)
             try? await Task.sleep(for: .seconds(delay))
-            guard !Task.isCancelled else { return }
-            await self?.restoreOriginalAccount()
+            guard !Task.isCancelled, let self else { return }
+            // Ending the switch cancels the pending expiry task, which must not be this one.
+            impersonationExpiryTask = nil
+            await returnToOriginalAccount(afterExpiry: true)
         }
     }
 

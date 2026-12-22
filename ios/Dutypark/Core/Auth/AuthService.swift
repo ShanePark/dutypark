@@ -91,12 +91,23 @@ nonisolated struct AuthService: Sendable {
     }
 
     func restoreOriginalAccount() async throws -> LoginMember {
-        let _: TokenResponse = try await client.request(
-            "auth/restore",
-            method: .post,
-            body: EmptyRequest(),
-            retryingAfterUnauthorized: false
-        )
+        do {
+            let _: TokenResponse = try await client.request(
+                "auth/restore",
+                method: .post,
+                body: EmptyRequest(),
+                retryingAfterUnauthorized: false
+            )
+        } catch let error as APIError where error.isUnauthorized {
+            // The managed account's token has expired. The refresh token still belongs to the
+            // original account, so refreshing signs that account in.
+            let _: TokenResponse = try await client.request(
+                "auth/refresh",
+                method: .post,
+                body: EmptyRequest(),
+                retryingAfterUnauthorized: false
+            )
+        }
         await client.setImpersonating(false)
         guard let member = try await status() else {
             throw APIError.invalidResponse

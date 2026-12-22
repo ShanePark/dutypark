@@ -804,6 +804,133 @@ final class APIClientAuthTests: XCTestCase {
         XCTAssertNil(store.impersonationExpiresAt)
     }
 
+    @MainActor
+    func testExpiredImpersonationReturnsToTheOriginalAccount() async throws {
+        let purged = SessionBoundaryProbe()
+        let store = try await makeImpersonatingStore(
+            expiresAt: Date().addingTimeInterval(0.3),
+            localDataPurger: purged
+        )
+        let paths = Self.stubExpiredImpersonation()
+
+        try await waitUntil { store.state == .authenticated(Self.testMember) }
+
+        XCTAssertNil(store.impersonationExpiresAt)
+        XCTAssertFalse(paths.values.contains("/api/auth/logout"))
+        XCTAssertTrue(Self.hasRefreshCookie)
+        let purgedMemberIDs = await purged.memberIDs()
+        XCTAssertEqual(purgedMemberIDs, [2])
+    }
+
+    @MainActor
+    func testRequestRejectedAfterImpersonationExpiredReturnsToTheOriginalAccount() async throws {
+        let client = makeClient()
+        let store = try await makeImpersonatingStore(client: client)
+        let paths = Self.stubExpiredImpersonation()
+
+        do {
+            let _: ValueResponse = try await client.request("protected")
+            XCTFail("Expected unauthorized response")
+        } catch APIError.server(status: 401, code: _) {}
+
+        XCTAssertEqual(store.state, .authenticated(Self.testMember))
+        XCTAssertNil(store.impersonationExpiresAt)
+        XCTAssertFalse(paths.values.contains("/api/auth/logout"))
+    }
+
+    /// The rejected request can belong to a view that disappears with the managed account.
+    @MainActor
+    func testCancelledRequestDoesNotInterruptTheReturnToTheOriginalAccount() async throws {
+        let restoreStarted = LockedFlag()
+        let client = makeClient()
+        let store = try await makeImpersonatingStore(client: client)
+        let paths = Self.stubExpiredImpersonation(onRestore: {
+            restoreStarted.set()
+            Thread.sleep(forTimeInterval: 0.1)
+        })
+        URLProtocolStub.deliversAsynchronously = true
+
+        let request = Task { let _: ValueResponse = try await client.request("protected") }
+        try await waitUntil { restoreStarted.value }
+        request.cancel()
+        _ = await request.result
+
+        try await waitUntil { store.state == .authenticated(Self.testMember) }
+        XCTAssertFalse(paths.values.contains("/api/auth/logout"))
+    }
+
+    @MainActor
+    func testSimultaneousReturnsToTheOriginalAccountRestoreOnce() async throws {
+        let store = try await makeImpersonatingStore()
+        let paths = Self.stubExpiredImpersonation(onRestore: {
+            Thread.sleep(forTimeInterval: 0.05)
+        })
+        URLProtocolStub.deliversAsynchronously = true
+
+        async let first: Void = store.restoreOriginalAccount()
+        async let second: Void = store.restoreOriginalAccount()
+        _ = await (first, second)
+        await store.restoreOriginalAccount()
+
+        XCTAssertEqual(store.state, .authenticated(Self.testMember))
+        XCTAssertEqual(paths.values.filter { $0 == "/api/auth/restore" }.count, 1)
+        XCTAssertFalse(paths.values.contains("/api/auth/logout"))
+    }
+
+    @MainActor
+    func testExpiredImpersonationKeepsTheSessionForARetryWhileOffline() async throws {
+        let purged = SessionBoundaryProbe()
+        let store = try await makeImpersonatingStore(
+            expiresAt: Date().addingTimeInterval(0.3),
+            localDataPurger: purged
+        )
+        let paths = Self.stubExpiredImpersonation()
+        URLProtocolStub.error = URLError(.notConnectedToInternet)
+
+        try await waitUntil { store.state != .authenticated(Self.managedMember) }
+
+        XCTAssertEqual(store.state, .restoreFailed)
+        XCTAssertTrue(Self.hasRefreshCookie)
+        let purgedMemberIDs = await purged.memberIDs()
+        XCTAssertEqual(purgedMemberIDs, [2])
+
+        URLProtocolStub.error = nil
+        await store.retryRestore()
+
+        XCTAssertEqual(store.state, .authenticated(Self.testMember))
+        XCTAssertNil(store.impersonationExpiresAt)
+        XCTAssertFalse(paths.values.contains("/api/auth/logout"))
+    }
+
+    @MainActor
+    func testExpiredImpersonationBecomesGuestWhenTheOriginalSessionEnded() async throws {
+        let store = try await makeImpersonatingStore(expiresAt: Date().addingTimeInterval(0.3))
+        _ = Self.stubExpiredImpersonation(refreshStatus: 401)
+
+        try await waitUntil { store.state == .guest }
+
+        XCTAssertNil(store.impersonationExpiresAt)
+        XCTAssertFalse(Self.hasRefreshCookie)
+    }
+
+    @MainActor
+    func testLaunchAfterImpersonationExpiredRestoresTheOriginalAccount() async throws {
+        try Self.storeCookie("refresh_token", value: "original-refresh", path: "/api/auth")
+        let paths = Self.stubExpiredImpersonation()
+        let store = SessionStore(
+            authService: AuthService(client: makeClient()),
+            impersonationExpiresAt: Date().addingTimeInterval(-60),
+            localDataPurger: NoopSessionLocalDataPurger(),
+            cancelOfflineSync: { _ in }
+        )
+
+        await store.restore()
+
+        XCTAssertEqual(store.state, .authenticated(Self.testMember))
+        XCTAssertNil(store.impersonationExpiresAt)
+        XCTAssertFalse(paths.values.contains("/api/auth/logout"))
+    }
+
     func testLogoutCallsServerAndClearsCookie() async throws {
         let cookie = HTTPCookie(properties: [
             .domain: "dutypark.test",
@@ -3038,6 +3165,111 @@ final class APIClientAuthTests: XCTestCase {
         isImpersonating: false,
         originalMemberId: nil
     )
+
+    private static let managedMember = LoginMember(
+        id: 2,
+        email: nil,
+        name: "Managed",
+        teamId: nil,
+        team: nil,
+        isAdmin: false,
+        isImpersonating: true,
+        originalMemberId: 1
+    )
+
+    private static var hasRefreshCookie: Bool {
+        HTTPCookieStorage.shared.cookies?.contains { $0.name == "refresh_token" } == true
+    }
+
+    /// A store that is signed in to the managed account, with the original account's refresh token.
+    @MainActor
+    private func makeImpersonatingStore(
+        client: APIClient? = nil,
+        expiresAt: Date = Date().addingTimeInterval(60),
+        localDataPurger: any SessionLocalDataPurging = NoopSessionLocalDataPurger()
+    ) async throws -> SessionStore {
+        try Self.storeCookie("access_token", value: "managed-access")
+        try Self.storeCookie("refresh_token", value: "original-refresh", path: "/api/auth")
+        URLProtocolStub.handler = { request in
+            Self.response(
+                request,
+                status: 200,
+                body: #"{"id":2,"email":null,"name":"Managed","teamId":null,"team":null,"isAdmin":false,"isImpersonating":true,"originalMemberId":1}"#
+            )
+        }
+        let store = SessionStore(
+            authService: AuthService(client: client ?? makeClient()),
+            impersonationExpiresAt: expiresAt,
+            offlineSessionStore: OfflineSessionStore(
+                directoryURL: FileManager.default.temporaryDirectory
+                    .appendingPathComponent(UUID().uuidString)
+            ),
+            localDataPurger: localDataPurger,
+            cancelOfflineSync: { _ in }
+        )
+        await store.restore()
+        XCTAssertEqual(store.state, .authenticated(Self.managedMember))
+        return store
+    }
+
+    @MainActor
+    private func waitUntil(
+        _ condition: @MainActor () -> Bool,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) async throws {
+        for _ in 0..<2_000 where !condition() {
+            try await Task.sleep(for: .milliseconds(1))
+        }
+        XCTAssertTrue(condition(), file: file, line: line)
+    }
+
+    /// Answers like the server once the managed token is no longer accepted: only the refresh token,
+    /// which belongs to the original account, still works.
+    private static func stubExpiredImpersonation(
+        refreshStatus: Int = 200,
+        onRestore: @escaping @Sendable () -> Void = {}
+    ) -> LockedRequests {
+        let paths = LockedRequests()
+        URLProtocolStub.handler = { request in
+            let path = request.url?.path ?? ""
+            paths.append(path)
+            let isOriginal = request.value(forHTTPHeaderField: "Cookie")?
+                .contains("access_token=original-access") == true
+            switch path {
+            case "/api/auth/restore":
+                onRestore()
+                return isOriginal
+                    ? Self.response(request, status: 400, body: #"{"status":400,"code":"auth.restore.notImpersonating"}"#)
+                    : Self.response(request, status: 401, body: #"{"status":401,"code":"auth.required"}"#)
+            case "/api/auth/refresh":
+                guard refreshStatus == 200 else {
+                    return Self.response(request, status: refreshStatus)
+                }
+                return Self.response(
+                    request,
+                    status: 200,
+                    headers: ["Set-Cookie": "access_token=original-access; Path=/; Secure; HttpOnly"],
+                    body: #"{"expiresIn":3600}"#
+                )
+            case "/api/auth/status":
+                return Self.response(
+                    request,
+                    status: 200,
+                    body: isOriginal
+                        ? #"{"id":1,"email":"test@duty.park","name":"Test","teamId":null,"team":null,"isAdmin":false,"isImpersonating":false,"originalMemberId":null}"#
+                        : ""
+                )
+            case "/api/auth/logout":
+                return Self.response(request, status: 204)
+            default:
+                return isOriginal
+                    ? Self.response(request, status: 200, body: #"{"value":1}"#)
+                    : Self.response(request, status: 401)
+            }
+        }
+        return paths
+    }
 
     private func makeClient(cookieStorage: HTTPCookieStorage = .shared) -> APIClient {
         let configuration = URLSessionConfiguration.ephemeral
