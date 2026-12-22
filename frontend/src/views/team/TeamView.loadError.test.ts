@@ -117,3 +117,15 @@ describe('team view initial load failure', () => {
     expect(hostText(mounted.root)).not.toContain('team.view.emptyTitle')
   })
 })
+
+describe('team name', () => {
+  it('shows the name once, as the heading of the page', async () => {
+    const mounted = mountHost(TeamView)
+    apps.push(mounted.app)
+    await settle()
+
+    const heading = findHostNode(mounted.root, item => item.type === 'h2')
+    expect(hostText(heading!).trim()).toBe('Team')
+    expect(hostText(mounted.root).split('Team').length - 1).toBe(1)
+  })
+})

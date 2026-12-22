@@ -2451,10 +2451,13 @@ struct TeamFeatureTests {
         #expect(teamView.contains("team.view.calendar.title") == false)
         // The team name is a plain title, not a chip.
         let chipStart = try #require(teamView.range(of: "private func teamNameChip(_ team: TeamDTO) -> some View {"))
-        let chip = teamView[chipStart.lowerBound...].prefix(400)
+        let chip = teamView[chipStart.lowerBound...].prefix(900)
         #expect(chip.contains("Capsule()") == false)
         #expect(chip.contains(".background(") == false)
         #expect(chip.contains(".accessibilityAddTraits(.isHeader)"))
+        // A name too long for one line wraps, so it can be read in full.
+        #expect(chip.contains("ViewThatFits(in: .horizontal)"))
+        #expect(chip.contains(".lineLimit(3)"))
     }
 
     @Test

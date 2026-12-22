@@ -407,13 +407,19 @@ struct TeamView: View {
     }
 
     private func teamNameChip(_ team: TeamDTO) -> some View {
-        Text(verbatim: team.name)
-            .font(DPFont.bold(size: 12, relativeTo: .caption))
-            .foregroundStyle(DPColor.textPrimary)
-            .lineLimit(1)
-            .minimumScaleFactor(0.75)
-            .frame(minHeight: DPSize.minimumTouchTarget)
-            .accessibilityAddTraits(.isHeader)
+        ViewThatFits(in: .horizontal) {
+            Text(verbatim: team.name)
+                .font(DPFont.bold(size: 16, relativeTo: .headline))
+                .lineLimit(1)
+            Text(verbatim: team.name)
+                .font(DPFont.bold(size: 13, relativeTo: .caption))
+                .lineLimit(3)
+        }
+        .foregroundStyle(DPColor.textPrimary)
+        .accessibilityAddTraits(.isHeader)
+        // The bar fits the header to its ideal width, so a short name would drift towards the
+        // capsule. This asks for more room than any phone has beside it.
+        .frame(idealWidth: 160, maxWidth: .infinity, minHeight: DPSize.minimumTouchTarget, alignment: .leading)
     }
 
     private func manageControl(_ team: TeamDTO) -> some View {
