@@ -1,4 +1,4 @@
-import apiClient from './client'
+import apiClient, { withoutConcurrentRefresh } from './client'
 import type { LoginDto, LoginMember } from '@/types'
 
 export interface SsoSignupDto {
@@ -70,7 +70,9 @@ export const authApi = {
   },
 
   impersonate: async (targetMemberId: number): Promise<AuthResponse> => {
-    const response = await apiClient.post<AuthResponse>(`/auth/impersonate/${targetMemberId}`)
+    const response = await withoutConcurrentRefresh(
+      () => apiClient.post<AuthResponse>(`/auth/impersonate/${targetMemberId}`)
+    )
     return response.data
   },
 

@@ -7,6 +7,7 @@ import apiClient, {
   setImpersonationHandlers,
   setSessionChecker,
 } from './client'
+import { authApi } from './auth'
 
 function unauthorized(config: InternalAxiosRequestConfig) {
   return {
@@ -359,6 +360,67 @@ describe('api client refresh before expiry', () => {
     await apiClient.get('/schedules')
 
     expect(refresh).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    ['is active', 30_000, 0],
+    ['has ended', -1, 1],
+  ])('checks whether an impersonation started in another window %s', async (_label, msLeft, refreshes) => {
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => key === 'dp-impersonation-expires' ? String(Date.now() + msLeft) : null,
+    })
+    const refresh = mockRefresh()
+    apiClient.defaults.adapter = vi.fn(async (config) => ok(config)) as AxiosAdapter
+
+    await apiClient.get('/schedules')
+
+    expect(refresh).toHaveBeenCalledTimes(refreshes)
+  })
+
+  it('switches the account only after a running refresh has finished', async () => {
+    const events: (string | undefined)[] = []
+    let finishRefresh: (() => void) | undefined
+    vi.spyOn(axios, 'post').mockImplementation(() => new Promise((resolve) => {
+      finishRefresh = () => {
+        events.push('refreshed')
+        setTokenExpiry(1800)
+        resolve({ data: {} })
+      }
+    }))
+    apiClient.defaults.adapter = vi.fn(async (config) => {
+      events.push(config.url)
+      return ok(config)
+    }) as AxiosAdapter
+
+    const request = apiClient.get('/schedules')
+    await vi.waitFor(() => expect(finishRefresh).toBeDefined())
+    const accountSwitch = authApi.impersonate(3)
+    await new Promise(resolve => setTimeout(resolve))
+    finishRefresh?.()
+    await Promise.all([request, accountSwitch])
+
+    expect(events[0]).toBe('refreshed')
+    expect(events).toContain('/auth/impersonate/3')
+  })
+
+  it('does not start a refresh while the account is being switched', async () => {
+    const refresh = mockRefresh()
+    let finishSwitch: (() => void) | undefined
+    apiClient.defaults.adapter = vi.fn((config: InternalAxiosRequestConfig) => {
+      if (config.url !== '/auth/impersonate/3') return Promise.resolve(ok(config))
+      return new Promise((resolve) => { finishSwitch = () => resolve(ok(config)) })
+    }) as AxiosAdapter
+
+    const accountSwitch = authApi.impersonate(3)
+    await vi.waitFor(() => expect(finishSwitch).toBeDefined())
+    await apiClient.get('/schedules')
+    const refreshesDuringSwitch = refresh.mock.calls.length
+    finishSwitch?.()
+    await accountSwitch
+    await apiClient.get('/schedules')
+
+    expect(refreshesDuringSwitch).toBe(0)
+    expect(refresh).toHaveBeenCalledOnce()
   })
 
   it('does not renew a session the app has not confirmed', async () => {

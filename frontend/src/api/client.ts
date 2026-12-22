@@ -5,6 +5,7 @@ import axios, {
 } from 'axios'
 import type { ApiError } from '@/types'
 import { isAccessTokenExpiring } from './accessTokenExpiry'
+import { isImpersonatedInAnyWindow } from './impersonationExpiry'
 import { shouldSkipUnauthorizedRefresh } from './unauthorizedRetryPolicy'
 
 type SessionRequestConfig = InternalAxiosRequestConfig & { _retry?: boolean }
@@ -21,6 +22,7 @@ const SESSION_ENDPOINTS = [
 
 let refreshPromise: Promise<void> | null = null
 let refreshFailed = false
+let isSwitchingAccount = false
 let deviceClockUnreliable = false
 let authFailureHandled = false
 let impersonationExpiredHandled = false
@@ -101,6 +103,17 @@ async function requestRefresh(): Promise<void> {
   }
 }
 
+/** A refresh returns the original account's token, so finishing after the switch would undo it. */
+export async function withoutConcurrentRefresh<T>(switchAccount: () => Promise<T>): Promise<T> {
+  isSwitchingAccount = true
+  try {
+    await refreshPromise?.catch(() => {})
+    return await switchAccount()
+  } finally {
+    isSwitchingAccount = false
+  }
+}
+
 /**
  * Endpoints open to guests answer an expired token with guest data instead of a 401, so waiting
  * for the 401 would miss them. Until the app has confirmed a session, a rejected refresh must not
@@ -114,7 +127,9 @@ async function refreshExpiringSession(config: SessionRequestConfig): Promise<voi
     isSessionEndpoint(config.url) ||
     !hasConfirmedSession?.() ||
     // The refresh token belongs to the original account.
+    isSwitchingAccount ||
     isImpersonatingChecker?.() ||
+    isImpersonatedInAnyWindow() ||
     !isAccessTokenExpiring()
   ) {
     return

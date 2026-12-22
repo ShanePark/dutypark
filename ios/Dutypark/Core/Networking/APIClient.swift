@@ -176,10 +176,6 @@ private actor AuthenticationMode {
         return makeRequestSnapshot()
     }
 
-    func isCurrentEpoch(_ expectedEpoch: UInt64) -> Bool {
-        authenticationEpoch == expectedEpoch
-    }
-
     private func makeRequestSnapshot() -> AuthenticationRequestSnapshot {
         AuthenticationRequestSnapshot(
             session: authenticationSessionContext,
@@ -197,22 +193,24 @@ private actor AuthenticationMode {
         )
     }
 
+    /// - Parameter switchesAccount: Starts a new epoch together with the new cookies, so a refresh
+    ///   for the original account that is still in flight cannot replace them.
+    /// - Returns: Whether the response belongs to the current epoch.
     func storeCookies(
         from response: HTTPURLResponse,
-        ifEpochIs expectedEpoch: UInt64
-    ) {
-        guard let cookieStorage,
-              let cookies = cookies(from: response)
-        else {
-            return
-        }
-
+        ifEpochIs expectedEpoch: UInt64,
+        switchesAccount: Bool
+    ) -> Bool {
         // Leave the stored cookies alone when an older epoch answers late: a refresh response repeats
         // the refresh token it was sent, so the current session may still use the same value.
-        guard authenticationEpoch == expectedEpoch,
-              let url = response.url
-        else { return }
-        cookieStorage.setCookies(cookies, for: url, mainDocumentURL: nil)
+        guard authenticationEpoch == expectedEpoch else { return false }
+        if let cookieStorage, let url = response.url, let cookies = cookies(from: response) {
+            cookieStorage.setCookies(cookies, for: url, mainDocumentURL: nil)
+        }
+        if switchesAccount {
+            authenticationEpoch &+= 1
+        }
+        return true
     }
 
     private func cookies(from response: HTTPURLResponse) -> [HTTPCookie]? {
@@ -649,15 +647,17 @@ nonisolated final class APIClient: Sendable {
         guard let httpResponse = response as? HTTPURLResponse else {
             throw APIError.invalidResponse
         }
-        await authenticationMode.storeCookies(
+        let isCurrentEpoch = await authenticationMode.storeCookies(
             from: httpResponse,
-            ifEpochIs: authenticationEpoch
+            ifEpochIs: authenticationEpoch,
+            switchesAccount: httpResponse.statusCode == 200
+                && normalizedPath.hasPrefix("auth/impersonate/")
         )
         let carriesAuthenticationCookie = authenticationCookies.contains {
             $0.name == "access_token" || $0.name == "refresh_token"
         }
         if (authenticationSession != nil || carriesAuthenticationCookie),
-           !(await authenticationMode.isCurrentEpoch(authenticationEpoch)) {
+           !isCurrentEpoch {
             // An authenticated response must not cross an account boundary.
             // Public/guest requests without a session or auth cookie may complete
             // during a login transition.

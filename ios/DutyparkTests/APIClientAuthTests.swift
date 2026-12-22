@@ -2831,6 +2831,57 @@ final class APIClientAuthTests: XCTestCase {
         )
     }
 
+    /// A request can start a refresh for the original account while the switch is in flight.
+    func testLateRefreshCannotReplaceTheImpersonatedAccount() async throws {
+        try Self.storeExpiringSession()
+        let delayedRefresh = DelayedSetCookieResponse()
+        URLProtocolStub.deliversAsynchronously = true
+        URLProtocolStub.handler = { request in
+            switch request.url?.path {
+            case "/api/auth/refresh":
+                return delayedRefresh.response(for: request)
+            case "/api/auth/impersonate/2":
+                return Self.response(
+                    request,
+                    status: 200,
+                    headers: [
+                        "Set-Cookie": "access_token=managed-access; Path=/; Max-Age=1800; Secure; HttpOnly"
+                    ],
+                    body: #"{"expiresIn":1800}"#
+                )
+            case "/api/auth/status":
+                return Self.response(
+                    request,
+                    status: 200,
+                    body: #"{"id":2,"email":null,"name":"Managed","teamId":null,"team":null,"isAdmin":false,"isImpersonating":true,"originalMemberId":1}"#
+                )
+            default:
+                return Self.response(request, status: 200, body: #"{"value":1}"#)
+            }
+        }
+
+        let client = makeClient()
+        let requestTask = Task {
+            _ = try? await client.request("protected") as ValueResponse
+        }
+        for _ in 0..<500 where !delayedRefresh.requestStarted {
+            try? await Task.sleep(for: .milliseconds(1))
+        }
+        XCTAssertTrue(delayedRefresh.requestStarted)
+
+        let (member, _) = try await AuthService(client: client).impersonate(memberId: 2)
+        delayedRefresh.release()
+        await requestTask.value
+
+        XCTAssertEqual(member.id, 2)
+        XCTAssertEqual(
+            HTTPCookieStorage.shared.cookies?.first(where: {
+                $0.name == "access_token"
+            })?.value,
+            "managed-access"
+        )
+    }
+
     @MainActor
     func testAuthenticatedLoginFailureAfterReplacementCookieDoesNotRestorePreviousAccount() async throws {
         let boundary = SessionBoundaryProbe()

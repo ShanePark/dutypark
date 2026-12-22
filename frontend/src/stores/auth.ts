@@ -4,6 +4,7 @@ import type { AxiosError } from 'axios'
 import type { LoginMember, LoginDto } from '@/types'
 import { authApi } from '@/api/auth'
 import { hasRefreshableSession } from '@/api/accessTokenExpiry'
+import { loadImpersonationExpiresAt, saveImpersonationExpiresAt } from '@/api/impersonationExpiry'
 import {
   setAuthFailureHandler,
   setImpersonationHandlers,
@@ -14,7 +15,6 @@ import router from '@/router'
 import { buildLoginRoute } from '@/utils/redirect'
 
 const USER_CACHE_KEY = 'dp-login-member'
-const IMPERSONATION_EXPIRES_KEY = 'dp-impersonation-expires'
 const EXPLICIT_LOGIN_REQUIRED_KEY = 'dp-session-recovery-login-required'
 
 function isTransientSessionError(error: unknown): boolean {
@@ -54,23 +54,6 @@ function saveExplicitLoginRequired(required: boolean) {
     return
   }
   localStorage.removeItem(EXPLICIT_LOGIN_REQUIRED_KEY)
-}
-
-function loadImpersonationExpiresAt(): number | null {
-  try {
-    const cached = localStorage.getItem(IMPERSONATION_EXPIRES_KEY)
-    return cached ? parseInt(cached, 10) : null
-  } catch {
-    return null
-  }
-}
-
-function saveImpersonationExpiresAt(expiresAt: number | null) {
-  if (expiresAt === null) {
-    localStorage.removeItem(IMPERSONATION_EXPIRES_KEY)
-    return
-  }
-  localStorage.setItem(IMPERSONATION_EXPIRES_KEY, expiresAt.toString())
 }
 
 export const useAuthStore = defineStore('auth', () => {
