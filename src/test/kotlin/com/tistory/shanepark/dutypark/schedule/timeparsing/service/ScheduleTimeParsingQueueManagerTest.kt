@@ -33,9 +33,11 @@ import org.slf4j.LoggerFactory
 import org.springframework.test.util.ReflectionTestUtils
 import org.springframework.transaction.support.TransactionSynchronizationManager
 import java.time.LocalDateTime
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.RunnableScheduledFuture
 import java.util.concurrent.ScheduledThreadPoolExecutor
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 
 @ExtendWith(MockitoExtension::class)
 class ScheduleTimeParsingQueueManagerTest {
@@ -64,6 +66,8 @@ class ScheduleTimeParsingQueueManagerTest {
             rpdLimit = 14400,
         )
         lenient().`when`(aiScheduleParsingConsentService.hasCurrentConsent(any())).thenReturn(true)
+        // Queue contents are asserted and drained by hand, so keep the background worker from taking tasks.
+        workerRunning().set(true)
     }
 
     @AfterEach
@@ -122,6 +126,20 @@ class ScheduleTimeParsingQueueManagerTest {
         queueManager.addTask(nonWaitSchedule)
 
         assertEquals(1, queueManager.queueSize())
+    }
+
+    @Test
+    fun `idle queue starts a new task immediately`() {
+        val started = CountDownLatch(1)
+        whenever(worker.run(any())).thenAnswer {
+            started.countDown()
+            false
+        }
+        workerRunning().set(false)
+
+        queueManager.addTask(makeSchedule())
+
+        assertThat(started.await(5, TimeUnit.SECONDS)).isTrue()
     }
 
     @Test
@@ -227,7 +245,7 @@ class ScheduleTimeParsingQueueManagerTest {
     }
 
     @Test
-    fun `unexpected worker failure does not prevent the next queued task`() {
+    fun `unexpected worker failure is retried after a delay without blocking the next queued task`() {
         val first = makeSchedule()
         val second = makeSchedule()
         whenever(worker.run(any()))
@@ -241,11 +259,18 @@ class ScheduleTimeParsingQueueManagerTest {
 
         try {
             ReflectionTestUtils.invokeMethod<Unit>(queueManager, "run")
-            ReflectionTestUtils.invokeMethod<Unit>(queueManager, "run")
         } finally {
             logger.detachAppender(appender)
             appender.stop()
         }
+
+        verify(worker, times(2)).run(any())
+        assertEquals(0, queueManager.queueSize())
+        val pendingRetry = retryScheduler().queue.single() as RunnableScheduledFuture<*>
+        assertThat(pendingRetry.getDelay(TimeUnit.SECONDS)).isBetween(5L, 10L)
+
+        pendingRetry.run()
+        ReflectionTestUtils.invokeMethod<Unit>(queueManager, "run")
 
         verify(worker, times(3)).run(any())
         assertEquals(0, queueManager.queueSize())
@@ -328,6 +353,9 @@ class ScheduleTimeParsingQueueManagerTest {
         assertThat(retryScheduler().queue).isEmpty()
         assertEquals(0, queueManager.queueSize())
     }
+
+    private fun workerRunning(): AtomicBoolean =
+        ReflectionTestUtils.getField(queueManager, "isRunning") as AtomicBoolean
 
     private fun retryScheduler(): ScheduledThreadPoolExecutor =
         ReflectionTestUtils.getField(queueManager, "retryScheduler") as ScheduledThreadPoolExecutor

@@ -115,8 +115,6 @@ class ScheduleTimeParsingQueueManager(
         try {
             executorService.execute {
                 try {
-                    // Briefly batch newly queued tasks before starting the worker.
-                    TimeUnit.SECONDS.sleep(10)
                     run()
                 } finally {
                     isRunning.set(false)
@@ -175,10 +173,9 @@ class ScheduleTimeParsingQueueManager(
                 )
                 // Count conservatively because the failure may have happened after the external AI request.
                 recordCompletion()
-                if (!isShuttingDown.get() && task.canRetryAfterUnexpectedFailure()) {
-                    queue.add(task)
+                if (task.canRetryAfterUnexpectedFailure()) {
+                    scheduleRetry(task, UNEXPECTED_FAILURE_RETRY_DELAY)
                 }
-                return
             }
         }
     }
@@ -237,6 +234,10 @@ class ScheduleTimeParsingQueueManager(
 
     fun queueSize(): Int {
         return queue.size
+    }
+
+    companion object {
+        private val UNEXPECTED_FAILURE_RETRY_DELAY = Duration.ofSeconds(10)
     }
 
 }
