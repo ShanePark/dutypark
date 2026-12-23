@@ -73,6 +73,41 @@ struct TodoOfflineTests {
         #expect(model.errorKey == nil)
     }
 
+    /// The calendar reads the team from the same account snapshot.
+    @Test
+    func friendsRefreshKeepsTheStoredTeam() async {
+        let team = TeamDTO(
+            id: 7,
+            name: "Ward",
+            description: nil,
+            dutyTypes: [],
+            members: [],
+            createdDate: LocalDateTimeValue(rawValue: "2026-01-01T00:00:00"),
+            lastModifiedDate: LocalDateTimeValue(rawValue: "2026-01-01T00:00:00"),
+            adminId: nil,
+            adminName: nil,
+            dutyBatchTemplate: nil
+        )
+        let stored = OfflineAccountSnapshot(
+            memberID: 42,
+            profile: OfflineProfileSnapshot(memberID: 42, name: "User", email: nil, teamID: 7, teamName: "Ward"),
+            team: team,
+            storedAt: Date(timeIntervalSince1970: 123)
+        )
+        let cache = TodoOfflineCacheFake(account: stored)
+        let model = TodoViewModel(
+            repository: TodoOfflineRepository(),
+            cache: cache,
+            outbox: TodoOfflineOutboxFake()
+        )
+
+        await model.load(accountID: 42)
+
+        let account = await cache.account
+        #expect(account?.storedAt != stored.storedAt)
+        #expect(account?.team == team)
+    }
+
     @Test
     func overlappingRefreshKeepsTheNewestBoardResponse() async {
         let olderBoard = makeOfflineBoard(todo: [makeOfflineTodo(title: "Older")])
@@ -689,7 +724,7 @@ private actor TodoOfflineRepository: TodoRepository {
 }
 
 private actor TodoOfflineCacheFake: OfflineCacheProviding {
-    private var account: OfflineAccountSnapshot?
+    private(set) var account: OfflineAccountSnapshot?
     private var board: TodoBoardDTO?
     private(set) var savedBoards: [TodoBoardDTO] = []
 

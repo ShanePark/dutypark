@@ -74,6 +74,8 @@ nonisolated struct OfflineAccountSnapshot: Codable, Equatable, Sendable {
     /// Friend metadata for comparison; contains no provider login identifiers.
     let friends: [FriendDTO]
     let dDays: [DDayDTO]
+    /// The member's own team, for the duty legend; nil in snapshots written before it was kept.
+    let team: TeamDTO?
     let storedAt: Date
 
     init(
@@ -81,6 +83,7 @@ nonisolated struct OfflineAccountSnapshot: Codable, Equatable, Sendable {
         profile: OfflineProfileSnapshot,
         friends: [FriendDTO] = [],
         dDays: [DDayDTO] = [],
+        team: TeamDTO? = nil,
         storedAt: Date = .now,
         schemaVersion: Int = currentSchemaVersion
     ) {
@@ -89,6 +92,7 @@ nonisolated struct OfflineAccountSnapshot: Codable, Equatable, Sendable {
         self.profile = profile
         self.friends = friends
         self.dDays = dDays
+        self.team = team
         self.storedAt = storedAt
     }
 
@@ -96,6 +100,7 @@ nonisolated struct OfflineAccountSnapshot: Codable, Equatable, Sendable {
         member: MemberDTO,
         friends: [FriendDTO] = [],
         dDays: [DDayDTO] = [],
+        team: TeamDTO? = nil,
         storedAt: Date = .now
     ) {
         let profile = OfflineProfileSnapshot(member: member)
@@ -104,6 +109,7 @@ nonisolated struct OfflineAccountSnapshot: Codable, Equatable, Sendable {
             profile: profile,
             friends: friends,
             dDays: dDays,
+            team: team,
             storedAt: storedAt
         )
     }
@@ -254,6 +260,15 @@ nonisolated private struct OfflineCachedScheduleSnapshot: Codable, Equatable, Se
     let endDate: DateOnly
     let curDate: DateOnly
     let totalDays: Int
+    // Optional because month files written before these were kept lack them.
+    let ownerMemberId: MemberID?
+    let canEdit: Bool?
+    let canReport: Bool?
+    let canBlockWithReport: Bool?
+    let version: Int64?
+    let createdBy: MemberPreviewDTO?
+    let lastEditedBy: MemberPreviewDTO?
+    let lastEditedAt: LocalDateTimeValue?
 
     init(schedule: ScheduleDTO) {
         id = schedule.id
@@ -277,6 +292,14 @@ nonisolated private struct OfflineCachedScheduleSnapshot: Codable, Equatable, Se
         endDate = schedule.endDate
         curDate = schedule.curDate
         totalDays = schedule.totalDays
+        ownerMemberId = schedule.ownerMemberId
+        canEdit = schedule.canEdit
+        canReport = schedule.canReport
+        canBlockWithReport = schedule.canBlockWithReport
+        version = schedule.version
+        createdBy = schedule.createdBy
+        lastEditedBy = schedule.lastEditedBy
+        lastEditedAt = schedule.lastEditedAt
     }
 
     func schedule() -> ScheduleDTO {
@@ -301,7 +324,15 @@ nonisolated private struct OfflineCachedScheduleSnapshot: Codable, Equatable, Se
             daysFromStart: daysFromStart,
             endDate: endDate,
             curDate: curDate,
-            totalDays: totalDays
+            totalDays: totalDays,
+            ownerMemberId: ownerMemberId,
+            canEdit: canEdit,
+            canReport: canReport,
+            canBlockWithReport: canBlockWithReport,
+            version: version,
+            createdBy: createdBy,
+            lastEditedBy: lastEditedBy,
+            lastEditedAt: lastEditedAt
         )
     }
 }

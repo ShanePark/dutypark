@@ -304,11 +304,15 @@ struct CalendarView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private let isPushedMemberCalendar: Bool
+    private let isTabRoot: Bool
     private let currentMonthRequestID: Int
     private let dataRefreshRequestID: Int
     private let onOpenTeam: () -> Void
 
+    /// - Parameter model: The root tab's, loaded before the tab is opened. Every other calendar
+    ///   keeps one of its own.
     init(
+        model: CalendarViewModel? = nil,
         memberID: MemberID? = nil,
         date: DateOnly? = nil,
         scheduleID: ScheduleID? = nil,
@@ -317,8 +321,11 @@ struct CalendarView: View {
         dataRefreshRequestID: Int = 0,
         onOpenTeam: @escaping () -> Void = {}
     ) {
-        _model = StateObject(wrappedValue: CalendarViewModel(memberID: memberID, date: date, scheduleID: scheduleID))
+        _model = StateObject(
+            wrappedValue: model ?? CalendarViewModel(memberID: memberID, date: date, scheduleID: scheduleID)
+        )
         isPushedMemberCalendar = isPushed
+        isTabRoot = model != nil
         self.currentMonthRequestID = currentMonthRequestID
         self.dataRefreshRequestID = dataRefreshRequestID
         self.onOpenTeam = onOpenTeam
@@ -337,6 +344,9 @@ struct CalendarView: View {
                     retryTitle: CalendarLocalization.text("calendar.retry"),
                     retryAction: { Task { await model.load(emitErrorFeedback: true) } }
                 )
+            } else if model.days.isEmpty && isTabRoot {
+                // The stored month is still being read; an empty grid or a spinner would flash.
+                Color.clear
             } else {
                 calendarContent
             }
@@ -354,7 +364,9 @@ struct CalendarView: View {
         .toolbar { calendarToolbar }
         .task {
             configureFromSession()
-            if model.days.isEmpty {
+            if isTabRoot {
+                await model.openTab()
+            } else if model.days.isEmpty {
                 await model.load()
             } else {
                 model.resumeServerRecoveryIfNeeded()

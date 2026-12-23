@@ -520,6 +520,7 @@ final class TodoViewModel: ObservableObject {
                     profile: cachedAccount.profile,
                     friends: friends,
                     dDays: cachedAccount.dDays,
+                    team: cachedAccount.team,
                     storedAt: .now
                 )
                 try? await cache.saveAccount(updated)

@@ -210,6 +210,17 @@ final class CalendarViewModel: ObservableObject {
     /// so the dim is seen arriving rather than fading in under a push or closing modal.
     private var isDateSpotlightRevealable = false
     private let requestOfflineSync: @MainActor @Sendable (MemberID) async -> Void
+    private let clock: @MainActor () -> Date
+    private static let preloadFreshness: TimeInterval = 5
+    private var preloadTask: Task<Void, Never>?
+    private var preloadedAt: Date?
+    private(set) var hasOpenedTab = false
+    /// Set from the first opening until the refresh behind it succeeds, so one that was
+    /// interrupted or failed runs again on the next appearance, still without an alert.
+    private var awaitsFirstRefresh = false
+    /// Bumped by every completed edit. A month read requested before the edit is read again;
+    /// bumping the month generation instead would drop it, along with the edit's own follow-up.
+    private var editGeneration = 0
     @Published private(set) var me: MemberDTO?
     @Published private(set) var targetMember: MemberPreviewDTO?
     @Published private(set) var friends: [FriendDTO] = []
@@ -279,7 +290,8 @@ final class CalendarViewModel: ObservableObject {
         },
         dateFlashSleeper: @escaping @Sendable (TimeInterval) async throws -> Void = { delay in
             try await Task.sleep(for: .seconds(delay))
-        }
+        },
+        clock: @escaping @MainActor () -> Date = { Date() }
     ) {
         self.repository = repository
         self.socialRepository = socialRepository
@@ -293,6 +305,7 @@ final class CalendarViewModel: ObservableObject {
         self.serverRecoverySleeper = serverRecoverySleeper
         self.dateFlashSleeper = dateFlashSleeper
         self.requestOfflineSync = requestOfflineSync
+        self.clock = clock
         initialScheduleID = scheduleID
         let initialDate = date.flatMap(CalendarDateSupport.date(from:)) ?? now
         let parts = CalendarDateSupport.calendar.dateComponents([.year, .month], from: initialDate)
@@ -304,6 +317,7 @@ final class CalendarViewModel: ObservableObject {
 
     deinit {
         dateFlashTask?.cancel()
+        preloadTask?.cancel()
         prefetchTask?.cancel()
         serverRecoveryTask?.cancel()
         memberPreviewTasks.values.forEach { $0.cancel() }
@@ -364,6 +378,7 @@ final class CalendarViewModel: ObservableObject {
             scheduleRefreshGeneration &+= 1
             todoRefreshGeneration &+= 1
             identityLoadGeneration &+= 1
+            invalidatePreload()
             invalidatePrefetch()
             invalidateMemberMonthPreviews()
         }
@@ -374,7 +389,7 @@ final class CalendarViewModel: ObservableObject {
         }
         initialAccountID = accountID
         prefersOfflineCache = isOffline
-        isOfflineMode = isOffline
+        setIfChanged(\.isOfflineMode, to: isOffline)
         widgetSessionGeneration = sessionGeneration
     }
 
@@ -394,7 +409,8 @@ final class CalendarViewModel: ObservableObject {
     /// Team management can change duty colors while this tab remains mounted, so its in-memory
     /// month must not be reused.
     func refreshAfterCalendarTabReturn() async {
-        guard let currentMember = me, isMyCalendar, !isLoading else { return }
+        // `openTab()` owns the refresh until the first one is done.
+        guard !awaitsFirstRefresh, let currentMember = me, isMyCalendar, !isLoading else { return }
         guard days.count == 42,
               days.contains(where: { $0.cell.isCurrentMonth && $0.cell.year == year && $0.cell.month == month })
         else {
@@ -410,7 +426,7 @@ final class CalendarViewModel: ObservableObject {
         let accountID = currentMember.id
         // The displayed month stays interactive during a tab refresh. A foreground
         // month request supersedes this refresh and owns its own loading lock.
-        errorMessage = nil
+        setIfChanged(\.errorMessage, to: nil)
 
         func isCurrentRefresh(monthGeneration: Int) -> Bool {
             isCurrentIdentityLoad(identityGeneration, accountID: accountID)
@@ -423,14 +439,14 @@ final class CalendarViewModel: ObservableObject {
             do {
                 let refreshedTeam = try await repository.team(id: teamID)
                 guard isCurrentRefresh(monthGeneration: refreshMonthGeneration) else { return }
-                team = refreshedTeam
+                setIfChanged(\.team, to: refreshedTeam)
             } catch is CancellationError {
                 return
             } catch {
                 teamRefreshFailed = true
             }
         } else {
-            team = nil
+            setIfChanged(\.team, to: nil)
         }
         guard isCurrentRefresh(monthGeneration: refreshMonthGeneration) else { return }
 
@@ -499,9 +515,175 @@ final class CalendarViewModel: ObservableObject {
         }
     }
 
+    // MARK: Root tab
+
+    /// Shows the stored month while the server is still to be asked, so this is not offline mode
+    /// and sets none of its flags.
+    func showCachedMonth() async {
+        guard !usesUITestingFixture,
+              !prefersOfflineCache,
+              !isOfflineMode,
+              days.isEmpty,
+              let accountID = initialAccountID,
+              selectedMemberID == nil || selectedMemberID == accountID
+        else { return }
+        let key = OfflineMonthKey(year: year, month: month)
+        let sessionGeneration = widgetSessionGeneration
+        guard let account = await cache.loadAccount(memberID: accountID),
+              account.memberID == accountID,
+              let snapshot = await cache.loadMonth(accountID: accountID, key: key),
+              snapshot.accountID == accountID,
+              snapshot.key == key,
+              snapshot.isCurrentSchema
+        else { return }
+        let cachedTodoBoard = await cache.loadTodoBoard(accountID: accountID)
+        let pending = await outbox.entries(accountID: accountID)
+        guard !Task.isCancelled,
+              !prefersOfflineCache,
+              !isOfflineMode,
+              days.isEmpty,
+              initialAccountID == accountID,
+              widgetSessionGeneration == sessionGeneration,
+              year == key.year,
+              month == key.month
+        else { return }
+
+        // A preload in flight may already have read a newer identity.
+        if me == nil {
+            me = Self.member(from: account.profile)
+            friends = account.friends
+        }
+        if team == nil, account.team?.id == me?.teamId {
+            setIfChanged(\.team, to: account.team)
+        }
+        if selectedMemberID == nil { selectedMemberID = accountID }
+        dDays = account.dDays.sorted(by: DDayDTO.listOrder)
+        todoBoard = cachedTodoBoard
+        applyMonth(
+            snapshot,
+            comparing: activeComparedMemberIDs,
+            memberID: accountID,
+            pending: pending
+        )
+    }
+
+    /// Loads the member's own month before the tab is opened. Nothing reports a failure:
+    /// opening the tab loads again and owns the feedback.
+    func preload() async {
+        guard !usesUITestingFixture,
+              !hasOpenedTab,
+              !prefersOfflineCache,
+              initialAccountID != nil,
+              preloadTask == nil
+        else { return }
+        let task = Task { [weak self] in
+            _ = try? await self?.loadAhead()
+        }
+        preloadTask = task
+        await task.value
+    }
+
+    private func loadAhead() async throws {
+        try await loadOnlineIdentity()
+        // With a month on screen, a load in progress is the user's own and must not be replaced.
+        guard let memberID = targetMemberID, days.isEmpty || !isLoading else { return }
+        let context = beginMonthRequest(memberID: memberID)
+        try await loadMonthFromServer(context: context, startsNeighbourPreviews: false)
+        if isCurrentMonthRequest(context) { preloadedAt = clock() }
+    }
+
+    /// Drops what was loaded ahead for a session or team that is no longer current. A month that
+    /// is already in memory stays, and the first opening refreshes it.
+    func invalidatePreload() {
+        preloadTask?.cancel()
+        preloadTask = nil
+        preloadedAt = nil
+    }
+
+    /// Called every time the root tab appears.
+    func openTab() async {
+        if !hasOpenedTab {
+            hasOpenedTab = true
+            awaitsFirstRefresh = true
+            selectCurrentMonthIfItChanged()
+        }
+        guard awaitsFirstRefresh, !prefersOfflineCache, !usesUITestingFixture else {
+            // Offline, a month loaded ahead is still opened as the stored one, with its banner.
+            if days.isEmpty || awaitsFirstRefresh {
+                awaitsFirstRefresh = false
+                await load()
+            } else {
+                resumeServerRecoveryIfNeeded()
+            }
+            return
+        }
+
+        await showCachedMonth()
+        if let preloadTask {
+            let showsLoading = days.isEmpty
+            if showsLoading { isLoading = true }
+            await preloadTask.value
+            if showsLoading { isLoading = false }
+        }
+        guard !Task.isCancelled else { return }
+
+        if days.isEmpty {
+            // A preload that failed halfway leaves an identity without its team.
+            setIfChanged(\.me, to: nil)
+            await load()
+            awaitsFirstRefresh = Task.isCancelled
+        } else if isPreloadFresh {
+            awaitsFirstRefresh = false
+            resumeServerRecoveryIfNeeded()
+        } else {
+            awaitsFirstRefresh = await !refreshQuietly()
+        }
+    }
+
+    /// A schedule still queued then may have been sent since, so it never counts as fresh.
+    private var isPreloadFresh: Bool {
+        guard let preloadedAt, pendingScheduleCount == 0 else { return false }
+        return (0..<Self.preloadFreshness).contains(clock().timeIntervalSince(preloadedAt))
+    }
+
+    /// The model exists from launch on, which can be a month before the first opening.
+    private func selectCurrentMonthIfItChanged() {
+        let current = CalendarDateSupport.calendar.dateComponents([.year, .month], from: clock())
+        guard let currentYear = current.year,
+              let currentMonth = current.month,
+              (currentYear, currentMonth) != (year, month)
+        else { return }
+        invalidatePreload()
+        year = currentYear
+        month = currentMonth
+        days = []
+    }
+
+    /// Refreshes behind the visible month. The user did not ask for it, so a failure keeps the
+    /// month without an alert; an unreachable server still switches to the offline path.
+    private func refreshQuietly() async -> Bool {
+        do {
+            try await loadIdentityAndMonth(quietly: true)
+            return !Task.isCancelled
+        } catch {
+            if isOfflineMode, !Task.isCancelled { scheduleServerRecovery() }
+            return false
+        }
+    }
+
+    private var usesUITestingFixture: Bool {
+#if DEBUG
+        ProcessInfo.processInfo.arguments.contains("-ui-testing-authenticated")
+#else
+        false
+#endif
+    }
+
+    // MARK: Loading
+
     func load(emitErrorFeedback: Bool = false) async {
 #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-ui-testing-authenticated") {
+        if usesUITestingFixture {
             loadUITestingFixture()
             return
         }
@@ -510,29 +692,7 @@ final class CalendarViewModel: ObservableObject {
         errorMessage = nil
         defer { isLoading = false }
         do {
-            if prefersOfflineCache {
-                guard try await restoreCachedIdentity() else { throw APIError.transport }
-            } else if me == nil {
-                do {
-                    try await loadOnlineIdentity()
-                } catch {
-                    guard isRecoverableOfflineError(error) else {
-                        throw error
-                    }
-                    guard try await restoreCachedIdentity() else { throw error }
-                    isOfflineMode = true
-                    serverRecoveryNeedsIdentity = true
-                }
-            }
-            try await loadMonth()
-            startPendingDateFlashIfReady()
-            if isOfflineMode {
-                scheduleServerRecovery()
-            }
-            pendingScheduleCount = pendingScheduleEntryCount(
-                await outbox.entries(accountID: cacheAccountID ?? 0)
-            )
-            startPrefetchIfNeeded()
+            try await loadIdentityAndMonth()
         } catch is CancellationError {
             return
         } catch {
@@ -540,6 +700,43 @@ final class CalendarViewModel: ObservableObject {
             errorMessage = CalendarLocalization.text("calendar.error.load")
             if emitErrorFeedback { emit(.error) }
         }
+    }
+
+    private func loadIdentityAndMonth(quietly: Bool = false) async throws {
+        if prefersOfflineCache {
+            guard try await restoreCachedIdentity() else { throw APIError.transport }
+        } else if quietly || me == nil {
+            do {
+                try await loadOnlineIdentity()
+            } catch {
+                guard isRecoverableOfflineError(error) else {
+                    throw error
+                }
+                guard try await restoreCachedIdentity() else { throw error }
+                isOfflineMode = true
+                serverRecoveryNeedsIdentity = true
+            }
+        }
+        // A month the user asked for meanwhile is the newer request.
+        if quietly, isLoading { return }
+        try await loadMonth()
+        startPendingDateFlashIfReady()
+        if isOfflineMode {
+            scheduleServerRecovery()
+        }
+        setIfChanged(\.pendingScheduleCount, to: pendingScheduleEntryCount(
+            await outbox.entries(accountID: cacheAccountID ?? 0)
+        ))
+        startPrefetchIfNeeded()
+    }
+
+    /// `@Published` announces an equal value too, which would redraw an unchanged calendar.
+    private func setIfChanged<Value: Equatable>(
+        _ keyPath: ReferenceWritableKeyPath<CalendarViewModel, Value>,
+        to value: Value
+    ) {
+        guard self[keyPath: keyPath] != value else { return }
+        self[keyPath: keyPath] = value
     }
 
     /// Drops everything loaded for that member, so nothing private stays on screen.
@@ -650,10 +847,10 @@ final class CalendarViewModel: ObservableObject {
         let accountID = cacheAccountID
         let member = try await repository.member()
         guard isCurrentIdentityLoad(generation, accountID: accountID) else { throw CancellationError() }
-        me = member
+        setIfChanged(\.me, to: member)
         let loadedFriends = try await repository.friends()
         guard isCurrentIdentityLoad(generation, accountID: accountID) else { throw CancellationError() }
-        friends = loadedFriends
+        setIfChanged(\.friends, to: loadedFriends)
         if let initialScheduleID {
             let schedule = try await repository.scheduleBasic(id: initialScheduleID)
             guard isCurrentIdentityLoad(generation, accountID: accountID) else { throw CancellationError() }
@@ -682,14 +879,25 @@ final class CalendarViewModel: ObservableObject {
         if let teamID = targetTeamID {
             let loadedTeam = try await repository.team(id: teamID)
             guard isCurrentIdentityLoad(generation, accountID: accountID) else { throw CancellationError() }
-            team = loadedTeam
+            setIfChanged(\.team, to: loadedTeam)
+        } else {
+            setIfChanged(\.team, to: nil)
         }
-        if let member = me, member.id == cacheAccountID {
+        if member.id == cacheAccountID {
+            var ownDDays = dDays
+            var ownTeam = team
+            if !isMyCalendar, let accountID = cacheAccountID {
+                // What is loaded here belongs to the other member, so the stored ones stay.
+                let stored = await cache.loadAccount(memberID: accountID)
+                ownDDays = stored?.dDays ?? []
+                ownTeam = stored?.team
+            }
             guard isCurrentIdentityLoad(generation, accountID: accountID) else { throw CancellationError() }
             try? await cache.saveAccount(OfflineAccountSnapshot(
                 member: member,
                 friends: friends,
-                dDays: dDays,
+                dDays: ownDDays,
+                team: ownTeam,
                 storedAt: .now
             ))
         }
@@ -714,21 +922,7 @@ final class CalendarViewModel: ObservableObject {
         }
         guard let snapshot, snapshot.memberID == accountID else { return false }
 
-        let profile = snapshot.profile
-        let loadedMember = MemberDTO(
-            id: profile.memberID,
-            name: profile.name,
-            email: profile.email,
-            teamId: profile.teamID,
-            team: profile.teamName,
-            calendarVisibility: profile.calendarVisibility,
-            kakaoId: nil,
-            naverId: nil,
-            appleId: nil,
-            hasPassword: profile.hasPassword,
-            hasProfilePhoto: profile.hasProfilePhoto,
-            profilePhotoVersion: profile.profilePhotoVersion
-        )
+        let loadedMember = Self.member(from: snapshot.profile)
         let loadedFriends = snapshot.friends
         let loadedDDays = snapshot.dDays.sorted(by: DDayDTO.listOrder)
         let loadedTodoBoard = await cache.loadTodoBoard(accountID: accountID)
@@ -757,6 +951,23 @@ final class CalendarViewModel: ObservableObject {
         return true
     }
 
+    private static func member(from profile: OfflineProfileSnapshot) -> MemberDTO {
+        MemberDTO(
+            id: profile.memberID,
+            name: profile.name,
+            email: profile.email,
+            teamId: profile.teamID,
+            team: profile.teamName,
+            calendarVisibility: profile.calendarVisibility,
+            kakaoId: nil,
+            naverId: nil,
+            appleId: nil,
+            hasPassword: profile.hasPassword,
+            hasProfilePhoto: profile.hasProfilePhoto,
+            profilePhotoVersion: profile.profilePhotoVersion
+        )
+    }
+
     func loadMonth(
         scheduleRecovery: Bool = true,
         forceOnlineRequest: Bool = false
@@ -780,9 +991,9 @@ final class CalendarViewModel: ObservableObject {
             )
             guard isCurrentMonthRequest(context) else { return }
             guard let snapshot else { throw APIError.transport }
-            applyCachedMonth(snapshot, context: context)
-            await overlayPendingSchedules(for: context)
+            let pending = await pendingEntries(for: context)
             guard isCurrentMonthRequest(context) else { return }
+            applyCachedMonth(snapshot, context: context, pending: pending)
             isShowingCachedData = true
             return
         }
@@ -815,10 +1026,9 @@ final class CalendarViewModel: ObservableObject {
                     }
                 }
             }
+            let pending = await pendingEntries(for: context)
             guard isCurrentMonthRequest(context) else { return }
-            applyCachedMonth(snapshot, context: context)
-            await overlayPendingSchedules(for: context)
-            guard isCurrentMonthRequest(context) else { return }
+            applyCachedMonth(snapshot, context: context, pending: pending)
             isOfflineMode = true
             isShowingCachedData = true
             cacheStoredAt = snapshot.storedAt
@@ -831,8 +1041,18 @@ final class CalendarViewModel: ObservableObject {
         }
     }
 
-    private func loadMonthFromServer(context: MonthRequestContext) async throws {
-        let requestStartedAt = Date()
+    private struct ServerMonth {
+        let calendar: [TeamDayDTO]
+        let duties: [DutyDTO]
+        let schedules: [[ScheduleDTO]]
+        let holidays: [[HolidayDTO]]
+        let dDays: [DDayDTO]
+        let canManage: Bool
+        let todoBoard: TodoBoardDTO?
+        let compared: [OtherDutyResponse]
+    }
+
+    private func fetchMonth(context: MonthRequestContext) async throws -> ServerMonth {
         async let calendarResult = repository.calendar(year: context.year, month: context.month)
         async let dutiesResult = repository.duties(memberID: context.memberID, year: context.year, month: context.month)
         async let schedulesResult = repository.schedules(memberID: context.memberID, year: context.year, month: context.month)
@@ -842,42 +1062,62 @@ final class CalendarViewModel: ObservableObject {
         async let todoResult: TodoBoardDTO? = context.isMine ? repository.todoBoard() : nil
         async let comparedResult = repository.otherDuties(memberIDs: Array(context.comparedMemberIDs.sorted()), year: context.year, month: context.month)
 
-        let serverDays = try await calendarResult
-        let cells = CalendarDateSupport.cells(year: context.year, month: context.month, serverDays: serverDays)
+        let calendar = try await calendarResult
+        let cells = CalendarDateSupport.cells(year: context.year, month: context.month, serverDays: calendar)
         guard cells.count == 42 else { throw APIError.invalidResponse }
-        let duties = try await dutiesResult
-        let schedules = try await schedulesResult
-        let holidays = try await holidaysResult
-        let loadedDDays = try await dDaysResult
-        let loadedCanManage = try await manageResult
-        let loadedTodoBoard = try await todoResult
-        let compared = try await comparedResult
-        guard isCurrentMonthRequest(context) else { return }
-        accessDenial = nil
-        friendRequestErrorMessage = nil
-        canManage = loadedCanManage
-        todoBoard = loadedTodoBoard
-        dDays = loadedDDays.sorted(by: DDayDTO.listOrder)
+        return ServerMonth(
+            calendar: calendar,
+            duties: try await dutiesResult,
+            schedules: try await schedulesResult,
+            holidays: try await holidaysResult,
+            dDays: try await dDaysResult,
+            canManage: try await manageResult,
+            todoBoard: try await todoResult,
+            compared: try await comparedResult
+        )
+    }
+
+    private func loadMonthFromServer(
+        context: MonthRequestContext,
+        startsNeighbourPreviews: Bool = true
+    ) async throws {
+        var requestStartedAt: Date
+        var requestEditGeneration: Int
+        var loaded: ServerMonth
+        var pending: [OfflineOutboxEntry]?
+        repeat {
+            requestStartedAt = Date()
+            requestEditGeneration = editGeneration
+            loaded = try await fetchMonth(context: context)
+            guard isCurrentMonthRequest(context) else { return }
+            pending = await pendingEntries(for: context)
+            guard isCurrentMonthRequest(context) else { return }
+        } while requestEditGeneration != editGeneration
+
+        setIfChanged(\.accessDenial, to: nil)
+        setIfChanged(\.friendRequestErrorMessage, to: nil)
+        setIfChanged(\.canManage, to: loaded.canManage)
+        setIfChanged(\.todoBoard, to: loaded.todoBoard)
+        setIfChanged(\.dDays, to: loaded.dDays.sorted(by: DDayDTO.listOrder))
         applyMonth(
             year: context.year,
             month: context.month,
-            calendar: serverDays,
-            schedules: schedules,
-            duties: duties,
-            holidays: holidays,
-            compared: compared,
-            memberID: context.memberID
+            calendar: loaded.calendar,
+            schedules: loaded.schedules,
+            duties: loaded.duties,
+            holidays: loaded.holidays,
+            compared: loaded.compared,
+            memberID: context.memberID,
+            pending: pending
         )
-        await overlayPendingSchedules(for: context)
-        guard isCurrentMonthRequest(context) else { return }
         let finalSchedules = days.map(\.schedules)
-        isOfflineMode = false
-        isShowingCachedData = false
-        cacheStoredAt = nil
+        setIfChanged(\.isOfflineMode, to: false)
+        setIfChanged(\.isShowingCachedData, to: false)
+        setIfChanged(\.cacheStoredAt, to: nil)
         if !serverRecoveryAttemptInProgress {
             cancelServerRecovery(clearPending: true)
         }
-        startMemberMonthPreviews()
+        if startsNeighbourPreviews { startMemberMonthPreviews() }
 
         guard isCurrentMonthRequest(context),
               context.isMine,
@@ -888,11 +1128,11 @@ final class CalendarViewModel: ObservableObject {
         try? await cache.saveMonth(OfflineMonthSnapshot(
             accountID: accountID,
             key: OfflineMonthKey(year: context.year, month: context.month),
-            calendar: serverDays,
+            calendar: loaded.calendar,
             schedules: finalSchedules,
-            duties: duties,
-            holidays: holidays,
-            otherDuties: compared,
+            duties: loaded.duties,
+            holidays: loaded.holidays,
+            otherDuties: loaded.compared,
             comparedMemberIDs: context.comparedMemberIDs,
             storedAt: requestStartedAt
         ))
@@ -900,10 +1140,10 @@ final class CalendarViewModel: ObservableObject {
             publishWidgetSnapshot(
                 accountID: accountID,
                 key: OfflineMonthKey(year: context.year, month: context.month),
-                calendar: serverDays,
+                calendar: loaded.calendar,
                 schedules: finalSchedules,
-                duties: duties,
-                holidays: holidays,
+                duties: loaded.duties,
+                holidays: loaded.holidays,
                 updatedAt: requestStartedAt
             )
         }
@@ -912,7 +1152,8 @@ final class CalendarViewModel: ObservableObject {
             try? await cache.saveAccount(OfflineAccountSnapshot(
                 member: member,
                 friends: friends,
-                dDays: loadedDDays,
+                dDays: dDays,
+                team: team,
                 storedAt: .now
             ))
         }
@@ -929,21 +1170,16 @@ final class CalendarViewModel: ObservableObject {
         }
     }
 
-    private func applyCachedMonth(_ snapshot: OfflineMonthSnapshot, context: MonthRequestContext) {
-        // A legacy snapshot has a nil selection. Treat it as a mismatch: its schedules and
-        // duties stay useful offline, but another member's duties never leak.
-        let compared = snapshot.comparedMemberIDs == context.comparedMemberIDs
-            ? snapshot.otherDuties.filter { context.comparedMemberIDs.contains($0.memberId) }
-            : []
+    private func applyCachedMonth(
+        _ snapshot: OfflineMonthSnapshot,
+        context: MonthRequestContext,
+        pending: [OfflineOutboxEntry]?
+    ) {
         applyMonth(
-            year: context.year,
-            month: context.month,
-            calendar: snapshot.calendar,
-            schedules: snapshot.schedules,
-            duties: snapshot.duties,
-            holidays: snapshot.holidays,
-            compared: compared,
-            memberID: context.memberID
+            snapshot,
+            comparing: context.comparedMemberIDs,
+            memberID: context.memberID,
+            pending: pending
         )
         cacheStoredAt = snapshot.storedAt
         if context.isMine,
@@ -951,6 +1187,35 @@ final class CalendarViewModel: ObservableObject {
            accountID == context.memberID {
             publishWidgetSnapshotIfMissing(snapshot)
         }
+    }
+
+    private func applyMonth(
+        _ snapshot: OfflineMonthSnapshot,
+        comparing memberIDs: Set<MemberID>,
+        memberID: MemberID,
+        pending: [OfflineOutboxEntry]?
+    ) {
+        applyMonth(
+            year: snapshot.key.year,
+            month: snapshot.key.month,
+            calendar: snapshot.calendar,
+            schedules: snapshot.schedules,
+            duties: snapshot.duties,
+            holidays: snapshot.holidays,
+            compared: Self.comparedDuties(in: snapshot, memberIDs: memberIDs),
+            memberID: memberID,
+            pending: pending
+        )
+    }
+
+    /// A legacy snapshot has a nil selection. Treat it as a mismatch: its schedules and
+    /// duties stay useful, but another member's duties never leak.
+    private static func comparedDuties(
+        in snapshot: OfflineMonthSnapshot,
+        memberIDs: Set<MemberID>
+    ) -> [OtherDutyResponse] {
+        guard snapshot.comparedMemberIDs == memberIDs else { return [] }
+        return snapshot.otherDuties.filter { memberIDs.contains($0.memberId) }
     }
 
     /// The offline snapshot comes before waiting for an in-flight fetch, so a slow network never
@@ -980,15 +1245,12 @@ final class CalendarViewModel: ObservableObject {
               activeComparedMemberIDs == comparisonIDs
         else { return nil }
 
-        let compared = snapshot.comparedMemberIDs == comparisonIDs
-            ? snapshot.otherDuties.filter { comparisonIDs.contains($0.memberId) }
-            : []
         return makeMonthDays(
             cells: CalendarDateSupport.cells(year: year, month: month, serverDays: snapshot.calendar),
             schedules: snapshot.schedules,
             duties: snapshot.duties,
             holidays: snapshot.holidays,
-            compared: compared
+            compared: Self.comparedDuties(in: snapshot, memberIDs: comparisonIDs)
         )
     }
 
@@ -1106,19 +1368,31 @@ final class CalendarViewModel: ObservableObject {
         duties: [DutyDTO],
         holidays: [[HolidayDTO]],
         compared: [OtherDutyResponse],
-        memberID: MemberID
+        memberID: MemberID,
+        pending: [OfflineOutboxEntry]?
     ) {
         let cells = CalendarDateSupport.cells(year: year, month: month, serverDays: calendar)
         guard cells.count == 42 else { return }
         let pinKey = pinnedDDayKey(memberID)
-        pinnedDDayID = UserDefaults.standard.object(forKey: pinKey) == nil ? nil : Int64(UserDefaults.standard.integer(forKey: pinKey))
-        days = makeMonthDays(
-            cells: cells,
-            schedules: schedules,
-            duties: duties,
-            holidays: holidays,
-            compared: compared
+        setIfChanged(
+            \.pinnedDDayID,
+            to: UserDefaults.standard.object(forKey: pinKey) == nil ? nil : Int64(UserDefaults.standard.integer(forKey: pinKey))
         )
+        if let pending {
+            setIfChanged(\.pendingScheduleCount, to: pendingScheduleEntryCount(pending))
+        }
+        setIfChanged(\.days, to: overlaying(
+            pending ?? [],
+            on: makeMonthDays(
+                cells: cells,
+                schedules: schedules,
+                duties: duties,
+                holidays: holidays,
+                compared: compared
+            ),
+            year: year,
+            month: month
+        ))
         rebindPresentedDays()
     }
 
@@ -1671,6 +1945,7 @@ final class CalendarViewModel: ObservableObject {
                 year: day.cell.year, month: day.cell.month, day: day.cell.day,
                 dutyTypeId: dutyTypeID, memberId: memberID
             ))
+            editGeneration &+= 1
             emit(.success)
             do {
                 try await refreshDuties()
@@ -1753,6 +2028,8 @@ final class CalendarViewModel: ObservableObject {
 
     func refreshTodoBoard() async {
         guard isMyCalendar else { return }
+        // Called after a to-do changed.
+        editGeneration &+= 1
         let requestAccountID = cacheAccountID
         let requestTargetMemberID = targetMemberID
         let requestSessionGeneration = widgetSessionGeneration
@@ -1853,6 +2130,7 @@ final class CalendarViewModel: ObservableObject {
                 year: day.cell.year, month: day.cell.month, day: day.cell.day,
                 dutyTypeId: dutyTypeID, memberId: memberID
             ))
+            editGeneration &+= 1
             emit(.success)
             do {
                 try await refreshDuties()
@@ -1920,6 +2198,7 @@ final class CalendarViewModel: ObservableObject {
                 filename: url.lastPathComponent, data: data
             )
             if result.result {
+                editGeneration &+= 1
                 let period = if let start = result.startDate, let end = result.endDate {
                     CalendarLocalization.format("calendar.duty.excel.period", start.rawValue, end.rawValue)
                 } else { "" }
@@ -2031,6 +2310,7 @@ final class CalendarViewModel: ObservableObject {
         do {
             let savedResponse: ScheduleSaveResponse
             savedResponse = try await repository.saveSchedule(request)
+            editGeneration &+= 1
             if existing == nil && !savedResponse.created {
                 scheduleSaveNotice = CalendarLocalization.text("calendar.schedule.duplicate")
                 emit(.warning)
@@ -2128,6 +2408,7 @@ final class CalendarViewModel: ObservableObject {
             emit(.error)
             return false
         }
+        editGeneration &+= 1
         removeSchedule(id: schedule.id)
         await persistCurrentMonthCache(allowOffline: true)
         publishCurrentMonthWidgetSnapshot()
@@ -2149,6 +2430,7 @@ final class CalendarViewModel: ObservableObject {
             emit(.error)
             return false
         }
+        editGeneration &+= 1
         removeSchedule(id: schedule.id)
         await persistCurrentMonthCache(allowOffline: true)
         publishCurrentMonthWidgetSnapshot()
@@ -2309,6 +2591,7 @@ final class CalendarViewModel: ObservableObject {
             let saved = try await repository.saveDDay(
                 DDaySaveDTO(id: existing?.id, title: trimmed, date: dateOnly, isPrivate: isPrivate)
             )
+            editGeneration &+= 1
             upsertDDay(saved)
             await persistAccountCache()
             emit(.success)
@@ -2336,6 +2619,7 @@ final class CalendarViewModel: ObservableObject {
             emit(.error)
             return false
         }
+        editGeneration &+= 1
         removeDDay(id: dDay.id)
         await persistAccountCache()
         emit(.success)
@@ -2362,21 +2646,23 @@ final class CalendarViewModel: ObservableObject {
             year: year,
             month: month
         )
+        let pending = await pendingEntries(for: context)
         guard isCurrentMonthRequest(context),
               refreshGeneration == scheduleRefreshGeneration,
               widgetSessionGeneration == widgetGeneration
         else { return }
-        days = days.enumerated().map { index, day in
-            replacing(day, schedules: loadedSchedules.indices.contains(index) ? loadedSchedules[index] : [])
-        }
+        if let pending { pendingScheduleCount = pendingScheduleEntryCount(pending) }
+        // Without this overlay, the cache/widget publish below would erase queued schedules.
+        days = overlaying(
+            pending ?? [],
+            on: days.enumerated().map { index, day in
+                replacing(day, schedules: loadedSchedules.indices.contains(index) ? loadedSchedules[index] : [])
+            },
+            year: context.year,
+            month: context.month
+        )
         rebindPresentedDays()
         refreshMemberMonthPreviewsIfNeeded()
-        // Without this overlay, the cache/widget publish below would erase queued schedules.
-        await overlayPendingSchedules(for: context)
-        guard isCurrentMonthRequest(context),
-              refreshGeneration == scheduleRefreshGeneration,
-              widgetSessionGeneration == widgetGeneration
-        else { return }
         await persistCurrentMonthCache()
         guard isCurrentMonthRequest(context),
               refreshGeneration == scheduleRefreshGeneration,
@@ -2575,6 +2861,7 @@ final class CalendarViewModel: ObservableObject {
             member: member,
             friends: friends,
             dDays: dDays,
+            team: team,
             storedAt: .now
         ))
     }
@@ -2583,12 +2870,21 @@ final class CalendarViewModel: ObservableObject {
         _ request: ScheduleSaveDTO,
         provisionalID: UUID
     ) {
+        days = adding(request, provisionalID: provisionalID, to: days)
+        rebindPresentedDays()
+    }
+
+    private func adding(
+        _ request: ScheduleSaveDTO,
+        provisionalID: UUID,
+        to days: [CalendarDayContent]
+    ) -> [CalendarDayContent] {
         guard let start = CalendarDateSupport.date(from: request.startDateTime),
               let end = CalendarDateSupport.date(from: request.endDateTime)
-        else { return }
+        else { return days }
         let parts = CalendarDateSupport.calendar.dateComponents([.year, .month, .day], from: start)
         let endParts = CalendarDateSupport.calendar.dateComponents([.year, .month, .day], from: end)
-        guard let startYear = parts.year, let startMonth = parts.month, let startDay = parts.day else { return }
+        guard let startYear = parts.year, let startMonth = parts.month, let startDay = parts.day else { return days }
         let startDate = DateOnly(rawValue: String(format: "%04d-%02d-%02d", startYear, startMonth, startDay))
         let endDate = DateOnly(rawValue: String(
             format: "%04d-%02d-%02d",
@@ -2604,11 +2900,13 @@ final class CalendarViewModel: ObservableObject {
                 to: CalendarDateSupport.date(from: endDate) ?? end
             ).day ?? 0) + 1
         )
-        let position = (days.first { $0.cell.date == startDate }?.schedules.map(\.position).max() ?? -1) + 1
+        // A stored month may already hold this entry; counting it would move it on every overlay.
+        let position = (days.first { $0.cell.date == startDate }?.schedules
+            .filter { $0.id != provisionalID }.map(\.position).max() ?? -1) + 1
         let calendar = CalendarDateSupport.calendar
         guard let startDayDate = CalendarDateSupport.date(from: startDate),
               let endDayDate = CalendarDateSupport.date(from: endDate)
-        else { return }
+        else { return days }
         var updatedDays = days
         for index in updatedDays.indices {
             let current = updatedDays[index].cell.date
@@ -2647,26 +2945,30 @@ final class CalendarViewModel: ObservableObject {
             let schedules = updatedDays[index].schedules.filter { $0.id != provisionalID } + [provisional]
             updatedDays[index] = replacing(updatedDays[index], schedules: schedules)
         }
-        days = updatedDays
-        rebindPresentedDays()
+        return updatedDays
     }
 
-    private func overlayPendingSchedules(for context: MonthRequestContext) async {
-        guard isCurrentMonthRequest(context),
-              let accountID = context.accountID,
-              let memberID = me?.id,
-              memberID == accountID
-        else { return }
-        let entries = await outbox.entries(accountID: accountID)
-        guard isCurrentMonthRequest(context) else { return }
-        pendingScheduleCount = pendingScheduleEntryCount(entries)
-        for entry in entries where entry.state == .pending {
-            guard case .scheduleCreate(let request) = entry.payload,
+    /// The member's queued entries, read before a month is published so their schedules never
+    /// drop out of it for a frame. Nil when the calendar has no queue of its own.
+    private func pendingEntries(for context: MonthRequestContext) async -> [OfflineOutboxEntry]? {
+        guard let accountID = context.accountID, me?.id == accountID else { return nil }
+        return await outbox.entries(accountID: accountID)
+    }
+
+    private func overlaying(
+        _ entries: [OfflineOutboxEntry],
+        on days: [CalendarDayContent],
+        year: Int,
+        month: Int
+    ) -> [CalendarDayContent] {
+        entries.reduce(days) { days, entry in
+            guard entry.state == .pending,
+                  case .scheduleCreate(let request) = entry.payload,
                   let start = CalendarDateSupport.date(from: request.startDateTime)
-            else { continue }
+            else { return days }
             let parts = CalendarDateSupport.calendar.dateComponents([.year, .month], from: start)
-            guard parts.year == context.year, parts.month == context.month else { continue }
-            appendProvisionalSchedule(request, provisionalID: entry.operationID)
+            guard parts.year == year, parts.month == month else { return days }
+            return adding(request, provisionalID: entry.operationID, to: days)
         }
     }
 
@@ -2700,17 +3002,17 @@ final class CalendarViewModel: ObservableObject {
     }
 
     private func rebindPresentedDays() {
-        selectedDay = selectedDay.flatMap { selected in days.first { $0.id == selected.id } }
+        setIfChanged(\.selectedDay, to: selectedDay.flatMap { selected in days.first { $0.id == selected.id } })
         if isQuickDutyEditing {
             let preferredDay = quickDutyDay?.cell.day ?? 1
             let lastDay = DatePickerGridLogic.daysInMonth(year: year, month: month)
             let clampedDay = min(preferredDay, max(1, lastDay))
-            quickDutyDay = days.first {
+            setIfChanged(\.quickDutyDay, to: days.first {
                 $0.cell.isCurrentMonth && $0.cell.day == clampedDay
-            } ?? days.first(where: \.cell.isCurrentMonth)
-            if let quickDutyDay { highlightedDate = quickDutyDay.cell.date }
+            } ?? days.first(where: \.cell.isCurrentMonth))
+            if let quickDutyDay { setIfChanged(\.highlightedDate, to: quickDutyDay.cell.date) }
         } else {
-            quickDutyDay = quickDutyDay.flatMap { selected in days.first { $0.id == selected.id } }
+            setIfChanged(\.quickDutyDay, to: quickDutyDay.flatMap { selected in days.first { $0.id == selected.id } })
         }
     }
 
