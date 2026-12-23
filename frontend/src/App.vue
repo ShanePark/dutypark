@@ -1,12 +1,16 @@
 <script setup lang="ts">
 import { onMounted, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import AppLayout from '@/components/layout/AppLayout.vue'
 import { usePushNotification } from '@/composables/usePushNotification'
 import { useContentFilterStore } from '@/stores/contentFilter'
+import { useMyCalendarStore } from '@/stores/myCalendar'
 
 const authStore = useAuthStore()
 const contentFilterStore = useContentFilterStore()
+const myCalendarStore = useMyCalendarStore()
+const route = useRoute()
 const pushNotification = usePushNotification()
 const hasAttemptedPush = ref(false)
 
@@ -46,6 +50,18 @@ watch(
     await preparePushServiceWorker()
     await tryAutoSubscribe()
   }
+)
+
+watch(
+  () => [authStore.isInitialized, route.path],
+  () => {
+    // The first route has no name until it is resolved.
+    if (!authStore.isInitialized || !route.name) return
+    // The dashboard starts the preload after its own requests, and the own calendar loads itself.
+    const isMyCalendar = route.name === 'duty' && Number(route.params.id) === authStore.user?.id
+    if (route.name !== 'dashboard' && !isMyCalendar) void myCalendarStore.prefetch()
+  },
+  { immediate: true, flush: 'post' },
 )
 </script>
 

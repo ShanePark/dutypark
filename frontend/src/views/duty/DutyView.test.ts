@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AxiosError, type AxiosResponse } from 'axios'
+import { createPinia, setActivePinia } from 'pinia'
 import { defineComponent, h, nextTick, reactive } from 'vue'
 import {
   findHostNode,
@@ -20,7 +21,9 @@ const mocks = vi.hoisted(() => ({
   authStore: {
     user: { id: 1, name: 'Tester', teamId: null, isAdmin: false },
     isLoggedIn: true,
+    isInitialized: true,
   },
+  rendered: vi.fn(),
   filterStore: { isBlocked: vi.fn() },
   showError: vi.fn(),
   confirm: vi.fn(),
@@ -314,7 +317,7 @@ vi.mock('@/components/duty/DutyTypesBar.vue', () => ({
     },
     emits: ['toggle-batch-edit', 'update:focusedDay', 'quick-duty-change', 'show-excel-upload-modal'],
     setup(props, { emit }) {
-      return () => h('div', { 'data-test': 'duty-loading', 'data-loading': props.isLoadingDuties, 'data-can-edit': props.canEdit, 'data-counts': JSON.stringify(props.dutyTypesWithCount) }, [
+      return () => mocks.rendered('duty types') ?? h('div', { 'data-test': 'duty-loading', 'data-loading': props.isLoadingDuties, 'data-can-edit': props.canEdit, 'data-counts': JSON.stringify(props.dutyTypesWithCount) }, [
         h('button', {
           'data-test': 'show-excel-upload',
           onClick: () => emit('show-excel-upload-modal'),
@@ -349,6 +352,7 @@ vi.mock('@/components/duty/DutyCalendarContent.vue', () => ({
       isCalendarMonthLoaded: Boolean,
       isMonthLoading: Boolean,
       schedulesByDays: Array,
+      pinnedDDay: Object,
       duties: Array,
       holidays: Array,
       otherDuties: Array,
@@ -357,7 +361,7 @@ vi.mock('@/components/duty/DutyCalendarContent.vue', () => ({
     },
     emits: ['day-click', 'batch-duty-change'],
     setup(props, { slots, emit }) {
-      return () => h('div', {
+      return () => mocks.rendered('calendar') ?? h('div', {
         'data-test': 'duty-calendar-content',
         'data-current-month': `${props.currentYear}-${props.currentMonth}`,
         'data-calendar-month': `${props.calendarDataYear}-${props.calendarDataMonth}`,
@@ -369,6 +373,7 @@ vi.mock('@/components/duty/DutyCalendarContent.vue', () => ({
         'data-holidays': JSON.stringify(props.holidays),
         'data-comparison': JSON.stringify(props.otherDuties),
         'data-highlight-day': JSON.stringify(props.highlightDay ?? null),
+        'data-pinned': props.pinnedDDay?.title,
         'data-todos': JSON.stringify(props.todosDueByDays),
       }, [
         h('button', { 'data-test': 'open-calendar-day', onClick: () => {
@@ -401,6 +406,7 @@ vi.mock('@/components/common/YearMonthPicker.vue', () => ({
 vi.mock('@/components/common/ReportModal.vue', () => emptyStub)
 
 const { default: DutyView } = await import('./DutyView.vue')
+const { useMyCalendarStore } = await import('@/stores/myCalendar')
 
 type DDay = {
   id: number
@@ -503,6 +509,7 @@ function closeMounted(mounted: { app: { unmount: () => void } }) {
 
 beforeEach(() => {
   vi.clearAllMocks()
+  setActivePinia(createPinia())
   mocks.route.params = reactive({ id: '1' })
   mocks.authStore.user = { id: 1, name: 'Tester', teamId: null, isAdmin: false }
   mocks.authStore.isLoggedIn = true
@@ -1571,6 +1578,455 @@ describe('DutyView Excel upload', () => {
     expect(mocks.swal.fire).toHaveBeenCalled()
     expect(mocks.dutyApi.uploadDutyBatch).not.toHaveBeenCalled()
     expect(mocks.showError).toHaveBeenCalledWith('attachmentValidation.tooLargeFile', 'duty.excelUpload.failureTitle')
+    closeMounted(mounted)
+  })
+})
+
+describe('DutyView preloaded own calendar', () => {
+  const YEAR = 2026
+  const MONTH = 12
+
+  const duty = (dutyType: string, day = 1, month = MONTH) => ({
+    year: YEAR, month, day, dutyTypeId: 1, dutyType, dutyColor: '#123456', isOff: false, source: 'OVERRIDE',
+  })
+  const schedule = (content: string, year = YEAR, month = MONTH) => [[{
+    id: content, content, year, month, dayOfMonth: 1, startDateTime: `${year}-${month}-01T00:00`,
+    endDateTime: `${year}-${month}-01T00:00`, totalDays: 1, daysFromStart: 1, tags: [], attachments: [],
+  }]]
+  const todo = (id: string, title: string) => ({
+    id, title, content: '', status: 'TODO', position: 0, dueDate: `${YEAR}-${MONTH}-15`,
+    createdDate: '2026-11-01T00:00:00', completedDate: null, isOverdue: false,
+    tags: [], assignees: [], isAssignedToMe: false, hasAttachments: false,
+  })
+  const ownRequests = () => ({
+    member: mocks.memberApi.getMyInfo.mock.calls.length,
+    team: mocks.dutyApi.getTeam.mock.calls.length,
+    friends: mocks.friendApi.getFriends.mock.calls.length,
+    todos: mocks.todoApi.getBoard.mock.calls.length,
+    dDays: mocks.ddayApi.getMyDDays.mock.calls.length,
+    calendar: mocks.dutyApi.getCalendar.mock.calls.length,
+    duties: mocks.dutyApi.getDuties.mock.calls.length,
+    schedules: mocks.scheduleApi.getSchedules.mock.calls.length,
+    holidays: mocks.dutyApi.getHolidays.mock.calls.length,
+  })
+  const once = { member: 1, team: 1, friends: 1, todos: 1, dDays: 1, calendar: 1, duties: 1, schedules: 1, holidays: 1 }
+
+  const calendar = (root: HostNode) => nodeByDataTest(root, 'duty-calendar-content').props
+  const dutyTypesBar = (root: HostNode) => nodeByDataTest(root, 'duty-loading').props
+  const isLoading = (root: HostNode) => hostText(root).includes('duty.view.loading')
+  const hasErrorState = (root: HostNode) => hostText(root).includes('Failed')
+
+  /** Mounts without letting any response in, so only what the first render shows is there. */
+  const open = () => mountHost(DutyView)
+  const later = () => vi.advanceTimersByTime(5_000)
+
+  async function openPreloaded() {
+    await useMyCalendarStore().prefetch()
+    later()
+    vi.clearAllMocks()
+    return open()
+  }
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'], now: new Date(YEAR, MONTH - 1, 15, 12) })
+    installBrowserGlobals()
+    mocks.memberApi.getMyInfo.mockResolvedValue({ data: { id: 1, name: 'Tester', teamId: 5 } })
+    mocks.dutyApi.getTeam.mockResolvedValue({ dutyTypes: [{ id: 1, name: 'Day', color: '#123456' }] })
+    mocks.dutyApi.getCalendar.mockImplementation((y: number, m: number) => Promise.resolve(makeCalendarDays(y, m)))
+    mocks.dutyApi.getDuties.mockResolvedValue([duty('Day')])
+    mocks.dutyApi.getHolidays.mockResolvedValue([[{ dateName: 'Holiday' }]])
+    mocks.scheduleApi.getSchedules.mockResolvedValue(schedule('Dentist'))
+    mocks.todoApi.getBoard.mockResolvedValue({ todo: [todo('todo-b', 'Buy milk')], inProgress: [] })
+    mocks.ddayApi.getMyDDays.mockResolvedValue({ data: [makeDDay({ id: 3, title: 'Trip' })] })
+    mocks.ddayApi.getDDaysByMemberId.mockResolvedValue({ data: [] })
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+  })
+
+  afterEach(() => {
+    vi.mocked(console.error).mockRestore()
+    vi.useRealTimers()
+  })
+
+  it('shows the whole calendar on the first render', async () => {
+    localStorage.setItem('selectedDday_1', '3')
+
+    const mounted = await openPreloaded()
+
+    expect(isLoading(mounted.root)).toBe(false)
+    expect(calendar(mounted.root)).toMatchObject({
+      'data-calendar-month': `${YEAR}-${MONTH}`, 'data-day-count': 42, 'data-calendar-loaded': true, 'data-pinned': 'Trip',
+    })
+    expect(calendar(mounted.root)['data-duties']).toContain('Day')
+    expect(calendar(mounted.root)['data-schedules']).toContain('Dentist')
+    expect(calendar(mounted.root)['data-holidays']).toContain('Holiday')
+    expect(calendar(mounted.root)['data-todos']).toContain('Buy milk')
+    expect(dutyTypesBar(mounted.root)['data-can-edit']).toBe(true)
+    expect(JSON.parse(String(dutyTypesBar(mounted.root)['data-counts']))).toMatchObject([{ name: 'Day', cnt: 1 }])
+    expect(hostText(nodeByDataTest(mounted.root, 'calendar-member-name'))).toBe('Tester')
+    expect(queryByDataTest(mounted.root, 'teamless-duty-guidance')).toBeNull()
+    closeMounted(mounted)
+  })
+
+  it('joins a running preload instead of repeating its requests', async () => {
+    const duties = deferred<unknown[]>()
+    mocks.dutyApi.getDuties.mockReturnValueOnce(duties.promise)
+    void useMyCalendarStore().prefetch()
+
+    const mounted = open()
+    await flush()
+    expect(isLoading(mounted.root)).toBe(true)
+
+    duties.resolve([duty('Night')])
+    await flush()
+    expect(isLoading(mounted.root)).toBe(false)
+    expect(calendar(mounted.root)['data-duties']).toContain('Night')
+    expect(ownRequests()).toEqual(once)
+    closeMounted(mounted)
+  })
+
+  it('loads by itself when the joined preload fails', async () => {
+    mocks.dutyApi.getHolidays.mockRejectedValueOnce(new Error('unavailable'))
+    void useMyCalendarStore().prefetch()
+
+    const mounted = open()
+    await flush()
+    await flush()
+
+    expect(isLoading(mounted.root)).toBe(false)
+    expect(calendar(mounted.root)['data-duties']).toContain('Day')
+    closeMounted(mounted)
+  })
+
+  it('checks for changes when opened again, and leaves an unchanged calendar alone', async () => {
+    const mounted = await openPreloaded()
+    mocks.rendered.mockClear()
+
+    await flush()
+
+    // The days of a month never change.
+    expect(ownRequests()).toEqual({ ...once, calendar: 0 })
+    expect(mocks.rendered).not.toHaveBeenCalled()
+    closeMounted(mounted)
+  })
+
+  it('does not ask again within five seconds', async () => {
+    const first = await openPreloaded()
+    await flush()
+    closeMounted(first)
+    vi.clearAllMocks()
+
+    vi.advanceTimersByTime(4_999)
+    const second = open()
+    await flush()
+    expect(isLoading(second.root)).toBe(false)
+    expect(calendar(second.root)['data-duties']).toContain('Day')
+    expect(mocks.dutyApi.getDuties).not.toHaveBeenCalled()
+    closeMounted(second)
+
+    vi.advanceTimersByTime(1)
+    const third = open()
+    expect(isLoading(third.root)).toBe(false)
+    await flush()
+    expect(mocks.dutyApi.getDuties).toHaveBeenCalledTimes(1)
+    closeMounted(third)
+  })
+
+  it('updates only what changed, without a loading state', async () => {
+    const duties = deferred<unknown[]>()
+    const mounted = await openPreloaded()
+    closeMounted(mounted)
+    mocks.dutyApi.getDuties.mockReturnValueOnce(duties.promise)
+    const reopened = open()
+    await flush()
+    const before = { ...calendar(reopened.root) }
+    expect(before['data-month-loading']).toBe(false)
+    expect(dutyTypesBar(reopened.root)['data-loading']).toBe(false)
+
+    duties.resolve([duty('Night')])
+    await flush()
+
+    expect(calendar(reopened.root)['data-duties']).toContain('Night')
+    expect({ ...calendar(reopened.root), 'data-duties': before['data-duties'] }).toEqual(before)
+    closeMounted(reopened)
+  })
+
+  it('follows a changed team, D-Day and profile', async () => {
+    localStorage.setItem('selectedDday_1', '3')
+    await useMyCalendarStore().prefetch()
+    later()
+    mocks.memberApi.getMyInfo.mockResolvedValue({ data: { id: 1, name: 'Renamed', teamId: null } })
+    mocks.ddayApi.getMyDDays.mockResolvedValue({ data: [makeDDay({ id: 3, title: 'Trip moved' })] })
+
+    const mounted = open()
+    expect(calendar(mounted.root)['data-pinned']).toBe('Trip')
+    await flush()
+
+    expect(calendar(mounted.root)['data-pinned']).toBe('Trip moved')
+    expect(hostText(nodeByDataTest(mounted.root, 'calendar-member-name'))).toBe('Renamed')
+    expect(dutyTypesBar(mounted.root)).toMatchObject({ 'data-can-edit': false, 'data-counts': '[]' })
+    closeMounted(mounted)
+  })
+
+  it('keeps the calendar when the check fails, and checks again next time', async () => {
+    await useMyCalendarStore().prefetch()
+    later()
+    const requests = [
+      mocks.memberApi.getMyInfo, mocks.friendApi.getFriends, mocks.todoApi.getBoard, mocks.ddayApi.getMyDDays,
+      mocks.dutyApi.getTeam, mocks.dutyApi.getDuties, mocks.dutyApi.getHolidays, mocks.scheduleApi.getSchedules,
+    ]
+    for (const request of requests) request.mockRejectedValueOnce(new Error('unavailable'))
+    const mounted = open()
+    const before = { ...calendar(mounted.root) }
+
+    await flush()
+
+    expect(hasErrorState(mounted.root)).toBe(false)
+    expect(calendar(mounted.root)).toEqual(before)
+    expect(dutyTypesBar(mounted.root)).toMatchObject({ 'data-can-edit': true, 'data-loading': false })
+    expect(hostText(nodeByDataTest(mounted.root, 'calendar-member-name'))).toBe('Tester')
+
+    closeMounted(mounted)
+    vi.clearAllMocks()
+    const reopened = open()
+    expect(isLoading(reopened.root)).toBe(false)
+    await flush()
+    expect(mocks.dutyApi.getDuties).toHaveBeenCalledTimes(1)
+    closeMounted(reopened)
+  })
+
+  it('never lets an older check overwrite an edit', async () => {
+    const stale = {
+      duties: deferred<unknown[]>(), schedules: deferred<unknown[]>(),
+      todos: deferred<unknown>(), dDays: deferred<unknown>(),
+    }
+    await useMyCalendarStore().prefetch()
+    later()
+    mocks.dutyApi.getDuties.mockReturnValueOnce(stale.duties.promise)
+    mocks.scheduleApi.getSchedules.mockReturnValueOnce(stale.schedules.promise)
+    mocks.todoApi.getBoard.mockReturnValueOnce(stale.todos.promise)
+    mocks.ddayApi.getMyDDays.mockReturnValueOnce(stale.dDays.promise)
+    const update = deferred<void>()
+    mocks.dutyApi.updateDuty.mockReturnValueOnce(update.promise)
+    mocks.scheduleApi.saveSchedule.mockResolvedValue({ id: 'new' })
+    mocks.todoApi.updateTodo.mockResolvedValue(todo('todo-b', 'Buy bread'))
+    mocks.ddayApi.saveDDay.mockResolvedValue({ data: makeDDay({ id: 4, title: 'Exam' }) })
+    const mounted = open()
+    await flush()
+
+    triggerHost(nodeByDataTest(mounted.root, 'toggle-batch-edit'), 'onClick')
+    await flush()
+    triggerHost(nodeByDataTest(mounted.root, 'quick-duty-change'), 'onClick')
+    triggerHost(nodeByDataTest(mounted.root, 'toggle-batch-edit'), 'onClick')
+    mocks.scheduleApi.getSchedules.mockResolvedValue(schedule('Dentist moved'))
+    triggerHost(nodeByDataTest(mounted.root, 'create-schedule'), 'onClick')
+    triggerHost(nodeByDataTest(mounted.root, 'assign-todo-b'), 'onClick')
+    await flush()
+    openAddModal(mounted.root)
+    await flush()
+    enterTitle(mounted.root, 'Exam')
+    await flush()
+    triggerHost(saveButton(mounted.root), 'onClick')
+    await flush()
+
+    stale.duties.resolve([duty('Day')])
+    stale.schedules.resolve(schedule('Dentist'))
+    stale.todos.resolve({ todo: [todo('todo-b', 'Buy milk')], inProgress: [] })
+    stale.dDays.resolve({ data: [makeDDay({ id: 3, title: 'Trip' })] })
+    await flush()
+
+    expect(JSON.parse(String(calendar(mounted.root)['data-duties'])).find(Boolean)).toMatchObject({ dutyType: 'OFF' })
+    expect(calendar(mounted.root)['data-schedules']).toContain('Dentist moved')
+    expect(calendar(mounted.root)['data-todos']).toContain('Buy bread')
+    expect(queryByDataTest(mounted.root, 'dday-open-4')).not.toBeNull()
+    expect(dutyTypesBar(mounted.root)['data-loading']).toBe(false)
+    closeMounted(mounted)
+  })
+
+  it('opens again with the edits made here', async () => {
+    mocks.todoApi.updateTodo.mockResolvedValue(todo('todo-b', 'Buy bread'))
+    mocks.dutyApi.updateDuty.mockResolvedValue(undefined)
+    const mounted = await openPreloaded()
+    await flush()
+    triggerHost(nodeByDataTest(mounted.root, 'assign-todo-b'), 'onClick')
+    mocks.dutyApi.getDuties.mockResolvedValue([duty('Night')])
+    triggerHost(nodeByDataTest(mounted.root, 'change-calendar-duty'), 'onClick')
+    await flush()
+    closeMounted(mounted)
+
+    const reopened = open()
+    expect(isLoading(reopened.root)).toBe(false)
+    expect(calendar(reopened.root)['data-todos']).toContain('Buy bread')
+    expect(calendar(reopened.root)['data-duties']).toContain('Night')
+    closeMounted(reopened)
+  })
+
+  it('does not keep a calendar whose edit was still being saved', async () => {
+    const update = deferred<void>()
+    mocks.dutyApi.updateDuty.mockReturnValueOnce(update.promise)
+    const mounted = await openPreloaded()
+    await flush()
+    triggerHost(nodeByDataTest(mounted.root, 'change-calendar-duty'), 'onClick')
+    closeMounted(mounted)
+    expect(useMyCalendarStore().take()).toBeNull()
+
+    // Another screen may preload again before the save is through.
+    await useMyCalendarStore().prefetch()
+    mocks.dutyApi.getDuties.mockResolvedValue([duty('Night')])
+    update.resolve()
+    await flush()
+
+    const reopened = open()
+    expect(isLoading(reopened.root)).toBe(false)
+    expect(calendar(reopened.root)['data-duties']).toContain('Night')
+    closeMounted(reopened)
+  })
+
+  it('does not keep a calendar whose reload after an edit is not through', async () => {
+    const mounted = await openPreloaded()
+    await flush()
+    mocks.dutyApi.updateDuty.mockResolvedValue(undefined)
+    mocks.dutyApi.getDuties.mockReturnValueOnce(new Promise(() => {}))
+    triggerHost(nodeByDataTest(mounted.root, 'change-calendar-duty'), 'onClick')
+    await flush()
+    closeMounted(mounted)
+
+    expect(useMyCalendarStore().take()).toBeNull()
+  })
+
+  it('never shows last month as the current one', async () => {
+    await useMyCalendarStore().prefetch()
+    vi.setSystemTime(new Date(YEAR + 1, 0, 1, 0, 1))
+
+    const mounted = open()
+    expect(queryByDataTest(mounted.root, 'duty-calendar-content')?.props['data-day-count'] ?? 0).toBe(0)
+    await flush()
+
+    expect(calendar(mounted.root)['data-calendar-month']).toBe(`${YEAR + 1}-1`)
+    expect(mocks.dutyApi.getDuties).toHaveBeenLastCalledWith(1, YEAR + 1, 1)
+    closeMounted(mounted)
+  })
+
+  it('opens at the current month after leaving from another one', async () => {
+    const mounted = await openPreloaded()
+    await flush()
+    mocks.dutyApi.getDuties.mockResolvedValue([duty('Other month', 1, 11)])
+    triggerHost(nodeByDataTest(mounted.root, 'prev-month'), 'onClick')
+    await flush()
+    expect(calendar(mounted.root)['data-calendar-month']).toBe(`${YEAR}-11`)
+    closeMounted(mounted)
+    mocks.dutyApi.getDuties.mockResolvedValue([duty('Day')])
+
+    const reopened = open()
+    await flush()
+    expect(calendar(reopened.root)).toMatchObject({ 'data-calendar-month': `${YEAR}-${MONTH}`, 'data-month-loading': false })
+    expect(calendar(reopened.root)['data-duties']).toContain('Day')
+    closeMounted(reopened)
+  })
+
+  it('leaves another member\'s calendar as it was and keeps mine for the way back', async () => {
+    const mounted = await openPreloaded()
+    await flush()
+    vi.clearAllMocks()
+    const profile = deferred<unknown>()
+    mocks.memberApi.getMemberById.mockReturnValueOnce(profile.promise)
+    mocks.dutyApi.getDuties.mockResolvedValue([duty('Friend duty')])
+
+    mocks.route.params.id = '2'
+    await flush()
+    expect(isLoading(mounted.root)).toBe(true)
+    // A refused profile must stop the other requests from being sent.
+    expect(mocks.dutyApi.getDuties).not.toHaveBeenCalled()
+    profile.resolve({ data: { id: 2, name: 'Friend', teamId: null } })
+    await flush()
+    expect(calendar(mounted.root)['data-duties']).toContain('Friend duty')
+    expect(mocks.dutyApi.canManage).toHaveBeenCalledWith(2)
+    expect(mocks.memberApi.getMyInfo).not.toHaveBeenCalled()
+
+    mocks.dutyApi.getDuties.mockReturnValue(new Promise(() => {}))
+    mocks.route.params.id = '1'
+    await nextTick()
+    expect(isLoading(mounted.root)).toBe(false)
+    expect(hostText(nodeByDataTest(mounted.root, 'calendar-member-name'))).toBe('Tester')
+    expect(JSON.parse(String(calendar(mounted.root)['data-duties'])).find(Boolean)).toMatchObject({ dutyType: 'Day' })
+    closeMounted(mounted)
+  })
+
+  it('opens from another month of another member without dimming', async () => {
+    const mounted = await openPreloaded()
+    await flush()
+    mocks.memberApi.getMemberById.mockResolvedValue({ data: { id: 2, name: 'Friend', teamId: null } })
+    mocks.route.params.id = '2'
+    await flush()
+    triggerHost(nodeByDataTest(mounted.root, 'prev-month'), 'onClick')
+    await flush()
+    expect(calendar(mounted.root)['data-calendar-month']).toBe(`${YEAR}-11`)
+    vi.clearAllMocks()
+
+    mocks.route.params.id = '1'
+    await nextTick()
+
+    expect(calendar(mounted.root)).toMatchObject({ 'data-calendar-month': `${YEAR}-${MONTH}`, 'data-month-loading': false })
+    expect(calendar(mounted.root)['data-duties']).toContain('Day')
+    await flush()
+    // The own calendar was loaded less than five seconds ago.
+    expect(mocks.dutyApi.getCalendar).not.toHaveBeenCalled()
+    expect(mocks.dutyApi.getDuties).not.toHaveBeenCalled()
+    closeMounted(mounted)
+  })
+
+  it('counts a month without duties by its own days', async () => {
+    mocks.dutyApi.getTeam.mockResolvedValue({ dutyTypes: [{ id: null, name: 'OFF', color: '#ffffff' }] })
+    mocks.dutyApi.getDuties.mockResolvedValue([])
+    const mounted = await openPreloaded()
+    await flush()
+    expect(JSON.parse(String(dutyTypesBar(mounted.root)['data-counts']))).toMatchObject([{ cnt: 31 }])
+
+    triggerHost(nodeByDataTest(mounted.root, 'prev-month'), 'onClick')
+    await flush()
+
+    expect(JSON.parse(String(dutyTypesBar(mounted.root)['data-counts']))).toMatchObject([{ cnt: 30 }])
+    closeMounted(mounted)
+  })
+
+  it('highlights the notified date and checks for the change it is about', async () => {
+    await useMyCalendarStore().prefetch()
+    vi.clearAllMocks()
+    sessionStorage.setItem('dutyHighlightDate', JSON.stringify({ year: YEAR, month: MONTH, day: 20 }))
+    mocks.scheduleApi.getSchedules.mockResolvedValue(schedule('Just added'))
+
+    const mounted = open()
+    expect(isLoading(mounted.root)).toBe(false)
+    await flush()
+
+    expect(JSON.parse(String(calendar(mounted.root)['data-highlight-day']))).toEqual({ year: YEAR, month: MONTH, day: 20 })
+    expect(calendar(mounted.root)['data-schedules']).toContain('Just added')
+    expect(sessionStorage.getItem('dutyHighlightDate')).toBeNull()
+    closeMounted(mounted)
+  })
+
+  it('opens a notified date in another month without showing this month first', async () => {
+    await useMyCalendarStore().prefetch()
+    sessionStorage.setItem('dutyHighlightDate', JSON.stringify({ year: YEAR, month: 11, day: 20 }))
+
+    const mounted = open()
+    expect(queryByDataTest(mounted.root, 'duty-calendar-content')?.props['data-day-count'] ?? 0).toBe(0)
+    await flush()
+    await flush()
+
+    expect(calendar(mounted.root)['data-calendar-month']).toBe(`${YEAR}-11`)
+    expect(JSON.parse(String(calendar(mounted.root)['data-highlight-day']))).toEqual({ year: YEAR, month: 11, day: 20 })
+    closeMounted(mounted)
+  })
+
+  it('does not wait for the profile to request the rest without a preload', async () => {
+    mocks.memberApi.getMyInfo.mockReturnValueOnce(new Promise(() => {}))
+    mocks.dutyApi.getCalendar.mockReturnValueOnce(new Promise(() => {}))
+
+    const mounted = open()
+    await flush()
+
+    expect(isLoading(mounted.root)).toBe(true)
+    expect(ownRequests()).toEqual({ ...once, team: 0, schedules: 0, holidays: 0 })
     closeMounted(mounted)
   })
 })
