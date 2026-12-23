@@ -76,32 +76,38 @@ nonisolated struct AuthService: Sendable {
         }
     }
 
-    func impersonate(memberId: Int64) async throws -> (LoginMember, expiresIn: Int) {
+    /// Once this returns, the stored cookies belong to the managed account.
+    /// - Returns: The seconds until the switch expires.
+    func impersonate(memberId: Int64) async throws -> Int {
         let response: TokenResponse = try await client.request(
             "auth/impersonate/\(memberId)",
             method: .post,
-            body: EmptyRequest(),
-            retryingAfterUnauthorized: false
+            body: EmptyRequest()
         )
         await client.setImpersonating(true)
-        guard let member = try await status() else {
-            throw APIError.invalidResponse
-        }
-        return (member, response.expiresIn)
+        return response.expiresIn
     }
 
-    func restoreOriginalAccount() async throws -> LoginMember {
-        let _: TokenResponse = try await client.request(
-            "auth/restore",
-            method: .post,
-            body: EmptyRequest(),
-            retryingAfterUnauthorized: false
-        )
-        await client.setImpersonating(false)
-        guard let member = try await status() else {
-            throw APIError.invalidResponse
+    /// Once this returns, the stored cookies belong to the original account.
+    func restoreOriginalAccount() async throws {
+        do {
+            let _: TokenResponse = try await client.request(
+                "auth/restore",
+                method: .post,
+                body: EmptyRequest(),
+                retryingAfterUnauthorized: false
+            )
+        } catch let error as APIError where error.isUnauthorized {
+            // The managed account's token has expired. The refresh token still belongs to the
+            // original account, so refreshing signs that account in.
+            let _: TokenResponse = try await client.request(
+                "auth/refresh",
+                method: .post,
+                body: EmptyRequest(),
+                retryingAfterUnauthorized: false
+            )
         }
-        return member
+        await client.setImpersonating(false)
     }
 
     func setImpersonating(_ value: Bool) async {

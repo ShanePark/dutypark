@@ -208,7 +208,7 @@ final class DemoAppStoreCaptureUITests: XCTestCase {
         let labels: [String: (ko: String, en: String)] = [
             "tab.home": ("홈", "Home"),
             "tab.calendar": ("달력", "Calendar"),
-            "tab.todo": ("할 일", "Todo"),
+            "tab.todo": ("할 일", "To-do"),
             "tab.team": ("팀", "Team"),
             "tab.more": ("더보기", "More")
         ]
@@ -216,8 +216,18 @@ final class DemoAppStoreCaptureUITests: XCTestCase {
         return language == "ko" ? label.ko : label.en
     }
 
+    /// A new install offers notifications once, over Home, after its first sign-in.
+    @MainActor
+    private func declineNotificationOfferIfShown(in app: XCUIApplication) {
+        let decline = app.buttons["dp.confirmation.cancel"]
+        guard decline.waitForExistence(timeout: 5) else { return }
+        decline.tap()
+        XCTAssertTrue(decline.waitForNonExistence(timeout: 5), "Notification offer did not dismiss")
+    }
+
     @MainActor
     private func waitForHomeContent(in app: XCUIApplication) {
+        declineNotificationOfferIfShown(in: app)
         waitForSettledContent(in: app, loadingIdentifier: "home.loading")
         XCTAssertTrue(
             app.descendants(matching: .any)["home.friends.total"].waitForExistence(timeout: 20),

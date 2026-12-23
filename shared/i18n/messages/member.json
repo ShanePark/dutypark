@@ -897,7 +897,8 @@
   "member.manager.impersonateFailed": {
     "ko": "계정 전환에 실패했습니다.",
     "en": "Couldn't switch accounts.",
-    "web": ["member.manager.impersonateFailed"]
+    "web": ["member.manager.impersonateFailed"],
+    "ios": ["Settings/settings.managed.switchFailed"]
   },
   "member.manager.impersonateMessage": {
     "ko": "{name} 계정으로 전환하면 해당 계정의 모든 기능을 사용할 수 있습니다.",

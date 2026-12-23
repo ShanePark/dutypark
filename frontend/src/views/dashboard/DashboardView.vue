@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, watch } from 'vue'
+import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/stores/auth'
+import { useMyCalendarStore } from '@/stores/myCalendar'
 import { dashboardApi } from '@/api/dashboard'
 import { friendApi } from '@/api/member'
 import { useSwal } from '@/composables/useSwal'
@@ -28,6 +29,7 @@ import {
 
 const router = useRouter()
 const authStore = useAuthStore()
+const myCalendarStore = useMyCalendarStore()
 const { t, locale } = useI18n()
 const { showWarning, confirmAction, toastSuccess } = useSwal()
 
@@ -195,9 +197,20 @@ function goToPage(page: number) {
   search(searchedKeyword.value, page)
 }
 
+let hasLeft = false
+onUnmounted(() => {
+  hasLeft = true
+})
+
+async function loadDashboard() {
+  await Promise.all([loadMyDashboard(), loadFriendsDashboard()])
+  // Only now, so the preload never slows the dashboard down. The next page starts its own.
+  if (!hasLeft) void myCalendarStore.prefetch()
+}
+
 onMounted(async () => {
   if (authStore.isLoggedIn) {
-    await Promise.all([loadMyDashboard(), loadFriendsDashboard()])
+    await loadDashboard()
   }
 })
 
@@ -205,7 +218,7 @@ watch(
   () => authStore.isLoggedIn,
   async (isLoggedIn) => {
     if (isLoggedIn) {
-      await Promise.all([loadMyDashboard(), loadFriendsDashboard()])
+      await loadDashboard()
     } else {
       myInfo.value = null
       friendInfo.value = null

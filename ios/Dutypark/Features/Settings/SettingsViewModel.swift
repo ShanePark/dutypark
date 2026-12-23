@@ -382,18 +382,6 @@ final class SettingsViewModel: ObservableObject {
         }
     }
 
-    func restoreImpersonation() async throws {
-        guard !isWorking else { return }
-        isWorking = true
-        defer { isWorking = false }
-        do {
-            try await service.restoreImpersonation()
-        } catch {
-            showError("settings.error.generic")
-            throw error
-        }
-    }
-
     func changePassword(
         memberID: Int64,
         currentPassword: String,

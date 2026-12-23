@@ -108,6 +108,7 @@ struct HomeView: View {
     private let refreshID: Int
     private let onRoute: (HomeRoute) -> Void
     private let onProfilePhotoStateChanged: (Bool, Int64) -> Void
+    private let onLoadSettled: () -> Void
     private let repository: any SocialRepository
 
     init(
@@ -115,13 +116,15 @@ struct HomeView: View {
         repository: any SocialRepository = LiveSocialRepository(),
         refreshID: Int = 0,
         onRoute: @escaping (HomeRoute) -> Void = { _ in },
-        onProfilePhotoStateChanged: @escaping (Bool, Int64) -> Void = { _, _ in }
+        onProfilePhotoStateChanged: @escaping (Bool, Int64) -> Void = { _, _ in },
+        onLoadSettled: @escaping () -> Void = {}
     ) {
         _viewModel = StateObject(wrappedValue: HomeViewModel(service: service))
         self.repository = repository
         self.refreshID = refreshID
         self.onRoute = onRoute
         self.onProfilePhotoStateChanged = onProfilePhotoStateChanged
+        self.onLoadSettled = onLoadSettled
     }
 
     var body: some View {
@@ -147,6 +150,7 @@ struct HomeView: View {
             } else {
                 await viewModel.refresh()
             }
+            onLoadSettled()
         }
         .onChange(of: viewModel.myDashboard?.member) { _, member in
             guard let member else { return }

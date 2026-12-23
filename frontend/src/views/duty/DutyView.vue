@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
+import { ref, computed, onBeforeUnmount, onMounted, onUnmounted, watch, type Ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import Swal from 'sweetalert2'
@@ -35,18 +35,20 @@ import { reportApi } from '@/api/report'
 import { blockApi } from '@/api/block'
 import { validateFile } from '@/api/attachment'
 import type { ReportSubmission, ReportTarget } from '@/types/report'
-import type { DutyCalendarDay, TeamDto, DDayDto, DDaySaveDto, HolidayDto, TaggableFriend, Todo as TodoDto, TodoStatus } from '@/types'
+import type { DutyCalendarDay, TeamDto, DDaySaveDto, HolidayDto, TaggableFriend, Todo as TodoDto, TodoStatus } from '@/types'
 import { compareDDays } from '@/utils/ddaySort'
 import type { LocalTodo, DutyType, Schedule, LocalDDay, CalendarDay, OtherDuty, DutyTypeWithCount, DutyDay, TodoDueItem } from './dutyViewTypes'
 
 import { useAuthStore } from '@/stores/auth'
 import { useContentFilterStore } from '@/stores/contentFilter'
+import { useMyCalendarStore, type MyCalendarSnapshot } from '@/stores/myCalendar'
 
 const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
 const { showError, showWarning, confirmAction, toastSuccess, toastInfo } = useSwal()
 const contentFilterStore = useContentFilterStore()
+const myCalendarStore = useMyCalendarStore()
 const { goBack } = useNavigateBack()
 const { t } = useI18n()
 
@@ -76,6 +78,24 @@ function memberRequestContext() {
   const revision = memberContextRevision
   return { memberId: memberId.value, isCurrent: () => revision === memberContextRevision }
 }
+
+/** Leaves an unchanged value alone, so a check that finds nothing new does not render again. */
+function assignIfChanged<T>(target: Ref<T>, next: T) {
+  if (JSON.stringify(target.value) !== JSON.stringify(next)) target.value = next
+}
+
+const MY_CALENDAR_PARTS = [
+  'member', 'team', 'friends', 'todos', 'dDays', 'days', 'duties', 'schedules', 'holidays',
+] as const
+type MyCalendarPart = (typeof MY_CALENDAR_PARTS)[number]
+
+/** The own calendar while it is open. What it shows goes back to the store when it closes. */
+let myCalendar: { openedUnder: number; pendingEdits: number; needsCheck: boolean } | null = null
+/** When each part that is shown was requested. A part that is missing or being reloaded has no entry. */
+const loadedAt = new Map<MyCalendarPart, number>()
+/** The days of a month stay as new as anything loaded beside them. */
+const DAYS_NEVER_CHANGE = Infinity
+
 const teamId = ref<number | null>(null)
 
 const isMyCalendar = computed(() => {
@@ -168,7 +188,7 @@ function handleTodoBubbleClick(todo: LocalTodo | { id: string }) {
   }
 }
 
-function mapToLocalTodo(apiTodo: TodoDto): LocalTodo {
+function mapToLocalTodo(apiTodo: MyCalendarSnapshot['todos'][number]): LocalTodo {
   return {
     id: apiTodo.id,
     title: apiTodo.title,
@@ -191,6 +211,7 @@ function mapToLocalTodo(apiTodo: TodoDto): LocalTodo {
 }
 
 function applyTodoUpdate(apiTodo: TodoDto) {
+  todoLoadSequence++
   const localTodo = mapToLocalTodo(apiTodo)
   const index = todos.value.findIndex((t) => t.id === apiTodo.id)
 
@@ -208,7 +229,7 @@ function applyTodoUpdate(apiTodo: TodoDto) {
   }
 }
 
-function mapToLocalDDay(apiDDay: DDayDto): LocalDDay {
+function mapToLocalDDay(apiDDay: MyCalendarSnapshot['dDays'][number]): LocalDDay {
   const dDayText = apiDDay.calc === 0 ? 'D-Day' : apiDDay.calc < 0 ? `D+${Math.abs(apiDDay.calc)}` : `D-${apiDDay.calc}`
   return {
     id: apiDDay.id,
@@ -220,16 +241,23 @@ function mapToLocalDDay(apiDDay: DDayDto): LocalDDay {
   }
 }
 
+// Also bumped by an edit, so a response requested before it is dropped.
+let todoLoadSequence = 0
+
 async function loadTodos() {
   if (!isMyCalendar.value) return
   const context = memberRequestContext()
+  const sequence = ++todoLoadSequence
+  const isCurrent = () => context.isCurrent() && sequence === todoLoadSequence
+  const requestedAt = Date.now()
 
   try {
     const board = await todoApi.getBoard()
-    if (!context.isCurrent()) return
-    todos.value = [...board.todo, ...board.inProgress].map(mapToLocalTodo)
+    if (!isCurrent()) return
+    assignIfChanged(todos, [...board.todo, ...board.inProgress].map(mapToLocalTodo))
+    loadedAt.set('todos', requestedAt)
   } catch (error) {
-    if (!context.isCurrent()) return
+    if (!isCurrent()) return
     console.error('Failed to load todos:', error)
   }
 }
@@ -238,21 +266,27 @@ function sortDDays() {
   dDays.value.sort(compareDDays)
 }
 
+// Also bumped by an edit, so a response requested before it is dropped.
+let dDayLoadSequence = 0
+
 async function loadDDays() {
   const context = memberRequestContext()
+  const sequence = ++dDayLoadSequence
+  const isCurrent = () => context.isCurrent() && sequence === dDayLoadSequence
+  const requestedAt = Date.now()
   isLoadingDDays.value = true
   try {
-    let apiDDays: DDayDto[]
+    let apiDDays: MyCalendarSnapshot['dDays']
     if (isMyCalendar.value) {
       apiDDays = (await ddayApi.getMyDDays()).data
     } else {
       apiDDays = (await ddayApi.getDDaysByMemberId(context.memberId)).data
     }
-    if (!context.isCurrent()) return
-    dDays.value = apiDDays.map(mapToLocalDDay)
-    sortDDays()
+    if (!isCurrent()) return
+    assignIfChanged(dDays, apiDDays.map(mapToLocalDDay).sort(compareDDays))
+    loadedAt.set('dDays', requestedAt)
   } catch (error) {
-    if (!context.isCurrent()) return
+    if (!isCurrent()) return
     console.error('Failed to load D-Days:', error)
   } finally {
     if (context.isCurrent()) isLoadingDDays.value = false
@@ -312,11 +346,36 @@ function mapToSchedule(dto: ScheduleDto): Schedule {
 const isLoadingSchedules = ref(false)
 let scheduleLoadSequence = 0
 
-async function loadSchedules() {
+// As received, for the snapshot.
+let scheduleResponse: ScheduleDto[][] = []
+
+function showSchedules(response: ScheduleDto[][]) {
+  const schedulesMap = new Map<string, Schedule[]>()
+
+  response.forEach((daySchedules) => {
+    daySchedules.forEach((dto) => {
+      const key = `${dto.year}-${dto.month}-${dto.dayOfMonth}`
+      if (!schedulesMap.has(key)) {
+        schedulesMap.set(key, [])
+      }
+      schedulesMap.get(key)!.push(mapToSchedule(dto))
+    })
+  })
+
+  scheduleResponse = response
+  assignIfChanged(schedulesByDays, calendarDays.value.map((day) => {
+    const key = `${day.year}-${day.month}-${day.day}`
+    return schedulesMap.get(key) || []
+  }))
+}
+
+async function loadSchedules({ inBackground = false } = {}) {
   if (!memberId.value) return
   const context = calendarRequestContext()
   const sequence = ++scheduleLoadSequence
   const isCurrent = () => context.isCurrent() && sequence === scheduleLoadSequence
+  const requestedAt = Date.now()
+  if (!inBackground) loadedAt.delete('schedules')
 
   isLoadingSchedules.value = true
   try {
@@ -326,22 +385,8 @@ async function loadSchedules() {
       context.month
     )
     if (!isCurrent()) return
-    const schedulesMap = new Map<string, Schedule[]>()
-
-    response.forEach((daySchedules) => {
-      daySchedules.forEach((dto) => {
-        const key = `${dto.year}-${dto.month}-${dto.dayOfMonth}`
-        if (!schedulesMap.has(key)) {
-          schedulesMap.set(key, [])
-        }
-        schedulesMap.get(key)!.push(mapToSchedule(dto))
-      })
-    })
-
-    schedulesByDays.value = calendarDays.value.map((day) => {
-      const key = `${day.year}-${day.month}-${day.day}`
-      return schedulesMap.get(key) || []
-    })
+    showSchedules(response)
+    loadedAt.set('schedules', requestedAt)
   } catch (error) {
     if (!isCurrent()) return
     console.error('Failed to load schedules:', error)
@@ -350,18 +395,21 @@ async function loadSchedules() {
   }
 }
 
-async function loadHolidays() {
+async function loadHolidays({ inBackground = false } = {}) {
   const context = calendarRequestContext()
+  const requestedAt = Date.now()
   try {
     const holidays = await dutyApi.getHolidays(
       context.year,
       context.month
     )
-    if (context.isCurrent()) holidaysByDays.value = holidays
+    if (!context.isCurrent()) return
+    assignIfChanged(holidaysByDays, holidays)
+    loadedAt.set('holidays', requestedAt)
   } catch (error) {
     if (!context.isCurrent()) return
     console.error('Failed to load holidays:', error)
-    holidaysByDays.value = []
+    if (!inBackground) holidaysByDays.value = []
   }
 }
 
@@ -441,6 +489,7 @@ async function loadCalendar(): Promise<boolean> {
     rawCalendarDays.value = days
     calendarDataYear.value = year
     calendarDataMonth.value = month
+    loadedAt.set('days', DAYS_NEVER_CHANGE)
     return true
   } catch (error) {
     if (!context.isCurrent()) return false
@@ -533,22 +582,27 @@ function getDutyColorForDay(day: CalendarDay): string | null {
   return duties.value[idx]?.dutyColor ?? null
 }
 
+function showTeam(next: TeamDto | null) {
+  assignIfChanged(team, next)
+  assignIfChanged(dutyTypes, (next?.dutyTypes ?? []).filter((dt) => !dt.hidden).map((dt) => ({
+    id: dt.id,
+    name: dt.name,
+    color: dt.color,
+    abbreviation: dt.abbreviation,
+    shortName: dt.shortName,
+  })))
+}
+
 async function loadTeam() {
-  if (!teamId.value) return
   const context = memberRequestContext()
   const requestedTeamId = teamId.value
+  const requestedAt = Date.now()
 
   try {
-    const loadedTeam = await dutyApi.getTeam(requestedTeamId)
+    const loadedTeam = requestedTeamId ? await dutyApi.getTeam(requestedTeamId) : null
     if (!context.isCurrent() || requestedTeamId !== teamId.value) return
-    team.value = loadedTeam
-    dutyTypes.value = team.value.dutyTypes.filter((dt) => !dt.hidden).map((dt) => ({
-      id: dt.id,
-      name: dt.name,
-      color: dt.color,
-      abbreviation: dt.abbreviation,
-      shortName: dt.shortName,
-    }))
+    showTeam(loadedTeam)
+    loadedAt.set('team', requestedAt)
   } catch (error) {
     if (!context.isCurrent()) return
     console.error('Failed to load team:', error)
@@ -602,14 +656,26 @@ async function sendCalendarFriendRequest() {
   }
 }
 
+function showDuties(next: DutyCalendarDay[]) {
+  assignIfChanged(rawDuties, next)
+  // The counts share the array with the grid, so an edit in place reaches both.
+  if (countedDuties.value.duties !== rawDuties.value) {
+    countedDuties.value = { year: currentYear.value, month: currentMonth.value, duties: rawDuties.value }
+  }
+}
+
 let dutyLoadSequence = 0
-async function loadDuties() {
+async function loadDuties({ inBackground = false } = {}) {
   if (!memberId.value) return
   const context = calendarRequestContext()
   const sequence = ++dutyLoadSequence
   const isCurrent = () => context.isCurrent() && sequence === dutyLoadSequence
+  const requestedAt = Date.now()
 
-  isLoadingDuties.value = true
+  if (!inBackground) {
+    loadedAt.delete('duties')
+    isLoadingDuties.value = true
+  }
   try {
     const duties = await dutyApi.getDuties(
       context.memberId,
@@ -617,13 +683,13 @@ async function loadDuties() {
       context.month
     )
     if (!isCurrent()) return
-    rawDuties.value = duties
-    countedDuties.value = { year: context.year, month: context.month, duties: rawDuties.value }
+    showDuties(duties)
+    loadedAt.set('duties', requestedAt)
     loadError.value = null
   } catch (error) {
     if (!isCurrent()) return
     console.error('Failed to load duties:', error)
-    if (denyCalendarAccess(error)) return
+    if (denyCalendarAccess(error) || inBackground) return
     loadError.value = t('duty.view.loadDutiesFailed')
   } finally {
     if (isCurrent()) isLoadingDuties.value = false
@@ -647,90 +713,200 @@ async function checkCanManage() {
   }
 }
 
-async function loadMemberInfo() {
+function showMember(member: MyCalendarSnapshot['member']) {
+  memberName.value = member.name
+  teamId.value = member.teamId
+  memberHasProfilePhoto.value = member.hasProfilePhoto ?? false
+  memberProfilePhotoVersion.value = member.profilePhotoVersion ?? 0
+}
+
+async function loadMemberInfo({ inBackground = false } = {}) {
   const context = memberRequestContext()
+  const requestedAt = Date.now()
   try {
-    if (isMyCalendar.value) {
-      const response = await memberApi.getMyInfo()
-      if (!context.isCurrent()) return
-      memberName.value = response.data.name
-      teamId.value = response.data.teamId
-      memberHasProfilePhoto.value = response.data.hasProfilePhoto ?? false
-      memberProfilePhotoVersion.value = response.data.profilePhotoVersion ?? 0
-    } else {
-      const response = await memberApi.getMemberById(context.memberId)
-      if (!context.isCurrent()) return
-      memberName.value = response.data.name
-      teamId.value = response.data.teamId
-      memberHasProfilePhoto.value = response.data.hasProfilePhoto ?? false
-      memberProfilePhotoVersion.value = response.data.profilePhotoVersion ?? 0
-    }
+    const response = isMyCalendar.value
+      ? await memberApi.getMyInfo()
+      : await memberApi.getMemberById(context.memberId)
+    if (!context.isCurrent()) return
+    showMember(response.data)
+    loadedAt.set('member', requestedAt)
   } catch (error) {
     if (!context.isCurrent()) return
     console.error('Failed to load member info:', error)
     if (denyCalendarAccess(error)) return
-    if (isMyCalendar.value && authStore.user) {
-      memberName.value = authStore.user.name
-      teamId.value = authStore.user.teamId
-      memberHasProfilePhoto.value = false
-      memberProfilePhotoVersion.value = 0
+    if (isMyCalendar.value && authStore.user && !inBackground) {
+      showMember({ name: authStore.user.name, teamId: authStore.user.teamId })
     }
   }
 }
 
+function restorePinnedDDay() {
+  const storedDDay = localStorage.getItem(`selectedDday_${memberId.value}`)
+  if (storedDDay) {
+    const id = parseInt(storedDDay)
+    pinnedDDay.value = dDays.value.find((d) => d.id === id) || null
+  }
+}
+
+/** In the background, what is shown stays until a response differs, also when a request fails. */
+async function loadMyCalendar({ inBackground = false } = {}) {
+  const context = memberRequestContext()
+
+  async function loadMonth() {
+    // The per-day arrays, such as holidays, line up with the calendar days by index.
+    if (!inBackground) await loadCalendar()
+    if (context.isCurrent()) await Promise.all([loadSchedules({ inBackground }), loadHolidays({ inBackground })])
+  }
+
+  async function loadMemberAndTeam() {
+    await loadMemberInfo({ inBackground })
+    if (context.isCurrent()) await loadTeam()
+  }
+
+  await Promise.all([
+    loadMonth(),
+    loadMemberAndTeam(),
+    loadDuties({ inBackground }),
+    loadTodos(),
+    loadDDays(),
+    loadFriends(),
+  ])
+  if (context.isCurrent()) restorePinnedDDay()
+}
+
+/** Shows the preloaded own calendar, if there is one. Returns whether it did. */
+function showPreloadedCalendar(): boolean {
+  if (!isMyCalendar.value) return false
+  const highlight = JSON.parse(sessionStorage.getItem('dutyHighlightDate') ?? 'null')
+  // This month would only flash by on the way to the notified one.
+  if (highlight && (highlight.year !== currentYear.value || highlight.month !== currentMonth.value)) return false
+
+  const openedUnder = myCalendarStore.session()
+  const snapshot = myCalendarStore.take()
+  if (!snapshot) return false
+
+  // A notification is about a change that a recent snapshot can still lack.
+  myCalendar = { openedUnder, pendingEdits: 0, needsCheck: !!highlight || !myCalendarStore.isFresh(snapshot) }
+  showMember(snapshot.member)
+  showTeam(snapshot.team)
+  friends.value = snapshot.friends
+  todos.value = snapshot.todos.map(mapToLocalTodo)
+  dDays.value = snapshot.dDays.map(mapToLocalDDay).sort(compareDDays)
+  restorePinnedDDay()
+  rawCalendarDays.value = snapshot.days
+  showDuties(snapshot.duties)
+  showSchedules(snapshot.schedules)
+  holidaysByDays.value = snapshot.holidays
+  MY_CALENDAR_PARTS.forEach((part) => loadedAt.set(part, snapshot.requestedAt))
+  loadedAt.set('days', DAYS_NEVER_CHANGE)
+  return true
+}
+
+async function checkPreloadedCalendar() {
+  if (!myCalendar?.needsCheck) return
+  myCalendar.needsCheck = false
+  await loadMyCalendar({ inBackground: true })
+}
+
+/** Keeps what the own calendar shows for the next visit, unless part of it is missing or outdated. */
+function closeMyCalendar() {
+  const closing = myCalendar
+  if (!closing) return
+  myCalendar = null
+
+  const isComplete = closing.pendingEdits === 0 && MY_CALENDAR_PARTS.every((part) => loadedAt.has(part))
+  const requestedAt = Math.min(...loadedAt.values())
+  myCalendarStore.save(closing.openedUnder, isComplete ? {
+    year: calendarDataYear.value,
+    month: calendarDataMonth.value,
+    requestedAt,
+    completedAt: requestedAt,
+    member: {
+      name: memberName.value,
+      teamId: teamId.value,
+      hasProfilePhoto: memberHasProfilePhoto.value,
+      profilePhotoVersion: memberProfilePhotoVersion.value,
+    },
+    team: team.value,
+    todos: todos.value,
+    dDays: dDays.value,
+    friends: friends.value,
+    days: rawCalendarDays.value,
+    duties: rawDuties.value,
+    schedules: scheduleResponse,
+    holidays: holidaysByDays.value,
+  } : null)
+}
+
+/** An edit still being saved when the calendar closes outdates anything loaded before it settles. */
+async function trackEdit<T>(request: Promise<T>): Promise<T> {
+  const edited = myCalendar
+  if (!edited) return request
+  edited.pendingEdits++
+  try {
+    return await request
+  } finally {
+    edited.pendingEdits--
+    if (edited !== myCalendar) {
+      myCalendarStore.save(edited.openedUnder, null)
+      void myCalendarStore.prefetch()
+    }
+  }
+}
+
+/** The first load of the routed member's calendar. */
+async function loadRoutedCalendar() {
+  const context = memberRequestContext()
+  if (isMyCalendar.value) {
+    await myCalendarStore.pending()
+    if (!context.isCurrent() || showPreloadedCalendar()) return
+  }
+  if (isMyCalendar.value) {
+    myCalendar = { openedUnder: myCalendarStore.session(), pendingEdits: 0, needsCheck: false }
+    return loadMyCalendar()
+  }
+
+  await loadCalendar()
+  if (!context.isCurrent()) return
+
+  // A refused profile stops the requests below.
+  await loadMemberInfo()
+  if (!context.isCurrent() || accessDenied.value) return
+
+  await Promise.all([loadDuties(), loadDDays(), loadSchedules(), checkCanManage(), loadHolidays()])
+  if (!context.isCurrent()) return
+  if (accessDenied.value) return clearDeniedCalendar()
+
+  if (teamId.value) {
+    await loadTeam()
+  }
+  if (context.isCurrent()) restorePinnedDDay()
+}
+
+/** Takes the date a notification left behind on its way to this calendar. */
+function takeNotifiedDate(): { year: number; month: number; day: number } | null {
+  const notified = JSON.parse(sessionStorage.getItem('dutyHighlightDate') ?? 'null')
+  sessionStorage.removeItem('dutyHighlightDate')
+  return notified?.year && notified.month && notified.day ? notified : null
+}
+
+// Before the first render, so a preloaded calendar opens without a loading state.
+const isPreloaded = showPreloadedCalendar()
+
 onMounted(async () => {
   const context = memberRequestContext()
-  isLoading.value = true
+  isLoading.value = !isPreloaded
   loadError.value = null
 
   window.addEventListener('duty-go-to-today', goToToday)
   window.addEventListener('duty-go-to-date', handleGoToDate)
 
   try {
-    // The per-day arrays, such as holidays, line up with the calendar days by index.
-    await loadCalendar()
-    if (!context.isCurrent()) return
-
-    // Load member info to get teamId
-    await loadMemberInfo()
+    if (!isPreloaded) await loadRoutedCalendar()
     if (!context.isCurrent() || accessDenied.value) return
 
-    await Promise.all([
-      loadTodos(),
-      loadDuties(),
-      loadDDays(),
-      loadSchedules(),
-      loadFriends(),
-      checkCanManage(),
-      loadHolidays(),
-    ])
-    if (!context.isCurrent()) return
-    if (accessDenied.value) return clearDeniedCalendar()
-
-    if (teamId.value) {
-      await loadTeam()
-    }
-    if (!context.isCurrent()) return
-
-    const storedDDay = localStorage.getItem(`selectedDday_${memberId.value}`)
-    if (storedDDay) {
-      const id = parseInt(storedDDay)
-      pinnedDDay.value = dDays.value.find((d) => d.id === id) || null
-    }
-
-    // Handle pending highlight date from notification navigation
-    const storedHighlight = sessionStorage.getItem('dutyHighlightDate')
-    if (storedHighlight) {
-      sessionStorage.removeItem('dutyHighlightDate')
-      const { year, month, day } = JSON.parse(storedHighlight)
-      if (year && month && day) {
-        currentYear.value = year
-        currentMonth.value = month
-        searchDay.value = { year, month, day }
-        await loadCalendar()
-        await Promise.all([loadDuties(), loadSchedules(), loadOtherDuties(), loadHolidays()])
-      }
-    }
+    const notified = takeNotifiedDate()
+    if (notified) await goToDate(notified)
   } catch (error) {
     if (!context.isCurrent()) return
     console.error('Failed to initialize duty view:', error)
@@ -738,8 +914,10 @@ onMounted(async () => {
   } finally {
     if (context.isCurrent()) isLoading.value = false
   }
+  if (context.isCurrent()) await checkPreloadedCalendar()
 })
 
+onBeforeUnmount(closeMyCalendar)
 onUnmounted(() => {
   calendarContextRevision++
   memberContextRevision++
@@ -749,7 +927,12 @@ onUnmounted(() => {
 
 let monthLoadSequence = 0
 
-watch([memberId, currentYear, currentMonth], () => {
+watch([memberId, currentYear, currentMonth], ([nextMemberId], [previousMemberId]) => {
+  if (nextMemberId !== previousMemberId) {
+    closeMyCalendar()
+    loadedAt.clear()
+  }
+  for (const part of ['days', 'duties', 'schedules', 'holidays'] as const) loadedAt.delete(part)
   calendarContextRevision++
   isLoadingDuties.value = false
   isLoadingSchedules.value = false
@@ -769,6 +952,8 @@ watch(
     if (focusedDay.value !== null) {
       focusedDay.value = Math.min(focusedDay.value, lastDayInMonth.value)
     }
+    // The month came with the preloaded calendar.
+    if (loadedAt.has('duties')) return
 
     const sequence = ++monthLoadSequence
     isMonthLoading.value = true
@@ -795,7 +980,6 @@ watch(
   () => route.params.id,
   async () => {
     const context = memberRequestContext()
-    isLoading.value = true
     loadError.value = null
     accessDenied.value = null
     friendRequestState.value = 'idle'
@@ -824,32 +1008,13 @@ watch(
     memberHasProfilePhoto.value = false
     memberProfilePhotoVersion.value = 0
     amIManager.value = false
+    isLoading.value = !showPreloadedCalendar()
 
     try {
-      await loadCalendar()
-      if (!context.isCurrent()) return
-      await loadMemberInfo()
+      if (isLoading.value) await loadRoutedCalendar()
       if (!context.isCurrent() || accessDenied.value) return
-      await Promise.all([
-        loadTodos(),
-        loadDuties(),
-        loadDDays(),
-        loadSchedules(),
-        loadFriends(),
-        checkCanManage(),
-        loadHolidays(),
-      ])
-      if (!context.isCurrent()) return
-      if (accessDenied.value) return clearDeniedCalendar()
-      if (teamId.value) {
-        await loadTeam()
-      }
-      if (!context.isCurrent()) return
-      const storedDDay = localStorage.getItem(`selectedDday_${memberId.value}`)
-      if (storedDDay) {
-        const id = parseInt(storedDDay)
-        pinnedDDay.value = dDays.value.find((d) => d.id === id) || null
-      }
+      const notified = takeNotifiedDate()
+      if (notified) await goToDate(notified)
     } catch (error) {
       if (!context.isCurrent()) return
       console.error('Failed to reload duty view:', error)
@@ -857,6 +1022,7 @@ watch(
     } finally {
       if (context.isCurrent()) isLoading.value = false
     }
+    if (context.isCurrent()) await checkPreloadedCalendar()
   }
 )
 
@@ -892,8 +1058,10 @@ function goToTeam() {
 }
 
 async function handleGoToDate(event: Event) {
-  const customEvent = event as CustomEvent<{ year: number; month: number; day: number }>
-  const { year, month, day } = customEvent.detail
+  await goToDate((event as CustomEvent<{ year: number; month: number; day: number }>).detail)
+}
+
+async function goToDate({ year, month, day }: { year: number; month: number; day: number }) {
   const needsReload = year !== currentYear.value || month !== currentMonth.value
   currentYear.value = year
   currentMonth.value = month
@@ -926,7 +1094,7 @@ async function handleBatchDutyChange(day: CalendarDay, dutyTypeId: number | null
   const { year, month, day: dayNum } = day
 
   try {
-    await dutyApi.updateDuty(memberId.value, year, month, dayNum, dutyTypeId)
+    await trackEdit(dutyApi.updateDuty(memberId.value, year, month, dayNum, dutyTypeId))
     await loadDuties()
   } catch (error) {
     console.error('Failed to change duty type:', error)
@@ -975,6 +1143,9 @@ function handleQuickDutyChange(dutyTypeId: number | null) {
     source: existingDuty.source,
   } : null
 
+  // The input shows at once, so a response requested before it must not bring the old duty back.
+  dutyLoadSequence++
+  isLoadingDuties.value = false
   if (dutyIndex !== -1 && existingDuty) {
     rawDuties.value[dutyIndex] = {
       year: existingDuty.year,
@@ -988,7 +1159,7 @@ function handleQuickDutyChange(dutyTypeId: number | null) {
     }
   }
 
-  dutyApi.updateDuty(memberId.value, year, month, currentDay, dutyTypeId)
+  trackEdit(dutyApi.updateDuty(memberId.value, year, month, currentDay, dutyTypeId))
     .then(() => debouncedLoadDuties())
     .catch((error) => {
       console.error('Failed to change duty type:', error)
@@ -1056,8 +1227,9 @@ async function handleDDaySave(dday: { id?: number; title: string; date: string; 
       date: dday.date,
       isPrivate: dday.isPrivate,
     }
-    const savedDDay = (await ddayApi.saveDDay(saveDto)).data
+    const savedDDay = (await trackEdit(ddayApi.saveDDay(saveDto))).data
     const localDDay = mapToLocalDDay(savedDDay)
+    dDayLoadSequence++
 
     if (dday.id) {
       const idx = dDays.value.findIndex((d) => d.id === dday.id)
@@ -1101,7 +1273,8 @@ async function deleteDDay(dday: LocalDDay) {
   })) return
 
   try {
-    await ddayApi.deleteDDay(dday.id)
+    await trackEdit(ddayApi.deleteDDay(dday.id))
+    dDayLoadSequence++
     dDays.value = dDays.value.filter((d) => d.id !== dday.id)
     if (pinnedDDay.value?.id === dday.id) {
       pinnedDDay.value = null
@@ -1137,7 +1310,7 @@ async function handleTodoUpdate(data: {
   if (pendingTodoStatusIds.value.has(data.id)) return
   pendingTodoStatusIds.value.add(data.id)
   try {
-    const updatedTodo = await todoApi.updateTodo(data.id, {
+    const updatedTodo = await trackEdit(todoApi.updateTodo(data.id, {
       title: data.title,
       content: data.content,
       status: data.status,
@@ -1146,7 +1319,7 @@ async function handleTodoUpdate(data: {
       assigneeIds: data.assigneeIds,
       attachmentSessionId: data.attachmentSessionId,
       orderedAttachmentIds: data.orderedAttachmentIds,
-    })
+    }))
     applyTodoUpdate(updatedTodo)
   } catch (error) {
     console.error('Failed to update todo:', error)
@@ -1162,7 +1335,7 @@ async function handleTodoStatusChange(status: TodoStatus) {
 
   pendingTodoStatusIds.value.add(todo.id)
   try {
-    const updatedTodo = await todoApi.changeStatus(todo.id, { status })
+    const updatedTodo = await trackEdit(todoApi.changeStatus(todo.id, { status }))
     applyTodoUpdate(updatedTodo)
     toastSuccess(t('duty.todo.messages.statusChanged'))
   } catch (error) {
@@ -1186,7 +1359,8 @@ async function handleTodoDelete(todo: Pick<LocalTodo, 'id' | 'title'>) {
   const fromDetailModal = isTodoDetailModalOpen.value
   pendingTodoStatusIds.value.add(todo.id)
   try {
-    await todoApi.deleteTodo(todo.id)
+    await trackEdit(todoApi.deleteTodo(todo.id))
+    todoLoadSequence++
     todos.value = todos.value.filter((t) => t.id !== todo.id)
   } catch (error) {
     console.error('Failed to delete todo:', error)
@@ -1212,7 +1386,8 @@ async function handleTodoUntagSelf(todo: Pick<LocalTodo, 'id' | 'title'>) {
 
   pendingTodoStatusIds.value.add(todo.id)
   try {
-    await todoApi.untagSelf(todo.id)
+    await trackEdit(todoApi.untagSelf(todo.id))
+    todoLoadSequence++
     todos.value = todos.value.filter((item) => item.id !== todo.id)
     isTodoDetailModalOpen.value = false
     toastSuccess(t('duty.todo.messages.untagged'))
@@ -1375,17 +1550,22 @@ async function loadOtherDuties() {
   }
 }
 
+let friendLoadSequence = 0
 async function loadFriends() {
   if (!isMyCalendar.value) return
   const context = memberRequestContext()
+  const sequence = ++friendLoadSequence
+  const isCurrent = () => context.isCurrent() && sequence === friendLoadSequence
+  const requestedAt = Date.now()
 
   isLoadingFriends.value = true
   try {
     const response = await friendApi.getFriends()
-    if (!context.isCurrent()) return
-    friends.value = response.data
+    if (!isCurrent()) return
+    assignIfChanged(friends, response.data)
+    loadedAt.set('friends', requestedAt)
   } catch (error) {
-    if (!context.isCurrent()) return
+    if (!isCurrent()) return
     console.error('Failed to load friends:', error)
   } finally {
     if (context.isCurrent()) isLoadingFriends.value = false
@@ -1416,7 +1596,7 @@ async function handleCreateSchedule(data: ScheduleSaveData) {
   }
 
   try {
-    const result = await scheduleApi.saveSchedule({
+    const result = await trackEdit(scheduleApi.saveSchedule({
       memberId: memberId.value,
       content: data.content,
       description: data.description || undefined,
@@ -1427,7 +1607,7 @@ async function handleCreateSchedule(data: ScheduleSaveData) {
       attachmentSessionId: data.attachmentSessionId || undefined,
       orderedAttachmentIds: data.orderedAttachmentIds,
       aiTimeParsingRequested: data.aiTimeParsingRequested,
-    })
+    }))
     await loadSchedules()
     data.complete?.(true)
     if (result.created === false) {
@@ -1448,7 +1628,7 @@ async function handleEditSchedule(data: ScheduleSaveData) {
   }
 
   try {
-    await scheduleApi.saveSchedule({
+    await trackEdit(scheduleApi.saveSchedule({
       id: data.id,
       expectedVersion: data.expectedVersion,
       memberId: data.ownerMemberId ?? memberId.value,
@@ -1461,7 +1641,7 @@ async function handleEditSchedule(data: ScheduleSaveData) {
       attachmentSessionId: data.attachmentSessionId || undefined,
       orderedAttachmentIds: data.orderedAttachmentIds,
       aiTimeParsingRequested: data.aiTimeParsingRequested,
-    })
+    }))
     await loadSchedules()
     data.complete?.(true)
   } catch (error) {
@@ -1481,7 +1661,7 @@ async function handleDeleteSchedule(schedule: Pick<Schedule, 'id' | 'content'>) 
   })) return
 
   try {
-    await scheduleApi.deleteSchedule(schedule.id)
+    await trackEdit(scheduleApi.deleteSchedule(schedule.id))
     await loadSchedules()
     toastSuccess(t('duty.schedule.messages.deleted'))
   } catch (error) {
@@ -1492,7 +1672,7 @@ async function handleDeleteSchedule(schedule: Pick<Schedule, 'id' | 'content'>) 
 
 async function handleReorderSchedules(scheduleIds: string[]) {
   try {
-    await scheduleApi.reorderSchedulePositions(scheduleIds)
+    await trackEdit(scheduleApi.reorderSchedulePositions(scheduleIds))
     await loadSchedules()
     toastSuccess(t('duty.schedule.messages.reordered'))
   } catch (error) {
@@ -1503,7 +1683,7 @@ async function handleReorderSchedules(scheduleIds: string[]) {
 
 async function handleUntagSelf(schedule: Pick<Schedule, 'id' | 'content'>) {
   try {
-    await scheduleApi.untagSelf(schedule.id)
+    await trackEdit(scheduleApi.untagSelf(schedule.id))
     await loadSchedules()
     toastSuccess(t('duty.schedule.messages.untagged'))
   } catch (error) {
@@ -1576,14 +1756,14 @@ async function handleReportSubmit(submission: ReportSubmission) {
   }
   try {
     // A duplicate open report answers 200 instead of 201; both mean the report is on file.
-    await reportApi.createReport({
+    await trackEdit(reportApi.createReport({
       targetType: target.targetType,
       targetId: target.targetId,
       scheduleVersion: target.scheduleVersion,
       reason: submission.reason,
       detail: submission.detail || undefined,
       alsoBlock: submission.alsoBlock,
-    })
+    }))
     reportTarget.value = null
     toastSuccess(t('report.messages.submitted'))
     if (submission.alsoBlock) {
@@ -1606,6 +1786,7 @@ async function handleReportSubmit(submission: ReportSubmission) {
 
 /** Blocking also ends the friendship: tagged content, friends and overlaid duties are stale. */
 async function refreshAfterBlock() {
+  for (const part of ['friends', 'schedules', 'todos'] as const) loadedAt.delete(part)
   await loadFriends()
   const remainingFriendIds = new Set(friends.value.map((friend) => friend.id))
   selectedFriendIds.value = selectedFriendIds.value.filter((id) => remainingFriendIds.has(id))
@@ -1639,7 +1820,7 @@ async function handleChangeDutyType(dutyTypeId: number | null) {
   const { year, month, day } = selectedDay.value
 
   try {
-    await dutyApi.updateDuty(memberId.value, year, month, day, dutyTypeId)
+    await trackEdit(dutyApi.updateDuty(memberId.value, year, month, day, dutyTypeId))
     await loadDuties()
   } catch (error) {
     console.error('Failed to change duty type:', error)
@@ -1674,12 +1855,12 @@ async function showExcelUploadModal() {
   }
 
   try {
-    const result = await dutyApi.uploadDutyBatch(
+    const result = await trackEdit(dutyApi.uploadDutyBatch(
       memberId.value,
       currentYear.value,
       currentMonth.value,
       file
-    )
+    ))
 
     if (!result.result) {
       showError(

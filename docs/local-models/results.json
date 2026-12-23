@@ -1,0 +1,783 @@
+[
+ {
+  "model": "gemma-4-31b-it, stored results",
+  "strategy": "generate",
+  "date": "2026-12-23",
+  "versions": {
+   "real": "ba149c3c9d"
+  },
+  "real": {
+   "correct": 219,
+   "kept": 0,
+   "wrong_time": 3,
+   "wrong_text": 2,
+   "altered": 0,
+   "invalid": 0,
+   "total": 224,
+   "categories": {
+    "real-no-time": "50/52",
+    "real-time": "169/172"
+   }
+  }
+ },
+ {
+  "model": "gemma4:e2b",
+  "strategy": "ampm",
+  "date": "2026-12-23",
+  "versions": {
+   "dev": "88b12a9e29",
+   "holdout": "f62e198bec",
+   "realistic": "94f86d3095",
+   "ampm": "8b4876ef9a",
+   "real": "ebd1a77e37"
+  },
+  "dev": {
+   "correct": 117,
+   "kept": 1,
+   "wrong_time": 4,
+   "wrong_text": 0,
+   "altered": 0,
+   "invalid": 0,
+   "total": 122,
+   "categories": {
+    "am-pm": "16/20",
+    "attached": "4/4",
+    "conflict": "7/7",
+    "explicit": "10/10",
+    "korean-number": "6/6",
+    "mixed-number": "11/11",
+    "no-time": "20/20",
+    "particle": "18/18",
+    "punctuation": "15/15",
+    "range": "10/11"
+   }
+  },
+  "speed": {
+   "default": 0.67
+  },
+  "params": "4.6B",
+  "quantization": "Q4_K_M",
+  "disk_gb": 4.6,
+  "loaded_gb": 0.3,
+  "hardware": "Intel(R) Core(TM) i7-10750H CPU @ 2.60GHz",
+  "holdout": {
+   "correct": 99,
+   "kept": 1,
+   "wrong_time": 1,
+   "wrong_text": 0,
+   "altered": 0,
+   "invalid": 0,
+   "total": 101,
+   "categories": {
+    "am-pm": "13/13",
+    "attached": "5/5",
+    "conflict": "6/6",
+    "explicit": "9/9",
+    "korean-number": "6/6",
+    "mixed-number": "8/8",
+    "no-time": "18/18",
+    "particle": "12/13",
+    "punctuation": "14/14",
+    "range": "8/9"
+   }
+  },
+  "realistic": {
+   "correct": 129,
+   "kept": 4,
+   "wrong_time": 15,
+   "wrong_text": 2,
+   "altered": 0,
+   "invalid": 0,
+   "total": 150,
+   "categories": {
+    "lookalike": "26/40",
+    "mixed": "7/10",
+    "no-time": "30/30",
+    "ordinary": "66/70"
+   }
+  },
+  "ampm": {
+   "correct": 78,
+   "kept": 0,
+   "wrong_time": 46,
+   "wrong_text": 0,
+   "altered": 0,
+   "invalid": 0,
+   "total": 124,
+   "categories": {
+    "evening": "43/63",
+    "morning": "35/61"
+   }
+  },
+  "real": {
+   "correct": 212,
+   "kept": 3,
+   "wrong_time": 9,
+   "wrong_text": 0,
+   "altered": 0,
+   "invalid": 1,
+   "total": 224,
+   "categories": {
+    "real-no-time": "50/52",
+    "real-time": "162/172"
+   }
+  }
+ },
+ {
+  "model": "gemma4:e4b",
+  "strategy": "ampm",
+  "date": "2026-12-23",
+  "versions": {
+   "real": "ebd1a77e37",
+   "realistic": "94f86d3095",
+   "ampm": "8b4876ef9a"
+  },
+  "realistic": {
+   "correct": 131,
+   "kept": 3,
+   "wrong_time": 14,
+   "wrong_text": 2,
+   "altered": 0,
+   "invalid": 0,
+   "total": 150,
+   "categories": {
+    "lookalike": "26/40",
+    "mixed": "7/10",
+    "no-time": "30/30",
+    "ordinary": "68/70"
+   }
+  },
+  "ampm": {
+   "correct": 78,
+   "kept": 0,
+   "wrong_time": 46,
+   "wrong_text": 0,
+   "altered": 0,
+   "invalid": 0,
+   "total": 124,
+   "categories": {
+    "evening": "36/63",
+    "morning": "42/61"
+   }
+  },
+  "real": {
+   "correct": 214,
+   "kept": 3,
+   "wrong_time": 7,
+   "wrong_text": 0,
+   "altered": 0,
+   "invalid": 0,
+   "total": 224,
+   "categories": {
+    "real-no-time": "50/52",
+    "real-time": "164/172"
+   }
+  }
+ },
+ {
+  "model": "granite4.2:3b",
+  "strategy": "ampm",
+  "date": "2026-12-23",
+  "versions": {
+   "real": "ebd1a77e37",
+   "realistic": "94f86d3095",
+   "ampm": "8b4876ef9a"
+  },
+  "realistic": {
+   "correct": 117,
+   "kept": 5,
+   "wrong_time": 26,
+   "wrong_text": 2,
+   "altered": 0,
+   "invalid": 0,
+   "total": 150,
+   "categories": {
+    "lookalike": "27/40",
+    "mixed": "5/10",
+    "no-time": "30/30",
+    "ordinary": "55/70"
+   }
+  },
+  "ampm": {
+   "correct": 63,
+   "kept": 0,
+   "wrong_time": 61,
+   "wrong_text": 0,
+   "altered": 0,
+   "invalid": 0,
+   "total": 124,
+   "categories": {
+    "evening": "63/63",
+    "morning": "0/61"
+   }
+  },
+  "real": {
+   "correct": 145,
+   "kept": 5,
+   "wrong_time": 74,
+   "wrong_text": 0,
+   "altered": 0,
+   "invalid": 0,
+   "total": 224,
+   "categories": {
+    "real-no-time": "50/52",
+    "real-time": "95/172"
+   }
+  }
+ },
+ {
+  "model": "hf.co/DevQuasar/kakaocorp.kanana-1.5-2.1b-instruct-2505-GGUF:Q4_K_M",
+  "strategy": "ampm",
+  "date": "2026-12-23",
+  "versions": {
+   "dev": "88b12a9e29",
+   "holdout": "f62e198bec",
+   "realistic": "94f86d3095",
+   "ampm": "8b4876ef9a",
+   "real": "ebd1a77e37"
+  },
+  "dev": {
+   "correct": 116,
+   "kept": 0,
+   "wrong_time": 6,
+   "wrong_text": 0,
+   "altered": 0,
+   "invalid": 0,
+   "total": 122,
+   "categories": {
+    "am-pm": "16/20",
+    "attached": "4/4",
+    "conflict": "7/7",
+    "explicit": "9/10",
+    "korean-number": "5/6",
+    "mixed-number": "11/11",
+    "no-time": "20/20",
+    "particle": "18/18",
+    "punctuation": "15/15",
+    "range": "11/11"
+   }
+  },
+  "speed": {
+   "default": 0.13
+  },
+  "params": "2.32B",
+  "quantization": "Q4_K_M",
+  "disk_gb": 1.5,
+  "loaded_gb": 2.3,
+  "hardware": "Intel(R) Core(TM) i7-10750H CPU @ 2.60GHz",
+  "holdout": {
+   "correct": 98,
+   "kept": 0,
+   "wrong_time": 3,
+   "wrong_text": 0,
+   "altered": 0,
+   "invalid": 0,
+   "total": 101,
+   "categories": {
+    "am-pm": "13/13",
+    "attached": "5/5",
+    "conflict": "6/6",
+    "explicit": "8/9",
+    "korean-number": "6/6",
+    "mixed-number": "7/8",
+    "no-time": "18/18",
+    "particle": "12/13",
+    "punctuation": "14/14",
+    "range": "9/9"
+   }
+  },
+  "realistic": {
+   "correct": 125,
+   "kept": 4,
+   "wrong_time": 19,
+   "wrong_text": 2,
+   "altered": 0,
+   "invalid": 0,
+   "total": 150,
+   "categories": {
+    "lookalike": "26/40",
+    "mixed": "7/10",
+    "no-time": "30/30",
+    "ordinary": "62/70"
+   }
+  },
+  "ampm": {
+   "correct": 77,
+   "kept": 0,
+   "wrong_time": 47,
+   "wrong_text": 0,
+   "altered": 0,
+   "invalid": 0,
+   "total": 124,
+   "categories": {
+    "evening": "49/63",
+    "morning": "28/61"
+   }
+  },
+  "real": {
+   "correct": 204,
+   "kept": 3,
+   "wrong_time": 17,
+   "wrong_text": 0,
+   "altered": 0,
+   "invalid": 0,
+   "total": 224,
+   "categories": {
+    "real-no-time": "50/52",
+    "real-time": "154/172"
+   }
+  }
+ },
+ {
+  "model": "hf.co/DevQuasar/kakaocorp.kanana-1.5-2.1b-instruct-2505-GGUF:Q4_K_M",
+  "strategy": "extract",
+  "date": "2026-12-23",
+  "versions": {
+   "dev": "e6266c7093",
+   "holdout": "53ae855ffa"
+  },
+  "dev": {
+   "correct": 86,
+   "kept": 30,
+   "wrong_time": 4,
+   "wrong_text": 2,
+   "altered": 0,
+   "invalid": 30,
+   "total": 122,
+   "categories": {
+    "am-pm": "9/20",
+    "attached": "3/4",
+    "conflict": "3/7",
+    "explicit": "6/10",
+    "korean-number": "0/6",
+    "mixed-number": "10/11",
+    "no-time": "20/20",
+    "particle": "15/18",
+    "punctuation": "12/15",
+    "range": "8/11"
+   }
+  },
+  "holdout": {
+   "correct": 74,
+   "kept": 22,
+   "wrong_time": 2,
+   "wrong_text": 3,
+   "altered": 0,
+   "invalid": 20,
+   "total": 101,
+   "categories": {
+    "am-pm": "7/13",
+    "attached": "3/5",
+    "conflict": "4/6",
+    "explicit": "7/9",
+    "korean-number": "0/6",
+    "mixed-number": "8/8",
+    "no-time": "18/18",
+    "particle": "9/13",
+    "punctuation": "12/14",
+    "range": "6/9"
+   }
+  }
+ },
+ {
+  "model": "hf.co/DevQuasar/kakaocorp.kanana-1.5-2.1b-instruct-2505-GGUF:Q4_K_M",
+  "strategy": "generate",
+  "date": "2026-12-23",
+  "versions": {
+   "dev": "1428a515e6",
+   "holdout": "2388489c89"
+  },
+  "dev": {
+   "correct": 25,
+   "kept": 25,
+   "wrong_time": 15,
+   "wrong_text": 57,
+   "altered": 1,
+   "invalid": 18,
+   "total": 122,
+   "categories": {
+    "am-pm": "0/20",
+    "attached": "0/4",
+    "conflict": "5/7",
+    "explicit": "0/10",
+    "korean-number": "0/6",
+    "mixed-number": "0/11",
+    "no-time": "19/20",
+    "particle": "1/18",
+    "punctuation": "0/15",
+    "range": "0/11"
+   }
+  },
+  "holdout": {
+   "correct": 23,
+   "kept": 22,
+   "wrong_time": 8,
+   "wrong_text": 48,
+   "altered": 2,
+   "invalid": 18,
+   "total": 101,
+   "categories": {
+    "am-pm": "1/13",
+    "attached": "0/5",
+    "conflict": "3/6",
+    "explicit": "0/9",
+    "korean-number": "0/6",
+    "mixed-number": "0/8",
+    "no-time": "18/18",
+    "particle": "0/13",
+    "punctuation": "1/14",
+    "range": "0/9"
+   }
+  }
+ },
+ {
+  "model": "ministral-3:3b",
+  "strategy": "ampm",
+  "date": "2026-12-23",
+  "versions": {
+   "real": "ebd1a77e37",
+   "realistic": "94f86d3095",
+   "ampm": "8b4876ef9a"
+  },
+  "realistic": {
+   "correct": 118,
+   "kept": 5,
+   "wrong_time": 25,
+   "wrong_text": 2,
+   "altered": 0,
+   "invalid": 2,
+   "total": 150,
+   "categories": {
+    "lookalike": "27/40",
+    "mixed": "5/10",
+    "no-time": "30/30",
+    "ordinary": "56/70"
+   }
+  },
+  "ampm": {
+   "correct": 62,
+   "kept": 0,
+   "wrong_time": 62,
+   "wrong_text": 0,
+   "altered": 0,
+   "invalid": 0,
+   "total": 124,
+   "categories": {
+    "evening": "61/63",
+    "morning": "1/61"
+   }
+  },
+  "real": {
+   "correct": 145,
+   "kept": 5,
+   "wrong_time": 74,
+   "wrong_text": 0,
+   "altered": 0,
+   "invalid": 1,
+   "total": 224,
+   "categories": {
+    "real-no-time": "50/52",
+    "real-time": "95/172"
+   }
+  }
+ },
+ {
+  "model": "qwen3.5:2b",
+  "strategy": "extract",
+  "date": "2026-12-23",
+  "versions": {
+   "dev": "e6266c7093",
+   "holdout": "53ae855ffa"
+  },
+  "dev": {
+   "correct": 92,
+   "kept": 22,
+   "wrong_time": 3,
+   "wrong_text": 5,
+   "altered": 0,
+   "invalid": 8,
+   "total": 122,
+   "categories": {
+    "am-pm": "13/20",
+    "attached": "3/4",
+    "conflict": "6/7",
+    "explicit": "9/10",
+    "korean-number": "5/6",
+    "mixed-number": "6/11",
+    "no-time": "20/20",
+    "particle": "10/18",
+    "punctuation": "13/15",
+    "range": "7/11"
+   }
+  },
+  "holdout": {
+   "correct": 63,
+   "kept": 29,
+   "wrong_time": 1,
+   "wrong_text": 8,
+   "altered": 0,
+   "invalid": 14,
+   "total": 101,
+   "categories": {
+    "am-pm": "8/13",
+    "attached": "2/5",
+    "conflict": "5/6",
+    "explicit": "7/9",
+    "korean-number": "2/6",
+    "mixed-number": "5/8",
+    "no-time": "18/18",
+    "particle": "3/13",
+    "punctuation": "9/14",
+    "range": "4/9"
+   }
+  }
+ },
+ {
+  "model": "qwen3.5:2b",
+  "strategy": "generate",
+  "date": "2026-12-23",
+  "versions": {
+   "dev": "1428a515e6",
+   "holdout": "2388489c89"
+  },
+  "dev": {
+   "correct": 27,
+   "kept": 95,
+   "wrong_time": 0,
+   "wrong_text": 0,
+   "altered": 0,
+   "invalid": 0,
+   "total": 122,
+   "categories": {
+    "am-pm": "0/20",
+    "attached": "0/4",
+    "conflict": "7/7",
+    "explicit": "0/10",
+    "korean-number": "0/6",
+    "mixed-number": "0/11",
+    "no-time": "20/20",
+    "particle": "0/18",
+    "punctuation": "0/15",
+    "range": "0/11"
+   }
+  },
+  "holdout": {
+   "correct": 24,
+   "kept": 77,
+   "wrong_time": 0,
+   "wrong_text": 0,
+   "altered": 0,
+   "invalid": 0,
+   "total": 101,
+   "categories": {
+    "am-pm": "0/13",
+    "attached": "0/5",
+    "conflict": "6/6",
+    "explicit": "0/9",
+    "korean-number": "0/6",
+    "mixed-number": "0/8",
+    "no-time": "18/18",
+    "particle": "0/13",
+    "punctuation": "0/14",
+    "range": "0/9"
+   }
+  }
+ },
+ {
+  "model": "qwen3.5:4b",
+  "strategy": "ampm",
+  "date": "2026-12-23",
+  "versions": {
+   "real": "ebd1a77e37",
+   "realistic": "94f86d3095",
+   "ampm": "8b4876ef9a"
+  },
+  "realistic": {
+   "correct": 125,
+   "kept": 4,
+   "wrong_time": 19,
+   "wrong_text": 2,
+   "altered": 0,
+   "invalid": 1,
+   "total": 150,
+   "categories": {
+    "lookalike": "26/40",
+    "mixed": "7/10",
+    "no-time": "30/30",
+    "ordinary": "62/70"
+   }
+  },
+  "ampm": {
+   "correct": 68,
+   "kept": 0,
+   "wrong_time": 56,
+   "wrong_text": 0,
+   "altered": 0,
+   "invalid": 0,
+   "total": 124,
+   "categories": {
+    "evening": "28/63",
+    "morning": "40/61"
+   }
+  },
+  "real": {
+   "correct": 196,
+   "kept": 3,
+   "wrong_time": 25,
+   "wrong_text": 0,
+   "altered": 0,
+   "invalid": 2,
+   "total": 224,
+   "categories": {
+    "real-no-time": "50/52",
+    "real-time": "146/172"
+   }
+  }
+ },
+ {
+  "model": "qwen3.5:4b",
+  "strategy": "generate",
+  "date": "2026-12-23",
+  "versions": {
+   "dev": "1428a515e6",
+   "holdout": "2388489c89"
+  },
+  "dev": {
+   "correct": 51,
+   "kept": 67,
+   "wrong_time": 0,
+   "wrong_text": 4,
+   "altered": 0,
+   "invalid": 1,
+   "total": 122,
+   "categories": {
+    "am-pm": "5/20",
+    "attached": "2/4",
+    "conflict": "7/7",
+    "explicit": "2/10",
+    "korean-number": "0/6",
+    "mixed-number": "0/11",
+    "no-time": "20/20",
+    "particle": "7/18",
+    "punctuation": "3/15",
+    "range": "5/11"
+   }
+  },
+  "holdout": {
+   "correct": 47,
+   "kept": 50,
+   "wrong_time": 0,
+   "wrong_text": 4,
+   "altered": 1,
+   "invalid": 2,
+   "total": 101,
+   "categories": {
+    "am-pm": "7/13",
+    "attached": "1/5",
+    "conflict": "6/6",
+    "explicit": "4/9",
+    "korean-number": "1/6",
+    "mixed-number": "0/8",
+    "no-time": "18/18",
+    "particle": "1/13",
+    "punctuation": "2/14",
+    "range": "7/9"
+   }
+  }
+ },
+ {
+  "model": "rules",
+  "strategy": "rules",
+  "date": "2026-12-23",
+  "versions": {
+   "dev": "21530b4632",
+   "holdout": "675734e8f7",
+   "realistic": "ac85f22746",
+   "ampm": "b2f52d8911",
+   "real": "a0ab291e82"
+  },
+  "dev": {
+   "correct": 122,
+   "kept": 0,
+   "wrong_time": 0,
+   "wrong_text": 0,
+   "altered": 0,
+   "invalid": 0,
+   "total": 122,
+   "categories": {
+    "am-pm": "20/20",
+    "attached": "4/4",
+    "conflict": "7/7",
+    "explicit": "10/10",
+    "korean-number": "6/6",
+    "mixed-number": "11/11",
+    "no-time": "20/20",
+    "particle": "18/18",
+    "punctuation": "15/15",
+    "range": "11/11"
+   }
+  },
+  "holdout": {
+   "correct": 101,
+   "kept": 0,
+   "wrong_time": 0,
+   "wrong_text": 0,
+   "altered": 0,
+   "invalid": 0,
+   "total": 101,
+   "categories": {
+    "am-pm": "13/13",
+    "attached": "5/5",
+    "conflict": "6/6",
+    "explicit": "9/9",
+    "korean-number": "6/6",
+    "mixed-number": "8/8",
+    "no-time": "18/18",
+    "particle": "13/13",
+    "punctuation": "14/14",
+    "range": "9/9"
+   }
+  },
+  "realistic": {
+   "correct": 130,
+   "kept": 3,
+   "wrong_time": 15,
+   "wrong_text": 2,
+   "altered": 0,
+   "invalid": 0,
+   "total": 150,
+   "categories": {
+    "lookalike": "26/40",
+    "mixed": "7/10",
+    "no-time": "30/30",
+    "ordinary": "67/70"
+   }
+  },
+  "ampm": {
+   "correct": 79,
+   "kept": 0,
+   "wrong_time": 45,
+   "wrong_text": 0,
+   "altered": 0,
+   "invalid": 0,
+   "total": 124,
+   "categories": {
+    "evening": "32/63",
+    "morning": "47/61"
+   }
+  },
+  "real": {
+   "correct": 214,
+   "kept": 3,
+   "wrong_time": 7,
+   "wrong_text": 0,
+   "altered": 0,
+   "invalid": 0,
+   "total": 224,
+   "categories": {
+    "real-no-time": "50/52",
+    "real-time": "164/172"
+   }
+  }
+ }
+]

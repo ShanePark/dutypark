@@ -25,6 +25,7 @@ nonisolated enum ServerSessionWarningPresentation: Equatable, Sendable {
 
 nonisolated enum AuthenticationTransitionFailurePresentation: Equatable, Sendable {
     case impersonationFailed
+    case returnFailed
 }
 
 @MainActor
@@ -50,6 +51,7 @@ final class SessionStore: ObservableObject {
     @Published private(set) var state: SessionState
     @Published private(set) var availability: SessionAvailability
     @Published private(set) var isWorking = false
+    @Published private(set) var isReturningToOriginalAccount = false
     @Published private(set) var loginErrorKey: String?
     @Published private(set) var loginErrorStatus: Int?
     @Published private(set) var loginRemainingAttempts: Int?
@@ -464,7 +466,7 @@ final class SessionStore: ObservableObject {
         authenticationTransitionFailure = nil
     }
 
-    func finishExternalLogin(emitsHaptic: Bool = true) async throws {
+    func finishExternalLogin() async throws {
         let transition = await beginAuthenticationTransition()
         do {
             guard let member = try await authService.status() else {
@@ -481,9 +483,7 @@ final class SessionStore: ObservableObject {
             ) else {
                 throw CancellationError()
             }
-            if emitsHaptic {
-                DPHapticCenter.shared.emit(.success)
-            }
+            DPHapticCenter.shared.emit(.success)
         } catch {
             guard isCurrentAuthenticationTransition(transition) else {
                 throw error
@@ -497,16 +497,26 @@ final class SessionStore: ObservableObject {
         }
     }
 
+    /// When this throws, `state` tells the outcome: the current account stays if the switch never
+    /// happened, and the retry screen follows if only loading the managed account failed.
     func impersonate(memberId: Int64) async throws {
         let transition = await beginAuthenticationTransition()
+        var didSwitchCookies = false
         do {
-            let (member, expiresIn) = try await authService.impersonate(memberId: memberId)
+            let expiresIn = try await authService.impersonate(memberId: memberId)
             guard isCurrentAuthenticationTransition(transition) else {
                 throw CancellationError()
             }
+            didSwitchCookies = true
             let expiration = Date().addingTimeInterval(TimeInterval(expiresIn))
             impersonationExpiresAt = expiration
             UserDefaults.standard.set(expiration, forKey: Self.impersonationExpirationKey)
+            guard let member = try await authService.status() else {
+                throw APIError.invalidResponse
+            }
+            guard isCurrentAuthenticationTransition(transition) else {
+                throw CancellationError()
+            }
             guard await authenticate(
                 member,
                 availability: .online,
@@ -521,6 +531,15 @@ final class SessionStore: ObservableObject {
                 throw error
             }
             if let previousMember = transition.previousMember {
+                if didSwitchCookies {
+                    if (error as? APIError)?.supportsOfflineSessionFallback == true {
+                        await offerRestoreRetry(after: transition)
+                        throw error
+                    }
+                } else if (error as? APIError)?.leavesAccountUnchanged(previousMember) == true {
+                    await resumeSession(after: transition)
+                    throw error
+                }
                 await terminateFailedAuthenticationTransition(for: previousMember.id)
             } else {
                 // No prior cookie owner to invalidate, but the failed transition may have
@@ -533,9 +552,30 @@ final class SessionStore: ObservableObject {
     }
 
     func restoreOriginalAccount() async {
+        await returnToOriginalAccount(afterExpiry: false)
+    }
+
+    /// A lost connection never signs the user out, because the refresh token may still be valid.
+    /// - Parameter afterExpiry: The managed account can no longer be used, so a lost connection leads
+    ///   to the retry screen instead of keeping that account open.
+    private func returnToOriginalAccount(afterExpiry: Bool) async {
+        // The banner button, the expiry timer and a rejected request can ask at the same time, and
+        // the server refuses to restore an account that is already the original one.
+        guard !isReturningToOriginalAccount,
+              memberForCurrentState?.isImpersonating == true
+        else { return }
+        isReturningToOriginalAccount = true
+        defer { isReturningToOriginalAccount = false }
+
         let transition = await beginAuthenticationTransition()
+        var didSwitchCookies = false
         do {
-            let member = try await authService.restoreOriginalAccount()
+            try await authService.restoreOriginalAccount()
+            guard isCurrentAuthenticationTransition(transition) else { return }
+            didSwitchCookies = true
+            guard let member = try await authService.status() else {
+                throw APIError.invalidResponse
+            }
             guard isCurrentAuthenticationTransition(transition) else { return }
             clearImpersonationExpiration()
             guard await authenticate(
@@ -549,9 +589,19 @@ final class SessionStore: ObservableObject {
             DPHapticCenter.shared.emit(.success)
         } catch {
             guard isCurrentAuthenticationTransition(transition) else { return }
+            if (error as? APIError)?.supportsOfflineSessionFallback == true {
+                // The expiry timer does nothing while this return is in flight.
+                if didSwitchCookies || afterExpiry || impersonationRemainingTime() == 0 {
+                    await offerRestoreRetry(after: transition)
+                } else {
+                    guard await resumeSession(after: transition) else { return }
+                    authenticationTransitionFailure = .returnFailed
+                    DPHapticCenter.shared.emit(.error)
+                }
+                return
+            }
             pendingDestination = nil
-            // The server-side transition is terminal, so the policy is to end the local session
-            // on failure. Its sync was already cancelled before the auth call.
+            // Its sync was already cancelled before the auth call.
             await terminateSession(
                 reportServerFailure: true,
                 syncAlreadyCancelledFor: transition.previousMember?.id
@@ -668,6 +718,12 @@ final class SessionStore: ObservableObject {
               member.id == context.memberID
         else { return }
 
+        if member.isImpersonating {
+            // In its own task, because the rejected request may belong to a view that disappears
+            // with the managed account and cancels its work.
+            await Task { await returnToOriginalAccount(afterExpiry: true) }.value
+            return
+        }
         pendingDestination = nil
         await terminateSession(reportServerFailure: true)
     }
@@ -729,8 +785,10 @@ final class SessionStore: ObservableObject {
         impersonationExpiryTask = Task { [weak self] in
             let delay = max(0, expiration.timeIntervalSinceNow)
             try? await Task.sleep(for: .seconds(delay))
-            guard !Task.isCancelled else { return }
-            await self?.restoreOriginalAccount()
+            guard !Task.isCancelled, let self else { return }
+            // Ending the switch cancels the pending expiry task, which must not be this one.
+            impersonationExpiryTask = nil
+            await returnToOriginalAccount(afterExpiry: true)
         }
     }
 
@@ -756,6 +814,29 @@ final class SessionStore: ObservableObject {
             previousMember: previousMember,
             generation: generation
         )
+    }
+
+    /// Only for a failure that left the cookies alone: they still belong to the account on screen.
+    @discardableResult
+    private func resumeSession(after transition: AuthenticationTransitionContext) async -> Bool {
+        guard let member = memberForCurrentState else { return false }
+        return await authenticate(
+            member,
+            availability: availability,
+            persistSnapshot: false,
+            expectedAuthenticationSessionGeneration: transition.generation
+        )
+    }
+
+    /// Keeps the cookies but not the account on screen, because they may belong to the other one.
+    /// The retry asks the server which account it is.
+    private func offerRestoreRetry(after transition: AuthenticationTransitionContext) async {
+        await discardLocalSessionData(
+            memberID: transition.previousMember?.id,
+            syncAlreadyCancelled: true
+        )
+        guard isCurrentAuthenticationTransition(transition) else { return }
+        state = .restoreFailed
     }
 
     /// The failed request may have partially installed the replacement credentials, so the old
@@ -902,6 +983,22 @@ private extension APIError {
         switch self {
         case .server(status: 401, _), .serverWithDetails(status: 401, _, _),
              .server(status: 403, _), .serverWithDetails(status: 403, _, _):
+            true
+        default:
+            false
+        }
+    }
+
+    /// Whether a switch away from `member` failed without replacing the cookies: the server refused
+    /// it or never answered. A 401 for the original account means that its refresh token was rejected
+    /// too, while a managed account has no refresh token and returns to the original one instead.
+    func leavesAccountUnchanged(_ member: LoginMember) -> Bool {
+        switch self {
+        case .transport:
+            true
+        case .server(status: 401, _), .serverWithDetails(status: 401, _, _):
+            member.isImpersonating
+        case .server, .serverWithDetails:
             true
         default:
             false

@@ -43,6 +43,7 @@ nonisolated struct AuthenticationRequestSnapshot: Sendable {
     let session: AuthenticationSessionContext?
     let epoch: UInt64
     let cookies: [AuthenticationCookieSnapshot]
+    let isSwitchingAccount: Bool
 }
 
 nonisolated struct APIErrorDetails: Decodable, Equatable, Sendable {
@@ -110,6 +111,8 @@ private actor AuthenticationMode {
         (@Sendable (AuthenticationSessionContext?) async -> Void)?
     private var authenticationSessionContext: AuthenticationSessionContext?
     private var authenticationEpoch: UInt64 = 0
+    /// The cookies already belong to the next account, but its session has not started yet.
+    private(set) var isSwitchingAccount = false
 
     init(cookieStorage: HTTPCookieStorage?) {
         self.cookieStorage = cookieStorage
@@ -150,11 +153,13 @@ private actor AuthenticationMode {
     func setAuthenticationSessionContext(_ context: AuthenticationSessionContext?) {
         authenticationSessionContext = context
         authenticationEpoch &+= 1
+        isSwitchingAccount = false
     }
 
     func invalidateAuthenticationSession() {
         authenticationSessionContext = nil
         authenticationEpoch &+= 1
+        isSwitchingAccount = false
     }
 
     func invalidateAuthenticationSessionAndDeleteCookies() {
@@ -189,12 +194,13 @@ private actor AuthenticationMode {
                     isSecure: $0.isSecure,
                     expiresDate: $0.expiresDate
                 )
-            }
+            },
+            isSwitchingAccount: isSwitchingAccount
         )
     }
 
-    /// - Parameter switchesAccount: Starts a new epoch together with the new cookies, so a refresh
-    ///   for the original account that is still in flight cannot replace them.
+    /// - Parameter switchesAccount: Starts a new epoch together with the new cookies, so a request of
+    ///   the previous account that is still in flight can neither replace nor use them.
     /// - Returns: Whether the response belongs to the current epoch.
     func storeCookies(
         from response: HTTPURLResponse,
@@ -209,6 +215,7 @@ private actor AuthenticationMode {
         }
         if switchesAccount {
             authenticationEpoch &+= 1
+            isSwitchingAccount = true
         }
         return true
     }
@@ -445,8 +452,11 @@ nonisolated final class APIClient: Sendable {
         // Read before the cookies: a refresh finishing in between then skips this one.
         let observedRefreshGeneration = await refreshGate.generation
         let snapshot = await authenticationMode.requestSnapshot
-        guard !Self.isSessionEndpoint(path),
-              needsRefresh(snapshot.cookies),
+        guard !Self.isSessionEndpoint(path) else { return snapshot }
+        if snapshot.isSwitchingAccount {
+            try await cancelAfterAccountSwitch()
+        }
+        guard needsRefresh(snapshot.cookies),
               await authenticationMode.allowsProactiveRefresh
         else {
             return snapshot
@@ -479,6 +489,15 @@ nonisolated final class APIClient: Sendable {
             await authenticationMode.markCookieExpiryUnreliable()
         }
         return refreshedSnapshot
+    }
+
+    /// Ends a request of the previous account, which must not load or change the next one. It waits
+    /// because the previous account stays on screen until then and would show an error.
+    private func cancelAfterAccountSwitch() async throws -> Never {
+        while await authenticationMode.isSwitchingAccount {
+            try await Task.sleep(for: .milliseconds(100))
+        }
+        throw CancellationError()
     }
 
     private func refreshSession(
@@ -525,6 +544,14 @@ nonisolated final class APIClient: Sendable {
         guard components.count > 1, components[0] == "auth" else { return false }
         return ["token", "status", "refresh", "logout", "restore", "impersonate"]
             .contains(components[1])
+    }
+
+    /// The refresh token always belongs to the original account, so refreshing while signed in to a
+    /// managed account returns to the original one.
+    private static func switchesAccount(_ path: String, fromManagedAccount: Bool) -> Bool {
+        path.hasPrefix("auth/impersonate/")
+            || path == "auth/restore"
+            || (path == "auth/refresh" && fromManagedAccount)
     }
 
     func setImpersonating(_ value: Bool) async {
@@ -647,11 +674,12 @@ nonisolated final class APIClient: Sendable {
         guard let httpResponse = response as? HTTPURLResponse else {
             throw APIError.invalidResponse
         }
+        let isManagedAccount = await !authenticationMode.allowsRefresh
         let isCurrentEpoch = await authenticationMode.storeCookies(
             from: httpResponse,
             ifEpochIs: authenticationEpoch,
             switchesAccount: httpResponse.statusCode == 200
-                && normalizedPath.hasPrefix("auth/impersonate/")
+                && Self.switchesAccount(String(normalizedPath), fromManagedAccount: isManagedAccount)
         )
         let carriesAuthenticationCookie = authenticationCookies.contains {
             $0.name == "access_token" || $0.name == "refresh_token"
@@ -661,7 +689,8 @@ nonisolated final class APIClient: Sendable {
             // An authenticated response must not cross an account boundary.
             // Public/guest requests without a session or auth cookie may complete
             // during a login transition.
-            throw CancellationError()
+            guard !Self.isSessionEndpoint(path) else { throw CancellationError() }
+            try await cancelAfterAccountSwitch()
         }
         return (data, httpResponse)
     }

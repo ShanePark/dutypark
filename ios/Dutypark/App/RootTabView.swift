@@ -167,6 +167,8 @@ struct RootTabView: View {
     @State private var homeRefreshPolicy = RootHomeRefreshPolicy(initialRefreshAt: Date())
     @State private var homePath: [HomeDestination] = []
     @State private var calendarPath: [MemberCalendarRoute] = []
+    // Not observed: the calendar's own updates must not redraw every tab.
+    @State private var calendarModel = CalendarViewModel()
     @State private var calendarCurrentMonthRequestID = 0
     @State private var calendarDataRefreshRequestID = 0
     @State private var teamPath: [MemberCalendarRoute] = []
@@ -208,6 +210,7 @@ struct RootTabView: View {
                 homeTab
                 primaryTab(.calendar, path: $calendarPath, showsNavigationBar: true) {
                     CalendarView(
+                        model: calendarModel,
                         currentMonthRequestID: calendarCurrentMonthRequestID,
                         dataRefreshRequestID: calendarDataRefreshRequestID,
                         onOpenTeam: openTeam
@@ -307,9 +310,18 @@ struct RootTabView: View {
             }
 #endif
         }
+        .task {
+            guard configureUnopenedCalendar() else { return }
+            await calendarModel.showCachedMonth()
+        }
         .onDisappear {
             notifications.stopPolling()
             offlineSyncCoordinator.cancelAll()
+            calendarModel.invalidatePreload()
+        }
+        // The member's team may have changed; the calendar reloads it once it is opened.
+        .onChange(of: session.state) { _, _ in
+            calendarModel.invalidatePreload()
         }
         .onChange(of: scenePhase) { _, phase in
             Task {
@@ -390,7 +402,8 @@ struct RootTabView: View {
                         onProfilePhotoStateChanged: { hasPhoto, version in
                             hasProfilePhoto = hasPhoto
                             profilePhotoVersion = version
-                        }
+                        },
+                        onLoadSettled: preloadCalendar
                     )
                 }
             }
@@ -563,6 +576,8 @@ struct RootTabView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
         .accessibilityIdentifier("screen.calendar.member")
+        // A route that replaces another on the stack would otherwise keep its screen and model.
+        .id(route)
     }
 
     private var notificationBell: some View {
@@ -936,6 +951,26 @@ struct RootTabView: View {
         }
     }
 
+    private func preloadCalendar() {
+        guard configureUnopenedCalendar() else { return }
+        Task { await calendarModel.preload() }
+    }
+
+    /// Uses the values the tab itself configures, so opening it keeps what was loaded ahead.
+    /// Once opened, the tab configures the model on its own.
+    private func configureUnopenedCalendar() -> Bool {
+        guard !calendarModel.hasOpenedTab,
+              session.availability == .online,
+              let member = authenticatedMember
+        else { return false }
+        calendarModel.configure(
+            accountID: member.id,
+            isOffline: false,
+            sessionGeneration: session.authenticationSessionGenerationForCurrentAccount
+        )
+        return true
+    }
+
     private var authenticatedMemberID: MemberID? {
         authenticatedMember?.id
     }
@@ -1259,6 +1294,8 @@ nonisolated struct MemberCalendarRoute: Hashable, Sendable {
     var memberID: MemberID?
     var date: DateOnly?
     var scheduleID: ScheduleID?
+    /// Tells apart two openings of the same date, so the later one opens it again.
+    let presentationID = UUID()
 }
 
 /// The account sections live in `MyInfoView`, so a member link opens it, not settings.

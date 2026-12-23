@@ -40,6 +40,14 @@
         }
       },
       "entries": {
+        "pr-463": {
+          "title": "바로 열리는 내 달력",
+          "changes": [
+            "내 달력이 로딩 화면 없이 바로 열리고, 일정 제목에 적은 시간도 더 빨리 반영됩니다.",
+            "다른 달력을 보던 중에 일정 알림을 눌러도 해당 날짜로 이동합니다.",
+            "iOS 앱에서 관리 계정 전환에 실패하면 로그아웃되던 문제를 고쳤습니다."
+          ]
+        },
         "pr-462": {
           "title": "로그인 유지 개선",
           "changes": [
@@ -2281,6 +2289,14 @@
         }
       },
       "entries": {
+        "pr-463": {
+          "title": "My calendar opens at once",
+          "changes": [
+            "Your calendar opens without a loading screen, and times written in schedule titles are recognized sooner.",
+            "Tapping a schedule notification goes to its date even when another calendar is open.",
+            "On iOS, a failed switch to a managed account no longer signs you out."
+          ]
+        },
         "pr-462": {
           "title": "More reliable sign-in",
           "changes": [
@@ -4485,6 +4501,20 @@
     }
   },
   "items": [
+    {
+      "id": "pr-463",
+      "version": "2026.12.24",
+      "date": "2026-12-24",
+      "pr": 463,
+      "url": "https://github.com/ShanePark/dutypark/pull/463",
+      "category": "improvement",
+      "areas": [
+        "calendar",
+        "schedule",
+        "notifications",
+        "auth"
+      ]
+    },
     {
       "id": "pr-462",
       "version": "2026.12.22",

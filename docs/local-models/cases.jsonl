@@ -1,0 +1,497 @@
+{"split": "dev", "category": "explicit", "text": "2:50 늘봄의원 진료", "times": [["14:50", "14:50"]], "contents": ["늘봄의원 진료"]}
+{"split": "dev", "category": "explicit", "text": "11:30세탁기설치", "times": [["11:30", "11:30"]], "contents": ["세탁기설치"]}
+{"split": "dev", "category": "explicit", "text": "운동 8시30분 시작", "times": [["08:30", "08:30"]], "contents": ["운동 시작"]}
+{"split": "dev", "category": "explicit", "text": "14:00 미팅", "times": [["14:00", "14:00"]], "contents": ["미팅"]}
+{"split": "dev", "category": "explicit", "text": "18:30 저녁약속", "times": [["18:30", "18:30"]], "contents": ["저녁약속"]}
+{"split": "dev", "category": "explicit", "text": "KTX 14시 23분 부산행", "times": [["14:23", "14:23"]], "contents": ["KTX 부산행"]}
+{"split": "dev", "category": "explicit", "text": "22시 마감", "times": [["22:00", "22:00"]], "contents": ["마감"]}
+{"split": "dev", "category": "explicit", "text": "pm 3시 미팅", "times": [["15:00", "15:00"]], "contents": ["미팅"]}
+{"split": "dev", "category": "explicit", "text": "3pm 미팅", "times": [["15:00", "15:00"]], "contents": ["미팅"]}
+{"split": "dev", "category": "explicit", "text": "Meeting 10am", "times": [["10:00", "10:00"]], "contents": ["Meeting"]}
+{"split": "dev", "category": "am-pm", "text": "친구들과 밤 11시에 만나기", "times": [["23:00", "23:00"]], "contents": ["친구들과 만나기"]}
+{"split": "dev", "category": "am-pm", "text": "등산 6시 출발", "times": [["06:00", "06:00"]], "contents": ["등산 출발"]}
+{"split": "dev", "category": "am-pm", "text": "저녁 7시 회식", "times": [["19:00", "19:00"]], "contents": ["회식"]}
+{"split": "dev", "category": "am-pm", "text": "7시 저녁 약속", "times": [["19:00", "19:00"]], "contents": ["저녁 약속"]}
+{"split": "dev", "category": "am-pm", "text": "8시 영화", "times": [["20:00", "20:00"], ["08:00", "08:00"]], "contents": ["영화"]}
+{"split": "dev", "category": "am-pm", "text": "새벽 4시 공항 출발", "times": [["04:00", "04:00"]], "contents": ["공항 출발"]}
+{"split": "dev", "category": "am-pm", "text": "5시 기상", "times": [["05:00", "05:00"]], "contents": ["기상"]}
+{"split": "dev", "category": "am-pm", "text": "6시 퇴근 후 헬스", "times": [["18:00", "18:00"]], "contents": ["퇴근 후 헬스"]}
+{"split": "dev", "category": "am-pm", "text": "골프 6시 티업", "times": [["06:00", "06:00"]], "contents": ["골프 티업"]}
+{"split": "dev", "category": "am-pm", "text": "밤 12시 비행기", "times": [["00:00", "00:00"]], "contents": ["비행기"]}
+{"split": "dev", "category": "am-pm", "text": "오후 12시 30분 점심", "times": [["12:30", "12:30"]], "contents": ["점심"]}
+{"split": "dev", "category": "am-pm", "text": "낮 2시 결혼식", "times": [["14:00", "14:00"]], "contents": ["결혼식"]}
+{"split": "dev", "category": "am-pm", "text": "아침 8시 조회", "times": [["08:00", "08:00"]], "contents": ["조회"]}
+{"split": "dev", "category": "am-pm", "text": "점심 12시 김대리", "times": [["12:00", "12:00"]], "contents": ["김대리", "점심 김대리"]}
+{"split": "dev", "category": "am-pm", "text": "정오에 점심 먹자", "times": [["12:00", "12:00"]], "contents": ["점심 먹자"]}
+{"split": "dev", "category": "am-pm", "text": "자정에 국지도발훈련", "times": [["00:00", "00:00"]], "contents": ["국지도발훈련"]}
+{"split": "dev", "category": "am-pm", "text": "일곱시 기상", "times": [["07:00", "07:00"]], "contents": ["기상"]}
+{"split": "dev", "category": "am-pm", "text": "민수랑 밤 9시에 한잔", "times": [["21:00", "21:00"]], "contents": ["민수랑 한잔"]}
+{"split": "dev", "category": "am-pm", "text": "저녁식사 7시", "times": [["19:00", "19:00"]], "contents": ["저녁식사"]}
+{"split": "dev", "category": "am-pm", "text": "내일 아침 8시 버스", "times": [["08:00", "08:00"]], "contents": ["내일 버스"]}
+{"split": "dev", "category": "korean-number", "text": "다섯시 저녁약속", "times": [["17:00", "17:00"]], "contents": ["저녁약속"]}
+{"split": "dev", "category": "korean-number", "text": "한시에 만나자", "times": [["13:00", "13:00"]], "contents": ["만나자"]}
+{"split": "dev", "category": "korean-number", "text": "열시 회의", "times": [["10:00", "10:00"]], "contents": ["회의"]}
+{"split": "dev", "category": "korean-number", "text": "열한시 브런치", "times": [["11:00", "11:00"]], "contents": ["브런치"]}
+{"split": "dev", "category": "korean-number", "text": "열두시 점심", "times": [["12:00", "12:00"]], "contents": ["점심"]}
+{"split": "dev", "category": "korean-number", "text": "병원 예약 네시 이십분", "times": [["16:20", "16:20"]], "contents": ["병원 예약"]}
+{"split": "dev", "category": "range", "text": "테니스 2시~4시", "times": [["14:00", "16:00"]], "contents": ["테니스"]}
+{"split": "dev", "category": "range", "text": "오후 2시부터 4시까지 세미나", "times": [["14:00", "16:00"]], "contents": ["세미나"]}
+{"split": "dev", "category": "range", "text": "오전 10시~오후 2시 워크샵", "times": [["10:00", "14:00"]], "contents": ["워크샵"]}
+{"split": "dev", "category": "range", "text": "11시~1시 점심모임", "times": [["11:00", "13:00"]], "contents": ["점심모임"]}
+{"split": "dev", "category": "range", "text": "13:00-15:00 교육", "times": [["13:00", "15:00"]], "contents": ["교육"]}
+{"split": "dev", "category": "range", "text": "7시~9시 배드민턴", "times": [["19:00", "21:00"], ["07:00", "09:00"]], "contents": ["배드민턴"]}
+{"split": "dev", "category": "range", "text": "축구 6-8시", "times": [["18:00", "20:00"], ["06:00", "08:00"]], "contents": ["축구"]}
+{"split": "dev", "category": "range", "text": "정오~2시 점심", "times": [["12:00", "14:00"]], "contents": ["점심"]}
+{"split": "dev", "category": "range", "text": "3시에서 5시까지 과외", "times": [["15:00", "17:00"]], "contents": ["과외"]}
+{"split": "dev", "category": "range", "text": "2시부터 4시 사이에 기사님 방문", "times": [["14:00", "16:00"]], "contents": ["기사님 방문"]}
+{"split": "dev", "category": "range", "text": "(3시~5시) 수영", "times": [["15:00", "17:00"]], "contents": ["수영"]}
+{"split": "dev", "category": "particle", "text": "대략 3시쯤 만날 예정", "times": [["15:00", "15:00"]], "contents": ["만날 예정"]}
+{"split": "dev", "category": "particle", "text": "미팅 오후 3시에", "times": [["15:00", "15:00"]], "contents": ["미팅"]}
+{"split": "dev", "category": "particle", "text": "3시에 회의", "times": [["15:00", "15:00"]], "contents": ["회의"]}
+{"split": "dev", "category": "particle", "text": "회의는 3시에", "times": [["15:00", "15:00"]], "contents": ["회의", "회의는"]}
+{"split": "dev", "category": "particle", "text": "3시에는 병원 가야함", "times": [["15:00", "15:00"]], "contents": ["병원 가야함"]}
+{"split": "dev", "category": "particle", "text": "3시부터 회의", "times": [["15:00", "15:00"]], "contents": ["회의"]}
+{"split": "dev", "category": "particle", "text": "오후 3시까지 서류 제출", "times": [["15:00", "15:00"]], "contents": ["서류 제출"]}
+{"split": "dev", "category": "particle", "text": "미팅 3시로 변경", "times": [["15:00", "15:00"]], "contents": ["미팅 변경"]}
+{"split": "dev", "category": "particle", "text": "3시쯤에 철수네", "times": [["15:00", "15:00"]], "contents": ["철수네"]}
+{"split": "dev", "category": "particle", "text": "3시 정도에 도착 예정", "times": [["15:00", "15:00"]], "contents": ["도착 예정"]}
+{"split": "dev", "category": "particle", "text": "약 3시경 택배 도착", "times": [["15:00", "15:00"]], "contents": ["택배 도착"]}
+{"split": "dev", "category": "particle", "text": "3시정각 티켓팅", "times": [["15:00", "15:00"]], "contents": ["티켓팅"]}
+{"split": "dev", "category": "particle", "text": "3시반에 하원", "times": [["15:30", "15:30"]], "contents": ["하원"]}
+{"split": "dev", "category": "particle", "text": "3시라서 일찍 출발", "times": [["15:00", "15:00"]], "contents": ["일찍 출발"]}
+{"split": "dev", "category": "particle", "text": "치과 예약 3시임", "times": [["15:00", "15:00"]], "contents": ["치과 예약"]}
+{"split": "dev", "category": "particle", "text": "엄마가 3시에 오신대", "times": [["15:00", "15:00"]], "contents": ["엄마가 오신대"]}
+{"split": "dev", "category": "particle", "text": "병원 들렀다가 3시까지 회사 복귀", "times": [["15:00", "15:00"]], "contents": ["병원 들렀다가 회사 복귀"]}
+{"split": "dev", "category": "particle", "text": "3시 넘어서 방문", "times": [["15:00", "15:00"]], "contents": ["방문"]}
+{"split": "dev", "category": "punctuation", "text": "회의(3시)", "times": [["15:00", "15:00"]], "contents": ["회의"]}
+{"split": "dev", "category": "punctuation", "text": "회의 (오후 3시)", "times": [["15:00", "15:00"]], "contents": ["회의"]}
+{"split": "dev", "category": "punctuation", "text": "[3시] 회의", "times": [["15:00", "15:00"]], "contents": ["회의"]}
+{"split": "dev", "category": "punctuation", "text": "회의, 3시, 본관", "times": [["15:00", "15:00"]], "contents": ["회의, 본관"]}
+{"split": "dev", "category": "punctuation", "text": "3시: 회의", "times": [["15:00", "15:00"]], "contents": ["회의"]}
+{"split": "dev", "category": "punctuation", "text": "3시 - 치과", "times": [["15:00", "15:00"]], "contents": ["치과"]}
+{"split": "dev", "category": "punctuation", "text": "치과 / 3시", "times": [["15:00", "15:00"]], "contents": ["치과"]}
+{"split": "dev", "category": "punctuation", "text": "치과 @3시", "times": [["15:00", "15:00"]], "contents": ["치과"]}
+{"split": "dev", "category": "punctuation", "text": "회의(3시, 본관)", "times": [["15:00", "15:00"]], "contents": ["회의(본관)", "회의 (본관)"]}
+{"split": "dev", "category": "punctuation", "text": "14:00) 면접", "times": [["14:00", "14:00"]], "contents": ["면접"]}
+{"split": "dev", "category": "punctuation", "text": "3시. 상담", "times": [["15:00", "15:00"]], "contents": ["상담"]}
+{"split": "dev", "category": "punctuation", "text": "병원 3시!", "times": [["15:00", "15:00"]], "contents": ["병원", "병원!"]}
+{"split": "dev", "category": "punctuation", "text": "회의/3시/본관", "times": [["15:00", "15:00"]], "contents": ["회의/본관"]}
+{"split": "dev", "category": "punctuation", "text": "회의-3시", "times": [["15:00", "15:00"]], "contents": ["회의"]}
+{"split": "dev", "category": "punctuation", "text": "회의\n3시\n본관 2층", "times": [["15:00", "15:00"]], "contents": ["회의\n본관 2층"]}
+{"split": "dev", "category": "attached", "text": "오후3시반 필라테스", "times": [["15:30", "15:30"]], "contents": ["필라테스"]}
+{"split": "dev", "category": "attached", "text": "미용실 3시예약", "times": [["15:00", "15:00"]], "contents": ["미용실 예약"]}
+{"split": "dev", "category": "attached", "text": "오후3시회의", "times": [["15:00", "15:00"]], "contents": ["회의"]}
+{"split": "dev", "category": "attached", "text": "점심약속 12시반 김과장", "times": [["12:30", "12:30"]], "contents": ["점심약속 김과장"]}
+{"split": "dev", "category": "mixed-number", "text": "프로젝트 킥오프 미팅 오전 10시 강남역 스타벅스 3층", "times": [["10:00", "10:00"]], "contents": ["프로젝트 킥오프 미팅 강남역 스타벅스 3층"]}
+{"split": "dev", "category": "mixed-number", "text": "엄마 생신 6시반 한정식", "times": [["18:30", "18:30"]], "contents": ["엄마 생신 한정식"]}
+{"split": "dev", "category": "mixed-number", "text": "2호선 강남역 10번출구 6시", "times": [["18:00", "18:00"]], "contents": ["2호선 강남역 10번출구"]}
+{"split": "dev", "category": "mixed-number", "text": "3시 회의 1시간", "times": [["15:00", "15:00"]], "contents": ["회의 1시간"]}
+{"split": "dev", "category": "mixed-number", "text": "강남역 3시 2번출구", "times": [["15:00", "15:00"]], "contents": ["강남역 2번출구"]}
+{"split": "dev", "category": "mixed-number", "text": "3층 회의실 3시 주간회의", "times": [["15:00", "15:00"]], "contents": ["3층 회의실 주간회의"]}
+{"split": "dev", "category": "mixed-number", "text": "아기 3시 분유 120ml", "times": [["15:00", "15:00"]], "contents": ["아기 분유 120ml"]}
+{"split": "dev", "category": "mixed-number", "text": "3시 회의 3명 참석", "times": [["15:00", "15:00"]], "contents": ["회의 3명 참석"]}
+{"split": "dev", "category": "mixed-number", "text": "1팀 14:30 발표", "times": [["14:30", "14:30"]], "contents": ["1팀 발표"]}
+{"split": "dev", "category": "mixed-number", "text": "12/24 오후 3시 파티", "times": [["15:00", "15:00"]], "contents": ["12/24 파티"]}
+{"split": "dev", "category": "mixed-number", "text": "24일 3시 돌잔치", "times": [["15:00", "15:00"]], "contents": ["24일 돌잔치"]}
+{"split": "dev", "category": "no-time", "text": "3개의 보고서 검토 필요", "times": null}
+{"split": "dev", "category": "no-time", "text": "약속 오후 25시", "times": null}
+{"split": "dev", "category": "no-time", "text": "3층 카페", "times": null}
+{"split": "dev", "category": "no-time", "text": "2번 출구", "times": null}
+{"split": "dev", "category": "no-time", "text": "15일 약속", "times": null}
+{"split": "dev", "category": "no-time", "text": "제2회의실", "times": null}
+{"split": "dev", "category": "no-time", "text": "한국 여행", "times": null}
+{"split": "dev", "category": "no-time", "text": "두부 요리", "times": null}
+{"split": "dev", "category": "no-time", "text": "열쇠 찾기", "times": null}
+{"split": "dev", "category": "no-time", "text": "약속 3", "times": null}
+{"split": "dev", "category": "no-time", "text": "3시간 운동", "times": null}
+{"split": "dev", "category": "no-time", "text": "30분 산책", "times": null}
+{"split": "dev", "category": "no-time", "text": "1:1 면담", "times": null}
+{"split": "dev", "category": "no-time", "text": "2:1로 이김", "times": null}
+{"split": "dev", "category": "no-time", "text": "12/25 크리스마스 파티", "times": null}
+{"split": "dev", "category": "no-time", "text": "010-1234-5678 전화", "times": null}
+{"split": "dev", "category": "no-time", "text": "두시간 등산", "times": null}
+{"split": "dev", "category": "no-time", "text": "다시 연락하기 2번째", "times": null}
+{"split": "dev", "category": "no-time", "text": "5시간 뒤 회의", "times": null}
+{"split": "dev", "category": "no-time", "text": "24시간 근무", "times": null}
+{"split": "dev", "category": "conflict", "text": "3시 4시 5시중에 대충 밥 먹자", "times": null}
+{"split": "dev", "category": "conflict", "text": "회의 18시~10시", "times": null}
+{"split": "dev", "category": "conflict", "text": "오전 15시 미팅", "times": null}
+{"split": "dev", "category": "conflict", "text": "오전 10시와 오후 3시에 회의", "times": null}
+{"split": "dev", "category": "conflict", "text": "9시 병원 갔다가 2시 미팅", "times": null}
+{"split": "dev", "category": "conflict", "text": "3시 아니면 4시 커피", "times": null}
+{"split": "dev", "category": "conflict", "text": "체크인 15시 체크아웃 11시", "times": null}
+{"split": "holdout", "category": "explicit", "text": "김대리 결혼식 13:30 그랜드홀", "times": [["13:30", "13:30"]], "contents": ["김대리 결혼식 그랜드홀"]}
+{"split": "holdout", "category": "explicit", "text": "19시 30분 재즈공연", "times": [["19:30", "19:30"]], "contents": ["재즈공연"]}
+{"split": "holdout", "category": "explicit", "text": "09:15 비행기 탑승", "times": [["09:15", "09:15"]], "contents": ["비행기 탑승"]}
+{"split": "holdout", "category": "explicit", "text": "SRT 7:05 수서 출발", "times": [["07:05", "07:05"]], "contents": ["SRT 수서 출발"]}
+{"split": "holdout", "category": "explicit", "text": "오후 1시 45분 면접", "times": [["13:45", "13:45"]], "contents": ["면접"]}
+{"split": "holdout", "category": "explicit", "text": "PM 7:30 공연", "times": [["19:30", "19:30"]], "contents": ["공연"]}
+{"split": "holdout", "category": "explicit", "text": "dinner 6:30pm", "times": [["18:30", "18:30"]], "contents": ["dinner"]}
+{"split": "holdout", "category": "explicit", "text": "23시 야간근무 교대", "times": [["23:00", "23:00"]], "contents": ["야간근무 교대"]}
+{"split": "holdout", "category": "explicit", "text": "0시 티켓 오픈", "times": [["00:00", "00:00"]], "contents": ["티켓 오픈"]}
+{"split": "holdout", "category": "am-pm", "text": "저녁에 7시쯤 통화", "times": [["19:00", "19:00"]], "contents": ["저녁에 통화", "통화"]}
+{"split": "holdout", "category": "am-pm", "text": "아침 7시 수영", "times": [["07:00", "07:00"]], "contents": ["수영"]}
+{"split": "holdout", "category": "am-pm", "text": "새벽 5시 반 낚시 출발", "times": [["05:30", "05:30"]], "contents": ["낚시 출발"]}
+{"split": "holdout", "category": "am-pm", "text": "밤 10시 야식", "times": [["22:00", "22:00"]], "contents": ["야식"]}
+{"split": "holdout", "category": "am-pm", "text": "오전 11시 브런치 카페", "times": [["11:00", "11:00"]], "contents": ["브런치 카페"]}
+{"split": "holdout", "category": "am-pm", "text": "오후 6시 가족모임", "times": [["18:00", "18:00"]], "contents": ["가족모임"]}
+{"split": "holdout", "category": "am-pm", "text": "10시 소아과 예약", "times": [["10:00", "10:00"]], "contents": ["소아과 예약"]}
+{"split": "holdout", "category": "am-pm", "text": "3시 학부모 상담", "times": [["15:00", "15:00"]], "contents": ["학부모 상담"]}
+{"split": "holdout", "category": "am-pm", "text": "낮 12시 웨딩촬영", "times": [["12:00", "12:00"]], "contents": ["웨딩촬영"]}
+{"split": "holdout", "category": "am-pm", "text": "밤 1시 축구중계", "times": [["01:00", "01:00"]], "contents": ["축구중계"]}
+{"split": "holdout", "category": "am-pm", "text": "12시 치과 스케일링", "times": [["12:00", "12:00"]], "contents": ["치과 스케일링"]}
+{"split": "holdout", "category": "am-pm", "text": "산책 6시 강아지랑", "times": [["06:00", "06:00"], ["18:00", "18:00"]], "contents": ["산책 강아지랑"]}
+{"split": "holdout", "category": "am-pm", "text": "정오 도시락 배달", "times": [["12:00", "12:00"]], "contents": ["도시락 배달"]}
+{"split": "holdout", "category": "korean-number", "text": "다섯시반에 저녁", "times": [["17:30", "17:30"]], "contents": ["저녁"]}
+{"split": "holdout", "category": "korean-number", "text": "오후 두 시 미용실", "times": [["14:00", "14:00"]], "contents": ["미용실"]}
+{"split": "holdout", "category": "korean-number", "text": "세시반까지 은행", "times": [["15:30", "15:30"]], "contents": ["은행"]}
+{"split": "holdout", "category": "korean-number", "text": "아홉시 출근 회의", "times": [["09:00", "09:00"]], "contents": ["출근 회의"]}
+{"split": "holdout", "category": "korean-number", "text": "저녁 여섯시 삼겹살", "times": [["18:00", "18:00"]], "contents": ["삼겹살"]}
+{"split": "holdout", "category": "korean-number", "text": "네시 삼십분 학원", "times": [["16:30", "16:30"]], "contents": ["학원"]}
+{"split": "holdout", "category": "range", "text": "19:30~21:00 필라테스 5회차", "times": [["19:30", "21:00"]], "contents": ["필라테스 5회차"]}
+{"split": "holdout", "category": "range", "text": "오후 2시~3시 사이 배송", "times": [["14:00", "15:00"]], "contents": ["배송"]}
+{"split": "holdout", "category": "range", "text": "오전 9시부터 12시까지 예비군", "times": [["09:00", "12:00"]], "contents": ["예비군"]}
+{"split": "holdout", "category": "range", "text": "과외 4시-6시", "times": [["16:00", "18:00"]], "contents": ["과외"]}
+{"split": "holdout", "category": "range", "text": "10시~11시반 회의실 예약", "times": [["10:00", "11:30"]], "contents": ["회의실 예약"]}
+{"split": "holdout", "category": "range", "text": "저녁 6시~8시 동창회", "times": [["18:00", "20:00"]], "contents": ["동창회"]}
+{"split": "holdout", "category": "range", "text": "스터디 14:00 ~ 16:30", "times": [["14:00", "16:30"]], "contents": ["스터디"]}
+{"split": "holdout", "category": "range", "text": "1시부터 3시까지 정전", "times": [["13:00", "15:00"]], "contents": ["정전"]}
+{"split": "holdout", "category": "range", "text": "워크숍 10시 - 17시", "times": [["10:00", "17:00"]], "contents": ["워크숍"]}
+{"split": "holdout", "category": "particle", "text": "9시에만 가능 피부과", "times": [["09:00", "09:00"]], "contents": ["가능 피부과", "피부과"]}
+{"split": "holdout", "category": "particle", "text": "4시까지는 집에 오기", "times": [["16:00", "16:00"]], "contents": ["집에 오기"]}
+{"split": "holdout", "category": "particle", "text": "2시부터는 자유시간", "times": [["14:00", "14:00"]], "contents": ["자유시간"]}
+{"split": "holdout", "category": "particle", "text": "결혼식은 오후 1시래", "times": [["13:00", "13:00"]], "contents": ["결혼식", "결혼식은"]}
+{"split": "holdout", "category": "particle", "text": "5시에요 상담", "times": [["17:00", "17:00"]], "contents": ["상담"]}
+{"split": "holdout", "category": "particle", "text": "학원 4시로 옮김", "times": [["16:00", "16:00"]], "contents": ["학원 옮김"]}
+{"split": "holdout", "category": "particle", "text": "10시부터 시작하는 회의", "times": [["10:00", "10:00"]], "contents": ["시작하는 회의"]}
+{"split": "holdout", "category": "particle", "text": "11시 전까지 입금", "times": [["11:00", "11:00"]], "contents": ["입금"]}
+{"split": "holdout", "category": "particle", "text": "9시 30분까지 등교", "times": [["09:30", "09:30"]], "contents": ["등교"]}
+{"split": "holdout", "category": "particle", "text": "3시에 회의하고 정리", "times": [["15:00", "15:00"]], "contents": ["회의하고 정리"]}
+{"split": "holdout", "category": "particle", "text": "지훈이가 4시에 데리러 온대", "times": [["16:00", "16:00"]], "contents": ["지훈이가 데리러 온대"]}
+{"split": "holdout", "category": "particle", "text": "택배기사님 2시쯤 오신다고 함", "times": [["14:00", "14:00"]], "contents": ["택배기사님 오신다고 함"]}
+{"split": "holdout", "category": "particle", "text": "면접이 10시로 당겨짐", "times": [["10:00", "10:00"]], "contents": ["면접이 당겨짐"]}
+{"split": "holdout", "category": "punctuation", "text": "상담【15:00】", "times": [["15:00", "15:00"]], "contents": ["상담"]}
+{"split": "holdout", "category": "punctuation", "text": "<10시> 조회", "times": [["10:00", "10:00"]], "contents": ["조회"]}
+{"split": "holdout", "category": "punctuation", "text": "★3시 면접★", "times": [["15:00", "15:00"]], "contents": ["★면접★", "★ 면접★"]}
+{"split": "holdout", "category": "punctuation", "text": "- 3시 회의", "times": [["15:00", "15:00"]], "contents": ["- 회의", "회의"]}
+{"split": "holdout", "category": "punctuation", "text": "회의 | 3시 | 본관", "times": [["15:00", "15:00"]], "contents": ["회의 | 본관"]}
+{"split": "holdout", "category": "punctuation", "text": "3시→병원", "times": [["15:00", "15:00"]], "contents": ["병원"]}
+{"split": "holdout", "category": "punctuation", "text": "3시... 치과", "times": [["15:00", "15:00"]], "contents": ["치과"]}
+{"split": "holdout", "category": "punctuation", "text": "3시~ 회의", "times": [["15:00", "15:00"]], "contents": ["회의"]}
+{"split": "holdout", "category": "punctuation", "text": "회의 3시~", "times": [["15:00", "15:00"]], "contents": ["회의"]}
+{"split": "holdout", "category": "punctuation", "text": "(토) 3시 결혼식", "times": [["15:00", "15:00"]], "contents": ["(토) 결혼식"]}
+{"split": "holdout", "category": "punctuation", "text": "결혼식(토, 3시)", "times": [["15:00", "15:00"]], "contents": ["결혼식(토)"]}
+{"split": "holdout", "category": "punctuation", "text": "회의 (3시부터)", "times": [["15:00", "15:00"]], "contents": ["회의"]}
+{"split": "holdout", "category": "punctuation", "text": "12시 점심 (한식)", "times": [["12:00", "12:00"]], "contents": ["점심 (한식)"]}
+{"split": "holdout", "category": "punctuation", "text": "준비물: 도시락\n집합: 8시", "times": [["08:00", "08:00"]], "contents": ["준비물: 도시락\n집합", "준비물: 도시락\n집합:"]}
+{"split": "holdout", "category": "attached", "text": "치과3시", "times": [["15:00", "15:00"]], "contents": ["치과"]}
+{"split": "holdout", "category": "attached", "text": "4시30분치과", "times": [["16:30", "16:30"]], "contents": ["치과"]}
+{"split": "holdout", "category": "attached", "text": "아침9시반 검진 금식", "times": [["09:30", "09:30"]], "contents": ["검진 금식"]}
+{"split": "holdout", "category": "attached", "text": "반차 2시퇴근", "times": [["14:00", "14:00"]], "contents": ["반차 퇴근"]}
+{"split": "holdout", "category": "attached", "text": "오전10시은행", "times": [["10:00", "10:00"]], "contents": ["은행"]}
+{"split": "holdout", "category": "mixed-number", "text": "2차 접종 11시 소아과", "times": [["11:00", "11:00"]], "contents": ["2차 접종 소아과"]}
+{"split": "holdout", "category": "mixed-number", "text": "101동 3시 이사짐", "times": [["15:00", "15:00"]], "contents": ["101동 이사짐"]}
+{"split": "holdout", "category": "mixed-number", "text": "2학년 3반 총회 오후 2시", "times": [["14:00", "14:00"]], "contents": ["2학년 3반 총회"]}
+{"split": "holdout", "category": "mixed-number", "text": "5만원 챙겨서 4시 네일", "times": [["16:00", "16:00"]], "contents": ["5만원 챙겨서 네일"]}
+{"split": "holdout", "category": "mixed-number", "text": "7번 버스 타고 10시 도서관", "times": [["10:00", "10:00"]], "contents": ["7번 버스 타고 도서관"]}
+{"split": "holdout", "category": "mixed-number", "text": "아이 약 2알 오후 1시", "times": [["13:00", "13:00"]], "contents": ["아이 약 2알"]}
+{"split": "holdout", "category": "mixed-number", "text": "10km 마라톤 오전 8시", "times": [["08:00", "08:00"]], "contents": ["10km 마라톤"]}
+{"split": "holdout", "category": "mixed-number", "text": "4명 예약 저녁 7시 고기집", "times": [["19:00", "19:00"]], "contents": ["4명 예약 고기집"]}
+{"split": "holdout", "category": "no-time", "text": "3박 4일 제주도", "times": null}
+{"split": "holdout", "category": "no-time", "text": "2차 백신 접종", "times": null}
+{"split": "holdout", "category": "no-time", "text": "10분 거리 카페", "times": null}
+{"split": "holdout", "category": "no-time", "text": "90분 마사지", "times": null}
+{"split": "holdout", "category": "no-time", "text": "1시간 반 운전", "times": null}
+{"split": "holdout", "category": "no-time", "text": "5만원 입금", "times": null}
+{"split": "holdout", "category": "no-time", "text": "7번 국도 드라이브", "times": null}
+{"split": "holdout", "category": "no-time", "text": "세탁소 들르기", "times": null}
+{"split": "holdout", "category": "no-time", "text": "네일샵 예약", "times": null}
+{"split": "holdout", "category": "no-time", "text": "열무김치 담그기", "times": null}
+{"split": "holdout", "category": "no-time", "text": "한의원 가기", "times": null}
+{"split": "holdout", "category": "no-time", "text": "10시간 단식", "times": null}
+{"split": "holdout", "category": "no-time", "text": "1/3 분량 읽기", "times": null}
+{"split": "holdout", "category": "no-time", "text": "v2.10 배포", "times": null}
+{"split": "holdout", "category": "no-time", "text": "3:2 역전승 축하", "times": null}
+{"split": "holdout", "category": "no-time", "text": "12월 31일 연차", "times": null}
+{"split": "holdout", "category": "no-time", "text": "임시 공휴일 2일차", "times": null}
+{"split": "holdout", "category": "no-time", "text": "미팅 27시", "times": null}
+{"split": "holdout", "category": "conflict", "text": "2시나 3시에 전화", "times": null}
+{"split": "holdout", "category": "conflict", "text": "오전 9시 치과 오후 5시 피부과", "times": null}
+{"split": "holdout", "category": "conflict", "text": "오전 16시 회의", "times": null}
+{"split": "holdout", "category": "conflict", "text": "20시~15시 촬영", "times": null}
+{"split": "holdout", "category": "conflict", "text": "10시 출발 1시 도착 예정 3시 관광", "times": null}
+{"split": "holdout", "category": "conflict", "text": "1시 점심 7시 저녁", "times": null}
+{"split": "realistic", "category": "ordinary", "text": "소아과 4시", "times": [["16:00", "16:00"]], "contents": ["소아과"]}
+{"split": "realistic", "category": "ordinary", "text": "오후 2시 정형외과", "times": [["14:00", "14:00"]], "contents": ["정형외과"]}
+{"split": "realistic", "category": "ordinary", "text": "하윤이 영유아검진 10시 30분", "times": [["10:30", "10:30"]], "contents": ["하윤이 영유아검진"]}
+{"split": "realistic", "category": "ordinary", "text": "10시반 피부과", "times": [["10:30", "10:30"]], "contents": ["피부과"]}
+{"split": "realistic", "category": "ordinary", "text": "미용실 2시반", "times": [["14:30", "14:30"]], "contents": ["미용실"]}
+{"split": "realistic", "category": "ordinary", "text": "엄마 생신 점심 12시", "times": [["12:00", "12:00"]], "contents": ["엄마 생신 점심"]}
+{"split": "realistic", "category": "ordinary", "text": "학부모 상담 3시 20분", "times": [["15:20", "15:20"]], "contents": ["학부모 상담"]}
+{"split": "realistic", "category": "ordinary", "text": "유치원 하원 4:30", "times": [["16:30", "16:30"]], "contents": ["유치원 하원"]}
+{"split": "realistic", "category": "ordinary", "text": "14:00 팀장님 면담", "times": [["14:00", "14:00"]], "contents": ["팀장님 면담"]}
+{"split": "realistic", "category": "ordinary", "text": "건강검진 오전8시 금식", "times": [["08:00", "08:00"]], "contents": ["건강검진 금식"]}
+{"split": "realistic", "category": "ordinary", "text": "저녁 7시 동기모임", "times": [["19:00", "19:00"]], "contents": ["동기모임"]}
+{"split": "realistic", "category": "ordinary", "text": "밤 10시 도착 비행기 마중", "times": [["22:00", "22:00"]], "contents": ["도착 비행기 마중"]}
+{"split": "realistic", "category": "ordinary", "text": "새벽 5시 인천공항 출발", "times": [["05:00", "05:00"]], "contents": ["인천공항 출발"]}
+{"split": "realistic", "category": "ordinary", "text": "필라테스 5~6시", "times": [["17:00", "18:00"]], "contents": ["필라테스"]}
+{"split": "realistic", "category": "ordinary", "text": "회의 2시-3시", "times": [["14:00", "15:00"]], "contents": ["회의"]}
+{"split": "realistic", "category": "ordinary", "text": "15:30~17:00 신규간호사 교육", "times": [["15:30", "17:00"]], "contents": ["신규간호사 교육"]}
+{"split": "realistic", "category": "ordinary", "text": "영어학원 5시부터 7시까지", "times": [["17:00", "19:00"]], "contents": ["영어학원"]}
+{"split": "realistic", "category": "ordinary", "text": "김장 9시부터", "times": [["09:00", "09:00"]], "contents": ["김장"]}
+{"split": "realistic", "category": "ordinary", "text": "택배 오후 1시~3시 사이 방문", "times": [["13:00", "15:00"]], "contents": ["택배 방문", "택배 사이 방문"]}
+{"split": "realistic", "category": "ordinary", "text": "에어컨 기사님 11시쯤", "times": [["11:00", "11:00"]], "contents": ["에어컨 기사님"]}
+{"split": "realistic", "category": "ordinary", "text": "세시 요가", "times": [["15:00", "15:00"]], "contents": ["요가"]}
+{"split": "realistic", "category": "ordinary", "text": "두시반 은행", "times": [["14:30", "14:30"]], "contents": ["은행"]}
+{"split": "realistic", "category": "ordinary", "text": "열한시 결혼식 (강남)", "times": [["11:00", "11:00"]], "contents": ["결혼식 (강남)"]}
+{"split": "realistic", "category": "ordinary", "text": "저녁 여섯시 가족외식", "times": [["18:00", "18:00"]], "contents": ["가족외식"]}
+{"split": "realistic", "category": "ordinary", "text": "3시30분 치과 스케일링", "times": [["15:30", "15:30"]], "contents": ["치과 스케일링"]}
+{"split": "realistic", "category": "ordinary", "text": "도수치료 17:30", "times": [["17:30", "17:30"]], "contents": ["도수치료"]}
+{"split": "realistic", "category": "ordinary", "text": "PT 8PM", "times": [["20:00", "20:00"]], "contents": ["PT"]}
+{"split": "realistic", "category": "ordinary", "text": "zoom 회의 10am", "times": [["10:00", "10:00"]], "contents": ["zoom 회의"]}
+{"split": "realistic", "category": "ordinary", "text": "AM 9:30 통신사 방문", "times": [["09:30", "09:30"]], "contents": ["통신사 방문"]}
+{"split": "realistic", "category": "ordinary", "text": "낮 12시 미사", "times": [["12:00", "12:00"]], "contents": ["미사"]}
+{"split": "realistic", "category": "ordinary", "text": "주일예배 11시", "times": [["11:00", "11:00"]], "contents": ["주일예배"]}
+{"split": "realistic", "category": "ordinary", "text": "구역예배 저녁 8시 우리집", "times": [["20:00", "20:00"]], "contents": ["구역예배 우리집"]}
+{"split": "realistic", "category": "ordinary", "text": "야구 잠실 18:30", "times": [["18:30", "18:30"]], "contents": ["야구 잠실"]}
+{"split": "realistic", "category": "ordinary", "text": "풋살 밤9시-11시", "times": [["21:00", "23:00"]], "contents": ["풋살"]}
+{"split": "realistic", "category": "ordinary", "text": "오후4시30분 태권도 심사", "times": [["16:30", "16:30"]], "contents": ["태권도 심사"]}
+{"split": "realistic", "category": "ordinary", "text": "하준이 픽업 4시!", "times": [["16:00", "16:00"]], "contents": ["하준이 픽업", "하준이 픽업!"]}
+{"split": "realistic", "category": "ordinary", "text": "2시, 안과 정기검진", "times": [["14:00", "14:00"]], "contents": ["안과 정기검진"]}
+{"split": "realistic", "category": "ordinary", "text": "[10시] 입주민 회의", "times": [["10:00", "10:00"]], "contents": ["입주민 회의"]}
+{"split": "realistic", "category": "ordinary", "text": "부동산 계약(3시)", "times": [["15:00", "15:00"]], "contents": ["부동산 계약"]}
+{"split": "realistic", "category": "ordinary", "text": "1시에 지영이랑 카페", "times": [["13:00", "13:00"]], "contents": ["지영이랑 카페"]}
+{"split": "realistic", "category": "ordinary", "text": "KTX 07:45 부산행", "times": [["07:45", "07:45"]], "contents": ["KTX 부산행"]}
+{"split": "realistic", "category": "ordinary", "text": "제주행 비행기 13:25 김포", "times": [["13:25", "13:25"]], "contents": ["제주행 비행기 김포"]}
+{"split": "realistic", "category": "ordinary", "text": "토익 시험 9시20분까지 입실", "times": [["09:20", "09:20"]], "contents": ["토익 시험 입실"]}
+{"split": "realistic", "category": "ordinary", "text": "운전면허 도로주행 1시 50분", "times": [["13:50", "13:50"]], "contents": ["운전면허 도로주행"]}
+{"split": "realistic", "category": "ordinary", "text": "데이근무 7시-15시", "times": [["07:00", "15:00"]], "contents": ["데이근무"]}
+{"split": "realistic", "category": "ordinary", "text": "이브닝 14:30-22:30", "times": [["14:30", "22:30"]], "contents": ["이브닝"]}
+{"split": "realistic", "category": "ordinary", "text": "부서회식 7시 곱창집", "times": [["19:00", "19:00"], ["07:00", "07:00"]], "contents": ["부서회식 곱창집"]}
+{"split": "realistic", "category": "ordinary", "text": "영화 8시 cgv", "times": [["20:00", "20:00"], ["08:00", "08:00"]], "contents": ["영화 cgv"]}
+{"split": "realistic", "category": "ordinary", "text": "아빠 퇴원 11시 이후", "times": [["11:00", "11:00"]], "contents": ["아빠 퇴원", "아빠 퇴원 이후"]}
+{"split": "realistic", "category": "ordinary", "text": "정수기 점검 2~4시", "times": [["14:00", "16:00"]], "contents": ["정수기 점검"]}
+{"split": "realistic", "category": "ordinary", "text": "성가대 연습 오후 1시 반", "times": [["13:30", "13:30"]], "contents": ["성가대 연습"]}
+{"split": "realistic", "category": "ordinary", "text": "기말고사 수학 9시", "times": [["09:00", "09:00"]], "contents": ["기말고사 수학"]}
+{"split": "realistic", "category": "ordinary", "text": "이사 오전 8시 시작", "times": [["08:00", "08:00"]], "contents": ["이사 시작"]}
+{"split": "realistic", "category": "ordinary", "text": "다섯시까지 서류 제출", "times": [["17:00", "17:00"]], "contents": ["서류 제출"]}
+{"split": "realistic", "category": "ordinary", "text": "강아지 예방접종 5시 10분", "times": [["17:10", "17:10"]], "contents": ["강아지 예방접종"]}
+{"split": "realistic", "category": "ordinary", "text": "오전 6:52 티업 골프", "times": [["06:52", "06:52"]], "contents": ["티업 골프"]}
+{"split": "realistic", "category": "ordinary", "text": "12시30분 구내식당 앞", "times": [["12:30", "12:30"]], "contents": ["구내식당 앞"]}
+{"split": "realistic", "category": "ordinary", "text": "친구들이랑 저녁 6시 반 홍대", "times": [["18:30", "18:30"]], "contents": ["친구들이랑 홍대", "친구들이랑 저녁 홍대"]}
+{"split": "realistic", "category": "ordinary", "text": "나이트 출근 21:30", "times": [["21:30", "21:30"]], "contents": ["나이트 출근"]}
+{"split": "realistic", "category": "ordinary", "text": "오후 2:40 백신 3차", "times": [["14:40", "14:40"]], "contents": ["백신 3차"]}
+{"split": "realistic", "category": "ordinary", "text": "병원 애약 2시", "times": [["14:00", "14:00"]], "contents": ["병원 애약"]}
+{"split": "realistic", "category": "ordinary", "text": "네일 예약햇음 3시", "times": [["15:00", "15:00"]], "contents": ["네일 예약햇음"]}
+{"split": "realistic", "category": "ordinary", "text": "독서모임2시", "times": [["14:00", "14:00"]], "contents": ["독서모임"]}
+{"split": "realistic", "category": "ordinary", "text": "오전 반차 후 1시 출근", "times": [["13:00", "13:00"]], "contents": ["오전 반차 후 출근"]}
+{"split": "realistic", "category": "ordinary", "text": "결혼기념일 저녁식사 7시", "times": [["19:00", "19:00"]], "contents": ["결혼기념일 저녁식사"]}
+{"split": "realistic", "category": "ordinary", "text": "새벽기도 5시", "times": [["05:00", "05:00"]], "contents": ["새벽기도"]}
+{"split": "realistic", "category": "ordinary", "text": "시댁 식구들 도착 4시 정도", "times": [["16:00", "16:00"]], "contents": ["시댁 식구들 도착"]}
+{"split": "realistic", "category": "ordinary", "text": "동창회 / 6시 / 종로", "times": [["18:00", "18:00"]], "contents": ["동창회 / 종로", "동창회 종로"]}
+{"split": "realistic", "category": "ordinary", "text": "어머님 모시고 대학병원 심장내과 오전 10시 10분 진료 후 약국 들르기", "times": [["10:10", "10:10"]], "contents": ["어머님 모시고 대학병원 심장내과 진료 후 약국 들르기"]}
+{"split": "realistic", "category": "ordinary", "text": "12/27 5시 송년회", "times": [["17:00", "17:00"]], "contents": ["12/27 송년회"]}
+{"split": "realistic", "category": "no-time", "text": "우유 2개 계란 한판", "times": null, "contents": null}
+{"split": "realistic", "category": "no-time", "text": "301호 누수 확인", "times": null, "contents": null}
+{"split": "realistic", "category": "no-time", "text": "3층 회의실 예약하기", "times": null, "contents": null}
+{"split": "realistic", "category": "no-time", "text": "12월 24일 휴가", "times": null, "contents": null}
+{"split": "realistic", "category": "no-time", "text": "제주도 3박4일", "times": null, "contents": null}
+{"split": "realistic", "category": "no-time", "text": "감기약 5일치 받기", "times": null, "contents": null}
+{"split": "realistic", "category": "no-time", "text": "강남역 11번 출구 집합", "times": null, "contents": null}
+{"split": "realistic", "category": "no-time", "text": "아이폰 18 사전예약", "times": null, "contents": null}
+{"split": "realistic", "category": "no-time", "text": "회비 3만원 입금", "times": null, "contents": null}
+{"split": "realistic", "category": "no-time", "text": "런닝 10km", "times": null, "contents": null}
+{"split": "realistic", "category": "no-time", "text": "헬스 1시간", "times": null, "contents": null}
+{"split": "realistic", "category": "no-time", "text": "공부 2시간 30분 채우기", "times": null, "contents": null}
+{"split": "realistic", "category": "no-time", "text": "적금 만기 500만원", "times": null, "contents": null}
+{"split": "realistic", "category": "no-time", "text": "돌잔치 답례품 80개 주문", "times": null, "contents": null}
+{"split": "realistic", "category": "no-time", "text": "5/12 연차", "times": null, "contents": null}
+{"split": "realistic", "category": "no-time", "text": "2학년 3반 총회", "times": null, "contents": null}
+{"split": "realistic", "category": "no-time", "text": "102동 1203호 이사", "times": null, "contents": null}
+{"split": "realistic", "category": "no-time", "text": "오프 3개 신청하기", "times": null, "contents": null}
+{"split": "realistic", "category": "no-time", "text": "자동차세 2기분 납부", "times": null, "contents": null}
+{"split": "realistic", "category": "no-time", "text": "임신 24주차 검사", "times": null, "contents": null}
+{"split": "realistic", "category": "no-time", "text": "6인 예약 고깃집", "times": null, "contents": null}
+{"split": "realistic", "category": "no-time", "text": "관리비 25일 자동이체 확인", "times": null, "contents": null}
+{"split": "realistic", "category": "no-time", "text": "쌀 20kg 배송", "times": null, "contents": null}
+{"split": "realistic", "category": "no-time", "text": "수능 D-30", "times": null, "contents": null}
+{"split": "realistic", "category": "no-time", "text": "90분 마사지 쿠폰 쓰기", "times": null, "contents": null}
+{"split": "realistic", "category": "no-time", "text": "전세계약 2년 연장", "times": null, "contents": null}
+{"split": "realistic", "category": "no-time", "text": "고지혈증약 90일분 처방", "times": null, "contents": null}
+{"split": "realistic", "category": "no-time", "text": "3교대 근무표 제출", "times": null, "contents": null}
+{"split": "realistic", "category": "no-time", "text": "오후 반차", "times": null, "contents": null}
+{"split": "realistic", "category": "no-time", "text": "코스트코 기저귀 4단계 2박스", "times": null, "contents": null}
+{"split": "realistic", "category": "lookalike", "text": "위내시경, 전날 밤 10시부터 금식", "times": null, "contents": null}
+{"split": "realistic", "category": "lookalike", "text": "24시 셀프빨래방 이불 빨래", "times": null, "contents": null}
+{"split": "realistic", "category": "lookalike", "text": "두시탈출 컬투쇼 방청 신청하기", "times": null, "contents": null}
+{"split": "realistic", "category": "lookalike", "text": "24시 약국 들러서 해열제 사기", "times": null, "contents": null}
+{"split": "realistic", "category": "lookalike", "text": "24시간 심전도 기계 반납", "times": null, "contents": null}
+{"split": "realistic", "category": "lookalike", "text": "유류세 한시 인하 끝나기 전에 주유", "times": null, "contents": null}
+{"split": "realistic", "category": "lookalike", "text": "나의 하루는 4시 30분에 시작된다 책 반납", "times": null, "contents": null}
+{"split": "realistic", "category": "lookalike", "text": "25시 해장국집 회식", "times": null, "contents": null}
+{"split": "realistic", "category": "lookalike", "text": "5시리즈 엔진오일 교환", "times": null, "contents": null}
+{"split": "realistic", "category": "lookalike", "text": "5:30 페이스로 10키로 뛰기", "times": null, "contents": null}
+{"split": "realistic", "category": "lookalike", "text": "춘천마라톤 풀코스 목표 3:50", "times": null, "contents": null}
+{"split": "realistic", "category": "lookalike", "text": "세시풍속 체험학습", "times": null, "contents": null}
+{"split": "realistic", "category": "lookalike", "text": "잠실 직관 LG 12:10 승", "times": null, "contents": null}
+{"split": "realistic", "category": "lookalike", "text": "배드민턴 복식 21:19 승", "times": null, "contents": null}
+{"split": "realistic", "category": "lookalike", "text": "창세기 12:1-9 큐티", "times": null, "contents": null}
+{"split": "realistic", "category": "lookalike", "text": "BMW 3시리즈 시승", "times": null, "contents": null}
+{"split": "realistic", "category": "lookalike", "text": "구역예배 본문 누가복음 15:11-32", "times": null, "contents": null}
+{"split": "realistic", "category": "lookalike", "text": "제2시험장 답사", "times": null, "contents": null}
+{"split": "realistic", "category": "lookalike", "text": "대장내시경 약 밤 9시, 새벽 5시 두 번 먹기", "times": null, "contents": null}
+{"split": "realistic", "category": "lookalike", "text": "로고 2시안으로 확정 전달", "times": null, "contents": null}
+{"split": "realistic", "category": "lookalike", "text": "1:1 필라테스 체험 문의", "times": null, "contents": null}
+{"split": "realistic", "category": "lookalike", "text": "발표자료 16:9로 수정", "times": null, "contents": null}
+{"split": "realistic", "category": "lookalike", "text": "쿠팡 1:1 문의 답변 확인", "times": null, "contents": null}
+{"split": "realistic", "category": "lookalike", "text": "은행 통장 재발급 (영업시간 9시~4시)", "times": null, "contents": null}
+{"split": "realistic", "category": "lookalike", "text": "요한복음 3:16 암송", "times": null, "contents": null}
+{"split": "realistic", "category": "lookalike", "text": "시편 23:1-6 필사", "times": null, "contents": null}
+{"split": "realistic", "category": "lookalike", "text": "유방 2시 방향 혹 추적검사", "times": null, "contents": null}
+{"split": "realistic", "category": "lookalike", "text": "우체국 등기 찾기 점심시간 12시~1시 피해서", "times": null, "contents": null}
+{"split": "realistic", "category": "lookalike", "text": "강릉 펜션 체크인 3시 체크아웃 11시", "times": null, "contents": null}
+{"split": "realistic", "category": "lookalike", "text": "이유식 3회 시작 10시 2시 6시", "times": null, "contents": null}
+{"split": "realistic", "category": "lookalike", "text": "1.25 부가세 마감", "times": null, "contents": null}
+{"split": "realistic", "category": "lookalike", "text": "오늘부터 출근시간 9시→8시 변경", "times": null, "contents": null}
+{"split": "realistic", "category": "lookalike", "text": "차번호 1430 주차등록", "times": null, "contents": null}
+{"split": "realistic", "category": "lookalike", "text": "면회시간 18시~20시로 변경 공지하기", "times": null, "contents": null}
+{"split": "realistic", "category": "lookalike", "text": "아침 8시, 저녁 8시 혈압약", "times": null, "contents": null}
+{"split": "realistic", "category": "lookalike", "text": "10시 내과 2시 안과", "times": null, "contents": null}
+{"split": "realistic", "category": "lookalike", "text": "2교시 끝나고 조퇴", "times": null, "contents": null}
+{"split": "realistic", "category": "lookalike", "text": "12.10~12.14 후쿠오카", "times": null, "contents": null}
+{"split": "realistic", "category": "lookalike", "text": "입주청소 (공동현관 1230)", "times": null, "contents": null}
+{"split": "realistic", "category": "lookalike", "text": "제주 출장 KE1123", "times": null, "contents": null}
+{"split": "realistic", "category": "mixed", "text": "24시 동물병원 오후 3시 진료", "times": [["15:00", "15:00"]], "contents": ["24시 동물병원 진료"]}
+{"split": "realistic", "category": "mixed", "text": "1:1 피티 저녁 8시", "times": [["20:00", "20:00"]], "contents": ["1:1 피티"]}
+{"split": "realistic", "category": "mixed", "text": "오후 2시 요한복음 4:1-26 성경공부", "times": [["14:00", "14:00"]], "contents": ["요한복음 4:1-26 성경공부"]}
+{"split": "realistic", "category": "mixed", "text": "건강검진 8시 반 (밤 12시부터 금식)", "times": [["08:30", "08:30"]], "contents": ["건강검진 (밤 12시부터 금식)"]}
+{"split": "realistic", "category": "mixed", "text": "3교시 공개수업 11시 10분", "times": [["11:10", "11:10"]], "contents": ["3교시 공개수업"]}
+{"split": "realistic", "category": "mixed", "text": "1200번 버스 17:40 탑승", "times": [["17:40", "17:40"]], "contents": ["1200번 버스 탑승"]}
+{"split": "realistic", "category": "mixed", "text": "두시탈출 방청 오후 1시까지 도착", "times": [["13:00", "13:00"]], "contents": ["두시탈출 방청 도착"]}
+{"split": "realistic", "category": "mixed", "text": "하프마라톤 8시 출발 목표 1:55", "times": [["08:00", "08:00"]], "contents": ["하프마라톤 출발 목표 1:55"]}
+{"split": "realistic", "category": "mixed", "text": "6시그마 교육 9시~12시", "times": [["09:00", "12:00"]], "contents": ["6시그마 교육"]}
+{"split": "realistic", "category": "mixed", "text": "팀장님 1:1 면담 오후 4시", "times": [["16:00", "16:00"]], "contents": ["팀장님 1:1 면담"]}
+{"split": "ampm", "category": "morning", "text": "해돋이 보러 출발 5시", "times": [["05:00", "05:00"]], "contents": ["해돋이 보러 출발"]}
+{"split": "ampm", "category": "morning", "text": "수능날 기상 5시 30분", "times": [["05:30", "05:30"]], "contents": ["수능날 기상"]}
+{"split": "ampm", "category": "morning", "text": "쭈꾸미 배 출항 5시", "times": [["05:00", "05:00"]], "contents": ["쭈꾸미 배 출항"]}
+{"split": "ampm", "category": "morning", "text": "수산시장 경매 구경 5시", "times": [["05:00", "05:00"]], "contents": ["수산시장 경매 구경"]}
+{"split": "ampm", "category": "morning", "text": "지하철 첫차 5:32", "times": [["05:32", "05:32"]], "contents": ["지하철 첫차"]}
+{"split": "ampm", "category": "morning", "text": "첫비행기 타러 5시반 출발", "times": [["05:30", "05:30"]], "contents": ["첫비행기 타러 출발"]}
+{"split": "ampm", "category": "morning", "text": "신문배달 알바 다섯시", "times": [["05:00", "05:00"]], "contents": ["신문배달 알바"]}
+{"split": "ampm", "category": "morning", "text": "한라산 등반 숙소에서 5시 20분에 나가기", "times": [["05:20", "05:20"]], "contents": ["한라산 등반 숙소에서 나가기"]}
+{"split": "ampm", "category": "evening", "text": "둘째 하원 5시", "times": [["17:00", "17:00"]], "contents": ["둘째 하원"]}
+{"split": "ampm", "category": "evening", "text": "미용실 뿌리염색 5시 30분", "times": [["17:30", "17:30"]], "contents": ["미용실 뿌리염색"]}
+{"split": "ampm", "category": "evening", "text": "태권도 심사 5시", "times": [["17:00", "17:00"]], "contents": ["태권도 심사"]}
+{"split": "ampm", "category": "evening", "text": "우체국 등기 5시까지 보내기", "times": [["17:00", "17:00"]], "contents": ["우체국 등기 보내기"]}
+{"split": "ampm", "category": "evening", "text": "사직 롯데전 5시", "times": [["17:00", "17:00"]], "contents": ["사직 롯데전"]}
+{"split": "ampm", "category": "evening", "text": "소아과 5시 10분 예약", "times": [["17:10", "17:10"]], "contents": ["소아과 예약"]}
+{"split": "ampm", "category": "evening", "text": "할아버지 팔순잔치 다섯시", "times": [["17:00", "17:00"]], "contents": ["할아버지 팔순잔치"]}
+{"split": "ampm", "category": "evening", "text": "피아노 레슨 5:20", "times": [["17:20", "17:20"]], "contents": ["피아노 레슨"]}
+{"split": "ampm", "category": "morning", "text": "데이 출근 6시 30분", "times": [["06:30", "06:30"]], "contents": ["데이 출근"]}
+{"split": "ampm", "category": "morning", "text": "조기축구 6시 운동장", "times": [["06:00", "06:00"]], "contents": ["조기축구 운동장"]}
+{"split": "ampm", "category": "morning", "text": "고속버스 첫차 6시", "times": [["06:00", "06:00"]], "contents": ["고속버스 첫차"]}
+{"split": "ampm", "category": "morning", "text": "소풍날 김밥 싸기 6시", "times": [["06:00", "06:00"]], "contents": ["소풍날 김밥 싸기"]}
+{"split": "ampm", "category": "morning", "text": "산악회 버스 탑승 6시 40분 사당역", "times": [["06:40", "06:40"]], "contents": ["산악회 버스 탑승 사당역"]}
+{"split": "ampm", "category": "morning", "text": "1부 티업 6시 12분", "times": [["06:12", "06:12"]], "contents": ["1부 티업"]}
+{"split": "ampm", "category": "morning", "text": "수학여행 학교 집합 6시반", "times": [["06:30", "06:30"]], "contents": ["수학여행 학교 집합"]}
+{"split": "ampm", "category": "evening", "text": "송년회 6시반", "times": [["18:30", "18:30"]], "contents": ["송년회"]}
+{"split": "ampm", "category": "evening", "text": "상견례 6시 한정식집", "times": [["18:00", "18:00"]], "contents": ["상견례 한정식집"]}
+{"split": "ampm", "category": "evening", "text": "칼퇴 6시", "times": [["18:00", "18:00"]], "contents": ["칼퇴"]}
+{"split": "ampm", "category": "evening", "text": "민지네 집들이 여섯시", "times": [["18:00", "18:00"]], "contents": ["민지네 집들이"]}
+{"split": "ampm", "category": "evening", "text": "삼겹살 번개 6시 30분", "times": [["18:30", "18:30"]], "contents": ["삼겹살 번개"]}
+{"split": "ampm", "category": "evening", "text": "잠실 야구 직관 6:30", "times": [["18:30", "18:30"]], "contents": ["잠실 야구 직관"]}
+{"split": "ampm", "category": "evening", "text": "엄마 생신 외식 6시", "times": [["18:00", "18:00"]], "contents": ["엄마 생신 외식"]}
+{"split": "ampm", "category": "evening", "text": "부장님 모친상 조문 6시 30분", "times": [["18:30", "18:30"]], "contents": ["부장님 모친상 조문"]}
+{"split": "ampm", "category": "morning", "text": "나이트 퇴근 7시 30분", "times": [["07:30", "07:30"]], "contents": ["나이트 퇴근"]}
+{"split": "ampm", "category": "morning", "text": "레미콘 타설 7시", "times": [["07:00", "07:00"]], "contents": ["레미콘 타설"]}
+{"split": "ampm", "category": "morning", "text": "현장 TBM 7시", "times": [["07:00", "07:00"]], "contents": ["현장 TBM"]}
+{"split": "ampm", "category": "morning", "text": "큰애 스쿨버스 타는 시간 7:40", "times": [["07:40", "07:40"]], "contents": ["큰애 스쿨버스 타는 시간"]}
+{"split": "ampm", "category": "morning", "text": "고등학교 등교 7시 50분", "times": [["07:50", "07:50"]], "contents": ["고등학교 등교"]}
+{"split": "ampm", "category": "morning", "text": "병동 회진 7시반", "times": [["07:30", "07:30"]], "contents": ["병동 회진"]}
+{"split": "ampm", "category": "morning", "text": "벌초하러 선산 출발 일곱시", "times": [["07:00", "07:00"]], "contents": ["벌초하러 선산 출발"]}
+{"split": "ampm", "category": "morning", "text": "하프마라톤 집결 7시 30분", "times": [["07:30", "07:30"]], "contents": ["하프마라톤 집결"]}
+{"split": "ampm", "category": "evening", "text": "소개팅 7시 강남역", "times": [["19:00", "19:00"]], "contents": ["소개팅 강남역"]}
+{"split": "ampm", "category": "evening", "text": "수요예배 7시 30분", "times": [["19:30", "19:30"]], "contents": ["수요예배"]}
+{"split": "ampm", "category": "evening", "text": "뮤지컬 7:30 샤롯데", "times": [["19:30", "19:30"]], "contents": ["뮤지컬 샤롯데"]}
+{"split": "ampm", "category": "evening", "text": "아파트 반상회 7시", "times": [["19:00", "19:00"]], "contents": ["아파트 반상회"]}
+{"split": "ampm", "category": "evening", "text": "불꽃축제 7시 20분", "times": [["19:20", "19:20"]], "contents": ["불꽃축제"]}
+{"split": "ampm", "category": "evening", "text": "부서 회식 일곱시", "times": [["19:00", "19:00"]], "contents": ["부서 회식"]}
+{"split": "ampm", "category": "evening", "text": "고딩 동창회 7시 종로", "times": [["19:00", "19:00"]], "contents": ["고딩 동창회 종로"]}
+{"split": "ampm", "category": "morning", "text": "녹색어머니 8시 10분", "times": [["08:10", "08:10"]], "contents": ["녹색어머니"]}
+{"split": "ampm", "category": "morning", "text": "수능 입실 8시 10분까지", "times": [["08:10", "08:10"]], "contents": ["수능 입실"]}
+{"split": "ampm", "category": "morning", "text": "건강검진 공복 8시", "times": [["08:00", "08:00"]], "contents": ["건강검진 공복"]}
+{"split": "ampm", "category": "morning", "text": "포장이사 8시 시작", "times": [["08:00", "08:00"]], "contents": ["포장이사 시작"]}
+{"split": "ampm", "category": "morning", "text": "유치원 셔틀 태우기 8:40", "times": [["08:40", "08:40"]], "contents": ["유치원 셔틀 태우기"]}
+{"split": "ampm", "category": "morning", "text": "성묘 가기 여덟시", "times": [["08:00", "08:00"]], "contents": ["성묘 가기"]}
+{"split": "ampm", "category": "morning", "text": "초1 등교 8시 30분", "times": [["08:30", "08:30"]], "contents": ["초1 등교"]}
+{"split": "ampm", "category": "morning", "text": "아빠 백내장 수술 8시", "times": [["08:00", "08:00"]], "contents": ["아빠 백내장 수술"]}
+{"split": "ampm", "category": "morning", "text": "예비군 입소 8시반", "times": [["08:30", "08:30"]], "contents": ["예비군 입소"]}
+{"split": "ampm", "category": "evening", "text": "연극 8시 대학로", "times": [["20:00", "20:00"]], "contents": ["연극 대학로"]}
+{"split": "ampm", "category": "evening", "text": "할머니 제사 8시", "times": [["20:00", "20:00"]], "contents": ["할머니 제사"]}
+{"split": "ampm", "category": "evening", "text": "을지로 맥주 한잔 8시", "times": [["20:00", "20:00"]], "contents": ["을지로 맥주 한잔"]}
+{"split": "ampm", "category": "evening", "text": "한일전 축구 8시", "times": [["20:00", "20:00"]], "contents": ["한일전 축구"]}
+{"split": "ampm", "category": "evening", "text": "와인모임 여덟시", "times": [["20:00", "20:00"]], "contents": ["와인모임"]}
+{"split": "ampm", "category": "evening", "text": "금요기도회 8시 30분", "times": [["20:30", "20:30"]], "contents": ["금요기도회"]}
+{"split": "ampm", "category": "evening", "text": "입주자대표회의 8시", "times": [["20:00", "20:00"]], "contents": ["입주자대표회의"]}
+{"split": "ampm", "category": "morning", "text": "토익 9:20 입실", "times": [["09:20", "09:20"]], "contents": ["토익 입실"]}
+{"split": "ampm", "category": "morning", "text": "개학 9시", "times": [["09:00", "09:00"]], "contents": ["개학"]}
+{"split": "ampm", "category": "morning", "text": "위내시경 9시", "times": [["09:00", "09:00"]], "contents": ["위내시경"]}
+{"split": "ampm", "category": "morning", "text": "1부 예배 9시", "times": [["09:00", "09:00"]], "contents": ["1부 예배"]}
+{"split": "ampm", "category": "morning", "text": "차례 지내기 아홉시", "times": [["09:00", "09:00"]], "contents": ["차례 지내기"]}
+{"split": "ampm", "category": "morning", "text": "첫 출근 9시 본사 로비", "times": [["09:00", "09:00"]], "contents": ["첫 출근 본사 로비"]}
+{"split": "ampm", "category": "morning", "text": "월요 주간회의 9시반", "times": [["09:30", "09:30"]], "contents": ["월요 주간회의"]}
+{"split": "ampm", "category": "morning", "text": "운전면허 필기 9시 30분", "times": [["09:30", "09:30"]], "contents": ["운전면허 필기"]}
+{"split": "ampm", "category": "morning", "text": "독감주사 보건소 9시", "times": [["09:00", "09:00"]], "contents": ["독감주사 보건소"]}
+{"split": "ampm", "category": "evening", "text": "아기 재우기 9시", "times": [["21:00", "21:00"]], "contents": ["아기 재우기"]}
+{"split": "ampm", "category": "evening", "text": "영어학원 데리러 가기 9시 40분", "times": [["21:40", "21:40"]], "contents": ["영어학원 데리러 가기"]}
+{"split": "ampm", "category": "evening", "text": "드라마 첫방 9시 10분", "times": [["21:10", "21:10"]], "contents": ["드라마 첫방"]}
+{"split": "ampm", "category": "evening", "text": "야자 끝 9:50", "times": [["21:50", "21:50"]], "contents": ["야자 끝"]}
+{"split": "ampm", "category": "evening", "text": "호프집 2차 9시 30분", "times": [["21:30", "21:30"]], "contents": ["호프집 2차"]}
+{"split": "ampm", "category": "evening", "text": "육퇴 후 넷플릭스 9시반", "times": [["21:30", "21:30"]], "contents": ["육퇴 후 넷플릭스"]}
+{"split": "ampm", "category": "evening", "text": "이마트 마감세일 아홉시", "times": [["21:00", "21:00"]], "contents": ["이마트 마감세일"]}
+{"split": "ampm", "category": "morning", "text": "영유아검진 10시", "times": [["10:00", "10:00"]], "contents": ["영유아검진"]}
+{"split": "ampm", "category": "morning", "text": "주총 10시", "times": [["10:00", "10:00"]], "contents": ["주총"]}
+{"split": "ampm", "category": "morning", "text": "아파트 잔금 10시 부동산", "times": [["10:00", "10:00"]], "contents": ["아파트 잔금 부동산"]}
+{"split": "ampm", "category": "morning", "text": "졸업식 10시 30분", "times": [["10:30", "10:30"]], "contents": ["졸업식"]}
+{"split": "ampm", "category": "morning", "text": "학부모 공개수업 10:40", "times": [["10:40", "10:40"]], "contents": ["학부모 공개수업"]}
+{"split": "ampm", "category": "morning", "text": "에어컨 설치기사 방문 열시", "times": [["10:00", "10:00"]], "contents": ["에어컨 설치기사 방문"]}
+{"split": "ampm", "category": "morning", "text": "가정법원 10시 20분", "times": [["10:20", "10:20"]], "contents": ["가정법원"]}
+{"split": "ampm", "category": "morning", "text": "강아지 중성화 10시", "times": [["10:00", "10:00"]], "contents": ["강아지 중성화"]}
+{"split": "ampm", "category": "morning", "text": "공채 면접 10시반", "times": [["10:30", "10:30"]], "contents": ["공채 면접"]}
+{"split": "ampm", "category": "evening", "text": "나이트 출근 10시", "times": [["22:00", "22:00"]], "contents": ["나이트 출근"]}
+{"split": "ampm", "category": "evening", "text": "막차 10시 50분 강남터미널", "times": [["22:50", "22:50"]], "contents": ["막차 강남터미널"]}
+{"split": "ampm", "category": "evening", "text": "기숙사 점호 10시", "times": [["22:00", "22:00"]], "contents": ["기숙사 점호"]}
+{"split": "ampm", "category": "evening", "text": "나는솔로 본방 10:30", "times": [["22:30", "22:30"]], "contents": ["나는솔로 본방"]}
+{"split": "ampm", "category": "evening", "text": "독서실 픽업 10시반", "times": [["22:30", "22:30"]], "contents": ["독서실 픽업"]}
+{"split": "ampm", "category": "evening", "text": "야식 족발 10시", "times": [["22:00", "22:00"]], "contents": ["야식 족발"]}
+{"split": "ampm", "category": "evening", "text": "수학학원 마침 열시", "times": [["22:00", "22:00"]], "contents": ["수학학원 마침"]}
+{"split": "ampm", "category": "evening", "text": "이브닝 퇴근 10시 30분", "times": [["22:30", "22:30"]], "contents": ["이브닝 퇴근"]}
+{"split": "ampm", "category": "evening", "text": "사촌언니 결혼식 1시", "times": [["13:00", "13:00"]], "contents": ["사촌언니 결혼식"]}
+{"split": "ampm", "category": "evening", "text": "안과 정기검진 1시 30분", "times": [["13:30", "13:30"]], "contents": ["안과 정기검진"]}
+{"split": "ampm", "category": "evening", "text": "막내 하교 1:40", "times": [["13:40", "13:40"]], "contents": ["막내 하교"]}
+{"split": "ampm", "category": "evening", "text": "고객사 미팅 2시", "times": [["14:00", "14:00"]], "contents": ["고객사 미팅"]}
+{"split": "ampm", "category": "evening", "text": "고척 개막전 2시", "times": [["14:00", "14:00"]], "contents": ["고척 개막전"]}
+{"split": "ampm", "category": "evening", "text": "수시 합격자 발표 두시", "times": [["14:00", "14:00"]], "contents": ["수시 합격자 발표"]}
+{"split": "ampm", "category": "evening", "text": "담임쌤 상담 3시", "times": [["15:00", "15:00"]], "contents": ["담임쌤 상담"]}
+{"split": "ampm", "category": "evening", "text": "네일 3시반", "times": [["15:30", "15:30"]], "contents": ["네일"]}
+{"split": "ampm", "category": "evening", "text": "당근 거래 3시 정문 앞", "times": [["15:00", "15:00"]], "contents": ["당근 거래 정문 앞"]}
+{"split": "ampm", "category": "evening", "text": "전세집 보러가기 세시", "times": [["15:00", "15:00"]], "contents": ["전세집 보러가기"]}
+{"split": "ampm", "category": "evening", "text": "은행 4시까지 가기", "times": [["16:00", "16:00"]], "contents": ["은행 가기"]}
+{"split": "ampm", "category": "evening", "text": "어린이 수영강습 4시 10분", "times": [["16:10", "16:10"]], "contents": ["어린이 수영강습"]}
+{"split": "ampm", "category": "evening", "text": "가족사진 촬영 4시", "times": [["16:00", "16:00"]], "contents": ["가족사진 촬영"]}
+{"split": "ampm", "category": "evening", "text": "유치원 친구 생일파티 4시", "times": [["16:00", "16:00"]], "contents": ["유치원 친구 생일파티"]}
+{"split": "ampm", "category": "morning", "text": "오색에서 대청봉 산행 시작 3시", "times": [["03:00", "03:00"]], "contents": ["오색에서 대청봉 산행 시작"]}
+{"split": "ampm", "category": "morning", "text": "챔스 4강 2차전 4시", "times": [["04:00", "04:00"]], "contents": ["챔스 4강 2차전"]}
+{"split": "ampm", "category": "morning", "text": "공항버스 첫차 4시 20분", "times": [["04:20", "04:20"]], "contents": ["공항버스 첫차"]}
+{"split": "ampm", "category": "morning", "text": "브런치 11시 성수", "times": [["11:00", "11:00"]], "contents": ["브런치 성수"]}
+{"split": "ampm", "category": "morning", "text": "교중미사 11시", "times": [["11:00", "11:00"]], "contents": ["교중미사"]}
+{"split": "ampm", "category": "morning", "text": "미술관 도슨트 11시", "times": [["11:00", "11:00"]], "contents": ["미술관 도슨트"]}
+{"split": "ampm", "category": "morning", "text": "소파 배송 11시반", "times": [["11:30", "11:30"]], "contents": ["소파 배송"]}
+{"split": "ampm", "category": "morning", "text": "주말농장 고구마 캐기 11시", "times": [["11:00", "11:00"]], "contents": ["주말농장 고구마 캐기"]}
+{"split": "ampm", "category": "morning", "text": "트니트니 문센 11:20", "times": [["11:20", "11:20"]], "contents": ["트니트니 문센"]}
+{"split": "ampm", "category": "morning", "text": "조카 백일 11시 30분", "times": [["11:30", "11:30"]], "contents": ["조카 백일"]}
+{"split": "ampm", "category": "morning", "text": "한의원 열한시", "times": [["11:00", "11:00"]], "contents": ["한의원"]}
+{"split": "ampm", "category": "evening", "text": "KTX 막차 11시 5분", "times": [["23:05", "23:05"]], "contents": ["KTX 막차"]}
+{"split": "ampm", "category": "evening", "text": "보신각 타종 보러 11시", "times": [["23:00", "23:00"]], "contents": ["보신각 타종 보러"]}
+{"split": "ampm", "category": "evening", "text": "산타 선물 몰래 놓기 11시반", "times": [["23:30", "23:30"]], "contents": ["산타 선물 몰래 놓기"]}
+{"split": "ampm", "category": "evening", "text": "포차 3차 11시", "times": [["23:00", "23:00"]], "contents": ["포차 3차"]}

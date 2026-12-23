@@ -481,6 +481,22 @@
         }
       }
     },
+    "auth.transition.returnFailure.message" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't return to your account. Please try again later."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 계정으로 돌아가지 못했습니다. 잠시 후 다시 시도해 주세요."
+          }
+        }
+      }
+    },
     "common.keyboard.done" : {
       "localizations" : {
         "en" : {

@@ -294,23 +294,45 @@ struct SettingsFeatureTests {
     }
 
     @Test
-    func managedAccountSwitchKeepsTheConfirmationOpenOnFailure() throws {
-        let root = URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent()
-            .deletingLastPathComponent()
-        let source = try String(
-            contentsOf: root.appending(path: "Dutypark/Features/Settings/MyInfoView.swift"),
-            encoding: .utf8
+    func managedAccountSwitchReportsAFailureOnTheAccountThatStays() throws {
+        let source = try myInfoSource()
+        let start = try #require(source.range(of: "case .switchManagedAccount(let id, _):"))
+        let end = try #require(
+            source.range(of: "case .session(.session(let token)):", range: start.upperBound..<source.endIndex)
         )
-        let switchCase = try #require(
-            source.range(of: "case .switchManagedAccount(let id, _):")
-        )
-        let switchSource = source[switchCase.lowerBound...]
+        let switchSource = source[start.lowerBound..<end.lowerBound]
 
         #expect(switchSource.contains("try await session.impersonate(memberId: id)"))
-        #expect(switchSource.contains("DPHapticCenter.shared.emit(.error)"))
-        #expect(!switchSource.contains("model.noticeKey = \"settings.error.generic\""))
         #expect(!switchSource.contains("try? await session.impersonate(memberId: id)"))
+        #expect(switchSource.contains("DPHapticCenter.shared.emit(.error)"))
+        #expect(switchSource.contains("model.noticeKey = \"settings.managed.switchFailed\""))
+    }
+
+    /// `SessionStore` allows one return at a time; calling the endpoint directly bypasses that.
+    @Test
+    func managedAccountSectionReturnsThroughTheSessionStore() throws {
+        let source = try myInfoSource()
+        let start = try #require(source.range(of: "private var managedAccountSection: some View {"))
+        let end = try #require(
+            source.range(of: "private var sessionSection: some View {", range: start.upperBound..<source.endIndex)
+        )
+        let section = source[start.lowerBound..<end.lowerBound]
+
+        #expect(section.contains("await session.restoreOriginalAccount()"))
+        #expect(!section.contains("finishExternalLogin"))
+        #expect(section.contains(
+            #".accessibilityLabel(SettingsLocalization.string("settings.managed.switch"))"#
+        ))
+    }
+
+    private func myInfoSource() throws -> String {
+        try String(
+            contentsOf: URL(fileURLWithPath: #filePath)
+                .deletingLastPathComponent()
+                .deletingLastPathComponent()
+                .appending(path: "Dutypark/Features/Settings/MyInfoView.swift"),
+            encoding: .utf8
+        )
     }
 
     @Test
