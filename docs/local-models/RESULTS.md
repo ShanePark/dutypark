@@ -8,8 +8,12 @@ Each cell shows the share of **correct** cases, then the share of harmful ones: 
 |---|---|---:|---:|---:|---:|---:|
 | **gemma-4-31b-it, stored results via Gemini API (in use today)** | Model does everything | **98%**, 2% harmful | - | - | - | - |
 | - | Rules only, no model | **96%**, 3% harmful | **87%**, 11% harmful | **64%**, 36% harmful | **100%**, 0% harmful | **100%**, 0% harmful |
+| gemma4:e4b | Model only decides AM or PM | **96%**, 3% harmful | **87%**, 11% harmful | **63%**, 37% harmful | - | - |
 | gemma4:e2b | Model only decides AM or PM | **95%**, 4% harmful | **86%**, 11% harmful | **63%**, 37% harmful | **98%**, 1% harmful | **96%**, 3% harmful |
 | kakaocorp.kanana-1.5-2.1b-instruct-2505-GGUF:Q4_K_M | Model only decides AM or PM | **91%**, 8% harmful | **83%**, 14% harmful | **62%**, 38% harmful | **97%**, 3% harmful | **95%**, 5% harmful |
+| qwen3.5:4b | Model only decides AM or PM | **88%**, 11% harmful | **83%**, 14% harmful | **55%**, 45% harmful | - | - |
+| ministral-3:3b | Model only decides AM or PM | **65%**, 33% harmful | **79%**, 18% harmful | **50%**, 50% harmful | - | - |
+| granite4.2:3b | Model only decides AM or PM | **65%**, 33% harmful | **78%**, 19% harmful | **51%**, 49% harmful | - | - |
 | kakaocorp.kanana-1.5-2.1b-instruct-2505-GGUF:Q4_K_M | Model only finds the time | - | - | - | **73%**, 5% harmful | **70%**, 5% harmful |
 | qwen3.5:2b | Model only finds the time | - | - | - | **62%**, 9% harmful | **75%**, 7% harmful |
 | qwen3.5:4b | Model does everything | - | - | - | **47%**, 4% harmful | **42%**, 3% harmful |

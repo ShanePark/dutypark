@@ -124,6 +124,108 @@
   }
  },
  {
+  "model": "gemma4:e4b",
+  "strategy": "ampm",
+  "date": "2026-12-23",
+  "versions": {
+   "real": "ebd1a77e37",
+   "realistic": "94f86d3095",
+   "ampm": "8b4876ef9a"
+  },
+  "realistic": {
+   "correct": 131,
+   "kept": 3,
+   "wrong_time": 14,
+   "wrong_text": 2,
+   "altered": 0,
+   "invalid": 0,
+   "total": 150,
+   "categories": {
+    "lookalike": "26/40",
+    "mixed": "7/10",
+    "no-time": "30/30",
+    "ordinary": "68/70"
+   }
+  },
+  "ampm": {
+   "correct": 78,
+   "kept": 0,
+   "wrong_time": 46,
+   "wrong_text": 0,
+   "altered": 0,
+   "invalid": 0,
+   "total": 124,
+   "categories": {
+    "evening": "36/63",
+    "morning": "42/61"
+   }
+  },
+  "real": {
+   "correct": 214,
+   "kept": 3,
+   "wrong_time": 7,
+   "wrong_text": 0,
+   "altered": 0,
+   "invalid": 0,
+   "total": 224,
+   "categories": {
+    "real-no-time": "50/52",
+    "real-time": "164/172"
+   }
+  }
+ },
+ {
+  "model": "granite4.2:3b",
+  "strategy": "ampm",
+  "date": "2026-12-23",
+  "versions": {
+   "real": "ebd1a77e37",
+   "realistic": "94f86d3095",
+   "ampm": "8b4876ef9a"
+  },
+  "realistic": {
+   "correct": 117,
+   "kept": 5,
+   "wrong_time": 26,
+   "wrong_text": 2,
+   "altered": 0,
+   "invalid": 0,
+   "total": 150,
+   "categories": {
+    "lookalike": "27/40",
+    "mixed": "5/10",
+    "no-time": "30/30",
+    "ordinary": "55/70"
+   }
+  },
+  "ampm": {
+   "correct": 63,
+   "kept": 0,
+   "wrong_time": 61,
+   "wrong_text": 0,
+   "altered": 0,
+   "invalid": 0,
+   "total": 124,
+   "categories": {
+    "evening": "63/63",
+    "morning": "0/61"
+   }
+  },
+  "real": {
+   "correct": 145,
+   "kept": 5,
+   "wrong_time": 74,
+   "wrong_text": 0,
+   "altered": 0,
+   "invalid": 0,
+   "total": 224,
+   "categories": {
+    "real-no-time": "50/52",
+    "real-time": "95/172"
+   }
+  }
+ },
+ {
   "model": "hf.co/DevQuasar/kakaocorp.kanana-1.5-2.1b-instruct-2505-GGUF:Q4_K_M",
   "strategy": "ampm",
   "date": "2026-12-23",
@@ -329,6 +431,57 @@
   }
  },
  {
+  "model": "ministral-3:3b",
+  "strategy": "ampm",
+  "date": "2026-12-23",
+  "versions": {
+   "real": "ebd1a77e37",
+   "realistic": "94f86d3095",
+   "ampm": "8b4876ef9a"
+  },
+  "realistic": {
+   "correct": 118,
+   "kept": 5,
+   "wrong_time": 25,
+   "wrong_text": 2,
+   "altered": 0,
+   "invalid": 2,
+   "total": 150,
+   "categories": {
+    "lookalike": "27/40",
+    "mixed": "5/10",
+    "no-time": "30/30",
+    "ordinary": "56/70"
+   }
+  },
+  "ampm": {
+   "correct": 62,
+   "kept": 0,
+   "wrong_time": 62,
+   "wrong_text": 0,
+   "altered": 0,
+   "invalid": 0,
+   "total": 124,
+   "categories": {
+    "evening": "61/63",
+    "morning": "1/61"
+   }
+  },
+  "real": {
+   "correct": 145,
+   "kept": 5,
+   "wrong_time": 74,
+   "wrong_text": 0,
+   "altered": 0,
+   "invalid": 1,
+   "total": 224,
+   "categories": {
+    "real-no-time": "50/52",
+    "real-time": "95/172"
+   }
+  }
+ },
+ {
   "model": "qwen3.5:2b",
   "strategy": "extract",
   "date": "2026-12-23",
@@ -427,6 +580,57 @@
     "particle": "0/13",
     "punctuation": "0/14",
     "range": "0/9"
+   }
+  }
+ },
+ {
+  "model": "qwen3.5:4b",
+  "strategy": "ampm",
+  "date": "2026-12-23",
+  "versions": {
+   "real": "ebd1a77e37",
+   "realistic": "94f86d3095",
+   "ampm": "8b4876ef9a"
+  },
+  "realistic": {
+   "correct": 125,
+   "kept": 4,
+   "wrong_time": 19,
+   "wrong_text": 2,
+   "altered": 0,
+   "invalid": 1,
+   "total": 150,
+   "categories": {
+    "lookalike": "26/40",
+    "mixed": "7/10",
+    "no-time": "30/30",
+    "ordinary": "62/70"
+   }
+  },
+  "ampm": {
+   "correct": 68,
+   "kept": 0,
+   "wrong_time": 56,
+   "wrong_text": 0,
+   "altered": 0,
+   "invalid": 0,
+   "total": 124,
+   "categories": {
+    "evening": "28/63",
+    "morning": "40/61"
+   }
+  },
+  "real": {
+   "correct": 196,
+   "kept": 3,
+   "wrong_time": 25,
+   "wrong_text": 0,
+   "altered": 0,
+   "invalid": 2,
+   "total": 224,
+   "categories": {
+    "real-no-time": "50/52",
+    "real-time": "146/172"
    }
   }
  },

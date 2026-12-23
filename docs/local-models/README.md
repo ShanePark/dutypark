@@ -4,32 +4,35 @@ Tests and experiments for running Dutypark's AI features on small local models i
 
 The first and so far only job is **schedule time**: can a local model replace `gemma-4-31b-it`, called through the Gemini API, in `ScheduleTimeParsingService`? It has to find the time in a short Korean schedule text and remove it from the text: `치과 3시` becomes `치과` at 15:00.
 
-This directory holds the test cases, the scoring tool, the experiments so far and the plan. If you take over the work, read [Status](#status) first. The latest scores are in [RESULTS.md](RESULTS.md).
+This directory holds the test cases, the scoring tool, the experiments so far and the plan. If you take over the work, read [Status](#status) first. [History](#history) lists the steps and decisions. The latest scores are in [RESULTS.md](RESULTS.md).
 
 | File | Purpose |
 |---|---|
 | `benchmark.py` | Asks a model, scores the answers, writes `results.json` and `RESULTS.md` |
 | `rules.py` | Finds, computes and removes times without a model |
 | `cases.jsonl`, `real_cases.jsonl` | Test cases |
-| `classifier/` | Fine-tuning experiment: `train.py` and its own training phrases |
+| `classifier/` | Fine-tuning experiment with small encoders: `train.py` and its own training phrases |
+| `finetune/` | Fine-tuning experiment with a small text model: `phrases.py` writes `ampm.jsonl`, `train.py` trains and scores |
 | `test_benchmark.py` | Tests of the cases, the scoring and the rules |
 
 Nothing here is used by the backend yet.
 
 ## Status
 
-As of 2026-12-23, scored on the 224 real schedules:
+As of 2026-12-24, scored on the 224 real schedules:
 
 | Approach | Correct | Harmful |
 |---|---:|---:|
 | **Gemma 4 31B via Gemini API (in use today)** | **97.8%** | **2.2%** |
 | Rules only, no model | 95.5% | 3.1% |
+| Rules + Gemma 4 E4B decides AM or PM | 95.5% | 3.1% |
 | Rules + Gemma 4 E2B decides AM or PM | 94.6% | 4.0% |
 | Rules + Kanana 1.5 2.1B decides AM or PM | 91.1% | 7.6% |
 | Rules + KLUE-RoBERTa base rejects fakes (average of 3 runs) | 94.5% | 2.8% |
+| **Rules + fine-tuned Kanana 1.5 2.1B decides AM or PM and rejects fakes (average of 3 runs)** | 93.3% | 3.1% |
 
 - **Finding the time and removing it does not need a model.** Rules do it better than every local model tried, and run instantly.
-- **AM or PM is the open problem.** When only the activity tells (`동창 모임 7시`), the rules are right in 64% of 124 cases, Gemma 4 E2B in 63% and Kanana in 62%. The model in use today has not been measured on these, so it is not known what score would be good enough.
+- **AM or PM needs fine-tuning.** When only the activity tells (`동창 모임 7시`), the rules are right in 64% of 124 cases and no untuned model does clearly better. The [fine-tuned Kanana](#fine-tuned-text-model) reaches 88%, but is not yet better than the rules on real schedules. The model in use today has not been measured on these cases.
 - **A fine-tuned classifier rejects fake times well** in written phrases, but real schedules hardly contain any. There it drops a few real times instead, so the score falls slightly.
 - Nothing has been changed in the backend.
 
@@ -169,16 +172,20 @@ The rules find and remove the time, and the model answers only 오전 or 오후 
 |---|---:|
 | Always 7–11 AM and 1–6 PM | 58.9% |
 | Rules with a short list of activities | 63.7% |
+| Gemma 4 E4B | 62.9% |
 | Gemma 4 E2B | 62.9% |
 | Kanana 1.5 2.1B | 62.1% |
+| Qwen3.5 4B | 54.8% |
+| Granite 4.2 3B | 50.8% |
+| Ministral 3 3B | 50.0% |
 
-On the 224 `real` cases, where the hour alone usually tells, asking a model makes things worse: 95.5% with the rules, 94.6% with Gemma and 91.1% with Kanana.
+On the 224 `real` cases, where the hour alone usually tells, asking a model does not help: 95.5% with the rules and with Gemma 4 E4B, 94.6% with Gemma 4 E2B, 91.1% with Kanana, 87.5% with Qwen3.5 4B and 64.7% with Granite and Ministral.
 
 This is one untuned prompt, which also states the default hours. Models may lean on that default too much.
 
 ### Fine-tuned classifier
 
-No language model was fine-tuned. Instead, small pretrained encoders, which only classify text, were fine-tuned for the same question as above: is this a real time? The rules do the rest. Each base was trained three times with different seeds, on about 1,200 candidates. The runs differ only in the random seed.
+Small pretrained encoders, which only classify text, were fine-tuned for the same question as above: is this a real time? The rules do the rest. Each base was trained three times with different seeds, on about 1,200 candidates. The runs differ only in the random seed.
 
 **End to end**, on the 150 `realistic` cases:
 
@@ -217,6 +224,44 @@ No language model was fine-tuned. Instead, small pretrained encoders, which only
 
 `train.py` is a tidied version of the script behind these numbers. It also drops training phrases that resemble the newer cases, so expect slightly different results. It was checked with one run of KoELECTRA small (seed 0): 88.7% on `realistic` and 95.5% on `real`.
 
+### Fine-tuned text model
+
+Kanana 1.5 2.1B (text-only, Apache-2.0, fast on the small server) was trained only on what the rules cannot judge. For each candidate the rules find, it answers 오전, 오후 or 아님 (not a time). The rules do the rest.
+
+Correct, then harmful, as the average of three seeds:
+
+| | Real (224) | Realistic (150) | AM or PM (124) |
+|---|---:|---:|---:|
+| Rules only | **95.5%**, 3.1% | 86.7%, 11.3% | 63.7%, 36.3% |
+| Untuned | 79.5%, 17.9% | 79.3%, 18.0% | 66.1%, 33.1% |
+| **Fine-tuned** | 93.3%, 3.1% | **91.1%**, 5.6% | **88.4%**, 11.6% |
+| Fine-tuned, only decides AM or PM | 93.9%, 3.9% | 85.6%, 11.3% | 88.4%, 11.6% |
+
+- The seeds differ by at most 1.6 points. The `ampm` cases are all hard ones, so expect a smaller gain on a normal calendar.
+- On real schedules it misses 8 times instead of 3.
+- A first run on the same data with 600 steps, a constant learning rate of 1e-4, LoRA scale 20 and no warmup collapsed and answered 오전 to almost everything, although its validation loss looked fine. Check the validation answers per label, not only the loss.
+- The training phrases (`finetune/ampm.jsonl` and parts of `classifier/training.jsonl`) come from the same kind of AI as the written cases. Those resembling a case were dropped.
+
+To repeat it, run this on a Mac with Apple silicon. The settings are the defaults of `train.py`:
+
+```bash
+python3.13 -m venv .venv && .venv/bin/pip install mlx==0.33.0 mlx-lm==0.32.2 transformers==5.27.1
+.venv/bin/python finetune/train.py --untuned
+.venv/bin/python finetune/train.py --seeds 0 1 2   # about 6 minutes per seed
+```
+
+| | |
+|---|---|
+| Base model | `kakaocorp/kanana-1.5-2.1b-instruct-2505`, revision `7df4bc3`, not quantized |
+| Data | `finetune/ampm.jsonl` and parts of `classifier/training.jsonl`: 1,163 questions to train, 175 to validate |
+| LoRA | rank 8, scale 10 (`lora_alpha` 80 in PEFT), no dropout, all linear layers of the last 16 blocks |
+| Training | Adam, 300 steps, batch 8, loss on the answer only |
+| Learning rate | 2e-5, 30 warmup steps, then cosine decay to 1e-6 |
+
+- Expect the scores above within a few points, not identical weights.
+- `transformers` 5.27.1 wrongly refuses Kanana's 24 attention heads. Skip the check in `validate_architecture` (`configuration_llama.py`) when `head_dim` is set.
+- An NVIDIA GPU needs a PyTorch version of the training part. The data and settings stay the same.
+
 ### Speed on a small server
 
 Measured on a low-spec server without a GPU, one call at a time:
@@ -229,10 +274,23 @@ Measured on a low-spec server without a GPU, one call at a time:
 
 Parsing runs in the background, so a few seconds are fine. The backend gives up after 120 s. Gemma 4 E2B has not been measured there.
 
+## History
+
+Why each step was taken. Add new steps at the end.
+
+| Date | Step | Result | Decision |
+|---|---|---|---|
+| until 2026-12-23 | 12 small models do everything, or only find the time | Worst at rewriting the text | Leave computing and removing the time to code |
+| | Rules without a model | 95.5% on real schedules | Use a model only for what rules cannot judge |
+| | Prompts and encoders against fake times | Encoders help on written phrases, not on real schedules | Not adopted |
+| 2026-12-23 | Gemma 4 31B on a 24 GB Mac | 20.4 GB, too large for its GPU | Use today's model only as the reference |
+| | Gemma 4 E4B, Qwen3.5 4B, Granite 4.2 3B and Ministral 3 3B decide AM or PM | None beats the rules | Fine-tune a small text model |
+| 2026-12-24 | Fine-tune Kanana 1.5 2.1B | 88% on AM or PM, 2 points below the rules on real schedules | Promising; paused before the 4-bit check, whose conversion failed |
+
 ## Next steps
 
-1. **Measure the model in use today** (`gemma-4-31b-it` via the Gemini API) on `realistic` and `ampm`. Without it there is no target for a local model. It needs a Gemini API key.
-2. **Improve AM or PM.** Try prompts without the default hours, more examples of evening activities, and a classifier fine-tuned for this question. Write new training phrases; do not use the `ampm` cases. Finish the `ampm` strategy for Qwen3.5 4B.
+1. **Hybrid: the rules decide, the fine-tuned Kanana verifies.** So far the model's answer always replaces the one of the rules, which costs real schedules. Keep the answer of the rules and change it only when the model disagrees with high confidence. Choose the cut on validation phrases, then compare with the rules on all groups. Train the adapters again first, unless they are still in `build/local-models/finetune/`.
+2. **Check it in 4 bits**, the size the small server needs. If real schedules still fall behind, add everyday phrases and more fakes to the training data, never the scored cases.
 3. **Fix the known gaps of the rules**, using new phrases: ranges where one side has no 시 (`10~12:30`, `9-2:30`, `오후 3~6`), `오후5시 반죽기` read as half past, a native hour attached to a word (`방문오후세시`), and names such as `0시축제`.
 4. **Decide about the classifier.** It is worth its extra service only if fakes turn out to be common. Before that, enlarge the validation set to steady the cut and test on phrases written by people.
 5. **Measure speed and memory** of the chosen approach on the target server without a GPU.
