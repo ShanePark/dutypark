@@ -12,7 +12,7 @@ This directory holds the test cases, the scoring tool, the experiments so far an
 | `rules.py` | Finds, computes and removes times without a model |
 | `cases.jsonl`, `real_cases.jsonl` | Test cases |
 | `classifier/` | Fine-tuning experiment with small encoders: `train.py` and its own training phrases |
-| `finetune/` | Fine-tuning experiment with a small text model: `phrases.py` writes `ampm.jsonl`, `train.py` trains and scores |
+| `finetune/` | Fine-tuning experiment with a small text model: `phrases.py` writes `ampm.jsonl`, `train.py` trains and scores (`train_cuda.py` on an NVIDIA GPU), `everyday.jsonl` has the ordinary schedules that set the cut |
 | `test_benchmark.py` | Tests of the cases, the scoring and the rules |
 
 Nothing here is used by the backend yet.
@@ -30,10 +30,12 @@ As of 2026-12-24, scored on the 224 real schedules:
 | Rules + Kanana 1.5 2.1B decides AM or PM | 91.1% | 7.6% |
 | Rules + KLUE-RoBERTa base rejects fakes (average of 3 runs) | 94.5% | 2.8% |
 | **Rules + fine-tuned Kanana 1.5 2.1B decides AM or PM and rejects fakes (average of 3 runs)** | 93.3% | 3.1% |
+| Rules decide, fine-tuned Kanana 1.5 2.1B in 4 bits verifies (average of 3 runs) | 93.9% | 3.3% |
 
 - **Finding the time and removing it does not need a model.** Rules do it better than every local model tried, and run instantly.
 - **AM or PM needs fine-tuning.** When only the activity tells (`동창 모임 7시`), the rules are right in 64% of 124 cases and no untuned model does clearly better. The [fine-tuned Kanana](#fine-tuned-text-model) reaches 88%, but is not yet better than the rules on real schedules. The model in use today has not been measured on these cases.
 - **A fine-tuned classifier rejects fake times well** in written phrases, but real schedules hardly contain any. There it drops a few real times instead, so the score falls slightly.
+- **On real schedules the rules are the bottleneck, not the model.** They get 10 of 224 wrong, and a perfect judge of AM, PM and fakes could repair only 2 of them. See [the hybrid](#hybrid-the-rules-decide-the-model-verifies).
 - Nothing has been changed in the backend.
 
 ## Set up on another machine
@@ -260,7 +262,38 @@ python3.13 -m venv .venv && .venv/bin/pip install mlx==0.33.0 mlx-lm==0.32.2 tra
 
 - Expect the scores above within a few points, not identical weights.
 - `transformers` 5.27.1 wrongly refuses Kanana's 24 attention heads. Skip the check in `validate_architecture` (`configuration_llama.py`) when `head_dim` is set.
-- An NVIDIA GPU needs a PyTorch version of the training part. The data and settings stay the same.
+
+On an NVIDIA GPU, `train.py` uses `train_cuda.py`: the same data and settings, but the base model is in 4 bits (NF4), so that 4 GB are enough. Keep the environment and the weights in `build/local-models/`, which is not in git:
+
+```bash
+python3 -m venv ../../build/local-models/venv
+../../build/local-models/venv/bin/pip install torch==2.16.0 transformers==5.27.1 peft==0.22.0 bitsandbytes==0.51.0 accelerate==1.16.0
+../../build/local-models/venv/bin/hf download kakaocorp/kanana-1.5-2.1b-instruct-2505 --revision 7df4bc35ccd610e451809d7106e1c3cf82bfd44c --local-dir ../../build/local-models/kanana-1.5-2.1b
+../../build/local-models/venv/bin/python finetune/train.py --base ../../build/local-models/kanana-1.5-2.1b
+```
+
+- The Adam of MLX has no bias correction and the one of PyTorch does. `train_cuda.py` undoes it, because otherwise the same learning rate trains with steps two to six times smaller.
+- `train_cuda.py` skips the check of the attention heads itself, and stops `transformers` from downloading and compiling kernels from the Hub.
+- All questions start with the same instruction, so each batch reads it once. The gradients are the same (checked on two phrases), and without it a batch of 8 does not fit in 4 GB.
+
+### Hybrid: the rules decide, the model verifies
+
+The rules answer, and the model changes the answer only when its share of the probability reaches a cut. The cut is chosen per seed on `finetune/everyday.jsonl`: 471 written schedules, of which 288 remain after dropping those that resemble a case or a training phrase. The base model was in 4 bits (NF4).
+
+Correct, then harmful, as the average of seeds 0, 1 and 2:
+
+| | Real (224) | Realistic (150) | AM or PM (124) |
+|---|---:|---:|---:|
+| Rules only | **95.5%**, 3.1% | 86.7%, 11.3% | 63.7%, 36.3% |
+| Untuned, model always decides (one run) | 81.7%, 14.7% | 82.7%, 12.7% | 68.5%, 26.6% |
+| Fine-tuned, model always decides | 91.4%, 4.8% | 89.8%, 6.2% | **86.8%**, 13.2% |
+| **Hybrid** | 93.9%, 3.3% | **91.1%**, 7.1% | 84.7%, 15.3% |
+| Hybrid, cut chosen without the fakes | 95.1%, 3.1% | 90.7%, 8.0% | 79.8%, 20.2% |
+
+- On real schedules the hybrid repaired none of the mistakes of the rules in any seed, and broke 2, 6 and 3 correct answers.
+- The most that any judge of AM, PM and fakes could reach with these rules is 96.4% on `real` (216 of 224), 98.7% on `realistic` and 100% on `ampm`. The other 8 mistakes on `real` need better rules.
+- `everyday.jsonl` has more fakes than real calendars, and they are 22 of the 29 phrases the rules get wrong. That favours a low cut. The last row was planned before the scores were seen.
+- These runs used a CPU with AMX, about 6 minutes of training per seed: the same NF4 weights, expanded and computed in bfloat16. 45 of 45 questions got the same answer as in float32. The Mac code of `train.py` was changed for the hybrid and has not been run since.
 
 ### Speed on a small server
 
@@ -286,14 +319,14 @@ Why each step was taken. Add new steps at the end.
 | 2026-12-23 | Gemma 4 31B on a 24 GB Mac | 20.4 GB, too large for its GPU | Use today's model only as the reference |
 | | Gemma 4 E4B, Qwen3.5 4B, Granite 4.2 3B and Ministral 3 3B decide AM or PM | None beats the rules | Fine-tune a small text model |
 | 2026-12-24 | Fine-tune Kanana 1.5 2.1B | 88% on AM or PM, 2 points below the rules on real schedules | Promising; paused before the 4-bit check, whose conversion failed |
+| | The rules decide, Kanana in 4 bits verifies | Better on written phrases, 1.6 points below the rules on real schedules, where it repairs nothing | Fix the rules first, then decide about the model |
 
 ## Next steps
 
-1. **Hybrid: the rules decide, the fine-tuned Kanana verifies.** So far the model's answer always replaces the one of the rules, which costs real schedules. Keep the answer of the rules and change it only when the model disagrees with high confidence. Choose the cut on validation phrases, then compare with the rules on all groups. Train the adapters again first, unless they are still in `build/local-models/finetune/`.
-2. **Check it in 4 bits**, the size the small server needs. If real schedules still fall behind, add everyday phrases and more fakes to the training data, never the scored cases.
-3. **Fix the known gaps of the rules**, using new phrases: ranges where one side has no 시 (`10~12:30`, `9-2:30`, `오후 3~6`), `오후5시 반죽기` read as half past, a native hour attached to a word (`방문오후세시`), and names such as `0시축제`.
-4. **Decide about the classifier.** It is worth its extra service only if fakes turn out to be common. Before that, enlarge the validation set to steady the cut and test on phrases written by people.
-5. **Measure speed and memory** of the chosen approach on the target server without a GPU.
-6. **Move the winner to the backend** behind the current service, and keep the Gemini API as the fallback until the results agree.
+1. **Fix the known gaps of the rules**, using new phrases: ranges where one side has no 시 (`10~12:30`, `9-2:30`, `오후 3~6`), `오후5시 반죽기` read as half past, a native hour attached to a word (`방문오후세시`), and names such as `0시축제`.
+2. **Test the hybrid again** on the better rules. If it still loses real schedules, add everyday phrases to the training data, never the scored cases. Also measure `gemma-4-31b-it` on `realistic` and `ampm`, which shows whether the model matches it where the rules are weak.
+3. **Decide about the classifier.** It is worth its extra service only if fakes turn out to be common. Before that, enlarge the validation set to steady the cut and test on phrases written by people.
+4. **Measure speed and memory** of the chosen approach on the target server without a GPU.
+5. **Move the winner to the backend** behind the current service, and keep the Gemini API as the fallback until the results agree.
 
 When choosing models: test the newest generation of a family at each size, skip a model whose successor exists, use Q4 for about 4B parameters, and check the license. EXAONE, HyperCLOVA X and LFM have their own terms. On Hugging Face, KoELECTRA base is Apache-2.0 and mmBERT MIT, but the pages of KoELECTRA small and KLUE-RoBERTa name no license, so check their original repositories before adopting one.
