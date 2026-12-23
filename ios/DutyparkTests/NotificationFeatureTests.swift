@@ -343,6 +343,31 @@ struct NotificationFeatureTests {
         #expect(!source.contains("@State private var supportTab"))
     }
 
+    /// A calendar opened from a notification can still be on the stack when the next one is
+    /// tapped. SwiftUI kept its screen and model, so the date of the later one never opened.
+    @Test
+    func everyCalendarRouteOpensItsOwnScreen() throws {
+        let date = DateOnly(rawValue: "2026-11-28")
+        let scheduleID = UUID()
+        #expect(
+            MemberCalendarRoute(memberID: 1, date: date, scheduleID: scheduleID)
+                != MemberCalendarRoute(memberID: 1, date: date, scheduleID: scheduleID)
+        )
+
+        let source = try String(
+            contentsOf: URL(filePath: #filePath)
+                .deletingLastPathComponent()
+                .deletingLastPathComponent()
+                .appending(path: "Dutypark/App/RootTabView.swift"),
+            encoding: .utf8
+        )
+        let start = try #require(source.range(of: "private func memberCalendar(_ route: MemberCalendarRoute)"))
+        let end = try #require(
+            source.range(of: "private var notificationBell", range: start.upperBound..<source.endIndex)
+        )
+        #expect(source[start.lowerBound..<end.lowerBound].contains(".id(route)"))
+    }
+
     /// Report and moderation notices are whole sentences with nothing to tap through to
     /// for the rest, so they wrap to three lines in the dropdown and the full list alike,
     /// like the web list on phones. Schedule changes keep their own unlimited layout.

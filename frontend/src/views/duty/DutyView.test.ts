@@ -2018,6 +2018,27 @@ describe('DutyView preloaded own calendar', () => {
     closeMounted(mounted)
   })
 
+  it.each([
+    ['this month', MONTH],
+    ['another month', 11],
+  ])('opens a date in %s notified while another member\'s calendar is open', async (_label, month) => {
+    mocks.memberApi.getMemberById.mockResolvedValue({ data: { id: 2, name: 'Friend', teamId: null } })
+    mocks.route.params.id = '2'
+    const mounted = await openPreloaded()
+    await flush()
+
+    sessionStorage.setItem('dutyHighlightDate', JSON.stringify({ year: YEAR, month, day: 20 }))
+    mocks.route.params.id = '1'
+    await flush()
+    await flush()
+
+    expect(calendar(mounted.root)['data-calendar-month']).toBe(`${YEAR}-${month}`)
+    expect(JSON.parse(String(calendar(mounted.root)['data-highlight-day']))).toEqual({ year: YEAR, month, day: 20 })
+    // A date left behind would open in the next calendar, whoever it belongs to.
+    expect(sessionStorage.getItem('dutyHighlightDate')).toBeNull()
+    closeMounted(mounted)
+  })
+
   it('does not wait for the profile to request the rest without a preload', async () => {
     mocks.memberApi.getMyInfo.mockReturnValueOnce(new Promise(() => {}))
     mocks.dutyApi.getCalendar.mockReturnValueOnce(new Promise(() => {}))

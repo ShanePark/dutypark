@@ -883,6 +883,13 @@ async function loadRoutedCalendar() {
   if (context.isCurrent()) restorePinnedDDay()
 }
 
+/** Takes the date a notification left behind on its way to this calendar. */
+function takeNotifiedDate(): { year: number; month: number; day: number } | null {
+  const notified = JSON.parse(sessionStorage.getItem('dutyHighlightDate') ?? 'null')
+  sessionStorage.removeItem('dutyHighlightDate')
+  return notified?.year && notified.month && notified.day ? notified : null
+}
+
 // Before the first render, so a preloaded calendar opens without a loading state.
 const isPreloaded = showPreloadedCalendar()
 
@@ -898,22 +905,8 @@ onMounted(async () => {
     if (!isPreloaded) await loadRoutedCalendar()
     if (!context.isCurrent() || accessDenied.value) return
 
-    // Handle pending highlight date from notification navigation
-    const storedHighlight = sessionStorage.getItem('dutyHighlightDate')
-    if (storedHighlight) {
-      sessionStorage.removeItem('dutyHighlightDate')
-      const { year, month, day } = JSON.parse(storedHighlight)
-      if (year && month && day) {
-        const needsReload = year !== currentYear.value || month !== currentMonth.value
-        currentYear.value = year
-        currentMonth.value = month
-        searchDay.value = { year, month, day }
-        if (needsReload) {
-          await loadCalendar()
-          await Promise.all([loadDuties(), loadSchedules(), loadOtherDuties(), loadHolidays()])
-        }
-      }
-    }
+    const notified = takeNotifiedDate()
+    if (notified) await goToDate(notified)
   } catch (error) {
     if (!context.isCurrent()) return
     console.error('Failed to initialize duty view:', error)
@@ -1019,6 +1012,9 @@ watch(
 
     try {
       if (isLoading.value) await loadRoutedCalendar()
+      if (!context.isCurrent() || accessDenied.value) return
+      const notified = takeNotifiedDate()
+      if (notified) await goToDate(notified)
     } catch (error) {
       if (!context.isCurrent()) return
       console.error('Failed to reload duty view:', error)
@@ -1062,8 +1058,10 @@ function goToTeam() {
 }
 
 async function handleGoToDate(event: Event) {
-  const customEvent = event as CustomEvent<{ year: number; month: number; day: number }>
-  const { year, month, day } = customEvent.detail
+  await goToDate((event as CustomEvent<{ year: number; month: number; day: number }>).detail)
+}
+
+async function goToDate({ year, month, day }: { year: number; month: number; day: number }) {
   const needsReload = year !== currentYear.value || month !== currentMonth.value
   currentYear.value = year
   currentMonth.value = month

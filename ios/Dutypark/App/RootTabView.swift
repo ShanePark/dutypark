@@ -576,6 +576,8 @@ struct RootTabView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
         .accessibilityIdentifier("screen.calendar.member")
+        // A route that replaces another on the stack would otherwise keep its screen and model.
+        .id(route)
     }
 
     private var notificationBell: some View {
@@ -1292,6 +1294,8 @@ nonisolated struct MemberCalendarRoute: Hashable, Sendable {
     var memberID: MemberID?
     var date: DateOnly?
     var scheduleID: ScheduleID?
+    /// Tells apart two openings of the same date, so the later one opens it again.
+    let presentationID = UUID()
 }
 
 /// The account sections live in `MyInfoView`, so a member link opens it, not settings.
