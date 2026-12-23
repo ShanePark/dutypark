@@ -64,3 +64,6 @@ data/storage/
 
 .playwright-mcp/
 .DS_Store
+
+### Python ###
+__pycache__/
