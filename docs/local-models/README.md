@@ -12,7 +12,7 @@ This directory holds the test cases, the scoring tool, the experiments so far an
 | `rules.py` | Finds, computes and removes times without a model |
 | `cases.jsonl`, `real_cases.jsonl` | Test cases |
 | `classifier/` | Fine-tuning experiment with small encoders: `train.py` and its own training phrases |
-| `finetune/` | Fine-tuning experiment with a small text model: `phrases.py` writes `ampm.jsonl`, `train.py` trains and scores |
+| `finetune/` | Fine-tuning experiment with a small text model: `phrases.py` writes `ampm.jsonl`, `train.py` trains and scores (`train_cuda.py` on an NVIDIA GPU), `everyday.jsonl` has the ordinary schedules that set the cut |
 | `test_benchmark.py` | Tests of the cases, the scoring and the rules |
 
 Nothing here is used by the backend yet.
@@ -260,7 +260,19 @@ python3.13 -m venv .venv && .venv/bin/pip install mlx==0.33.0 mlx-lm==0.32.2 tra
 
 - Expect the scores above within a few points, not identical weights.
 - `transformers` 5.27.1 wrongly refuses Kanana's 24 attention heads. Skip the check in `validate_architecture` (`configuration_llama.py`) when `head_dim` is set.
-- An NVIDIA GPU needs a PyTorch version of the training part. The data and settings stay the same.
+
+On an NVIDIA GPU, `train.py` uses `train_cuda.py`: the same data and settings, but the base model is in 4 bits (NF4), so that 4 GB are enough. Keep the environment and the weights in `build/local-models/`, which is not in git:
+
+```bash
+python3 -m venv ../../build/local-models/venv
+../../build/local-models/venv/bin/pip install torch==2.16.0 transformers==5.27.1 peft==0.22.0 bitsandbytes==0.51.0 accelerate==1.16.0
+../../build/local-models/venv/bin/hf download kakaocorp/kanana-1.5-2.1b-instruct-2505 --revision 7df4bc35ccd610e451809d7106e1c3cf82bfd44c --local-dir ../../build/local-models/kanana-1.5-2.1b
+../../build/local-models/venv/bin/python finetune/train.py --base ../../build/local-models/kanana-1.5-2.1b
+```
+
+- The Adam of MLX has no bias correction and the one of PyTorch does. `train_cuda.py` undoes it, because otherwise the same learning rate trains with steps two to six times smaller.
+- `train_cuda.py` skips the check of the attention heads itself, and stops `transformers` from downloading and compiling kernels from the Hub.
+- All questions start with the same instruction, so each batch reads it once. The gradients are the same (checked on two phrases), and without it a batch of 8 does not fit in 4 GB.
 
 ### Speed on a small server
 

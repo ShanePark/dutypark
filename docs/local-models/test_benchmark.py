@@ -1,13 +1,15 @@
 """Run with: python3 -m unittest discover -s docs/local-models"""
 import json
+import math
 import re
 import sys
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parent / "finetune")]
 import benchmark
 import rules
+import train
 
 
 def case(text, times=None, contents=None):
@@ -128,6 +130,51 @@ class RulesTest(unittest.TestCase):
     def test_candidates_join_a_range(self):
         text = "5시리즈 출고 2시~4시, 뒤풀이 7시"
         self.assertEqual(["2시~4시", "7시"], [text[a:b] for a, b in rules.candidates(text)])
+
+
+class VerifyTest(unittest.TestCase):
+    """finetune/train.py: the rules decide, the model changes their answer only when it is confident."""
+
+    @staticmethod
+    def judged(text, *probabilities):
+        return [(span, {a: math.log(p) for a, p in zip(train.ANSWERS, row)})
+                for span, row in zip(rules.candidates(text), probabilities, strict=True)]
+
+    def start(self, text, cut, *probabilities):
+        found = train.decide_verified(text, self.judged(text, *probabilities), cut)
+        return found and found["start"]
+
+    def test_only_a_confident_model_changes_am_or_pm(self):
+        self.assertEqual("07:00", self.start("동창 모임 7시", .9, (.2, .7, .1)))
+        self.assertEqual("19:00", self.start("동창 모임 7시", .9, (.03, .95, .02)))
+        self.assertEqual("15:00", self.start("치과 오후 3시", .9, (.98, .01, .01)))
+
+    def test_only_a_confident_model_rejects_a_time(self):
+        self.assertEqual("15:00", self.start("치과 3시", .9, (.1, .1, .8)))
+        self.assertIsNone(self.start("치과 3시", .9, (.02, .03, .95)))
+
+    def test_rejecting_a_fake_leaves_the_other_time(self):
+        text = "6시내고향 촬영, 치과 3시"
+        self.assertIsNone(self.start(text, .9, (.2, .2, .6), (.1, .8, .1)))
+        self.assertEqual("15:00", self.start(text, .9, (.02, .02, .96), (.1, .8, .1)))
+
+    def test_a_cut_above_one_leaves_everything_to_the_rules(self):
+        for c in benchmark.load_cases():
+            judged = [(span, {"오전": 0., "오후": -9., "아님": -9.}) for span in rules.candidates(c["text"])]
+            self.assertEqual(rules.parse(c["text"]), train.decide_verified(c["text"], judged, 1.1), c["text"])
+
+    def test_the_cut_with_most_correct_phrases_wins_and_ties_go_to_the_rules(self):
+        phrases = [("동창 모임 7시", "오후", (.04, .95, .01)), ("치과 3시", "오후", (.8, .1, .1)), ("회의 2시", "오후", (.1, .8, .1))]
+        judged = {text: self.judged(text, p) for text, _, p in phrases}
+        self.assertAlmostEqual(.95, train.choose_cut([(text, answer) for text, answer, _ in phrases], judged))
+        self.assertGreater(train.choose_cut([("치과 3시", "오후")], judged), 1)
+
+    def test_everyday_phrases_have_one_candidate_and_do_not_resemble_a_case(self):
+        everyday = train.load_everyday()
+        self.assertGreater(len(everyday), 250)
+        self.assertEqual({"오전", "오후", "아님"}, {answer for _, answer in everyday})
+        for text, _ in everyday:
+            self.assertEqual(1, len(rules.candidates(text)), text)
 
 
 class ReportTest(unittest.TestCase):
