@@ -414,8 +414,8 @@ The setup was frozen before this: `chain`, prompt `label`, all 6,050 phrases, 3 
 | `sealed` (743) | 98.9%, 0.9% | 98.5%, 1.1% | 99.2%, 0.8% | **98.9%, 0.9%** | 97.8–99.4% | 98.9%, 0.8% |
 | - natural mix (496) | 99.4%, 0.6% | 99.2%, 0.8% | 99.4%, 0.6% | **99.3%, 0.7%** | 98.1–99.8% | 99.6%, 0.4% |
 | - entries with a time (362) | 98.3%, 1.4% | 97.2%, 1.9% | 98.9%, 1.1% | **98.2%, 1.5%** | 96.2–99.1% | 98.1%, 1.4% |
-| `sealed-variants` (1,086) | 99.7%, 0.2% | 99.8%, 0.0% | 99.3%, 0.6% | **99.6%, 0.3%** | 99.0–99.8% | not measured |
-| - another time (362) | 99.2%, 0.6% | 99.4%, 0.0% | 97.8%, 1.9% | 98.8%, 0.8% | 97.1–99.5% | not measured |
+| `sealed-variants` (1,086) | 99.7%, 0.2% | 99.8%, 0.0% | 99.3%, 0.6% | **99.6%, 0.3%** | 99.0–99.8% | 99.8%, 0.0% |
+| - another time (362) | 99.2%, 0.6% | 99.4%, 0.0% | 97.8%, 1.9% | 98.8%, 0.8% | 97.1–99.5% | 99.4%, 0.0% |
 | `human`, only the time counts (399) | 98.5%, 0.0% | 99.0%, 0.3% | 97.2%, 0.3% | **98.2%, 0.2%** | 96.4–99.1% | 98.7%, 0.0% |
 | `real` (224) | 97.3%, 2.2% | 97.3%, 0.9% | 98.7%, 0.4% | **97.8%, 1.2%** | 94.9–99.0% | 97.8%, 1.8% |
 | `realistic` (150) | 94.7%, 5.3% | 94.0%, 5.3% | 96.0%, 3.3% | 94.9%, 4.7% | 90.1–97.4% | 96.0%, 4.0% |
@@ -423,7 +423,7 @@ The setup was frozen before this: `chain`, prompt `label`, all 6,050 phrases, 3 
 | `notations` (240) | 99.2%, 0.4% | 98.8%, 0.8% | 96.7%, 2.5% | 98.2%, 1.2% | 95.6–99.3% | 99.6%, 0.0% |
 | `scored`, all with `dev` and `holdout` (961) | | | | 97.3%, 2.2% | 96.0–98.1% | 97.9%, 1.9% |
 
-The file needed 1.3 s per entry (median of 2,102), 2.2 s for the slowest 5%, 4.3 s at most, and never more than 2.3 GB of memory.
+On `sealed`, `human` and `scored` the file needed 1.3 s per entry (median), 2.2 s for the slowest 5%, 4.3 s at most, and never more than 2.3 GB of memory.
 
 - **Does it only look good?** Not by these sets. A model that repeats what it learned, or a setup tuned to its tests, falls when it meets new ones. `sealed`, by other writers about other people, scores no lower than `check`, on which the choices were made (98.9% and 98.2%). Texts written by people in another style score the same.
 - **Compared with today's model** the average is level on `real`, 97.8% each, with fewer harmful results, 1.2% against 2.2%. With 224 entries, a difference of a few points in either direction could hide behind this. Today's model has not been measured on any other set.

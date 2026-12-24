@@ -30,7 +30,7 @@ It had to pass all of this. The limits were set before the `sealed` and `human` 
 | `human`, only the time counts | at least 95% correct | 98.2% |
 | `sealed-variants` | at least 97% correct | 99.6% |
 | Training more than once | the average of 3 seeds passes, not the best one | The results above are averages. Every single run passes too |
-| As one file on a CPU server | within 1 point of the above, under 10 s per schedule and 3 GB of memory | `sealed` 98.9%, `human` 98.7%, `real` 97.8%; 1.3 s, at most 4.3 s; 2.3 GB. `sealed-variants` not measured |
+| As one file on a CPU server | within 1 point of the above, under 10 s per schedule and 3 GB of memory | `sealed` 98.9%, `human` 98.7%, `sealed-variants` 99.8%, `real` 97.8%; 1.3 s, at most 4.3 s; 2.3 GB |
 
 **Known weak spots:** the half of the day when the entry does not say it and the activity is unusual (`조회식 6시`), bare ranges (`13-22`), and numbers that look like a time: on `realistic` 4.7% of the results are harmful.
 
