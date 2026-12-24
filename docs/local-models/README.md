@@ -12,7 +12,7 @@ This directory holds the test cases, the scoring tool, the experiments so far an
 | `rules.py` | Finds, computes and removes times without a model |
 | `cases.jsonl`, `real_cases.jsonl` | Test cases |
 | `classifier/` | Fine-tuning experiment with small encoders: `train.py` and its own training phrases |
-| `finetune/` | Fine-tuning experiment with a small text model: `phrases.py` writes `ampm.jsonl`, `train.py` trains and scores |
+| `finetune/` | Fine-tuning experiment with a small text model: `phrases.py` writes `ampm.jsonl`, `train.py` trains and scores (`train_cuda.py` on an NVIDIA GPU), `everyday.jsonl` has the ordinary schedules that set the cut |
 | `test_benchmark.py` | Tests of the cases, the scoring and the rules |
 
 Nothing here is used by the backend yet.
@@ -29,10 +29,11 @@ As of 2026-12-24, scored on the 224 real schedules:
 | Rules + Gemma 4 E2B decides AM or PM | 94.6% | 4.0% |
 | Rules + Kanana 1.5 2.1B decides AM or PM | 91.1% | 7.6% |
 | Rules + KLUE-RoBERTa base rejects fakes (average of 3 runs) | 94.5% | 2.8% |
-| **Rules + fine-tuned Kanana 1.5 2.1B decides AM or PM and rejects fakes (average of 3 runs)** | 93.3% | 3.1% |
+| Rules + fine-tuned Kanana 1.5 2.1B decides AM or PM and rejects fakes (average of 3 runs) | 93.3% | 3.1% |
+| **Rules decide, fine-tuned Kanana 1.5 2.1B in 4 bits verifies (average of 3 runs)** | 93.9% | 3.1% |
 
 - **Finding the time and removing it does not need a model.** Rules do it better than every local model tried, and run instantly.
-- **AM or PM needs fine-tuning.** When only the activity tells (`동창 모임 7시`), the rules are right in 64% of 124 cases and no untuned model does clearly better. The [fine-tuned Kanana](#fine-tuned-text-model) reaches 88%, but is not yet better than the rules on real schedules. The model in use today has not been measured on these cases.
+- **AM or PM needs fine-tuning.** When only the activity tells (`동창 모임 7시`), the rules are right in 64% of 124 cases and no untuned model does clearly better. The [fine-tuned Kanana](#fine-tuned-text-model) reaches 88%, but is not yet better than the rules on real schedules, not even when it [only verifies them](#rules-decide-model-verifies). The model in use today has not been measured on these cases.
 - **A fine-tuned classifier rejects fake times well** in written phrases, but real schedules hardly contain any. There it drops a few real times instead, so the score falls slightly.
 - Nothing has been changed in the backend.
 
@@ -260,7 +261,41 @@ python3.13 -m venv .venv && .venv/bin/pip install mlx==0.33.0 mlx-lm==0.32.2 tra
 
 - Expect the scores above within a few points, not identical weights.
 - `transformers` 5.27.1 wrongly refuses Kanana's 24 attention heads. Skip the check in `validate_architecture` (`configuration_llama.py`) when `head_dim` is set.
-- An NVIDIA GPU needs a PyTorch version of the training part. The data and settings stay the same.
+
+On an NVIDIA GPU, `train.py` uses `train_cuda.py`: the same data and settings, but the base model is in 4 bits (NF4), so that 4 GB are enough. Keep the environment and the weights in `build/local-models/`, which is not in git:
+
+```bash
+python3 -m venv ../../build/local-models/venv
+../../build/local-models/venv/bin/pip install torch==2.16.0 transformers==5.27.1 peft==0.22.0 bitsandbytes==0.51.0 accelerate==1.16.0
+../../build/local-models/venv/bin/hf download kakaocorp/kanana-1.5-2.1b-instruct-2505 --revision 7df4bc35ccd610e451809d7106e1c3cf82bfd44c --local-dir ../../build/local-models/kanana-1.5-2.1b
+../../build/local-models/venv/bin/python finetune/train.py --base ../../build/local-models/kanana-1.5-2.1b
+```
+
+- The Adam of MLX has no bias correction and the one of PyTorch does. `train_cuda.py` undoes it, because otherwise the same learning rate trains with steps two to six times smaller.
+- `train_cuda.py` skips the check of the attention heads itself, and stops `transformers` from downloading and compiling kernels from the Hub.
+- All questions start with the same instruction, so each batch reads it once. The gradients are the same (checked on two phrases), and without it a batch of 8 does not fit in 4 GB.
+
+### Rules decide, model verifies
+
+The answer of the rules stays unless the fine-tuned Kanana gives another one with a share of the probability above a cut. The cut is the one with the most correct answers on the 288 ordinary schedules left from `finetune/everyday.jsonl` after dropping those that resemble a case or a training phrase; ties go to the higher cut. This was fixed before any case was scored. It came out at 0.88, 0.65 and 0.93.
+
+Trained and scored in 4 bits (NF4) with `train_cuda.py`. Correct, then harmful, as the average of three seeds:
+
+| | Real (224) | Realistic (150) | AM or PM (124) |
+|---|---:|---:|---:|
+| Rules only | **95.5%**, 3.1% | 86.7%, 11.3% | 63.7%, 36.3% |
+| Untuned model always decides | 80.8%, 14.7% | 82.7%, 12.7% | 68.5%, 26.6% |
+| Fine-tuned model always decides | 91.8%, 4.5% | 89.3%, 6.7% | **88.2%**, 11.8% |
+| **Rules decide, fine-tuned model verifies** | 93.9%, 3.1% | **91.3%**, 6.9% | 85.2%, 14.8% |
+
+- Verifying wins back about half of what the model loses on real schedules and keeps most of its gain on the hard phrases, but stays below the rules in all three runs (211, 208 and 212 of 224 instead of 214).
+- **On real schedules the model corrected none of the 10 mistakes of the rules.** It spoiled 11 correct answers in the three runs together: it rejected 8 real times and changed AM or PM in 3. The rest of the way to today's model is therefore in the rules, not in the model.
+- `everyday.jsonl` did not predict this. There verifying gained 9 to 12 of 288 phrases, and above a share of 0.6 it rejected at most one real time. Real schedules hold wordings that neither the training nor the everyday phrases cover.
+- Without rejections, verifying only AM or PM gives 95.4%, 87.3% and 82.0%. This was tried after seeing the results above, so confirm it on new schedules.
+- 4 bits cost little: when the model always decides, AM or PM stays at 88% and real schedules are 1.5 points below the unquantized run. NF4 is not the Q4 format of the small server, which is still untested.
+- Correct answers per seed (0, 1, 2) on real, realistic and AM or PM: verifying 211/208/212, 138/136/137 and 106/108/103; the model always decides 205/206/206, 134/133/135 and 110/109/109.
+- `train.py` writes the probabilities of every answer to `build/local-models/finetune/*.judged.json`. They and the adapters are not in git; the commands above create them again.
+- A GTX 1650 Ti with 4 GB needs 16 to 20 minutes per seed, 12 to 14 of them for training.
 
 ### Speed on a small server
 
@@ -286,12 +321,14 @@ Why each step was taken. Add new steps at the end.
 | 2026-12-23 | Gemma 4 31B on a 24 GB Mac | 20.4 GB, too large for its GPU | Use today's model only as the reference |
 | | Gemma 4 E4B, Qwen3.5 4B, Granite 4.2 3B and Ministral 3 3B decide AM or PM | None beats the rules | Fine-tune a small text model |
 | 2026-12-24 | Fine-tune Kanana 1.5 2.1B | 88% on AM or PM, 2 points below the rules on real schedules | Promising; paused before the 4-bit check, whose conversion failed |
+| | First 4-bit training on a 4 GB GPU, with PyTorch instead of MLX | 81% on AM or PM and on real schedules when the model always decides (1 run): the Adam of PyTorch took smaller steps | Run discarded; undo the bias correction |
+| | Train it again in 4 bits; the rules decide and the model verifies | 85% on AM or PM, 1.6 points below the rules on real schedules, none of their mistakes corrected | Not adopted; fix the rules first |
 
 ## Next steps
 
-1. **Hybrid: the rules decide, the fine-tuned Kanana verifies.** So far the model's answer always replaces the one of the rules, which costs real schedules. Keep the answer of the rules and change it only when the model disagrees with high confidence. Choose the cut on validation phrases, then compare with the rules on all groups. Train the adapters again first, unless they are still in `build/local-models/finetune/`.
-2. **Check it in 4 bits**, the size the small server needs. If real schedules still fall behind, add everyday phrases and more fakes to the training data, never the scored cases.
-3. **Fix the known gaps of the rules**, using new phrases: ranges where one side has no 시 (`10~12:30`, `9-2:30`, `오후 3~6`), `오후5시 반죽기` read as half past, a native hour attached to a word (`방문오후세시`), and names such as `0시축제`.
+1. **Fix the known gaps of the rules**, using new phrases: ranges where one side has no 시 (`10~12:30`, `9-2:30`, `오후 3~6`), `오후5시 반죽기` read as half past, a native hour attached to a word (`방문오후세시`), and names such as `0시축제`. The verifying model corrects none of the mistakes on real schedules.
+2. **Teach the model not to reject real times**: add ordinary schedules in unusual wordings to the training data, and choose separate cuts for rejecting and for AM or PM. Use new phrases, never the scored cases, and collect new real schedules to confirm the result.
+3. **Convert the fine-tuned model to the Q4 format of the small server** and compare it with the scores above.
 4. **Decide about the classifier.** It is worth its extra service only if fakes turn out to be common. Before that, enlarge the validation set to steady the cut and test on phrases written by people.
 5. **Measure speed and memory** of the chosen approach on the target server without a GPU.
 6. **Move the winner to the backend** behind the current service, and keep the Gemini API as the fallback until the results agree.
