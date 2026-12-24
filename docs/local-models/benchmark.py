@@ -15,8 +15,6 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime
 from pathlib import Path
 
-import rules
-
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 CASES = HERE / "cases.jsonl"
@@ -28,30 +26,11 @@ SERVICE = ROOT / ("src/main/kotlin/com/tistory/shanepark/dutypark/schedule/timep
                   "ScheduleTimeParsingService.kt")
 DATE = "2025-01-15"
 SPLITS = ("dev", "holdout", "realistic", "ampm", "real")
-STRATEGIES = ("generate", "extract", "ampm")
 PRODUCTION_MODEL = "gemma-4-31b-it"
-STRATEGY_TITLES = {"generate": "Model does everything", "extract": "Model only finds the time",
-                   "ampm": "Model only decides AM or PM", "rules": "Rules only, no model"}
 SPLIT_TITLES = {"real": "Real schedules", "realistic": "Realistic, with fakes", "ampm": "AM or PM from the activity",
                 "holdout": "Many notations", "dev": "Many notations (used for tuning)"}
 OUTCOMES = ("correct", "kept", "wrong_time", "wrong_text")
 SPEED_TEXTS = ("치과 3시", "테니스 2시~4시", "병원 2시쯤", "3층 카페", "오전 9시 출근", "저녁 7시 회식")
-EXTRACT_PROMPT = """한국어 일정 문구에서 시각을 나타내는 부분만 원문 그대로 복사해 JSON으로 답하라.
-시간대 단어(오전/오후/저녁 등)와 범위는 포함하고, 나머지 단어는 포함하지 마라.
-수량, 층, 날짜, 출구 번호, 소요 시간은 시각이 아니다. 시각이 없으면 null로 답하라.
-"카페에서 오후 4시 커피" -> {"time":"오후 4시"}
-"수영 1시~3시반 2층" -> {"time":"1시~3시반"}
-"정오에 점심" -> {"time":"정오"}
-"회의(14:30)" -> {"time":"14:30"}
-"5명이서 저녁식사" -> {"time":null}
-"""
-AMPM_PROMPT = """달력 일정 문구의 시각이 오전인지 오후인지 한 단어로만 답하라. 활동으로 알 수 있으면 그에 따르고, 단서가 없으면 1시~6시는 오후, 7시~11시는 오전, 12시는 낮이다.
-"카페에서 커피 4시" 4:00 -> 오후
-"열시 반 요가" 10:30 -> 오전
-"5시에서 6시까지 피아노 2층" 5:00 -> 오후
-"미용실(2:30)" 2:30 -> 오후
-"7시 술약속" 7:00 -> 오후
-"""
 
 
 # --- cases and prompts -------------------------------------------------------------------------
@@ -85,12 +64,7 @@ def production_prompt():
 
 
 def build_prompt(strategy, text):
-    """None when the strategy needs no model for this text."""
-    if strategy == "ampm":
-        hour = rules.bare_hour(text)
-        return hour and f"{AMPM_PROMPT}{json.dumps(text, ensure_ascii=False)} {hour} ->"
-    if strategy == "extract":
-        return EXTRACT_PROMPT + json.dumps(text, ensure_ascii=False) + " ->"
+    """What the backend sends for this text. The only strategy left is "generate": the model does everything."""
     request = json.dumps({"date": DATE, "content": text}, ensure_ascii=False, separators=(",", ":"))
     return production_prompt().replace("$jsonRequest", request)
 
@@ -116,22 +90,6 @@ def last_json_object(answer, required):
 
 def interpret(strategy, text, answer):
     """(what the app would store or None if it keeps the text, whether the answer was unusable)."""
-    if strategy == "ampm":
-        if answer is None:
-            return rules.parse(text), False
-        found = re.search("오전|오후", answer)
-        return rules.parse(text, found and found[0]), not found  # falls back to the default of the rules
-    if strategy == "extract":
-        value = last_json_object(answer, ("time",))
-        if value is None:
-            return None, True
-        span = value["time"]
-        if not isinstance(span, str) or not span.strip():
-            return None, False
-        # Small models often copy "3시" as "3 시", so only the other characters have to match.
-        found = re.search(r"\s*".join(map(re.escape, re.sub(r"\s", "", span))), text)
-        return (rules.parse_span(text, *found.span()), False) if found else (None, True)
-
     value = last_json_object(answer, ("result", "hasTime"))
     if value is None:
         return None, True
@@ -199,8 +157,8 @@ class Ollama:
         self.url, self.model = url.rstrip("/"), model
         self.think, self.json_mode = {"think": False}, {"format": "json"}
 
-    def chat(self, prompt, strategy, **options):
-        json_mode = {} if strategy == "ampm" else self.json_mode
+    def chat(self, prompt, **options):
+        json_mode = self.json_mode
         body = {"model": self.model, "messages": [{"role": "user", "content": prompt}], "stream": False,
                 "keep_alive": "10m", **json_mode, **self.think,
                 "options": {"temperature": 0, "seed": 1, "num_ctx": 3072, "num_predict": 250, **options}}
@@ -210,15 +168,15 @@ class Ollama:
             message = error.read().decode()
             if self.think and "think" in message:
                 self.think = {}
-                return self.chat(prompt, strategy, **options)
+                return self.chat(prompt, **options)
             # Some chat templates fail in JSON mode. The backend does not use it either.
             if json_mode and "does not match the expected" in message:
                 self.json_mode = {}
-                return self.chat(prompt, strategy, **options)
+                return self.chat(prompt, **options)
             raise RuntimeError(message) from error
 
-    def ask(self, prompt, strategy):
-        return self.chat(prompt, strategy)["message"]["content"]
+    def ask(self, prompt):
+        return self.chat(prompt)["message"]["content"]
 
     def describe(self):
         details = post(f"{self.url}/api/show", {"model": self.model})["details"]
@@ -230,11 +188,11 @@ class Ollama:
                 info[key] = round(sizes[0] / 1e9, 1)
         return info
 
-    def speed(self, strategy, **options):
+    def speed(self, **options):
         """Median seconds per call with a loaded model and a cached prompt prefix, one call at a time."""
         seconds = []
         for text in SPEED_TEXTS:
-            reply = self.chat(build_prompt(strategy, text) or build_prompt(strategy, "치과 3시"), strategy, **options)
+            reply = self.chat(build_prompt("generate", text), **options)
             seconds.append((reply["prompt_eval_duration"] + reply["eval_duration"]) / 1e9)
         return round(statistics.median(seconds[1:]), 2)
 
@@ -258,7 +216,7 @@ class OpenAiCompatible:
     def __init__(self, url, model, api_key, rpm):
         self.url, self.model, self.api_key, self.interval = url.rstrip("/"), model, api_key, 60 / rpm
 
-    def ask(self, prompt, strategy):
+    def ask(self, prompt):
         body = {"model": self.model, "messages": [{"role": "user", "content": prompt}], "temperature": 0}
         for attempt in range(5):
             time.sleep(self.interval)
@@ -273,49 +231,44 @@ class OpenAiCompatible:
 
 # --- running -----------------------------------------------------------------------------------
 
-def collect(client, model, strategy, cases, parallel):
+def collect(client, model, cases, parallel):
     """Answers by text. Finished answers are cached, so an interrupted run or new cases only add calls."""
     RAW.mkdir(parents=True, exist_ok=True)
-    path = RAW / (re.sub(r"[^\w.-]+", "_", model) + f".{strategy}.jsonl")
+    path = RAW / (re.sub(r"[^\w.-]+", "_", model) + ".generate.jsonl")  # the name of the caches that already exist
     cache = dict(json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()) if path.exists() else {}
-    prompts = {case["text"]: build_prompt(strategy, case["text"]) for case in cases}
-    missing = [prompt for prompt in prompts.values() if prompt and fingerprint(prompt) not in cache]
+    prompts = {case["text"]: build_prompt("generate", case["text"]) for case in cases}
+    missing = [prompt for prompt in prompts.values() if fingerprint(prompt) not in cache]
     with path.open("a", encoding="utf-8") as file, ThreadPoolExecutor(parallel) as pool:
-        for prompt, answer in zip(missing, pool.map(lambda prompt: client.ask(prompt, strategy), missing)):
+        for prompt, answer in zip(missing, pool.map(client.ask, missing)):
             cache[fingerprint(prompt)] = answer
             file.write(json.dumps([fingerprint(prompt), answer], ensure_ascii=False) + "\n")
             file.flush()
-    return {text: prompt and cache[fingerprint(prompt)] for text, prompt in prompts.items()}
+    return {text: cache[fingerprint(prompt)] for text, prompt in prompts.items()}
 
 
-def score(cases, strategy, answers):
-    interpreted = {text: interpret(strategy, text, answer) for text, answer in answers.items()}
+def score(cases, answers):
+    interpreted = {text: interpret("generate", text, answer) for text, answer in answers.items()}
     stored = {text: value for text, (value, _) in interpreted.items()}
     return stored, summarize(cases, stored, {text for text, (_, bad) in interpreted.items() if bad})
 
 
-def versions(strategy, splits=SPLITS):
+def versions(splits=SPLITS):
     """Fingerprints of what a score depends on, to mark the scores that are out of date."""
-    prompt = {"generate": production_prompt, "extract": lambda: EXTRACT_PROMPT, "ampm": lambda: AMPM_PROMPT,
-              "rules": lambda: ""}[strategy]()
-    parser = "" if strategy == "generate" else Path(rules.__file__).read_text(encoding="utf-8")
-    cases = load_cases()
-    return {split: fingerprint(prompt + parser + "\n".join(json.dumps(c) for c in cases if c["split"] == split))
+    prompt, cases = production_prompt(), load_cases()
+    return {split: fingerprint(prompt + "\n".join(json.dumps(c) for c in cases if c["split"] == split))
             for split in splits}
 
 
 def save(entry):
     entries = json.loads(RESULTS.read_text(encoding="utf-8")) if RESULTS.exists() else []
-    key = (entry["model"], entry["strategy"])
-    old = next((e for e in entries if (e["model"], e["strategy"]) == key), {})
+    old = next((e for e in entries if e["model"] == entry["model"]), {})
     if "speed" in old:
         entry["speed"] = {**old["speed"], **entry.get("speed", {})}
     entry["versions"] = {**old.get("versions", {}), **entry["versions"]}
     for field in ("params", "quantization", "disk_gb", "loaded_gb", "cpu_ram_gb", "hardware", *SPLITS):
         if field in old:
             entry.setdefault(field, old[field])
-    entries = [e for e in entries if (e["model"], e["strategy"]) != key] + [entry]
-    entries.sort(key=lambda e: (e["model"], e["strategy"]))
+    entries = sorted([e for e in entries if e["model"] != entry["model"]] + [entry], key=lambda e: e["model"])
     RESULTS.write_text(json.dumps(entries, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     REPORT.write_text(render_report(entries), encoding="utf-8")
 
@@ -344,55 +297,43 @@ def hardware():
 def run_quick(args, client):
     """A rough score in a few minutes. It is printed but not saved, because the report compares full runs."""
     cases = quick_cases(load_cases())
-    for strategy in args.strategy:
-        answers = collect(client, args.model, strategy, cases, 1 if args.openai_url else args.parallel)
-        stored, summary = score(cases, strategy, answers)
-        counts = summary["dev"]
-        print(f"{args.model} {strategy} quick {counts['correct']}/{counts['total']}",
-              {key: counts[key] for key in (*OUTCOMES[1:], "altered", "invalid")}, flush=True)
-        if args.failures:
-            print_failures(cases, stored, answers)
+    answers = collect(client, args.model, cases, 1 if args.openai_url else args.parallel)
+    stored, summary = score(cases, answers)
+    counts = summary["dev"]
+    print(f"{args.model} quick {counts['correct']}/{counts['total']}",
+          {key: counts[key] for key in (*OUTCOMES[1:], "altered", "invalid")})
+    if args.failures:
+        print_failures(cases, stored, answers)
 
 
 def run(args):
     cases = [case for case in load_cases() if case["split"] in args.split]
-    if args.model == "rules":
-        stored = {case["text"]: rules.parse(case["text"]) for case in cases}
-        save({"model": "rules", "strategy": "rules", "date": date.today().isoformat(), "versions": versions("rules", args.split),
-              **summarize(cases, stored)})
-        if args.failures:
-            print_failures([c for c in cases if c["split"] == args.failures], stored)
-        return
-
     hosted = args.openai_url is not None
     client = (OpenAiCompatible(args.openai_url, args.model, os.environ[args.api_key_env], args.rpm) if hosted
               else Ollama(args.url, args.model))
     if args.quick:
         return run_quick(args, client)
-    for strategy in args.strategy:
-        answers = collect(client, args.model, strategy, cases, 1 if hosted else args.parallel)
-        stored, summary = score(cases, strategy, answers)
-        entry = {"model": args.model, "strategy": strategy, "date": date.today().isoformat(),
-                 "versions": versions(strategy, args.split), **summary}
-        if not hosted and not args.no_speed:
-            entry["speed"] = {"default": client.speed(strategy)}
-            entry.update(client.describe())
-            if args.cpu_speed:
-                entry["speed"]["cpu"] = client.speed(strategy, num_gpu=0)
-                entry["cpu_ram_gb"] = runner_ram_gb()
-            entry["hardware"] = args.hardware or hardware()
-        save(entry)
-        for split, counts in summary.items():
-            print(args.model, strategy, split,
-                  {key: counts[key] for key in (*OUTCOMES, "altered", "invalid", "total")}, flush=True)
-        if args.failures:
-            print_failures([c for c in cases if c["split"] == args.failures], stored, answers)
+    answers = collect(client, args.model, cases, 1 if hosted else args.parallel)
+    stored, summary = score(cases, answers)
+    entry = {"model": args.model, "date": date.today().isoformat(), "versions": versions(args.split), **summary}
+    if not hosted and not args.no_speed:
+        entry["speed"] = {"default": client.speed()}
+        entry.update(client.describe())
+        if args.cpu_speed:
+            entry["speed"]["cpu"] = client.speed(num_gpu=0)
+            entry["cpu_ram_gb"] = runner_ram_gb()
+        entry["hardware"] = args.hardware or hardware()
+    save(entry)
+    for split, counts in summary.items():
+        print(args.model, split, {key: counts[key] for key in (*OUTCOMES, "altered", "invalid", "total")})
+    if args.failures:
+        print_failures([c for c in cases if c["split"] == args.failures], stored, answers)
 
 
 # --- reporting ---------------------------------------------------------------------------------
 
 def render_report(entries):
-    current = {strategy: versions(strategy) for strategy in (*STRATEGIES, "rules")}
+    current = versions()
     percent = lambda counts, *outcomes: round(100 * sum(counts[o] for o in outcomes) / counts["total"])
     totals = {split: sum(case["split"] == split for case in load_cases()) for split in SPLITS}
     lines = ["# Local model results: schedule time", "",
@@ -400,9 +341,9 @@ def render_report(entries):
              "Each cell shows the share of **correct** cases, then the share of harmful ones: a wrong time or text the user "
              "would see. The rest are missed times, which leave the schedule as the user wrote it. `-` means not measured. "
              "Differences of less than about 10 points can be chance.", "",
-             "| Model | How it is used | "
+             "| Model | "
              + " | ".join(f"{title} ({totals[split]} cases)" for split, title in SPLIT_TITLES.items()) + " |",
-             "|---|---|" + "---:|" * len(SPLIT_TITLES)]
+             "|---|" + "---:|" * len(SPLIT_TITLES)]
     stale = False
 
     def cell(entry, split):
@@ -410,31 +351,29 @@ def render_report(entries):
         if split not in entry:
             return "-"
         counts = entry[split]
-        old = entry["versions"].get(split) != current[entry["strategy"]][split]
+        old = entry["versions"].get(split) != current[split]
         stale |= old
         return (f"**{percent(counts, 'correct')}%**, {percent(counts, 'wrong_time', 'wrong_text')}% harmful"
                 + (" †" if old else ""))
 
-
     def name(entry):
         if entry["model"].startswith(PRODUCTION_MODEL):
             return f"**{entry['model']} via Gemini API (in use today)**"
-        return entry["model"].split("/")[-1] if entry["model"] != "rules" else "-"
+        return entry["model"].split("/")[-1]
 
     entries = sorted(entries, key=lambda e: ([-percent(e[s], "correct") if s in e else 1 for s in SPLIT_TITLES], e["model"]))
     for e in entries:
-        cells = [name(e), STRATEGY_TITLES[e["strategy"]], *(cell(e, split) for split in SPLIT_TITLES)]
-        lines.append("| " + " | ".join(cells) + " |")
+        lines.append("| " + " | ".join((name(e), *(cell(e, split) for split in SPLIT_TITLES))) + " |")
     if stale:
-        lines += ["", "† The cases, the prompt or the rules changed since. Run it again before comparing."]
+        lines += ["", "† The cases or the prompt changed since. Run it again before comparing."]
     fields = {"disk_gb": "Download, GB", "loaded_gb": "Memory when loaded, GB", "cpu_ram_gb": "Memory without a GPU, GB"}
     measured = [e for e in entries if "speed" in e]
     if measured:
         lines += ["", "## Size and speed", "",
-                  "| Model | How it is used | Parameters | Quantization | " + " | ".join(fields.values())
-                  + " | Seconds per call | Seconds per call without a GPU |", "|---|---|---:|---|" + "---:|" * 5]
+                  "| Model | Parameters | Quantization | " + " | ".join(fields.values())
+                  + " | Seconds per call | Seconds per call without a GPU |", "|---|---:|---|" + "---:|" * 5]
         for e in measured:
-            cells = [name(e), STRATEGY_TITLES[e["strategy"]], *(e.get(key) or "-" for key in ("params", "quantization", *fields)),
+            cells = [name(e), *(e.get(key) or "-" for key in ("params", "quantization", *fields)),
                      e["speed"].get("default", "-"), e["speed"].get("cpu", "-")]
             lines.append("| " + " | ".join(map(str, cells)) + " |")
     machines = sorted({e["hardware"] for e in entries if "hardware" in e})
@@ -445,9 +384,8 @@ def render_report(entries):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("model", help='Ollama model name, or "rules" for the baseline without a model')
+    parser.add_argument("model", help="name of the model in Ollama or behind --openai-url")
     parser.add_argument("--quick", action="store_true", help="only print a rough score from 30 cases")
-    parser.add_argument("--strategy", nargs="+", choices=STRATEGIES, default=STRATEGIES)
     parser.add_argument("--split", nargs="+", choices=SPLITS, default=SPLITS, help="score only these cases")
     parser.add_argument("--url", default="http://localhost:11434", help="Ollama server")
     parser.add_argument("--parallel", type=int, default=4, help="concurrent scoring calls; speed is always sequential")
