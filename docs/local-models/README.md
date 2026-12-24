@@ -47,7 +47,7 @@ It counts as ready when it passes all of this. The limits were set before the `s
 
 A model that learns answers by heart looks good on phrases like its training phrases and fails on others. These sets show the difference. Training phrases that resemble any test case are dropped before training.
 
-The training phrases have two rounds in `phrases.jsonl`: the first 2,557 cover ways to write a time, the 2,510 after them the lives of 60 invented people, none of whom appears in a test. A second reader who did not see the answers gave the same ones for the 1,260 phrases checked that way.
+The training phrases have two rounds in `phrases.jsonl`: the first 2,557 cover ways to write a time, the 2,509 after them the lives of 60 invented people, none of whom appears in a test. Second readers who did not see the answers labelled 1,680 of these. They differed on one, which was removed.
 
 | Set | Cases | Who wrote it | Use |
 |---|---:|---|---|
