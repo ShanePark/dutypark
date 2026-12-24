@@ -34,6 +34,7 @@ Percentages are correct answers unless they say "harmful", which is a wrong time
 | 2026-12-24 | Test with entries by [other writers and with changed times](#does-it-read-or-repeat) | Same trained model: `validation` 98.6% → `check` 97.3%, changed times 95.9%, time removed 100% | It reads the entry and does not repeat what it learned. `check` replaces `validation` for choosing, because it is harder |
 | 2026-12-24 | One answer with four lines (`chain`) against [the bare result](#chain-or-single) (`single`), both trained | `check`: 97.1% → 97.3%. Changed times: 97.4% → 98.5% of 1,032 | Keep `chain`: never worse, and better when the time does not fit the activity |
 | 2026-12-24 | [Convert to one file](#as-one-file-on-a-cpu-server) of 1.4 GB (Q4_K_M) for a CPU server | `check`: 97.3% → 96.8%, 587 of 595 answers the same. Median 1.1 s per entry on 4 cores | Good enough to run without a GPU |
+| 2026-12-24 | [Twice as many phrases](#more-phrases), 2,557 → 5,066, about the lives of 60 more people | `check`: 97.3% → 98.0% (chance is possible, p = 0.48). Changed times: 95.9% → **93.0%**, harmful 2.3% → 6.7% | More of the same is not enough: it now trusts the activity more than a written `am`. Write phrases in which the hour is not the usual one |
 
 ## How the work was split between model and code
 
@@ -346,6 +347,24 @@ The adapter is added to the base model, and the result is rounded to Q4_K_M with
 - 1.1 s per entry (median), 1.6 s for the slowest 5%, 2.0 s at most.
 - 2.4 GB of memory after 40 entries and 4.2 GB after all 595, because the server keeps old prompts. `--cache-ram 0` should stop that; not measured yet.
 - `llama-server` writes the end token `<|eot_id|>` at the end of the answer. A caller has to remove it.
+
+### More phrases
+
+`chain`, seed 0, trained on the first 2,557 phrases and on all 5,066:
+
+| | 2,557 | 5,066 |
+|---|---:|---:|
+| `validation` (284) | 98.6%, 1.1% | 98.6%, 1.1% |
+| `check` (595) | 97.3%, 2.2% | **98.0%, 1.5%** |
+| - entries with a time (348) | 95.7%, 3.4% | 97.1%, 2.0% |
+| - entries unlike any training phrase (556 and 523) | 97.3%, 2.3% | 98.3%, 1.1% |
+| `check-variants`, another time (344) | **95.9%, 2.3%** | 93.0%, 6.7% |
+| `check-variants`, no time or another number (688) | 99.9%, 0.1% | 100%, 0.0% |
+
+- On `check` the second model alone is right 11 times and the first alone 7 times, on all variants 8 and 17 times. Both can be chance, and it is one seed each.
+- The kind of the new mistakes is not chance: all 21 wrong times are the right clock in the wrong half of the day although the entry says it, such as `알바 면접 2am` read as 14:00. `check` alone would not have shown this.
+- The reason is in the phrases. Of 5,066, only 6 write 오전, 오후, am or pm next to an hour between 22:00 and 06:00. The activity predicts the written half nearly everywhere, so the model can skip reading it, and more phrases of this kind made the habit stronger.
+- The answer is not to add changed times to the training. That would train for the test and end its use as a warning. Instead three writers got the task of describing people for whom such hours are normal: night workers, people who deal with other time zones, and crowded everyday entries.
 
 ## All scores of the removed approaches
 
