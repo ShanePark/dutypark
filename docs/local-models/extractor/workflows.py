@@ -243,10 +243,10 @@ def load(name):
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()] if path.exists() else []
 
 
-def training():
-    """phrases.jsonl without the ones that resemble something a model is tested with."""
+def training(first=None):
+    """phrases.jsonl, or its first lines, without the ones that resemble something a model is tested with."""
     tests = [bigrams(c["text"]) for c in scored_cases() + [case for name in TESTS for case in load(name)]]
-    return [e for e in load("phrases") if not resembles(e["text"], tests)]
+    return [e for e in load("phrases")[:first] if not resembles(e["text"], tests)]
 
 
 def as_case(entry, split="validation"):

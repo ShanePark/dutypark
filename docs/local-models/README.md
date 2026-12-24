@@ -47,9 +47,11 @@ It counts as ready when it passes all of this. The limits were set before the `s
 
 A model that learns answers by heart looks good on phrases like its training phrases and fails on others. These sets show the difference. Training phrases that resemble any test case are dropped before training.
 
+The training phrases have two rounds in `phrases.jsonl`: the first 2,557 cover ways to write a time, the 2,510 after them the lives of 60 invented people, none of whom appears in a test. A second reader who did not see the answers gave the same ones for the 1,260 phrases checked that way.
+
 | Set | Cases | Who wrote it | Use |
 |---|---:|---|---|
-| `validation` | 284 | The same six AI writers as the training phrases | Choosing. Too easy to show weak spots |
+| `validation` | 284 | The six AI writers of the first 2,557 training phrases | Choosing. Too easy to show weak spots |
 | `check` | 595 | Three other AI writers, as 28 invented people with their month. They knew neither the training phrases nor the test cases, and were not asked for any kind of notation | Choosing, and reading the mistakes |
 | `sealed` | 743 | Three more, as 30 other people | **Only for the finished model.** Nobody reads the mistakes before the work is done |
 | `human` | 399 | People: Korean voice commands from [MASSIVE 1.1](https://github.com/alexa/massive) (CC BY 4.0) and booking dialogues from [KLUE WoS 1.1](https://github.com/KLUE-benchmark/KLUE) (CC BY-SA 4.0), with a clock time or another number. Texts unchanged, times normalised | **Only for the finished model.** Another style than a calendar, so it shows whether the model knows times or only our phrases |

@@ -304,6 +304,7 @@ def main():
     parser.add_argument("--cut", type=float, default=0, help="compare: keep entries unchanged when the model is less sure than this")
     parser.add_argument("--again", action="store_true", help="repeat runs that are already there")
     parser.add_argument("--seeds", type=int, nargs="+", default=[0])
+    parser.add_argument("--phrases", type=int, help="train on the first ones only, to see what more of them bring")
     parser.add_argument("--epochs", type=int, default=3)
     parser.add_argument("--batch", type=int, default=8)
     parser.add_argument("--rate", type=float, default=2e-4)
@@ -316,7 +317,7 @@ def main():
     if args.command == "train":
         for seed in args.seeds:
             for workflow in args.workflows:
-                train(args.base, workflows.training(), workflow, args.levels[0], seed, args)
+                train(args.base, workflows.training(args.phrases), workflow, args.levels[0], seed, args)
     else:
         {"ask": ask, "export": export, "compare": compare}[args.command](args)
 
