@@ -96,7 +96,7 @@ class WorkflowTest(unittest.TestCase):
     """extractor/: a model answers with the time and the text without it, in one or several requests."""
 
     def entries(self):
-        return workflows.load_phrases() + workflows.SHOTS
+        return workflows.load("phrases") + workflows.load("validation") + workflows.SHOTS
 
     def answer(self, entry):
         """What the app stores when every request is answered correctly."""
@@ -148,11 +148,39 @@ class WorkflowTest(unittest.TestCase):
         texts = [re.sub(r"\s", "", e["text"]) for e in self.entries()]
         self.assertEqual(len(texts), len(set(texts)))
         scored = [workflows.bigrams(case["text"]) for case in workflows.scored_cases()]
-        for e in self.entries():
+        for e in workflows.training() + workflows.load("validation") + workflows.SHOTS:
             self.assertFalse(workflows.resembles(e["text"], scored), e)
+        for e in self.entries():
             self.assertEqual(1, len({e["start"] is None, e["end"] is None, e["content"] is None}), e)
             if e["start"]:
                 self.assertEqual((self.answer(e), False), workflows.store(e["text"], workflows.pair(e["start"], e["end"]), e["content"]), e)
+
+    def test_nothing_that_resembles_a_test_is_used_for_training(self):
+        tests = [workflows.bigrams(case["text"]) for name in workflows.TESTS for case in workflows.load(name)]
+        self.assertFalse([e for e in workflows.training() + workflows.SHOTS if workflows.resembles(e["text"], tests)])
+
+    def test_new_cases_are_unique_and_only_delete(self):
+        for name in workflows.TESTS:
+            cases = workflows.load(name)
+            self.assertEqual(len(cases), len({re.sub(r"\s", "", c["text"]) for c in cases}), name)
+            for c in cases:
+                self.assertLessEqual(len(c["text"]), 50)
+                for start, end in c["times"] or ():
+                    self.assertRegex(f"{start} {end}", r"^([01]\d|2[0-3]):[0-5]\d ([01]\d|2[0-3]):[0-5]\d$", name)
+                    self.assertLessEqual(start, end, name)
+                self.assertFalse(any(benchmark.is_altered(c["text"], content) for content in c.get("contents") or ()), name)
+
+    def test_variants_change_the_time_and_nothing_else(self):
+        for text, content in (("장모님 7시 저녁 약속", "장모님 저녁 약속"), ("도배 견적 오전 10시 ~ 1시", "도배 견적"), ("14:00 1:1 면담", "1:1 면담")):
+            new, none, number = workflows.variants(case(text, [["19:00", "19:00"]], [content]))
+            self.assertEqual((content, None), (none["text"], none["times"]))
+            self.assertIsNone(number["times"])
+            (start, end), words = new["times"][0], set(content.split())
+            self.assertLessEqual(start, end)
+            self.assertLessEqual(words, set(new["text"].split()))
+            self.assertLessEqual(words, set(number["text"].split()))
+        self.assertEqual([], workflows.variants(case("야식타임10시반", [["22:30", "22:30"]], ["야식타임"])))  # nothing to swap
+        self.assertEqual([], workflows.variants(case("3층 카페")))
 
     def test_prompts_show_no_scored_case(self):
         cases = {re.sub(r"\s", "", case["text"]) for case in workflows.scored_cases()}

@@ -5,6 +5,7 @@ is there a time, which clock time, AM or PM, and the text without the time. No r
 adds 12 hours for 오후 and refuses text that the model invented."""
 import functools
 import json
+import random
 import re
 import sys
 from pathlib import Path
@@ -13,6 +14,8 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 import benchmark
 
+# check: may be read to find weak spots. sealed and human: scored when the work is finished, never read before.
+TESTS = ("check", "sealed", "human")
 NOTHING, EXISTS = "없음", "있음"
 CLOCK = r"(?:[01]?\d|2[0-3]):[0-5]\d"
 RANGE = re.compile(rf"(?<![\d:])({CLOCK})(?:\s*[~-]\s*({CLOCK}))?(?![\d:])")
@@ -233,11 +236,63 @@ def scored_cases():
     return benchmark.load_cases() + [{"split": "notations", "category": e["kind"], **e} for e in extra]
 
 
-def load_phrases():
-    return [json.loads(line) for line in (HERE / "phrases.jsonl").read_text(encoding="utf-8").splitlines()]
+def load(name):
+    path = HERE / f"{name}.jsonl"
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()] if path.exists() else []
+
+
+def training():
+    """phrases.jsonl without the ones that resemble something a model is tested with."""
+    tests = [bigrams(c["text"]) for c in scored_cases() + [case for name in TESTS for case in load(name)]]
+    return [e for e in load("phrases") if not resembles(e["text"], tests)]
 
 
 def as_case(entry, split="validation"):
     timed = entry["start"] is not None
     return {"split": split, "category": entry.get("theme", ""), "text": entry["text"], "times": [[entry["start"], entry["end"]]] if timed else None,
             "contents": [benchmark.tidy(entry["content"])] if timed else None}
+
+
+def variants(case):
+    """The case with another time, without its time and with another number in its place. A model that learned answers by
+    heart, or guesses the time from the activity, fails here. The labels follow from the edit."""
+    text, rng = case["text"], random.Random(case["text"])
+    for content in case["contents"] or ():
+        words = text.split(" ")
+        # The time has to stand alone between spaces, so that something else can take its place.
+        for i in range(len(words)):
+            for j in range(i + 1, len(words) + 1):
+                rest = words[:i] + words[j:]
+                if rest and benchmark.tidy(" ".join(rest)) == content:
+                    written, *times = rng.choice(CLOCKS)(rng)
+                    place = lambda new: " ".join(words[:i] + [new] + words[j:])
+                    return [{"split": "new time", "category": "", "text": place(written), "times": [times], "contents": [content]},
+                            {"split": "no time", "category": "", "text": content, "times": None, "contents": None},
+                            {"split": "other number", "category": "", "text": place(rng.choice(NUMBERS)), "times": None, "contents": None}]
+    return []
+
+
+def _at(hour, minute=0):
+    return f"{hour:02d}:{minute:02d}"
+
+
+def _halved(rng, form, minute=0, word=None):
+    hour, half = rng.randint(1, 11), rng.choice(("오전", "오후"))
+    time = _at(hour + 12 * (half == "오후"), minute)
+    return form.format(half=(word or {}).get(half, half), hour=hour, minute=minute), time, time
+
+
+def _range(rng):
+    first = rng.randint(1, 8)
+    last = first + rng.randint(1, 3)
+    return f"오후 {first}시~{last}시", _at(first + 12), _at(last + 12)
+
+
+def _digital(rng):
+    hour, minute = rng.randint(13, 23), rng.choice((0, 10, 20, 30, 40, 50))
+    return _at(hour, minute), _at(hour, minute), _at(hour, minute)
+
+
+CLOCKS = (lambda r: _halved(r, "{half} {hour}시"), lambda r: _halved(r, "{half}{hour}시{minute}분", r.choice((10, 20, 40, 50))),
+          lambda r: _halved(r, "{half} {hour}시반", 30), lambda r: _halved(r, "{hour}{half}", word={"오전": "am", "오후": "pm"}), _digital, _range)
+NUMBERS = ("3시간", "2명", "40분간", "5층", "8월 3일", "7만원", "2주차", "4번째", "10km", "D-7", "3개", "12호")

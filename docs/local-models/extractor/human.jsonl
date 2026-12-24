@@ -1,0 +1,399 @@
+{"source": "massive", "id": "test-2334", "text": "내일 아침 여섯 시 에 알람 추가해줘", "times": [["06:00", "06:00"]]}
+{"source": "massive", "id": "test-1982", "text": "오전 여섯 시 삼십 분 에 알람 설정해", "times": [["06:30", "06:30"]]}
+{"source": "massive", "id": "test-3694", "text": "내일 오전 다섯 시 삼십 분 으로 알람 맞춰줘", "times": [["05:30", "05:30"]]}
+{"source": "massive", "id": "dev-8311", "text": "오후 두시 수요일마다 알림 설정", "times": [["14:00", "14:00"]]}
+{"source": "massive", "id": "dev-8655", "text": "부산 대연동 진호의 졸업 오월 오일 오후 세 시 시작 이벤트 추가해", "times": [["15:00", "15:00"]]}
+{"source": "massive", "id": "dev-8487", "text": "수요일 오전 아홉시 박선생님 사무실 에서 예약 추가해줘", "times": [["09:00", "09:00"]]}
+{"source": "massive", "id": "test-8570", "text": "내일 오후 두시 이벤트 내가 바쁜 거 표시해 줘", "times": [["14:00", "14:00"]]}
+{"source": "massive", "id": "test-7863", "text": "오늘 오후 다섯시 저녁식사 시작하는 거 리마인더해 줘", "times": [["17:00", "17:00"]]}
+{"source": "massive", "id": "test-5082", "text": "오전 여섯 시 새 알람", "times": [["06:00", "06:00"]]}
+{"source": "massive", "id": "test-6856", "text": "내일 오전 열시 미팅 관련해서 리마인더 알림 보내줘", "times": [["10:00", "10:00"]]}
+{"source": "massive", "id": "dev-9049", "text": "화요일 오후 네 시 알람 설정", "times": [["16:00", "16:00"]]}
+{"source": "massive", "id": "dev-5793", "text": "택시 라는 이름의 알람 을 오늘 저녁 다섯 시 정각 으로 설정해줘", "times": [["17:00", "17:00"]]}
+{"source": "massive", "id": "dev-4198", "text": "오전 네 시 로 맞춘 알람 삭제", "times": [["04:00", "04:00"]]}
+{"source": "massive", "id": "test-174", "text": "목요일 오전 일곱시 로 기상 설정해줘", "times": [["07:00", "07:00"]]}
+{"source": "massive", "id": "test-6083", "text": "오늘 오전 열시 에 알람 생성", "times": [["10:00", "10:00"]]}
+{"source": "massive", "id": "test-5902", "text": "오전 여섯시에 알람 있어", "times": [["06:00", "06:00"]]}
+{"source": "massive", "id": "test-8387", "text": "오후 여덟 시 세탁소 리마인드 설정해", "times": [["20:00", "20:00"]]}
+{"source": "massive", "id": "test-6936", "text": "오전 아홉시 약 먹으라고 리마인더 해 줘", "times": [["09:00", "09:00"]]}
+{"source": "massive", "id": "dev-8253", "text": "매일 오전 다섯 시 에 일어나야 한다는 리마인더 설정", "times": [["05:00", "05:00"]]}
+{"source": "massive", "id": "test-6819", "text": "오늘밤 아홉시에 재즈바 밴드 연주 잘 하는 팀 오나", "times": [["21:00", "21:00"]]}
+{"source": "massive", "id": "dev-4318", "text": "열 시 에 나를 깨워줘", "times": [["10:00", "10:00"], ["22:00", "22:00"]]}
+{"source": "massive", "id": "dev-5567", "text": "오월 이십 오일 오후 다섯시 에 알람 맞춰", "times": [["17:00", "17:00"]]}
+{"source": "massive", "id": "dev-6741", "text": "내 달력에 매일 오전 열시 회의 추가해", "times": [["10:00", "10:00"]]}
+{"source": "massive", "id": "dev-536", "text": "오후 세 시 알람 만들어줘", "times": [["15:00", "15:00"]]}
+{"source": "massive", "id": "dev-8207", "text": "아침 열시부터 열두시 사이 무슨 일이 있어", "times": [["10:00", "12:00"]]}
+{"source": "massive", "id": "dev-8578", "text": "오늘 여덟시부터 열시까지 무슨 회의 있어", "times": [["08:00", "10:00"], ["20:00", "22:00"]]}
+{"source": "massive", "id": "test-1205", "text": "오후 세 시 알람 비활성화", "times": [["15:00", "15:00"]]}
+{"source": "massive", "id": "dev-2672", "text": "오전 여섯 시와 아홉 시 사이 아침 시간으로 설정된 알람이 몇 개 있어", "times": [["06:00", "09:00"]]}
+{"source": "massive", "id": "test-6897", "text": "칠일 저녁 다섯시에 지현 데려오기 리마인드해 줘", "times": [["17:00", "17:00"]]}
+{"source": "massive", "id": "dev-4694", "text": "오후 열시 로 알람 맞춰주세요", "times": [["22:00", "22:00"]]}
+{"source": "massive", "id": "test-7152", "text": "매일 열두시 삼십분 점심 설정해", "times": [["12:30", "12:30"]]}
+{"source": "massive", "id": "test-8414", "text": "금요일 오후 다섯시에 이준이와 저녁 가라고 다시 알려줘", "times": [["17:00", "17:00"]]}
+{"source": "massive", "id": "dev-8133", "text": "오후 세시 주호 데리러 가는 리마인더 설정", "times": [["15:00", "15:00"]]}
+{"source": "massive", "id": "dev-8697", "text": "삼월 이십일일 열시에 재호랑 미팅 추가", "times": [["10:00", "10:00"], ["22:00", "22:00"]]}
+{"source": "massive", "id": "dev-7631", "text": "매주 금요일 열두 시 정각 기도 설정해", "times": [["00:00", "00:00"], ["12:00", "12:00"]]}
+{"source": "massive", "id": "dev-9171", "text": "다음 토요일 오전 열시 달력 항목 생성해 줘", "times": [["10:00", "10:00"]]}
+{"source": "massive", "id": "test-3761", "text": "오전 여덟 시 에 깨워줘", "times": [["08:00", "08:00"]]}
+{"source": "massive", "id": "test-8765", "text": "달력에 오늘 아홉시에 김밥천국에서 저녁식사라고 적어줘", "times": [["21:00", "21:00"]]}
+{"source": "massive", "id": "test-7039", "text": "다음 화요일 오전 열한시 수진 하고 미팅 설정해", "times": [["11:00", "11:00"]]}
+{"source": "massive", "id": "test-6909", "text": "오후 한시에서 세시 사이에 무슨 일 있어", "times": [["13:00", "15:00"]]}
+{"source": "massive", "id": "dev-6920", "text": "삼월 육일 오전 열한시 친목회 알림 세팅해", "times": [["11:00", "11:00"]]}
+{"source": "massive", "id": "test-59", "text": "오전 일곱시에 알람 취소해줘", "times": [["07:00", "07:00"]]}
+{"source": "massive", "id": "test-5623", "text": "오전 열 시 알람", "times": [["10:00", "10:00"]]}
+{"source": "massive", "id": "test-560", "text": "오전 여덟 시 알람 꺼줘", "times": [["08:00", "08:00"]]}
+{"source": "massive", "id": "test-3161", "text": "내일 오전 여섯 시 에 알람 있나", "times": [["06:00", "06:00"]]}
+{"source": "massive", "id": "dev-7169", "text": "올리 매주 목요일 오후 두시 에 내 치료사 볼거야", "times": [["14:00", "14:00"]]}
+{"source": "massive", "id": "dev-8446", "text": "다음 주 오늘 다섯 시 도서관 가는 거 리마인드해 줘", "times": [["05:00", "05:00"], ["17:00", "17:00"]]}
+{"source": "massive", "id": "test-8562", "text": "오늘 오후 두시 미팅 삭제해", "times": [["14:00", "14:00"]]}
+{"source": "massive", "id": "dev-8479", "text": "오후 다섯 시 회의 리마인더 설정해", "times": [["17:00", "17:00"]]}
+{"source": "massive", "id": "dev-6939", "text": "내일 오전 열 시 회의 에 대해 알려줘", "times": [["10:00", "10:00"]]}
+{"source": "massive", "id": "test-612", "text": "다음 토요일 오전 여덟 시 에 기상 알람 울려주시겠어요", "times": [["08:00", "08:00"]]}
+{"source": "massive", "id": "test-6901", "text": "내일 오전 열시 미팅 알려줘", "times": [["10:00", "10:00"]]}
+{"source": "massive", "id": "test-5365", "text": "알람 오전 여섯 시 로 설정해줘", "times": [["06:00", "06:00"]]}
+{"source": "massive", "id": "test-7902", "text": "내일 오후 두시 나와 지훈 의 미팅 설정해", "times": [["14:00", "14:00"]]}
+{"source": "massive", "id": "test-7181", "text": "내가 미팅 할 시간이 있도록 목요일 오전 여섯시 에 깨워줘", "times": [["06:00", "06:00"]]}
+{"source": "massive", "id": "dev-562", "text": "오전 여덟 시 알람 삭제해줘", "times": [["08:00", "08:00"]]}
+{"source": "massive", "id": "test-8474", "text": "내일 오후 두 시 명촌동 일이삼 장소에서 진희의 생일 파티 달력에 추가해", "times": [["14:00", "14:00"]]}
+{"source": "massive", "id": "test-6836", "text": "내일 여섯시 미팅 리마인드해 줘", "times": [["06:00", "06:00"], ["18:00", "18:00"]]}
+{"source": "massive", "id": "test-8553", "text": "내 캘린더에서 지민이와 오전 아홉시 미팅 추가해", "times": [["09:00", "09:00"]]}
+{"source": "massive", "id": "dev-8463", "text": "오늘 오후 한 시 내 달력 이벤트 삭제해", "times": [["13:00", "13:00"]]}
+{"source": "massive", "id": "test-6865", "text": "내일 열시 미팅 관해서 알림 설정해", "times": [["10:00", "10:00"], ["22:00", "22:00"]]}
+{"source": "massive", "id": "test-3986", "text": "오전 여섯시 알람 설정해줘", "times": [["06:00", "06:00"]]}
+{"source": "massive", "id": "test-8882", "text": "오늘 여섯 시 진영 과의 회의 알람 만들어줘", "times": [["06:00", "06:00"], ["18:00", "18:00"]]}
+{"source": "massive", "id": "test-6761", "text": "오전 아홉시 내 달력에서 미팅 삭제해", "times": [["09:00", "09:00"]]}
+{"source": "massive", "id": "dev-8078", "text": "오후 한시 뽀삐애견샵 가서 개를 데려오기 리마인더 보내 줘", "times": [["13:00", "13:00"]]}
+{"source": "massive", "id": "dev-6841", "text": "내일 오후 아홉시 무슨 미팅 있어", "times": [["21:00", "21:00"]]}
+{"source": "massive", "id": "dev-4317", "text": "내일 아침 정각 열 시 에 알람 맞춰줘", "times": [["10:00", "10:00"]]}
+{"source": "massive", "id": "test-7660", "text": "오늘 오후 세시 약속 모두 취소하고 그 세부내용 알려줘", "times": [["15:00", "15:00"]]}
+{"source": "massive", "id": "test-9155", "text": "금요일 세시 치과 예약 잡아줘", "times": [["15:00", "15:00"]]}
+{"source": "massive", "id": "dev-8592", "text": "내일 오후 두시 리마인드해 줘", "times": [["14:00", "14:00"]]}
+{"source": "massive", "id": "test-2166", "text": "내일 아침 여섯 시 에 알람 설정해", "times": [["06:00", "06:00"]]}
+{"source": "massive", "id": "test-8868", "text": "매주 화요일 오전 열시 에 엄마에게 전화하라고 알려줘", "times": [["10:00", "10:00"]]}
+{"source": "massive", "id": "test-8300", "text": "삼월 십팔일 오후 다섯 시부터 오후 여섯 시 이벤트 저장해", "times": [["17:00", "18:00"]]}
+{"source": "massive", "id": "dev-610", "text": "내일 오전 여섯 시 에 일어나고 싶어요", "times": [["06:00", "06:00"]]}
+{"source": "massive", "id": "dev-7184", "text": "토요일 오후 열시 에 민지 생일 가고 싶어", "times": [["22:00", "22:00"]]}
+{"source": "massive", "id": "dev-4693", "text": "오전 다섯 시 알람 설정해줘", "times": [["05:00", "05:00"]]}
+{"source": "massive", "id": "test-8824", "text": "십구일 오후 두시 일정이 뭐가 있어", "times": [["14:00", "14:00"]]}
+{"source": "massive", "id": "test-8525", "text": "세시에서 다섯시 미팅 리마인더", "times": [["03:00", "05:00"], ["15:00", "17:00"]]}
+{"source": "massive", "id": "test-8880", "text": "내일 오전 아홉시 미팅 리마인더 설정", "times": [["09:00", "09:00"]]}
+{"source": "massive", "id": "test-5635", "text": "나 아침 여섯 시 에 일어나야 한다는 점 명심해", "times": [["06:00", "06:00"]]}
+{"source": "massive", "id": "dev-6827", "text": "내일 밤 아홉시 규진이와 만나기 추가했어", "times": [["21:00", "21:00"]]}
+{"source": "massive", "id": "dev-3463", "text": "내일 오전 일곱 시 에 기상 알람 설정해줘", "times": [["07:00", "07:00"]]}
+{"source": "massive", "id": "test-4319", "text": "나는 내일 열 시 에 일어나야 해", "times": [["10:00", "10:00"], ["22:00", "22:00"]]}
+{"source": "massive", "id": "test-7559", "text": "오늘밤 오후 여덟 시 드라이클리닝한 옷 찾아오기 리마인드해 줘", "times": [["20:00", "20:00"]]}
+{"source": "massive", "id": "test-6744", "text": "내일 오전 열시 남준 하고 미팅 설정해", "times": [["10:00", "10:00"]]}
+{"source": "massive", "id": "dev-4094", "text": "오전 여덟시 에 알람 켜줘", "times": [["08:00", "08:00"]]}
+{"source": "massive", "id": "test-8741", "text": "오후 두 시로 알람 맞춰", "times": [["14:00", "14:00"]]}
+{"source": "massive", "id": "test-7606", "text": "내일 세 시 에 진호 랑 만나기", "times": [["03:00", "03:00"], ["15:00", "15:00"]]}
+{"source": "massive", "id": "test-2564", "text": "다음 금요일 오전 여섯시 삼십분 에 알람 맞춰주세요", "times": [["06:30", "06:30"]]}
+{"source": "massive", "id": "test-7808", "text": "목요일 열한시 엄마 미용실", "times": [["11:00", "11:00"]]}
+{"source": "massive", "id": "test-7503", "text": "금요일 오후 한시 그 미팅 서울 어디서 있어", "times": [["13:00", "13:00"]]}
+{"source": "massive", "id": "dev-8434", "text": "내 달력에서 오후 한시 행사 삭제해", "times": [["13:00", "13:00"]]}
+{"source": "massive", "id": "dev-7052", "text": "이번 토요일 오후 두시 에서 네시 사이에 무슨 일 있어", "times": [["14:00", "16:00"]]}
+{"source": "massive", "id": "dev-885", "text": "알람 설정 오전 여덟시", "times": [["08:00", "08:00"]]}
+{"source": "massive", "id": "dev-7675", "text": "오늘 오전 네시 미팅 있는 거 리마인드해 줘", "times": [["04:00", "04:00"]]}
+{"source": "massive", "id": "test-7046", "text": "이십 일일 일곱시 동창 모임 추가해", "times": [["07:00", "07:00"], ["19:00", "19:00"]]}
+{"source": "massive", "id": "test-7292", "text": "내 달력에 내일 저녁 네시부터 여섯시까지 나 시간이 없다고 표시해줘", "times": [["16:00", "18:00"]]}
+{"source": "massive", "id": "test-7520", "text": "매일 오후 두시 점심 리마인드해줘", "times": [["14:00", "14:00"]]}
+{"source": "massive", "id": "dev-173", "text": "내일 오전 여섯 시 알람 설정", "times": [["06:00", "06:00"]]}
+{"source": "massive", "id": "test-8436", "text": "삼월 수요일마다 오후 열두시 점심 회의 설정해", "times": [["12:00", "12:00"]]}
+{"source": "massive", "id": "dev-7703", "text": "올리야 내일 아침 열시에 미팅 있다고 알려줘", "times": [["10:00", "10:00"]]}
+{"source": "massive", "id": "test-2957", "text": "오전 열 시 알람이 있나", "times": [["10:00", "10:00"]]}
+{"source": "massive", "id": "test-3398", "text": "오후 다섯 시 로 내 알람 설정해주세요", "times": [["17:00", "17:00"]]}
+{"source": "massive", "id": "dev-7474", "text": "나하고 선수들 하고 내일 저녁 일곱 시 회의 잡는 거 기억해 줘", "times": [["19:00", "19:00"]]}
+{"source": "massive", "id": "dev-895", "text": "수요일 오전 여섯 시 알람 꺼", "times": [["06:00", "06:00"]]}
+{"source": "massive", "id": "test-8598", "text": "오후 여섯시 공항으로 민준이 픽업 알려줘", "times": [["18:00", "18:00"]]}
+{"source": "massive", "id": "test-4930", "text": "오늘 오후 세 시 삼십 분 알람 켜줘", "times": [["15:30", "15:30"]]}
+{"source": "massive", "id": "dev-232", "text": "아침 여섯 시 알람 설정", "times": [["06:00", "06:00"]]}
+{"source": "massive", "id": "test-8568", "text": "화요일 오전 열한시 지훈이랑 희수 같이 브런치 초대 보내줄래", "times": [["11:00", "11:00"]]}
+{"source": "massive", "id": "test-8642", "text": "오늘 오후 네시 내 리마인더 목록에 전화 회의 추가해", "times": [["16:00", "16:00"]]}
+{"source": "massive", "id": "test-5568", "text": "다음 일요일 오전 아홉 시 알람 설정", "times": [["09:00", "09:00"]]}
+{"source": "massive", "id": "test-884", "text": "오전 여덟 시 알람 설정", "times": [["08:00", "08:00"]]}
+{"source": "massive", "id": "test-8388", "text": "저녁 여덟 시 빨래하기 리마인더 설정해", "times": [["20:00", "20:00"]]}
+{"source": "massive", "id": "dev-7840", "text": "오늘 오전 여덟시 하고 오후 다섯시 사이에 뭔가 있어", "times": [["08:00", "17:00"]]}
+{"source": "massive", "id": "test-8073", "text": "수요일 오전 열한시 에 영업 회의 일정 잡아", "times": [["11:00", "11:00"]]}
+{"source": "massive", "id": "test-6878", "text": "금요일 오후 두시 반 회계부서 미팅 일정 잡아줘", "times": [["14:30", "14:30"]]}
+{"source": "massive", "id": "dev-3599", "text": "오후 한 시 에 알람 설정해줘", "times": [["13:00", "13:00"]]}
+{"source": "massive", "id": "test-7055", "text": "목요일 오전 열한시 석훈 과의 미팅 일정 잡아", "times": [["11:00", "11:00"]]}
+{"source": "massive", "id": "test-3695", "text": "오늘 세 시 알람 설정해줘", "times": [["03:00", "03:00"], ["15:00", "15:00"]]}
+{"source": "massive", "id": "test-939", "text": "오전 일곱 시 알람 맞춰줘", "times": [["07:00", "07:00"]]}
+{"source": "massive", "id": "test-8415", "text": "화요일 오후 세시 병훈 사무실 미팅 추가해", "times": [["15:00", "15:00"]]}
+{"source": "massive", "id": "test-7549", "text": "세 시 정각 회의 설정해", "times": [["03:00", "03:00"], ["15:00", "15:00"]]}
+{"source": "massive", "id": "test-7044", "text": "오후 다섯시 까지 준비 시작하라고 알려줘", "times": [["17:00", "17:00"]]}
+{"source": "massive", "id": "test-7666", "text": "내일 세시 진우와 미팅 있는 거 표시해줘", "times": [["03:00", "03:00"], ["15:00", "15:00"]]}
+{"source": "massive", "id": "test-8245", "text": "일요일 오전 열한시에 예배라고 알려줘", "times": [["11:00", "11:00"]]}
+{"source": "massive", "id": "dev-2720", "text": "다섯 시 삼십 분 알람 맞춰줘", "times": [["05:30", "05:30"], ["17:30", "17:30"]]}
+{"source": "massive", "id": "test-533", "text": "오전 아홉 시 알람 맞춰줘", "times": [["09:00", "09:00"]]}
+{"source": "massive", "id": "dev-6883", "text": "내일 오후 두시 생일 파티 지워", "times": [["14:00", "14:00"]]}
+{"source": "massive", "id": "dev-3242", "text": "한 시 삼십 분 알람 설정해줄 수 있나요", "times": [["01:30", "01:30"], ["13:30", "13:30"]]}
+{"source": "massive", "id": "dev-9144", "text": "토요일 열두시 약속 리마인드해 줘", "times": [["00:00", "00:00"], ["12:00", "12:00"]]}
+{"source": "massive", "id": "dev-6760", "text": "오후 다섯시 매일 통화 취소해", "times": [["17:00", "17:00"]]}
+{"source": "massive", "id": "dev-8753", "text": "금요일 오후 두시 진료 예약 일정 잡아줘", "times": [["14:00", "14:00"]]}
+{"source": "massive", "id": "test-7767", "text": "이월 사일 오후 두시 서울 광장 연습 달력에 추가해", "times": [["14:00", "14:00"]]}
+{"source": "massive", "id": "test-7319", "text": "오늘 오후 두시부터 네시까지 무슨 일 있어", "times": [["14:00", "16:00"]]}
+{"source": "massive", "id": "test-8781", "text": "나 오후 네시 에 한가해", "times": [["16:00", "16:00"]]}
+{"source": "massive", "id": "dev-534", "text": "오전 열시 에 기상 알람 설정해", "times": [["10:00", "10:00"]]}
+{"source": "massive", "id": "dev-7804", "text": "매일 오전 여덟시 업무에 관한 거 반복 리마인더 설정해", "times": [["08:00", "08:00"]]}
+{"source": "massive", "id": "dev-7260", "text": "내일 오후 세시 미팅 리마인더 설정", "times": [["15:00", "15:00"]]}
+{"source": "massive", "id": "dev-7852", "text": "오늘 밤 오후 다섯시 농구 연습 일정 추가해", "times": [["17:00", "17:00"]]}
+{"source": "massive", "id": "test-6962", "text": "다음 주 토요일 오후 여섯시 나 뭐 해야 하는지 알려줘", "times": [["18:00", "18:00"]]}
+{"source": "massive", "id": "dev-1732", "text": "오늘 오전 열 시 체크아웃 알람 설정", "times": [["10:00", "10:00"]]}
+{"source": "massive", "id": "dev-8160", "text": "화요일 오후 세시 에 지훈 퇴직 모임이 있다고 알려주는 리마인더 설정해", "times": [["15:00", "15:00"]]}
+{"source": "massive", "id": "test-1719", "text": "아침 여섯시 월요일에만 알람 설정해줘", "times": [["06:00", "06:00"]]}
+{"source": "massive", "id": "test-5475", "text": "나 오전 여섯시 에 깨워줘야 해", "times": [["06:00", "06:00"]]}
+{"source": "massive", "id": "dev-6908", "text": "매일 오전 아홉시 리마인더 필요해", "times": [["09:00", "09:00"]]}
+{"source": "massive", "id": "test-1913", "text": "오전 다섯 시 에 깨워줘", "times": [["05:00", "05:00"]]}
+{"source": "massive", "id": "test-7502", "text": "오후 네시에 진수와의 미팅 주제는 뭐야", "times": [["16:00", "16:00"]]}
+{"source": "massive", "id": "test-7768", "text": "이월 사일 오후 두시 용지공원 연습 추가해줘", "times": [["14:00", "14:00"]]}
+{"source": "massive", "id": "test-7916", "text": "오후 여섯시 에 쓰레기 버리러 가라고 알려줘", "times": [["18:00", "18:00"]]}
+{"source": "massive", "id": "test-8674", "text": "오전 아홉시 미팅 어디야", "times": [["09:00", "09:00"]]}
+{"source": "massive", "id": "dev-7164", "text": "오후 네시", "times": [["16:00", "16:00"]]}
+{"source": "massive", "id": "dev-8329", "text": "금요일 오후 세시 미팅 리마인드 설정해", "times": [["15:00", "15:00"]]}
+{"source": "massive", "id": "dev-8425", "text": "오늘 오전 여섯 시 오십오 분 에 무슨 뉴스 있어", "times": [["06:55", "06:55"]]}
+{"source": "massive", "id": "test-3829", "text": "평일 아홉 시에 설정된 알람 삭제해줘", "times": [["09:00", "09:00"], ["21:00", "21:00"]]}
+{"source": "massive", "id": "test-7524", "text": "오늘 오후 다섯시 이십분 회사 미팅 관해서 요한 얼마나 투자할까", "times": [["17:20", "17:20"]]}
+{"source": "massive", "id": "dev-2563", "text": "내일 아침 여덟 시 알람해줘", "times": [["08:00", "08:00"]]}
+{"source": "massive", "id": "test-8466", "text": "수요일 오전 아홉시 회의 있는 거 다시 알려줘", "times": [["09:00", "09:00"]]}
+{"source": "massive", "id": "test-8289", "text": "네 시 오늘의 교수 회의 리마인더 설정해", "times": [["04:00", "04:00"], ["16:00", "16:00"]]}
+{"source": "massive", "id": "dev-5436", "text": "오후 다섯 시 알람 없애줘", "times": [["17:00", "17:00"]]}
+{"source": "massive", "id": "test-4601", "text": "오후 다섯 시에 알려줘", "times": [["17:00", "17:00"]]}
+{"source": "massive", "id": "dev-7239", "text": "오후 여덟시 약 먹으라고 알려줘", "times": [["20:00", "20:00"]]}
+{"source": "massive", "id": "dev-7769", "text": "이월 사일 오후 두시 서울숲 에서 연습 추가", "times": [["14:00", "14:00"]]}
+{"source": "massive", "id": "dev-7108", "text": "오늘 오후 여섯시 에 효주 만나라고 알려줘", "times": [["18:00", "18:00"]]}
+{"source": "massive", "id": "test-6789", "text": "토요일 오후 네시 서윤 하고 미팅 설정해", "times": [["16:00", "16:00"]]}
+{"source": "massive", "id": "test-1675", "text": "화요일 오전 아홉 시 삭제", "times": [["09:00", "09:00"]]}
+{"source": "massive", "id": "test-2288", "text": "아침 여섯 시에 커피 만들어", "times": [["06:00", "06:00"]]}
+{"source": "massive", "id": "dev-12656", "text": "내일 아침 여덟시 에 회사 로 나를 데려다 줄 택시 가 필요해", "times": [["08:00", "08:00"]]}
+{"source": "massive", "id": "dev-1702", "text": "매일 오전 열 시 에서 열한 시 까지 진공 청소기 작동시켜", "times": [["10:00", "11:00"]]}
+{"source": "massive", "id": "dev-12888", "text": "금요일 오전 다섯시 삼십분 에 나를 공항 까지 태워줄 택시 불러줘", "times": [["05:30", "05:30"]]}
+{"source": "massive", "id": "test-12339", "text": "화요일 오전 아홉시 편도 기차 티켓 한장 예매", "times": [["09:00", "09:00"]]}
+{"source": "massive", "id": "test-1703", "text": "청소기 매일 오전 열 시 에서 열 한시 사이에 작동 시켜줘", "times": [["10:00", "11:00"]]}
+{"source": "massive", "id": "dev-1058", "text": "로봇 진공 청소기 오늘 오후 한 시 에 켜 줘", "times": [["13:00", "13:00"]]}
+{"source": "massive", "id": "dev-12149", "text": "올리 이번 금요일 오후 다섯 시 에 대전 으로 가는 k. t. x. 표 좀 예약해줘", "times": [["17:00", "17:00"]]}
+{"source": "massive", "id": "test-8308", "text": "어제 정오 광화문 광장에 뭐에 관한 시위였어", "times": [["12:00", "12:00"]]}
+{"source": "massive", "id": "dev-12464", "text": "내일 아침 여덟 시 에 택시 가 필요한데", "times": [["08:00", "08:00"]]}
+{"source": "massive", "id": "test-4449", "text": "오늘 오후 한 시 에 비가 올까", "times": [["13:00", "13:00"]]}
+{"source": "massive", "id": "test-12905", "text": "오전 아홉 시 에 다음 택시 예약해", "times": [["09:00", "09:00"]]}
+{"source": "massive", "id": "test-4442", "text": "세 시 에 커피 만들어", "times": [["03:00", "03:00"], ["15:00", "15:00"]]}
+{"source": "massive", "id": "test-12244", "text": "한 시 에 영화 보러 가게 택시 한 대 예약해줘", "times": [["01:00", "01:00"], ["13:00", "13:00"]]}
+{"source": "massive", "id": "test-6074", "text": "밤 아홉 시 반 에 안방 조명 꺼 줘", "times": [["21:30", "21:30"]]}
+{"source": "massive", "id": "test-4443", "text": "세 시 에 커피 머신 시작", "times": [["03:00", "03:00"], ["15:00", "15:00"]]}
+{"source": "massive", "id": "test-897", "text": "오후 여섯 시 에 집 조명 주황색 으로 해 줘", "times": [["18:00", "18:00"]]}
+{"source": "massive", "id": "test-12689", "text": "오늘 오전 여덟 시 에 여기서 경기도 군포 로 가는 기차 표 예약해", "times": [["08:00", "08:00"]]}
+{"source": "massive", "id": "test-12127", "text": "일요일 오전 다섯시 기차 타고 서울 가야 해", "times": [["05:00", "05:00"]]}
+{"source": "massive", "id": "test-12240", "text": "다섯시 에 집 으로 갈 때 교통 상황이 어때", "times": [["05:00", "05:00"], ["17:00", "17:00"]]}
+{"source": "massive", "id": "test-3418", "text": "내 커피 머신 이 오전 일곱 시 에 커피 만들도록 설정해줄 수 있어", "times": [["07:00", "07:00"]]}
+{"source": "massive", "id": "dev-9593", "text": "오후 아홉 시 에 내가 좋아하는 방송국 켜", "times": [["21:00", "21:00"]]}
+{"source": "massive", "id": "test-5974", "text": "나 정오 에 약 먹으라고 알람 설정했나", "times": [["12:00", "12:00"]]}
+{"source": "massive", "id": "test-7355", "text": "여섯 시에 찌개 확인하기 알려줘", "times": [["06:00", "06:00"], ["18:00", "18:00"]]}
+{"source": "massive", "id": "test-7057", "text": "수요일 정오에 병수랑 점심 미팅 잡아줘", "times": [["12:00", "12:00"]]}
+{"source": "massive", "id": "dev-8325", "text": "이번 주 매일 정오 시간에 점심 미팅 추가해", "times": [["12:00", "12:00"]]}
+{"source": "massive", "id": "dev-8069", "text": "내일 정오 맛나식당 에서의 점심 일정", "times": [["12:00", "12:00"]]}
+{"source": "massive", "id": "dev-8751", "text": "화요일 정오 미팅", "times": [["12:00", "12:00"]]}
+{"source": "massive", "id": "test-8394", "text": "매일 정오 약 먹으라고 설정", "times": [["12:00", "12:00"]]}
+{"source": "massive", "id": "test-7596", "text": "정오 에 서울 에서 진호 하고 회의 일정 잡아 줘", "times": [["12:00", "12:00"]]}
+{"source": "massive", "id": "test-6937", "text": "정오에 사장님과 점심 리마인더 세팅해", "times": [["12:00", "12:00"]]}
+{"source": "massive", "id": "test-7851", "text": "오늘 정오 미팅 있어", "times": [["12:00", "12:00"]]}
+{"source": "massive", "id": "test-7293", "text": "토요일 한 시간 약속 일정 잡아", "times": null}
+{"source": "massive", "id": "test-8079", "text": "빵 한시간 리마인더 설정해", "times": null}
+{"source": "massive", "id": "test-6959", "text": "미팅 시작 한 시간 전에 알려줘", "times": null}
+{"source": "massive", "id": "dev-6963", "text": "나 내일 아침 미팅 한 시간 전에 리마인드해 줘", "times": null}
+{"source": "massive", "id": "test-6964", "text": "사장님이랑 미팅 한 시간 전에 알려줘", "times": null}
+{"source": "massive", "id": "dev-9190", "text": "한 시간 후에 내 회의 다시 알려줘", "times": null}
+{"source": "massive", "id": "dev-7043", "text": "두 시간 후 알람 설정해줘", "times": null}
+{"source": "massive", "id": "test-7894", "text": "선거 한 시간 후에 업데이트 보여 줘", "times": null}
+{"source": "massive", "id": "dev-8373", "text": "두 시간 뒤에 미팅 새 알람 만들어", "times": null}
+{"source": "massive", "id": "test-8261", "text": "다음 약속 한 시간 전 알림 보내줘", "times": null}
+{"source": "massive", "id": "test-8535", "text": "두 시간 후 나 치과 예약 있는 거 리마인드 해 줄래", "times": null}
+{"source": "massive", "id": "dev-9189", "text": "한 시간 후에 그 회의에 대해 알려줘", "times": null}
+{"source": "massive", "id": "dev-15909", "text": "최근 두 시간 동안 온 이메일을 확인해 줘", "times": null}
+{"source": "massive", "id": "dev-15910", "text": "지난 열두 시간 동안 이메일 받은 거 확인해봐", "times": null}
+{"source": "massive", "id": "test-315", "text": "한 시간 더 조용히 해줘", "times": null}
+{"source": "massive", "id": "test-407", "text": "다음 한 시간 동안 록 음악 틀어줄 수 있어", "times": null}
+{"source": "massive", "id": "test-1666", "text": "지난 여섯 시간 동안의 케이비에스 뉴스는 뭐야", "times": null}
+{"source": "massive", "id": "dev-1664", "text": "지난 여섯 시간 동안 인사이트 아무 뉴스나 찾아줘", "times": null}
+{"source": "massive", "id": "test-16361", "text": "지난 한 시간 동안 새 이메일을 받은 게 있나", "times": null}
+{"source": "massive", "id": "dev-12877", "text": "한 시간 후에 내 현재 위치 로 택시 예약해줘", "times": null}
+{"source": "massive", "id": "test-6064", "text": "한 시간 동안 말하지 말아", "times": null}
+{"source": "massive", "id": "dev-16653", "text": "지난 한 시간 내에 이메일 받은 거 있나", "times": null}
+{"source": "massive", "id": "test-2205", "text": "두시간 동안 음소거", "times": null}
+{"source": "massive", "id": "dev-2834", "text": "한 시간 동안 청소기 돌려주세요", "times": null}
+{"source": "massive", "id": "test-5525", "text": "한 시간 동안 음소거해", "times": null}
+{"source": "massive", "id": "test-17098", "text": "지난 한 시간 동안 온 이메일을 보여줘", "times": null}
+{"source": "massive", "id": "test-12121", "text": "한 시간 반 후 느티마을 가는 택시 예약해줘", "times": null}
+{"source": "massive", "id": "dev-516", "text": "앞으로 한 시간 음소거 부탁해", "times": null}
+{"source": "massive", "id": "dev-8068", "text": "삼월 이십이일 의 토너먼트 세부 사항 말해줘", "times": null}
+{"source": "massive", "id": "test-7397", "text": "앞으로 세 달 뭔가 정해놓은 일정이 있어", "times": null}
+{"source": "massive", "id": "dev-8934", "text": "앞으로 한 주 모든 일정 알려 줘", "times": null}
+{"source": "massive", "id": "dev-6831", "text": "다음 오일 동안 이벤트 모두 삭제해", "times": null}
+{"source": "massive", "id": "test-13178", "text": "여섯 달 안에 한번도 얘기 안 했던 오래된 친구들 연락처 알려줘", "times": null}
+{"source": "massive", "id": "dev-7999", "text": "삼월 칠일 로 일정 잡은 학부모 교사 상담 삭제해주세요", "times": null}
+{"source": "massive", "id": "dev-9040", "text": "칠월 삼일 일정 모두 지워줘", "times": null}
+{"source": "massive", "id": "test-7711", "text": "다른 미팅은 모두 삭제하고 삼월 이일 성호 생일 행사 표시해", "times": null}
+{"source": "massive", "id": "test-7140", "text": "점심 미팅 한 시간 전에 알려줄 리마인더 설정", "times": null}
+{"source": "massive", "id": "test-7199", "text": "한 시간 삼십 이 분 전에 다음 주 백 대 일 에 대한 알림 설정", "times": null}
+{"source": "massive", "id": "test-7563", "text": "내일 회의 한 시간 전에 알려줘", "times": null}
+{"source": "massive", "id": "dev-7381", "text": "이천십칠년 삼월 이십이일 세 번째 일정 확인해주세요", "times": null}
+{"source": "massive", "id": "test-9014", "text": "시월 이십삼일 내 직장동료 와의 회의 에 관한 알림 설정해주세요", "times": null}
+{"source": "massive", "id": "test-8730", "text": "삼월 이십오일 내 미팅 캘린더에 리마인더 세팅해줘", "times": null}
+{"source": "massive", "id": "test-7879", "text": "내 다음 이벤트 세 개 뭐야", "times": null}
+{"source": "massive", "id": "test-7257", "text": "삼십 분 후에 엄마 에게 전화하라고 알려주세요", "times": null}
+{"source": "massive", "id": "test-7258", "text": "한 시간 후에 상사 한테 이메일 보내기 알려줘", "times": null}
+{"source": "massive", "id": "dev-8039", "text": "십분 후에 일하러 가라고 리마인더 설정해주세요", "times": null}
+{"source": "massive", "id": "dev-8619", "text": "매달 십오일 인터넷 요금 내는 거 리마인더 세팅해", "times": null}
+{"source": "massive", "id": "test-8978", "text": "일주일 동안 사장님과 중요한 회의 관련해서 알려줘", "times": null}
+{"source": "massive", "id": "dev-12617", "text": "부산 가는 기차 표 한 장 사는 거에 대한 정보 좀 보내봐", "times": null}
+{"source": "massive", "id": "dev-13892", "text": "어떻게 해야 아이 두명을 바쁘게 할 수 있을지 알려줘", "times": null}
+{"source": "massive", "id": "dev-16588", "text": "세 달 동안 내가 연락안 한 연락처들 삭제해 줘", "times": null}
+{"source": "massive", "id": "test-10019", "text": "오트밀 쿠키 열 두 개 어떻게 굽는지 말해줘", "times": null}
+{"source": "massive", "id": "dev-12715", "text": "지금 당장 나를 태워줄 택시 한 대 불러봐", "times": null}
+{"source": "massive", "id": "dev-3551", "text": "이승환 의 네 번째 앨범 재생", "times": null}
+{"source": "massive", "id": "test-10590", "text": "목록에서 두 번째 줄 삭제", "times": null}
+{"source": "massive", "id": "dev-1569", "text": "아메리카노 한 잔 줘", "times": null}
+{"source": "massive", "id": "test-12377", "text": "카카오택시 한 대 잡아줘", "times": null}
+{"source": "massive", "id": "dev-2936", "text": "두번째 재생 목록 시작해", "times": null}
+{"source": "massive", "id": "test-668", "text": "나는 햄버거 두개랑 콜라 한개 빨리 주문해줘", "times": null}
+{"source": "massive", "id": "dev-6111", "text": "헤이 올리 중국음식점에서 치킨윙과 감자튀김 두 개를 주문해줘", "times": null}
+{"source": "massive", "id": "dev-2693", "text": "커피 한 잔 만들어줘", "times": null}
+{"source": "massive", "id": "dev-12919", "text": "카카오택시 앱 열어서 차 한 대 좀 준비해줘", "times": null}
+{"source": "massive", "id": "test-12340", "text": "이번 주 금요일 기차 표 두 개 예매해줘", "times": null}
+{"source": "massive", "id": "dev-10555", "text": "내 할 일 목록 다섯 번째 항목 체크해줘", "times": null}
+{"source": "massive", "id": "dev-12307", "text": "화요일 에 목포 로 가는 기차 표 두 장 검색해줘", "times": null}
+{"source": "massive", "id": "dev-10532", "text": "내가 만든 마지막 목록 다섯 개가 뭐였어", "times": null}
+{"source": "massive", "id": "dev-12748", "text": "기차 표 한 장 사줘", "times": null}
+{"source": "massive", "id": "dev-3082", "text": "피자 두 판 시켜줘", "times": null}
+{"source": "massive", "id": "dev-3704", "text": "도미노피자에서 큰 피자 두 개와 핫윙 몇 조각 주문해줘", "times": null}
+{"source": "massive", "id": "test-15205", "text": "세 시간마다 페이스북 내 계정 업데이트 해 줘", "times": null}
+{"source": "massive", "id": "dev-12554", "text": "택시 한 대 불러 주면 좋겠어", "times": null}
+{"source": "massive", "id": "test-12162", "text": "기차 표 한 장 예매해줄래", "times": null}
+{"source": "massive", "id": "test-5152", "text": "두 곡 건너뛰어", "times": null}
+{"source": "klue", "id": "wos-v1_dev_00562-t8", "text": "네 그럼 토요일 22:30으로 3명 예약부탁드릴께요.", "times": [["22:30", "22:30"]]}
+{"source": "klue", "id": "wos-v1_dev_00353-t6", "text": "네 그래요. 목요일에 오후 한 5시 반쯤 되나요?", "times": [["17:30", "17:30"]]}
+{"source": "klue", "id": "wos-v1_dev_00487-t4", "text": "네 그러면 거기 5명으로 목요일 23시59분에 예약해 주세요.", "times": [["23:59", "23:59"]]}
+{"source": "klue", "id": "wos-v1_dev_00270-t10", "text": "좋습니다. 여기로 수요일 14시25분에 4명으로 예약해주세요.", "times": [["14:25", "14:25"]]}
+{"source": "klue", "id": "wos-v1_dev_00126-t4", "text": "그럼 6시30분으로 5명 예약 부탁드립니다. 아 그리고 가까운 지하철 좀 알려주세요.", "times": [["06:30", "06:30"], ["18:30", "18:30"]]}
+{"source": "klue", "id": "wos-v1_dev_00922-t2", "text": "네 그럼 거기 오늘 22시에 4명 예약해주세요.", "times": [["22:00", "22:00"]]}
+{"source": "klue", "id": "wos-v1_dev_00139-t10", "text": "좋아요. 목요일 12시 30분으로 3명 예약해주세요. 근데 주차랑 인터넷 되나요?", "times": [["12:30", "12:30"]]}
+{"source": "klue", "id": "wos-v1_dev_00323-t4", "text": "서울 북쪽에 가격은 상관 없어요. 수요일 12:38에 6명 가려구해요. ", "times": [["12:38", "12:38"]]}
+{"source": "klue", "id": "wos-v1_dev_00580-t4", "text": "네 그럼 거기로 금요일 14시에 3명 예약이 가능한가요?", "times": [["14:00", "14:00"]]}
+{"source": "klue", "id": "wos-v1_dev_00174-t4", "text": "그럼 거기에 금요일 15시로 3명 예약해 주세요.", "times": [["15:00", "15:00"]]}
+{"source": "klue", "id": "wos-v1_dev_00894-t6", "text": "내가만약석박이라면 식당 있죠? 거기 월요일 18시 10분에 6명으로 예약 좀 해주세요.", "times": [["18:10", "18:10"]]}
+{"source": "klue", "id": "wos-v1_dev_00787-t2", "text": "괜찮네요 월요일 14:30에 2명 예약해주세요", "times": [["14:30", "14:30"]]}
+{"source": "klue", "id": "wos-v1_dev_00049-t8", "text": "마지막으로요, 엄중식에서 숙소 가는 택시를 예약해야 하는데요. 09:00에 출발할거에요.", "times": [["09:00", "09:00"]]}
+{"source": "klue", "id": "wos-v1_dev_00999-t4", "text": "그럼 화요일 20시 40분으로 2명 예약해주세요.", "times": [["20:40", "20:40"]]}
+{"source": "klue", "id": "wos-v1_dev_00555-t4", "text": "양식당이 미팅 겸 식사하기 좋을것 같은데 화요일 13시40분에 3명 예약해주세요.", "times": [["13:40", "13:40"]]}
+{"source": "klue", "id": "wos-v1_dev_00844-t4", "text": "거기에 토요일 세시 반에 두명 예약해주세요.", "times": [["03:30", "03:30"], ["15:30", "15:30"]]}
+{"source": "klue", "id": "wos-v1_dev_00928-t2", "text": "네네 수요일 10시 40분에 2명이요.", "times": [["10:40", "10:40"], ["22:40", "22:40"]]}
+{"source": "klue", "id": "wos-v1_dev_00224-t2", "text": "네 예약해주세요. 일요일 6시 15분으로 됩니까?", "times": [["06:15", "06:15"], ["18:15", "18:15"]]}
+{"source": "klue", "id": "wos-v1_dev_00205-t0", "text": "안녕하세요. 돼지좋아소조아에 가려고 하는데 토요일 08:30분에 예약될까요? 6명입니다.", "times": [["08:30", "08:30"]]}
+{"source": "klue", "id": "wos-v1_dev_00602-t4", "text": "그리고 숙소로가는 택시를 18시에 예약하려구하거든요. 출발지는 아직 못정했어요. ", "times": [["18:00", "18:00"]]}
+{"source": "klue", "id": "wos-v1_dev_00779-t12", "text": "거기에 월요일 10:23에 다섯명 예약해주세요. ", "times": [["10:23", "10:23"], ["22:23", "22:23"]]}
+{"source": "klue", "id": "wos-v1_dev_00840-t6", "text": "좋아용 같은 날 같은 사람수로 15:56에 예약해주시고 예약번호랑 주소를 알려주세요", "times": [["15:56", "15:56"]]}
+{"source": "klue", "id": "wos-v1_dev_00924-t4", "text": "그럼 거기로 예약 할게요. 월요일 14시반에 총 3명이에요.", "times": [["14:30", "14:30"]]}
+{"source": "klue", "id": "wos-v1_dev_00446-t8", "text": "네 좋아요, 목요일 23시 30분에 10명으로 예약해주세요", "times": [["23:30", "23:30"]]}
+{"source": "klue", "id": "wos-v1_dev_00545-t6", "text": "좋습니다. 토요일에 14:20로 1명 예약될까요?", "times": [["14:20", "14:20"]]}
+{"source": "klue", "id": "wos-v1_dev_00310-t16", "text": "그러면요 식당에서 숙소로 가는 택시 예약 부탁드려요. 9시20분에 식당에서 출발할께요.", "times": [["09:20", "09:20"], ["21:20", "21:20"]]}
+{"source": "klue", "id": "wos-v1_dev_00998-t8", "text": "좋아요. 화요일 11:09에 2명 예약되나요?", "times": [["11:09", "11:09"], ["23:09", "23:09"]]}
+{"source": "klue", "id": "wos-v1_dev_00705-t2", "text": "네 해주세요. 금요일 15시 30분으로 4명이거든요.", "times": [["15:30", "15:30"]]}
+{"source": "klue", "id": "wos-v1_dev_00258-t18", "text": "알겠습니다. 그 다음에 이제 거기에서 04:30에 출발해야하는데 택시 예약도 해주세요.", "times": [["04:30", "04:30"]]}
+{"source": "klue", "id": "wos-v1_dev_00908-t8", "text": "아 그럼 여기로 화요일 11시30분에 4명으로 예약 부탁드립니다.", "times": [["11:30", "11:30"], ["23:30", "23:30"]]}
+{"source": "klue", "id": "wos-v1_dev_00953-t2", "text": "가격은 상관 없어요. 월요일 16시에 갈거에요. ", "times": [["16:00", "16:00"]]}
+{"source": "klue", "id": "wos-v1_dev_00960-t12", "text": "네 그럼 토요일이고 12:00에 4명 입니다.", "times": [["12:00", "12:00"]]}
+{"source": "klue", "id": "wos-v1_dev_00898-t12", "text": "좋아요. 일요일 17시로 5명 예약해주시고 식당에 야외석이 있는지 알려주세요.", "times": [["17:00", "17:00"]]}
+{"source": "klue", "id": "wos-v1_dev_00257-t4", "text": "조아요 금요일에 23시30분으로 1명 예약 해주세요. ", "times": [["23:30", "23:30"]]}
+{"source": "klue", "id": "wos-v1_dev_00209-t2", "text": "목요일 14시에 9명이 가능할까요?", "times": [["14:00", "14:00"]]}
+{"source": "klue", "id": "wos-v1_dev_00162-t8", "text": "수요일 18:25에 한명 예약해주세요. 예약 번호랑 전화번호 알 수 있죠?", "times": [["18:25", "18:25"]]}
+{"source": "klue", "id": "wos-v1_dev_00110-t2", "text": "네 거기로 예약 좀 해주세요. 금요일 15시 52분에 1명이거든요.", "times": [["15:52", "15:52"]]}
+{"source": "klue", "id": "wos-v1_dev_00510-t2", "text": "두부두부두부로 월요일 2시54분에 4명 예약해주세요.", "times": [["02:54", "02:54"], ["14:54", "14:54"]]}
+{"source": "klue", "id": "wos-v1_dev_00979-t2", "text": "그럼 슈크림이돌아왔다레 금요일 08시15분에 한명 예약해주세요.", "times": [["08:15", "08:15"]]}
+{"source": "klue", "id": "wos-v1_dev_00456-t16", "text": "아 좋습니다. 그럼 쟈니스로 예약해주세요. 토요일 23시24분에 7명이 방문 예정입니다.", "times": [["23:24", "23:24"]]}
+{"source": "klue", "id": "wos-v1_dev_00156-t10", "text": "네 그럴게요. 숙소 예약한 날 12시 49분에 2명이네요.", "times": [["12:49", "12:49"]]}
+{"source": "klue", "id": "wos-v1_dev_00739-t10", "text": "좋아요. 같은 날에 같은 사람수로 06:00시에 예약 될까요?", "times": [["06:00", "06:00"]]}
+{"source": "klue", "id": "wos-v1_dev_00629-t6", "text": "좋아요. 월요일에 22시 30분으로 저랑 여자친구 두명이요. ", "times": [["22:30", "22:30"]]}
+{"source": "klue", "id": "wos-v1_dev_00641-t4", "text": "좋아요. 일요일 05:09로 다섯명 예약해주세요. 주류 판매 하나요?", "times": [["05:09", "05:09"]]}
+{"source": "klue", "id": "wos-v1_dev_00877-t2", "text": "이름이 정확히 무엇인가요? 화요일부터 20시 10분에 5명 예약해주세요. ", "times": [["20:10", "20:10"]]}
+{"source": "klue", "id": "wos-v1_dev_00617-t2", "text": "감사합니다. 그리고 위잉치킨도 가보려고 하는데 수요일 10시2분에 2명으로 예약해주세요.", "times": [["10:02", "10:02"], ["22:02", "22:02"]]}
+{"source": "klue", "id": "wos-v1_dev_00372-t10", "text": "그럼 아까 예약한 숙소에서 명동난타극장까지 택시 예약도 해주세요. 1시에 출발할꺼에요.", "times": [["01:00", "01:00"], ["13:00", "13:00"]]}
+{"source": "klue", "id": "wos-v1_dev_00910-t14", "text": "알겠습니다. 10명으로 금요일에 12시로 예약 해 주세요.", "times": [["12:00", "12:00"]]}
+{"source": "klue", "id": "wos-v1_dev_00210-t10", "text": "시간은 9시쯤이 좋을 것 같습니다. 예약 후 요금과 전화번호 확인 부탁드립니다.", "times": [["09:00", "09:00"], ["21:00", "21:00"]]}
+{"source": "klue", "id": "wos-v1_dev_00214-t8", "text": "좋아요. 목요일 12시 43분으로 예약 해주세요.", "times": [["12:43", "12:43"]]}
+{"source": "klue", "id": "wos-v1_dev_00511-t4", "text": "네. 수요일 05:15에 2명으로 예약해주세요.", "times": [["05:15", "05:15"]]}
+{"source": "klue", "id": "wos-v1_dev_00030-t2", "text": "다 상관없구요 월요일 13:30에 3명 예약 가능한 곳이면 아무데나 괜찮아요.", "times": [["13:30", "13:30"]]}
+{"source": "klue", "id": "wos-v1_dev_00994-t10", "text": "그럼 그곳에 금요일 10시에 6명 예약해주세요.", "times": [["10:00", "10:00"], ["22:00", "22:00"]]}
+{"source": "klue", "id": "wos-v1_dev_00930-t6", "text": "좋아요. 금요일 04:13에 2명 예약해 주세요. 주차 가능한가요? 인터넷은 가능한가요?", "times": [["04:13", "04:13"]]}
+{"source": "klue", "id": "wos-v1_dev_00707-t2", "text": "토요일 11:39에 두명 예약해주세요. 가격대는 어떻게 돼요?", "times": [["11:39", "11:39"], ["23:39", "23:39"]]}
+{"source": "klue", "id": "wos-v1_dev_00698-t4", "text": "좋네요. 5명 화요일 02:00시에 예약될까요?", "times": [["02:00", "02:00"]]}
+{"source": "klue", "id": "wos-v1_dev_00940-t4", "text": "괜찮네요. 화요일 3시30분에 한명으로 예약해 주세요.", "times": [["03:30", "03:30"], ["15:30", "15:30"]]}
+{"source": "klue", "id": "wos-v1_dev_00942-t2", "text": "그럼 그 곳에 목요일 14시20분에 2명 예약해주세요.", "times": [["14:20", "14:20"]]}
+{"source": "klue", "id": "wos-v1_dev_00955-t8", "text": "가격은 상관 없어요. 월요일 7:15에 네명 예약해주세요. ", "times": [["07:15", "07:15"], ["19:15", "19:15"]]}
+{"source": "klue", "id": "wos-v1_dev_00009-t6", "text": "네 있네요. 같은 날 17시 30분으로 해주심 돼요.", "times": [["17:30", "17:30"]]}
+{"source": "klue", "id": "wos-v1_dev_00652-t10", "text": "네, 수요일 1시에 2명으로 해주시구요, 주소랑 술은 파는지 확인 좀 해주세요.", "times": [["01:00", "01:00"], ["13:00", "13:00"]]}
+{"source": "klue", "id": "wos-v1_dev_00796-t2", "text": "그럼 거기에 토요일 12시35분에 2명으로 예약해주세요.", "times": [["12:35", "12:35"]]}
+{"source": "klue", "id": "wos-v1_dev_00453-t12", "text": "좋습니다. 일요일 4명 17:40분 예약 부탁드려요.", "times": [["17:40", "17:40"]]}
+{"source": "klue", "id": "wos-v1_dev_00704-t2", "text": "좋아요. 토요일에 13시40분으로 1명 예약 해주세요. ", "times": [["13:40", "13:40"]]}
+{"source": "klue", "id": "wos-v1_dev_00619-t10", "text": "16시에 숙소에서 출발해서 신도림역으로 가야합니다. ", "times": [["16:00", "16:00"]]}
+{"source": "klue", "id": "wos-v1_dev_00386-t12", "text": "그럼 거기도 일요일에 2명으로 예약해 주세요. 시간은 22:14로 해주시구요.", "times": [["22:14", "22:14"]]}
+{"source": "klue", "id": "wos-v1_dev_00012-t4", "text": "그럼 일요일 9시에 2명으로 거기 예약 할게요.", "times": [["09:00", "09:00"], ["21:00", "21:00"]]}
+{"source": "klue", "id": "wos-v1_dev_00973-t4", "text": "네 그러면 일요일 13시13분에 2명으로 예약 부탁드립니다.", "times": [["13:13", "13:13"]]}
+{"source": "klue", "id": "wos-v1_dev_00927-t4", "text": "사시사철미식가가 좋네요. 이곳으로 일요일 05:45에 2명 예약될까요?", "times": [["05:45", "05:45"]]}
+{"source": "klue", "id": "wos-v1_dev_00357-t10", "text": "네 거기로 할게요. 월요일 6시 45분에 총 5명 갈건데 되나요?", "times": [["06:45", "06:45"], ["18:45", "18:45"]]}
+{"source": "klue", "id": "wos-v1_dev_00019-t18", "text": "네. 그럼 식당에서 숙소로 가는 택시도 마저 예약할게요. 23시에 출발하는걸로 잡아주세요.", "times": [["23:00", "23:00"]]}
+{"source": "klue", "id": "wos-v1_dev_00047-t2", "text": "그럼 거기에 토요일 02시20분에 2명 예약해주세요.", "times": [["02:20", "02:20"]]}
+{"source": "klue", "id": "wos-v1_dev_00944-t8", "text": "가격은 상관 없어요. 일요일 14:15에 한명 갈거에요. ", "times": [["14:15", "14:15"]]}
+{"source": "klue", "id": "wos-v1_dev_00480-t2", "text": "네 해주세요. 엄중식에 토요일 04:00시 1인도 예약될까요?", "times": [["04:00", "04:00"]]}
+{"source": "klue", "id": "wos-v1_dev_00858-t4", "text": "좋아요. 화요일에 07:57로 1명 예약해 주세요. 예약 번호랑 주소 알려주세요.", "times": [["07:57", "07:57"]]}
+{"source": "klue", "id": "wos-v1_dev_00322-t4", "text": "아 그럼 여기로 예약할게요. 수요일에 12시30분으로 8명 예약해주세요.", "times": [["12:30", "12:30"]]}
+{"source": "klue", "id": "wos-v1_dev_00001-t4", "text": "쓰리플러스가 좋네요. 일요일 18:28에 두명 예약해주세요. ", "times": [["18:28", "18:28"]]}
+{"source": "klue", "id": "wos-v1_dev_00447-t2", "text": "네 감사요 그리고 밀수업자에 수요일에 9시 40분으로 2명 예약 해주세요. ", "times": [["09:40", "09:40"], ["21:40", "21:40"]]}
+{"source": "klue", "id": "wos-v1_dev_00019-t4", "text": "이름 특이하네요. 가볼게요. 금요일 21시40분에 2명으로 예약해주세요.", "times": [["21:40", "21:40"]]}
+{"source": "klue", "id": "wos-v1_dev_00524-t6", "text": "앗 글구 천호역에서 식당으로 가는 택시예약해주세요 04:30에 출발할게요", "times": [["04:30", "04:30"]]}
+{"source": "klue", "id": "wos-v1_dev_00222-t6", "text": "거기로 월요일 9시반에 2명 예약해주세요.", "times": [["09:30", "09:30"], ["21:30", "21:30"]]}
+{"source": "klue", "id": "wos-v1_dev_00660-t10", "text": "네 그러면 식당에서 투데이로 갈 수 있는 택시를 잡아주세요. 22시40분에 출발이요. ", "times": [["22:40", "22:40"]]}
+{"source": "klue", "id": "wos-v1_dev_00993-t4", "text": "평점이 굉장히 좋네요. 여기로 토요일 5시50분에 3명으로 예약 부탁드립니다.", "times": [["05:50", "05:50"], ["17:50", "17:50"]]}
+{"source": "klue", "id": "wos-v1_dev_00742-t4", "text": "괜찮네요, 거기로 월요일 21시10분으로 예약해 주세요. 인원은 좀 많은데 총 9명이에요", "times": [["21:10", "21:10"]]}
+{"source": "klue", "id": "wos-v1_dev_00035-t2", "text": "거기로 그럼 월요일에 3일간 2명으로 예약할게요.", "times": null}
+{"source": "klue", "id": "wos-v1_dev_00840-t2", "text": "글쿤요 목요일부터 5일동안 2명 예약해주시고 예약번호 알려주세요", "times": null}
+{"source": "klue", "id": "wos-v1_dev_00626-t8", "text": "아 네. 여긴 금요일부터 3일간 있을거구, 총 3명이거든요. 예약되나요?", "times": null}
+{"source": "klue", "id": "wos-v1_dev_00432-t4", "text": "네 그러면 1명으로 일요일 부터 2일간 예약 부탁 드립니다.", "times": null}
+{"source": "klue", "id": "wos-v1_dev_00119-t0", "text": "중요한 미팅 하루전에 셰프가 잠적해서 그런데 식당 빨리 다른데 찾아줄수있나요?", "times": null}
+{"source": "klue", "id": "wos-v1_dev_00680-t0", "text": "저기 숙소 아무데나 금요일에 5일로 4명 들어갈 수  있는 데가 있을까요?", "times": null}
+{"source": "klue", "id": "wos-v1_dev_00749-t4", "text": "좋네요. 월요일부터 5일동안 한명 예약해주세요. 가장 가까운지하철은 어디에요?", "times": null}
+{"source": "klue", "id": "wos-v1_dev_00887-t4", "text": "좋아요. 일요일 하루 1명 예약 해주세요. ", "times": null}
+{"source": "klue", "id": "wos-v1_dev_00087-t8", "text": "네 좋습니다. 그러면 거기로 수요일 부터 5일간 1명 부탁드릴게요", "times": null}
+{"source": "klue", "id": "wos-v1_dev_00741-t16", "text": "네 좋아요. 화요일에 3일간 2명 예약될까요?", "times": null}
+{"source": "klue", "id": "wos-v1_dev_00748-t4", "text": "좋습니다. 그럼 화요일부터 1일간 1명으로 예약해주세요.", "times": null}
+{"source": "klue", "id": "wos-v1_dev_00330-t2", "text": "좋아요. 금요일에 5일간 3명 예약되나요?", "times": null}
+{"source": "klue", "id": "wos-v1_dev_00895-t10", "text": "오미야게 호텔 일요일 부터 닷새간 4명 예약 부탁", "times": null}
+{"source": "klue", "id": "wos-v1_dev_00547-t10", "text": "아쉽네요. 예약은 월요일 4명 4일동안이요. 그리고 서울 북쪽에 랜드마크하나 찾아주세요. ", "times": null}
+{"source": "klue", "id": "wos-v1_dev_00364-t4", "text": "명동역에 있는게 좋겠네요. 파워 호텔로 일요일 1일 간 1명으로 예약해 주세요.", "times": null}
+{"source": "klue", "id": "wos-v1_dev_00336-t4", "text": "아 좋죠좋아요. 화요일부터 4일동안 2명 예약이요. 역에서 걸어가면 얼마나 걸리나요? ", "times": null}
+{"source": "klue", "id": "wos-v1_dev_00152-t0", "text": "안녕하세요. 숙소를 예약하려는데 회기 하우스 토요일부터 4일 동안 5명 예약 부탁드립니다.", "times": null}
+{"source": "klue", "id": "wos-v1_dev_00267-t6", "text": "2일이요. 거기도 2명이 갈거예요.", "times": null}
+{"source": "klue", "id": "wos-v1_dev_00468-t8", "text": "알겠습니다. 그리고 을지로 4가역에서 종각역으로 지하철을 타고 가려면 어떻게 가죠?", "times": null}
+{"source": "klue", "id": "wos-v1_dev_00592-t2", "text": "그리고 다음으로 맥스 하우스에 금요일부터 5일동안 5명 예약해주세요.", "times": null}
+{"source": "klue", "id": "wos-v1_dev_00096-t6", "text": "펭이모텔? 거기로 일요일부터 3일동안 2명으로 예약해주세요.", "times": null}
+{"source": "klue", "id": "wos-v1_dev_00639-t10", "text": "가격은 딱히 정해지지 않았어요. 일요일에 4명으로 예약이 가능한 곳이면 됩니다. ", "times": null}
+{"source": "klue", "id": "wos-v1_dev_00467-t2", "text": "그럼 거기에 화요일부터 열흘간 4명 예약해주세요.", "times": null}
+{"source": "klue", "id": "wos-v1_dev_00606-t6", "text": "거기 괜찮네요. 수요일부터 3일간 4명으로 예약해주세요.", "times": null}
+{"source": "klue", "id": "wos-v1_dev_00402-t4", "text": "좋아요. 일요일 하루 1명이요. 그리고 식당은 서울 남쪽으로 한식당으로 알아봐주세요. ", "times": null}
+{"source": "klue", "id": "wos-v1_dev_00989-t10", "text": "좋네요. 식당과 같은 요일에 3동안 3명 예약될까요?", "times": null}
+{"source": "klue", "id": "wos-v1_dev_00267-t0", "text": "목요일에 서울 동쪽에서 2명이 식사할 저렴한 식당 추천 해주실래요?", "times": null}
+{"source": "klue", "id": "wos-v1_dev_00303-t8", "text": "좋아요. 화요일 1일 동안 2명 예약해 주세요.", "times": null}
+{"source": "klue", "id": "wos-v1_dev_00157-t4", "text": "좋아보이네요. 예약 진행하셔도 될 것 같아요. 일요일 하루 10명이요. 가능할까요? ", "times": null}
+{"source": "klue", "id": "wos-v1_dev_00647-t6", "text": "좋아요. 토요일부터 4동안 5명 예약해주세요.", "times": null}
+{"source": "klue", "id": "wos-v1_dev_00381-t6", "text": "아니요. 그럼 서울에 랜드마크 한 곳 추천해주세요.", "times": null}
+{"source": "klue", "id": "wos-v1_dev_00785-t6", "text": "좋네요. 수요일부터 5동안 8명 예약될까요?", "times": null}
+{"source": "klue", "id": "wos-v1_dev_00582-t10", "text": "좋네요. 식당 예약한 날부터 1일동안 5명 예약될까요?", "times": null}
+{"source": "klue", "id": "wos-v1_dev_00867-t2", "text": "네. 그리고 고마운 호텔에 예약을 부탁드릴께요. 월요일부터 5일동안 1명이요. ", "times": null}
+{"source": "klue", "id": "wos-v1_dev_00764-t4", "text": "에버뉴 호텔로 예약해주세요. 일요일 4명 3일간입니다.", "times": null}
+{"source": "klue", "id": "wos-v1_dev_00361-t4", "text": "거기로 그럼 금요일부터 5일동안 9명으로 예약할게요.", "times": null}
+{"source": "klue", "id": "wos-v1_dev_00672-t2", "text": "아 그래요? 그럼 여기로 토요일부터 5일동안 5명으로 예약해주세요.", "times": null}
+{"source": "klue", "id": "wos-v1_dev_00245-t14", "text": "네 그럼 화요일부터 4일간 2명으로 좀 해주시구, 헬스장은 있나요 호텔에?", "times": null}
+{"source": "klue", "id": "wos-v1_dev_00953-t0", "text": "안녕하세요. 서울 남쪽의 주차 되는 중식당을 찾고 있어요. 다섯명 정도 갈거에요. ", "times": null}
+{"source": "klue", "id": "wos-v1_dev_00230-t6", "text": "아 그럼 하루 더 있죠 뭐. 5일로 해주시고 아, 스파는 없죠?", "times": null}
+{"source": "klue", "id": "wos-v1_dev_00478-t16", "text": "그럼 5일 동안 있어야 하니 저렴한 곳으로 알아봐주세요.", "times": null}
+{"source": "klue", "id": "wos-v1_dev_00781-t14", "text": "호텔도 화요일에 혼자 갈거예요. 기간은 2일 해주시면 됩니다.", "times": null}
+{"source": "klue", "id": "wos-v1_dev_00053-t4", "text": "괜찮네요 목요일부터 4일간 1명 예약해주세요 그러고 주소랑 예약번호좀요", "times": null}
+{"source": "klue", "id": "wos-v1_dev_00187-t8", "text": "아. 제가 프린스 호텔 서울이라는 숙소를 예약해야 한는데요. 화요일에 한명 3일간이요.", "times": null}
+{"source": "klue", "id": "wos-v1_dev_00055-t4", "text": "네 그럼 예약해주세요. 토요일 하루 4명이요. ", "times": null}

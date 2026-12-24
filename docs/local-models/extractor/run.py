@@ -4,10 +4,12 @@
     python3 run.py ask --levels short shots --workflows single steps4         the model as it is
     python3 run.py train --workflows single --seeds 0                         trains, saves an adapter
     python3 run.py ask --levels label --workflows single --adapter NAME       the trained model
+    python3 run.py export --adapter NAME --llama-cpp DIR                      the trained model as one file for a server
+    python3 run.py ask --workflows chain --url http://localhost:8080 --base NAME   that file on a llama.cpp server
     python3 run.py compare                                                    the table of all runs
 
-ask answers the phrases kept for choosing (--on validation). --on scored answers the benchmark, once the choice is made.
-Needs torch, transformers, peft and bitsandbytes. Runs on an NVIDIA GPU or on a CPU, best one with AMX.
+Choose with --on validation, check or check-variants. The other sets are only for the finished model, see README.md.
+Needs torch, transformers, peft and bitsandbytes, except with --url. Runs on an NVIDIA GPU or on a CPU, best one with AMX.
 """
 import argparse
 import collections
@@ -16,7 +18,12 @@ import json
 import math
 import os
 import random
+import runpy
+import shutil
+import subprocess
+import sys
 import time
+import urllib.request
 from pathlib import Path
 
 os.environ.setdefault("USE_HUB_KERNELS", "NO")  # otherwise transformers downloads and compiles code from the Hub
@@ -32,14 +39,19 @@ LONGEST = {"exists": 6, "clock": 14, "half": 10, "time": 14, "text": 60, "single
 
 # --- model ----------------------------------------------------------------------------------------
 
+def allow_kanana():
+    """transformers 5.27.1 refuses Kanana's 24 attention heads, although the model sets head_dim."""
+    from transformers import LlamaConfig
+    LlamaConfig.__class_validators__ = [v for v in LlamaConfig.__class_validators__ if v.__name__ != "validate_architecture"]
+
+
 def load(base, adapter=None):
     """The base model with its weights rounded to 4 bits (NF4), like on the small server."""
     global torch, bitsandbytes
     import bitsandbytes
     import torch
-    from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig, LlamaConfig
-    # transformers 5.27.1 refuses Kanana's 24 attention heads, although the model sets head_dim.
-    LlamaConfig.__class_validators__ = [v for v in LlamaConfig.__class_validators__ if v.__name__ != "validate_architecture"]
+    from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
+    allow_kanana()
     cuda = torch.cuda.is_available()
     model = AutoModelForCausalLM.from_pretrained(
         base, dtype=torch.float32, device_map={"": 0 if cuda else "cpu"}, quantization_config=BitsAndBytesConfig(
@@ -85,13 +97,13 @@ def common(rows):
 
 
 def replies(model, tokenizer, questions, longest):
-    """Greedy answers. What all questions start with is computed once, and only questions of equal length share a batch,
-    so that no padding can change an answer."""
+    """Greedy answers and how likely the model finds each of them. What all questions start with is computed once, and only
+    questions of equal length share a batch, so that no padding can change an answer."""
     with torch.inference_mode():
         rows = [encode(tokenizer, q) for q in questions]
         shared = common(rows)
         prefix = model(torch.tensor([rows[0][:shared]], device=model.device), use_cache=True, logits_to_keep=1).past_key_values
-        by_length, answers = collections.defaultdict(list), [None] * len(rows)
+        by_length, answers, sure = collections.defaultdict(list), [None] * len(rows), [0.0] * len(rows)
         for n, row in enumerate(rows):
             by_length[len(row)].append(n)
         for length, group in by_length.items():
@@ -101,24 +113,36 @@ def replies(model, tokenizer, questions, longest):
                 cache = copy.deepcopy(prefix)
                 cache.batch_repeat_interleave(len(part))
                 tokens = torch.tensor([rows[n] for n in part], device=model.device)
+                steps = []  # log-probability of the chosen token, per step
+
+                def note(_, scores):
+                    steps.append(scores.float().log_softmax(-1).max(-1).values)
+                    return scores
+
                 output = model.generate(input_ids=tokens, attention_mask=torch.ones_like(tokens), past_key_values=cache, do_sample=False,
                                         max_new_tokens=longest, pad_token_id=tokenizer.eos_token_id, tokenizer=tokenizer,
-                                        stop_strings=["\n\n"])
-                for n, reply in zip(part, tokenizer.batch_decode(output[:, tokens.shape[1]:], skip_special_tokens=True)):
-                    answers[n] = reply
-    return answers
+                                        stop_strings=["\n\n"], logits_processor=[note])[:, tokens.shape[1]:]
+                after_end = (output == tokenizer.eos_token_id).cumsum(1) - (output == tokenizer.eos_token_id).int() > 0
+                chances = torch.stack(steps, 1).masked_fill(after_end, 0).sum(1).exp().tolist()
+                for n, reply, chance in zip(part, tokenizer.batch_decode(output, skip_special_tokens=True), chances):
+                    answers[n], sure[n] = reply, chance
+    return answers, sure
+
+
+def served(url, questions, longest):
+    """replies() of a llama.cpp server, one request at a time like the backend sends them."""
+    answers, sure = [], []
+    for question in questions:
+        body = {"messages": question, "temperature": 0, "max_tokens": longest, "stop": ["\n\n"], "logprobs": True, "cache_prompt": True}
+        request = urllib.request.Request(f"{url.rstrip('/')}/v1/chat/completions", json.dumps(body).encode(), {"Content-Type": "application/json"})
+        with urllib.request.urlopen(request, timeout=300) as response:
+            choice = json.load(response)["choices"][0]
+        answers.append(choice["message"]["content"])
+        sure.append(math.exp(sum(token["logprob"] for token in choice["logprobs"]["content"])))
+    return answers, sure
 
 
 # --- training -------------------------------------------------------------------------------------
-
-def split():
-    """(training, validation) phrases, without any that resemble a scored case."""
-    scored = [workflows.bigrams(case["text"]) for case in workflows.scored_cases()]
-    kept = [e for e in workflows.load_phrases() if not workflows.resembles(e["text"], scored)]
-    random.Random(0).shuffle(kept)
-    size = len(kept) // 10
-    return kept[size:], kept[:size]
-
 
 def train(base, entries, workflow, level, seed, args):
     from peft import LoraConfig, get_peft_model
@@ -184,17 +208,20 @@ def answer_loss(model, part):
 
 # --- commands -------------------------------------------------------------------------------------
 
-def cases_for(on, pool, valid):
+def cases_for(on):
     if on == "scored":
         return workflows.scored_cases()
+    if on.endswith("-variants"):
+        return [variant for case in cases_for(on.removesuffix("-variants")) for variant in workflows.variants(case)]
+    if on in workflows.TESTS:
+        return [{"split": on, "category": case.get("source", ""), "contents": None, **case} for case in workflows.load(on)]
     # "prompts" are training phrases, so that improving a prompt does not wear out the validation phrases.
-    return [workflows.as_case(e, on) for e in (pool[:150] if on == "prompts" else valid)]
+    return [workflows.as_case(e, on) for e in (workflows.training()[:150] if on == "prompts" else workflows.load("validation"))]
 
 
 def ask(args):
-    pool, valid = split()
-    cases = cases_for(args.on, pool, valid)
-    model, tokenizer = load(args.base, args.adapter and WORK / "adapters" / args.adapter)
+    pool, cases = workflows.training(), cases_for(args.on)
+    model, tokenizer = (None, None) if args.url else load(args.base, args.adapter and WORK / "adapters" / args.adapter)
     for level in args.levels:
         for workflow in args.workflows:
             if level == "production" and workflow != "single":
@@ -203,16 +230,26 @@ def ask(args):
             path = WORK / "runs" / args.on / f"{name}.json"
             if path.exists() and not args.again:
                 continue
-            started = time.time()
-            stored, trace = workflows.run(
-                workflow, level, [c["text"] for c in cases],
-                lambda task, questions: replies(model, tokenizer, questions, LONGEST["production" if level == "production" else task]), pool)
+            started, sure = time.time(), {}
+
+            def answer(task, questions):
+                longest = LONGEST["production" if level == "production" else task]
+                texts, chances = served(args.url, questions, longest) if args.url else replies(model, tokenizer, questions, longest)
+                for question, chance in zip(questions, chances):  # an answer is as sure as all its requests together
+                    text = question[-1]["content"].split("\n시각: ")[0].removeprefix("일정: ")
+                    sure[text] = sure.get(text, 1) * chance
+                return texts
+
+            stored, trace = workflows.run(workflow, level, [c["text"] for c in cases], answer, pool)
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(json.dumps({"stored": stored, "trace": trace, "seconds": time.time() - started}, ensure_ascii=False, indent=0), encoding="utf-8")
+            path.write_text(json.dumps({"stored": stored, "sure": sure, "trace": trace, "seconds": time.time() - started},
+                                       ensure_ascii=False, indent=0), encoding="utf-8")
             show(name, summary(cases, stored), time.time() - started)
 
 
 def summary(cases, stored):
+    """Cases of human.jsonl have no agreed remaining text. There only the time counts."""
+    cases = [{**c, "contents": c["contents"] or [benchmark.tidy((stored[c["text"]][0] or {}).get("content", ""))]} for c in cases]
     return benchmark.summarize(cases, {t: s for t, (s, _) in stored.items()}, {t for t, (_, bad) in stored.items() if bad})
 
 
@@ -223,20 +260,48 @@ def show(name, result, seconds):
 
 
 def compare(args):
-    cases = cases_for(args.on, *split())
+    cases = cases_for(args.on)
     for path in sorted((WORK / "runs" / args.on).glob("*.json")):
         run = json.loads(path.read_text(encoding="utf-8"))
-        show(path.stem, summary(cases, run["stored"]), run["seconds"])
+        stored = {text: answer if run.get("sure", {}).get(text, 1) >= args.cut else [None, False] for text, answer in run["stored"].items()}
+        show(path.stem, summary(cases, stored), run["seconds"])
+
+
+def export(args):
+    """One GGUF file for a llama.cpp or Ollama server: the adapter is added to the unrounded base model, then all is rounded."""
+    import torch
+    from peft import PeftModel
+    from transformers import AutoModelForCausalLM, AutoTokenizer
+    allow_kanana()
+    merged, target = WORK / "merged" / args.adapter, WORK / "gguf" / f"{args.adapter}-{args.quantization}.gguf"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    model = AutoModelForCausalLM.from_pretrained(args.base, dtype=torch.float32)
+    PeftModel.from_pretrained(model, WORK / "adapters" / args.adapter).merge_and_unload().to(torch.float16).save_pretrained(merged)
+    AutoTokenizer.from_pretrained(args.base).save_pretrained(merged)
+    del model
+    full = merged / "f16.gguf"
+    sys.path[:0] = [str(args.llama_cpp), str(args.llama_cpp / "gguf-py")]
+    sys.argv = ["convert_hf_to_gguf.py", str(merged), "--outtype", "f16", "--outfile", str(full)]
+    runpy.run_path(str(args.llama_cpp / sys.argv[0]), run_name="__main__")
+    subprocess.run([args.quantize, full, target, args.quantization], check=True)
+    shutil.rmtree(merged)
+    print(target)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", choices=("ask", "train", "compare"))
+    parser.add_argument("command", choices=("ask", "train", "export", "compare"))
     parser.add_argument("--base", default=BASE)
     parser.add_argument("--levels", nargs="+", choices=workflows.LEVELS, default=["label"])
     parser.add_argument("--workflows", nargs="+", choices=list(workflows.WORKFLOWS), default=list(workflows.WORKFLOWS))
-    parser.add_argument("--on", choices=("prompts", "validation", "scored"), default="validation")
+    parser.add_argument("--on", default="validation", choices=(
+        "prompts", "validation", "scored", *workflows.TESTS, *(f"{name}-variants" for name in ("validation", *workflows.TESTS[:2]))))
     parser.add_argument("--adapter")
+    parser.add_argument("--url", help="ask a llama.cpp server; --base then only names the run")
+    parser.add_argument("--llama-cpp", type=Path, help="export: the source of llama.cpp, for its converter")
+    parser.add_argument("--quantize", default="llama-quantize", help="export: the program that rounds the weights")
+    parser.add_argument("--quantization", default="Q4_K_M")
+    parser.add_argument("--cut", type=float, default=0, help="compare: keep entries unchanged when the model is less sure than this")
     parser.add_argument("--again", action="store_true", help="repeat runs that are already there")
     parser.add_argument("--seeds", type=int, nargs="+", default=[0])
     parser.add_argument("--epochs", type=int, default=3)
@@ -251,9 +316,9 @@ def main():
     if args.command == "train":
         for seed in args.seeds:
             for workflow in args.workflows:
-                train(args.base, split()[0], workflow, args.levels[0], seed, args)
+                train(args.base, workflows.training(), workflow, args.levels[0], seed, args)
     else:
-        {"ask": ask, "compare": compare}[args.command](args)
+        {"ask": ask, "export": export, "compare": compare}[args.command](args)
 
 
 if __name__ == "__main__":

@@ -11,7 +11,7 @@ This directory holds the test cases, the scoring tool and the current approach. 
 | `benchmark.py` | Asks a model, scores the answers, writes `results.json` and `RESULTS.md` |
 | `cases.jsonl`, `real_cases.jsonl` | Test cases of the benchmark |
 | `notations.jsonl` | 240 more scored phrases, used by `extractor/` |
-| `extractor/` | The current approach, a small text model that does the whole job: `phrases.jsonl` has its training phrases, `workflows.py` the prompts and requests, `run.py` asks, trains and compares. See [The extractor](#the-extractor) |
+| `extractor/` | The current approach, a small text model that does the whole job: `phrases.jsonl` has its training phrases, the other `.jsonl` files its tests, `workflows.py` the prompts and requests, `run.py` asks, trains and compares. See [The extractor](#the-extractor) |
 | `test_benchmark.py` | Tests of the cases, the scoring, the report and `extractor/` |
 | `HISTORY.md` | What was tried, in the order it happened |
 
@@ -19,11 +19,44 @@ Nothing here is used by the backend yet.
 
 ## Status
 
-TODO(main agent)
+In progress, 2026-12-24. A small model, Kanana 1.5 2.1B, trained on 2,557 written phrases, does the whole job without any rule. The first run got 97.3% of the 224 real schedules right, today's model 97.8%. [HISTORY.md](HISTORY.md) has the steps.
+
+It counts as ready when it passes all of this. The limits were set before the `sealed` and `human` sets were ever scored:
+
+| Check | Limit |
+|---|---|
+| `sealed`, natural mix | at least 97% correct, at most 2% harmful |
+| `sealed`, every entry with a time | at least 95% correct |
+| `human`, only the time counts | at least 95% correct |
+| `sealed-variants` | at least 97% correct |
+| Training more than once | the average of 3 seeds passes, not the best one |
+| As one file on a CPU server | within 1 point of the above, under 10 s per schedule and 3 GB of memory |
 
 ## The extractor
 
-TODO(main agent)
+`extractor/` compares three things for a small text model: training, prompts, and splitting the job into steps. Code only adds 12 hours for 오후, checks that the times are valid and refuses text that the model invented. It never looks for a time itself.
+
+| Workflow | Requests | The model writes |
+|---|---:|---|
+| `single` | 1 | `15:00 치과`, or 없음 when there is no time |
+| `chain` | 1 | Four lines: is there a time, the clock as written, AM or PM, the text without the time |
+| `steps2` | 2 | The time, then the text |
+| `steps4` | 4 | Each line of `chain` as a request of its own |
+
+### Is it reading, or repeating what it learned?
+
+A model that learns answers by heart looks good on phrases like its training phrases and fails on others. These sets show the difference. Training phrases that resemble any test case are dropped before training.
+
+| Set | Cases | Who wrote it | Use |
+|---|---:|---|---|
+| `validation` | 284 | The same six AI writers as the training phrases | Choosing. Too easy to show weak spots |
+| `check` | 595 | Three other AI writers, as 28 invented people with their month. They knew neither the training phrases nor the test cases, and were not asked for any kind of notation | Choosing, and reading the mistakes |
+| `sealed` | 743 | Three more, as 30 other people | **Only for the finished model.** Nobody reads the mistakes before the work is done |
+| `human` | 399 | People: Korean voice commands from [MASSIVE 1.1](https://github.com/alexa/massive) (CC BY 4.0) and booking dialogues from [KLUE WoS 1.1](https://github.com/KLUE-benchmark/KLUE) (CC BY-SA 4.0), with a clock time or another number. Texts unchanged, times normalised | **Only for the finished model.** Another style than a calendar, so it shows whether the model knows times or only our phrases |
+| `check-variants`, `sealed-variants` | 1,032 and 1,086 | Code: every case with another time in place of its own, without its time, and with another number (`3시간`, `5층`) in its place | A model that guesses the time from the activity, or remembers a phrase, fails here |
+| `scored` | 961 | The [cases](#cases) above and `notations.jsonl` | Scored since the start, so good for comparing with older steps, but no longer fresh |
+
+Two readers labelled `check` and `sealed` without seeing each other's answers. They agreed on 98.8% of 1,350 entries. Where both readings are possible, both count as right; the 12 entries where a time could also be none, or without agreement, were left out. In both sets, `mixed` entries are what a person would type and mostly have no time, and in `timed` entries the person noted one.
 
 ## Set up on another machine
 
@@ -82,4 +115,7 @@ The row "gemma-4-31b-it, stored results" is the comparison with today's model. I
 
 ## Next steps
 
-TODO(main agent)
+1. **Finish the extractor:** choose the workflow and the training phrases on `check`, train three seeds, convert the model for a server, then score `sealed` and `human` once.
+2. **Measure `gemma-4-31b-it` on the same sets.** It has only been measured on `real`. Needs a Gemini API key.
+3. **New real schedules.** All other sets are written by an AI or are not calendar texts.
+4. **Move it to the backend** behind the current service, and keep the Gemini API as the fallback until the results agree.
