@@ -170,14 +170,14 @@ def store(text, time, content):
 
 
 def run(workflow, level, texts, ask, pool=()):
-    """{text: store()}; ask(task, prompts) returns the replies. Also {task: {text: answer}} to see where a workflow fails."""
+    """{text: store()}; ask(task, prompts) returns the replies. Also {task: {text: reply}} to see where a workflow fails."""
     trace, open_texts = {}, list(dict.fromkeys(texts))
     results = {}
 
     def request(task, known=None):
         replies = ask(task, [prompt(level, task, t, known and known[t], pool) for t in open_texts])
-        trace[task] = {t: read(task, r) for t, r in zip(open_texts, replies)}
-        return trace[task]
+        trace[task] = dict(zip(open_texts, replies))
+        return {t: read(task, r) for t, r in trace[task].items()}
 
     def close(answers):
         """Entries without a time or without a usable answer need no further request."""
@@ -188,7 +188,7 @@ def run(workflow, level, texts, ask, pool=()):
 
     if level == "production":
         replies = ask(workflow, [prompt(level, workflow, t) for t in open_texts])
-        return {t: benchmark.interpret("generate", t, r) for t, r in zip(open_texts, replies)}, {"single": dict(zip(open_texts, replies))}
+        return {t: benchmark.interpret("generate", t, r) for t, r in zip(open_texts, replies)}, {workflow: dict(zip(open_texts, replies))}
     if workflow in ("single", "chain"):
         answers = request(workflow)
         close(answers)
