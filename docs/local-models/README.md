@@ -47,7 +47,7 @@ It counts as ready when it passes all of this. The limits were set before the `s
 
 A model that learns answers by heart looks good on phrases like its training phrases and fails on others. These sets show the difference. Training phrases that resemble any test case are dropped before training.
 
-The training phrases have two rounds in `phrases.jsonl`: the first 2,557 cover ways to write a time, the 2,509 after them the lives of 60 invented people, none of whom appears in a test. Second readers who did not see the answers labelled 1,680 of these. They differed on one, which was removed.
+The training phrases have three rounds in `phrases.jsonl`: the first 2,557 cover ways to write a time, the next 2,509 the lives of 60 invented people, and the last 984 those of 36 more, two thirds of whom live at unusual hours, because the model had come to trust the activity more than a written `am` ([why](HISTORY.md#more-phrases)). None of these people appears in a test. Second readers who did not see the answers labelled 2,670 of the last two rounds. They differed on one, which was removed. Writers and readers were all AI models, so this finds slips, not views that such models share.
 
 | Set | Cases | Who wrote it | Use |
 |---|---:|---|---|
