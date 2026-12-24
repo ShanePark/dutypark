@@ -120,7 +120,7 @@ def nearest(task, text, pool, count=8):
 def clean(reply):
     reply = re.sub(r"^일정:.*?\n답:", "", reply.strip(), flags=re.S)
     reply = re.split(r"\n\n|\n일정:", reply.strip())[0]
-    reply = re.sub(r"^\s*(?:답|시각|나머지 문구|문구)\s*:\s*", "", reply)
+    reply = re.sub(r"^\s*(?:답|시각|나머지 문구|문구|일정)\s*:\s*", "", reply)
     return re.sub(r"""^(["'`])(.*)\1$""", r"\2", reply.strip(), flags=re.S).strip()
 
 
@@ -175,6 +175,8 @@ def run(workflow, level, texts, ask, pool=()):
     results = {}
 
     def request(task, known=None):
+        if not open_texts:
+            return {}
         replies = ask(task, [prompt(level, task, t, known and known[t], pool) for t in open_texts])
         trace[task] = dict(zip(open_texts, replies))
         return {t: read(task, r) for t, r in trace[task].items()}

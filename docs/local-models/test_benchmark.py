@@ -269,6 +269,15 @@ class WorkflowTest(unittest.TestCase):
             timed = sum(e["start"] is not None for e in entries.values())
             self.assertEqual([len(entries)] + [timed] * (len(asked) - 1), [n for _, n in asked])  # no needless requests
 
+    def test_no_request_without_entries(self):
+        def ask(task, chats):
+            self.assertTrue(chats, task)
+            return ["?"] * len(chats)
+
+        for name in workflows.WORKFLOWS:
+            stored, _ = workflows.run(name, "label", ["치과 3시"], ask)
+            self.assertEqual({"치과 3시": (None, True)}, stored)
+
     def test_untuned_models_are_read_leniently(self):
         for task, reply, answer in (
                 ("single", "일정: 치과 3시\n답: 15:00 치과\n\n일정: 더", "15:00 치과"), ("single", '"9:00 ~ 14:30, 매장 정리"', "09:00~14:30 매장 정리"),

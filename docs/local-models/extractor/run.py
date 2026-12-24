@@ -143,7 +143,7 @@ def train(base, entries, workflow, level, seed, args):
             losses.append(loss.item())
             if not math.isfinite(losses[-1]):
                 raise SystemExit(f"the loss is {losses[-1]} at step {len(losses)}")
-            if len(losses) % 50 == 0:
+            if len(losses) % 20 == 0:
                 print(f"  step {len(losses)}: loss {sum(losses[-50:]) / 50:.4f}, {(time.time() - started) / len(losses):.2f} s per step", flush=True)
             if len(losses) == args.stop:
                 return
@@ -189,12 +189,14 @@ def ask(args):
         for workflow in args.workflows:
             if level == "production" and workflow != "single":
                 continue
-            started = time.time()
             name = "+".join(filter(None, [Path(args.base).name if not args.adapter else args.adapter, level, workflow]))
+            path = WORK / "runs" / args.on / f"{name}.json"
+            if path.exists() and not args.again:
+                continue
+            started = time.time()
             stored, trace = workflows.run(
                 workflow, level, [c["text"] for c in cases],
                 lambda task, questions: replies(model, tokenizer, questions, LONGEST["production" if level == "production" else task]), pool)
-            path = WORK / "runs" / args.on / f"{name}.json"
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(json.dumps({"stored": stored, "trace": trace, "seconds": time.time() - started}, ensure_ascii=False, indent=0), encoding="utf-8")
             show(name, summary(cases, stored), time.time() - started)
@@ -225,6 +227,7 @@ def main():
     parser.add_argument("--workflows", nargs="+", choices=list(workflows.WORKFLOWS), default=list(workflows.WORKFLOWS))
     parser.add_argument("--on", choices=("prompts", "validation", "scored"), default="validation")
     parser.add_argument("--adapter")
+    parser.add_argument("--again", action="store_true", help="repeat runs that are already there")
     parser.add_argument("--seeds", type=int, nargs="+", default=[0])
     parser.add_argument("--epochs", type=int, default=3)
     parser.add_argument("--batch", type=int, default=8)
