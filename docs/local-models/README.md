@@ -19,7 +19,9 @@ Nothing here is used by the backend yet.
 
 ## Status
 
-In progress, 2026-12-24. A small model, Kanana 1.5 2.1B, trained on 2,557 written phrases, does the whole job without any rule. The first run got 97.3% of the 224 real schedules right, today's model 97.8%. [HISTORY.md](HISTORY.md) has the steps.
+In progress, 2026-12-24. A small model, Kanana 1.5 2.1B, trained on 6,050 written phrases, does the whole job without any rule. The setup is settled: the workflow `chain`, the prompt `label`, all phrases, 3 epochs. The first run with it gets 99.0% of `check` right and 99.4% when the times are changed, see [HISTORY.md](HISTORY.md#unusual-hours). An earlier run with fewer phrases got 96.4% of the 224 real schedules, today's model 97.8%.
+
+**Still open:** two more runs with other seeds, the check as one file on a server, and then the sets below, which have not been scored yet.
 
 It counts as ready when it passes all of this. The limits were set before the `sealed` and `human` sets were ever scored:
 
@@ -117,7 +119,7 @@ The row "gemma-4-31b-it, stored results" is the comparison with today's model. I
 
 ## Next steps
 
-1. **Finish the extractor:** choose the workflow and the training phrases on `check`, train three seeds, convert the model for a server, then score `sealed` and `human` once.
+1. **Finish the extractor:** train seeds 1 and 2, convert the model for a server, then score `sealed` and `human` once.
 2. **Measure `gemma-4-31b-it` on the same sets.** It has only been measured on `real`. Needs a Gemini API key.
 3. **New real schedules.** All other sets are written by an AI or are not calendar texts.
 4. **Move it to the backend** behind the current service, and keep the Gemini API as the fallback until the results agree.

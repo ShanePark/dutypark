@@ -35,6 +35,8 @@ Percentages are correct answers unless they say "harmful", which is a wrong time
 | 2026-12-24 | One answer with four lines (`chain`) against [the bare result](#chain-or-single) (`single`), both trained | `check`: 97.1% → 97.3%. Changed times: 97.4% → 98.5% of 1,032 | Keep `chain`: never worse, and better when the time does not fit the activity |
 | 2026-12-24 | [Convert to one file](#as-one-file-on-a-cpu-server) of 1.4 GB (Q4_K_M) for a CPU server | `check`: 97.3% → 96.8%, 587 of 595 answers the same. Median 1.1 s per entry on 4 cores | Good enough to run without a GPU |
 | 2026-12-24 | [Twice as many phrases](#more-phrases), 2,557 → 5,066, about the lives of 60 more people | `check`: 97.3% → 98.0% (chance is possible, p = 0.48). Changed times: 95.9% → **93.0%**, harmful 2.3% → 6.7% | More of the same is not enough: it now trusts the activity more than a written `am`. Write phrases in which the hour is not the usual one |
+| 2026-12-24 | [984 phrases about unusual hours](#unusual-hours) and crowded entries, 5,066 → 6,050 | `check`: 98.0% → **99.0%**, harmful 1.5% → 0.8%. Changed times: 93.0% → **99.4%**, harmful 6.7% → 0.6% | Keep, and settle on this: `chain`, all phrases, 3 epochs. What the phrases say matters more than how many there are |
+| 2026-12-24 | [Leave out answers the model is unsure of](#leave-out-unsure-answers) | `validation` and `check`: 99.0% → 98.6%, harmful 0.9% → 0.6% with a limit of 0.7 | Not adopted: it loses more right answers than it stops wrong ones |
 
 ## How the work was split between model and code
 
@@ -365,6 +367,38 @@ The adapter is added to the base model, and the result is rounded to Q4_K_M with
 - The kind of the new mistakes is not chance: all 21 wrong times are the right clock in the wrong half of the day although the entry says it, such as `알바 면접 2am` read as 14:00. `check` alone would not have shown this.
 - The reason is in the phrases. Of 5,066, only 6 write 오전, 오후, am or pm next to an hour between 22:00 and 06:00. The activity predicts the written half nearly everywhere, so the model can skip reading it, and more phrases of this kind made the habit stronger.
 - The answer is not to add changed times to the training. That would train for the test and end its use as a warning. Instead three writers got the task of describing people for whom such hours are normal: night workers, people who deal with other time zones, and crowded everyday entries.
+
+### Unusual hours
+
+984 phrases more, about 36 other people: night workers, people who live with other time zones, and crowded everyday entries. Phrases that write 오전, 오후, am or pm next to an hour between 22:00 and 06:00 went from 6 to 130. The writers were told what kind of life to describe and never saw a test case or a mistake of the model. All of it is `chain`, seed 0:
+
+| | 2,557 | 5,066 | 6,050 |
+|---|---:|---:|---:|
+| `validation` (284) | 98.6%, 1.1% | 98.6%, 1.1% | 98.9%, 1.1% |
+| `check` (595) | 97.3%, 2.2% | 98.0%, 1.5% | **99.0%, 0.8%** |
+| - entries with a time (348) | 95.7%, 3.4% | 97.1%, 2.0% | 98.6%, 1.1% |
+| - natural mix (398) | 98.2%, 1.5% | 98.2%, 1.5% | 99.5%, 0.5% |
+| - entries unlike any training phrase (556, 523, 518) | 97.3%, 2.3% | 98.3%, 1.1% | 99.0%, 0.8% |
+| `check-variants`, another time (344) | 95.9%, 2.3% | 93.0%, 6.7% | **99.4%, 0.6%** |
+| `check-variants`, no time or another number (688) | 99.9%, 0.1% | 100%, 0.0% | 100%, 0.0% |
+
+- The half of the day is now read where it is written: 21 mistakes of this kind among the changed times before, none now.
+- Against the first model the gain is more than chance on both sets: alone right 11 times against 1 on `check` (p = 0.006), 15 against 2 on the variants (p = 0.002). Against the second model it is on the variants (24 against 2, p < 0.001), but on `check` it could still be chance (9 against 3, p = 0.15).
+- What is left on `check`, 6 of 595: the half of the day from the activity (`9시 교대 후`, `조회식 6시`, `야간끝나고 자고 3시에 은행`), one dropped `..`, one missed `알람 13:00 !!!`, and `당직 0900-0900`, where the case expects no time.
+- **How far to trust this:** it is one seed, and the mistakes on `check` and its variants decided what the new phrases are about. These sets are no longer an independent judge. `sealed`, `sealed-variants` and `human` are, and they have not been scored yet.
+
+### Leave out unsure answers
+
+The model's probability for its whole answer can serve as a limit, below which the schedule stays as the user wrote it. Third model, `validation` and `check` together (879):
+
+| Limit | Correct | Harmful | Missed |
+|---|---:|---:|---:|
+| none | 99.0% | 0.9% | 0.1% |
+| 0.5 | 99.0% | 0.8% | 0.2% |
+| 0.7 | 98.6% | 0.6% | 0.8% |
+| 0.9 | 97.2% | 0.2% | 2.6% |
+
+It works as intended, but the model is already rarely wrong, so each prevented mistake costs one to several right answers. It stays an option if wrong times turn out to matter more than missed ones.
 
 ## All scores of the removed approaches
 
