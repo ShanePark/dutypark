@@ -1,0 +1,240 @@
+{"kind": "range-half-bare", "text": "치과 10~12:30", "times": [["10:00", "12:30"]], "contents": ["치과"]}
+{"kind": "range-half-bare", "text": "9-2:30 카페 알바", "times": [["09:00", "14:30"]], "contents": ["카페 알바"]}
+{"kind": "range-half-bare", "text": "2:30~4 피아노", "times": [["14:30", "16:00"]], "contents": ["피아노"]}
+{"kind": "range-half-bare", "text": "편의점 9:30-6", "times": [["09:30", "18:00"]], "contents": ["편의점"]}
+{"kind": "range-half-bare", "text": "엄마 병원 10 ~ 11:30", "times": [["10:00", "11:30"]], "contents": ["엄마 병원"]}
+{"kind": "range-half-bare", "text": "학부모 상담 1:30~3", "times": [["13:30", "15:00"]], "contents": ["학부모 상담"]}
+{"kind": "range-half-bare", "text": "수영 강습(4~5:30)", "times": [["16:00", "17:30"]], "contents": ["수영 강습"]}
+{"kind": "range-half-bare", "text": "7:30~4 데이 근무", "times": [["07:30", "16:00"]], "contents": ["데이 근무"]}
+{"kind": "range-half-bare", "text": "마트 알바 5~10:30", "times": [["17:00", "22:30"]], "contents": ["마트 알바"]}
+{"kind": "range-half-bare", "text": "팀 회식 6:30 ~ 9", "times": [["18:30", "21:00"]], "contents": ["팀 회식"]}
+{"kind": "range-half-bare", "text": "회의 10:30-12 본관", "times": [["10:30", "12:00"]], "contents": ["회의 본관"]}
+{"kind": "range-half-bare", "text": "태권도 3–4:30", "times": [["15:00", "16:30"]], "contents": ["태권도"]}
+{"kind": "range-half-bare", "text": "영어학원 5:30–7", "times": [["17:30", "19:00"]], "contents": ["영어학원"]}
+{"kind": "range-half-bare", "text": "8~4:30 출근", "times": [["08:00", "16:30"]], "contents": ["출근"]}
+{"kind": "range-half-bare", "text": "건강검진 8:30~11 공복", "times": [["08:30", "11:00"]], "contents": ["건강검진 공복"]}
+{"kind": "range-half-bare", "text": "조카 돌잔치 12~2:30", "times": [["12:00", "14:30"]], "contents": ["조카 돌잔치"]}
+{"kind": "range-half-bare", "text": "배드민턴 8~9:30", "times": [["08:00", "09:30"], ["20:00", "21:30"]], "contents": ["배드민턴"]}
+{"kind": "range-half-bare", "text": "아빠 야근 7~10:30", "times": [["19:00", "22:30"]], "contents": ["아빠 야근"]}
+{"kind": "range-half-bare", "text": "[10-11:30] 문화센터", "times": [["10:00", "11:30"]], "contents": ["문화센터"]}
+{"kind": "range-half-bare", "text": "키즈카페 2~4:30 사촌들이랑", "times": [["14:00", "16:30"]], "contents": ["키즈카페 사촌들이랑"]}
+{"kind": "range-half-bare", "text": "동창 모임 6~9:30", "times": [["18:00", "21:30"]], "contents": ["동창 모임"]}
+{"kind": "range-half-bare", "text": "물리치료 11:30~1", "times": [["11:30", "13:00"]], "contents": ["물리치료"]}
+{"kind": "range-half-bare", "text": "대학병원 검사 9:30 -12", "times": [["09:30", "12:00"]], "contents": ["대학병원 검사"]}
+{"kind": "range-half-bare", "text": "이사 견적 1-2:30", "times": [["13:00", "14:30"]], "contents": ["이사 견적"]}
+{"kind": "range-half-bare", "text": "12:30~5 베이커리 알바", "times": [["12:30", "17:00"]], "contents": ["베이커리 알바"]}
+{"kind": "range-half-bare", "text": "미들 11~7:30", "times": [["11:00", "19:30"]], "contents": ["미들"]}
+{"kind": "range-half-bare", "text": "재활치료 2:20-3", "times": [["14:20", "15:00"]], "contents": ["재활치료"]}
+{"kind": "range-half-bare", "text": "김장 9~1:30 시댁", "times": [["09:00", "13:30"]], "contents": ["김장 시댁"]}
+{"kind": "range-half-bare", "text": "풋살 8:30~10", "times": [["08:30", "10:00"], ["20:30", "22:00"]], "contents": ["풋살"]}
+{"kind": "range-half-bare", "text": "어린이집 적응 10~10:40", "times": [["10:00", "10:40"]], "contents": ["어린이집 적응"]}
+{"kind": "range-half-bare", "text": "오픈조 6:30~3", "times": [["06:30", "15:00"]], "contents": ["오픈조"]}
+{"kind": "range-half-bare", "text": "마감조 2~10:30", "times": [["14:00", "22:30"]], "contents": ["마감조"]}
+{"kind": "range-half-bare", "text": "가족사진 촬영 3:30–5 스튜디오", "times": [["15:30", "17:00"]], "contents": ["가족사진 촬영 스튜디오"]}
+{"kind": "range-period", "text": "오후 2~6 알바", "times": [["14:00", "18:00"]], "contents": ["알바"]}
+{"kind": "range-period", "text": "오전 9-11 건강검진", "times": [["09:00", "11:00"]], "contents": ["건강검진"]}
+{"kind": "range-period", "text": "가족모임 저녁 7~9", "times": [["19:00", "21:00"]], "contents": ["가족모임"]}
+{"kind": "range-period", "text": "수영 3-4pm", "times": [["15:00", "16:00"]], "contents": ["수영"]}
+{"kind": "range-period", "text": "9-11am 요가", "times": [["09:00", "11:00"]], "contents": ["요가"]}
+{"kind": "range-period", "text": "펌 예약 오후2~4", "times": [["14:00", "16:00"]], "contents": ["펌 예약"]}
+{"kind": "range-period", "text": "과외 저녁 6-8", "times": [["18:00", "20:00"]], "contents": ["과외"]}
+{"kind": "range-period", "text": "오전 10~12 문화센터 발레", "times": [["10:00", "12:00"]], "contents": ["문화센터 발레"]}
+{"kind": "range-period", "text": "새벽 4~8 물류센터 알바", "times": [["04:00", "08:00"]], "contents": ["물류센터 알바"]}
+{"kind": "range-period", "text": "축구교실 (오전 10-12)", "times": [["10:00", "12:00"]], "contents": ["축구교실"]}
+{"kind": "range-period", "text": "오후 1~5 대체근무", "times": [["13:00", "17:00"]], "contents": ["대체근무"]}
+{"kind": "range-period", "text": "밤 8~10 독서모임", "times": [["20:00", "22:00"]], "contents": ["독서모임"]}
+{"kind": "range-period", "text": "대청소 오전 9 ~ 12", "times": [["09:00", "12:00"]], "contents": ["대청소"]}
+{"kind": "range-period", "text": "봉사활동 오후 2 - 5", "times": [["14:00", "17:00"]], "contents": ["봉사활동"]}
+{"kind": "range-period", "text": "PM 2~4 학부모 총회", "times": [["14:00", "16:00"]], "contents": ["학부모 총회"]}
+{"kind": "range-period", "text": "AM 9-12 외래", "times": [["09:00", "12:00"]], "contents": ["외래"]}
+{"kind": "range-period", "text": "아침 8~10 배식 봉사", "times": [["08:00", "10:00"]], "contents": ["배식 봉사"]}
+{"kind": "range-period", "text": "매장 오픈준비 오전 7~10", "times": [["07:00", "10:00"]], "contents": ["매장 오픈준비"]}
+{"kind": "range-period", "text": "저녁7-10 호프집 알바", "times": [["19:00", "22:00"]], "contents": ["호프집 알바"]}
+{"kind": "range-period", "text": "오후 4~6 아이 생일파티 키즈카페", "times": [["16:00", "18:00"]], "contents": ["아이 생일파티 키즈카페"]}
+{"kind": "range-period", "text": "합창 연습 저녁 7 – 9", "times": [["19:00", "21:00"]], "contents": ["합창 연습"]}
+{"kind": "range-period", "text": "오전 8~1 단축근무", "times": [["08:00", "13:00"]], "contents": ["단축근무"]}
+{"kind": "range-period", "text": "코딩학원 4-6pm", "times": [["16:00", "18:00"]], "contents": ["코딩학원"]}
+{"kind": "range-period", "text": "화상회의 10~11am", "times": [["10:00", "11:00"]], "contents": ["화상회의"]}
+{"kind": "range-period", "text": "오후 12~3 플리마켓", "times": [["12:00", "15:00"]], "contents": ["플리마켓"]}
+{"kind": "range-period", "text": "[오후 3-5] 방과후 돌봄", "times": [["15:00", "17:00"]], "contents": ["방과후 돌봄"]}
+{"kind": "range-period", "text": "집들이 오후 5~9 과일 사가기", "times": [["17:00", "21:00"]], "contents": ["집들이 과일 사가기"]}
+{"kind": "range-period", "text": "도수치료 오후 3–4", "times": [["15:00", "16:00"]], "contents": ["도수치료"]}
+{"kind": "range-period", "text": "김밥 재료 준비 새벽 5-7", "times": [["05:00", "07:00"]], "contents": ["김밥 재료 준비"]}
+{"kind": "range-period", "text": "오전 11~2 점심 피크 알바", "times": [["11:00", "14:00"]], "contents": ["점심 피크 알바"]}
+{"kind": "range-period", "text": "낮 1~4 벼룩시장", "times": [["13:00", "16:00"]], "contents": ["벼룩시장"]}
+{"kind": "range-period", "text": "pm 7-9 볼링 모임", "times": [["19:00", "21:00"]], "contents": ["볼링 모임"]}
+{"kind": "half", "text": "3시 반 치과", "times": [["15:30", "15:30"]], "contents": ["치과"]}
+{"kind": "half", "text": "소아과 4시반", "times": [["16:30", "16:30"]], "contents": ["소아과"]}
+{"kind": "half", "text": "출근 8시 반까지", "times": [["08:30", "08:30"]], "contents": ["출근"]}
+{"kind": "half", "text": "7시반 기상", "times": [["07:30", "07:30"]], "contents": ["기상"]}
+{"kind": "half", "text": "저녁 7시 반 동창회", "times": [["19:30", "19:30"]], "contents": ["동창회"]}
+{"kind": "half", "text": "학원 픽업 5시 반", "times": [["17:30", "17:30"]], "contents": ["학원 픽업"]}
+{"kind": "half", "text": "10시반에 은행", "times": [["10:30", "10:30"]], "contents": ["은행"]}
+{"kind": "half", "text": "하원 4시 반 할머니가 픽업", "times": [["16:30", "16:30"]], "contents": ["하원 할머니가 픽업"]}
+{"kind": "half", "text": "오후 2시반 미팅", "times": [["14:30", "14:30"]], "contents": ["미팅"]}
+{"kind": "half", "text": "영화 9시 반", "times": [["09:30", "09:30"], ["21:30", "21:30"]], "contents": ["영화"]}
+{"kind": "half", "text": "점심 약속 12시반", "times": [["12:30", "12:30"]], "contents": ["점심 약속"]}
+{"kind": "half", "text": "요가(6시 반)", "times": [["06:30", "06:30"], ["18:30", "18:30"]], "contents": ["요가"]}
+{"kind": "half", "text": "반차 쓰고 1시 반 병원", "times": [["13:30", "13:30"]], "contents": ["반차 쓰고 병원"]}
+{"kind": "half", "text": "11시 반부터 김장", "times": [["11:30", "11:30"]], "contents": ["김장"]}
+{"kind": "half", "text": "셔틀 8시반 정문", "times": [["08:30", "08:30"]], "contents": ["셔틀 정문"]}
+{"kind": "half", "text": "퇴근 6시 반쯤", "times": [["18:30", "18:30"]], "contents": ["퇴근"]}
+{"kind": "half", "text": "오전 9시 반 반상회", "times": [["09:30", "09:30"]], "contents": ["반상회"]}
+{"kind": "half", "text": "3시 반죽 발효 확인", "times": [["15:00", "15:00"]], "contents": ["반죽 발효 확인"]}
+{"kind": "half", "text": "저녁 7시 반상회", "times": [["19:00", "19:00"]], "contents": ["반상회"]}
+{"kind": "half", "text": "4시 반품 택배 수거", "times": [["16:00", "16:00"]], "contents": ["반품 택배 수거"]}
+{"kind": "half", "text": "10시 반려견 미용", "times": [["10:00", "10:00"]], "contents": ["반려견 미용"]}
+{"kind": "half", "text": "2시 반차 퇴근", "times": [["14:00", "14:00"]], "contents": ["반차 퇴근"]}
+{"kind": "half", "text": "엄마 5시 반찬가게", "times": [["17:00", "17:00"]], "contents": ["엄마 반찬가게"]}
+{"kind": "half", "text": "도서관 6시 반납", "times": [["18:00", "18:00"]], "contents": ["도서관 반납"]}
+{"kind": "half", "text": "렌터카 11시 반납", "times": [["11:00", "11:00"]], "contents": ["렌터카 반납"]}
+{"kind": "half", "text": "오후 3시 반장 회의", "times": [["15:00", "15:00"]], "contents": ["반장 회의"]}
+{"kind": "half", "text": "1시 반영구 눈썹", "times": [["13:00", "13:00"]], "contents": ["반영구 눈썹"]}
+{"kind": "half", "text": "저녁 9시 반신욕", "times": [["21:00", "21:00"]], "contents": ["반신욕"]}
+{"kind": "half", "text": "2시 반도체 안전교육", "times": [["14:00", "14:00"]], "contents": ["반도체 안전교육"]}
+{"kind": "half", "text": "11시 반포 결혼식", "times": [["11:00", "11:00"]], "contents": ["반포 결혼식"]}
+{"kind": "half", "text": "5시반찬배송", "times": [["17:00", "17:00"]], "contents": ["반찬배송"]}
+{"kind": "half", "text": "2시 반배정 발표", "times": [["14:00", "14:00"]], "contents": ["반배정 발표"]}
+{"kind": "half", "text": "교회 3시 반주 연습", "times": [["15:00", "15:00"]], "contents": ["교회 반주 연습"]}
+{"kind": "half", "text": "6시 반반치킨 포장", "times": [["18:00", "18:00"]], "contents": ["반반치킨 포장"]}
+{"kind": "native-attached", "text": "방문간호오후세시", "times": [["15:00", "15:00"]], "contents": ["방문간호"]}
+{"kind": "native-attached", "text": "정수기점검오후두시", "times": [["14:00", "14:00"]], "contents": ["정수기점검"]}
+{"kind": "native-attached", "text": "치과두시반", "times": [["14:30", "14:30"]], "contents": ["치과"]}
+{"kind": "native-attached", "text": "저녁일곱시 가족외식", "times": [["19:00", "19:00"]], "contents": ["가족외식"]}
+{"kind": "native-attached", "text": "피아노네시", "times": [["16:00", "16:00"]], "contents": ["피아노"]}
+{"kind": "native-attached", "text": "오전열시 은행업무", "times": [["10:00", "10:00"]], "contents": ["은행업무"]}
+{"kind": "native-attached", "text": "아침여덟시 출발", "times": [["08:00", "08:00"]], "contents": ["출발"]}
+{"kind": "native-attached", "text": "학원다섯시반 픽업", "times": [["17:30", "17:30"]], "contents": ["학원 픽업"]}
+{"kind": "native-attached", "text": "미용실열한시", "times": [["11:00", "11:00"]], "contents": ["미용실"]}
+{"kind": "native-attached", "text": "예방접종오전열시반", "times": [["10:30", "10:30"]], "contents": ["예방접종"]}
+{"kind": "native-attached", "text": "회식여섯시", "times": [["18:00", "18:00"]], "contents": ["회식"]}
+{"kind": "native-attached", "text": "점심열두시 본가", "times": [["12:00", "12:00"]], "contents": ["본가", "점심 본가"]}
+{"kind": "native-attached", "text": "밤아홉시 야간근무 교대", "times": [["21:00", "21:00"]], "contents": ["야간근무 교대"]}
+{"kind": "native-attached", "text": "학교상담네시20분", "times": [["16:20", "16:20"]], "contents": ["학교상담"]}
+{"kind": "native-attached", "text": "새벽다섯시 공항버스", "times": [["05:00", "05:00"]], "contents": ["공항버스"]}
+{"kind": "native-attached", "text": "인터넷설치오후한시", "times": [["13:00", "13:00"]], "contents": ["인터넷설치"]}
+{"kind": "native-attached", "text": "정형외과한시반", "times": [["13:30", "13:30"]], "contents": ["정형외과"]}
+{"kind": "native-attached", "text": "낮열두시반 결혼식", "times": [["12:30", "12:30"]], "contents": ["결혼식"]}
+{"kind": "native-attached", "text": "오후세시반 하교", "times": [["15:30", "15:30"]], "contents": ["하교"]}
+{"kind": "native-attached", "text": "태권도다섯시", "times": [["17:00", "17:00"]], "contents": ["태권도"]}
+{"kind": "native-attached", "text": "수업열시부터", "times": [["10:00", "10:00"]], "contents": ["수업"]}
+{"kind": "native-attached", "text": "오늘저녁여덟시 영상통화", "times": [["20:00", "20:00"]], "contents": ["오늘 영상통화"]}
+{"kind": "native-attached", "text": "하원픽업두시반까지", "times": [["14:30", "14:30"]], "contents": ["하원픽업"]}
+{"kind": "native-attached", "text": "세시 반 소아과", "times": [["15:30", "15:30"]], "contents": ["소아과"]}
+{"kind": "native-attached", "text": "한시 반에 점심 미팅", "times": [["13:30", "13:30"]], "contents": ["점심 미팅"]}
+{"kind": "native-attached", "text": "할머니 생신 저녁 여섯시", "times": [["18:00", "18:00"]], "contents": ["할머니 생신", "할머니 생신 저녁"]}
+{"kind": "native-attached", "text": "열한시 네일 예약", "times": [["11:00", "11:00"]], "contents": ["네일 예약"]}
+{"kind": "native-attached", "text": "두시 십분 버스", "times": [["14:10", "14:10"]], "contents": ["버스"]}
+{"kind": "native-attached", "text": "오전 아홉시 조회", "times": [["09:00", "09:00"]], "contents": ["조회"]}
+{"kind": "native-attached", "text": "가스점검 네시쯤", "times": [["16:00", "16:00"]], "contents": ["가스점검"]}
+{"kind": "native-attached", "text": "엄마랑 열두시에 칼국수", "times": [["12:00", "12:00"]], "contents": ["엄마랑 칼국수"]}
+{"kind": "range-other", "text": "9시~6시 근무", "times": [["09:00", "18:00"]], "contents": ["근무"]}
+{"kind": "range-other", "text": "오전 10시부터 12시까지 김장", "times": [["10:00", "12:00"]], "contents": ["김장"]}
+{"kind": "range-other", "text": "편의점 알바 2시~7시", "times": [["14:00", "19:00"]], "contents": ["편의점 알바"]}
+{"kind": "range-other", "text": "수영장 1시부터 3시 반", "times": [["13:00", "15:30"]], "contents": ["수영장"]}
+{"kind": "range-other", "text": "10시에서 11시 사이 택배", "times": [["10:00", "11:00"]], "contents": ["택배", "사이 택배"]}
+{"kind": "range-other", "text": "학교 축제 10시30분~3시", "times": [["10:30", "15:00"]], "contents": ["학교 축제"]}
+{"kind": "range-other", "text": "교육 9시~12시 30분 본사", "times": [["09:00", "12:30"]], "contents": ["교육 본사"]}
+{"kind": "range-other", "text": "저녁 6시-8시 과외", "times": [["18:00", "20:00"]], "contents": ["과외"]}
+{"kind": "range-other", "text": "워크숍 13시~17시", "times": [["13:00", "17:00"]], "contents": ["워크숍"]}
+{"kind": "range-other", "text": "돌봄교실 1~5시", "times": [["13:00", "17:00"]], "contents": ["돌봄교실"]}
+{"kind": "range-other", "text": "14:00~18:00 재고조사", "times": [["14:00", "18:00"]], "contents": ["재고조사"]}
+{"kind": "range-other", "text": "소풍 9시부터 2시까지", "times": [["09:00", "14:00"]], "contents": ["소풍"]}
+{"kind": "range-other", "text": "3시 ~ 5시 30분 가족상담", "times": [["15:00", "17:30"]], "contents": ["가족상담"]}
+{"kind": "range-other", "text": "야구 관람 5시부터 9시", "times": [["17:00", "21:00"]], "contents": ["야구 관람"]}
+{"kind": "range-other", "text": "데이 06:30-15:00", "times": [["06:30", "15:00"]], "contents": ["데이"]}
+{"kind": "range-other", "text": "이브닝 14시30분~22시30분", "times": [["14:30", "22:30"]], "contents": ["이브닝"]}
+{"kind": "range-other", "text": "오후 1시 반부터 4시까지 면접", "times": [["13:30", "16:00"]], "contents": ["면접"]}
+{"kind": "range-other", "text": "세시부터 다섯시까지 바자회", "times": [["15:00", "17:00"]], "contents": ["바자회"]}
+{"kind": "range-other", "text": "벌초 7시~11시", "times": [["07:00", "11:00"]], "contents": ["벌초"]}
+{"kind": "range-other", "text": "11시–2시 브런치카페 알바", "times": [["11:00", "14:00"]], "contents": ["브런치카페 알바"]}
+{"kind": "not-a-time-range", "text": "제주 여행 12/3~12/6", "times": null, "contents": null}
+{"kind": "not-a-time-range", "text": "휴가 3~6일", "times": null, "contents": null}
+{"kind": "not-a-time-range", "text": "회식 8~10명 예약", "times": null, "contents": null}
+{"kind": "not-a-time-range", "text": "소독 3~5층", "times": null, "contents": null}
+{"kind": "not-a-time-range", "text": "영유아 검진 4~6세", "times": null, "contents": null}
+{"kind": "not-a-time-range", "text": "명절 예산 20~30만원", "times": null, "contents": null}
+{"kind": "not-a-time-range", "text": "수학 숙제 12~15쪽", "times": null, "contents": null}
+{"kind": "not-a-time-range", "text": "영어 단원평가 3~4과", "times": null, "contents": null}
+{"kind": "not-a-time-range", "text": "임당검사 24~28주", "times": null, "contents": null}
+{"kind": "not-a-time-range", "text": "계란 2~3판 사기", "times": null, "contents": null}
+{"kind": "not-a-time-range", "text": "등산 2~3시간 코스", "times": null, "contents": null}
+{"kind": "not-a-time-range", "text": "중간고사 4/22~4/25", "times": null, "contents": null}
+{"kind": "not-a-time-range", "text": "여름방학 7.24~8.20", "times": null, "contents": null}
+{"kind": "not-a-time-range", "text": "겨울방학 12.30-3.1", "times": null, "contents": null}
+{"kind": "not-a-time-range", "text": "수도 수리 010-0000-1234", "times": null, "contents": null}
+{"kind": "not-a-time-range", "text": "세미나 302~303호", "times": null, "contents": null}
+{"kind": "not-a-time-range", "text": "701-1번 버스 타고 외갓집", "times": null, "contents": null}
+{"kind": "not-a-time-range", "text": "3-2반 공개수업", "times": null, "contents": null}
+{"kind": "not-a-time-range", "text": "5-6학년 체육대회", "times": null, "contents": null}
+{"kind": "not-a-time-range", "text": "축구 3-2 이김", "times": null, "contents": null}
+{"kind": "not-a-time-range", "text": "야구 7-5 역전승", "times": null, "contents": null}
+{"kind": "not-a-time-range", "text": "성경 통독 창세기 10~12장", "times": null, "contents": null}
+{"kind": "not-a-time-range", "text": "한국사 5-7강 듣기", "times": null, "contents": null}
+{"kind": "not-a-time-range", "text": "감기약 3~4일치", "times": null, "contents": null}
+{"kind": "not-a-time-range", "text": "캠핑 10/2-4", "times": null, "contents": null}
+{"kind": "not-a-time-range", "text": "월세 이체 1~5일 사이", "times": null, "contents": null}
+{"kind": "not-a-time-range", "text": "드라마 1~4화 정주행", "times": null, "contents": null}
+{"kind": "not-a-time-range", "text": "콜드브루 1:10 비율로 내리기", "times": null, "contents": null}
+{"kind": "not-a-time-range", "text": "앱 v2.3.1 배포", "times": null, "contents": null}
+{"kind": "not-a-time-range", "text": "적금 6~12개월 알아보기", "times": null, "contents": null}
+{"kind": "not-a-time-range", "text": "토익 800~850 목표", "times": null, "contents": null}
+{"kind": "not-a-time-range", "text": "연차 12/24~26", "times": null, "contents": null}
+{"kind": "not-a-time-range", "text": "3~4인용 텐트 빌리기", "times": null, "contents": null}
+{"kind": "not-a-time-range", "text": "2~3주 뒤 재검", "times": null, "contents": null}
+{"kind": "not-a-time-range", "text": "스쿼트 10-12회 3세트", "times": null, "contents": null}
+{"kind": "not-a-time-range", "text": "머리 5~7cm 자르기", "times": null, "contents": null}
+{"kind": "not-a-time-range", "text": "수학 문제집 3-1 사기", "times": null, "contents": null}
+{"kind": "not-a-time-range", "text": "실밥 제거 7~10일 후", "times": null, "contents": null}
+{"kind": "not-a-time-range", "text": "영유아검진 18 ~ 24개월", "times": null, "contents": null}
+{"kind": "not-a-time-range", "text": "지하철 7-2 칸에서 만나기", "times": null, "contents": null}
+{"kind": "not-a-time-range", "text": "축의금 5~10만원", "times": null, "contents": null}
+{"kind": "not-a-time-range", "text": "워크숍 6/12-13 강릉", "times": null, "contents": null}
+{"kind": "not-a-time-range", "text": "4~5교시 참관수업", "times": null, "contents": null}
+{"kind": "not-a-time-range", "text": "주 2~3회 러닝", "times": null, "contents": null}
+{"kind": "not-a-time-range", "text": "기말 범위 4–6단원", "times": null, "contents": null}
+{"kind": "not-a-time-word", "text": "대전 0시축제 구경", "times": null, "contents": null}
+{"kind": "not-a-time-word", "text": "0시 축제 숙소 예약", "times": null, "contents": null}
+{"kind": "not-a-time-word", "text": "두시탈출 컬투쇼 방청", "times": null, "contents": null}
+{"kind": "not-a-time-word", "text": "마을에 6시 내고향 촬영 옴", "times": null, "contents": null}
+{"kind": "not-a-time-word", "text": "24시 동물병원 번호 저장", "times": null, "contents": null}
+{"kind": "not-a-time-word", "text": "서류 다시 제출", "times": null, "contents": null}
+{"kind": "not-a-time-word", "text": "본가 잠시 들르기", "times": null, "contents": null}
+{"kind": "not-a-time-word", "text": "주말은 역시 캠핑", "times": null, "contents": null}
+{"kind": "not-a-time-word", "text": "공항 택시 예약", "times": null, "contents": null}
+{"kind": "not-a-time-word", "text": "접시 세트 사기", "times": null, "contents": null}
+{"kind": "not-a-time-word", "text": "사진 전시 보러가기", "times": null, "contents": null}
+{"kind": "not-a-time-word", "text": "자격증 응시료 결제", "times": null, "contents": null}
+{"kind": "not-a-time-word", "text": "반찬통 날짜 표시", "times": null, "contents": null}
+{"kind": "not-a-time-word", "text": "혹시 모르니 우산 챙기기", "times": null, "contents": null}
+{"kind": "not-a-time-word", "text": "접종 필요한시기 확인", "times": null, "contents": null}
+{"kind": "not-a-time-word", "text": "유치원 세시풍속 체험", "times": null, "contents": null}
+{"kind": "not-a-time-word", "text": "한시적 할인 끝나는날", "times": null, "contents": null}
+{"kind": "not-a-time-word", "text": "두시간 산책", "times": null, "contents": null}
+{"kind": "not-a-time-word", "text": "수유 세시간 간격", "times": null, "contents": null}
+{"kind": "not-a-time-word", "text": "해열제 네시간마다", "times": null, "contents": null}
+{"kind": "not-a-time-word", "text": "검사 전 여덟시간 금식", "times": null, "contents": null}
+{"kind": "not-a-time-word", "text": "야간 12시간 근무", "times": null, "contents": null}
+{"kind": "not-a-time-word", "text": "아파트 반상회", "times": null, "contents": null}
+{"kind": "not-a-time-word", "text": "3반 공개수업", "times": null, "contents": null}
+{"kind": "not-a-time-word", "text": "5학년 2반 엄마들 모임", "times": null, "contents": null}
+{"kind": "not-a-time-word", "text": "이사한시점 관리비 정산", "times": null, "contents": null}
+{"kind": "not-a-time-word", "text": "세탁기 구매한시점 확인", "times": null, "contents": null}
+{"kind": "not-a-time-word", "text": "상담 가능한시간 문의", "times": null, "contents": null}
+{"kind": "not-a-time-word", "text": "뷔페 제한시간 확인", "times": null, "contents": null}
+{"kind": "not-a-time-word", "text": "중요한시험 전날", "times": null, "contents": null}
+{"kind": "not-a-time-word", "text": "검사결과 나옴 한시름 놓음", "times": null, "contents": null}
+{"kind": "not-a-time-word", "text": "발열시 등원 금지", "times": null, "contents": null}
+{"kind": "not-a-time-word", "text": "세시봉 콘서트 부모님이랑", "times": null, "contents": null}
+{"kind": "not-a-time-word", "text": "이모네시골집 가기", "times": null, "contents": null}
+{"kind": "not-a-time-word", "text": "동네시장 장보기", "times": null, "contents": null}
+{"kind": "not-a-time-word", "text": "전세시세 알아보기", "times": null, "contents": null}
+{"kind": "not-a-time-word", "text": "야식 만두시키기", "times": null, "contents": null}
+{"kind": "not-a-time-word", "text": "모두시간 맞는날 여행", "times": null, "contents": null}
+{"kind": "not-a-time-word", "text": "연체도서 즉시 반납", "times": null, "contents": null}
+{"kind": "not-a-time-word", "text": "택시 반값 쿠폰 마감", "times": null, "contents": null}
+{"kind": "not-a-time-word", "text": "다시 반품 신청", "times": null, "contents": null}
+{"kind": "not-a-time-word", "text": "BMW 3시리즈 시승", "times": null, "contents": null}
+{"kind": "not-a-time-word", "text": "기차 몇시인지 확인", "times": null, "contents": null}
+{"kind": "not-a-time-word", "text": "퇴근시 우유 사오기", "times": null, "contents": null}
+{"kind": "not-a-time-word", "text": "정시퇴근 하는날", "times": null, "contents": null}

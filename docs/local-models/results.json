@@ -688,13 +688,13 @@
  {
   "model": "rules",
   "strategy": "rules",
-  "date": "2026-12-23",
+  "date": "2026-12-24",
   "versions": {
-   "dev": "21530b4632",
-   "holdout": "675734e8f7",
-   "realistic": "ac85f22746",
-   "ampm": "b2f52d8911",
-   "real": "a0ab291e82"
+   "dev": "dedda22b02",
+   "holdout": "aa0f76dee1",
+   "realistic": "df6a46e6fe",
+   "ampm": "eb5eb0281b",
+   "real": "dce9e65408"
   },
   "dev": {
    "correct": 122,
@@ -739,16 +739,16 @@
    }
   },
   "realistic": {
-   "correct": 130,
-   "kept": 3,
-   "wrong_time": 15,
+   "correct": 132,
+   "kept": 2,
+   "wrong_time": 14,
    "wrong_text": 2,
    "altered": 0,
    "invalid": 0,
    "total": 150,
    "categories": {
-    "lookalike": "26/40",
-    "mixed": "7/10",
+    "lookalike": "27/40",
+    "mixed": "8/10",
     "no-time": "30/30",
     "ordinary": "67/70"
    }
@@ -767,16 +767,16 @@
    }
   },
   "real": {
-   "correct": 214,
-   "kept": 3,
-   "wrong_time": 7,
+   "correct": 223,
+   "kept": 1,
+   "wrong_time": 0,
    "wrong_text": 0,
    "altered": 0,
    "invalid": 0,
    "total": 224,
    "categories": {
-    "real-no-time": "50/52",
-    "real-time": "164/172"
+    "real-no-time": "52/52",
+    "real-time": "171/172"
    }
   }
  }

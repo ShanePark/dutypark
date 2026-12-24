@@ -11,6 +11,7 @@ This directory holds the test cases, the scoring tool, the experiments so far an
 | `benchmark.py` | Asks a model, scores the answers, writes `results.json` and `RESULTS.md` |
 | `rules.py` | Finds, computes and removes times without a model |
 | `cases.jsonl`, `real_cases.jsonl` | Test cases |
+| `notations.jsonl` | 240 phrases that checked the changed rules, see [Fixing the rules](#fixing-the-rules). Not part of the benchmark |
 | `classifier/` | Fine-tuning experiment with small encoders: `train.py` and its own training phrases |
 | `finetune/` | Fine-tuning experiment with a small text model: `phrases.py` writes `ampm.jsonl`, `train.py` trains and scores (`train_cuda.py` on an NVIDIA GPU), `everyday.jsonl` has the ordinary schedules that set the cut |
 | `test_benchmark.py` | Tests of the cases, the scoring and the rules |
@@ -24,7 +25,9 @@ As of 2026-12-24, scored on the 224 real schedules:
 | Approach | Correct | Harmful |
 |---|---:|---:|
 | **Gemma 4 31B via Gemini API (in use today)** | **97.8%** | **2.2%** |
-| Rules only, no model | 95.5% | 3.1% |
+| **Rules only, no model, after [fixing their gaps](#fixing-the-rules)** | 99.6% (not independent) | 0.0% |
+| **Fixed rules decide, fine-tuned Kanana 1.5 2.1B in 4 bits verifies (average of 3 runs)** | 97.6% (not independent) | 0.6% |
+| Rules only, no model, before | 95.5% | 3.1% |
 | Rules + Gemma 4 E4B decides AM or PM | 95.5% | 3.1% |
 | Rules + Gemma 4 E2B decides AM or PM | 94.6% | 4.0% |
 | Rules + Kanana 1.5 2.1B decides AM or PM | 91.1% | 7.6% |
@@ -35,7 +38,9 @@ As of 2026-12-24, scored on the 224 real schedules:
 - **Finding the time and removing it does not need a model.** Rules do it better than every local model tried, and run instantly.
 - **AM or PM needs fine-tuning.** When only the activity tells (`동창 모임 7시`), the rules are right in 64% of 124 cases and no untuned model does clearly better. The [fine-tuned Kanana](#fine-tuned-text-model) reaches 88%, but is not yet better than the rules on real schedules. The model in use today has not been measured on these cases.
 - **A fine-tuned classifier rejects fake times well** in written phrases, but real schedules hardly contain any. There it drops a few real times instead, so the score falls slightly.
-- **On real schedules the rules are the bottleneck, not the model.** They get 10 of 224 wrong, and a perfect judge of AM, PM and fakes could repair only 2 of them. See [the hybrid](#hybrid-the-rules-decide-the-model-verifies).
+- All rows with a model except the hybrid used the rules before the fix.
+- **Do not read 99.6% as better than Gemma.** The gaps were listed after looking at the first scores, and at least `0시축제` comes from the `real` cases, so `real` is no longer independent for `rules`. New real schedules are needed.
+- **What the rules still cannot do is AM or PM from the activity** and unknown names that contain a time. That is the job left for a model. See [the hybrid](#hybrid-the-rules-decide-the-model-verifies).
 - Nothing has been changed in the backend.
 
 ## Set up on another machine
@@ -82,7 +87,7 @@ python3 classifier/train.py --base klue/roberta-base --seeds 0 1 2
 
 | Split | Cases | Content | Use |
 |---|---:|---|---|
-| `real` | 224 | Anonymised schedules from the live service | Scoring only. The best guess of what users would see |
+| `real` | 224 | Anonymised schedules from the live service | Scoring only. The best guess of what users would see, but no longer independent for `rules` |
 | `realistic` | 150 | Written phrases, a third of them with a number or title that looks like a time | Scoring only. Shows how well fakes are rejected |
 | `ampm` | 124 | A bare hour where the activity decides between AM and PM | Scoring only |
 | `holdout` | 101 | Many notations | Scoring only. The rules have been changed since it was written, so it is no longer independent for `rules` |
@@ -295,6 +300,29 @@ Correct, then harmful, as the average of seeds 0, 1 and 2:
 - `everyday.jsonl` has more fakes than real calendars, and they are 22 of the 29 phrases the rules get wrong. That favours a low cut. The last row was planned before the scores were seen.
 - These runs used a CPU with AMX, about 6 minutes of training per seed: the same NF4 weights, expanded and computed in bfloat16. 45 of 45 questions got the same answer as in float32. The Mac code of `train.py` was changed for the hybrid and has not been run since.
 
+After [fixing the rules](#fixing-the-rules), the same adapters were scored again without new training:
+
+| | Real (224) | Realistic (150) | AM or PM (124) |
+|---|---:|---:|---:|
+| Rules only | **99.6%**, 0.0% | 88.0%, 10.7% | 63.7%, 36.3% |
+| Fine-tuned, model always decides | 94.6%, 2.5% | 90.4%, 6.2% | **86.8%**, 13.2% |
+| Hybrid | 97.6%, 0.6% | **92.2%**, 6.7% | 84.7%, 15.3% |
+| Hybrid, cut chosen without the fakes | 99.0%, 0.1% | 92.0%, 7.3% | 79.8%, 20.2% |
+
+### Fixing the rules
+
+The rules now read ranges where only one end shows that it is a time (`9-2:30`, `2시~4`), bare ranges after a period (`오후 3~6`, `3-5pm`), `반` that starts the next word (`반죽기`), and native hours attached to a word (`방문오후세시`). They skip a short list of well-known names (`0시축제`).
+
+To check this, an AI that saw neither the rules nor the cases wrote the 240 phrases of `notations.jsonl` for the same kinds of notation, a third of them without a time. They were scored once, and the rules were not changed afterwards:
+
+| Rules | Correct | Missed | Wrong time |
+|---|---:|---:|---:|
+| Before | 56.7% | 23.3% | 20.0% |
+| After | **96.7%** | 2.5% | 0.8% |
+
+- The phrases contain only the kinds of notation that were being fixed, so this says little about notations nobody has thought of. That is the limit of the rules.
+- Known to be missing: ranges that start in the morning and end by the 24-hour clock (`6~14시`).
+
 ### Speed on a small server
 
 Measured on a low-spec server without a GPU, one call at a time:
@@ -320,11 +348,12 @@ Why each step was taken. Add new steps at the end.
 | | Gemma 4 E4B, Qwen3.5 4B, Granite 4.2 3B and Ministral 3 3B decide AM or PM | None beats the rules | Fine-tune a small text model |
 | 2026-12-24 | Fine-tune Kanana 1.5 2.1B | 88% on AM or PM, 2 points below the rules on real schedules | Promising; paused before the 4-bit check, whose conversion failed |
 | | The rules decide, Kanana in 4 bits verifies | Better on written phrases, 1.6 points below the rules on real schedules, where it repairs nothing | Fix the rules first, then decide about the model |
+| | Fix the known gaps of the rules | 99.6% on real schedules, 96.7% on new phrases of the same kinds | Only AM or PM and unknown names are left for a model |
 
 ## Next steps
 
-1. **Fix the known gaps of the rules**, using new phrases: ranges where one side has no 시 (`10~12:30`, `9-2:30`, `오후 3~6`), `오후5시 반죽기` read as half past, a native hour attached to a word (`방문오후세시`), and names such as `0시축제`.
-2. **Test the hybrid again** on the better rules. If it still loses real schedules, add everyday phrases to the training data, never the scored cases. Also measure `gemma-4-31b-it` on `realistic` and `ampm`, which shows whether the model matches it where the rules are weak.
+1. **Decide who extracts the time:** the rules with the fine-tuned model as a check, or a small model fine-tuned to do the whole job, which has not been tried.
+2. **Get independent numbers:** new real schedules, and `gemma-4-31b-it` on `realistic` and `ampm`, which shows whether the model matches it where the rules are weak.
 3. **Decide about the classifier.** It is worth its extra service only if fakes turn out to be common. Before that, enlarge the validation set to steady the cut and test on phrases written by people.
 4. **Measure speed and memory** of the chosen approach on the target server without a GPU.
 5. **Move the winner to the backend** behind the current service, and keep the Gemini API as the fallback until the results agree.
