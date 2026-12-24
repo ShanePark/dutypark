@@ -38,6 +38,7 @@ Percentages are correct answers unless they say "harmful", which is a wrong time
 | 2026-12-24 | [984 phrases about unusual hours](#unusual-hours) and crowded entries, 5,066 → 6,050 | `check`: 98.0% → **99.0%**, harmful 1.5% → 0.8%. Changed times: 93.0% → **99.4%**, harmful 6.7% → 0.6% | Keep, and settle on this: `chain`, all phrases, 3 epochs. What the phrases say matters more than how many there are |
 | 2026-12-24 | [Leave out answers the model is unsure of](#leave-out-unsure-answers) | `validation` and `check`: 99.0% → 98.6%, harmful 0.9% → 0.6% with a limit of 0.7 | Not adopted: it loses more right answers than it stops wrong ones |
 | 2026-12-24 | The new model [as one file](#as-one-file-on-a-cpu-server), and a server that does not keep old prompts | `check`: 99.0% → 98.5%. Memory after 595 entries: 4.2 GB → 2.3 GB | Within the limits. Median 1.2 s per entry on 4 cores |
+| 2026-12-24 | [Train it twice more](#final-scores) with other seeds, then score the sets nobody had looked at | `check`, average of 3 runs: 98.2%, harmful 1.2%. `sealed`: **98.9%**, 0.9%. `human`: **98.2%**, 0.2%. `real`: **97.8%**, 1.2%, today's model 97.8%, 2.2% | Every limit is passed, also as one file. Ready to be tried in the backend |
 
 ## How the work was split between model and code
 
@@ -389,7 +390,7 @@ The [third model](#unusual-hours), measured the same way but with `--cache-ram 0
 - The half of the day is now read where it is written: 21 mistakes of this kind among the changed times before, none now.
 - Against the first model the gain is more than chance on both sets: alone right 11 times against 1 on `check` (p = 0.006), 15 against 2 on the variants (p = 0.002). Against the second model it is on the variants (24 against 2, p < 0.001), but on `check` it could still be chance (9 against 3, p = 0.15).
 - What is left on `check`, 6 of 595: the half of the day from the activity (`9시 교대 후`, `조회식 6시`, `야간끝나고 자고 3시에 은행`), one dropped `..`, one missed `알람 13:00 !!!`, and `당직 0900-0900`, where the case expects no time.
-- **How far to trust this:** it is one seed, and the mistakes on `check` and its variants decided what the new phrases are about. These sets are no longer an independent judge. `sealed`, `sealed-variants` and `human` are, and they have not been scored yet.
+- **How far to trust this:** it is one seed, and the mistakes on `check` and its variants decided what the new phrases are about, so these sets are no longer an independent judge. Two more seeds got 98.2% and 97.5% of `check`, so 98.2% on average and not 99.0%: compared with the 98.0% of the second model, that is no gain that can be told from chance. The gain on the changed times holds with every seed: 99.4%, 98.8% and 99.1%. The [final scores](#final-scores) are on sets that played no part in any decision.
 
 ### Leave out unsure answers
 
@@ -403,6 +404,31 @@ The model's probability for its whole answer can serve as a limit, below which t
 | 0.9 | 97.2% | 0.2% | 2.6% |
 
 It works as intended, but the model is already rarely wrong, so each prevented mistake costs one to several right answers. It stays an option if wrong times turn out to matter more than missed ones.
+
+### Final scores
+
+The setup was frozen before this: `chain`, prompt `label`, all 6,050 phrases, 3 epochs, no limit for unsure answers, and seed 0 as the run that becomes the file for a server. Then `sealed`, `sealed-variants` and `human` were scored for the first time and each once per run. Correct, then harmful:
+
+| | Seed 0 | Seed 1 | Seed 2 | **Average** | 95% interval | Seed 0 as one file (Q4_K_M) |
+|---|---:|---:|---:|---:|---:|---:|
+| `sealed` (743) | 98.9%, 0.9% | 98.5%, 1.1% | 99.2%, 0.8% | **98.9%, 0.9%** | 97.8–99.4% | 98.9%, 0.8% |
+| - natural mix (496) | 99.4%, 0.6% | 99.2%, 0.8% | 99.4%, 0.6% | **99.3%, 0.7%** | 98.1–99.8% | 99.6%, 0.4% |
+| - entries with a time (362) | 98.3%, 1.4% | 97.2%, 1.9% | 98.9%, 1.1% | **98.2%, 1.5%** | 96.2–99.1% | 98.1%, 1.4% |
+| `sealed-variants` (1,086) | 99.7%, 0.2% | 99.8%, 0.0% | 99.3%, 0.6% | **99.6%, 0.3%** | 99.0–99.8% | not measured |
+| - another time (362) | 99.2%, 0.6% | 99.4%, 0.0% | 97.8%, 1.9% | 98.8%, 0.8% | 97.1–99.5% | not measured |
+| `human`, only the time counts (399) | 98.5%, 0.0% | 99.0%, 0.3% | 97.2%, 0.3% | **98.2%, 0.2%** | 96.4–99.1% | 98.7%, 0.0% |
+| `real` (224) | 97.3%, 2.2% | 97.3%, 0.9% | 98.7%, 0.4% | **97.8%, 1.2%** | 94.9–99.0% | 97.8%, 1.8% |
+| `realistic` (150) | 94.7%, 5.3% | 94.0%, 5.3% | 96.0%, 3.3% | 94.9%, 4.7% | 90.1–97.4% | 96.0%, 4.0% |
+| `ampm` (124) | 96.8%, 3.2% | 97.6%, 2.4% | 95.2%, 4.8% | 96.5%, 3.5% | 91.6–98.6% | 96.8%, 3.2% |
+| `notations` (240) | 99.2%, 0.4% | 98.8%, 0.8% | 96.7%, 2.5% | 98.2%, 1.2% | 95.6–99.3% | 99.6%, 0.0% |
+| `scored`, all with `dev` and `holdout` (961) | | | | 97.3%, 2.2% | 96.0–98.1% | 97.9%, 1.9% |
+
+The file needed 1.3 s per entry (median of 2,102), 2.2 s for the slowest 5%, 4.3 s at most, and never more than 2.3 GB of memory.
+
+- **Does it only look good?** Not by these sets. A model that repeats what it learned, or a setup tuned to its tests, falls when it meets new ones. `sealed`, by other writers about other people, scores no lower than `check`, on which the choices were made (98.9% and 98.2%). Texts written by people in another style score the same.
+- **Compared with today's model** the average is level on `real`, 97.8% each, with fewer harmful results, 1.2% against 2.2%. With 224 entries, a difference of a few points in either direction could hide behind this. Today's model has not been measured on any other set.
+- **What it gets wrong:** on `sealed`, 16 of the 21 harmful results of the three runs are the right clock in the wrong half of the day. The weakest group is `realistic`, a third of which looks like a time and is none: 4.7% harmful.
+- **What remains uncertain:** apart from `human` and `real`, all sets are written by AI models, like the training phrases. `real` is small and has been scored often. New real schedules would settle it.
 
 ## All scores of the removed approaches
 

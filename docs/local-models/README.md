@@ -19,22 +19,22 @@ Nothing here is used by the backend yet.
 
 ## Status
 
-In progress, 2026-12-24. A small model, Kanana 1.5 2.1B, trained on 6,050 written phrases, does the whole job without any rule. The setup is settled: the workflow `chain`, the prompt `label`, all phrases, 3 epochs. The first run with it gets 99.0% of `check` right and 99.4% when the times are changed, see [HISTORY.md](HISTORY.md#unusual-hours). An earlier run with fewer phrases got 96.4% of the 224 real schedules, today's model 97.8%.
+Ready to be tried in the backend, 2026-12-24. A small model, Kanana 1.5 2.1B, trained on 6,050 written phrases, does the whole job without any rule. On the 224 real schedules it gets 97.8% right and 1.2% harmful (average of 3 training runs). Today's model gets 97.8% and 2.2%. The setup: workflow `chain`, prompt `label`, all phrases, 3 epochs; the file for a server is seed 0. [HISTORY.md](HISTORY.md#final-scores) has all scores and how it got there.
 
-As one file of 1.4 GB on a server with 4 CPU cores it gets 98.5% of `check`, needs 1.2 s per schedule and at most 2.3 GB of memory.
+It had to pass all of this. The limits were set before the `sealed` and `human` sets were ever scored:
 
-**Still open:** two more runs with other seeds, and then the sets below, which have not been scored yet.
+| Check | Limit | Result |
+|---|---|---|
+| `sealed`, natural mix | at least 97% correct, at most 2% harmful | 99.3%, 0.7% |
+| `sealed`, every entry with a time | at least 95% correct | 98.2% |
+| `human`, only the time counts | at least 95% correct | 98.2% |
+| `sealed-variants` | at least 97% correct | 99.6% |
+| Training more than once | the average of 3 seeds passes, not the best one | The results above are averages. Every single run passes too |
+| As one file on a CPU server | within 1 point of the above, under 10 s per schedule and 3 GB of memory | `sealed` 98.9%, `human` 98.7%, `real` 97.8%; 1.3 s, at most 4.3 s; 2.3 GB. `sealed-variants` not measured |
 
-It counts as ready when it passes all of this. The limits were set before the `sealed` and `human` sets were ever scored:
+**Known weak spots:** the half of the day when the entry does not say it and the activity is unusual (`조회식 6시`), bare ranges (`13-22`), and numbers that look like a time: on `realistic` 4.7% of the results are harmful.
 
-| Check | Limit |
-|---|---|
-| `sealed`, natural mix | at least 97% correct, at most 2% harmful |
-| `sealed`, every entry with a time | at least 95% correct |
-| `human`, only the time counts | at least 95% correct |
-| `sealed-variants` | at least 97% correct |
-| Training more than once | the average of 3 seeds passes, not the best one |
-| As one file on a CPU server | within 1 point of the above, under 10 s per schedule and 3 GB of memory |
+**The trained weights are not in git.** They are in `build/local-models/extractor/` of the machine that trained them. `extractor/run.py` describes how to train them again, which takes about 2 hours per run on 4 CPU cores.
 
 ## The extractor
 
@@ -57,8 +57,8 @@ The training phrases have three rounds in `phrases.jsonl`: the first 2,557 cover
 |---|---:|---|---|
 | `validation` | 284 | The six AI writers of the first 2,557 training phrases | Choosing. Too easy to show weak spots |
 | `check` | 595 | Three other AI writers, as 28 invented people with their month. They knew neither the training phrases nor the test cases, and were not asked for any kind of notation | Choosing, and reading the mistakes |
-| `sealed` | 743 | Three more, as 30 other people | **Only for the finished model.** Nobody reads the mistakes before the work is done |
-| `human` | 399 | People: Korean voice commands from [MASSIVE 1.1](https://github.com/alexa/massive) (CC BY 4.0) and booking dialogues from [KLUE WoS 1.1](https://github.com/KLUE-benchmark/KLUE) (CC BY-SA 4.0), with a clock time or another number. Texts unchanged, times normalised | **Only for the finished model.** Another style than a calendar, so it shows whether the model knows times or only our phrases |
+| `sealed` | 743 | Three more, as 30 other people | **Only for a finished model.** Scored once, on 2026-12-24. Its mistakes are still unread, so that it can judge the next model too |
+| `human` | 399 | People: Korean voice commands from [MASSIVE 1.1](https://github.com/alexa/massive) (CC BY 4.0) and booking dialogues from [KLUE WoS 1.1](https://github.com/KLUE-benchmark/KLUE) (CC BY-SA 4.0), with a clock time or another number. Texts unchanged, times normalised | **Only for a finished model.** Another style than a calendar, so it shows whether the model knows times or only our phrases |
 | `check-variants`, `sealed-variants` | 1,032 and 1,086 | Code: every case with another time in place of its own, without its time, and with another number (`3시간`, `5층`) in its place | A model that guesses the time from the activity, or remembers a phrase, fails here |
 | `scored` | 961 | The [cases](#cases) above and `notations.jsonl` | Scored since the start, so good for comparing with older steps, but no longer fresh |
 
@@ -121,7 +121,7 @@ The row "gemma-4-31b-it, stored results" is the comparison with today's model. I
 
 ## Next steps
 
-1. **Finish the extractor:** train seeds 1 and 2, convert the model for a server, then score `sealed` and `human` once.
+1. **Finish the comparison** of the workflows `steps2` and `steps4`, trained on the first 2,557 phrases like `single` and `chain` before. It only completes the record: `chain` needs one request and has passed.
 2. **Measure `gemma-4-31b-it` on the same sets.** It has only been measured on `real`. Needs a Gemini API key.
-3. **New real schedules.** All other sets are written by an AI or are not calendar texts.
+3. **New real schedules.** All other sets are written by an AI or are not calendar texts, and `real` is small.
 4. **Move it to the backend** behind the current service, and keep the Gemini API as the fallback until the results agree.
