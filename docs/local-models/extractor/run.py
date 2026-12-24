@@ -84,7 +84,7 @@ def common(rows):
     return count
 
 
-def replies(model, tokenizer, questions, longest, batch=16):
+def replies(model, tokenizer, questions, longest):
     """Greedy answers. What all questions start with is computed once, and only questions of equal length share a batch,
     so that no padding can change an answer."""
     with torch.inference_mode():
@@ -94,7 +94,8 @@ def replies(model, tokenizer, questions, longest, batch=16):
         by_length, answers = collections.defaultdict(list), [None] * len(rows)
         for n, row in enumerate(rows):
             by_length[len(row)].append(n)
-        for group in by_length.values():
+        for length, group in by_length.items():
+            batch = min(16, max(1, 8000 // length))  # every entry of a batch needs its own copy of the cache
             for at in range(0, len(group), batch):
                 part = group[at:at + batch]
                 cache = copy.deepcopy(prefix)

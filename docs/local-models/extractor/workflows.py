@@ -3,6 +3,7 @@
 A workflow is a list of requests. "single" and "chain" ask once, "steps2" and "steps4" send one request per decision:
 is there a time, which clock time, AM or PM, and the text without the time. No rule reads the entry itself; code only
 adds 12 hours for 오후 and refuses text that the model invented."""
+import functools
 import json
 import re
 import sys
@@ -215,6 +216,7 @@ def run(workflow, level, texts, ask, pool=()):
 
 # --- phrases and cases ---------------------------------------------------------------------------
 
+@functools.lru_cache(None)
 def bigrams(text):
     text = re.sub(r"[\s\W]", "", re.sub(r"\d+", "0", text))
     return {text[i:i + 2] for i in range(len(text) - 1)}
