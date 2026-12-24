@@ -1,0 +1,298 @@
+# History
+
+Everything that was tried to replace `gemma-4-31b-it` for **schedule time**, in the order it happened. [README.md](README.md) describes the job, the [cases](README.md#cases) and the [scores](README.md#scores), and what is used now. Add new steps at the end of the table, with a section below it when there is more to say.
+
+The rules and everything built on them are no longer in the directory: `rules.py`, `classifier/`, `finetune/` and the strategies `extract`, `ampm` and `rules` of `benchmark.py` with their prompts. The code, its training data and the commands to run it are in git history, last present in commit `369a984`:
+
+```bash
+git show 369a984:docs/local-models/rules.py
+git show 369a984:docs/local-models/README.md    # how to run it
+```
+
+## Overview
+
+Percentages are correct answers unless they say "harmful", which is a wrong time or text that the user would see. `real`, `realistic` and `ampm` are the groups of cases with 224, 150 and 124 schedules. Differences of less than about 10 points can be chance. The steps marked "until 2026-12-23" are listed in the order of the first report; their exact order was not recorded.
+
+| Date | What was changed | Effect, measured before → after | Decision and why |
+|---|---|---|---|
+| until 2026-12-23 | [12 small models](#models) only find the time, and code computes and removes it, instead of the model doing everything | On 30 texts: Gemma 4 E2B 83% → 90%, Qwen3.5 4B 40% → 87%, Kanana 1.5 2.1B 17% → 73% | Leave computing and removing the time to code: rewriting the text is what small models do worst |
+| until 2026-12-23 | [Rules](#rules-without-a-model) instead of a model | `real`: 97.8% with today's model → 95.5% with the rules, harmful 2.2% → 3.1% | Use a model only for what the rules cannot judge: they beat every local model tried, and run instantly |
+| until 2026-12-23 | [Prompt tuning](#prompt-tuning-is-this-a-real-time) for small models that reject fake times | Real times rated above fakes: 93% with the best single question → 94% with several combined | Not adopted: this kept about 96% of the real times but rejected only about half of the fakes |
+| until 2026-12-23 | [Four prompts](#one-prompt-or-one-per-question), one per question, instead of one for everything | Real schedules with a time, 40 texts: Gemma 4 E2B 60.0% → 67.5%, Kanana 82.5% → 12.5% | Not adopted: no general win, and both stay below the rules |
+| until 2026-12-23 | Gemma 4 E2B and Kanana [decide AM or PM](#am-or-pm) instead of the rules | `ampm`: 63.7% → 62.9% and 62.1%. `real`: 95.5% → 94.6% and 91.1% | Not adopted: worse on real schedules and no better on `ampm` |
+| until 2026-12-23 | A [fine-tuned classifier](#fine-tuned-classifier) (KLUE-RoBERTa base, average of 3 runs) rejects fake times | `realistic`: 86.7% → 93.1%, harmful 11.3% → 6.0%. `real`: 95.5% → 94.5%, harmful 3.1% → 2.8% | Not adopted: it helps on written phrases, but real schedules hardly contain fakes, and there it drops a few real times |
+| until 2026-12-23 | [Speed on a small server](#speed-on-a-small-server) when the model only finds the time instead of doing everything | Per call: Kanana 4–10 s → 1–3 s, Qwen3.5 2B about 19 s → 6 s, Qwen3.5 4B 35–42 s → 12–15 s | A few seconds are fine, because parsing runs in the background. Kanana is fast enough |
+| 2026-12-23 | Gemma 4 31B on a 24 GB Mac instead of the API | Not scored: it needs 20.4 GB, too large for the GPU of that Mac | Use today's model only as the reference |
+| 2026-12-23 | Gemma 4 E4B, Qwen3.5 4B, Granite 4.2 3B and Ministral 3 3B [decide AM or PM](#am-or-pm) instead of the rules | `ampm`: 63.7% → 62.9%, 54.8%, 50.8% and 50.0%. `real`: 95.5% → 95.5%, 87.5%, 64.7% and 64.7% | None beats the rules. Fine-tune a small text model instead |
+| 2026-12-24 | A [fine-tuned Kanana](#fine-tuned-text-model) (average of 3 runs) decides AM or PM and rejects fakes | `ampm`: 63.7% → 88.4%. `realistic`: 86.7% → 91.1%, harmful 11.3% → 5.6%. `real`: 95.5% → 93.3%, harmful 3.1% → 3.1% | Promising, but 2 points below the rules on real schedules. Paused before the check in 4 bits, whose conversion failed |
+| 2026-12-24 | [Hybrid](#hybrid-the-rules-decide-the-model-verifies): the rules decide, and Kanana in 4 bits changes their answer only when it is confident | Against the rules alone, `ampm`: 63.7% → 84.7%. `realistic`: 86.7% → 91.1%, harmful 11.3% → 7.1%. `real`: 95.5% → 93.9%, harmful 3.1% → 3.3% | Fix the rules first, then decide about the model: on real schedules it repairs nothing |
+| 2026-12-24 | [Fix the known gaps of the rules](#fixing-the-rules) | New phrases of the same kinds: 56.7% → 96.7%. `real`: 95.5% → 99.6%, harmful 3.1% → 0.0%, but no longer independent. `realistic`: 86.7% → 88.0%. `ampm`: 63.7% → 63.7%. Hybrid on `real`: 93.9% → 97.6% | Only AM or PM and unknown names are left for a model |
+| 2026-12-24 | Drop the rules | - | They are hard-coded and invite tuning to the benchmark; a small model shall do the whole job, like Gemma does today. |
+
+## How the work was split between model and code
+
+The names in the tables below:
+
+| In the tables | Strategy | What the model did | What code did |
+|---|---|---|---|
+| Model does everything | `generate` | Returned the times and the new text, with the production prompt | Validated the answer like the backend. This is the only one left in `benchmark.py` |
+| Model only finds the time | `extract` | Copied the part of the text that is the time | Computed the time and removed that part |
+| Model only decides AM or PM | `ampm` | Said 오전 or 오후, only when the hour is bare (`7시`) | Everything else |
+| Rules only, no model | `rules` | Nothing | Everything; a bare 1–6시 is PM and 7–11시 AM, apart from a short list of activities |
+
+"The rules" are `rules.py`: regular expressions and word lists that find, compute and remove times. All models ran in Ollama with a Q4 quantization, except the Qwen 0.8B and 2B (Q8), and except where a section says otherwise.
+
+## Models
+
+Share of 30 texts each model got right, asked in two ways. With so few texts, one text is 3 points, so only large gaps matter.
+
+| Model | Download | Model does everything | Model only finds the time |
+|---|---:|---:|---:|
+| Gemma 4 E2B | 4.6 GB | 83% | 90% |
+| Phi-4 mini 3.8B | 2.5 GB | 23% | 90% |
+| Qwen3.5 4B | 3.3 GB | 40% | 87% |
+| Ministral 3 3B | 3.0 GB | 57% | 83% |
+| Granite 4.2 3B | 2.2 GB | 50% | 77% |
+| Qwen3.5 2B | 2.7 GB | 20% | 77% |
+| Kanana 1.5 2.1B | 1.5 GB | 17% | 73% |
+| EXAONE 4.0 1.2B | 0.8 GB | 27% | 73% |
+| LFM2.5 1.2B | 0.7 GB | 17% | 50% |
+| HyperCLOVA X SEED 1.5B | 1.1 GB | 7% | 40% |
+| Midm 2.0 Mini | 1.4 GB | 20% | 37% |
+| Qwen3.5 0.8B | 1.3 GB | 20% | 33% |
+
+- Rewriting the text is what small models do worst. They get much better when they only copy the time and code removes it, and code alone does that part better still.
+- When choosing models: test the newest generation of a family at each size, skip a model whose successor exists, use Q4 for about 4B parameters, and check the license. EXAONE, HyperCLOVA X and LFM have their own terms.
+
+## Rules without a model
+
+Correct, then harmful, before the rules were [fixed](#fixing-the-rules):
+
+| | Real (224) | Realistic (150) | AM or PM (124) |
+|---|---:|---:|---:|
+| **Gemma 4 31B via Gemini API (in use today)** | **97.8%**, 2.2% | not measured | not measured |
+| Rules only | 95.5%, 3.1% | 86.7%, 11.3% | 63.7%, 36.3% |
+
+- Finding the time and removing it did not need a model: the rules did it better than every local model tried, and ran instantly.
+- They could not reject names that contain a time, and could not tell AM from PM when only the activity tells (`동창 모임 7시`).
+- They also got 100% of `dev` and `holdout`. That says nothing: they were tuned on `dev`, and were changed after `holdout` was written, so it was no longer independent for them.
+
+## Prompt tuning: is this a real time?
+
+The rules proposed a time and the model only judged whether it was real (`치과 3시`) or something else (`3시세끼 재방송`). Every model was asked in up to ten ways on 91 phrases, 49 real and 42 fake: without examples, with examples, reworded, as a choice between four categories, and in two steps (explain, then judge). Many of the fakes were contrived, so use the table only to compare models. The score is the chance that the model rates a real time above a fake one: 100% is perfect and 50% is guessing.
+
+| Model | Best score of one question style |
+|---|---:|
+| Gemma 4 E2B | 93% |
+| Qwen3.5 4B | 90% |
+| Kanana 1.5 2.1B | 86% |
+| Ministral 3 3B | 85% |
+| Granite 4.2 3B | 82% |
+| Qwen3.5 2B | 79% |
+| EXAONE 4.0 1.2B | 75% |
+| Phi-4 mini 3.8B | 72% |
+
+- Combining several question styles brought the best score to 94%. That kept about 96% of the real times but rejected only about half of the fakes, so prompt tuning alone was not enough.
+- Examples in the prompt made Gemma worse.
+- Thinking did not help enough. Gemma rejected 48% of the fakes instead of 29%, but kept 94% of the real times instead of 100% and took 13 times as long. On a pilot of 6 phrases, Qwen3.5 2B gave no answer within 1,500 tokens for any of them and Qwen3.5 4B for 2.
+
+## One prompt or one per question
+
+One prompt that asks for the times and the remaining text together, against four separate prompts: is there a time, which one, AM or PM, and what is left. Both used the same rules and the same examples. Correct answers, 40 texts per group:
+
+| Texts | Gemma 4 E2B, all at once | Gemma 4 E2B, one by one | Kanana 1.5 2.1B, all at once | Kanana 1.5 2.1B, one by one |
+|---|---:|---:|---:|---:|
+| Real, with a time | 60.0% | 67.5% | 82.5% | 12.5% |
+| Real, without a time | 97.5% | 90.0% | 70.0% | 90.0% |
+| Realistic, with fakes | 57.5% | 60.0% | 70.0% | 40.0% |
+| AM or PM from the activity | 50.0% | 60.0% | 72.5% | 25.0% |
+
+- Splitting is not a general win. Gemma read the clock time better, but damaged the remaining text more often. Kanana got much worse at everything except saying that there is no time.
+- Both stay below `rules.py`, so the script was not kept. Qwen3.5 4B was not measured.
+
+## AM or PM
+
+The rules found and removed the time, and the model answered only 오전 or 오후 for a bare hour. Correct on the 124 `ampm` cases:
+
+| Who decides | Correct |
+|---|---:|
+| Always 7–11 AM and 1–6 PM | 58.9% |
+| Rules with a short list of activities | 63.7% |
+| Gemma 4 E4B | 62.9% |
+| Gemma 4 E2B | 62.9% |
+| Kanana 1.5 2.1B | 62.1% |
+| Qwen3.5 4B | 54.8% |
+| Granite 4.2 3B | 50.8% |
+| Ministral 3 3B | 50.0% |
+
+On the 224 `real` cases, where the hour alone usually tells, asking a model does not help: 95.5% with the rules and with Gemma 4 E4B, 94.6% with Gemma 4 E2B, 91.1% with Kanana, 87.5% with Qwen3.5 4B and 64.7% with Granite and Ministral.
+
+This is one untuned prompt, which also states the default hours. Models may lean on that default too much. The model in use today has not been measured on `ampm`.
+
+## Fine-tuned classifier
+
+Small pretrained encoders, which only classify text, were fine-tuned for the same question as in the [prompt tuning](#prompt-tuning-is-this-a-real-time): is this a real time? The rules do the rest. Each base was trained three times with different seeds, on about 1,200 candidates. The runs differ only in the random seed.
+
+**End to end**, on the 150 `realistic` cases:
+
+| Base model | Parameters | Correct, run 1 | Run 2 | Run 3 | **Average** | Harmful, run 1 | Run 2 | Run 3 | **Average** |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| None, rules only | - | - | - | - | **86.7%** | - | - | - | **11.3%** |
+| **KLUE-RoBERTa base** | 110M | 88.7% | 95.3% | 95.3% | **93.1%** | 10.0% | 4.0% | 4.0% | **6.0%** |
+| KoELECTRA small | 14M | 90.0% | 90.7% | 91.3% | **90.7%** | 8.0% | 8.0% | 8.7% | **8.2%** |
+| mmBERT small | 140M | 88.7% | 89.3% | 89.3% | **89.1%** | 10.7% | 9.3% | 10.0% | **10.0%** |
+
+**Classifier alone**, on held-out training phrases (207 real times, 41 fakes):
+
+| Base model | Fakes rejected, run 1 | Run 2 | Run 3 | **Average** | Real times kept, run 1 | Run 2 | Run 3 | **Average** |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| KLUE-RoBERTa base | 63.4% | 85.4% | 90.2% | **79.7%** | 99.0% | 99.0% | 99.0% | **99.0%** |
+| KoELECTRA small | 63.4% | 65.9% | 82.9% | **70.7%** | 99.0% | 99.0% | 99.0% | **99.0%** |
+| mmBERT small | 80.5% | 90.2% | 87.8% | **86.2%** | 99.0% | 99.5% | 100% | **99.5%** |
+| KLUE-RoBERTa small | 90.2% | 92.7% | 80.5% | **87.8%** | 100% | 99.0% | 99.0% | **99.4%** |
+| KoELECTRA base | 82.9% | 87.8% | 87.8% | **86.2%** | 99.5% | 99.5% | 99.5% | **99.5%** |
+
+**Real schedules**, on the 224 `real` cases. There is almost nothing to reject, so the classifier does not help here and drops a few real times:
+
+| Approach | Correct, run 1 | Run 2 | Run 3 | **Average** | Harmful, run 1 | Run 2 | Run 3 | **Average** |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| **Gemma 4 31B via Gemini API (in use today)** | - | - | - | **97.8%** | - | - | - | **2.2%** |
+| Rules only | - | - | - | **95.5%** | - | - | - | **3.1%** |
+| KLUE-RoBERTa base | 95.1% | 95.1% | 93.3% | **94.5%** | 3.1% | 2.7% | 2.7% | **2.8%** |
+| KoELECTRA small | 95.5% | 95.1% | 95.1% | **95.2%** | 3.1% | 3.1% | 3.1% | **3.1%** |
+| mmBERT small | 95.5% | 95.5% | 94.6% | **95.2%** | 3.1% | 3.6% | 3.6% | **3.4%** |
+
+- KLUE-RoBERTa base also did best, by a small margin, on the 91 phrases of the prompt tuning, which are in another style. KoELECTRA base did worst there, because it had learned the style of the training phrases.
+- "Fakes rejected" varies so much because of the cut, the probability from which a time counts as real. It is set per run so that 99% of the 207 real times stay, which means that the three hardest real times decide it. For KLUE-RoBERTa base it came out at 0.03, 0.09 and 0.50, and the run with 0.03 let many fakes through. With a fixed cut of 0.50 the three runs reject 87.8–95.1%, but keep only 96.6–99.0% of the real times. There are also only 41 fakes, so each one is 2.4 points.
+- The seeds differ by up to 7 points, so compare averages of several seeds, never single runs.
+- Training phrases and `realistic` cases were written by the same kind of AI from similar lists of ideas. Close matches were removed, but expect a lower gain on new phrases. Fakes are also rare in real schedules: `0시축제` was the only clear one. The classifier would be worth its extra service only if fakes turned out to be common.
+- Training took about 80 s per seed on a 4 GB GPU. On a CPU it was too slow to be practical. Using the trained model on a CPU has not been measured.
+- `classifier/train.py` is a tidied version of the script behind these numbers. It also drops training phrases that resemble the newer cases, so expect slightly different results. It was checked with one run of KoELECTRA small (seed 0): 88.7% on `realistic` and 95.5% on `real`.
+- On Hugging Face, KoELECTRA base is Apache-2.0 and mmBERT MIT, but the pages of KoELECTRA small and KLUE-RoBERTa name no license, so check their original repositories before adopting one.
+
+## Speed on a small server
+
+Measured on a low-spec server without a GPU, one call at a time:
+
+| Model | Memory | Model does everything | Model only finds the time |
+|---|---:|---:|---:|
+| Kanana 1.5 2.1B | 2.1 GB | 4–10 s | 1–3 s |
+| Qwen3.5 2B | 2.9 GB | about 19 s | about 6 s |
+| Qwen3.5 4B | 3.7 GB | 35–42 s | 12–15 s |
+
+Parsing runs in the background, so a few seconds are fine. The backend gives up after 120 s. Gemma 4 E2B has not been measured there.
+
+## Fine-tuned text model
+
+Kanana 1.5 2.1B (text-only, Apache-2.0, fast on the small server) was trained only on what the rules cannot judge. For each candidate the rules find, it answers 오전, 오후 or 아님 (not a time). The rules do the rest.
+
+Correct, then harmful, as the average of three seeds:
+
+| | Real (224) | Realistic (150) | AM or PM (124) |
+|---|---:|---:|---:|
+| Rules only | **95.5%**, 3.1% | 86.7%, 11.3% | 63.7%, 36.3% |
+| Untuned | 79.5%, 17.9% | 79.3%, 18.0% | 66.1%, 33.1% |
+| **Fine-tuned** | 93.3%, 3.1% | **91.1%**, 5.6% | **88.4%**, 11.6% |
+| Fine-tuned, only decides AM or PM | 93.9%, 3.9% | 85.6%, 11.3% | 88.4%, 11.6% |
+
+- The seeds differ by at most 1.6 points. The `ampm` cases are all hard ones, so expect a smaller gain on a normal calendar.
+- On real schedules it misses 8 times instead of 3.
+- A first run on the same data with 600 steps, a constant learning rate of 1e-4, LoRA scale 20 and no warmup collapsed and answered 오전 to almost everything, although its validation loss looked fine. Check the validation answers per label, not only the loss.
+- The training phrases (`finetune/ampm.jsonl` and parts of `classifier/training.jsonl`) come from the same kind of AI as the written cases. Those resembling a case were dropped.
+
+The settings behind these scores:
+
+| | |
+|---|---|
+| Base model | `kakaocorp/kanana-1.5-2.1b-instruct-2505`, revision `7df4bc35ccd610e451809d7106e1c3cf82bfd44c`, not quantized |
+| Data | `finetune/ampm.jsonl` and parts of `classifier/training.jsonl`: 1,163 questions to train, 175 to validate |
+| LoRA | rank 8, scale 10 (`lora_alpha` 80 in PEFT), no dropout, all linear layers of the last 16 blocks |
+| Training | Adam, 300 steps, batch 8, loss on the answer only |
+| Learning rate | 2e-5, 30 warmup steps, then cosine decay to 1e-6 |
+| Machine | A Mac with Apple silicon, about 6 minutes per seed, with `mlx` 0.33.0, `mlx-lm` 0.32.2 and `transformers` 5.27.1 |
+
+- A new run should reach the scores above within a few points, not identical weights.
+- `transformers` 5.27.1 wrongly refuses Kanana's 24 attention heads. The check in `validate_architecture` (`configuration_llama.py`) has to be skipped when `head_dim` is set.
+
+For an NVIDIA GPU, `finetune/train_cuda.py` did the same training with the same data and settings, but with the base model in 4 bits (NF4), so that 4 GB are enough. It used `torch` 2.16.0, `transformers` 5.27.1, `peft` 0.22.0, `bitsandbytes` 0.51.0 and `accelerate` 1.16.0. What it took:
+
+- The Adam of MLX has no bias correction and the one of PyTorch does. `train_cuda.py` undid it, because otherwise the same learning rate trains with steps two to six times smaller.
+- `transformers` had to be stopped from downloading and compiling kernels from the Hub.
+- All questions start with the same instruction, so each batch read it once. The gradients are the same (checked on two phrases), and without it a batch of 8 does not fit in 4 GB.
+
+## Hybrid: the rules decide, the model verifies
+
+The rules answer, and the model changes the answer only when its share of the probability reaches a cut. The cut is chosen per seed on `finetune/everyday.jsonl`: 471 written schedules, of which 288 remain after dropping those that resemble a case or a training phrase. The base model was in 4 bits (NF4).
+
+Correct, then harmful, as the average of seeds 0, 1 and 2:
+
+| | Real (224) | Realistic (150) | AM or PM (124) |
+|---|---:|---:|---:|
+| Rules only | **95.5%**, 3.1% | 86.7%, 11.3% | 63.7%, 36.3% |
+| Untuned, model always decides (one run) | 81.7%, 14.7% | 82.7%, 12.7% | 68.5%, 26.6% |
+| Fine-tuned, model always decides | 91.4%, 4.8% | 89.8%, 6.2% | **86.8%**, 13.2% |
+| **Hybrid** | 93.9%, 3.3% | **91.1%**, 7.1% | 84.7%, 15.3% |
+| Hybrid, cut chosen without the fakes | 95.1%, 3.1% | 90.7%, 8.0% | 79.8%, 20.2% |
+
+- On real schedules the hybrid repaired none of the mistakes of the rules in any seed, and broke 2, 6 and 3 correct answers.
+- The most that any judge of AM, PM and fakes could reach with these rules is 96.4% on `real` (216 of 224), 98.7% on `realistic` and 100% on `ampm`. The other 8 mistakes on `real` needed better rules.
+- `everyday.jsonl` has more fakes than real calendars, and they are 22 of the 29 phrases the rules get wrong. That favours a low cut. The last row was planned before the scores were seen.
+- These runs used a CPU with AMX, about 6 minutes of training per seed: the same NF4 weights, expanded and computed in bfloat16. 45 of 45 questions got the same answer as in float32. The Mac code of `finetune/train.py` was changed for the hybrid and was never run after that.
+
+After [fixing the rules](#fixing-the-rules), the same adapters were scored again without new training:
+
+| | Real (224) | Realistic (150) | AM or PM (124) |
+|---|---:|---:|---:|
+| Rules only | **99.6%**, 0.0% | 88.0%, 10.7% | 63.7%, 36.3% |
+| Fine-tuned, model always decides | 94.6%, 2.5% | 90.4%, 6.2% | **86.8%**, 13.2% |
+| Hybrid | 97.6%, 0.6% | **92.2%**, 6.7% | 84.7%, 15.3% |
+| Hybrid, cut chosen without the fakes | 99.0%, 0.1% | 92.0%, 7.3% | 79.8%, 20.2% |
+
+## Fixing the rules
+
+The rules were taught to read ranges where only one end shows that it is a time (`9-2:30`, `2시~4`), bare ranges after a period (`오후 3~6`, `3-5pm`), `반` that starts the next word (`반죽기`), and native hours attached to a word (`방문오후세시`). They skipped a short list of well-known names (`0시축제`).
+
+To check this, an AI that saw neither the rules nor the cases wrote the 240 phrases of `notations.jsonl` for the same kinds of notation, 90 of them without a time. They were scored once, and the rules were not changed afterwards:
+
+| Rules | Correct | Missed | Wrong time |
+|---|---:|---:|---:|
+| Before | 56.7% | 23.3% | 20.0% |
+| After | **96.7%** | 2.5% | 0.8% |
+
+- **Do not read the 99.6% on `real` as better than today's model.** The gaps were listed after looking at the first scores, and at least `0시축제` comes from the `real` cases, so `real` was no longer independent for the rules.
+- The phrases contain only the kinds of notation that were being fixed, so this says little about notations nobody has thought of. That is the limit of the rules.
+- Known to be missing: ranges that start in the morning and end by the 24-hour clock (`6~14시`).
+- What the rules still could not do is AM or PM from the activity, and unknown names that contain a time.
+
+## All scores of the removed approaches
+
+Correct, then harmful. `RESULTS.md` used to show these scores, rounded, for everything without "average of 3 runs". The results per category and the counts of altered and invalid answers are in `results.json` of commit `369a984`, and those of the rules before the fix in commit `b1ce5cc`.
+
+| Approach | Real (224) | Realistic (150) | AM or PM (124) | `holdout` (101) | `dev` (122) |
+|---|---:|---:|---:|---:|---:|
+| **Gemma 4 31B via Gemini API (in use today)**, for comparison | **97.8%**, 2.2% | - | - | - | - |
+| Rules only, after the fix | 99.6%, 0.0% (not independent) | 88.0%, 10.7% | 63.7%, 36.3% | 100%, 0.0% | 100%, 0.0% |
+| Fixed rules decide, fine-tuned Kanana 1.5 2.1B in 4 bits verifies (average of 3 runs) | 97.6%, 0.6% (not independent) | 92.2%, 6.7% | 84.7%, 15.3% | - | - |
+| Rules only, before the fix | 95.5%, 3.1% | 86.7%, 11.3% | 63.7%, 36.3% | 100%, 0.0% | 100%, 0.0% |
+| Rules + Gemma 4 E4B decides AM or PM | 95.5%, 3.1% | 87.3%, 10.7% | 62.9%, 37.1% | - | - |
+| Rules + Gemma 4 E2B decides AM or PM | 94.6%, 4.0% | 86.0%, 11.3% | 62.9%, 37.1% | 98.0%, 1.0% | 95.9%, 3.3% |
+| Rules + KLUE-RoBERTa base rejects fakes (average of 3 runs) | 94.5%, 2.8% | 93.1%, 6.0% | - | - | - |
+| Rules decide, fine-tuned Kanana 1.5 2.1B in 4 bits verifies (average of 3 runs) | 93.9%, 3.3% | 91.1%, 7.1% | 84.7%, 15.3% | - | - |
+| Rules + fine-tuned Kanana 1.5 2.1B, not quantized, decides AM or PM and rejects fakes (average of 3 runs) | 93.3%, 3.1% | 91.1%, 5.6% | 88.4%, 11.6% | - | - |
+| Rules + Kanana 1.5 2.1B decides AM or PM | 91.1%, 7.6% | 83.3%, 14.0% | 62.1%, 37.9% | 97.0%, 3.0% | 95.1%, 4.9% |
+| Rules + Qwen3.5 4B decides AM or PM | 87.5%, 11.2% | 83.3%, 14.0% | 54.8%, 45.2% | - | - |
+| Rules + Ministral 3 3B decides AM or PM | 64.7%, 33.0% | 78.7%, 18.0% | 50.0%, 50.0% | - | - |
+| Rules + Granite 4.2 3B decides AM or PM | 64.7%, 33.0% | 78.0%, 18.7% | 50.8%, 49.2% | - | - |
+| Kanana 1.5 2.1B only finds the time | - | - | - | 73.3%, 5.0% | 70.5%, 4.9% |
+| Qwen3.5 2B only finds the time | - | - | - | 62.4%, 8.9% | 75.4%, 6.6% |
+
+Except for the two rows that say so, everything was scored with the rules before the fix.
+
+Size and speed when the model only decides AM or PM, measured in Ollama on a machine with an Intel Core i7-10750H:
+
+| Model | Parameters | Quantization | Download | Memory when loaded | Per call |
+|---|---:|---|---:|---:|---:|
+| Gemma 4 E2B | 4.6B | Q4_K_M | 4.6 GB | 0.3 GB | 0.67 s |
+| Kanana 1.5 2.1B | 2.32B | Q4_K_M | 1.5 GB | 2.3 GB | 0.13 s |
+
+The 0.3 GB is what Ollama reported. It looks too low for a model of that size and was not checked.
