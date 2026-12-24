@@ -21,7 +21,9 @@ Nothing here is used by the backend yet.
 
 In progress, 2026-12-24. A small model, Kanana 1.5 2.1B, trained on 6,050 written phrases, does the whole job without any rule. The setup is settled: the workflow `chain`, the prompt `label`, all phrases, 3 epochs. The first run with it gets 99.0% of `check` right and 99.4% when the times are changed, see [HISTORY.md](HISTORY.md#unusual-hours). An earlier run with fewer phrases got 96.4% of the 224 real schedules, today's model 97.8%.
 
-**Still open:** two more runs with other seeds, the check as one file on a server, and then the sets below, which have not been scored yet.
+As one file of 1.4 GB on a server with 4 CPU cores it gets 98.5% of `check`, needs 1.2 s per schedule and at most 2.3 GB of memory.
+
+**Still open:** two more runs with other seeds, and then the sets below, which have not been scored yet.
 
 It counts as ready when it passes all of this. The limits were set before the `sealed` and `human` sets were ever scored:
 

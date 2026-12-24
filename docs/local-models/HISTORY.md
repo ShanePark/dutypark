@@ -37,6 +37,7 @@ Percentages are correct answers unless they say "harmful", which is a wrong time
 | 2026-12-24 | [Twice as many phrases](#more-phrases), 2,557 → 5,066, about the lives of 60 more people | `check`: 97.3% → 98.0% (chance is possible, p = 0.48). Changed times: 95.9% → **93.0%**, harmful 2.3% → 6.7% | More of the same is not enough: it now trusts the activity more than a written `am`. Write phrases in which the hour is not the usual one |
 | 2026-12-24 | [984 phrases about unusual hours](#unusual-hours) and crowded entries, 5,066 → 6,050 | `check`: 98.0% → **99.0%**, harmful 1.5% → 0.8%. Changed times: 93.0% → **99.4%**, harmful 6.7% → 0.6% | Keep, and settle on this: `chain`, all phrases, 3 epochs. What the phrases say matters more than how many there are |
 | 2026-12-24 | [Leave out answers the model is unsure of](#leave-out-unsure-answers) | `validation` and `check`: 99.0% → 98.6%, harmful 0.9% → 0.6% with a limit of 0.7 | Not adopted: it loses more right answers than it stops wrong ones |
+| 2026-12-24 | The new model [as one file](#as-one-file-on-a-cpu-server), and a server that does not keep old prompts | `check`: 99.0% → 98.5%. Memory after 595 entries: 4.2 GB → 2.3 GB | Within the limits. Median 1.2 s per entry on 4 cores |
 
 ## How the work was split between model and code
 
@@ -347,8 +348,10 @@ The adapter is added to the base model, and the result is rounded to Q4_K_M with
 
 - 96.8% correct and 2.9% harmful, against 97.3% and 2.2% before rounding. 587 of 595 answers are the same.
 - 1.1 s per entry (median), 1.6 s for the slowest 5%, 2.0 s at most.
-- 2.4 GB of memory after 40 entries and 4.2 GB after all 595, because the server keeps old prompts. `--cache-ram 0` should stop that; not measured yet.
+- 2.4 GB of memory after 40 entries and 4.2 GB after all 595, because the server keeps old prompts. With `--cache-ram 0` it stops growing, see below.
 - `llama-server` writes the end token `<|eot_id|>` at the end of the answer. A caller has to remove it.
+
+The [third model](#unusual-hours), measured the same way but with `--cache-ram 0`: 98.5% correct and 1.3% harmful, against 99.0% and 0.8% before rounding. Rounding made three entries wrong and none right. An entry takes 1.2 s (median), 1.8 s for the slowest 5%, 2.5 s at most, and memory never exceeds 2.3 GB over all 595.
 
 ### More phrases
 
@@ -381,6 +384,7 @@ The adapter is added to the base model, and the result is rounded to Q4_K_M with
 | - entries unlike any training phrase (556, 523, 518) | 97.3%, 2.3% | 98.3%, 1.1% | 99.0%, 0.8% |
 | `check-variants`, another time (344) | 95.9%, 2.3% | 93.0%, 6.7% | **99.4%, 0.6%** |
 | `check-variants`, no time or another number (688) | 99.9%, 0.1% | 100%, 0.0% | 100%, 0.0% |
+| `validation-variants` (609) | 97.9%, 1.1% | - | 99.7%, 0.0% |
 
 - The half of the day is now read where it is written: 21 mistakes of this kind among the changed times before, none now.
 - Against the first model the gain is more than chance on both sets: alone right 11 times against 1 on `check` (p = 0.006), 15 against 2 on the variants (p = 0.002). Against the second model it is on the variants (24 against 2, p < 0.001), but on `check` it could still be chance (9 against 3, p = 0.15).
