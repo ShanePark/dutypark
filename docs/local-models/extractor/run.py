@@ -162,9 +162,19 @@ def train(base, entries, workflow, level, seed, args):
     name = f"{Path(base).name}-{level}-{workflow}-s{seed}{args.tag}"
     print(f"{name}: {len(rows)} rows, {steps} steps, {sum(len(q) + len(a) for q, a in rows) / len(rows):.0f} tokens", flush=True)
     model.train()
-    losses, started = [], time.time()
+    losses, started, partial = [], time.time(), WORK / "adapters" / f"{name}.partial"  # a run takes over an hour, so it can be continued
+    done = torch.load(partial) if partial.exists() else {"losses": []}
+    if done["losses"]:
+        for weight, saved in zip(weights, done["weights"], strict=True):
+            weight.data.copy_(saved)
+        optimizer.load_state_dict(done["optimizer"])
+        schedule.load_state_dict(done["schedule"])
+        print(f"  continues after step {len(done['losses'])}", flush=True)
     for epoch in range(args.epochs):
         for part in batches(rows, args.batch, rng):
+            if len(losses) < len(done["losses"]):
+                losses.append(done["losses"][len(losses)])
+                continue
             loss = answer_loss(model, part)
             loss.backward()
             torch.nn.utils.clip_grad_norm_(weights, 1.0)
@@ -175,10 +185,16 @@ def train(base, entries, workflow, level, seed, args):
             if not math.isfinite(losses[-1]):
                 raise SystemExit(f"the loss is {losses[-1]} at step {len(losses)}")
             if len(losses) % 20 == 0:
-                print(f"  step {len(losses)}: loss {sum(losses[-50:]) / 50:.4f}, {(time.time() - started) / len(losses):.2f} s per step", flush=True)
+                print(f"  step {len(losses)}: loss {sum(losses[-50:]) / 50:.4f}, {(time.time() - started) / (len(losses) - len(done['losses'])):.2f} s per step", flush=True)
             if len(losses) == args.stop:
                 return
+            if len(losses) % 100 == 0:
+                partial.parent.mkdir(parents=True, exist_ok=True)
+                torch.save({"weights": [w.data for w in weights], "optimizer": optimizer.state_dict(), "schedule": schedule.state_dict(), "losses": losses},
+                           partial.with_suffix(".new"))
+                partial.with_suffix(".new").replace(partial)
     model.save_pretrained(WORK / "adapters" / name)
+    partial.unlink(missing_ok=True)
 
 
 def batches(rows, size, rng):
