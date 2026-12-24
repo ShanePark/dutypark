@@ -31,6 +31,9 @@ Percentages are correct answers unless they say "harmful", which is a wrong time
 | 2026-12-24 | Untuned Kanana does the whole job, with [better prompts](#prompts-and-steps-without-training) | `validation`: 24.6% with the production prompt → 24.3% with a better explanation, 51.4% with 12 examples, 60.6% with 40 | Only examples help. Wording changes nothing, and the best prompt is far from usable |
 | 2026-12-24 | The same, with the job [split into steps](#prompts-and-steps-without-training) | `validation`, 40 examples: 60.6% in one step → 66.2% as a chain in one answer, 60.2% in two requests, 65.1% in four | Writing down the steps helps, asking several times adds nothing to it. Best without training: 69.7%, harmful 20.4% |
 | 2026-12-24 | [Train](#training) Kanana on 2,557 written phrases | `validation`: 69.7% → 98.6%, harmful 20.4% → 1.1%. `real`, one step: 79.5% → 97.3%, harmful 16.1% → 2.2% | Training is what makes the difference |
+| 2026-12-24 | Test with entries by [other writers and with changed times](#does-it-read-or-repeat) | Same trained model: `validation` 98.6% → `check` 97.3%, changed times 95.9%, time removed 100% | It reads the entry and does not repeat what it learned. `check` replaces `validation` for choosing, because it is harder |
+| 2026-12-24 | One answer with four lines (`chain`) against [the bare result](#chain-or-single) (`single`), both trained | `check`: 97.1% → 97.3%. Changed times: 97.4% → 98.5% of 1,032 | Keep `chain`: never worse, and better when the time does not fit the activity |
+| 2026-12-24 | [Convert to one file](#as-one-file-on-a-cpu-server) of 1.4 GB (Q4_K_M) for a CPU server | `check`: 97.3% → 96.8%, 587 of 595 answers the same. Median 1.1 s per entry on 4 cores | Good enough to run without a GPU |
 
 ## How the work was split between model and code
 
@@ -321,6 +324,28 @@ The same run on the new sets, which did not exist when it was trained (see [READ
 
 - It reads. Entries unlike the training phrases score the same as all, a new time is followed even where the activity suggests another, and without the time it does not make one up.
 - What is left: AM or PM from the activity (`9시 교대 후`), English `am` and `pm` against the activity (`회식 10am`), and small slips in the remaining text.
+
+### `chain` or `single`
+
+Both trained once on the same phrases (seed 0). Correct, then harmful:
+
+| | `single` | `chain` |
+|---|---:|---:|
+| `check` (595) | 97.1%, 2.2% | 97.3%, 2.2% |
+| `check-variants`, another time (344) | 92.4%, 4.7% | **95.9%, 2.3%** |
+| `check-variants`, all (1,032) | 97.4%, 1.6% | 98.5%, 0.9% |
+| `validation-variants`, another time (203) | 92.1%, 5.4% | 93.6%, 3.4% |
+
+On all `check-variants`, `chain` alone is right 20 times and `single` alone 8 times (p = 0.04). Naming the clock and the half of the day on lines of their own makes the model look at them. Many of the changed times are absurd (`일출보기 오후 5시반`), so a real calendar has fewer of these mistakes.
+
+### As one file on a CPU server
+
+The adapter is added to the base model, and the result is rounded to Q4_K_M with llama.cpp: 1.4 GB. Measured on `check` through `llama-server` on 4 cores of an Intel Xeon at 2.7 GHz, built for AVX2 only, one request at a time:
+
+- 96.8% correct and 2.9% harmful, against 97.3% and 2.2% before rounding. 587 of 595 answers are the same.
+- 1.1 s per entry (median), 1.6 s for the slowest 5%, 2.0 s at most.
+- 2.4 GB of memory after 40 entries and 4.2 GB after all 595, because the server keeps old prompts. `--cache-ram 0` should stop that; not measured yet.
+- `llama-server` writes the end token `<|eot_id|>` at the end of the answer. A caller has to remove it.
 
 ## All scores of the removed approaches
 

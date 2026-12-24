@@ -137,7 +137,7 @@ def served(url, questions, longest):
         request = urllib.request.Request(f"{url.rstrip('/')}/v1/chat/completions", json.dumps(body).encode(), {"Content-Type": "application/json"})
         with urllib.request.urlopen(request, timeout=300) as response:
             choice = json.load(response)["choices"][0]
-        answers.append(choice["message"]["content"])
+        answers.append(choice["message"]["content"].removesuffix("<|eot_id|>"))  # the server writes Kanana's end token out
         sure.append(math.exp(sum(token["logprob"] for token in choice["logprobs"]["content"])))
     return answers, sure
 
