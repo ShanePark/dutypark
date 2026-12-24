@@ -6,8 +6,10 @@ import sys
 import unittest
 from pathlib import Path
 
-sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parent / "finetune")]
+sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parent / "finetune"),
+                str(Path(__file__).resolve().parent / "extractor")]
 import benchmark
+import workflows
 import rules
 import train
 
@@ -239,6 +241,66 @@ class VerifyTest(unittest.TestCase):
         self.assertEqual({"오전", "오후", "아님"}, {answer for _, answer in everyday})
         for text, _ in everyday:
             self.assertLessEqual(len(rules.candidates(text)), 1, text)
+
+
+class WorkflowTest(unittest.TestCase):
+    """extractor/: a model answers with the time and the text without it, in one or several requests."""
+
+    def entries(self):
+        return workflows.load_phrases() + workflows.SHOTS
+
+    def answer(self, entry):
+        """What the app stores when every request is answered correctly."""
+        return entry["start"] and {k: entry[k] for k in ("start", "end", "content")}
+
+    def test_every_workflow_reaches_the_label_with_correct_answers(self):
+        entries = {e["text"]: e for e in self.entries()}
+        for name in workflows.WORKFLOWS:
+            asked = []
+
+            def ask(task, chats):
+                texts = [re.fullmatch(r"일정: (.*?)(?:\n시각: [\d:~]+)?", chat[-1]["content"], re.S)[1] for chat in chats]
+                asked.append((task, len(texts)))
+                return [workflows.expected(task, entries[t]) for t in texts]
+
+            stored, _ = workflows.run(name, "label", list(entries), ask)
+            self.assertEqual({t: (self.answer(e), False) for t, e in entries.items()}, stored, name)
+            self.assertEqual([task for task, _ in asked], list(workflows.WORKFLOWS[name]))
+            timed = sum(e["start"] is not None for e in entries.values())
+            self.assertEqual([len(entries)] + [timed] * (len(asked) - 1), [n for _, n in asked])  # no needless requests
+
+    def test_untuned_models_are_read_leniently(self):
+        for task, reply, answer in (
+                ("single", "일정: 치과 3시\n답: 15:00 치과\n\n일정: 더", "15:00 치과"), ("single", '"9:00 ~ 14:30, 매장 정리"', "09:00~14:30 매장 정리"),
+                ("single", "치과 15:00", None), ("single", "15:00", None), ("exists", "없음.", "없음"), ("exists", "네", None),
+                ("clock", "시각: 3:00", "3:00"), ("clock", "3시", None), ("half", "오전 ~ 오후입니다", "오전~오후"), ("time", "25:00", None),
+                ("chain", "있음\n9:00~2:30\n오전~오후\n매장 정리", "09:00~14:30 매장 정리"), ("chain", "있음\n9:00", None), ("text", "", None)):
+            self.assertEqual(answer, workflows.read(task, reply), (task, reply))
+
+    def test_twelve_hour_clock(self):
+        for clock, half, time in (("12:00", "오전", "00:00"), ("12:30", "오후", "12:30"), ("1:00", "오후", "13:00"), ("9:00~2:30", "오전~오후", "09:00~14:30"),
+                                  ("2:00~4:00", "오후", "14:00~16:00"), ("15:00", "오후", "15:00")):
+            self.assertEqual(time, workflows.combine(clock, half))
+
+    def test_invented_text_and_reversed_ranges_leave_the_entry_alone(self):
+        self.assertEqual((None, True), workflows.store("치과 3시", "15:00", "치과 예약"))
+        self.assertEqual((None, False), workflows.store("회의 18시~10시", "18:00~10:00", "회의"))
+
+    def test_phrases_only_delete_and_none_resembles_a_scored_case(self):
+        texts = [re.sub(r"\s", "", e["text"]) for e in self.entries()]
+        self.assertEqual(len(texts), len(set(texts)))
+        scored = [workflows.bigrams(case["text"]) for case in workflows.scored_cases()]
+        for e in self.entries():
+            self.assertFalse(workflows.resembles(e["text"], scored), e)
+            self.assertEqual(1, len({e["start"] is None, e["end"] is None, e["content"] is None}), e)
+            if e["start"]:
+                self.assertEqual((self.answer(e), False), workflows.store(e["text"], workflows.pair(e["start"], e["end"]), e["content"]), e)
+
+    def test_prompts_show_no_scored_case(self):
+        cases = {re.sub(r"\s", "", case["text"]) for case in workflows.scored_cases()}
+        for task in workflows.TASKS:
+            for message in workflows.prompt("shots", task, "x"):
+                self.assertNotIn(re.sub(r"\s|일정:|시각:.*", "", message["content"]), cases)
 
 
 class ReportTest(unittest.TestCase):
