@@ -76,14 +76,20 @@ def encode(tokenizer, messages):
     return tokenizer.encode(chat, add_special_tokens=False)
 
 
+def common(rows):
+    """How many first tokens all rows share, leaving at least one token of each."""
+    count = 0
+    while all(len(row) > count + 1 and row[count] == rows[0][count] for row in rows):
+        count += 1
+    return count
+
+
 def replies(model, tokenizer, questions, longest, batch=16):
     """Greedy answers. What all questions start with is computed once, and only questions of equal length share a batch,
     so that no padding can change an answer."""
     with torch.inference_mode():
         rows = [encode(tokenizer, q) for q in questions]
-        shared = 0
-        while all(len(row) > shared + 1 and row[shared] == rows[0][shared] for row in rows):
-            shared += 1
+        shared = common(rows)
         prefix = model(torch.tensor([rows[0][:shared]], device=model.device), use_cache=True, logits_to_keep=1).past_key_values
         by_length, answers = collections.defaultdict(list), [None] * len(rows)
         for n, row in enumerate(rows):
@@ -118,7 +124,7 @@ def train(base, entries, workflow, level, seed, args):
     model, tokenizer = load(base)
     torch.manual_seed(seed)
     first = model.config.num_hidden_layers - args.layers
-    model = get_peft_model(model, LoraConfig(r=args.rank, lora_alpha=2 * args.rank, lora_dropout=0.05, target_modules=LAYERS,
+    model = get_peft_model(model, LoraConfig(r=args.rank, lora_alpha=2 * args.rank, lora_dropout=args.dropout, target_modules=LAYERS,
                                              layers_to_transform=list(range(first, first + args.layers)), task_type="CAUSAL_LM"))
     rows = [(encode(tokenizer, workflows.prompt(level, task, e["text"], workflows.context(task, e) if e["start"] else None)),
              tokenizer.encode(workflows.expected(task, e), add_special_tokens=False) + [tokenizer.eos_token_id])
@@ -161,13 +167,16 @@ def batches(rows, size, rng):
 
 
 def answer_loss(model, part):
-    """Cross-entropy of the answers only. Padding follows the answer, so no mask is needed."""
-    tokens = torch.zeros(len(part), max(len(q) + len(a) for q, a in part), dtype=torch.long)
+    """Cross-entropy of the answers only. The instructions that all questions start with are computed once per batch.
+    Padding follows the answer, so no mask is needed."""
+    inner, shared = model.get_base_model(), common([q for q, _ in part])
+    tokens = torch.zeros(len(part), max(len(q) + len(a) for q, a in part) - shared, dtype=torch.long)
     for n, (q, a) in enumerate(part):
-        tokens[n, :len(q) + len(a)] = torch.tensor(q + a)
-    inner = model.get_base_model()
-    hidden = inner.model(tokens.to(inner.device), use_cache=False).last_hidden_state
-    at = [(n, len(q) - 1 + i) for n, (q, a) in enumerate(part) for i in range(len(a))]
+        tokens[n, :len(q) + len(a) - shared] = torch.tensor((q + a)[shared:])
+    cache = inner.model(torch.tensor([part[0][0][:shared]], device=inner.device), use_cache=True).past_key_values
+    cache.batch_repeat_interleave(len(part))
+    hidden = inner.model(tokens.to(inner.device), past_key_values=cache, use_cache=True).last_hidden_state
+    at = [(n, len(q) - shared - 1 + i) for n, (q, a) in enumerate(part) for i in range(len(a))]
     logits = inner.lm_head(hidden[[n for n, _ in at], [i for _, i in at]]).float()
     return torch.nn.functional.cross_entropy(logits, torch.tensor([t for _, a in part for t in a], device=logits.device))
 
@@ -233,6 +242,7 @@ def main():
     parser.add_argument("--batch", type=int, default=8)
     parser.add_argument("--rate", type=float, default=2e-4)
     parser.add_argument("--rank", type=int, default=16)
+    parser.add_argument("--dropout", type=float, default=0.0, help="slow on a CPU")
     parser.add_argument("--layers", type=int, default=32, help="train only the last ones")
     parser.add_argument("--tag", default="", help="added to the adapter's name")
     parser.add_argument("--stop", type=int, help="stop after this many steps without saving, to measure the speed")

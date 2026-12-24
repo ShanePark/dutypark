@@ -20,25 +20,27 @@ HALVES = re.compile(r"(오전|오후)(?:\s*~\s*(오전|오후))?")
 TIMES = ("시각은 몇 시인지를 말한다. 인원, 층, 날짜, 나이, 금액, 걸리는 시간, 점수, 비율, 버전, 번호와 이름 속 숫자는 시각이 아니다. "
          "저녁 약속처럼 숫자가 없거나 이따가처럼 막연한 말도 시각이 아니다. "
          "불가능하거나 앞뒤가 안 맞는 시각, 끝이 시작보다 이른 범위, 범위가 아닌 여러 시각도 없음으로 본다.")
-HALF = ("오전, 오후, 새벽, 아침, 낮, 저녁, 밤 같은 말이 있으면 그대로 따르고, 없으면 활동으로 판단한다. 회식 7시는 오후, 출근 7시는 오전이다. "
+HALF = ("오전과 오후 두 말로만 답한다. 새벽과 아침은 오전, 낮과 저녁과 밤은 오후다. 그런 말이 있으면 그대로 따르고, 없으면 활동으로 판단한다. 회식 7시는 오후, 출근 7시는 오전이다. "
         "단서가 없으면 1~6시는 오후, 7~11시는 오전이다. 12시는 낮이면 오후, 자정이면 오전이다. 범위의 끝은 시작 바로 다음에 오는 시각이다.")
-REST = ("시각과 거기 붙은 오전, 오후, 에, 부터, 까지, 쯤과 남은 괄호만 지우고 나머지는 한 글자도 바꾸지 않는다.")
+REST = ("시각과 거기 붙은 오전, 오후, 에, 부터, 까지, 쯤과 빈 괄호만 지운다. 나머지는 오타, 조사, 요일, 띄어쓰기까지 한 글자도 바꾸거나 더 지우지 않는다. "
+        "회식은 7시 족발집은 회식은 족발집이 된다.")
 # task: (what to do, what to know)
 TASKS = {
     "single": ("일정의 시각을 24시간제로 쓰고 한 칸 띄어 시각을 뺀 나머지 문구를 써라. 범위는 09:00~14:30처럼 쓴다. 시각이 없으면 없음이라고만 써라.",
                (TIMES, HALF, REST)),
-    "chain": ("일정에 시각이 없으면 없음이라고만 써라. 있으면 네 줄로 써라. 첫 줄은 있음, 둘째 줄은 12시간제 시각(범위는 9:00~2:30), "
+    "chain": ("일정에 시각이 없으면 없음이라고만 써라. 있으면 네 줄로 써라. 첫 줄은 있음, 둘째 줄은 적힌 대로의 시각(범위는 9:00~2:30), "
               "셋째 줄은 오전 또는 오후(범위는 오전~오후), 넷째 줄은 시각을 뺀 나머지 문구다.", (TIMES, HALF, REST)),
     "exists": ("일정에 시각이 있으면 있음, 없으면 없음이라고만 써라.", (TIMES,)),
-    "clock": ("일정의 시각을 12시간제 숫자로만 써라. 3:00처럼 쓰고 범위는 9:00~2:30처럼 쓴다.", ()),
+    "clock": ("일정에 적힌 시각을 숫자로만 써라. 세시반은 3:30, 19시는 19:00, 9시~2시반은 9:00~2:30처럼 쓴다.", ()),
     "half": ("일정의 시각이 오전인지 오후인지만 써라. 범위는 오전~오후처럼 시작과 끝을 쓴다.", (HALF,)),
     "time": ("일정의 시각을 24시간제로만 써라. 범위는 09:00~14:30처럼 쓴다. 시각이 없으면 없음이라고만 써라.", (TIMES, HALF)),
     "text": ("일정에서 시각을 뺀 나머지 문구만 써라.", (REST,)),
 }
 WORKFLOWS = {"single": ("single",), "chain": ("chain",), "steps2": ("time", "text"), "steps4": ("exists", "clock", "half", "text")}
 # production: what the backend sends to the 31B. label: only the name of the task, for trained models. short: what to do.
-# guide: also what to know. shots: also SHOTS. similar: the guide and the training phrases most like the entry.
-LEVELS = ("production", "label", "short", "guide", "shots", "similar")
+# guide: also what to know. shots: also SHOTS. many: the guide and 40 training phrases, the same for every entry.
+# similar: the guide and the 8 training phrases most like the entry.
+LEVELS = ("production", "label", "short", "guide", "shots", "many", "similar")
 LABELS = {"single": "시각과 문구", "chain": "단계별 시각과 문구", "exists": "시각 유무", "clock": "시각 숫자", "half": "오전 오후", "time": "시각",
           "text": "시각 뺀 문구"}
 
@@ -57,10 +59,11 @@ SHOTS = [
 ]
 
 
-def twelve(clock):
-    """("3:00", "오후") for "15:00"."""
-    hour, minute = clock.split(":")
-    return f"{int(hour) % 12 or 12}:{minute}", "오후" if int(hour) >= 12 else "오전"
+def written(time, text):
+    """("3:00", "오후") for "15:00", but ("15:00", "오후") when the text has the 15 itself."""
+    hour, minute = int(time[:2]), time[3:]
+    numbers = {int(n) if len(n) < 3 else int(n[:-2]) for n in re.findall(r"\d+", text)}
+    return f"{hour if hour in numbers else hour % 12 or 12}:{minute}", "오후" if hour >= 12 else "오전"
 
 
 def twenty_four(clock, half):
@@ -78,7 +81,7 @@ def expected(task, entry):
     """The right answer to a task, or None when the workflow would not ask it."""
     if entry["start"] is None:
         return NOTHING if task in ("single", "chain", "exists", "time") else None
-    (first, half), (last, last_half) = twelve(entry["start"]), twelve(entry["end"])
+    (first, half), (last, last_half) = written(entry["start"], entry["text"]), written(entry["end"], entry["text"])
     single = entry["start"] == entry["end"]
     time, clock = pair(entry["start"], entry["end"]), first if single else f"{first}~{last}"
     halves = half if single else f"{half}~{last_half}"
@@ -104,7 +107,8 @@ def prompt(level, task, text, known=None, pool=()):
     ask, facts = TASKS[task]
     system = LABELS[task] if level == "label" else ask if level == "short" else "\n\n".join((ask, *facts))
     turns = [("system", system)]
-    for e in SHOTS if level == "shots" else nearest(task, text, pool) if level == "similar" else ():
+    fitting = [e for e in pool if expected(task, e) is not None] if level == "many" else ()
+    for e in SHOTS if level == "shots" else fitting[-40:] if level == "many" else nearest(task, text, pool) if level == "similar" else ():
         if expected(task, e) is not None:
             turns += [("user", item(e["text"], context(task, e))), ("assistant", expected(task, e))]
     return [{"role": role, "content": content} for role, content in (*turns, ("user", item(text, known)))]
