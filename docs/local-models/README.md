@@ -56,7 +56,7 @@ A model that learns answers by heart looks good on phrases like its training phr
 | `check-variants`, `sealed-variants` | 1,032 and 1,086 | Code: every case with another time in place of its own, without its time, and with another number (`3시간`, `5층`) in its place | A model that guesses the time from the activity, or remembers a phrase, fails here |
 | `scored` | 961 | The [cases](#cases) above and `notations.jsonl` | Scored since the start, so good for comparing with older steps, but no longer fresh |
 
-Two readers labelled `check` and `sealed` without seeing each other's answers. They agreed on 98.8% of 1,350 entries. Where both readings are possible, both count as right; the 12 entries where a time could also be none, or without agreement, were left out. In both sets, `mixed` entries are what a person would type and mostly have no time, and in `timed` entries the person noted one.
+Two readers labelled `check` and `sealed` without seeing each other's answers. They agreed on 98.4% of 1,350 entries. Where both readings are possible, both count as right; the 12 entries where a time could also be none, or without agreement, were left out. In both sets, `mixed` entries are what a person would type and mostly have no time, and in `timed` entries the person noted one.
 
 ## Set up on another machine
 
