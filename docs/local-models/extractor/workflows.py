@@ -226,8 +226,10 @@ def bigrams(text):
 
 
 def resembles(text, others):
+    """Whether half of all character pairs of the two texts are in both. Sizes first, because comparing sets is slow."""
     grams = bigrams(text)
-    return any(len(grams & other) >= .5 * len(grams | other) for other in others)
+    size = len(grams)
+    return any(len(other) <= 2 * size and size <= 2 * len(other) and 3 * len(grams & other) >= size + len(other) for other in others)
 
 
 def scored_cases():
