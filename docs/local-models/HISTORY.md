@@ -28,6 +28,9 @@ Percentages are correct answers unless they say "harmful", which is a wrong time
 | 2026-12-24 | [Hybrid](#hybrid-the-rules-decide-the-model-verifies): the rules decide, and Kanana in 4 bits changes their answer only when it is confident | Against the rules alone, `ampm`: 63.7% → 84.7%. `realistic`: 86.7% → 91.1%, harmful 11.3% → 7.1%. `real`: 95.5% → 93.9%, harmful 3.1% → 3.3% | Fix the rules first, then decide about the model: on real schedules it repairs nothing |
 | 2026-12-24 | [Fix the known gaps of the rules](#fixing-the-rules) | New phrases of the same kinds: 56.7% → 96.7%. `real`: 95.5% → 99.6%, harmful 3.1% → 0.0%, but no longer independent. `realistic`: 86.7% → 88.0%. `ampm`: 63.7% → 63.7%. Hybrid on `real`: 93.9% → 97.6% | Only AM or PM and unknown names are left for a model |
 | 2026-12-24 | Drop the rules | - | They are hard-coded and invite tuning to the benchmark; a small model shall do the whole job, like Gemma does today. |
+| 2026-12-24 | Untuned Kanana does the whole job, with [better prompts](#prompts-and-steps-without-training) | `validation`: 24.6% with the production prompt → 24.3% with a better explanation, 51.4% with 12 examples, 60.6% with 40 | Only examples help. Wording changes nothing, and the best prompt is far from usable |
+| 2026-12-24 | The same, with the job [split into steps](#prompts-and-steps-without-training) | `validation`, 40 examples: 60.6% in one step → 66.2% as a chain in one answer, 60.2% in two requests, 65.1% in four | Writing down the steps helps, asking several times adds nothing to it. Best without training: 69.7%, harmful 20.4% |
+| 2026-12-24 | [Train](#training) Kanana on 2,557 written phrases | `validation`: 69.7% → 98.6%, harmful 20.4% → 1.1%. `real`, one step: 79.5% → 97.3%, harmful 16.1% → 2.2% | Training is what makes the difference |
 
 ## How the work was split between model and code
 
@@ -263,6 +266,61 @@ To check this, an AI that saw neither the rules nor the cases wrote the 240 phra
 - The phrases contain only the kinds of notation that were being fixed, so this says little about notations nobody has thought of. That is the limit of the rules.
 - Known to be missing: ranges that start in the morning and end by the 24-hour clock (`6~14시`).
 - What the rules still could not do is AM or PM from the activity, and unknown names that contain a time.
+
+## Prompts and steps, without training
+
+Kanana 1.5 2.1B does the whole job without rules: it writes the time and the text without the time. The weights are in 4 bits (NF4). Correct, then harmful, on the 284 `validation` phrases, of which 24% have no time. A model that always answers "no time" gets those 24%.
+
+| Prompt | `single` | `chain` | `steps2` | `steps4` |
+|---|---:|---:|---:|---:|
+| Production prompt | 24.6%, 28.5% | - | - | - |
+| `short`: the task in one sentence | 15.8%, 29.9% | 23.9%, 0.0% | 32.7%, 19.0% | 23.9%, 1.8% |
+| `guide`: with an explanation | 24.3% | 23.9% | 24.3% | 23.9% |
+| `shots`: and 12 examples | 51.4%, 27.5% | 62.3%, 23.2% | 54.9%, 39.4% | 57.7%, 28.9% |
+| `many`: 40 examples | 60.6%, 31.0% | 66.2%, 17.3% | 60.2%, 35.6% | 65.1%, 26.1% |
+| `similar`: 12 examples chosen to resemble the entry | 59.2%, 31.0% | **69.7%, 20.4%** | 61.3%, 35.2% | 69.0%, 25.0% |
+
+- **Prompts:** examples lift the model from 24% to 50–70%. Rewording the explanation after reading its mistakes changed nothing (on 150 phrases, 44.0% → 43.3%, 61.3% → 62.0%, 50.0% → 46.7% and 55.3% → 53.3% for the four workflows).
+- **Steps:** writing the four decisions down before the answer is worth 6 to 11 points once there are examples. Splitting them into requests of their own is no better than one answer with four lines, and takes four times the requests.
+- Nothing here is usable: every fifth entry would get a wrong time or text.
+
+## Training
+
+LoRA on the same model, with the task name as the whole prompt. The settings are the defaults of `extractor/run.py`: rank 16, `lora_alpha` 32, all 32 layers, AdamW 2e-4, 3 epochs, batch 8, 5% warmup and cosine decay. One run takes about 45 to 75 minutes on a 4-core CPU with AMX and 16 GB, without a GPU.
+
+One run each (seed 0):
+
+| | `single` | `chain` |
+|---|---:|---:|
+| `validation` (284) | 97.9%, harmful 1.8% | 98.6%, harmful 1.1% |
+| `real` (224) | 97.3% | 96.4%, harmful 1.8% |
+| `realistic` (150) | 96.0% | 96.0% |
+| `ampm` (124) | 90.3% | 94.4% |
+| `holdout` (101) | 96.0% | 98.0% |
+| `dev` (122) | 97.5% | 99.2% |
+| `notations` (240) | 95.0% | 97.9% |
+| All scored (961) | 95.5%, harmful 3.9% | 97.0%, harmful 2.6% |
+
+- For comparison on `real`: 97.8% with harmful 2.2% for today's model, whose own results are the starting point of the labels.
+- Writing down the steps still helps after training, 918 against 932 of 961 (p = 0.04 with McNemar's test). It is the first sign, not proof, because it is one run each.
+- The rules never got past 63.7% on `ampm` and 88.0% on `realistic`.
+
+### Does it read, or repeat?
+
+The same run on the new sets, which did not exist when it was trained (see [README](README.md#is-it-reading-or-repeating-what-it-learned)):
+
+| `chain`, seed 0 | Correct | Harmful |
+|---|---:|---:|
+| `check` (595) | 97.3% | 2.2% |
+| - entries unlike any training phrase (556) | 97.3% | 2.3% |
+| - entries with a time (348) | 95.7% | 3.4% |
+| - entries without a time (247) | 99.6% | 0.4% |
+| `check-variants`: another time (344) | 95.9% | 2.3% |
+| `check-variants`: the time removed (344) | 100% | 0.0% |
+| `check-variants`: another number in its place (344) | 99.7% | 0.3% |
+
+- It reads. Entries unlike the training phrases score the same as all, a new time is followed even where the activity suggests another, and without the time it does not make one up.
+- What is left: AM or PM from the activity (`9시 교대 후`), English `am` and `pm` against the activity (`회식 10am`), and small slips in the remaining text.
 
 ## All scores of the removed approaches
 

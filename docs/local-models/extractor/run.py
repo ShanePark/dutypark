@@ -249,7 +249,7 @@ def ask(args):
 
 def summary(cases, stored):
     """Cases of human.jsonl have no agreed remaining text. There only the time counts."""
-    cases = [{**c, "contents": c["contents"] or [benchmark.tidy((stored[c["text"]][0] or {}).get("content", ""))]} for c in cases]
+    cases = [{**c, "contents": c.get("contents") or [benchmark.tidy((stored[c["text"]][0] or {}).get("content", ""))]} for c in cases]
     return benchmark.summarize(cases, {t: s for t, (s, _) in stored.items()}, {t for t, (_, bad) in stored.items() if bad})
 
 
