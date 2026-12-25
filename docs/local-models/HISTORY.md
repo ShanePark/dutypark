@@ -515,7 +515,7 @@ Is the 2.1B simply too small to know shifts? [Kanana 2 3B](https://huggingface.c
 
 ### Final scores of the last model
 
-Three runs on the 9,004 phrases, then the average of their weights. The average got 3,112 of the 3,144 entries of the open sets right, the runs 3,106, 3,106 and 3,094, so by the rule fixed [before](#phrases-about-shifts) it is the model for a server. Only then were the sets below scored. Correct, then harmful:
+Three runs on the 9,004 phrases, then the average of their weights. The average got 3,112 of the 3,144 entries of the open sets right, the runs 3,106, 3,106 and 3,094, so by the rule fixed [before](#phrases-about-shifts) it is the model for a server. The sets below played no part in that. Correct, then harmful:
 
 | | Model before, average of 3 runs | Seed 0 | Seed 1 | Seed 2 | **Average of the 3 runs** | Average of the weights | The same as one file (Q4_K_M) |
 |---|---:|---:|---:|---:|---:|---:|---:|
