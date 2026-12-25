@@ -488,7 +488,7 @@ The model of the final scores was trained on 5,836 phrases. This one saw 9,004: 
 
 - **Harmful results on `hard` fell from 48 to 26**, and nothing else got worse in a way that these sets could show.
 - **The gain is where the phrases are.** Other entries with a time did not improve, so the round about the mistakes in `check` shows no effect of its own there.
-- **This is not an independent score.** No entry of `hard` was shown to a writer and phrases that resemble one are not used, but its mistakes decided what the phrases are about. A new sealed set by other writers, with the same instructions as `hard`, is being made to check it.
+- **This is not an independent score.** No entry of `hard` was shown to a writer and phrases that resemble one are not used, but its mistakes decided what the phrases are about. `sealed-hard` was made to check it: 587 entries by other writers with the same instructions as `hard`, labelled by two readers each. Fixed before anyone scored it: the next model has to get at least 93% right with at most 6% harmful, as the average of 3 runs, and more than the model of the final scores gets.
 - **What is left:** 15 of the 27 mistakes are entries about a shift with the right clock in the wrong half of the day (`3직 교대 11시`).
 
 ## All scores of the removed approaches
