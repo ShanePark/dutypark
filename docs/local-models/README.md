@@ -102,6 +102,7 @@ W=$(cd ../../.. && pwd)/build/local-models
 python3 -m venv $W/venv && . $W/venv/bin/activate && pip install -r requirements.txt
 hf download kakaocorp/kanana-1.5-2.1b-instruct-2505 --revision 7df4bc35ccd610e451809d7106e1c3cf82bfd44c --local-dir $W/kanana-1.5-2.1b
 python3 run.py train --base $W/kanana-1.5-2.1b --workflows chain --seeds 0 1 2 --tag=-9k     # 9004 rows, 3375 steps each
+python3 run.py average --base $W/kanana-1.5-2.1b --workflows chain --seeds 0 1 2 --tag=-9k   # one adapter from the three
 ```
 
 - **On the same kind of machine** the loss repeats to every printed digit.

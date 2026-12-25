@@ -4,6 +4,7 @@
     python3 run.py ask --levels short shots --workflows single steps4         the model as it is
     python3 run.py train --workflows single --seeds 0                         trains, saves an adapter
     python3 run.py ask --levels label --workflows single --adapter NAME       the trained model
+    python3 run.py average --workflows single --seeds 0 1 2                   one adapter, the mean of several seeds
     python3 run.py export --adapter NAME --llama-cpp DIR                      the trained model as one file for a server
     python3 run.py ask --workflows chain --url http://localhost:8080 --base NAME   that file on a llama.cpp server
     python3 run.py compare                                                    the table of all runs
@@ -283,6 +284,25 @@ def compare(args):
         show(path.stem, summary(cases, stored), run["seconds"])
 
 
+def average(args):
+    """One adapter that changes the model by the mean of what the seeds change it by. The factors are put side by side, so that
+    their product is the sum of the seeds' products."""
+    import torch
+    from safetensors.torch import load_file, save_file
+    name = f"{Path(args.base).name}-{args.levels[0]}-{args.workflows[0]}"
+    folders, target = [WORK / "adapters" / f"{name}-s{seed}{args.tag}" for seed in args.seeds], WORK / "adapters" / f"{name}-avg{args.tag}"
+    parts = [load_file(folder / "adapter_model.safetensors") for folder in folders]
+    joined = {key: torch.cat([part[key] for part in parts]) if "lora_A" in key else torch.cat([part[key] / len(parts) for part in parts], 1)
+              for key in parts[0]}
+    config = json.loads((folders[0] / "adapter_config.json").read_text(encoding="utf-8"))
+    config["r"] *= len(parts)
+    config["lora_alpha"] *= len(parts)  # the scale stays alpha / r
+    target.mkdir()
+    save_file(joined, target / "adapter_model.safetensors", {"format": "pt"})
+    (target / "adapter_config.json").write_text(json.dumps(config, indent=2), encoding="utf-8")
+    print(target)
+
+
 def export(args):
     """One GGUF file for a llama.cpp or Ollama server: the adapter is added to the unrounded base model, then all is rounded."""
     import torch
@@ -306,7 +326,7 @@ def export(args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", choices=("ask", "train", "export", "compare"))
+    parser.add_argument("command", choices=("ask", "train", "average", "export", "compare"))
     parser.add_argument("--base", default=BASE)
     parser.add_argument("--levels", nargs="+", choices=workflows.LEVELS, default=["label"])
     parser.add_argument("--workflows", nargs="+", choices=list(workflows.WORKFLOWS), default=list(workflows.WORKFLOWS))
@@ -335,7 +355,7 @@ def main():
             for workflow in args.workflows:
                 train(args.base, workflows.training(args.phrases), workflow, args.levels[0], seed, args)
     else:
-        {"ask": ask, "export": export, "compare": compare}[args.command](args)
+        {"ask": ask, "average": average, "export": export, "compare": compare}[args.command](args)
 
 
 if __name__ == "__main__":
