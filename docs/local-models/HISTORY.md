@@ -541,6 +541,26 @@ Over all 3,771 requests of these sets, one at a time on 4 cores, the file needed
 - **Compared with today's model** the file is about level on `real`: 97.8% correct and 0.9% harmful against 97.8% and 2.2%. Today's model has not been measured on any other set.
 - **What would still help** is not another round of written phrases but real schedules: `real` is small, has been scored often, and holds hardly any shifts.
 
+### Four approaches side by side
+
+The user asked for another round, with several cloud machines that each try another approach at the same time. This plan was written before any of them was trained.
+
+Everything is like the last model (9,004 phrases, `chain`, 3 epochs, rank 16, no dropout) except for one thing each:
+
+| Approach | What changes | Why it could help |
+|---|---|---|
+| More phrases | About 1,300 new ones, about what is still wrong on `hard`, `check` and `validation`: the half of the day in unusual situations, numbers that look like a time, and what belongs to the time | Only phrases have ever helped a trained model |
+| Fewer rounds | 2 epochs instead of 3 | The loss ends near zero, so the model knows its phrases by heart. Less of that could leave more of what it knew before |
+| More room | LoRA rank 64 instead of 16 | What training may change could be too little to hold everything |
+| Forgetting on purpose | Dropout 0.1 in the LoRA layers | Another way against learning by heart, at full length |
+
+How they are compared:
+
+- **A new test decides,** `unseen`: difficult entries by three writers about 45 other people, labelled by two readers each. The mistakes in `hard` and `check` say what the new phrases are about, so these two favour the first approach and only support the decision. Nobody reads the mistakes in `unseen` before the round is over, and nobody chooses by `sealed`, `sealed-hard`, `human` or `scored`.
+- **Two runs each,** seeds 0 and 1, against the same seeds of the last model. Another seed alone changed `hard` by up to 2 points, so one run cannot tell the approaches apart.
+- **An approach wins** if it has the most right answers on `unseen`, at least 1 point more than the last model on average, not more harmful ones, and loses at most half a point on `check`. If none does, the last model stays.
+- **The winner has to prove it** with a third seed and then on the sealed sets. With four tries, one of them looks good by chance more easily than a single one.
+
 ## All scores of the removed approaches
 
 Correct, then harmful. `RESULTS.md` used to show these scores, rounded, for everything without "average of 3 runs". The results per category and the counts of altered and invalid answers are in `results.json` of commit `369a984`, and those of the rules before the fix in commit `b1ce5cc`.
