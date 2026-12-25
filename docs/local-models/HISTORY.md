@@ -454,7 +454,7 @@ The user asked for more accuracy before the backend uses the model. `check` cann
 | Without a time (195) | 97.9% | 97.9% | 97.4% | 97.8% |
 
 - **The model does not know shifts.** It reads the right clock and picks the wrong half of the day in 95 of its 116 mistakes with shifts: it takes a word for a night shift as a sign of the evening, also when the shift is ending or it is the middle of the night. A duty calendar is where this matters most.
-- **The training phrases explain it.** Of the 7,704 that are used, about 230 have a shift and a time without its half of the day, and about 35 of those are in or after a night shift. A round of 1,344 phrases about the time before, during and after all kinds of shifts is being written. The writers get this description of the gap and no entry of the test.
+- **The training phrases explain it.** Of the 7,704 that are used, about 230 have a shift and a time without its half of the day, and about 35 of those are in or after a night shift. So 1,311 phrases about the time before, during and after all kinds of shifts were written. The writers got this description of the gap and no entry of the test.
 - **No other test showed this.** `check` and `sealed` ask for ordinary months, in which few entries depend on it. The 98.9% of `sealed` still holds for such a mix.
 
 ### Average of the runs
