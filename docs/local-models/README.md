@@ -47,6 +47,8 @@ It had to pass all of this. The limits were set before the `sealed` and `human` 
 | `steps2` | 2 | The time, then the text |
 | `steps4` | 4 | Each line of `chain` as a request of its own |
 
+`chain` is the one to use. After training, the others score about the same on usual entries, and worse when the time does not fit the activity, see [HISTORY.md](HISTORY.md#workflows-after-training).
+
 ### Is it reading, or repeating what it learned?
 
 A model that learns answers by heart looks good on phrases like its training phrases and fails on others. These sets show the difference. Training phrases that resemble any test case are dropped before training.
@@ -121,7 +123,6 @@ The row "gemma-4-31b-it, stored results" is the comparison with today's model. I
 
 ## Next steps
 
-1. **Finish the comparison** of the workflows `steps2` and `steps4`, trained on the first 2,557 phrases like `single` and `chain` before. It only completes the record: `chain` needs one request and has passed.
-2. **Measure `gemma-4-31b-it` on the same sets.** It has only been measured on `real`. Needs a Gemini API key.
-3. **New real schedules.** All other sets are written by an AI or are not calendar texts, and `real` is small.
-4. **Move it to the backend** behind the current service, and keep the Gemini API as the fallback until the results agree.
+1. **Measure `gemma-4-31b-it` on the same sets.** It has only been measured on `real`. Needs a Gemini API key.
+2. **New real schedules.** All other sets are written by an AI or are not calendar texts, and `real` is small.
+3. **Move it to the backend** behind the current service, and keep the Gemini API as the fallback until the results agree.

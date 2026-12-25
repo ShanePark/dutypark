@@ -32,13 +32,14 @@ Percentages are correct answers unless they say "harmful", which is a wrong time
 | 2026-12-24 | The same, with the job [split into steps](#prompts-and-steps-without-training) | `validation`, 40 examples: 60.6% in one step → 66.2% as a chain in one answer, 60.2% in two requests, 65.1% in four | Writing down the steps helps, asking several times adds nothing to it. Best without training: 69.7%, harmful 20.4% |
 | 2026-12-24 | [Train](#training) Kanana on 2,557 written phrases | `validation`: 69.7% → 98.6%, harmful 20.4% → 1.1%. `real`, one step: 79.5% → 97.3%, harmful 16.1% → 2.2% | Training is what makes the difference |
 | 2026-12-24 | Test with entries by [other writers and with changed times](#does-it-read-or-repeat) | Same trained model: `validation` 98.6% → `check` 97.3%, changed times 95.9%, time removed 100% | It reads the entry and does not repeat what it learned. `check` replaces `validation` for choosing, because it is harder |
-| 2026-12-24 | One answer with four lines (`chain`) against [the bare result](#chain-or-single) (`single`), both trained | `check`: 97.1% → 97.3%. Changed times: 97.4% → 98.5% of 1,032 | Keep `chain`: never worse, and better when the time does not fit the activity |
+| 2026-12-24 | One answer with four lines (`chain`) against [the bare result](#workflows-after-training) (`single`), both trained | `check`: 97.1% → 97.3%. Changed times: 97.4% → 98.5% of 1,032 | Keep `chain`: never worse, and better when the time does not fit the activity |
 | 2026-12-24 | [Convert to one file](#as-one-file-on-a-cpu-server) of 1.4 GB (Q4_K_M) for a CPU server | `check`: 97.3% → 96.8%, 587 of 595 answers the same. Median 1.1 s per entry on 4 cores | Good enough to run without a GPU |
 | 2026-12-24 | [Twice as many phrases](#more-phrases), 2,557 → 5,066, about the lives of 60 more people | `check`: 97.3% → 98.0% (chance is possible, p = 0.48). Changed times: 95.9% → **93.0%**, harmful 2.3% → 6.7% | More of the same is not enough: it now trusts the activity more than a written `am`. Write phrases in which the hour is not the usual one |
 | 2026-12-24 | [984 phrases about unusual hours](#unusual-hours) and crowded entries, 5,066 → 6,050 | `check`: 98.0% → **99.0%**, harmful 1.5% → 0.8%. Changed times: 93.0% → **99.4%**, harmful 6.7% → 0.6% | Keep, and settle on this: `chain`, all phrases, 3 epochs. What the phrases say matters more than how many there are |
 | 2026-12-24 | [Leave out answers the model is unsure of](#leave-out-unsure-answers) | `validation` and `check`: 99.0% → 98.6%, harmful 0.9% → 0.6% with a limit of 0.7 | Not adopted: it loses more right answers than it stops wrong ones |
 | 2026-12-24 | The new model [as one file](#as-one-file-on-a-cpu-server), and a server that does not keep old prompts | `check`: 99.0% → 98.5%. Memory after 595 entries: 4.2 GB → 2.3 GB | Within the limits. Median 1.2 s per entry on 4 cores |
 | 2026-12-24 | [Train it twice more](#final-scores) with other seeds, then score the sets nobody had looked at | `check`, average of 3 runs: 98.2%, harmful 1.2%. `sealed`: **98.9%**, 0.9%. `human`: **98.2%**, 0.2%. `real`: **97.8%**, 1.2%, today's model 97.8%, 2.2% | Every limit is passed, also as one file. Ready to be tried in the backend |
+| 2026-12-25 | The job in [2 or 4 requests](#workflows-after-training), trained like `chain` | `check`: `chain` 97.3%, 2 requests 96.5%, 4 requests 96.6%. Another time: 95.9%, 89.8%, 90.7% | Keep `chain`. More requests cost more and are worse when the time does not fit the activity |
 
 ## How the work was split between model and code
 
@@ -330,18 +331,25 @@ The same run on the new sets, which did not exist when it was trained (see [READ
 - It reads. Entries unlike the training phrases score the same as all, a new time is followed even where the activity suggests another, and without the time it does not make one up.
 - What is left: AM or PM from the activity (`9시 교대 후`), English `am` and `pm` against the activity (`회식 10am`), and small slips in the remaining text.
 
-### `chain` or `single`
+### Workflows after training
 
-Both trained once on the same phrases (seed 0). Correct, then harmful:
+Each workflow trained once on the same 2,557 phrases (seed 0). Correct, then harmful:
 
-| | `single` | `chain` |
-|---|---:|---:|
-| `check` (595) | 97.1%, 2.2% | 97.3%, 2.2% |
-| `check-variants`, another time (344) | 92.4%, 4.7% | **95.9%, 2.3%** |
-| `check-variants`, all (1,032) | 97.4%, 1.6% | 98.5%, 0.9% |
-| `validation-variants`, another time (203) | 92.1%, 5.4% | 93.6%, 3.4% |
+| | `single` | `chain` | `steps2` | `steps4` |
+|---|---:|---:|---:|---:|
+| Requests per entry | 1 | 1 | 2 | 4 |
+| `validation` (284) | 97.9%, 1.8% | 98.6%, 1.1% | 98.9%, 0.7% | 97.9%, 2.1% |
+| `check` (595) | 97.1%, 2.2% | **97.3%, 2.2%** | 96.5%, 2.7% | 96.6%, 2.7% |
+| `check-variants`, another time (344) | 92.4%, 4.7% | **95.9%, 2.3%** | 89.8%, 7.8% | 90.7%, 7.8% |
+| `check-variants`, all (1,032) | 97.4%, 1.6% | **98.5%, 0.9%** | 96.6%, 2.6% | 96.9%, 2.6% |
+| `validation-variants`, another time (203) | 92.1%, 5.4% | **93.6%, 3.4%** | 91.1%, 6.9% | 91.6%, 7.4% |
+| Wrong half of the day, both sets with another time (547) | 20 | **12** | 36 | 39 |
+| Time for the 595 entries of `check`, in batches | 107 s | 166 s | 156 s | 234 s |
 
-On all `check-variants`, `chain` alone is right 20 times and `single` alone 8 times (p = 0.04). Naming the clock and the half of the day on lines of their own makes the model look at them. Many of the changed times are absurd (`일출보기 오후 5시반`), so a real calendar has fewer of these mistakes.
+- On unchanged entries the four are level: every difference on `validation` and `check` can be chance (p ≥ 0.3).
+- With changed times `chain` is the best. Over both sets of variants (1,641 entries) it alone is right 27 times against 12 for `single` (p = 0.02), 43 against 18 for `steps2` and 35 against 13 for `steps4` (both p = 0.002). `check-variants` carries most of this. `validation-variants` points the same way, but would not be enough alone (p ≥ 0.38).
+- The gap is the half of the day. In all of these mistakes of `chain`, `steps2` and `steps4` the entry names the half, and the model writes the one that is usual for the activity: 17:00 for `하원 오전 5시`. That is guessing in place of reading, and separate requests do it three times as often. Many of the changed times are absurd (`일출보기 오후 5시반`), so a real calendar has fewer of these mistakes.
+- Not tested: more than one seed, and the steps with all 6,050 phrases, which removed the wrong halves of `chain` on `check-variants`.
 
 ### As one file on a CPU server
 
