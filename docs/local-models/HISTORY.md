@@ -42,6 +42,7 @@ Percentages are correct answers unless they say "harmful", which is a wrong time
 | 2026-12-25 | The job in [2 or 4 requests](#workflows-after-training), trained like `chain` | `check`: `chain` 97.3%, 2 requests 96.5%, 4 requests 96.6%. Another time: 95.9%, 89.8%, 90.7% | Keep `chain`. More requests cost more and are worse when the time does not fit the activity |
 | 2026-12-25 | Look for what is still wrong with a [harder test](#a-harder-test), `hard`, written for this | The finished model, average of 3 runs: `check` 98.2%, `hard` **91.0%**. Entries about shifts 75.1%, others with a time 95.1%, without a time 97.8% | The weak spot is knowing when shifts begin and end. Write phrases about that |
 | 2026-12-25 | [Average the weights](#average-of-the-runs) of the three runs | `validation` 98.9–99.3% → 99.6%. `check` 98.2% on average, 99.0% for the best → 99.0%. `hard` 91.0%, 91.7% → 91.3% | Removes the luck of a single run, not the gaps they share. Decided with the next model |
+| 2026-12-25 | Train on [3,229 more phrases](#phrases-about-shifts), 1,311 of them about shift work | Same model, seed 0: `hard` 91.7% → **95.7%**, harmful 7.7% → 4.2%. Entries about shifts 75.5% → 89.7%. `check` 99.0% → 98.8%, `validation` 98.9% → 99.3% | Keep them. `hard` told what to write about, so a new sealed set of the same kind has to confirm it |
 
 ## How the work was split between model and code
 
@@ -469,6 +470,26 @@ The three runs differ only in their seed. Averaging what training changed in the
 | `hard` (624) | 91.7%, 89.7%, 91.5% | 91.7% | 91.3% |
 
 It is as good as the best of its runs, without having to know which one that is, but not better in a way that these sets could prove. On `hard` the runs share most mistakes, and there averaging cannot help.
+
+### Phrases about shifts
+
+The model of the final scores was trained on 5,836 phrases. This one saw 9,004: the round about the mistakes left in `check` and the round about shifts came on top. Everything else is the same, seed 0 in both cases:
+
+| | 5,836 phrases | 9,004 phrases | Only the old one right, only the new one right |
+|---|---:|---:|---|
+| `hard` (624) | 91.7% | **95.7%** | 10, 35 (p < 0.001) |
+| - about a shift, with a time (155) | 75.5% | **89.7%** | |
+| - other entries with a time (274) | 96.4% | 96.4% | |
+| - without a time (195) | 97.9% | 99.5% | |
+| `check` (595) | 99.0% | 98.8% | 6, 5 |
+| `validation` (284) | 98.9% | 99.3% | 2, 3 |
+| `check-variants` (1,032) | 99.8% | 99.8% | 2, 2 |
+| `validation-variants` (609) | 99.7% | 100% | 0, 2 |
+
+- **Harmful results on `hard` fell from 48 to 26**, and nothing else got worse in a way that these sets could show.
+- **The gain is where the phrases are.** Other entries with a time did not improve, so the round about the mistakes in `check` shows no effect of its own there.
+- **This is not an independent score.** No entry of `hard` was shown to a writer and phrases that resemble one are not used, but its mistakes decided what the phrases are about. A new sealed set by other writers, with the same instructions as `hard`, is being made to check it.
+- **What is left:** 15 of the 27 mistakes are entries about a shift with the right clock in the wrong half of the day (`3직 교대 11시`).
 
 ## All scores of the removed approaches
 

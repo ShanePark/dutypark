@@ -32,7 +32,7 @@ It had to pass all of this. The limits were set before the `sealed` and `human` 
 | Training more than once | the average of 3 seeds passes, not the best one | The results above are averages. Every single run passes too |
 | As one file on a CPU server | within 1 point of the above, under 10 s per schedule and 3 GB of memory | `sealed` 98.9%, `human` 98.7%, `sealed-variants` 99.8%, `real` 97.8%; 1.3 s, at most 4.3 s; 2.3 GB |
 
-**Known weak spots:** entries about shift work that do not say the half of the day (`야간 끝나고 8시`): 75% right on such entries of the harder set `hard`, see [HISTORY.md](HISTORY.md#a-harder-test). Better training for this is under way. Also the half of the day when the entry does not say it and the activity is unusual (`조회식 6시`), bare ranges (`13-22`), and numbers that look like a time: on `realistic` 4.7% of the results are harmful.
+**Known weak spots:** entries about shift work that do not say the half of the day (`야간 끝나고 8시`): 75% right on such entries of the harder set `hard`, see [HISTORY.md](HISTORY.md#a-harder-test). A first run on more phrases gets 90% of them right, see [HISTORY.md](HISTORY.md#phrases-about-shifts); it is not finished yet. Also the half of the day when the entry does not say it and the activity is unusual (`조회식 6시`), bare ranges (`13-22`), and numbers that look like a time: on `realistic` 4.7% of the results are harmful.
 
 **The trained weights are not in git.** They are in `build/local-models/extractor/` of the machine that trained them. `extractor/run.py` describes how to train them again, which takes about 2 hours per run on 4 CPU cores.
 
