@@ -549,7 +549,7 @@ Everything is like the last model (9,004 phrases, `chain`, 3 epochs, rank 16, no
 
 | Approach | What changes | Why it could help |
 |---|---|---|
-| More phrases | About 1,300 new ones, about what is still wrong on `hard`, `check` and `validation`: the half of the day in unusual situations, numbers that look like a time, and what belongs to the time | Only phrases have ever helped a trained model |
+| More phrases | 1,227 new ones, about what is still wrong on `hard`, `check` and `validation`: the half of the day in unusual situations, numbers that look like a time, and what belongs to the time | Only phrases have ever helped a trained model |
 | Fewer rounds | 2 epochs instead of 3 | The loss ends near zero, so the model knows its phrases by heart. Less of that could leave more of what it knew before |
 | More room | LoRA rank 64 instead of 16 | What training may change could be too little to hold everything |
 | Forgetting on purpose | Dropout 0.1 in the LoRA layers | Another way against learning by heart, at full length |
