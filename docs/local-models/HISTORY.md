@@ -43,6 +43,7 @@ Percentages are correct answers unless they say "harmful", which is a wrong time
 | 2026-12-25 | Look for what is still wrong with a [harder test](#a-harder-test), `hard`, written for this | The finished model, average of 3 runs: `check` 98.2%, `hard` **91.0%**. Entries about shifts 75.1%, others with a time 95.1%, without a time 97.8% | The weak spot is knowing when shifts begin and end. Write phrases about that |
 | 2026-12-25 | [Average the weights](#average-of-the-runs) of the three runs | `validation` 98.9–99.3% → 99.6%. `check` 98.2% on average, 99.0% for the best → 99.0%. `hard` 91.0%, 91.7% → 91.3% | Removes the luck of a single run, not the gaps they share. Decided with the next model |
 | 2026-12-25 | Train on [3,229 more phrases](#phrases-about-shifts), 1,311 of them about shift work | Same model, seed 0: `hard` 91.7% → **95.7%**, harmful 7.7% → 4.2%. Entries about shifts 75.5% → 89.7%. `check` 99.0% → 98.8%, `validation` 98.9% → 99.3% | Keep them. `hard` told what to write about, so a new sealed set of the same kind has to confirm it |
+| 2026-12-25 | A [larger base model](#a-larger-base-model), Kanana 2 3B, on the same phrases | 2.1B → 3B: `hard` 95.7% → 96.0%, `check` 98.8% → 98.3%, `validation` 99.3% → 98.6%. No difference beyond chance | Stay with the 2.1B: smaller, faster, and a freer license |
 
 ## How the work was split between model and code
 
@@ -490,6 +491,26 @@ The model of the final scores was trained on 5,836 phrases. This one saw 9,004: 
 - **The gain is where the phrases are.** Other entries with a time did not improve, so the round about the mistakes in `check` shows no effect of its own there.
 - **This is not an independent score.** No entry of `hard` was shown to a writer and phrases that resemble one are not used, but its mistakes decided what the phrases are about. `sealed-hard` was made to check it: 587 entries by other writers with the same instructions as `hard`, labelled by two readers each. Fixed before anyone scored it: the next model has to get at least 93% right with at most 6% harmful, as the average of 3 runs, and more than the model of the final scores gets.
 - **What is left:** 15 of the 27 mistakes are entries about a shift with the right clock in the wrong half of the day (`3직 교대 11시`).
+
+### A larger base model
+
+Is the 2.1B simply too small to know shifts? [Kanana 2 3B](https://huggingface.co/kakaocorp/kanana-2-3b-instruct) is newer and two thirds larger. It saw the same 9,004 phrases in the same workflow, one run with seed 0:
+
+| | Kanana 1.5 2.1B | Kanana 2 3B | Only the 2.1B right, only the 3B right |
+|---|---:|---:|---|
+| `hard` (624) | 95.7% | 96.0% | 13, 15 (p = 0.85) |
+| - about a shift, with a time (155) | 89.7% | 89.0% | |
+| - other entries with a time (274) | 96.4% | 97.8% | |
+| - without a time (195) | 99.5% | 99.0% | |
+| `check` (595) | 98.8% | 98.3% | 8, 5 (p = 0.58) |
+| `validation` (284) | 99.3% | 98.6% | 4, 2 (p = 0.69) |
+| `check-variants` (1,032) | 99.8% | 99.8% | 2, 2 |
+| `validation-variants` (609) | 100% | 99.5% | 3, 0 |
+
+- **The size does not limit the result, the phrases do.** More phrases brought 4 points on `hard`, a larger model none.
+- **The 3B costs more:** more memory and time on the server, and its license asks for "Powered by Kanana" on the site. The 2.1B has the Apache 2.0 license.
+- **Not a perfect comparison:** the learning rate had to be half as high (1e-4), because the loss jumped from 0.13 to 0.65 at 2e-4 in a first try. No other setting was tried, and it is one run each.
+- **Memory:** training it needs up to 14 GB with the standard allocator of Linux and was killed for it. With jemalloc it stays at about 10 to 12 GB at nearly the same speed.
 
 ## All scores of the removed approaches
 
