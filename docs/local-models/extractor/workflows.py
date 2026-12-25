@@ -14,8 +14,8 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 import benchmark
 
-# check: may be read to find weak spots. sealed and human: scored when the work is finished, never read before.
-TESTS = ("check", "sealed", "human")
+# check and hard: may be read to find weak spots. sealed and human: scored when the work is finished, never read before.
+TESTS = ("check", "hard", "sealed", "human")
 NOTHING, EXISTS = "없음", "있음"
 CLOCK = r"(?:[01]?\d|2[0-3]):[0-5]\d"
 RANGE = re.compile(rf"(?<![\d:])({CLOCK})(?:\s*[~-]\s*({CLOCK}))?(?![\d:])")

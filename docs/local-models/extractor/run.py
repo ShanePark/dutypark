@@ -8,7 +8,7 @@
     python3 run.py ask --workflows chain --url http://localhost:8080 --base NAME   that file on a llama.cpp server
     python3 run.py compare                                                    the table of all runs
 
-Choose with --on validation, check or check-variants. The other sets are only for the finished model, see README.md.
+Choose with --on validation, check, hard or their -variants. The other sets are only for the finished model, see README.md.
 Needs torch, transformers, peft and bitsandbytes, except with --url. Runs on an NVIDIA GPU or on a CPU, best one with AMX.
 """
 import argparse
@@ -311,7 +311,7 @@ def main():
     parser.add_argument("--levels", nargs="+", choices=workflows.LEVELS, default=["label"])
     parser.add_argument("--workflows", nargs="+", choices=list(workflows.WORKFLOWS), default=list(workflows.WORKFLOWS))
     parser.add_argument("--on", default="validation", choices=(
-        "prompts", "validation", "scored", *workflows.TESTS, *(f"{name}-variants" for name in ("validation", *workflows.TESTS[:2]))))
+        "prompts", "validation", "scored", *workflows.TESTS, *(f"{name}-variants" for name in ("validation", *workflows.TESTS[:3]))))
     parser.add_argument("--adapter")
     parser.add_argument("--url", help="ask a llama.cpp server; --base then only names the run")
     parser.add_argument("--llama-cpp", type=Path, help="export: the source of llama.cpp, for its converter")
