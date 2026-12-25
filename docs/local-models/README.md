@@ -34,7 +34,7 @@ It had to pass all of this. The limits were set before the `sealed` and `human` 
 
 **Known weak spots:** entries about shift work that do not say the half of the day (`야간 끝나고 8시`): 75% right on such entries of the harder set `hard`, see [HISTORY.md](HISTORY.md#a-harder-test). A first run on more phrases gets 90% of them right, see [HISTORY.md](HISTORY.md#phrases-about-shifts); it is not finished yet. Also the half of the day when the entry does not say it and the activity is unusual (`조회식 6시`), bare ranges (`13-22`), and numbers that look like a time: on `realistic` 4.7% of the results are harmful.
 
-**The trained weights are not in git.** They are in `build/local-models/extractor/` of the machine that trained them. `extractor/run.py` describes how to train them again, which takes about 2 hours per run on 4 CPU cores.
+**The trained weights are not in git.** They are in `build/local-models/extractor/` of the machine that trained them. [Train it again](#train-it-again) says how to rebuild them and why the result is not the very same file.
 
 ## The extractor
 
@@ -91,6 +91,22 @@ python3 benchmark.py qwen3.5:4b
   ```
 
 Commit `results.json` and `RESULTS.md` after a run. Model answers are cached in `build/local-models/`, which is not in git, so an interrupted run continues where it stopped. Delete a model's files there after pulling a new version under the same name.
+
+### Train it again
+
+Everything the training depends on is in git or has a fixed version: the phrases, the code, the seeds, the packages in `extractor/requirements.txt` (used with Python 3.13) and the revision of the base model. One run takes about 3 hours on 4 CPU cores and needs 16 GB of memory.
+
+```bash
+cd docs/local-models/extractor
+W=$(cd ../../.. && pwd)/build/local-models
+python3 -m venv $W/venv && . $W/venv/bin/activate && pip install -r requirements.txt
+hf download kakaocorp/kanana-1.5-2.1b-instruct-2505 --revision 7df4bc35ccd610e451809d7106e1c3cf82bfd44c --local-dir $W/kanana-1.5-2.1b
+python3 run.py train --base $W/kanana-1.5-2.1b --workflows chain --seeds 0 1 2 --tag=-9k     # 9004 rows, 3375 steps each
+```
+
+- **On the same kind of machine** the loss repeats to every printed digit.
+- **On another processor or a GPU** the sums are rounded differently, so the result is another file that should be about as good. Three runs with other seeds differed by up to 1.5 points on `check` and 2 on `hard`. Score it before using it.
+- **To use exactly the model that was tested, keep its files.** Nothing in git can replace them.
 
 ## Cases
 
