@@ -19,22 +19,31 @@ Nothing here is used by the backend yet.
 
 ## Status
 
-Ready to be tried in the backend, 2026-12-24. A small model, Kanana 1.5 2.1B, trained on 6,050 written phrases, does the whole job without any rule. On the 224 real schedules it gets 97.8% right and 1.2% harmful (average of 3 training runs). Today's model gets 97.8% and 2.2%. The setup: workflow `chain`, prompt `label`, all phrases, 3 epochs; the file for a server is seed 0. [HISTORY.md](HISTORY.md#final-scores) has all scores and how it got there.
+Ready to be tried in the backend, 2026-12-26. A small model, Kanana 1.5 2.1B, trained on 9,004 written phrases, does the whole job without any rule. The file for a server is the average of three training runs, rounded to 4 bits. On the 224 real schedules it gets 97.8% right and 0.9% harmful, today's model 97.8% and 2.2%. The setup: workflow `chain`, prompt `label`, all phrases, 3 epochs. [HISTORY.md](HISTORY.md#final-scores-of-the-last-model) has all scores and how it got there. No more training is planned.
 
-It had to pass all of this. The limits were set before the `sealed` and `human` sets were ever scored:
+It had to pass all of this. The limits were set before the sets were scored:
 
-| Check | Limit | Result |
-|---|---|---|
-| `sealed`, natural mix | at least 97% correct, at most 2% harmful | 99.3%, 0.7% |
-| `sealed`, every entry with a time | at least 95% correct | 98.2% |
-| `human`, only the time counts | at least 95% correct | 98.2% |
-| `sealed-variants` | at least 97% correct | 99.6% |
-| Training more than once | the average of 3 seeds passes, not the best one | The results above are averages. Every single run passes too |
-| As one file on a CPU server | within 1 point of the above, under 10 s per schedule and 3 GB of memory | `sealed` 98.9%, `human` 98.7%, `sealed-variants` 99.8%, `real` 97.8%; 1.3 s, at most 4.3 s; 2.3 GB |
+| Check | Limit | Average of the 3 runs | The file |
+|---|---|---|---|
+| `sealed` | at least 97% correct, at most 2% harmful | 98.8%, 1.0% | 98.9%, 0.8% |
+| `sealed`, every entry with a time | at least 95% correct | 98.2% | 98.1% |
+| `sealed-hard` | at least 93% correct, at most 6% harmful, and more than the model before (94.0%) | 95.5%, 4.1% | 96.3%, 3.4% |
+| `human`, only the time counts | at least 95% correct | 98.3% | 99.2% |
+| `sealed-variants` | at least 97% correct | 99.9% | 100% |
+| As one file on a CPU server | within 1 point of the same model before rounding, under 10 s per schedule and 3 GB of memory | | at most 0.4 points away; 1.0 s, at most 3.4 s; 2.4 GB |
 
-**Known weak spots:** entries about shift work that do not say the half of the day (`야간 끝나고 8시`): 75% right on such entries of the harder set `hard`, see [HISTORY.md](HISTORY.md#a-harder-test). A first run on more phrases gets 90% of them right, see [HISTORY.md](HISTORY.md#phrases-about-shifts); it is not finished yet. Also the half of the day when the entry does not say it and the activity is unusual (`조회식 6시`), bare ranges (`13-22`), and numbers that look like a time: on `realistic` 4.7% of the results are harmful.
+**Known weak spots:** the half of the day, when the entry does not say it and the activity is unusual (`조회식 6시`) or a shift whose hours differ from place to place (`3직 교대 11시`); bare ranges (`13-22`); and numbers that look like a time: on `realistic` 5.3% of the results are harmful. On `real`, the three runs average 96.6%, a little less than the 97.8% of the model before. That can be chance, see [HISTORY.md](HISTORY.md#final-scores-of-the-last-model).
 
-**The trained weights are not in git.** They are in `build/local-models/extractor/` of the machine that trained them. [Train it again](#train-it-again) says how to rebuild them and why the result is not the very same file.
+**The trained weights are not in git.** Their place is the release `schedule-time-model-2026.12.25` of this repository:
+
+| File | SHA-256 |
+|---|---|
+| `kanana-1.5-2.1b-label-chain-avg-9k-Q4_K_M.gguf`, for a server | `4ee65dfa36917f6d13336a96ec63dc3f666b14b541bc95c2ea0c911044622960` |
+| `kanana-1.5-2.1b-label-chain-s0-9k.tar.gz`, what the first run learned | `38987c242b86121187dc4c42ea51943e0c623483a4d156a69e7e7d7c904bf7b6` |
+| `kanana-1.5-2.1b-label-chain-s1-9k.tar.gz`, the second | `409a3559f38b0b99e38229f94c0ce3cc022b128b6c7f082c40b902a695536b8e` |
+| `kanana-1.5-2.1b-label-chain-s2-9k.tar.gz`, the third | `f713127b299bd1bdbc32807b35f84b1ed8aad0d2296735090685f3a385d29069` |
+
+[Train it again](#train-it-again) says how to rebuild them and why the result need not be the very same file.
 
 ## The extractor
 
@@ -53,15 +62,15 @@ It had to pass all of this. The limits were set before the `sealed` and `human` 
 
 A model that learns answers by heart looks good on phrases like its training phrases and fails on others. These sets show the difference. Training phrases that resemble any test case are dropped before training.
 
-The training phrases have five rounds in `phrases.jsonl`: the first 2,557 cover ways to write a time, the next 2,509 the lives of 60 invented people, the next 984 those of 36 more, two thirds of whom live at unusual hours, because the model had come to trust the activity more than a written `am` ([why](HISTORY.md#more-phrases)). The next 1,918, about 84 more people, aim at the kinds of mistakes that remained in `check`: times that only the situation tells, times written as bare numbers, and words that must stay. The last 1,311 are about shift work, by 84 people who work shifts or live with someone who does ([why](HISTORY.md#a-harder-test)). The model under [Status](#status) has not seen the last two rounds. None of these people appears in a test. Second readers who did not see the answers labelled 6,030 phrases of the last four rounds. They differed on one, which was removed. Writers and readers were all AI models, so this finds slips, not views that such models share.
+The training phrases have five rounds in `phrases.jsonl`: the first 2,557 cover ways to write a time, the next 2,509 the lives of 60 invented people, the next 984 those of 36 more, two thirds of whom live at unusual hours, because the model had come to trust the activity more than a written `am` ([why](HISTORY.md#more-phrases)). The next 1,918, about 84 more people, aim at the kinds of mistakes that remained in `check`: times that only the situation tells, times written as bare numbers, and words that must stay. The last 1,311 are about shift work, by 84 people who work shifts or live with someone who does ([why](HISTORY.md#a-harder-test)). None of these people appears in a test. Second readers who did not see the answers labelled 6,030 phrases of the last four rounds. They differed on one, which was removed. Writers and readers were all AI models, so this finds slips, not views that such models share.
 
 | Set | Cases | Who wrote it | Use |
 |---|---:|---|---|
 | `validation` | 284 | The six AI writers of the first 2,557 training phrases | Choosing. Too easy to show weak spots |
 | `check` | 595 | Three other AI writers, as 28 invented people with their month. They knew neither the training phrases nor the test cases, and were not asked for any kind of notation | Choosing, and reading the mistakes |
 | `hard` | 624 | Two more, as 30 other people, asked for entries that need a moment of thought but that every Korean reads the same way | Choosing between good models, and reading the mistakes. Harder than real life, so its scores say nothing about daily use |
-| `sealed` | 743 | Three more, as 30 other people | **Only for a finished model.** Scored once, on 2026-12-24. Its mistakes are still unread, so that it can judge the next model too |
-| `sealed-hard` | 587 | Two more, as 30 other people, with the same instructions as `hard` | **Only for a finished model.** Not scored yet. `hard` decided what the last training phrases are about, so only this set can show how much they help |
+| `sealed` | 743 | Three more, as 30 other people | **Only for a finished model.** Scored on 2026-12-24 for the first finished model and on 2026-12-25 for the last one. Its mistakes are still unread |
+| `sealed-hard` | 587 | Two more, as 30 other people, with the same instructions as `hard` | **Only for a finished model.** Scored on 2026-12-25, its mistakes are unread. `hard` decided what the last training phrases are about, so only this set can show how much they help |
 | `human` | 399 | People: Korean voice commands from [MASSIVE 1.1](https://github.com/alexa/massive) (CC BY 4.0) and booking dialogues from [KLUE WoS 1.1](https://github.com/KLUE-benchmark/KLUE) (CC BY-SA 4.0), with a clock time or another number. Texts unchanged, times normalised | **Only for a finished model.** Another style than a calendar, so it shows whether the model knows times or only our phrases |
 | `check-variants`, `sealed-variants` | 1,032 and 1,086 | Code: every case with another time in place of its own, without its time, and with another number (`3시간`, `5층`) in its place | A model that guesses the time from the activity, or remembers a phrase, fails here |
 | `scored` | 961 | The [cases](#cases) above and `notations.jsonl` | Scored since the start, so good for comparing with older steps, but no longer fresh |
@@ -103,11 +112,13 @@ python3 -m venv $W/venv && . $W/venv/bin/activate && pip install -r requirements
 hf download kakaocorp/kanana-1.5-2.1b-instruct-2505 --revision 7df4bc35ccd610e451809d7106e1c3cf82bfd44c --local-dir $W/kanana-1.5-2.1b
 python3 run.py train --base $W/kanana-1.5-2.1b --workflows chain --seeds 0 1 2 --tag=-9k     # 9004 rows, 3375 steps each
 python3 run.py average --base $W/kanana-1.5-2.1b --workflows chain --seeds 0 1 2 --tag=-9k   # one adapter from the three
+python3 run.py export --base $W/kanana-1.5-2.1b --adapter kanana-1.5-2.1b-label-chain-avg-9k --llama-cpp DIR --quantize DIR/build/bin/llama-quantize
 ```
 
 - **On the same kind of machine** the loss repeats to every printed digit.
 - **On another processor or a GPU** the sums are rounded differently, so the result is another file that should be about as good. Three runs with other seeds differed by up to 1.5 points on `check` and 2 on `hard`. Score it before using it.
 - **To use exactly the model that was tested, keep its files.** Nothing in git can replace them.
+- **From the three adapters of the release** `average` and `export` make the tested file again, byte for byte. That was checked with the llama.cpp that `llama_cpp_python` 0.3.38 contains, on the machine that trained them.
 
 ## Cases
 

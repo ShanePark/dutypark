@@ -44,6 +44,7 @@ Percentages are correct answers unless they say "harmful", which is a wrong time
 | 2026-12-25 | [Average the weights](#average-of-the-runs) of the three runs | `validation` 98.9–99.3% → 99.6%. `check` 98.2% on average, 99.0% for the best → 99.0%. `hard` 91.0%, 91.7% → 91.3% | Removes the luck of a single run, not the gaps they share. Decided with the next model |
 | 2026-12-25 | Train on [3,229 more phrases](#phrases-about-shifts), 1,311 of them about shift work | Same model, seed 0: `hard` 91.7% → **95.7%**, harmful 7.7% → 4.2%. Entries about shifts 75.5% → 89.7%. `check` 99.0% → 98.8%, `validation` 98.9% → 99.3% | Keep them. `hard` told what to write about, so a new sealed set of the same kind has to confirm it |
 | 2026-12-25 | A [larger base model](#a-larger-base-model), Kanana 2 3B, on the same phrases | 2.1B → 3B: `hard` 95.7% → 96.0%, `check` 98.8% → 98.3%, `validation` 99.3% → 98.6%. No difference beyond chance | Stay with the 2.1B: smaller, faster, and a freer license |
+| 2026-12-25 | [Train the last model](#final-scores-of-the-last-model): two more seeds on the 9,004 phrases, average the weights, score the sealed sets | Average of 3 runs, model before → last model: `sealed-hard` 94.0% → **95.5%** (p = 0.04), its entries about shifts 87.0% → **93.3%** (p = 0.03). `sealed` 98.9% → 98.8%, `human` 98.2% → 98.3%. `real` 97.8% → 96.6% (p = 0.17) | Every limit is passed. The average of the weights is the file for a server: `real` 97.8%, `sealed-hard` 96.3%. Training ends here |
 
 ## How the work was split between model and code
 
@@ -511,6 +512,34 @@ Is the 2.1B simply too small to know shifts? [Kanana 2 3B](https://huggingface.c
 - **The 3B costs more:** more memory and time on the server, and its license asks for "Powered by Kanana" on the site. The 2.1B has the Apache 2.0 license.
 - **Not a perfect comparison:** the learning rate had to be half as high (1e-4), because the loss jumped from 0.13 to 0.65 at 2e-4 in a first try. No other setting was tried, and it is one run each.
 - **Memory:** training it needs up to 14 GB with the standard allocator of Linux and was killed for it. With jemalloc it stays at about 10 to 12 GB at nearly the same speed.
+
+### Final scores of the last model
+
+Three runs on the 9,004 phrases, then the average of their weights. The average got 3,112 of the 3,144 entries of the open sets right, the runs 3,106, 3,106 and 3,094, so by the rule fixed [before](#phrases-about-shifts) it is the model for a server. Only then were the sets below scored. Correct, then harmful:
+
+| | Model before, average of 3 runs | Seed 0 | Seed 1 | Seed 2 | **Average of the 3 runs** | Average of the weights | The same as one file (Q4_K_M) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `sealed-hard` (587) | 94.0%, 5.7% | 94.4%, 5.1% | 95.7%, 4.1% | 96.3%, 3.1% | **95.5%, 4.1%** | 96.3%, 3.4% | 96.3%, 3.4% |
+| - about a shift, with a time (95) | 87.0% | 93.7% | 92.6% | 93.7% | **93.3%** | 95.8% | 95.8% |
+| - other entries with a time (307) | 93.5% | 91.5% | 94.8% | 94.8% | 93.7% | 94.5% | 94.5% |
+| - without a time (185) | 98.6% | 99.5% | 98.9% | 100% | 99.5% | 99.5% | 99.5% |
+| `sealed` (743) | 98.9%, 0.9% | 98.7%, 1.1% | 98.7%, 1.2% | 99.1%, 0.8% | **98.8%, 1.0%** | 98.9%, 0.8% | 98.9%, 0.8% |
+| `sealed-variants` (1,086) | 99.6%, 0.3% | 99.9%, 0.1% | 99.9%, 0.1% | 99.9%, 0.0% | **99.9%, 0.1%** | 99.9%, 0.0% | 100%, 0.0% |
+| `human`, only the time counts (399) | 98.2%, 0.2% | 99.2%, 0.0% | 98.2%, 0.3% | 97.5%, 0.5% | **98.3%, 0.3%** | 99.0%, 0.0% | 99.2%, 0.0% |
+| `real` (224) | 97.8%, 1.2% | 95.1%, 4.0% | 97.3%, 1.8% | 97.3%, 1.3% | **96.6%, 2.4%** | 97.3%, 1.8% | 97.8%, 0.9% |
+| `realistic` (150) | 94.9%, 4.7% | 92.7%, 6.7% | 95.3%, 4.7% | 94.7%, 4.7% | 94.2%, 5.3% | 94.0%, 5.3% | 94.0%, 5.3% |
+| `ampm` (124) | 96.5%, 3.5% | 96.8%, 3.2% | 96.8%, 3.2% | 96.8%, 3.2% | 96.8%, 3.2% | 96.8%, 3.2% | 96.8%, 3.2% |
+| `notations` (240) | 98.2%, 1.2% | 98.3%, 1.2% | 97.9%, 1.2% | 98.8%, 1.2% | 98.3%, 1.2% | 99.6%, 0.4% | 99.6%, 0.4% |
+| `scored`, all with `dev` and `holdout` (961) | 97.3%, 2.2% | 96.4%, 3.2% | 97.3%, 2.3% | 97.1%, 2.1% | 96.9%, 2.5% | 97.5%, 2.2% | 97.6%, 2.0% |
+
+Over all 3,771 requests of these sets, one at a time on 4 cores, the file needed 1.0 s per entry (median), 1.9 s for the slowest 5%, 3.4 s at most, and never more than 2.4 GB of memory.
+
+- **The phrases about shifts help, and an independent set confirms it.** On `sealed-hard`, 41 entries got better and 25 worse over the three runs (p = 0.04), about shifts 21 and 6 (p = 0.03). The p-values come from swapping old and new per entry.
+- **The open set promised more than it held.** `hard` gained 4.6 points over three runs, `sealed-hard` 1.4. Part of that is the test: fewer of its entries are about shifts, and the model before was already better at them there (87.0% against 75.1%). The other entries with a time gained nothing on `sealed-hard`.
+- **Ordinary entries are as good as before, not better.** `sealed` and `human` did not move.
+- **`real` went down for the runs, from 97.8% to 96.6%.** 6 entries got better and 11 worse, which chance does in one of six cases (p = 0.17). But the clock in the wrong half of the day went from 1 result in three runs to 10, most of them in seed 0, so the phrases about shifts may have a small price on ordinary entries. The average of the weights has 218 of 224 right and the file 219. Seed 0 of the model before had 218 and 219.
+- **Compared with today's model** the file is about level on `real`: 97.8% correct and 0.9% harmful against 97.8% and 2.2%. Today's model has not been measured on any other set.
+- **What would still help** is not another round of written phrases but real schedules: `real` is small, has been scored often, and holds hardly any shifts.
 
 ## All scores of the removed approaches
 
