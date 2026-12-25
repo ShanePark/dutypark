@@ -40,6 +40,8 @@ Percentages are correct answers unless they say "harmful", which is a wrong time
 | 2026-12-24 | The new model [as one file](#as-one-file-on-a-cpu-server), and a server that does not keep old prompts | `check`: 99.0% → 98.5%. Memory after 595 entries: 4.2 GB → 2.3 GB | Within the limits. Median 1.2 s per entry on 4 cores |
 | 2026-12-24 | [Train it twice more](#final-scores) with other seeds, then score the sets nobody had looked at | `check`, average of 3 runs: 98.2%, harmful 1.2%. `sealed`: **98.9%**, 0.9%. `human`: **98.2%**, 0.2%. `real`: **97.8%**, 1.2%, today's model 97.8%, 2.2% | Every limit is passed, also as one file. Ready to be tried in the backend |
 | 2026-12-25 | The job in [2 or 4 requests](#workflows-after-training), trained like `chain` | `check`: `chain` 97.3%, 2 requests 96.5%, 4 requests 96.6%. Another time: 95.9%, 89.8%, 90.7% | Keep `chain`. More requests cost more and are worse when the time does not fit the activity |
+| 2026-12-25 | Look for what is still wrong with a [harder test](#a-harder-test), `hard`, written for this | The finished model, average of 3 runs: `check` 98.2%, `hard` **91.0%**. Entries about shifts 75.1%, others with a time 95.1%, without a time 97.8% | The weak spot is knowing when shifts begin and end. Write phrases about that |
+| 2026-12-25 | [Average the weights](#average-of-the-runs) of the three runs | `validation` 98.9–99.3% → 99.6%. `check` 98.2% on average, 99.0% for the best → 99.0%. `hard` 91.0%, 91.7% → 91.3% | Removes the luck of a single run, not the gaps they share. Decided with the next model |
 
 ## How the work was split between model and code
 
@@ -437,6 +439,36 @@ On `sealed`, `human` and `scored` the file needed 1.3 s per entry (median), 2.2 
 - **Compared with today's model** the average is level on `real`, 97.8% each, with fewer harmful results, 1.2% against 2.2%. With 224 entries, a difference of a few points in either direction could hide behind this. Today's model has not been measured on any other set.
 - **What it gets wrong:** on `sealed`, 16 of the 21 harmful results of the three runs are the right clock in the wrong half of the day. The weakest group is `realistic`, a third of which looks like a time and is none: 4.7% harmful.
 - **What remains uncertain:** apart from `human` and `real`, all sets are written by AI models, like the training phrases. `real` is small and has been scored often. New real schedules would settle it.
+
+### A harder test
+
+The user asked for more accuracy before the backend uses the model. `check` cannot show progress any more: the three runs got 580 to 589 of its 595 entries right. Of the 22 entries that any run got wrong, 15 were wrong in one run only, so chance decides much of what is left.
+
+`hard` was written for this, by two writers who were asked for entries that need a moment of thought and that every Korean would then read the same way. They did not know what the model gets wrong. Two readers labelled each entry. It is an open set: its mistakes may be read. The model of the final scores on it:
+
+| Entries of `hard` | Seed 0 | Seed 1 | Seed 2 | Average |
+|---|---:|---:|---:|---:|
+| All (624) | 91.7% | 89.7% | 91.5% | **91.0%** |
+| About a shift, with a time (155) | 75.5% | 72.9% | 76.8% | **75.1%** |
+| Other entries with a time (274) | 96.4% | 93.4% | 95.6% | 95.1% |
+| Without a time (195) | 97.9% | 97.9% | 97.4% | 97.8% |
+
+- **The model does not know shifts.** It reads the right clock and picks the wrong half of the day in 95 of its 116 mistakes with shifts: it takes a word for a night shift as a sign of the evening, also when the shift is ending or it is the middle of the night. A duty calendar is where this matters most.
+- **The training phrases explain it.** Of the 7,704 that are used, about 230 have a shift and a time without its half of the day, and about 35 of those are in or after a night shift. A round of 1,344 phrases about the time before, during and after all kinds of shifts is being written. The writers get this description of the gap and no entry of the test.
+- **No other test showed this.** `check` and `sealed` ask for ordinary months, in which few entries depend on it. The 98.9% of `sealed` still holds for such a mix.
+
+### Average of the runs
+
+The three runs differ only in their seed. Averaging what training changed in the weights gives one model of the same size and speed that depends less on the luck of one run:
+
+| | The three runs | Best run | Average of the weights |
+|---|---:|---:|---:|
+| `validation` (284) | 98.9%, 99.3%, 99.3% | 99.3% | 99.6% |
+| `check` (595) | 99.0%, 98.2%, 97.5% | 99.0% | 99.0% |
+| `check-variants` (1,032) | 99.8%, 99.6%, 99.7% | 99.8% | 99.9% |
+| `hard` (624) | 91.7%, 89.7%, 91.5% | 91.7% | 91.3% |
+
+It is as good as the best of its runs, without having to know which one that is, but not better in a way that these sets could prove. On `hard` the runs share most mistakes, and there averaging cannot help.
 
 ## All scores of the removed approaches
 
