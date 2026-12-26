@@ -44,7 +44,8 @@ Percentages are correct answers unless they say "harmful", which is a wrong time
 | 2026-12-25 | [Average the weights](#average-of-the-runs) of the three runs | `validation` 98.9–99.3% → 99.6%. `check` 98.2% on average, 99.0% for the best → 99.0%. `hard` 91.0%, 91.7% → 91.3% | Removes the luck of a single run, not the gaps they share. Decided with the next model |
 | 2026-12-25 | Train on [3,229 more phrases](#phrases-about-shifts), 1,311 of them about shift work | Same model, seed 0: `hard` 91.7% → **95.7%**, harmful 7.7% → 4.2%. Entries about shifts 75.5% → 89.7%. `check` 99.0% → 98.8%, `validation` 98.9% → 99.3% | Keep them. `hard` told what to write about, so a new sealed set of the same kind has to confirm it |
 | 2026-12-25 | A [larger base model](#a-larger-base-model), Kanana 2 3B, on the same phrases | 2.1B → 3B: `hard` 95.7% → 96.0%, `check` 98.8% → 98.3%, `validation` 99.3% → 98.6%. No difference beyond chance | Stay with the 2.1B: smaller, faster, and a freer license |
-| 2026-12-25 | [Train the last model](#final-scores-of-the-last-model): two more seeds on the 9,004 phrases, average the weights, score the sealed sets | Average of 3 runs, model before → last model: `sealed-hard` 94.0% → **95.5%** (p = 0.04), its entries about shifts 87.0% → **93.3%** (p = 0.03). `sealed` 98.9% → 98.8%, `human` 98.2% → 98.3%. `real` 97.8% → 96.6% (p = 0.17) | Every limit is passed. The average of the weights is the file for a server: `real` 97.8%, `sealed-hard` 96.3%. Training ends here |
+| 2026-12-25 | [Train the last model](#final-scores-of-the-last-model): two more seeds on the 9,004 phrases, average the weights, score the sealed sets | Average of 3 runs, model before → last model: `sealed-hard` 94.0% → **95.5%** (p = 0.04), its entries about shifts 87.0% → **93.3%** (p = 0.03). `sealed` 98.9% → 98.8%, `human` 98.2% → 98.3%. `real` 97.8% → 96.6% (p = 0.17) | Every limit is passed. The average of the weights is the file for a server: `real` 97.8%, `sealed-hard` 96.3% |
+| 2026-12-26 | [Four other ways to train it](#four-approaches-side-by-side), side by side on several machines: more phrases, fewer rounds, more room, dropout | `unseen`, a new test, average of 2 runs: last model **96.8%**, more phrases 95.9%, dropout 96.0%, fewer rounds 95.0%, more room 94.7% (first run) | None is better. The last model stays, and training ends here |
 
 ## How the work was split between model and code
 
@@ -560,6 +561,33 @@ How they are compared:
 - **Two runs each,** seeds 0 and 1, against the same seeds of the last model. Another seed alone changed `hard` by up to 2 points, so one run cannot tell the approaches apart.
 - **An approach wins** if it has the most right answers on `unseen`, at least 1 point more than the last model on average, not more harmful ones, and loses at most half a point on `check`. If none does, the last model stays.
 - **The winner has to prove it** with a third seed and then on the sealed sets. With four tries, one of them looks good by chance more easily than a single one.
+
+**None of them won, so the last model stays.** Correct (seed 0, seed 1), then harmful:
+
+| | `unseen` (813) | `hard` (624) | `check` (595) | `validation` (284) |
+|---|---:|---:|---:|---:|
+| **Last model** | **96.8%** (96.9, 96.7), 2.9% | 95.9% (95.7, 96.2), 4.0% | 99.1% (98.8, 99.3), 0.8% | 99.1% (99.3, 98.9), 0.7% |
+| Dropout 0.1 | 96.0% (96.3, 95.7), 3.6% | 95.3% (95.4, 95.2), 4.4% | 98.4% (98.2, 98.7), 1.3% | 99.1% (98.9, 99.3), 0.9% |
+| More phrases | 95.9% (96.6, 95.2), 3.8% | 96.6% (97.3, 95.8), 3.2% | 98.8% (99.0, 98.7), 1.1% | 99.3% (99.3, 99.3), 0.7% |
+| 2 epochs | 95.0% (95.4, 94.5), 4.5% | 95.2% (95.0, 95.4), 4.6% | 98.3% (98.3, 98.3), 1.2% | 98.6% (98.6, 98.6), 1.1% |
+| Rank 64, seed 0 only | 94.7%, 4.6% | 92.5%, 7.1% | 96.8%, 2.0% | 98.2%, 1.4% |
+
+Against the same seeds of the last model on `unseen`, results of both runs together:
+
+| | Difference | Better, worse | Chance | A shift, with a time (100) | Another entry with a time (421) | No time (292) |
+|---|---:|---:|---:|---:|---:|---:|
+| Last model | - | - | - | 94.5% | 96.4% | 98.1% |
+| Dropout 0.1 | -0.8 | 16, 29 | p = 0.08 | 93.5% | 95.4% | 97.8% |
+| More phrases | -0.9 | 22, 37 | p = 0.07 | 96.5% | 95.8% | 95.7% |
+| 2 epochs | -1.8 | 15, 45 | p < 0.01 | 92.0% | 95.2% | 95.5% |
+| Rank 64, seed 0 only | -2.2 | 11, 29 | p = 0.01 | 89.0% | 94.1% | 97.6% |
+
+- **More phrases help only where they came from.** On `hard`, whose mistakes they were written about, the model gained 0.6 points (p = 0.37); on `unseen` it lost 0.9. Entries about shifts went up on both, by 3.2 and 2.0 points, within chance. Entries without a time went down from 98.1% to 95.7% on `unseen` (p < 0.01, but found by looking at three kinds of entries for four approaches). Judged by `hard` alone, and after its first run (97.3%), this approach would have been taken.
+- **Learning by heart does not seem to be the problem.** 2 epochs and dropout both work against it, and neither gained anything.
+- **More room is worse,** on every set. The learning rate stayed the same; whether a lower one would suit the larger adapter was not tried.
+- **How sure this is.** Seeds 0 and 1 are the two better runs of the last model on `unseen`; seed 2 has 96.1%, the average of all three is 96.6%. So dropout and more phrases may be as good as the last model, but nothing suggests that they are better. 2 epochs and rank 64 are worse beyond chance.
+- **Not done:** no third seeds and no sealed set, because nothing had to be confirmed. The mistakes in `unseen` are still unread.
+- **The 1,227 phrases are not in `phrases.jsonl` any more,** so that training it again gives the last model. They are in commit `7fd9d61`.
 
 ## All scores of the removed approaches
 
