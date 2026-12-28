@@ -312,6 +312,7 @@ final class AttachmentUploadCoordinator {
 
 struct AttachmentPicker: View {
     @ObservedObject var model: AttachmentPickerModel
+    var compactWhenEmpty = false
 
     @State private var photoItems: [PhotosPickerItem] = []
     @State private var isShowingPhotoPicker = false
@@ -448,8 +449,21 @@ struct AttachmentPicker: View {
         }
     }
 
+    var compactSizeHint: String? {
+        guard compactWhenEmpty, model.attachments.isEmpty, !model.isBusy else { return nil }
+        // Match the web's whole-megabyte label while accounting for the multipart allowance.
+        let formatter = MeasurementFormatter()
+        formatter.locale = AppLocalization.locale
+        formatter.unitOptions = .providedUnit
+        formatter.numberFormatter.maximumFractionDigits = 0
+        let bytes = Measurement(value: Double(AttachmentUploadPolicy.safeMaximumBytes), unit: UnitInformationStorage.bytes)
+        return AttachmentLocalization.format("attachment.maxSize", formatter.string(from: bytes.converted(to: .megabytes)))
+    }
+
     private var attachmentActionButtons: some View {
-        Menu {
+        let limit = compactSizeHint
+        let title = AttachmentLocalization.text(limit == nil ? "attachment.action.add" : "attachment.action.chooseFiles")
+        return Menu {
             Button {
                 choose(.camera)
             } label: {
@@ -481,11 +495,12 @@ struct AttachmentPicker: View {
             }
             .accessibilityIdentifier("attachment.source.files")
         } label: {
-            DPAttachmentAddButtonLabel(title: AttachmentLocalization.text("attachment.action.add"))
+            DPAttachmentAddButtonLabel(title: title, sizeLimit: limit)
         }
         .disabled(model.isBusy)
         .accessibilityIdentifier("attachment.add")
-        .accessibilityLabel(AttachmentLocalization.text("attachment.action.add"))
+        .accessibilityLabel(title)
+        .accessibilityValue(limit ?? "")
     }
 
     private func pickerRow(_ attachment: AttachmentDTO, at index: Int) -> some View {

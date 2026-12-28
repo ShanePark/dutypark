@@ -2,6 +2,19 @@ import { describe, expect, it } from 'vitest'
 import fileUploader from './FileUploader.vue?raw'
 
 describe('FileUploader interaction contract', () => {
+  it('uses the compact file choice only for an idle, empty schedule in a short desktop window', () => {
+    expect(fileUploader).toContain("'drop-zone--compact': contextType === 'SCHEDULE' && !hasAttachments && !isDragging")
+    expect(fileUploader).toMatch(/@media \(min-width: 640px\) and \(max-height: 50rem\)\s*\{\s*\.drop-zone--compact\s*\{[^}]*flex-direction: row;/)
+    expect(fileUploader).toMatch(/\.drop-zone--compact \.drop-text-desktop\s*\{[^}]*display: none;/)
+    expect(fileUploader).toMatch(/\.drop-zone--compact \.drop-text-compact\s*\{[^}]*display: inline;/)
+    expect(fileUploader).toContain("t('fileUploader.chooseFile')")
+    expect(fileUploader).toContain("t('fileUploader.maxSize', { size: attachmentValidation.maxFileSizeLabel })")
+  })
+
+  it('opens the file picker from a native non-submit button for keyboard and touch input', () => {
+    expect(fileUploader).toMatch(/<button\s+type="button"\s+class="drop-zone cursor-pointer"[^>]*@click="fileInputRef\?\.click\(\)"/)
+  })
+
   it('handles clipboard and drop input through the common Uppy path', () => {
     expect(fileUploader).toContain('extractClipboardImageFiles')
     expect(fileUploader).toContain('extractDroppedFiles')

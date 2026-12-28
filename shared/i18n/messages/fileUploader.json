@@ -4,6 +4,12 @@
     "en": "Couldn't add the file.",
     "web": ["fileUploader.addFailed"]
   },
+  "fileUploader.chooseFile": {
+    "ko": "파일 선택",
+    "en": "Choose file",
+    "web": ["fileUploader.chooseFile"],
+    "ios": ["Attachments/attachment.action.chooseFiles"]
+  },
   "fileUploader.createSessionFailed": {
     "ko": "업로드 세션 생성에 실패했습니다.",
     "en": "Couldn't prepare the upload session.",
@@ -27,7 +33,9 @@
   "fileUploader.maxSize": {
     "ko": "최대 {size}",
     "en": "Up to {size}",
-    "web": ["fileUploader.maxSize"]
+    "web": ["fileUploader.maxSize"],
+    "ios": ["Attachments/attachment.maxSize"],
+    "iosArgs": ["size"]
   },
   "fileUploader.previewImageAria": {
     "ko": "{name} 크게 보기",

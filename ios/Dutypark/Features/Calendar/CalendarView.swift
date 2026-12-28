@@ -3483,7 +3483,7 @@ private struct ScheduleEditorView<Header: View>: View {
             }
 
             formRow("calendar.schedule.attachments", alignment: .top) {
-                AttachmentPicker(model: attachmentModel)
+                AttachmentPicker(model: attachmentModel, compactWhenEmpty: existing == nil && maximumPanelHeight <= 720)
             }
 
             if ScheduleFriendTagSelectorPolicy.shouldShow(

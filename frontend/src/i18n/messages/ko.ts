@@ -1494,6 +1494,7 @@ export default {
   },
   fileUploader: {
     addFailed: '파일 추가에 실패했습니다.',
+    chooseFile: '파일 선택',
     createSessionFailed: '업로드 세션 생성에 실패했습니다.',
     dropDesktop: '여기로 파일을 끌어오거나 클릭해 업로드하세요',
     dropMobile: '탭해서 파일을 선택하세요',

@@ -14,6 +14,8 @@ struct AttachmentTests {
     func resolvesEveryAttachmentStringFromDedicatedTable() throws {
         let keys = [
             "attachment.action.add",
+            "attachment.action.chooseFiles",
+            "attachment.maxSize",
             "attachment.action.cancel",
             "attachment.action.cancelUpload",
             "attachment.action.camera",
@@ -86,11 +88,48 @@ struct AttachmentTests {
                 .components(separatedBy: "private func pickerRow(").first
         )
 
-        #expect(menu.contains(#"DPAttachmentAddButtonLabel(title: AttachmentLocalization.text("attachment.action.add"))"#))
+        #expect(menu.contains("DPAttachmentAddButtonLabel(title: title, sizeLimit: limit)"))
+        #expect(menu.contains("attachment.action.add"))
+        #expect(menu.contains("attachment.action.chooseFiles"))
         #expect(!menu.contains(#"Image(systemName: "paperclip")"#))
         #expect(menu.contains(".disabled(model.isBusy)"))
         #expect(menu.contains(#".accessibilityIdentifier("attachment.add")"#))
-        #expect(menu.contains(".accessibilityLabel(AttachmentLocalization.text(\"attachment.action.add\"))"))
+        #expect(menu.contains(".accessibilityLabel(title)"))
+        #expect(menu.contains(".accessibilityValue(limit ?? \"\")"))
+    }
+
+    @Test
+    func onlyShortNewScheduleFormsRequestTheCompactRowBeforeTags() throws {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+        let calendar = try String(
+            contentsOf: root.appending(path: "Dutypark/Features/Calendar/CalendarView.swift"),
+            encoding: .utf8
+        )
+        let picker = try #require(calendar.range(of: "compactWhenEmpty: existing == nil && maximumPanelHeight <= 720"))
+        #expect(calendar[picker.upperBound...].contains("DPFriendTagSelector("))
+    }
+
+    @Test
+    func compactMenuShowsLimitOnlyWhileEmptyAndIdle() throws {
+        let model = AttachmentPickerModel(contextType: .schedule)
+        let picker = AttachmentPicker(model: model, compactWhenEmpty: true)
+        let limit = try #require(picker.compactSizeHint)
+        #expect(limit.contains("10"))
+        #expect(!limit.contains("%@"))
+        #expect(AttachmentPicker(model: model).compactSizeHint == nil)
+        model.beginPreparing()
+        #expect(picker.compactSizeHint == nil)
+        model.endPreparing()
+        #expect(picker.compactSizeHint == limit)
+
+        let file = try JSONDecoder().decode(AttachmentDTO.self, from: Data(Self.attachmentJSON(id: UUID()).utf8))
+        let populated = AttachmentPickerModel(contextType: .schedule, existingAttachments: [file])
+        let populatedPicker = AttachmentPicker(model: populated, compactWhenEmpty: true)
+        #expect(populatedPicker.compactSizeHint == nil)
+        populated.remove(file.id)
+        #expect(populatedPicker.compactSizeHint == limit)
     }
 
     @Test

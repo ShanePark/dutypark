@@ -1494,6 +1494,7 @@ export default {
   },
   fileUploader: {
     addFailed: "Couldn't add the file.",
+    chooseFile: 'Choose file',
     createSessionFailed: "Couldn't prepare the upload session.",
     dropDesktop: 'Drag files here or click to upload',
     dropMobile: 'Tap to choose files',
