@@ -34,6 +34,8 @@ describe('useSwal', () => {
     expect(mocks.fire).toHaveBeenCalledWith(expect.objectContaining({
       title: 'translated:common.swal.confirmDelete',
       confirmButtonText: 'translated:common.actions.delete',
+      focusCancel: true,
+      focusConfirm: false,
     }))
   })
 
@@ -138,6 +140,8 @@ describe('useSwal', () => {
         titleText: 'translated:friends.confirm.deleteTitle:{"name":"Kim"}',
         text: 'translated:friends.confirm.deleteMessage:{"name":"Kim"}',
         showCancelButton: true,
+        focusCancel: false,
+        focusConfirm: true,
         confirmButtonText: 'translated:common.actions.delete',
         cancelButtonText: 'translated:common.actions.cancel',
         confirmButtonColor: 'var(--dp-accent)',
@@ -169,7 +173,7 @@ describe('useSwal', () => {
       expect(mocks.fire.mock.calls[0]![0]).not.toHaveProperty('text')
     })
 
-    it('paints destructive confirmations with the danger colour', async () => {
+    it('marks destructive actions as dangerous and defaults Enter to cancel', async () => {
       const { confirmAction } = useSwal()
 
       await confirmAction({
@@ -182,6 +186,8 @@ describe('useSwal', () => {
 
       expect(mocks.fire).toHaveBeenCalledWith(expect.objectContaining({
         icon: 'warning',
+        focusCancel: true,
+        focusConfirm: false,
         confirmButtonColor: 'var(--dp-danger-hover)',
         cancelButtonText: 'translated:a.keep',
         animation: false,
