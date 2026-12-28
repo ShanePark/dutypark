@@ -60,6 +60,15 @@ struct DPLongFormDocumentTests {
     }
 
     @Test
+    func onlyThreeColumnPrivacyRowsUseTheCategoryAsHeading() {
+        let row = ["Account", "Name", "Provided at signup"]
+        #expect(DPLongFormDocumentLayout.categoryHeading(for: .privacy, values: row) == row[0])
+        #expect(DPLongFormDocumentLayout.categoryHeading(for: .terms, values: row) == nil)
+        #expect(DPLongFormDocumentLayout.categoryHeading(for: .privacy, values: ["Account", "Retention"]) == nil)
+        #expect(DPLongFormDocumentLayout.categoryHeading(for: .privacy, values: ["", "Name", "Signup"]) == nil)
+    }
+
+    @Test
     func parserPreservesIntentionalLineBreaksAndSeparators() {
         let blocks = DPLongFormMarkdownParser.parse(
             "First line\r\nsecond line\r\n\r\n---\r\n\r\nFinal paragraph"

@@ -457,6 +457,7 @@ struct AIScheduleParsingConsentTests {
             "settings.aiConsent.toggle",
             "settings.aiConsent.description",
             "settings.aiConsent.dataFlow",
+            "settings.aiConsent.revokeHint",
             "settings.aiConsent.effectiveDate",
             "settings.aiConsent.confirmAcknowledgement",
             "settings.aiConsent.confirmAcknowledgementHint",
@@ -488,6 +489,11 @@ struct AIScheduleParsingConsentTests {
             for key in calendarKeys {
                 #expect(bundle.localizedString(forKey: key, value: key, table: "Calendar") != key)
             }
+            let myInfo = bundle.localizedString(forKey: "root.menu.myInfo", value: nil, table: "Localizable")
+            let hint = bundle.localizedString(forKey: "settings.aiConsent.revokeHint", value: nil, table: "Settings")
+            let prompt = bundle.localizedString(forKey: "calendar.aiConsent.prompt.message", value: nil, table: "Calendar")
+            #expect(hint.contains(myInfo))
+            #expect(prompt.contains(myInfo))
         }
     }
 

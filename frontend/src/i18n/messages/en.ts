@@ -627,6 +627,7 @@ export default {
     policyMeta: 'Version {version} · Effective {date}',
     policyTitle: 'Optional AI schedule time recognition consent',
     renewalRequired: 'The policy changed. Consent is required again before automatic recognition.',
+    revokeHint: 'To withdraw consent, turn off Automatic AI time recognition in My info.',
     schedule: {
       consentAndParse: 'Agree and recognize',
       grantFailed: "Couldn't save the consent. You can save without AI or try again.",

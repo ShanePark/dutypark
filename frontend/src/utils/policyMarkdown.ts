@@ -1,4 +1,5 @@
 import { marked, Renderer, type Tokens } from 'marked'
+import type { PolicyDto } from '@/api/policy'
 
 const LINK_SCHEMES = new Set(['http', 'https', 'mailto', 'tel'])
 
@@ -44,8 +45,34 @@ class PolicyMarkdownRenderer extends Renderer {
   }
 }
 
-const renderer = new PolicyMarkdownRenderer()
+class PrivacyMarkdownRenderer extends PolicyMarkdownRenderer {
+  override table(token: Tokens.Table): string {
+    const table = super.table(token)
+    const columns = token.header.length
+    if ((columns !== 2 && columns !== 3) || !token.rows.length) return table
 
-export function renderPolicyMarkdown(markdown: string): string {
-  return String(marked(markdown, { breaks: true, renderer }))
+    // Use the same inline renderer for cards as for tables. Raw cell text is not safe HTML.
+    const renderCell = (cell: Tokens.TableCell) => this.parser.parseInline(cell.tokens)
+    const labels = token.header.map(renderCell)
+    // The first label is visually hidden in each heading. Never hide a focusable link.
+    if (labels.some(label => !label.trim()) || labels[0]?.includes('<a ')) return table
+
+    const rows = token.rows.map(row => row.map(renderCell))
+    if (rows.some(row => row.length !== columns || row.some(value => !value.trim()))) return table
+
+    const cards = rows.map(([title, ...values]) => {
+      const fields = values.map((value, i) => `<dt>${labels[i + 1]}</dt><dd>${value}</dd>`).join('')
+      const heading = `<h3><span class="sr-only">${labels[0]} </span>${title}</h3>`
+      return `<section>${heading}<dl>${fields}</dl></section>`
+    }).join('')
+
+    return `<div class="policy-table-cards sm:hidden">${cards}</div><div class="hidden sm:block">${table}</div>\n`
+  }
+}
+
+const renderer = new PolicyMarkdownRenderer()
+const privacyRenderer = new PrivacyMarkdownRenderer()
+
+export function renderPolicyMarkdown(markdown: string, type?: PolicyDto['policyType']): string {
+  return String(marked(markdown, { breaks: true, renderer: type === 'PRIVACY' ? privacyRenderer : renderer }))
 }

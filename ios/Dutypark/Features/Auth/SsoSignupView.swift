@@ -316,7 +316,7 @@ struct SsoSignupView: View {
             if let displayedPolicy {
                 NavigationStack {
                     ScrollView {
-                        DPLongFormDocument(content: displayedPolicy.content)
+                        DPLongFormDocument(policy: displayedPolicy)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(.horizontal, DPLongFormDocumentLayout.horizontalPadding)
                             .padding(.vertical, DPLongFormDocumentLayout.verticalPadding)
@@ -394,7 +394,7 @@ struct SsoSignupView: View {
             }
 
             ScrollView {
-                DPLongFormDocument(content: policy.content, style: .compact)
+                DPLongFormDocument(policy: policy, style: .compact)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(12)
             }

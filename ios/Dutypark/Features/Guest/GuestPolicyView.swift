@@ -59,7 +59,7 @@ struct GuestPolicyView: View {
             } else if let policy = model.policy {
                 ScrollView {
                     VStack(alignment: .leading, spacing: DPSpacing.medium) {
-                        DPLongFormDocument(content: policy.content)
+                        DPLongFormDocument(policy: policy)
 
                         Divider()
 

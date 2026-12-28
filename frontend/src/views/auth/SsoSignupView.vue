@@ -47,7 +47,7 @@ const renderedTerms = computed(() => {
 
 const renderedPrivacy = computed(() => {
   if (!policies.value?.privacy?.content) return ''
-  return renderPolicyMarkdown(policies.value.privacy.content)
+  return renderPolicyMarkdown(policies.value.privacy.content, 'PRIVACY')
 })
 
 function openPolicyModal(type: 'terms' | 'privacy') {
@@ -313,7 +313,7 @@ async function handleSubmit() {
             </div>
             <div
               v-else
-              class="w-full h-32 sm:h-48 px-3 py-2 rounded-lg overflow-y-auto prose max-w-none"
+              class="w-full h-32 sm:h-48 px-3 py-2 rounded-lg overflow-y-auto prose max-w-none wrap-anywhere"
               :style="{
                 border: '1px solid var(--dp-border-input)',
                 backgroundColor: 'var(--dp-bg-tertiary)',

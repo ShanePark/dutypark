@@ -10,7 +10,7 @@ const { data: policy, isLoading, error } = useLocalizedResource(locale => policy
 
 const renderedContent = computed(() => {
   if (!policy.value?.content) return ''
-  return renderPolicyMarkdown(policy.value.content)
+  return renderPolicyMarkdown(policy.value.content, 'PRIVACY')
 })
 </script>
 
@@ -28,7 +28,7 @@ const renderedContent = computed(() => {
           {{ t('policy.privacy.title') }}
         </h1>
 
-        <div v-if="policy" class="prose max-w-none text-dp-text-secondary" v-html="renderedContent">
+        <div v-if="policy" class="prose max-w-none wrap-anywhere text-dp-text-secondary" v-html="renderedContent">
         </div>
 
         <div v-else-if="isLoading" class="flex flex-col items-center justify-center py-12">

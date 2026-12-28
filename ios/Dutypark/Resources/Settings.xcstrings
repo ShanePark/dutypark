@@ -940,7 +940,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "문의·신고 원문과 처리 기록, 그 기록에 포함된 이름 및 콘텐츠 snapshot은 계정 연결 해제 후에도 운영·분쟁 대응 또는 법령상 필요한 범위에서 제한적으로 보관될 수 있습니다. 해당 목적이 달성되면 삭제하거나 익명화합니다."
+            "value" : "문의·신고 원문과 처리 기록, 그 기록에 포함된 이름 및 당시 콘텐츠 사본은 계정 연결 해제 후에도 운영·분쟁 대응 또는 법령상 필요한 범위에서 제한적으로 보관될 수 있습니다. 해당 목적이 달성되면 삭제하거나 익명화합니다."
           }
         }
       }
@@ -1533,6 +1533,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "정책이 변경되어 자동 인식 전에 다시 동의해야 합니다."
+          }
+        }
+      }
+    },
+    "settings.aiConsent.revokeHint" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To withdraw consent, turn off Automatic AI time recognition in My info."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 정보에서 AI 시간 자동 인식을 끄면 동의를 철회할 수 있습니다."
           }
         }
       }

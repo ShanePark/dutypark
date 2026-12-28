@@ -82,6 +82,12 @@
     "web": ["aiScheduleConsent.renewalRequired", "apiErrors.aiScheduleConsent.renewalRequired"],
     "ios": ["Settings/settings.aiConsent.renewalRequired"]
   },
+  "aiScheduleConsent.revokeHint": {
+    "ko": "내 정보에서 AI 시간 자동 인식을 끄면 동의를 철회할 수 있습니다.",
+    "en": "To withdraw consent, turn off Automatic AI time recognition in My info.",
+    "web": ["aiScheduleConsent.revokeHint"],
+    "ios": ["Settings/settings.aiConsent.revokeHint"]
+  },
   "aiScheduleConsent.schedule.consentAndParse": {
     "ko": "동의하고 자동 인식",
     "en": "Agree and recognize",

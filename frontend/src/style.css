@@ -1133,6 +1133,54 @@ html.dark {
     @apply my-4 overflow-x-auto;
 }
 
+.prose .policy-table-cards {
+    @apply my-4 grid gap-3;
+    word-break: keep-all;
+}
+
+.prose .policy-table-cards section {
+    @apply min-w-0 rounded-xl border border-dp-border-primary text-dp-text-primary;
+}
+
+.prose .policy-table-cards h3 {
+    @apply m-0 rounded-t-xl border-b border-dp-border-primary bg-dp-bg-secondary font-bold;
+    position: relative;
+    padding: 11px 14px 11px 25px;
+    font-size: 15px;
+    line-height: 22px;
+}
+
+.prose .policy-table-cards h3::before {
+    content: '';
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 3px;
+    height: 14px;
+    border-radius: 3px;
+    background-color: var(--dp-accent);
+}
+
+.prose .policy-table-cards dl {
+    padding: 13px 14px 15px;
+}
+
+.prose .policy-table-cards dt {
+    @apply text-xs font-bold text-dp-text-secondary;
+    line-height: 18px;
+    margin-bottom: 3px;
+}
+
+.prose .policy-table-cards dd {
+    @apply text-sm;
+    line-height: 1.55;
+}
+
+.prose .policy-table-cards dd + dt {
+    @apply mt-3;
+}
+
 .prose table {
     @apply w-full border-collapse text-sm;
 }

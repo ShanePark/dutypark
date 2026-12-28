@@ -39,7 +39,7 @@ const modalContent = computed(() => {
   if (props.type === 'terms') {
     return effectivePolicies.value.terms?.content ? renderPolicyMarkdown(effectivePolicies.value.terms.content) : ''
   }
-  return effectivePolicies.value.privacy?.content ? renderPolicyMarkdown(effectivePolicies.value.privacy.content) : ''
+  return effectivePolicies.value.privacy?.content ? renderPolicyMarkdown(effectivePolicies.value.privacy.content, 'PRIVACY') : ''
 })
 
 function close() {
@@ -70,7 +70,7 @@ function close() {
         <div
           class="flex-1 overflow-y-auto p-6 prose max-w-none text-dp-text-secondary"
         >
-          <div v-if="modalContent" v-html="modalContent"></div>
+          <div v-if="modalContent" :class="{ 'wrap-anywhere': type === 'privacy' }" v-html="modalContent"></div>
           <div v-else-if="isLoading" class="flex items-center justify-center h-32">
             <div class="flex flex-col items-center">
               <div class="animate-spin rounded-full h-6 w-6 border-2 border-dp-accent-border border-t-transparent"></div>

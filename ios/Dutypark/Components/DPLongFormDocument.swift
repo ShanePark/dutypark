@@ -179,6 +179,13 @@ nonisolated enum DPLongFormMarkdownParser {
 nonisolated enum DPLongFormDocumentLayout {
     static let horizontalPadding: CGFloat = 20
     static let verticalPadding: CGFloat = 16
+
+    static func categoryHeading(for type: PolicyType, values: [String]) -> String? {
+        guard type == .privacy, values.count == 3, let category = values.first, !category.isEmpty else {
+            return nil
+        }
+        return category
+    }
 }
 
 nonisolated enum DPLongFormDocumentStyle: Equatable, Sendable {
@@ -193,11 +200,11 @@ nonisolated enum DPLongFormDocumentStyle: Equatable, Sendable {
 }
 
 struct DPLongFormDocument: View {
-    let content: String
+    let policy: PolicyDTO
     var style: DPLongFormDocumentStyle = .regular
 
     private var blocks: [DPLongFormBlock] {
-        DPLongFormMarkdownParser.parse(content)
+        DPLongFormMarkdownParser.parse(policy.content)
     }
 
     var body: some View {
@@ -276,8 +283,21 @@ struct DPLongFormDocument: View {
     }
 
     private func tableRow(headers: [String], values: [String]) -> some View {
-        VStack(alignment: .leading, spacing: style.listSpacing) {
-            ForEach(headers.indices, id: \.self) { column in
+        let heading = DPLongFormDocumentLayout.categoryHeading(for: policy.policyType, values: values)
+        return VStack(alignment: .leading, spacing: style.listSpacing) {
+            if let heading {
+                Text(inlineMarkdown(heading))
+                    .font(DPFont.bold(size: style.bodySize, relativeTo: .body))
+                    .foregroundStyle(DPColor.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.leading, DPSpacing.small)
+                    .overlay(alignment: .leading) {
+                        Capsule().fill(DPColor.accent).frame(width: 3)
+                    }
+                    .accessibilityLabel(Text(verbatim: [plainText(headers[0]), plainText(heading)].joined(separator: " ")))
+                Divider()
+            }
+            ForEach(headers.indices.dropFirst(heading == nil ? 0 : 1), id: \.self) { column in
                 let value = column < values.count ? values[column] : ""
                 if !value.isEmpty {
                     VStack(alignment: .leading, spacing: 3) {

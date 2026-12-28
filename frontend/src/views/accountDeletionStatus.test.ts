@@ -1,8 +1,20 @@
 import { describe, expect, it } from 'vitest'
 import statusView from './accountDeletionStatus/AccountDeletionStatusView.vue?raw'
+import callbackView from './auth/AccountDeletionOAuthCallbackView.vue?raw'
 import { routes } from '@/router/routes'
 
 describe('account deletion status page', () => {
+  it('offers a way home when the browser cannot close a standalone callback tab', () => {
+    expect(callbackView).toMatch(/<RouterLink\s+v-if="errorMessage"\s+to="\/"/)
+    expect(callbackView).toContain("t('common.navigation.backHome')")
+    expect(callbackView).toContain('@click="closeWindow"')
+    expect(callbackView).toContain('opener.postMessage(message, window.location.origin)')
+  })
+
+  it('balances the status heading without breaking a Korean word on narrow screens', () => {
+    expect(statusView).toMatch(/<h1 class="[^"]*text-balance break-keep/)
+  })
+
   it('is available without an authenticated session for a stored receipt', () => {
     const route = routes.find((candidate) => candidate.path === '/account-deletion-status')
 

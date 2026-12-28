@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import aiPolicy from '../common/AiSchedulePolicyModal.vue?raw'
 import accountDeletionModal from './AccountDeletionModal.vue?raw'
 import socialAccountConnectionModal from './SocialAccountConnectionModal.vue?raw'
 
@@ -19,6 +20,18 @@ function footer(source: string) {
 function buttons(block: string) {
   return block.match(/<button[\s\S]*?<\/button>/g) ?? []
 }
+
+it('keeps the account deletion warnings in primary text on tinted backgrounds', () => {
+  for (const tone of ['warning', 'danger']) {
+    const warning = accountDeletionModal.slice(accountDeletionModal.indexOf("member.accountDeletion.scope.message"), accountDeletionModal.indexOf("member.accountDeletion.retentionNotice"))
+    expect(warning).toMatch(new RegExp(`bg-dp-${tone}-soft[^"]*text-dp-text-primary`))
+  }
+})
+
+it('shows the withdrawal path independently of the original AI policy text', () => {
+  expect(aiPolicy).toContain("t('aiScheduleConsent.revokeHint')")
+  expect(aiPolicy).toContain('v-html="content"')
+})
 
 describe.each([
   ['AccountDeletionModal', accountDeletionModal],

@@ -47,7 +47,7 @@ function close() {
     :close-on-backdrop="!isSaving"
     :close-on-escape="!isSaving"
     aria-labelledby="ai-schedule-policy-title"
-    :aria-describedby="isConsentMode ? 'ai-schedule-data-flow' : undefined"
+    :aria-describedby="isConsentMode ? 'ai-schedule-data-flow ai-revoke-hint' : 'ai-revoke-hint'"
     @close="close"
   >
     <div class="modal-header">
@@ -77,6 +77,9 @@ function close() {
         <p class="mt-1">{{ t('aiScheduleConsent.dataFlow') }}</p>
         <p class="mt-1 text-dp-text-muted">{{ t('aiScheduleConsent.optionalDescription') }}</p>
       </section>
+      <p id="ai-revoke-hint" class="mb-4 text-sm leading-6 text-dp-text-primary">
+        {{ t('aiScheduleConsent.revokeHint') }}
+      </p>
       <div class="prose max-w-none text-dp-text-secondary">
         <div v-if="content" v-html="content"></div>
         <p v-else>{{ t('policy.unavailable') }}</p>

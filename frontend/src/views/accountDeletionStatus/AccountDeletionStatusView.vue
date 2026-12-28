@@ -173,7 +173,7 @@ onUnmounted(stopPolling)
         <Loader2 class="h-7 w-7" :class="checking ? 'animate-spin' : ''" aria-hidden="true" />
       </div>
 
-      <h1 class="mt-4 text-xl font-bold text-dp-text-primary">
+      <h1 class="text-balance break-keep mt-4 text-xl font-bold text-dp-text-primary">
         <template v-if="viewState === 'completed'">{{ t('member.accountDeletion.status.completedTitle') }}</template>
         <template v-else-if="viewState === 'failed'">{{ t('member.accountDeletion.status.failedTitle') }}</template>
         <template v-else-if="viewState === 'unavailable'">{{ t('member.accountDeletion.status.unavailable') }}</template>

@@ -17,7 +17,7 @@ struct AccountDeletionFlowTests {
         let expectedRetentionNoticeByLocale: [(Locale, String)] = [
             (
                 .korean,
-                "문의·신고 원문과 처리 기록, 그 기록에 포함된 이름 및 콘텐츠 snapshot은 계정 연결 해제 후에도 운영·분쟁 대응 또는 법령상 필요한 범위에서 제한적으로 보관될 수 있습니다. 해당 목적이 달성되면 삭제하거나 익명화합니다."
+                "문의·신고 원문과 처리 기록, 그 기록에 포함된 이름 및 당시 콘텐츠 사본은 계정 연결 해제 후에도 운영·분쟁 대응 또는 법령상 필요한 범위에서 제한적으로 보관될 수 있습니다. 해당 목적이 달성되면 삭제하거나 익명화합니다."
             ),
             (
                 .english,
