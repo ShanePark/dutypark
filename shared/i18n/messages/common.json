@@ -48,7 +48,7 @@
     "ko": "완료",
     "en": "Done",
     "web": ["common.actions.done"],
-    "ios": ["Social/social.action.done", "Todo/common.done"]
+    "ios": ["Todo/common.done"]
   },
   "common.actions.download": {
     "ko": "다운로드",

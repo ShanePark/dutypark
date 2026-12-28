@@ -113,38 +113,6 @@
         }
       }
     },
-    "social.action.done" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Done"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "완료"
-          }
-        }
-      }
-    },
-    "social.action.manage" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Manage"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "관리"
-          }
-        }
-      }
-    },
     "social.action.more" : {
       "localizations" : {
         "en" : {
@@ -269,22 +237,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "친구 삭제"
-          }
-        }
-      }
-    },
-    "social.action.reorder" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reorder"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "순서 변경"
           }
         }
       }
@@ -1014,13 +966,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tap Reorder, then touch and hold the handle and drag it to the position you want."
+            "value" : "Touch and hold the handle on the left, then drag it to the position you want."
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "순서 변경을 누르고 손잡이를 길게 눌러 원하는 위치로 끌어 놓으세요."
+            "value" : "왼쪽 손잡이를 길게 눌러 원하는 위치로 끌어 놓으세요."
           }
         }
       }
@@ -1101,22 +1053,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "친구 정보를 불러오는 중…"
-          }
-        }
-      }
-    },
-    "social.reorder.hint" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Touch and hold the handle on the right, then drag up or down."
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "오른쪽 손잡이를 길게 눌러 위아래로 끌어 옮기세요."
           }
         }
       }

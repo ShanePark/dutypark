@@ -42,13 +42,13 @@ enum DPHelpSectionLayout {
     static let iconSize: CGFloat = 36
 }
 
-struct DPHelpSection: View {
-    let systemImage: String
+struct DPHelpSection<Icon: View>: View {
     let message: String
+    @ViewBuilder let icon: () -> Icon
 
     var body: some View {
         HStack(alignment: .top, spacing: DPSpacing.compact) {
-            Image(systemName: systemImage)
+            icon()
                 .foregroundStyle(DPColor.accent)
                 .frame(width: DPHelpSectionLayout.iconSize, height: DPHelpSectionLayout.iconSize)
                 .background(DPColor.backgroundTertiary, in: RoundedRectangle(cornerRadius: DPRadius.standard))

@@ -72,18 +72,20 @@ final class SocialFeatureTests: XCTestCase {
         XCTAssertFalse(source.contains("displayOrder"))
     }
 
-    func testFriendOrderModeUsesOneSelectionTickAndKeepsVoiceOverMovesInEditMode() throws {
+    func testFriendOrderHandleRequiresTwoFriendsAndPreservesVoiceOverMoves() throws {
         let source = try Self.projectSource(at: "Dutypark/Features/Social/SocialView.swift")
-        let toggle = try XCTUnwrap(source.range(of: "private var orderToggle: some View"))
-        let end = try XCTUnwrap(source.range(of: "private var friendRowSeparator: some View"))
-        let button = String(source[toggle.upperBound..<end.lowerBound])
-        XCTAssertTrue(button.contains("isEditingOrder.toggle()"))
-        XCTAssertTrue(button.contains(".disabled(isMutationInFlight || draggedFriendID != nil)"))
-        XCTAssertEqual(button.components(separatedBy: "emit(.selection)").count, 2)
-        XCTAssertTrue(source.contains("isEditingOrder && !isDragPreview"))
-        XCTAssertTrue(source.contains(#"Image(systemName: "calendar")"#))
-        XCTAssertTrue(source.contains("social.reorder.hint"))
-        XCTAssertTrue(source.contains(".accessibilityActions"))
+        XCTAssertFalse(source.contains("isEditingOrder"))
+        XCTAssertFalse(source.contains("orderToggle"))
+        XCTAssertFalse(source.contains(#"Image(systemName: "calendar")"#))
+        let row = try XCTUnwrap(source.range(of: "private func friendCard("))
+        let calendar = try XCTUnwrap(source.range(of: "Button {", range: row.upperBound..<source.endIndex))
+        let handle = source[row.upperBound..<calendar.lowerBound]
+        XCTAssertTrue(handle.contains("if viewModel.friends.count >= 2"))
+        XCTAssertTrue(handle.contains("FriendOrderGrip()"))
+        XCTAssertTrue(handle.contains(".frame(width: DPSize.minimumTouchTarget, height: DPSize.minimumTouchTarget)"))
+        XCTAssertTrue(handle.contains(".contentShape(Rectangle())"))
+        XCTAssertTrue(handle.contains(".accessibilityActions"))
+        XCTAssertFalse(handle.contains("DPHapticCenter.shared.emit("))
         XCTAssertTrue(source.contains("social.action.moveUp"))
         XCTAssertTrue(source.contains("social.action.moveDown"))
     }
@@ -92,6 +94,7 @@ final class SocialFeatureTests: XCTestCase {
         let help = try Self.projectSource(at: "Dutypark/Features/Social/SocialHelpModal.swift")
         XCTAssertEqual(help.components(separatedBy: "social.help.reorder.body").count, 2)
         XCTAssertEqual(help.components(separatedBy: "social.help.save.body").count, 2)
+        XCTAssertTrue(help.contains("FriendOrderGrip()"))
         XCTAssertFalse(help.contains("DPHelpNote("))
     }
 
@@ -210,17 +213,17 @@ final class SocialFeatureTests: XCTestCase {
 
     func testFriendOrderStringsUseConsistentTerminology() throws {
         let expected: [String: [String: String]] = [
-            "social.action.reorder": [
-                "en": "Reorder",
-                "ko": "순서 변경"
+            "social.action.more": [
+                "en": "More actions",
+                "ko": "더보기"
             ],
             "social.hint.friendOrder": [
                 "en": "Use the Move up or Move down action to reorder.",
                 "ko": "위로 이동 또는 아래로 이동 동작으로 순서를 바꿀 수 있습니다."
             ],
             "social.help.reorder.body": [
-                "en": "Tap Reorder, then touch and hold the handle and drag it to the position you want.",
-                "ko": "순서 변경을 누르고 손잡이를 길게 눌러 원하는 위치로 끌어 놓으세요."
+                "en": "Touch and hold the handle on the left, then drag it to the position you want.",
+                "ko": "왼쪽 손잡이를 길게 눌러 원하는 위치로 끌어 놓으세요."
             ],
             "social.help.save.body": [
                 "en": "The new order is saved automatically and synced across your devices.",
@@ -258,9 +261,9 @@ final class SocialFeatureTests: XCTestCase {
         let source = try Self.projectSource(at: "Dutypark/Features/Social/SocialView.swift")
 
         XCTAssertTrue(source.contains("SocialFriendCardLayout.managementWidth"))
-        XCTAssertTrue(source.contains("social.action.manage"))
-        XCTAssertTrue(source.contains(#"Image(systemName: "slider.horizontal.3")"#))
-        XCTAssertFalse(source.contains(#"Image(systemName: "ellipsis")"#))
+        XCTAssertTrue(source.contains("social.action.more"))
+        XCTAssertFalse(source.contains(#"Image(systemName: "slider.horizontal.3")"#))
+        XCTAssertTrue(source.contains(#"Image(systemName: "ellipsis")"#))
         XCTAssertTrue(source.contains("friendRowSeparator"))
         XCTAssertTrue(source.contains(".modifier(friendReorderGesture(friend, isDragPreview: isDragPreview))"))
         XCTAssertTrue(source.contains("if isDragPreview"))
@@ -538,7 +541,7 @@ final class SocialFeatureTests: XCTestCase {
         XCTAssertTrue(source.contains("onCancelled:"))
     }
 
-    func testFriendReorderRecognizerObservesTheWholeRowIncludingTheHandle() throws {
+    func testFriendReorderRecognizerStaysCompatibleWithScrollingOnTheHandle() throws {
         let recognizer = try Self.projectSource(at: "Dutypark/Components/DPTapLongPressGestureSurface.swift")
         let social = try Self.projectSource(at: "Dutypark/Features/Social/SocialView.swift")
 
@@ -546,7 +549,7 @@ final class SocialFeatureTests: XCTestCase {
         XCTAssertTrue(recognizer.contains("shouldRecognizeSimultaneouslyWith"))
         XCTAssertFalse(recognizer.contains("shouldReceive"))
         XCTAssertTrue(social.contains("friendManagementButton(friend)"))
-        XCTAssertTrue(social.contains(#"Image(systemName: "line.3.horizontal")"#))
+        XCTAssertTrue(social.contains("FriendOrderGrip()"))
         XCTAssertTrue(social.contains(".modifier(friendReorderGesture(friend, isDragPreview: isDragPreview))"))
     }
 

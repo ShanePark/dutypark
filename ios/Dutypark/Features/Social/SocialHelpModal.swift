@@ -10,9 +10,13 @@ struct SocialHelpModal: View {
             maximumHeight: maximumHeight,
             dismiss: dismiss
         ) {
-            DPHelpSection(systemImage: "line.3.horizontal", message: social("social.help.reorder.body"))
+            DPHelpSection(message: social("social.help.reorder.body")) {
+                FriendOrderGrip()
+            }
             Divider()
-            DPHelpSection(systemImage: "arrow.triangle.2.circlepath", message: social("social.help.save.body"))
+            DPHelpSection(message: social("social.help.save.body")) {
+                Image(systemName: "arrow.triangle.2.circlepath")
+            }
         }
     }
 }

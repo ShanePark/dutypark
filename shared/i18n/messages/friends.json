@@ -50,12 +50,6 @@
     "en": "Remove friend",
     "web": ["friends.actions.removeFriend"]
   },
-  "friends.actions.reorder": {
-    "ko": "순서 변경",
-    "en": "Reorder",
-    "web": ["friends.actions.reorder"],
-    "ios": ["Social/social.action.reorder"]
-  },
   "friends.block.action": {
     "ko": "차단",
     "en": "Block",
@@ -141,8 +135,8 @@
     "web": ["friends.help.openAriaLabel"]
   },
   "friends.help.reorderText": {
-    "ko": "순서 변경을 누르고 오른쪽 손잡이를 위아래로 끌어 옮기세요.",
-    "en": "Select Reorder and drag the handle on the right up or down.",
+    "ko": "목록 왼쪽의 손잡이를 위아래로 끌어 순서를 바꾸세요.",
+    "en": "Drag the handle on the left up or down to reorder friends.",
     "web": ["friends.help.reorderText"]
   },
   "friends.help.saveText": {
@@ -176,11 +170,6 @@
     "ko": "아직 친구가 없습니다.",
     "en": "No friends yet.",
     "web": ["friends.labels.noFriends"]
-  },
-  "friends.labels.reorderHint": {
-    "ko": "오른쪽 손잡이를 위아래로 끌어 옮기세요.",
-    "en": "Drag the handle on the right up or down.",
-    "web": ["friends.labels.reorderHint"]
   },
   "friends.labels.sentRequestStatus": {
     "ko": "{type} · 대기 중",

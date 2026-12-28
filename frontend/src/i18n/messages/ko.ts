@@ -1550,7 +1550,6 @@ export default {
       reject: '거절',
       removeFamily: '가족에서 제외',
       removeFriend: '친구 삭제',
-      reorder: '순서 변경',
     },
     block: {
       action: '차단',
@@ -1570,7 +1569,7 @@ export default {
     },
     help: {
       openAriaLabel: '친구 순서 변경 도움말',
-      reorderText: '순서 변경을 누르고 오른쪽 손잡이를 위아래로 끌어 옮기세요.',
+      reorderText: '목록 왼쪽의 손잡이를 위아래로 끌어 순서를 바꾸세요.',
       saveText: '바꾼 순서는 자동으로 저장되어 다른 기기에도 적용됩니다.',
       title: '친구 순서 바꾸기',
     },
@@ -1579,7 +1578,6 @@ export default {
       familyRequest: '가족 요청',
       friendRequest: '친구 요청',
       noFriends: '아직 친구가 없습니다.',
-      reorderHint: '오른쪽 손잡이를 위아래로 끌어 옮기세요.',
       sentRequestStatus: '{type} · 대기 중',
     },
     messages: {

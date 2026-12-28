@@ -1550,7 +1550,6 @@ export default {
       reject: 'Reject',
       removeFamily: 'Remove from family',
       removeFriend: 'Remove friend',
-      reorder: 'Reorder',
     },
     block: {
       action: 'Block',
@@ -1570,7 +1569,7 @@ export default {
     },
     help: {
       openAriaLabel: 'How to reorder friends',
-      reorderText: 'Select Reorder and drag the handle on the right up or down.',
+      reorderText: 'Drag the handle on the left up or down to reorder friends.',
       saveText: 'The new order is saved automatically and synced across your devices.',
       title: 'Reorder friends',
     },
@@ -1579,7 +1578,6 @@ export default {
       familyRequest: 'Family request',
       friendRequest: 'Friend request',
       noFriends: 'No friends yet.',
-      reorderHint: 'Drag the handle on the right up or down.',
       sentRequestStatus: '{type} · Pending',
     },
     messages: {

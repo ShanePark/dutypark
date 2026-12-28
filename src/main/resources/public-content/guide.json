@@ -472,7 +472,7 @@
         {
           "id": "friends",
           "title": "친구 관리",
-          "summary": "더보기 > 친구 관리에서 친구를 추가하고 요청, 가족, 순서, 차단을 관리합니다. 친구가 되면 서로의 근무와 공개된 일정을 볼 수 있습니다.",
+          "summary": "더보기 > 친구 관리에서 친구의 사진이나 이름을 누르면 달력에서 근무와 공개된 일정을 볼 수 있습니다. 오른쪽 더보기(⋯)에서 가족 등록, 친구 삭제, 차단을 할 수 있습니다.",
           "cards": [
             {
               "id": "add",
@@ -496,7 +496,7 @@
               "id": "family",
               "title": "가족 등록",
               "items": [
-                "친구 카드의 메뉴(iOS: '관리')에서 '가족 등록'을 선택해 가족 요청을 보내고, 상대가 승인하면 가족이 됩니다.",
+                "더보기(⋯)에서 '가족 등록'을 선택해 가족 요청을 보내고, 상대가 승인하면 가족이 됩니다.",
                 "가족은 집 아이콘으로 표시되며, '가족 공개'로 설정된 일정과 달력을 볼 수 있습니다.",
                 "가족만 관리 권한을 위임받을 수 있습니다.",
                 "'가족에서 제외'를 선택해도 친구 관계는 유지됩니다."
@@ -506,15 +506,15 @@
               "id": "ordering",
               "title": "친구 순서 변경",
               "items": [
-                "친구 카드를 길게 누른 뒤 원하는 위치로 끌면 순서가 바뀌고 자동으로 저장됩니다. 모든 친구를 옮길 수 있습니다.",
-                "정한 순서는 홈의 친구 목록에도 그대로 적용됩니다."
+                "친구 사진 왼쪽 손잡이를 위아래로 끌어 순서를 바꾸세요. iOS에서는 손잡이를 길게 누른 뒤 끌어 주세요.",
+                "바꾼 순서는 자동으로 저장되며 홈의 친구 목록에도 적용됩니다."
               ]
             },
             {
               "id": "remove",
               "title": "친구 삭제",
               "items": [
-                "친구 카드의 메뉴에서 '친구 삭제'를 선택하면 친구 관계가 해제됩니다.",
+                "더보기(⋯)에서 '친구 삭제'를 선택하면 친구 관계가 해제됩니다.",
                 "삭제한 뒤에는 친구·가족에게만 공개된 근무와 일정을 서로 볼 수 없습니다."
               ]
             },
@@ -522,7 +522,7 @@
               "id": "block",
               "title": "차단과 신고",
               "items": [
-                "친구 카드 메뉴나 상대 달력의 이름 메뉴에서 차단할 수 있습니다. 차단하면 친구 관계가 해제되고 서로의 달력, 검색, 친구 요청, 알림이 막히며, 같은 팀 근무표는 계속 보입니다.",
+                "친구 목록의 더보기(⋯)나 상대 달력의 이름 메뉴에서 차단할 수 있습니다. 차단하면 친구 관계가 해제되고 서로의 달력, 검색, 친구 요청, 알림이 막히며, 같은 팀 근무표는 계속 보입니다.",
                 "친구 관리의 '차단한 사용자'에서 차단을 해제할 수 있으며, 해제해도 친구 관계는 복구되지 않습니다.",
                 "상대 달력의 이름 메뉴, 일정 메뉴, 할 일 메뉴에서 신고할 수 있습니다. 사유(스팸·광고, 괴롭힘·비방, 음란물 또는 부적절한 콘텐츠, 사칭, 기타)를 고르고 신고와 함께 차단할 수도 있습니다.",
                 "신고는 24시간 이내에 확인하며, 처리 상태는 문의·지원 > 내 신고에서 볼 수 있습니다."
@@ -1103,7 +1103,7 @@
         {
           "id": "friends",
           "title": "Friends",
-          "summary": "Add friends and manage requests, family, order, and blocking in More > Friends. Friends can see each other’s duties and shared schedules.",
+          "summary": "In More > Friends, tap a friend’s photo or name to see their duties and shared schedules on their calendar. Open the menu (⋯) on the right to add them as family, remove them, or block them.",
           "cards": [
             {
               "id": "add",
@@ -1127,7 +1127,7 @@
               "id": "family",
               "title": "Family",
               "items": [
-                "Choose “Add as family” from a friend card’s menu (iOS: “Manage”) to send a family request; you become family once they accept.",
+                "Choose “Add as family” from the menu (⋯) to send a family request. You become family once they accept.",
                 "Family members are marked with a house icon and can see schedules and calendars set to “Family”.",
                 "Only family members can be given delegated management.",
                 "Removing someone from family keeps you friends."
@@ -1137,15 +1137,15 @@
               "id": "ordering",
               "title": "Reordering friends",
               "items": [
-                "Long-press a friend card and drag it to a new position; the order is saved automatically. Every friend can be moved.",
-                "The same order is used for the friends list on Home."
+                "Drag the handle on the left up or down to move a friend. On iOS, touch and hold the handle before dragging.",
+                "The new order is saved automatically and also applies to the friends list on Home."
               ]
             },
             {
               "id": "remove",
               "title": "Removing friends",
               "items": [
-                "Choose “Remove friend” from a friend card’s menu to end the friendship.",
+                "Choose “Remove friend” from the menu (⋯) to end the friendship.",
                 "After that, you can no longer see each other’s friends- or family-only duties and schedules."
               ]
             },
@@ -1153,7 +1153,7 @@
               "id": "block",
               "title": "Blocking and reporting",
               "items": [
-                "Block someone from a friend card’s menu or the name menu on their calendar. Blocking ends the friendship and stops calendars, search, friend requests, and notifications between you; team duty rosters stay visible.",
+                "Block someone from the menu (⋯) in the friends list or the name menu on their calendar. Blocking ends the friendship and stops calendars, search, friend requests, and notifications between you. Team duty rosters stay visible.",
                 "Unblock people in “Blocked users” in Friends; unblocking does not restore the friendship.",
                 "Report from the name menu on someone’s calendar, a schedule’s menu, or a to-do’s menu. Choose a reason (spam or advertising, harassment or abuse, sexual or inappropriate content, impersonation, or other), and you can block the user at the same time.",
                 "Reports are reviewed within 24 hours, and you can follow their status in Support > Reports."

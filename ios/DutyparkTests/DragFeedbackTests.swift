@@ -93,12 +93,17 @@ final class DragFeedbackTests: XCTestCase {
     func testReorderingCannotTriggerFriendButtonsOnRelease() throws {
         let social = try Self.projectSource(at: "Dutypark/Features/Social/SocialView.swift")
         let card = try XCTUnwrap(social.range(of: "private func friendCard("))
-        let editing = try XCTUnwrap(social.range(of: "if isEditingOrder {", range: card.upperBound..<social.endIndex))
-        let normal = try XCTUnwrap(social.range(of: "} else {", range: editing.upperBound..<social.endIndex))
-        let editingRow = social[editing.upperBound..<normal.lowerBound]
-        XCTAssertTrue(editingRow.contains("accessibleFriendMoves(friend)"))
-        XCTAssertFalse(editingRow.contains("onOpenCalendar("))
-        XCTAssertFalse(editingRow.contains("friendManagementButton("))
+        let button = try XCTUnwrap(social.range(of: "Button {", range: card.upperBound..<social.endIndex))
+        let handle = social[card.upperBound..<button.lowerBound]
+        XCTAssertTrue(handle.contains("FriendOrderGrip()"))
+        XCTAssertTrue(handle.contains(".modifier(friendReorderGesture("))
+        XCTAssertFalse(handle.contains("onOpenCalendar("))
+        XCTAssertFalse(handle.contains("friendManagementButton("))
+        let end = try XCTUnwrap(social.range(of: "private func friendIdentity("))
+        let rest = social[button.lowerBound..<end.lowerBound]
+        XCTAssertFalse(rest.contains(".modifier(friendReorderGesture("))
+        XCTAssertTrue(rest.contains(".disabled(draggedFriendID != nil)"))
+        XCTAssertTrue(social.contains(".disabled(isMutationInFlight || draggedFriendID != nil)"))
 
         // Home still lets a press on a calendar button start a drag.
         let home = try Self.projectSource(at: "Dutypark/Features/Home/HomeView.swift")

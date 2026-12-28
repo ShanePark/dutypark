@@ -1,6 +1,6 @@
 import XCTest
 
-/// The trailing control switches between management and reordering.
+/// The leading drag handle and trailing action button must never activate each other.
 final class FriendActionButtonDragUITests: XCTestCase {
     private let removeFriendLabel = "친구 삭제"
 
@@ -15,18 +15,14 @@ final class FriendActionButtonDragUITests: XCTestCase {
         XCTAssertEqual(before, ["31", "32", "33", "34", "35", "36"])
 
         let more = app.buttons["social.friend.31.more"]
-        let target = app.buttons["social.friend.34.more"]
+        let identity = app.buttons["social.friend.31"]
+        let handle = app.descendants(matching: .any)["social.friend.31.handle"]
+        let destination = app.descendants(matching: .any)["social.friend.34.handle"]
         XCTAssertTrue(more.waitForExistence(timeout: 10))
-        XCTAssertTrue(target.waitForExistence(timeout: 10))
-        let handleX = more.frame.midX
-
-        app.buttons["social.reorder.toggle"].tap()
-        XCTAssertFalse(more.exists)
-        let start = app.descendants(matching: .any)["social.friend.31"]
-        let end = app.descendants(matching: .any)["social.friend.34"]
-        let origin = app.coordinate(withNormalizedOffset: .zero)
-        let handle = origin.withOffset(CGVector(dx: handleX, dy: start.frame.midY))
-        let destination = origin.withOffset(CGVector(dx: handleX, dy: end.frame.midY))
+        XCTAssertTrue(handle.waitForExistence(timeout: 10))
+        XCTAssertTrue(destination.waitForExistence(timeout: 10))
+        XCTAssertLessThanOrEqual(handle.frame.maxX, identity.frame.minX + 1)
+        XCTAssertLessThanOrEqual(identity.frame.maxX, more.frame.minX + 1)
         handle.press(
             forDuration: 0.4,
             thenDragTo: destination,
@@ -55,7 +51,7 @@ final class FriendActionButtonDragUITests: XCTestCase {
         app.buttons["social.friend.31.more"].tap()
         XCTAssertTrue(
             app.buttons[removeFriendLabel].waitForExistence(timeout: 10),
-            "A plain tap on the handle must still open the friend action menu."
+            "A tap on More must open the friend action menu."
         )
         capture("social-action-buttons-plain-taps")
     }

@@ -19,11 +19,6 @@
     "en": "Cancel",
     "ios": ["Social/social.action.cancelDialog"]
   },
-  "Social/social.action.manage": {
-    "ko": "관리",
-    "en": "Manage",
-    "ios": ["Social/social.action.manage"]
-  },
   "Social/social.action.more": {
     "ko": "더보기",
     "en": "More actions",
@@ -136,8 +131,8 @@
     "ios": ["Social/social.help.open"]
   },
   "Social/social.help.reorder.body": {
-    "ko": "순서 변경을 누르고 손잡이를 길게 눌러 원하는 위치로 끌어 놓으세요.",
-    "en": "Tap Reorder, then touch and hold the handle and drag it to the position you want.",
+    "ko": "왼쪽 손잡이를 길게 눌러 원하는 위치로 끌어 놓으세요.",
+    "en": "Touch and hold the handle on the left, then drag it to the position you want.",
     "ios": ["Social/social.help.reorder.body"]
   },
   "Social/social.hint.friendOrder": {
@@ -154,11 +149,6 @@
     "ko": "친구 정보를 불러오는 중…",
     "en": "Loading friends…",
     "ios": ["Social/social.loading"]
-  },
-  "Social/social.reorder.hint": {
-    "ko": "오른쪽 손잡이를 길게 눌러 위아래로 끌어 옮기세요.",
-    "en": "Touch and hold the handle on the right, then drag up or down.",
-    "ios": ["Social/social.reorder.hint"]
   },
   "Social/social.request.family": {
     "ko": "가족 요청",
