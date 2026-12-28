@@ -8,6 +8,7 @@ import IntroCTA from './IntroCTA.vue'
 import LocaleSwitcher from '@/components/layout/LocaleSwitcher.vue'
 import ThemeSwitcher from '@/components/layout/ThemeSwitcher.vue'
 
+const showcase = ref<InstanceType<typeof IntroShowcase> | null>(null)
 const containerRef = ref<HTMLElement | null>(null)
 const { t } = useI18n()
 provide('introContainer', containerRef)
@@ -90,9 +91,9 @@ const features = computed<Feature[]>(() => [
     </div>
 
     <div ref="containerRef" class="intro-container">
-      <IntroHero />
+      <IntroHero @explore="showcase?.scrollToFeature(0)" />
 
-      <IntroShowcase :features="features" />
+      <IntroShowcase ref="showcase" :features="features" />
 
       <IntroCTA />
     </div>

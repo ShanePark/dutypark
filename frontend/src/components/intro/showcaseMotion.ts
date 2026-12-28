@@ -18,6 +18,11 @@ export function getShowcaseProgress(
   return { activeIndex, featureProgress: rawIndex - activeIndex }
 }
 
+export function getFeatureOffset(index: number, featureCount: number, scrollableDistance: number) {
+  // Both lines finish at 0.65. Leave space before the crossfade begins at 0.8.
+  return (index + 0.7) / featureCount * scrollableDistance
+}
+
 export function getTransitionProgress(activeIndex: number, progress: number, featureCount: number) {
   return activeIndex < featureCount - 1 ? clamp((progress - 0.8) / 0.2) : 0
 }

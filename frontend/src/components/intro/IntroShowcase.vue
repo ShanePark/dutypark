@@ -2,7 +2,7 @@
 import { ref, computed, onMounted, onUnmounted, inject, type Component, type Ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ListTodo, Clock, Users, Heart, Flag, Sun } from '@lucide/vue'
-import { getShowcaseProgress, getTransitionProgress, getScreenOpacity } from './showcaseMotion'
+import { getFeatureOffset, getShowcaseProgress, getTransitionProgress, getScreenOpacity } from './showcaseMotion'
 
 export interface Feature {
   id: string
@@ -138,10 +138,12 @@ function scrollToFeature(index: number) {
   const scrollableDistance = Math.max(0, showcaseRect.height - container.clientHeight)
 
   container.scrollTo({
-    top: showcaseTop + index / props.features.length * scrollableDistance,
+    top: showcaseTop + getFeatureOffset(index, props.features.length, scrollableDistance),
     behavior: reducedMotion.value ? 'instant' : 'smooth',
   })
 }
+
+defineExpose({ scrollToFeature })
 </script>
 
 <template>
@@ -154,6 +156,7 @@ function scrollToFeature(index: number) {
           type="button"
           class="progress-dot"
           :class="{ active: dot.isActive, passed: dot.isPassed }"
+          :data-title="features[index]?.title"
           :aria-current="dot.isActive ? 'step' : undefined"
           :aria-label="t('intro.hero.featureAriaLabel', { title: features[index]?.title ?? t('intro.hero.featureFallback') })"
           @click="scrollToFeature(index)"
@@ -240,44 +243,73 @@ function scrollToFeature(index: number) {
 
 .intro-showcase-progress {
   position: absolute;
-  left: 0.75rem;
+  left: 0;
   top: 50%;
   transform: translateY(-50%);
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
   z-index: 100;
 }
 
 @media (min-width: 768px) {
   .intro-showcase-progress {
-    left: 2rem;
+    left: 1rem;
   }
 }
 
 .progress-dot {
-  width: 8px;
-  height: 8px;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
   padding: 0;
   border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.progress-dot::before {
+  content: '';
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background: var(--dp-border-primary);
-  cursor: pointer;
   transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.progress-dot:hover {
+.progress-dot:hover::before {
   background: var(--dp-text-secondary);
   transform: scale(1.3);
 }
 
-.progress-dot.active {
+.progress-dot.active::before {
   background: var(--dp-text-primary);
   transform: scale(1.5);
 }
 
-.progress-dot.passed {
+.progress-dot.passed::before {
   background: var(--dp-text-muted);
+}
+
+.progress-dot:hover::after,
+.progress-dot:focus-visible::after {
+  content: attr(data-title);
+  position: absolute;
+  left: 100%;
+  width: max-content;
+  padding: 0.375rem 0.75rem;
+  border-radius: 0.5rem;
+  background: var(--dp-text-primary);
+  color: var(--dp-bg-card);
+  font-size: 0.875rem;
+  pointer-events: none;
+}
+
+@media (hover: none) {
+  .progress-dot:hover:not(:focus-visible)::after {
+    display: none;
+  }
 }
 
 .intro-showcase-stage {
@@ -500,7 +532,7 @@ function scrollToFeature(index: number) {
     display: none;
   }
 
-  .progress-dot {
+  .progress-dot::before {
     transition: none;
   }
 }

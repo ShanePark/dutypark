@@ -1,8 +1,20 @@
 import { strict as assert } from 'node:assert'
 import { describe, it } from 'vitest'
-import { getShowcaseProgress, getTransitionProgress, getScreenOpacity } from './showcaseMotion'
+import { getShowcaseProgress, getTransitionProgress, getScreenOpacity, getFeatureOffset } from './showcaseMotion'
 
 describe('showcase scroll motion', () => {
+  it('lands each direct jump after both lines finish typing and before the screen fades', () => {
+    for (const height of [568, 844, 900]) {
+      for (let index = 0; index < 6; index++) {
+        const offset = Math.round(getFeatureOffset(index, 6, height * 5))
+        const state = getShowcaseProgress(-offset, height * 6, height, 6)
+        assert.equal(state.activeIndex, index)
+        assert.ok(state.featureProgress >= 0.65)
+        assert.equal(getTransitionProgress(index, state.featureProgress, 6), 0)
+      }
+    }
+  })
+
   it('keeps the first screen fully visible while the section scrolls up from below', () => {
     for (const top of [900, 600, 300, 0]) {
       const state = getShowcaseProgress(top, 5400, 900, 6)

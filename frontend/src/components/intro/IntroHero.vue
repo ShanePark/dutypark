@@ -12,10 +12,7 @@ onMounted(() => {
   }, 100)
 })
 
-function scrollToFeatures() {
-  const showcase = document.querySelector('.intro-showcase')
-  showcase?.scrollIntoView({ behavior: 'smooth' })
-}
+const emit = defineEmits<{ explore: [] }>()
 </script>
 
 <template>
@@ -56,7 +53,7 @@ function scrollToFeatures() {
     <button
       class="scroll-indicator hero-stagger-4"
       :class="{ 'hero-loaded': isLoaded }"
-      @click="scrollToFeatures"
+      @click="emit('explore')"
     >
       <span class="text-sm">{{ t('intro.hero.scroll') }}</span>
       <ChevronDown class="w-6 h-6" />

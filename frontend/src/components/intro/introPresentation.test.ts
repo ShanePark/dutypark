@@ -18,6 +18,16 @@ function ruleFor(source: string, selector: string) {
 }
 
 describe('landing presentation', () => {
+  it('uses the same jump from the hero and provides named touch targets for each feature', () => {
+    assert.match(section, /scrollToFeature\(0\)/)
+    assert.match(ruleFor(showcase, '.progress-dot'), /width: 44px/)
+    assert.match(ruleFor(showcase, '.progress-dot'), /height: 44px/)
+    assert.match(ruleFor(showcase, '.progress-dot::before'), /width: 8px/)
+    assert.match(template, /:data-title="features\[index\]\?\.title"/)
+    assert.match(showcase, /\.progress-dot:hover::after/)
+    assert.match(showcase, /\.progress-dot:focus-visible::after/)
+  })
+
   it('keeps one phone frame outside the animated text loop', () => {
     assert.match(template, /class="intro-showcase-text-stack"/)
     assert.match(template, /class="intro-mockup-frame">\s*<div\s+v-for=/)
