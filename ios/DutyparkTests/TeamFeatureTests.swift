@@ -2166,9 +2166,13 @@ struct TeamFeatureTests {
 
         #expect(manageView.contains("person.crop.circle.badge.checkmark"))
         #expect(manageView.contains("TeamDutyTypeBadge("))
+        #expect(manageView.contains("accessory: .edit"))
+        #expect(manageView.contains(".accessibilityHint(Text(\"team.dutyType.actions.edit\", tableName: \"Team\"))"))
         #expect(manageView.contains("color.opacity(0.78)") == false)
         #expect(teamView.contains("TeamDutyTypeBadge("))
         #expect(teamView.contains("nonisolated struct TeamDutyTypeBadge"))
+        #expect(teamView.contains("accessory: .memberCount(shift.members.count)"))
+        #expect(teamView.contains("case .edit:\n                Image(systemName: \"pencil\")"))
         #expect(teamView.contains("enum TeamVisualStyle"))
         #expect(teamView.contains("static func foregroundColor(on hex: String?)"))
     }

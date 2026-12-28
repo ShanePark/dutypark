@@ -389,7 +389,7 @@ struct TeamManageView: View {
             Button {
                 editDutyType(dutyType)
             } label: {
-                TeamDutyTypeBadge(name: dutyType.name, color: dutyType.color, memberCount: nil)
+                TeamDutyTypeBadge(name: dutyType.name, color: dutyType.color, accessory: .edit)
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
                     .frame(maxWidth: .infinity, minHeight: DPSize.minimumTouchTarget)

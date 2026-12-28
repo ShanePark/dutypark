@@ -236,7 +236,7 @@
   "duty.schedule.actions.edit": {
     "ko": "수정",
     "en": "Edit",
-    "web": ["duty.schedule.actions.edit"],
+    "web": ["duty.schedule.actions.edit", "team.dutyType.actions.edit"],
     "ios": ["Team/team.dutyType.actions.edit"]
   },
   "duty.schedule.actions.save": {

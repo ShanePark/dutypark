@@ -37,6 +37,7 @@ import {
   Loader2,
   Eye,
   EyeOff,
+  Pencil,
   UserCog,
   UserMinus,
   RotateCcw,
@@ -714,8 +715,7 @@ onMounted(() => {
             @click="openEditDutyTypeModal(dutyType)"
             :disabled="saving"
             :aria-label="`${t('team.manage.actions.editDutyType')}: ${dutyType.name}`"
-            :title="t('team.manage.actions.editDutyType')"
-            class="inline-flex min-h-10 min-w-0 flex-1 items-center rounded-md px-2.5 py-1.5 text-left text-sm font-semibold shadow-sm transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-accent-ring disabled:cursor-not-allowed"
+            class="group inline-flex min-h-10 min-w-0 flex-1 cursor-pointer items-center gap-1.5 rounded-md px-2.5 py-1.5 text-left text-sm font-semibold shadow-sm transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-accent-ring disabled:cursor-not-allowed"
             :class="{ 'opacity-50 grayscale': dutyType.hidden }"
             :style="{
               backgroundColor: dutyType.color || 'var(--dp-duty-type-fallback)',
@@ -725,6 +725,13 @@ onMounted(() => {
             }"
           >
             <span class="truncate">{{ dutyType.name }}</span>
+            <span
+              aria-hidden="true"
+              class="ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-md text-[13px] leading-4 sm:group-hover:bg-dp-bg-primary sm:group-hover:px-2 sm:group-hover:py-1 sm:group-hover:text-dp-text-primary sm:group-hover:shadow-sm sm:group-focus-visible:bg-dp-bg-primary sm:group-focus-visible:px-2 sm:group-focus-visible:py-1 sm:group-focus-visible:text-dp-text-primary sm:group-focus-visible:shadow-sm"
+            >
+              <Pencil class="size-4" />
+              <span class="hidden sm:group-hover:inline sm:group-focus-visible:inline">{{ t('team.dutyType.actions.edit') }}</span>
+            </span>
           </button>
           <div v-if="dutyType.id" class="flex shrink-0 items-center gap-1">
             <button

@@ -2564,6 +2564,9 @@ export default {
     },
     dutyType: {
       abbreviationHint: 'Use 1–3 Korean or English letters for the abbreviation.',
+      actions: {
+        edit: 'Edit',
+      },
       defaultNoticeEnd: ' duty can also be renamed and recolored.',
       defaultNoticeStart: 'The default ',
       defaultNoticeStrong: 'Off',

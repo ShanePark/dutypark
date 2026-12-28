@@ -56,6 +56,16 @@ describe('team management service-admin access', () => {
     expect(teamManageView).not.toContain("t('team.manage.labels.offDuty')")
   })
 
+  it('marks the full duty color button with a pencil and reveals edit on desktop hover and keyboard focus', () => {
+    const button = teamManageView.slice(teamManageView.indexOf('@click="openEditDutyTypeModal(dutyType)"')).split('</button>')[0]!
+    expect(button).toContain("t('team.manage.actions.editDutyType')")
+    expect(button).toContain('dutyType.name')
+    expect(button).toContain('<Pencil ')
+    expect(button).toContain("t('team.dutyType.actions.edit')")
+    expect(button).toContain('sm:group-hover:inline')
+    expect(button).toContain('sm:group-focus-visible:inline')
+  })
+
   it('limits admin-only actions to the actual team lead or a service admin', () => {
     expect(teamManageView).toMatch(
       /const canAdminTeam = computed\(\(\) => isAppAdmin\.value \|\| \(team\.value\?\.adminId != null && team\.value\.adminId === loginId\.value\)\)/,
