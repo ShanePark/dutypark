@@ -137,9 +137,9 @@ describe('home friend grid', () => {
     expect(template).toContain('isLightColor(friend.duty.dutyColor)')
   })
 
-  it('falls back to a dash when a friend has no duty today', () => {
-    expect(script).toContain("dashboard.labels.offDuty")
-    expect(script).toMatch(/function dutyLabel[\s\S]*?'-'/)
+  it('uses a neutral badge only when duty data is missing', () => {
+    expect(tagWith('dashboard-friend-card__duty')).toContain("'dashboard-friend-card__duty--missing': !friend.duty")
+    expect(ruleFor('.dashboard-friend-card__duty--missing')).toContain('color: var(--dp-text-secondary)')
   })
 
   it('drops the schedule preview from the card', () => {

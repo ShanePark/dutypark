@@ -1219,6 +1219,7 @@ export default {
       familyMember: 'Family member',
       friends: 'Friends',
       loadingName: 'Loading…',
+      noDutyInfo: 'No info',
       noFriends: 'No friends yet.',
       noSchedules: 'No schedules for today.',
       none: 'None',

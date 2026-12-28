@@ -9,7 +9,6 @@ enum HomeFriendCardLayout {
     /// Rendering nothing would shorten the card; a written placeholder would read as a
     /// team name.
     static let blankLine = " "
-    static let missingDuty = "-"
     static let dragAutoScrollDuration: TimeInterval = 0.24
     static let dragAutoScrollInterval = Duration.milliseconds(280)
 
@@ -25,7 +24,7 @@ enum HomeFriendCardLayout {
     }
 
     static func dutyLine(for duty: DutyDTO?, locale: Locale? = nil) -> String {
-        guard let duty else { return missingDuty }
+        guard let duty else { return homeLocalized("home.noDutyInfo", locale: locale) }
         guard let dutyType = duty.dutyType,
               !dutyType.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             return homeLocalized("home.offDuty", locale: locale)
@@ -950,7 +949,7 @@ private struct HomeFriendDutyBadge: View {
             .font(DPFont.bold(size: 13, relativeTo: .footnote))
             .foregroundStyle(foreground)
             .lineLimit(1)
-            .padding(.horizontal, 6)
+            .padding(.horizontal, duty == nil ? 2 : 6)
             .padding(.vertical, 2)
             .frame(maxWidth: .infinity, minHeight: 26)
             .background(background)
@@ -971,7 +970,7 @@ private struct HomeFriendDutyBadge: View {
     }
 
     private var foreground: Color {
-        guard duty != nil else { return DPColor.textMuted }
+        guard duty != nil else { return DPColor.textSecondary }
         return parsedColor?.isLight == true ? Color.black : Color.white
     }
 }

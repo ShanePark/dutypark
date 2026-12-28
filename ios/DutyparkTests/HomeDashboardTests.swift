@@ -302,9 +302,7 @@ final class HomeDashboardTests: XCTestCase {
         XCTAssertFalse(columns.contains("shape: .roundedRectangle"))
     }
 
-    /// The duty line keeps the wording the full-width row used: a duty without a
-    /// type reads as off duty, and a missing duty reads as a dash.
-    func testFriendCardDutyLineKeepsTheOffDutyWording() {
+    func testFriendCardDutyLineDistinguishesMissingInformationFromOffDuty() {
         let korean = Locale(identifier: "ko")
         XCTAssertEqual(
             HomeFriendCardLayout.dutyLine(for: Self.duty(type: "주간"), locale: korean),
@@ -318,7 +316,9 @@ final class HomeDashboardTests: XCTestCase {
             HomeFriendCardLayout.dutyLine(for: Self.duty(type: "  "), locale: korean),
             "휴무"
         )
-        XCTAssertEqual(HomeFriendCardLayout.dutyLine(for: nil, locale: korean), "-")
+        XCTAssertEqual(HomeFriendCardLayout.dutyLine(for: Self.duty(type: "OFF"), locale: korean), "OFF")
+        XCTAssertEqual(HomeFriendCardLayout.dutyLine(for: nil, locale: korean), "정보 없음")
+        XCTAssertEqual(HomeFriendCardLayout.dutyLine(for: nil, locale: Locale(identifier: "en")), "No info")
     }
 
     func testHomeFriendGridUsesSharedReorderGestureAndGridDropTargets() throws {

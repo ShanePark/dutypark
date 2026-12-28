@@ -1219,6 +1219,7 @@ export default {
       familyMember: '가족 구성원',
       friends: '친구',
       loadingName: '로딩 중…',
+      noDutyInfo: '정보 없음',
       noFriends: '아직 친구가 없습니다.',
       noSchedules: '오늘 일정이 없습니다.',
       none: '없음',

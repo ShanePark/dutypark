@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick, reactive } from 'vue'
-import { mountHost } from '@/test/hostRenderer'
+import { findHostNodes, hostText, mountHost } from '@/test/hostRenderer'
 
 const mocks = vi.hoisted(() => ({
   prefetch: vi.fn(() => Promise.resolve()),
@@ -39,6 +39,36 @@ async function flush() {
 
 const myDashboard = { member: { id: 1, name: 'Me' }, duty: null, schedules: [] }
 const friendsDashboard = { friends: [], pendingRequestsTo: [], pendingRequestsFrom: [] }
+
+describe('friend duty cards', () => {
+  it('distinguishes missing duty data from days off and preserves configured names and colors', async () => {
+    mocks.authStore = reactive({ user: { id: 1 }, isLoggedIn: true })
+    mocks.dashboardApi.getMyDashboard.mockResolvedValue(myDashboard)
+    mocks.dashboardApi.getFriendsDashboard.mockResolvedValue({
+      ...friendsDashboard,
+      friends: [
+        { member: { id: 2, name: 'A' }, duty: null },
+        { member: { id: 3, name: 'B', team: 'Team' }, duty: null },
+        { member: { id: 4, name: 'C' }, duty: { isOff: true, dutyType: '', dutyColor: '#eeeeee' } },
+        { member: { id: 5, name: 'D' }, duty: { isOff: true, dutyType: 'OFF', dutyColor: '#ffdddd' } },
+        { member: { id: 6, name: 'E' }, duty: { isOff: false, dutyType: 'Night', dutyColor: '#334455' } },
+      ],
+    })
+    const { root, app } = mountHost(DashboardView)
+    await flush()
+    const badges = findHostNodes(root, node => String(node.props.class).includes('dashboard-friend-card__duty'))
+    expect(badges.map(badge => hostText(badge).trim())).toEqual([
+      'dashboard.labels.noDutyInfo',
+      'dashboard.labels.noDutyInfo',
+      'dashboard.labels.offDuty',
+      'OFF',
+      'Night',
+    ])
+    expect(badges.map(badge => (badge.props.style as { backgroundColor?: string } | undefined)?.backgroundColor))
+      .toEqual([undefined, undefined, '#eeeeee', '#ffdddd', '#334455'])
+    app.unmount()
+  })
+})
 
 describe('own calendar preload', () => {
   beforeEach(() => {
