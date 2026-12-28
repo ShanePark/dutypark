@@ -22,15 +22,15 @@ describe('DatePickerField public API', () => {
       'readonly?: boolean',
       'invalid?: boolean',
       'ariaLabel?: string',
+      'clearLabel?: string',
       'placeholder?: string',
     ]) {
       expect(script, `missing prop ${prop}`).toContain(prop)
     }
   })
 
-  it('emits the model update as an ISO string and nothing else', () => {
+  it('emits a single string update for a date or its empty value', () => {
     expect(script).toContain("'update:modelValue': [value: string]")
-    // The only emitted value is `iso`, which comes from the grid and is ISO end to end.
     expect(script.match(/emit\('update:modelValue',[^)]*\)/g)).toEqual([
       "emit('update:modelValue', iso)",
     ])
@@ -40,9 +40,17 @@ describe('DatePickerField public API', () => {
 describe('DatePickerField trigger', () => {
   it('is a plain button so it drops in where an input type=date sat', () => {
     expect(template).toMatch(/<button\s+ref="triggerRef"\s+type="button"/)
-    expect(template.indexOf('<button\n    ref="triggerRef"')).toBeLessThan(
+    expect(template.indexOf('ref="triggerRef"')).toBeLessThan(
       template.indexOf('<Teleport'),
     )
+  })
+
+  it('offers a separate clear button only for populated, editable, optional single dates', () => {
+    expect(script).toContain("props.clearLabel && props.mode === 'single' && canOpen.value && hasValue.value")
+    expect(template).toMatch(/<\/button>\s*<button\s+v-if="canClear"\s+type="button"/)
+    expect(template).toContain(':aria-label="clearLabel"')
+    expect(template).toContain('@click="clearDate"')
+    expect(script).toMatch(/function clearDate\(\) \{\s*commit\(''\)\s*triggerRef\.value\?\.focus\(\)/)
   })
 
   it('wears the app form control look and fills its parent', () => {
@@ -163,6 +171,11 @@ describe('DatePickerField keyboard and ARIA', () => {
     )
   })
 
+  it('keeps Tab within the teleported popup without overriding its calendar focus handling', () => {
+    expect(script).toContain('useModalFocus(popoverRef, { manageFocus: false })')
+    expect(template).toMatch(/ref="popoverRef"[^>]*role="dialog"[^>]*tabindex="-1"/)
+  })
+
   it('exposes the month as a grid with one tabbable day', () => {
     expect(template).toContain('role="grid"')
     expect(template).toContain('role="row"')
@@ -202,6 +215,21 @@ describe('DatePickerField range mode', () => {
     expect(script).toContain("const isRange = computed(() => rangeAnchor.value !== '')")
   })
 
+  it('keeps the outside click on the range backdrop instead of passing it to the form behind', () => {
+    expect(template).toMatch(/v-if="isOpen && isRange"\s+class="date-picker-range-backdrop"[^>]*@click="close\(\{ restoreFocus: true \}\)"/)
+    expect(script).toMatch(/if \(!isRange\.value\) \{\s*document\.addEventListener\('pointerdown', handlePointerDownOutside, true\)/)
+    expect(template).toContain(':aria-modal="isRange || undefined"')
+    expect(style).toMatch(/\.date-picker-range-backdrop\s*\{[^}]*position: fixed;[^}]*inset: 0;[^}]*z-index: 9998;/)
+  })
+
+  it('centres only the range dialog on phones and dims only its own parent footer on desktop', () => {
+    expect(template).toContain("'date-picker-popover--range': isRange")
+    expect(template).toContain("'date-picker-field--range-open': isOpen && isRange")
+    expect(style).toMatch(/@media \(max-width: 639px\)[\s\S]*?\.date-picker-range-backdrop\s*\{[^}]*background: var\(--dp-overlay-scrim\);/)
+    expect(style).toMatch(/\.date-picker-popover--range\s*\{[^}]*top: 50%[^}]*left: 50%[^}]*transform: translate\(-50%, -50%\);/)
+    expect(style).toMatch(/@media \(min-width: 640px\)[\s\S]*?\.modal-container:has\(\.date-picker-field--range-open\) > \.modal-footer-safe\s*\{[^}]*opacity:/)
+  })
+
   it('folds the anchor into a single lower bound the whole popover obeys', () => {
     expect(script).toContain(
       'isRange.value ? resolveRangeMin(props.min, rangeAnchor.value) : props.min',
@@ -211,12 +239,12 @@ describe('DatePickerField range mode', () => {
     for (const use of [
       'isDisabled: isDateDisabled(cell.date, effectiveMin.value, props.max)',
       'if (isDateDisabled(iso, effectiveMin.value, props.max)) return',
-      'addDaysIso(visibleMonthStart.value, -1) >= effectiveMin.value',
+      '!isDateDisabled(addDaysIso(visibleMonthStart.value, -1), effectiveMin.value)',
     ]) {
       expect(script, `missing bound use ${use}`).toContain(use)
     }
     expect(script).toMatch(/function moveFocusTo[\s\S]*?isDateDisabled\(iso, effectiveMin\.value, props\.max\)/)
-    expect(script).toMatch(/function shiftMonth[\s\S]*?clampIsoToRange\([\s\S]*?effectiveMin\.value/)
+    expect(script).toMatch(/function navigateToMonth[\s\S]*?resolveMonthFocus\([\s\S]*?effectiveMin\.value/)
   })
 
   it('keeps a disabled day out of the tab order even when it is the focused one', () => {
@@ -253,7 +281,7 @@ describe('DatePickerField range mode', () => {
     )
     expect(script).toMatch(/function confirmRange\(\) \{\s*if \(!canConfirm\.value\) return/)
     expect(template).toContain(':disabled="!canConfirm"')
-    expect(template).toContain("t('common.datePicker.confirm')")
+    expect(template).toContain("t('common.datePicker.applyRange')")
   })
 
   it('previews the span on hover and on keyboard focus, both ahead of any click', () => {
@@ -302,7 +330,7 @@ describe('DatePickerField range mode', () => {
     expect(template).toContain('aria-live="polite"')
   })
 
-  it('leaves single-date mode exactly as it was: click applies, no footer at all', () => {
+  it('applies a single date immediately with no range summary or confirmation', () => {
     expect(script).toMatch(/function selectDate[\s\S]*?commit\(iso\)\s*\}/)
     expect(template).toContain('<div v-if="isRange" class="date-picker-popover__footer">')
     // The range fill must not bleed into the single-date selected style.
@@ -317,17 +345,27 @@ describe('DatePickerField range mode', () => {
 })
 
 describe('DatePickerField today control', () => {
-  it('sits in the calendar header next to the month arrows, not in the footer', () => {
+  it('centres accessible year and month selectors between the previous and next arrows', () => {
     const header = template.slice(
       template.indexOf('date-picker-popover__header'),
       template.indexOf('date-picker-popover__grid'),
     )
-    expect(header).toContain("t('common.datePicker.today')")
-    expect(header).toContain("t('common.calendar.previousMonth')")
-    expect(header).toContain("t('common.calendar.nextMonth')")
-    // The footer only ever holds the range actions.
+    expect(header).toMatch(/previousMonth[\s\S]*<select[\s\S]*<\/select>[\s\S]*nextMonth/)
+    expect(header).toMatch(/nextMonth[\s\S]*<\/div>\s*<button[^>]*@click="goToToday"[^>]*>\s*{{ t\('common.datePicker.today'\) }}\s*<\/button>/)
+    expect(script).toContain("t('common.datePicker.chooseYear')")
+    expect(script).toContain("t('common.datePicker.chooseMonth')")
+    expect(header).toContain(':aria-label="control.label"')
+    expect(header).toContain(':disabled="option.disabled"')
+    expect(style).toContain('.date-picker-popover__select:focus-visible')
+    expect(style).toMatch(/\.date-picker-popover__select\s*\{[^}]*font-size: 1rem;/)
+    expect(style).toMatch(/@media \(pointer: coarse\)[\s\S]*?min-height: 2.75rem;/)
+  })
+
+  it('keeps the range actions in the footer and shares the header shortcut across modes', () => {
     const footer = template.slice(template.indexOf('date-picker-popover__footer'))
-    expect(footer).not.toContain("t('common.datePicker.today')")
+    expect(footer).toMatch(/datePicker.cancel[\s\S]*datePicker.applyRange/)
+    expect(footer).not.toContain('datePicker.today')
+    expect(template.match(/@click="goToToday"/g)).toHaveLength(1)
   })
 
   it('navigates in both modes and can never commit a value', () => {
@@ -353,8 +391,8 @@ describe('DatePickerField today control', () => {
     expect(template).toContain(":aria-label=\"t('common.datePicker.goToToday')\"")
     expect(style).toMatch(/\.date-picker-popover__today\s*\{[^}]*background-color: var\(--dp-accent-bg\);/)
     expect(style).toContain('.date-picker-popover__today:focus-visible')
-    // No tabindex escape hatch anywhere in the popover chrome.
-    expect(template).not.toContain('tabindex="-1"')
+    // Only the dialog itself may be a programmatic focus fallback.
+    expect(template).not.toMatch(/<(?:button|select)[^>]*tabindex="-1"/)
   })
 
   it('still marks today in the grid the conventional way', () => {
@@ -457,6 +495,7 @@ describe('DatePickerField theming and locale', () => {
     expect(imports.sort()).toEqual([
       './datePickerGrid',
       '@/composables/useEscapeKey',
+      '@/composables/useModalFocus',
       '@/utils/date',
       '@lucide/vue',
       'vue',
@@ -471,8 +510,10 @@ describe('DatePickerField messages', () => {
       Object.keys(en.common.datePicker).sort(),
     )
     expect(Object.keys(ko.common.datePicker).sort()).toEqual([
+      'applyRange',
       'cancel',
-      'confirm',
+      'chooseMonth',
+      'chooseYear',
       'dialogLabel',
       'goToToday',
       'locked',

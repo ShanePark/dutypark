@@ -1669,9 +1669,7 @@ enum TeamMonthPickerCopy {
                     arguments: [month],
                     locale: locale
                 )
-            },
-            previousYear: { _ in teamLocalized("team.view.calendar.previousYear", locale: locale) },
-            nextYear: { _ in teamLocalized("team.view.calendar.nextYear", locale: locale) }
+            }
         )
     }
 }

@@ -117,9 +117,7 @@ struct GuestPublicCalendarView: View {
                         title: GuestLocalization.text("guest.calendar.month.choose"),
                         cancel: GuestLocalization.text("guest.cancel"),
                         currentMonth: GuestLocalization.text("guest.calendar.month.current"),
-                        month: { DPYearMonthPickerLocalization.monthName($0) },
-                        previousYear: { _ in GuestLocalization.text("guest.calendar.month.previousYear") },
-                        nextYear: { _ in GuestLocalization.text("guest.calendar.month.nextYear") }
+                        month: { DPYearMonthPickerLocalization.monthName($0) }
                     ),
                     identifierPrefix: "guest.calendar.monthPicker",
                     onDismissabilityChange: { monthPickerCanDismiss = $0 },

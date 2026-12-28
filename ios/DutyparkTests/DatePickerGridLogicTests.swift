@@ -93,6 +93,19 @@ final class DatePickerGridLogicTests: XCTestCase {
         XCTAssertEqual(grid.first { $0.isToday }?.date, value("2026-08-15"))
     }
 
+    func testAdjacentDaysOutsideFourDigitYearsAreVisibleButNeverSelectable() {
+        for (year, month) in [(1000, 1), (9999, 12)] {
+            let grid = DatePickerGridLogic.monthGrid(year: year, month: month)
+            XCTAssertEqual(grid.count, 42)
+            for cell in grid {
+                let outside = cell.date.rawValue.hasPrefix("0999-") || cell.date.rawValue.hasPrefix("10000-")
+                XCTAssertEqual(cell.isDisabled, outside)
+                XCTAssertEqual(DatePickerGridLogic.isDisabled(cell.date), outside)
+                XCTAssertEqual(DatePickerGridLogic.isValidDay(cell.date), !outside)
+            }
+        }
+    }
+
     /// A day that is not on screen this month is not today's cell either, so the marker
     /// must not leak into a month the clock is not in.
     func testTodayIsUnmarkedInAMonthItDoesNotAppearIn() throws {

@@ -35,20 +35,10 @@
     "en": "Next month",
     "ios": ["Guest/guest.calendar.month.next"]
   },
-  "Guest/guest.calendar.month.nextYear": {
-    "ko": "다음 연도",
-    "en": "Next year",
-    "ios": ["Guest/guest.calendar.month.nextYear"]
-  },
   "Guest/guest.calendar.month.previous": {
     "ko": "이전 월",
     "en": "Previous month",
     "ios": ["Guest/guest.calendar.month.previous"]
-  },
-  "Guest/guest.calendar.month.previousYear": {
-    "ko": "이전 연도",
-    "en": "Previous year",
-    "ios": ["Guest/guest.calendar.month.previousYear"]
   },
   "Guest/guest.calendar.more": {
     "ko": "더 보기",

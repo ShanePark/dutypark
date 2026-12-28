@@ -2353,6 +2353,54 @@
         }
       }
     },
+    "datePicker.applyRange" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apply dates"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기간 적용"
+          }
+        }
+      }
+    },
+    "datePicker.chooseMonth" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose month"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "월 선택"
+          }
+        }
+      }
+    },
+    "datePicker.chooseYear" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose year"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "연도 선택"
+          }
+        }
+      }
+    },
     "datePicker.dialogLabel" : {
       "localizations" : {
         "en" : {

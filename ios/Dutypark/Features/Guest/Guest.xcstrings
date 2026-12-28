@@ -177,22 +177,6 @@
         }
       }
     },
-    "guest.calendar.month.nextYear" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Next year"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "다음 연도"
-          }
-        }
-      }
-    },
     "guest.calendar.month.previous" : {
       "localizations" : {
         "en" : {
@@ -205,22 +189,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "이전 월"
-          }
-        }
-      }
-    },
-    "guest.calendar.month.previousYear" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Previous year"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이전 연도"
           }
         }
       }

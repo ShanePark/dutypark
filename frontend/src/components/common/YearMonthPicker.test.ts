@@ -1,10 +1,11 @@
 import { describe, expect, it, vi } from 'vitest'
-import { defineComponent, h, nextTick } from 'vue'
+import { defineComponent, h, nextTick, ref } from 'vue'
 import { createHostWrapper, findHostNode, findHostNodes, hostText, mountHost, triggerHost, type HostNode } from '@/test/hostRenderer'
 import YearMonthPicker from './YearMonthPicker.vue'
 import source from './YearMonthPicker.vue?raw'
 
-vi.mock('vue-i18n', () => ({
+vi.mock('vue-i18n', async (importOriginal) => ({
+  ...await importOriginal<typeof import('vue-i18n')>(),
   useI18n: () => ({
     t: (key: string, values?: Record<string, unknown>) => (values ? `t:${key}:${JSON.stringify(values)}` : `t:${key}`),
     locale: { value: 'ko' },
@@ -46,32 +47,54 @@ describe('YearMonthPicker', () => {
     expect(byLabel(phoneHeader, 't:common.actions.close')).toHaveLength(1)
   })
 
-  it('keeps the desktop header with the year stepper, hidden on phones', () => {
+  it('uses one labelled year selector above the 4×3 grid at every width, without stepper buttons', () => {
     const root = mount()
-    const desktopHeader = byClass(root, 'modal-header').find(node => String(node.props.class).includes('m-hidden'))
-    expect(desktopHeader).toBeTruthy()
-    expect(byLabel(desktopHeader!, 't:common.calendar.previousYear')).toHaveLength(1)
-  })
-
-  it('moves the year stepper to the top of the phone body above the 4×3 grid', () => {
-    const root = mount()
+    const modal = findHostNode(root, node => node.props['data-modal'] === 'true')!
+    const yearNav = byClass(root, 'year-month-picker__year-nav')[0]!
     const body = byClass(root, 'modal-body-form-compact')[0]!
-    const phoneYearNav = byClass(body, 'year-month-picker__year-nav')[0]!
-    expect(String(phoneYearNav.props.class)).toContain('m-only')
-    expect(body.children.indexOf(phoneYearNav)).toBe(0)
+    expect(modal.children.indexOf(yearNav)).toBe(modal.children.indexOf(body) - 1)
+    expect(byLabel(yearNav, 't:common.datePicker.chooseYear')).toHaveLength(1)
+    expect(findHostNodes(yearNav, node => node.type === 'button')).toHaveLength(0)
+    expect(findHostNodes(root, node => node.type === 'select')).toHaveLength(1)
     const grid = byClass(body, 'grid-cols-4')[0]!
     expect(findHostNodes(grid, node => node.type === 'button')).toHaveLength(12)
   })
 
-  it('steps the year from either stepper', async () => {
-    const root = mount()
-    const [desktopNext, phoneNext] = byLabel(root, 't:common.calendar.nextYear')
-    triggerHost(phoneNext!, 'onClick')
+  it('recentres the shared year list and commits a distant year only after selecting a month', async () => {
+    const onSelect = vi.fn()
+    const root = mount({ onSelect })
+    const select = byLabel(root, 't:common.datePicker.chooseYear')[0]!
+    const years = () => findHostNodes(select, node => node.type === 'option').map(node => node.props.value)
+    expect(select.props.value).toBe(2026)
+    expect(years()).toHaveLength(101)
+    expect(years()[0]).toBe(1976)
+    triggerHost(select, 'onChange', { target: { value: '2036' } })
     await nextTick()
-    expect(hostText(root)).toContain('2027')
-    triggerHost(desktopNext!, 'onClick')
+    expect(select.props.value).toBe(2036)
+    expect(years().at(-1)).toBe(2086)
+    expect(onSelect).not.toHaveBeenCalled()
+    const grid = byClass(root, 'grid-cols-4')[0]!
+    triggerHost(findHostNodes(grid, node => node.type === 'button')[7]!, 'onClick')
+    expect(onSelect).toHaveBeenCalledWith(2036, 8)
+  })
+
+  it('discards an uncommitted year when cancelled and reopened', async () => {
+    const open = ref(true)
+    const onSelect = vi.fn()
+    const { root } = mountHost(createHostWrapper(() => h(YearMonthPicker, {
+      isOpen: open.value, currentYear: 2026, currentMonth: 4, onSelect,
+      onClose: () => { open.value = false },
+    })))
+    const select = () => byLabel(root, 't:common.datePicker.chooseYear')[0]!
+    triggerHost(select(), 'onChange', { target: { value: '2036' } })
     await nextTick()
-    expect(hostText(root)).toContain('2028')
+    triggerHost(byClass(root, 'close-btn')[0]!, 'onClick')
+    await nextTick()
+    expect(open.value).toBe(false)
+    open.value = true
+    await nextTick()
+    expect(select().props.value).toBe(2026)
+    expect(onSelect).not.toHaveBeenCalled()
   })
 
   it('closes from the header X and from the footer 취소', () => {

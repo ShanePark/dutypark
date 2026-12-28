@@ -81,6 +81,7 @@ export function buildMonthGrid(year: number, month: number): DatePickerDay[] {
 
 /** ISO dates sort lexicographically, so the bounds compare as plain strings. */
 export function isDateDisabled(iso: string, min?: string, max?: string): boolean {
+  if (!ISO_DATE_PATTERN.test(iso)) return true
   if (isIsoDate(min) && iso < min) {
     return true
   }
@@ -109,6 +110,34 @@ export function resolveRangeMin(
     return floor
   }
   return floor !== undefined && floor > rangeStart ? floor : rangeStart
+}
+
+export function buildYearOptions(year: number, min?: string, max?: string): number[] {
+  const first = Math.max(year - 50, isIsoDate(min) ? toMonth(min).year : 1000)
+  const last = Math.min(year + 50, isIsoDate(max) ? toMonth(max).year : 9999)
+  return Array.from({ length: last - first + 1 }, (_, index) => first + index)
+}
+
+export function buildMonthOptions(year: number, locale: string, min?: string, max?: string) {
+  const formatter = getFormatter(locale, { month: 'short' })
+  const first = isIsoDate(min) ? min.slice(0, 7) : ''
+  const last = isIsoDate(max) ? max.slice(0, 7) : ''
+  return Array.from({ length: 12 }, (_, index) => {
+    const date = new Date(year, index, 1)
+    const month = formatDateOnly(date).slice(0, 7)
+    return {
+      value: index + 1,
+      label: formatter.format(date),
+      disabled: month < first || (last !== '' && month > last),
+    }
+  })
+}
+
+/** The focused cell can belong to a neighbouring month, so measure from it, not the header. */
+export function resolveMonthFocus(iso: string, target: DatePickerMonth, min?: string, max?: string) {
+  const from = toMonth(iso)
+  const delta = (target.year - from.year) * 12 + target.month - from.month
+  return clampIsoToRange(addMonthsIso(iso, delta), min, max)
 }
 
 /** The ends may come in either order, so an end before the anchor still paints a span. */

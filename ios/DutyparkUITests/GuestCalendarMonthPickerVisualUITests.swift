@@ -25,10 +25,12 @@ final class GuestCalendarMonthPickerVisualUITests: XCTestCase {
         XCTAssertTrue(picker.waitForExistence(timeout: 10))
         attachScreenshot(named: "guest-calendar-month-picker", app: app)
 
-        let nextYear = app.buttons["guest.calendar.monthPicker.nextYear"]
-        XCTAssertTrue(nextYear.waitForExistence(timeout: 5))
-        nextYear.tap()
-        nextYear.tap()
+        let yearMenu = app.buttons["guest.calendar.monthPicker.year"]
+        XCTAssertTrue(yearMenu.waitForExistence(timeout: 5))
+        yearMenu.tap()
+        let year = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "2028")).firstMatch
+        XCTAssertTrue(year.waitForExistence(timeout: 5))
+        year.tap()
 
         let february = app.buttons["guest.calendar.monthPicker.month.2"]
         XCTAssertTrue(february.waitForExistence(timeout: 5))

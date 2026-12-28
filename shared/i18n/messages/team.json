@@ -26,6 +26,11 @@
     "en": "Upload",
     "ios": ["Team/team.batchUpload.upload"]
   },
+  "Team/team.common.confirm": {
+    "ko": "확인",
+    "en": "Confirm",
+    "ios": ["Team/team.common.confirm"]
+  },
   "Team/team.common.error": {
     "ko": "오류가 발생했습니다.",
     "en": "Something went wrong.",

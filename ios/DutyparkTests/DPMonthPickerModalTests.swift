@@ -18,9 +18,7 @@ struct DPMonthPickerModalTests {
             title: "Choose month",
             cancel: "Cancel",
             currentMonth: "This month",
-            month: { "M\($0)" },
-            previousYear: { "Y\($0)" },
-            nextYear: { "Y\($0)" }
+            month: { "M\($0)" }
         )
     }
 
@@ -51,10 +49,12 @@ struct DPMonthPickerModalTests {
         #expect(modal.contains(".buttonStyle(DPOutlineButtonStyle())"))
         #expect(modal.contains(".buttonStyle(DPPrimaryButtonStyle())"))
         #expect(modal.contains("if isSelecting { ProgressView()"))
-        for suffix in ["previousYear", "nextYear"] {
-            #expect(modal.contains("identifier: \"\(suffix)\""), "\(suffix)")
-        }
-        for suffix in ["cancel", "current"] {
+        #expect(modal.contains("DPDateFieldMenu.year("))
+        #expect(!modal.contains("yearStep("))
+        #expect(!modal.contains("chevron.left"))
+        #expect(!modal.contains("chevron.right"))
+        #expect(modal.contains("guard !isSelecting, pickerYear != year else { return }"))
+        for suffix in ["year", "cancel", "current"] {
             #expect(modal.contains("\"\\(identifierPrefix).\(suffix)\""), "\(suffix)")
         }
         #expect(modal.contains("\"\\(identifierPrefix).month.\\(month)\""))

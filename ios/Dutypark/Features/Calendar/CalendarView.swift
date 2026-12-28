@@ -502,7 +502,7 @@ struct CalendarView: View {
                     selectedYear: model.year,
                     selectedMonth: model.month,
                     availableHeight: availableSize.height,
-                    labels: CalendarMonthPickerLabels.labels(month: model.month),
+                    labels: CalendarMonthPickerLabels.labels,
                     identifierPrefix: "calendar.monthPicker",
                     onDismissabilityChange: { monthPickerCanDismiss = $0 },
                     onSelect: { year, month in
@@ -1848,14 +1848,12 @@ enum CalendarCompactModalLayout {
 }
 
 enum CalendarMonthPickerLabels {
-    static func labels(month: Int) -> DPMonthPickerModal.Labels {
+    static var labels: DPMonthPickerModal.Labels {
         DPMonthPickerModal.Labels(
             title: CalendarLocalization.text("calendar.month.choose"),
             cancel: CalendarLocalization.text("calendar.cancel"),
             currentMonth: CalendarLocalization.text("calendar.month.current"),
-            month: { CalendarLocalization.format("calendar.month.short", $0) },
-            previousYear: { CalendarLocalization.format("calendar.month.format", $0, month) },
-            nextYear: { CalendarLocalization.format("calendar.month.format", $0, month) }
+            month: { CalendarLocalization.format("calendar.month.short", $0) }
         )
     }
 }

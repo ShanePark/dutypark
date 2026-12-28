@@ -58,6 +58,8 @@ struct DPDateFieldTests {
         let september = DatePickerMonth(year: 2026, month: 9)
         #expect(DPDateFieldHapticPolicy.monthNavigation(from: august, to: august) == nil)
         #expect(DPDateFieldHapticPolicy.monthNavigation(from: august, to: september) == .routine)
+        #expect(DPDateFieldHapticPolicy.monthNavigation(from: august, to: august, viaPicker: true) == nil)
+        #expect(DPDateFieldHapticPolicy.monthNavigation(from: august, to: september, viaPicker: true) == .selection)
     }
 
     /// The floor is not a validation run on submit: a day before the anchor answers nothing at
@@ -98,6 +100,38 @@ struct DPDateFieldTests {
 
     // MARK: - Month paging
 
+    @Test
+    func yearMenuRecentersWithinFourDigitYears() {
+        let navigation = DPDateFieldNavigation(mode: .single, minimum: nil, maximum: nil)
+        #expect(navigation.years(around: 2026) == 1976..<2077)
+        #expect(navigation.years(around: 2076) == 2026..<2127)
+        #expect(navigation.years(around: 1001).first == 1000)
+        #expect(navigation.years(around: 9999).last == 9999)
+        #expect(!DPDateFieldPolicy.canGoToPreviousMonth(from: .init(year: 1000, month: 1), mode: .single, minimum: nil))
+        #expect(!DPDateFieldPolicy.canGoToNextMonth(from: .init(year: 9999, month: 12), maximum: nil))
+    }
+
+    @Test
+    func yearChangesKeepTheMonthWhenPossibleAndRespectPartialYears() {
+        let navigation = DPDateFieldNavigation(
+            mode: rangeMode,
+            minimum: value("2025-01-01"),
+            maximum: value("2028-02-01")
+        )
+        #expect(navigation.years(around: 2027) == 2026..<2029)
+        #expect(navigation.months(in: 2026) == 8..<13)
+        #expect(navigation.months(in: 2027) == 1..<13)
+        #expect(navigation.months(in: 2028) == 1..<3)
+        #expect(navigation.months(in: 2025).isEmpty)
+        #expect(navigation.destination(year: 2026, preferredMonth: 2) == DatePickerMonth(year: 2026, month: 8))
+        #expect(navigation.destination(year: 2027, preferredMonth: 5) == DatePickerMonth(year: 2027, month: 5))
+        #expect(navigation.destination(year: 2028, preferredMonth: 8) == DatePickerMonth(year: 2028, month: 2))
+        #expect(navigation.destination(year: 2029, preferredMonth: 1) == nil)
+
+        let limited = DPDateFieldNavigation(mode: rangeMode, minimum: value("2026-10-31"), maximum: value("2026-12-01"))
+        #expect(limited.months(in: 2026) == 10..<13)
+    }
+
     /// Disabling the cells is only half the floor: a user who can page back to July is looking
     /// at a month of dead cells, so the control that would take them there switches off.
     @Test
@@ -122,7 +156,7 @@ struct DPDateFieldTests {
         #expect(DPDateFieldPolicy.canGoToNextMonth(from: august, maximum: value("2026-09-01")))
     }
 
-    /// The header shortcut has to be shut off exactly when today is not a day the grid may show —
+    /// The shortcut has to be shut off exactly when today is not a day the grid may show —
     /// which in range mode means an anchor in the future.
     @Test
     func todayIsOnlyOfferedWhileItIsInsideTheBounds() throws {
@@ -437,6 +471,9 @@ struct DPDateFieldTests {
             "datePicker.placeholder",
             "datePicker.dialogLabel",
             "datePicker.goToToday",
+            "datePicker.chooseYear",
+            "datePicker.chooseMonth",
+            "datePicker.applyRange",
             "datePicker.previousMonth",
             "datePicker.nextMonth",
             "datePicker.range.dialogLabel",
@@ -471,7 +508,7 @@ struct DPDateFieldTests {
         for reused in [
             "calendar.today",
             "calendar.cancel",
-            "calendar.ok",
+            "datePicker.applyRange",
             "calendar.schedule.start",
             "calendar.schedule.end",
             "calendar.schedule.start.locked"
@@ -579,23 +616,14 @@ struct DPDateFieldTests {
         )
     }
 
-    /// The confirm is the whole point of the staged range, so expanding has to be able to put it
-    /// on screen: the panel scrolls the open row to the top of its body, which only reveals the
-    /// footer if the row and its calendar fit inside that body at all.
     @Test
-    func theExpandedRangeCalendarFitsTheModalBodyItIsScrolledInto() {
-        // An iPhone 13 mini: 812 points, less its safe areas, less `DPModalOverlay`'s 32, and
-        // then the day modal's own header and footer.
-        let bodyHeight = DPModalPanelSizingPolicy(
-            maximumPanelHeight: 812 - 84 - 32,
-            minimumBodyHeight: DPSize.minimumTouchTarget,
-            dividerCount: 2
-        ).bodyHeight(headerHeight: 64, bodyContentHeight: 2_000, footerHeight: 64)
-        let openRow = CalendarVisualLogic.scheduleDateRowHeight
-            + DPSpacing.small
-            + DPDateFieldLayout.expandedHeight(includesFooter: true)
-
-        #expect(openRow <= bodyHeight, "\(openRow) points of open row in \(bodyHeight) of body")
+    func theRangePanelFitsTheSmallPhoneAndDoesNotStretchTheEditor() {
+        let availableHeight: CGFloat = 568 - 20 - 32
+        let rangeHeight = DPDateFieldLayout.expandedHeight(includesFooter: true)
+        #expect(rangeHeight <= availableHeight)
+        let rowHeight = CalendarVisualLogic.scheduleDateRowHeight
+        let row = field(rowHeight: rowHeight, mode: rangeMode, expanded: true)
+        #expect(fittingSize(of: row, proposedWidth: 288).height == rowHeight)
     }
 
     /// The middle of a span has to be visible, not merely present. `accentSoft` is the tint the
@@ -639,25 +667,62 @@ struct DPDateFieldTests {
         #expect(DPDateFieldLayout.expandedHeight(includesFooter: true) < miniScreenHeight * 0.55)
 
         let rendered = fittingSize(
-            of: field(rowHeight: CalendarVisualLogic.scheduleDateRowHeight, mode: rangeMode, expanded: true),
+            of: field(rowHeight: CalendarVisualLogic.scheduleDateRowHeight, expanded: true),
             proposedWidth: 343
         )
+        #expect(rendered.height > DPDateFieldLayout.monthGridHeight())
         #expect(rendered.height < miniScreenHeight - 32)
     }
 
     // MARK: - Source contract
 
-    /// The first consumer already sits inside `fullScreenCover` → `DPModalOverlay` →
-    /// `DPModalPanel`. A popover or sheet would add a fourth layer whose backdrop tap closes the
-    /// editor rather than the calendar, so the calendar expands in place instead.
     @Test
-    func theCalendarExpandsInlineRatherThanPresentingAnotherLayer() throws {
+    func todaySharesTheHeaderInBothModesAndAddsNoSingleDateFooter() throws {
         let source = try Self.componentSource()
+        let header = try Self.declaration(named: "private var header: some View", in: source)
+        let footer = try Self.declaration(named: "private var footer: some View", in: source)
+        #expect(header.contains("todayButton"))
+        #expect(!footer.contains("todayButton"))
+        #expect(DPDateFieldLayout.headerControlSize >= DPSize.minimumTouchTarget)
+        let height = DPDateFieldLayout.headerControlSize
+            + DPDateFieldLayout.monthGridHeight() + 3 * DPDateFieldLayout.contentSpacing
+        #expect(DPDateFieldLayout.expandedHeight(includesFooter: false) == height)
 
-        #expect(source.contains("if isExpanded"))
-        for presentation in [".popover(", ".sheet(", ".fullScreenCover(", ".presentationDetents(", "DPModalOverlay("] {
-            #expect(source.contains(presentation) == false, "The field must not present \(presentation)")
+        for language in ["ko", "en"] {
+            let row = DPDateField(
+                value: .constant(value("2026-12-24")),
+                fieldName: "Date",
+                rowHeight: CalendarVisualLogic.scheduleDateRowHeight,
+                locale: Locale(identifier: language),
+                initiallyExpanded: true
+            )
+            let rendered = fittingSize(of: row.dynamicTypeSize(.large), proposedWidth: 315)
+            let openHeight = CalendarVisualLogic.scheduleDateRowHeight + DPSpacing.small + height
+            #expect(rendered.height <= openHeight + 1)
+            #expect(rendered.width <= 315)
         }
+    }
+
+    @Test
+    func onlyTheRangeUsesAnIndependentPanelAndCancelCannotCommit() throws {
+        let source = try Self.componentSource()
+        let body = try Self.declaration(named: "var body: some View", in: source)
+        let panel = try Self.declaration(named: "private var rangePanel: some View", in: source)
+        let footer = try Self.declaration(named: "private var footer: some View", in: source)
+
+        #expect(body.contains("if isExpanded, !isReadOnly, !isRange"))
+        #expect(body.contains(".fullScreenCover(isPresented: rangePresentation)"))
+        #expect(source.contains("get: { isRange && isExpanded && !isReadOnly }"))
+        #expect(panel.contains("DPModalOverlay("))
+        #expect(panel.contains("DPModalPanel("))
+        #expect(panel.contains("onDismiss: { collapse(emitFeedback: false) }"))
+        #expect(panel.contains("footer"))
+        #expect(footer.contains("datePicker.applyRange"))
+        #expect(footer.contains("collapse(emitFeedback: false)"))
+        #expect(footer.contains("confirm()"))
+        #expect(!footer.contains("value ="))
+        #expect(!source.contains(".sheet("))
+        #expect(!source.contains(".popover("))
     }
 
     /// The locked field keeps the editable box — same height, same radius, same font — and says
