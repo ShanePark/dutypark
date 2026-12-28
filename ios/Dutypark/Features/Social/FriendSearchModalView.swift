@@ -79,6 +79,9 @@ struct FriendSearchModalView: View {
                     .autocorrectionDisabled()
                     .submitLabel(.search)
                     .focused($focusedField, equals: .keyword)
+                    .onChange(of: keyword.trimmingCharacters(in: .whitespacesAndNewlines)) { _, _ in
+                        viewModel.clearSearch()
+                    }
                     .onSubmit { search() }
             }
             .padding(.horizontal, 14)

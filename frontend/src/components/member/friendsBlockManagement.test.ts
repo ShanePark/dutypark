@@ -147,6 +147,12 @@ describe('friend card actions', () => {
 })
 
 describe('friend blocking', () => {
+  it('reserves the amber accent for the family icon and strengthens destructive menu text', () => {
+    expect(friendActionMenu).toMatch(/text-dp-text-primary[^"]*hover:bg-dp-warning-soft[^>]*>\s*<UserMinus[^>]*text-dp-warning/)
+    expect(friendActionMenu).toMatch(/\.friend-menu-danger-actions\s*\{[^}]*color: color-mix\(in srgb, var\(--dp-danger\) 70%, var\(--dp-text-primary\)\)/)
+    expect(friendActionMenu).not.toMatch(/class="friend-menu-action [^"]*text-dp-danger/)
+  })
+
   it('offers block under unfriend in the kebab menu', () => {
     const unfriendAt = friendActionMenu.indexOf("friends.actions.removeFriend")
     const blockAt = friendActionMenu.indexOf("friends.block.action")

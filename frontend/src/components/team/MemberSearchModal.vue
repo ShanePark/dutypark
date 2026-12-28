@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import BaseModal from '@/components/common/BaseModal.vue'
 import { useSwal } from '@/composables/useSwal'
@@ -26,9 +26,13 @@ const { t } = useI18n()
 const MIN_KEYWORD_LENGTH = 2
 
 const searchKeyword = ref('')
+const trimmedKeyword = computed(() => searchKeyword.value.trim())
+const hasValidKeyword = computed(() => Array.from(trimmedKeyword.value).length >= MIN_KEYWORD_LENGTH)
 const searchedKeyword = ref<string | null>(null)
 const searchLoading = ref(false)
 const searchResult = ref<MemberInviteCandidateDto[]>([])
+const showResults = computed(() => !searchLoading.value && searchedKeyword.value === trimmedKeyword.value)
+const showCandidates = computed(() => showResults.value && searchResult.value.length > 0)
 const currentPage = ref(0)
 const totalPages = ref(1)
 const totalElements = ref(0)
@@ -53,13 +57,9 @@ watch(() => props.isOpen, (open) => {
 })
 
 function submitSearch() {
-  const keyword = searchKeyword.value.trim()
-  if (Array.from(keyword).length < MIN_KEYWORD_LENGTH) {
-    searchedKeyword.value = null
-    searchResult.value = []
-    return
-  }
-  searchedKeyword.value = keyword
+  if (!hasValidKeyword.value || searchLoading.value) return
+  searchResult.value = []
+  searchedKeyword.value = trimmedKeyword.value
   currentPage.value = 0
   searchMembers()
 }
@@ -78,6 +78,7 @@ async function searchMembers() {
     totalElements.value = response.data.totalElements
     totalPages.value = response.data.totalPages || 1
   } catch (error) {
+    searchedKeyword.value = null
     console.error('Failed to search members:', error)
   } finally {
     searchLoading.value = false
@@ -150,23 +151,29 @@ async function inviteMember(member: MemberInviteCandidateDto) {
           v-model="searchKeyword"
           type="text"
           :placeholder="t('team.memberSearch.searchPlaceholder')"
+          :aria-label="t('team.memberSearch.searchPlaceholder')"
+          :aria-describedby="!hasValidKeyword ? 'team-member-search-hint' : undefined"
           class="form-control-neutral flex-1"
           @keyup.enter="submitSearch"
         />
         <button
           type="button"
           @click="submitSearch"
+          :disabled="!hasValidKeyword || searchLoading"
           :aria-label="t('common.actions.search')"
-          class="m-btn m-btn-primary max-sm:min-w-11 px-4 py-2 text-dp-text-on-dark rounded-lg hover:bg-dp-surface-strong-hover transition bg-dp-surface-strong cursor-pointer flex items-center justify-center"
+          class="m-btn m-btn-primary max-sm:min-w-11 disabled:opacity-50 disabled:cursor-not-allowed px-4 py-2 text-dp-text-on-dark rounded-lg hover:bg-dp-surface-strong-hover transition bg-dp-surface-strong cursor-pointer flex items-center justify-center"
         >
           <Search class="w-5 h-5" />
         </button>
       </div>
 
-      <div v-if="searchLoading" class="flex items-center justify-center py-8">
+      <p v-if="!hasValidKeyword" id="team-member-search-hint" class="text-sm text-dp-text-secondary">
+        {{ t('team.invite.searchHint') }}
+      </p>
+      <div v-else-if="searchLoading" class="flex items-center justify-center py-8">
         <Loader2 class="w-6 h-6 animate-spin text-dp-accent" />
       </div>
-      <div v-else-if="searchResult.length > 0" class="overflow-x-auto">
+      <div v-else-if="showCandidates" class="overflow-x-auto">
         <table class="w-full">
           <thead class="bg-dp-bg-secondary">
             <tr>
@@ -195,14 +202,11 @@ async function inviteMember(member: MemberInviteCandidateDto) {
           </tbody>
         </table>
       </div>
-      <div v-else-if="searchedKeyword === null" class="text-center py-4 text-dp-text-muted">
-        {{ t('team.invite.searchHint') }}
-      </div>
-      <div v-else class="text-center py-4 text-dp-text-muted">
+      <div v-else-if="showResults" class="text-center py-4 text-dp-text-muted">
         {{ t('team.memberSearch.empty') }}
       </div>
 
-      <div v-if="searchResult.length > 0" class="space-y-2">
+      <div v-if="showCandidates" class="space-y-2">
         <div class="text-sm text-dp-text-muted">
           {{ t('team.memberSearch.pagination', { current: currentPage + 1, total: totalPages, count: totalElements }) }}
         </div>

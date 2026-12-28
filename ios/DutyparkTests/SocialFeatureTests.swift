@@ -413,6 +413,38 @@ final class SocialFeatureTests: XCTestCase {
         XCTAssertFalse(modal.contains("search(page: viewModel.searchPage"), "Paging does not read the live field")
     }
 
+    func testEditingFriendSearchClearsResultsAndPagination() async throws {
+        let repository = SocialRepositorySpy(searchPages: 3)
+        let viewModel = SocialViewModel(repository: repository)
+        await viewModel.search(keyword: "kim", page: 1)
+        viewModel.clearSearch()
+        await viewModel.showSearchPage(2)
+
+        XCTAssertTrue(viewModel.searchResults.isEmpty)
+        XCTAssertEqual(viewModel.searchPage, 0)
+        XCTAssertEqual(viewModel.searchTotalPages, 0)
+        XCTAssertEqual(viewModel.searchTotalElements, 0)
+        XCTAssertEqual(repository.searchRequests, ["kim#1"])
+        let modal = try Self.projectSource(at: "Dutypark/Features/Social/FriendSearchModalView.swift")
+        XCTAssertTrue(modal.contains(".onChange(of: keyword.trimmingCharacters(in: .whitespacesAndNewlines))"))
+    }
+
+    func testClearedFriendSearchIgnoresLateResultsAndErrors() async {
+        for pages in [0, 3] {
+            let repository = SocialRepositorySpy(searchPages: pages)
+            let haptics = DPHapticCenter()
+            let viewModel = SocialViewModel(repository: repository, haptics: haptics)
+            repository.beforeSearchResponse = { [weak viewModel] in viewModel?.clearSearch() }
+            await viewModel.search(keyword: "old", page: 1)
+
+            XCTAssertFalse(viewModel.isSearching)
+            XCTAssertNil(viewModel.searchedKeyword)
+            XCTAssertTrue(viewModel.searchResults.isEmpty)
+            XCTAssertNil(viewModel.errorKey)
+            XCTAssertNil(haptics.event)
+        }
+    }
+
     func testFriendSearchSubmitUsesThePrimaryButtonStyle() throws {
         let modal = try Self.projectSource(at: "Dutypark/Features/Social/FriendSearchModalView.swift")
         let start = try XCTUnwrap(modal.range(of: "private var searchBar: some View"))
@@ -943,6 +975,7 @@ private final class SocialRepositorySpy: SocialRepository, @unchecked Sendable {
     private var storedBlockedMemberIDs: [MemberID]
     /// Pages of one result each answered for any keyword; zero fails the search.
     private let searchPages: Int
+    @MainActor var beforeSearchResponse: (@MainActor () -> Void)?
     /// Each search request as "keyword#page".
     private var storedSearchRequests: [String] = []
 
@@ -1008,6 +1041,7 @@ private final class SocialRepositorySpy: SocialRepository, @unchecked Sendable {
 
     func search(keyword: String, page: Int, size: Int) async throws -> PageResponse<MemberPreviewDTO> {
         lock.withLock { storedSearchRequests.append("\(keyword)#\(page)") }
+        await beforeSearchResponse?()
         guard searchPages > 0 else { throw APIError.transport }
         let result = MemberPreviewDTO(
             id: MemberID(100 + page),

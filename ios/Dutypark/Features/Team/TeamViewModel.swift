@@ -1383,12 +1383,13 @@ final class TeamMemberSearchViewModel: ObservableObject {
         return trimmed.unicodeScalars.count >= minimumKeywordLength ? trimmed : nil
     }
 
-    @Published private(set) var needsLongerKeyword = true
+    var needsLongerKeyword: Bool { Self.searchableKeyword(keyword) == nil }
+    var canSearch: Bool { !isWorking && !needsLongerKeyword }
+    var showsCurrentSearch: Bool { searchedKeyword != nil && searchedKeyword == Self.searchableKeyword(keyword) }
     private var searchedKeyword: String?
 
     func search(resetPage: Bool = false) async {
         guard let query = Self.searchableKeyword(keyword) else {
-            needsLongerKeyword = true
             searchedKeyword = nil
             results = []
             currentPage = 0
@@ -1398,7 +1399,7 @@ final class TeamMemberSearchViewModel: ObservableObject {
             DPHapticCenter.shared.emit(.warning)
             return
         }
-        needsLongerKeyword = false
+        if searchedKeyword != query { results = [] }
         searchedKeyword = query
         if resetPage { currentPage = 0 }
         await load(page: currentPage, keyword: query)
