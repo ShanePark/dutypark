@@ -1585,20 +1585,25 @@ private struct DutyPatternSummary: View {
     }
 }
 
-private struct DutyPatternPausedWarning: View {
+private struct DutyPatternWarning: View {
+    let icon: String
+    let title: Text
+    let message: Text
+
     var body: some View {
         HStack(alignment: .top, spacing: DPSpacing.small) {
-            Image(systemName: "info.circle.fill")
+            Image(systemName: icon)
                 .font(.system(size: DPSize.iconSmall, weight: .semibold))
+                .foregroundStyle(DPColor.warning)
             VStack(alignment: .leading, spacing: DPSpacing.extraSmall) {
-                SettingsLocalization.text("settings.pattern.paused.title")
+                title
                     .font(DPTypography.bodyMedium)
-                SettingsLocalization.text("settings.pattern.paused.description")
+                message
                     .font(DPTypography.caption)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .foregroundStyle(DPColor.warning)
+        .foregroundStyle(DPColor.textPrimary)
         .padding(DPSpacing.compact)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(DPColor.warningSoft, in: RoundedRectangle(cornerRadius: DPRadius.standard))
@@ -1607,7 +1612,6 @@ private struct DutyPatternPausedWarning: View {
                 .stroke(DPColor.warningBorder)
         }
         .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("settings.pattern.paused.warning")
     }
 }
 
@@ -1616,12 +1620,16 @@ struct DutyPatternSelectionState {
         .monday, .tuesday, .wednesday, .thursday, .friday, .saturday, .sunday,
     ]
     private var assignments: [Weekday: DutyTypeID]
+    private let savedAssignments: [Weekday: DutyTypeID]?
+    private let savedHolidayOff: Bool?
 
     init(pattern: DutyPatternDetailsDTO?, dutyTypes: [DutyPatternDutyTypeDTO]) {
-        if let pattern {
-            assignments = Dictionary(
-                uniqueKeysWithValues: pattern.days.map { ($0.weekday, $0.dutyType.id) }
-            )
+        savedHolidayOff = pattern?.holidayOff
+        savedAssignments = pattern.map { details in
+            Dictionary(uniqueKeysWithValues: details.days.map { ($0.weekday, $0.dutyType.id) })
+        }
+        if let savedAssignments {
+            assignments = savedAssignments
         } else if let defaultDutyTypeID = dutyTypes.first?.id {
             assignments = Dictionary(
                 uniqueKeysWithValues: Self.weekdays.prefix(5).map { ($0, defaultDutyTypeID) }
@@ -1635,6 +1643,10 @@ struct DutyPatternSelectionState {
         Self.weekdays.filter { assignments[$0] != nil }
     }
 
+    func hasChanges(holidayOff: Bool) -> Bool {
+        savedAssignments != assignments || savedHolidayOff != holidayOff
+    }
+
     func isSelected(_ weekday: Weekday) -> Bool {
         assignments[weekday] != nil
     }
@@ -1645,8 +1657,7 @@ struct DutyPatternSelectionState {
 
     mutating func toggle(_ weekday: Weekday, defaultDutyTypeID: DutyTypeID?) {
         if assignments.removeValue(forKey: weekday) != nil { return }
-        guard let defaultDutyTypeID else { return }
-        assignments[weekday] = defaultDutyTypeID
+        assignments[weekday] = savedAssignments?[weekday] ?? defaultDutyTypeID
     }
 
     mutating func select(_ dutyTypeID: DutyTypeID, for weekday: Weekday) {
@@ -1701,12 +1712,28 @@ private struct DutyPatternSettingsModal: View {
     @ObservedObject var model: SettingsViewModel
     let maximumHeight: CGFloat
     let dismiss: () -> Void
-    @State private var selectionState = DutyPatternSelectionState(pattern: nil, dutyTypes: [])
-    @State private var holidayOff = true
+    @State private var selectionState: DutyPatternSelectionState
+    @State private var holidayOff: Bool
     @State private var confirmation: DutyPatternConfirmation?
     @State private var expandedWeekday: Weekday?
     private let weekdays: [Weekday] = [.monday, .tuesday, .wednesday, .thursday, .friday, .saturday, .sunday]
     private let weekdayColumns = Array(repeating: GridItem(.flexible(), spacing: DPSpacing.small), count: 4)
+
+    init(model: SettingsViewModel, maximumHeight: CGFloat, dismiss: @escaping () -> Void) {
+        self.model = model
+        self.maximumHeight = maximumHeight
+        self.dismiss = dismiss
+        _holidayOff = State(initialValue: model.dutyPattern?.pattern?.holidayOff ?? true)
+        _selectionState = State(initialValue: DutyPatternSelectionState(
+            pattern: model.dutyPattern?.pattern,
+            dutyTypes: model.dutyPattern?.dutyTypes ?? []
+        ))
+    }
+
+    private var canSave: Bool {
+        !model.isWorking && !selectionState.selectedWeekdays.isEmpty && !hasHiddenSelection
+            && selectionState.hasChanges(holidayOff: holidayOff)
+    }
 
     var body: some View {
         DPModalPanel(maximumPanelHeight: maximumHeight) {
@@ -1714,30 +1741,34 @@ private struct DutyPatternSettingsModal: View {
         } content: {
             bodyContent
         } footer: {
-            SettingsModalActions {
-                Button {
-                    dismiss()
-                } label: {
-                    SettingsLocalization.text("settings.action.cancel")
+            VStack(spacing: 0) {
+                DutyPatternWarning(
+                    icon: "exclamationmark.triangle",
+                    title: SettingsLocalization.text("settings.pattern.resetTitle"),
+                    message: SettingsLocalization.text("settings.pattern.resetNotice")
+                )
+                .padding([.horizontal, .top], DPSpacing.compact)
+                SettingsModalActions {
+                    Button {
+                        dismiss()
+                    } label: {
+                        SettingsLocalization.text("settings.action.cancel")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(DPOutlineButtonStyle())
+                    Button {
+                        confirmation = .save
+                    } label: {
+                        SettingsLocalization.text(
+                            model.dutyPattern?.pattern == nil ? "settings.action.save" : "settings.pattern.update"
+                        )
                         .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(DPPrimaryButtonStyle())
+                    .disabled(!canSave)
+                    .accessibilityIdentifier("settings.pattern.submit")
                 }
-                .buttonStyle(DPOutlineButtonStyle())
-                Button {
-                    confirmation = .save
-                } label: {
-                    SettingsLocalization.text("settings.action.save")
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(DPPrimaryButtonStyle())
-                .disabled(selectedIDs.isEmpty || hasHiddenSelection || model.isWorking)
             }
-        }
-        .onAppear {
-            holidayOff = model.dutyPattern?.pattern?.holidayOff ?? true
-            selectionState = DutyPatternSelectionState(
-                pattern: model.dutyPattern?.pattern,
-                dutyTypes: model.dutyPattern?.dutyTypes ?? []
-            )
         }
         .fullScreenCover(item: $confirmation) { requestedAction in
             DPModalOverlay(
@@ -1767,7 +1798,12 @@ private struct DutyPatternSettingsModal: View {
     private var bodyContent: some View {
         VStack(alignment: .leading, spacing: DPSpacing.medium) {
             if hasHiddenSelection {
-                DutyPatternPausedWarning()
+                DutyPatternWarning(
+                    icon: "info.circle.fill",
+                    title: SettingsLocalization.text("settings.pattern.paused.title"),
+                    message: SettingsLocalization.text("settings.pattern.paused.description")
+                )
+                .accessibilityIdentifier("settings.pattern.paused.warning")
             }
 
             LazyVGrid(columns: weekdayColumns, spacing: DPSpacing.small) {
@@ -1809,11 +1845,15 @@ private struct DutyPatternSettingsModal: View {
             }
 
             if model.dutyPattern?.pattern != nil {
-                Button { confirmation = .delete } label: {
+                Button {
+                    DPHapticCenter.shared.emit(.warning)
+                    confirmation = .delete
+                } label: {
                     Label(CalendarLocalization.text("calendar.pattern.delete"), systemImage: "trash")
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(DangerSoftButtonStyle())
+                .disabled(model.isWorking)
             }
         }
         .padding(DPSpacing.large)
@@ -1940,9 +1980,6 @@ private struct DutyPatternSettingsModal: View {
         }
     }
 
-    private var selectedIDs: [DutyTypeID] {
-        selectionState.selectedWeekdays.compactMap { selectionState.dutyTypeID(for: $0) }
-    }
     private var submittedDays: [DutyPatternDayUpdateDTO] {
         selectionState.selectedWeekdays.compactMap { weekday in
             guard let id = selectionState.dutyTypeID(for: weekday) else { return nil }

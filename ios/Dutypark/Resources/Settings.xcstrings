@@ -2502,13 +2502,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Disabling the pattern deletes every duty from today onward, including manual entries."
+            "value" : "Disabling the pattern deletes all duties from today onward (Korea time), including manual entries."
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "패턴을 해제하면 오늘 이후의 수동 입력을 포함한 모든 근무가 삭제됩니다."
+            "value" : "패턴을 해제하면 오늘(한국 시간)부터 수동으로 입력한 근무를 포함해 모든 근무가 삭제됩니다."
           }
         }
       }
@@ -2641,18 +2641,50 @@
         }
       }
     },
-    "settings.pattern.saveConfirm" : {
+    "settings.pattern.resetNotice" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Saving deletes every duty from today onward, including manual entries, and recreates them from the new weekday rules."
+            "value" : "Saving or disabling the pattern also deletes duties you entered manually."
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "패턴을 저장하면 오늘 이후의 수동 입력을 포함한 모든 근무가 삭제되고 새 요일 규칙으로 다시 등록됩니다."
+            "value" : "패턴을 저장하거나 해제하면 수동으로 입력한 근무도 모두 삭제됩니다."
+          }
+        }
+      }
+    },
+    "settings.pattern.resetTitle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All duties from today will be reset"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘부터 모든 근무 초기화"
+          }
+        }
+      }
+    },
+    "settings.pattern.saveConfirm" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saving deletes all duties from today onward (Korea time), including manual entries. The new pattern fills the dates when you open the calendar."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "패턴을 저장하면 오늘(한국 시간)부터 수동으로 입력한 근무를 포함해 모든 근무가 삭제됩니다. 이후 달력을 열면 새 요일 규칙에 따라 근무가 등록됩니다."
           }
         }
       }
@@ -2749,6 +2781,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "팀에 소속된 회원만 기본 근무 패턴을 설정할 수 있습니다."
+          }
+        }
+      }
+    },
+    "settings.pattern.update" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Update pattern"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "패턴 변경"
           }
         }
       }

@@ -568,7 +568,8 @@
   "member.dutyPattern.actions.update": {
     "ko": "패턴 변경",
     "en": "Update pattern",
-    "web": ["member.dutyPattern.actions.update"]
+    "web": ["member.dutyPattern.actions.update"],
+    "ios": ["Settings/settings.pattern.update"]
   },
   "member.dutyPattern.automatic": {
     "ko": "요일별로 선택",
@@ -576,8 +577,8 @@
     "web": ["member.dutyPattern.automatic"]
   },
   "member.dutyPattern.description": {
-    "ko": "달력을 조회하면 비어 있는 날짜가 반복 요일에 맞춰 자동 등록됩니다. 패턴을 변경하거나 해제하면 오늘 이후 근무는 수동 입력을 포함해 모두 새 규칙에 맞게 초기화됩니다.",
-    "en": "Opening the calendar automatically saves missing dates from your recurring weekdays. Changing or disabling the pattern resets every duty from today, including manual entries.",
+    "ko": "달력을 조회하면 비어 있는 날짜가 반복 요일에 맞춰 자동 등록됩니다.",
+    "en": "When you open the calendar, empty dates are filled in using your weekly pattern.",
     "web": ["member.dutyPattern.description"]
   },
   "member.dutyPattern.dutyType": {
@@ -611,8 +612,8 @@
     "web": ["member.dutyPattern.messages.deleteAction"]
   },
   "member.dutyPattern.messages.deleteConfirm": {
-    "ko": "패턴을 해제하면 오늘 이후의 수동 입력을 포함한 모든 근무가 삭제됩니다.",
-    "en": "Disabling the pattern deletes every duty from today onward, including manual entries.",
+    "ko": "패턴을 해제하면 오늘(한국 시간)부터 수동으로 입력한 근무를 포함해 모든 근무가 삭제됩니다.",
+    "en": "Disabling the pattern deletes all duties from today onward (Korea time), including manual entries.",
     "web": ["member.dutyPattern.messages.deleteConfirm"],
     "ios": ["Settings/settings.pattern.deleteConfirm"]
   },
@@ -640,8 +641,8 @@
     "ios": ["Settings/settings.pattern.loadFailed"]
   },
   "member.dutyPattern.messages.saveConfirm": {
-    "ko": "패턴을 저장하면 오늘 이후의 수동 입력을 포함한 모든 근무가 삭제되고 새 요일 규칙으로 다시 등록됩니다.",
-    "en": "Saving deletes every duty from today onward, including manual entries, and recreates them from the new weekday rules.",
+    "ko": "패턴을 저장하면 오늘(한국 시간)부터 수동으로 입력한 근무를 포함해 모든 근무가 삭제됩니다. 이후 달력을 열면 새 요일 규칙에 따라 근무가 등록됩니다.",
+    "en": "Saving deletes all duties from today onward (Korea time), including manual entries. The new pattern fills the dates when you open the calendar.",
     "web": ["member.dutyPattern.messages.saveConfirm"],
     "ios": ["Settings/settings.pattern.saveConfirm"]
   },
@@ -683,6 +684,18 @@
     "en": "Some weekdays are temporarily paused.",
     "web": ["member.dutyPattern.paused.title"],
     "ios": ["Settings/settings.pattern.paused.title"]
+  },
+  "member.dutyPattern.resetWarning": {
+    "ko": "패턴을 저장하거나 해제하면 수동으로 입력한 근무도 모두 삭제됩니다.",
+    "en": "Saving or disabling the pattern also deletes duties you entered manually.",
+    "web": ["member.dutyPattern.resetWarning"],
+    "ios": ["Settings/settings.pattern.resetNotice"]
+  },
+  "member.dutyPattern.resetWarningTitle": {
+    "ko": "오늘부터 모든 근무 초기화",
+    "en": "All duties from today will be reset",
+    "web": ["member.dutyPattern.resetWarningTitle"],
+    "ios": ["Settings/settings.pattern.resetTitle"]
   },
   "member.dutyPattern.sectionTitle": {
     "ko": "기본 근무 패턴",

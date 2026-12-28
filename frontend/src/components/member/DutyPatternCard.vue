@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { CalendarDays, CalendarPlus, ChevronRight, Info, Loader2, RotateCcw, X } from '@lucide/vue'
+import { AlertTriangle, CalendarDays, CalendarPlus, ChevronRight, Info, Loader2, RotateCcw, X } from '@lucide/vue'
 import { dutyApi } from '@/api/duty'
 import { useSwal } from '@/composables/useSwal'
 import type { DutyPatternDutyTypeDto, DutyPatternWeekday, MyDutyPatternDto } from '@/types'
@@ -35,6 +35,13 @@ const visibleDutyTypeIds = computed(() => new Set(response.value?.dutyTypes.map(
 const applicationPaused = computed(() => assignments.value.some(
   (assignment) => !visibleDutyTypeIds.value.has(assignment.dutyTypeId),
 ))
+const hasPatternChanges = computed(() => {
+  const saved = pattern.value
+  if (!saved || saved.holidayOff !== holidayOff.value || saved.days.length !== assignments.value.length) return true
+  return saved.days.some(({ weekday, dutyType }) =>
+    assignments.value.find(item => item.weekday === weekday)?.dutyTypeId !== dutyType.id,
+  )
+})
 const patternPaused = computed(() => pattern.value?.days.some(
   (day) => !visibleDutyTypeIds.value.has(day.dutyType.id),
 ) ?? false)
@@ -88,7 +95,7 @@ function toggleWeekday(day: DutyPatternWeekday) {
   assignments.value = toggleDutyPatternWeekday(
     assignments.value,
     day,
-    response.value?.dutyTypes[0]?.id ?? null,
+    pattern.value?.days.find(item => item.weekday === day)?.dutyType.id ?? response.value?.dutyTypes[0]?.id ?? null,
   )
 }
 
@@ -101,6 +108,7 @@ function dutyTypeOptions(assignment: DutyPatternAssignment): DutyPatternDutyType
 }
 
 async function savePattern() {
+  if (saving.value || !hasPatternChanges.value) return
   if (!configurable.value || assignments.value.length === 0) {
     showError(t('member.dutyPattern.validation.weekdayRequired'))
     return
@@ -292,6 +300,7 @@ onMounted(loadPattern)
           type="button"
           class="p-1.5 rounded-full hover-close-btn cursor-pointer text-dp-text-muted"
           :disabled="saving"
+          :aria-label="t('common.actions.close')"
           @click="closeModal"
         >
           <X class="w-5 h-5" />
@@ -384,6 +393,7 @@ onMounted(loadPattern)
           type="button"
           :disabled="saving"
           class="w-full min-h-11 px-4 py-2 rounded-lg border font-medium flex items-center justify-center gap-2 transition cursor-pointer disabled:opacity-50 border-dp-danger-border text-dp-danger hover:bg-dp-danger-soft"
+          aria-describedby="duty-pattern-reset-warning"
           @click="removePattern"
         >
           <RotateCcw class="w-4 h-4" />
@@ -391,26 +401,39 @@ onMounted(loadPattern)
         </button>
       </div>
 
-      <div class="modal-actions modal-footer-safe">
-        <button
-          type="button"
-          :disabled="saving"
-          class="flex-1 px-4 py-3 sm:py-2 min-h-11 rounded-lg font-medium hover-interactive cursor-pointer disabled:opacity-50"
-          :style="{ backgroundColor: 'var(--dp-bg-hover)', color: 'var(--dp-text-primary)' }"
-          @click="closeModal"
+      <footer class="modal-footer-safe shrink-0 border-t border-dp-border-primary px-4 pt-3 pb-4">
+        <div
+          id="duty-pattern-reset-warning"
+          class="mb-3 flex items-start gap-2 rounded-lg border border-dp-warning-border bg-dp-warning-soft p-3 text-sm leading-5 break-keep text-amber-900 dark:text-amber-100"
         >
-          {{ t('common.actions.close') }}
-        </button>
-        <button
-          type="button"
-          :disabled="saving || assignments.length === 0 || applicationPaused"
-          class="flex-1 px-4 py-3 sm:py-2 min-h-11 bg-dp-accent hover:bg-dp-accent-hover rounded-lg text-dp-text-on-dark font-medium transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer"
-          @click="savePattern"
-        >
-          <Loader2 v-if="saving" class="w-4 h-4 animate-spin" />
-          {{ hasPattern ? t('member.dutyPattern.actions.update') : t('member.dutyPattern.actions.save') }}
-        </button>
-      </div>
+          <AlertTriangle class="mt-0.5 h-4 w-4 shrink-0 text-dp-warning-hover" aria-hidden="true" />
+          <div>
+            <p class="mb-1 font-semibold">{{ t('member.dutyPattern.resetWarningTitle') }}</p>
+            <p>{{ t('member.dutyPattern.resetWarning') }}</p>
+          </div>
+        </div>
+        <div class="flex gap-2">
+          <button
+            type="button"
+            :disabled="saving"
+            class="flex-1 px-4 py-3 sm:py-2 min-h-11 rounded-lg font-medium hover-interactive cursor-pointer disabled:opacity-50"
+            :style="{ backgroundColor: 'var(--dp-bg-hover)', color: 'var(--dp-text-primary)' }"
+            @click="closeModal"
+          >
+            {{ t('common.actions.close') }}
+          </button>
+          <button
+            type="button"
+            :disabled="saving || assignments.length === 0 || applicationPaused || !hasPatternChanges"
+            aria-describedby="duty-pattern-reset-warning"
+            class="flex-1 px-4 py-3 sm:py-2 min-h-11 bg-dp-accent hover:bg-dp-accent-hover rounded-lg text-dp-text-on-dark font-medium transition disabled:bg-dp-bg-hover disabled:text-dp-text-secondary disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer"
+            @click="savePattern"
+          >
+            <Loader2 v-if="saving" class="w-4 h-4 animate-spin" />
+            {{ hasPattern ? t('member.dutyPattern.actions.update') : t('member.dutyPattern.actions.save') }}
+          </button>
+        </div>
+      </footer>
     </BaseModal>
   </section>
 </template>

@@ -52,7 +52,7 @@ final class DutyPatternHiddenSelectionParityUITests: XCTestCase {
 
         let hiddenDutyType = app.buttons["일: 야간, 숨김"]
         XCTAssertTrue(hiddenDutyType.waitForExistence(timeout: 10))
-        let saveButton = app.buttons["저장"].firstMatch
+        let saveButton = app.buttons["settings.pattern.submit"].firstMatch
         XCTAssertTrue(saveButton.waitForExistence(timeout: 10))
         XCTAssertFalse(saveButton.isEnabled)
 
