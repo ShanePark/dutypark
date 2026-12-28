@@ -12,6 +12,7 @@ const emit = defineEmits<{
 const notificationStore = useNotificationStore()
 const authStore = useAuthStore()
 const { t } = useI18n()
+const bellRef = ref<HTMLButtonElement | null>(null)
 const isDropdownVisible = ref(false)
 let shouldMarkAllReadOnClose = false
 
@@ -41,6 +42,7 @@ function closeDropdown() {
   if (isDropdownVisible.value) {
     isDropdownVisible.value = false
     emit('toggle', false)
+    bellRef.value?.focus({ preventScroll: true })
   }
 
   // An admin acting as a managed account must not mark the member's notifications read.
@@ -79,7 +81,10 @@ onUnmounted(() => {
 
 <template>
   <button
+    ref="bellRef"
     type="button"
+    aria-haspopup="dialog"
+    :aria-expanded="isDropdownVisible"
     class="notification-bell cursor-pointer relative p-2 rounded-full transition-all duration-150 min-h-[44px] min-w-[44px] flex items-center justify-center"
     @click="toggleDropdown"
     :aria-label="t('notifications.common.ariaLabel')"

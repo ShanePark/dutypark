@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick, reactive, ref } from 'vue'
-import { findHostNode, findHostNodes, hostText, mountHostWithBody, triggerHost } from '@/test/hostRenderer'
+import { findHostNode, findHostNodes, hostFocusedNode, hostText, mountHostWithBody, triggerHost } from '@/test/hostRenderer'
 
 const mocks = vi.hoisted(() => ({
   navigateToNotification: vi.fn(),
@@ -22,6 +22,7 @@ vi.mock('vue-i18n', async original => ({
 vi.mock('vue-router', () => ({ useRouter: () => ({ push: mocks.push }) }))
 vi.mock('@/stores/notification', () => ({ useNotificationStore: () => store }))
 vi.mock('@/stores/auth', () => ({ useAuthStore: () => ({ isImpersonating: false }) }))
+vi.mock('@/composables/useModalFocus', () => ({ useModalFocus: vi.fn() }))
 vi.mock('@/composables/useNotificationNavigation', () => ({
   useNotificationNavigation: () => ({ navigateToNotification: mocks.navigateToNotification }),
 }))
@@ -58,12 +59,42 @@ beforeEach(() => {
 })
 afterEach(() => {
   apps.splice(0).forEach(app => app.unmount())
+  vi.unstubAllGlobals()
   vi.useRealTimers()
   if (originalTimezone === undefined) delete process.env.TZ
   else process.env.TZ = originalTimezone
 })
 
 describe('NotificationDropdown', () => {
+  it('focuses the first action in the dialog and closes on Escape', async () => {
+    const onClose = vi.fn()
+    const { body, app } = mountHostWithBody(NotificationDropdown, { visible: true, onClose })
+    apps.push(app)
+    await nextTick()
+    const dialog = findHostNode(body, node => node.props.role === 'dialog')!
+    expect(dialog).toBeTruthy()
+    const buttons = findHostNodes(dialog, node => node.type === 'button')
+    expect(hostFocusedNode()).toBe(buttons[0])
+    triggerHost(dialog, 'onKeydown', { key: 'Escape', stopPropagation: vi.fn(), preventDefault: vi.fn() })
+    expect(onClose).toHaveBeenCalledOnce()
+  })
+
+  it('skips the disabled read action when opening with no unread items', async () => {
+    store.recentNotifications = [{ ...notification('read'), isRead: true }]
+    const body = await mount()
+    expect(hostFocusedNode()).toBe(findHostNode(body, node => node.type === 'button' && hostText(node).includes('message')))
+  })
+
+  it('moves focus before the read action becomes disabled', async () => {
+    const body = await mount()
+    const buttons = findHostNodes(body, node => node.type === 'button')
+    vi.stubGlobal('document', { get activeElement() { return hostFocusedNode() } })
+    expect(hostFocusedNode()).toBe(buttons[0])
+    store.recentNotifications = [{ ...notification('invite', 'TEAM_INVITE_RECEIVED'), isRead: true }]
+    await nextTick()
+    expect(hostFocusedNode() === buttons[1]).toBe(true)
+  })
+
   it('renders team invitation actions without nesting buttons inside a button', async () => {
     const body = await mount()
 

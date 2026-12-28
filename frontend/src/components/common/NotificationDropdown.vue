@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, shallowRef, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { CheckCheck, ChevronRight } from '@lucide/vue'
@@ -8,6 +8,7 @@ import relativeTime from 'dayjs/plugin/relativeTime'
 import 'dayjs/locale/ko'
 import { useNotificationStore } from '@/stores/notification'
 import { useAuthStore } from '@/stores/auth'
+import { useModalFocus } from '@/composables/useModalFocus'
 import { useNotificationNavigation } from '@/composables/useNotificationNavigation'
 import type { NotificationDto } from '@/types'
 import NotificationAvatar from '@/components/common/NotificationAvatar.vue'
@@ -45,6 +46,28 @@ const displayNotifications = computed(() => {
 
 const hasUnreadInDropdown = computed(() => {
   return displayNotifications.value.some(n => !n.isRead)
+})
+
+const panel = ref<HTMLElement | null>(null)
+const markAll = shallowRef<HTMLButtonElement | null>(null)
+const rows = ref<HTMLButtonElement[]>([])
+const viewAll = ref<HTMLButtonElement | null>(null)
+
+useModalFocus(panel, { manageFocus: false })
+
+watch([panel, () => notificationStore.isLoading], ([dialog, loading]) => {
+  if (!dialog) return
+  const firstAction = hasUnreadInDropdown.value ? markAll.value : rows.value[0] ?? viewAll.value
+  const target = loading ? dialog : firstAction
+  target?.focus({ preventScroll: true })
+}, { flush: 'post' })
+
+// Transfer focus before the read action is disabled and the browser drops focus.
+watch(hasUnreadInDropdown, (unread) => {
+  if (!unread && markAll.value && document.activeElement === markAll.value) {
+    const target = rows.value[0] ?? viewAll.value
+    target?.focus()
+  }
 })
 
 function formatTimeAgo(dateString: string): string {
@@ -109,16 +132,21 @@ function handleOverlayClick() {
     <Transition name="dropdown">
       <div
         v-if="visible"
-        :class="[
-          'notification-dropdown fixed right-4 sm:right-4 md:right-auto md:left-1/2 md:translate-x-[min(calc(50vw-12rem),8rem)] w-[calc(100vw-2rem)] sm:w-96 max-w-96 rounded-lg z-50 overflow-hidden',
-          authStore.isImpersonating ? 'top-[6.5rem]' : 'top-16'
-        ]"
+        ref="panel"
+        role="dialog"
+        aria-modal="true"
+        :aria-label="t('notifications.dropdown.title')"
+        tabindex="-1"
+        class="notification-dropdown fixed flex flex-col rounded-lg z-50 overflow-hidden"
+        :class="{ 'notification-dropdown--impersonating': authStore.isImpersonating }"
+        @keydown.esc.stop="emit('close')"
         @click.stop
       >
-      <div class="notification-dropdown-header flex items-center justify-between px-4 py-3">
+      <div class="notification-dropdown-header shrink-0 flex items-center justify-between px-4 py-3">
         <h3 class="text-sm font-semibold">{{ t('notifications.dropdown.title') }}</h3>
         <button
           type="button"
+          ref="markAll"
           class="notification-mark-all-btn cursor-pointer flex items-center gap-1 text-xs px-2 py-1.5 rounded transition-all duration-150"
           :disabled="!hasUnreadInDropdown"
           @click="handleMarkAllAsRead"
@@ -128,7 +156,7 @@ function handleOverlayClick() {
         </button>
       </div>
 
-      <div class="notification-dropdown-body max-h-80 overflow-y-auto">
+      <div class="notification-dropdown-body min-h-0 max-h-80 overflow-y-auto">
         <div v-if="notificationStore.isLoading" class="p-4 text-center">
           <span class="notification-loading-text text-sm">{{ t('notifications.common.loading') }}</span>
         </div>
@@ -159,6 +187,7 @@ function handleOverlayClick() {
                    invitation buttons below remain siblings instead of nested buttons. -->
               <button
                 type="button"
+                ref="rows"
                 class="notification-item-button cursor-pointer block w-full text-left"
                 @click="handleNotificationClick(notification)"
               >
@@ -190,9 +219,10 @@ function handleOverlayClick() {
         </template>
       </div>
 
-      <div class="notification-dropdown-footer px-4 py-2.5">
+      <div class="notification-dropdown-footer shrink-0 px-4 py-2.5">
         <button
           type="button"
+          ref="viewAll"
           class="notification-view-all-btn cursor-pointer w-full flex items-center justify-center gap-1 text-sm py-2 rounded transition-all duration-150"
           @click="handleViewAll"
         >
@@ -219,9 +249,26 @@ function handleOverlayClick() {
 }
 
 .notification-dropdown {
+  --panel-top: 4rem;
+  --panel-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+  top: var(--panel-top);
+  /* Align to the header's centered 56rem container, keeping a 1rem gutter. */
+  right: max(1rem, calc(50% - 27rem));
+  width: min(24rem, calc(100% - 2rem));
+  max-height: calc(100dvh - var(--panel-top) - var(--panel-bottom));
   background-color: var(--dp-bg-card);
   border: 1px solid var(--dp-border-secondary);
   box-shadow: var(--dp-shadow-dropdown);
+}
+
+.notification-dropdown--impersonating {
+  --panel-top: 6.5rem;
+}
+
+@media (min-width: 640px) {
+  .notification-dropdown {
+    --panel-bottom: 6rem;
+  }
 }
 
 :global(.dark .notification-dropdown) {

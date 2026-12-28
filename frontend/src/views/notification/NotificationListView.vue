@@ -479,13 +479,9 @@ watch(
   color: var(--dp-text-secondary);
 }
 
-.notification-list-item-time {
-  color: var(--dp-text-muted);
-}
-
+.notification-list-item-time,
 .notification-list-item-date {
-  color: var(--dp-text-muted);
-  opacity: 0.7;
+  color: var(--dp-text-secondary);
 }
 
 .notification-unread-dot {
@@ -501,6 +497,23 @@ watch(
 .notification-list-item:hover .notification-delete-icon-btn,
 .notification-delete-icon-btn:focus-visible {
   opacity: 1;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .notification-delete-icon-btn {
+    opacity: 1;
+    width: 44px;
+    height: 44px;
+    top: 4px;
+    right: 8px;
+    display: grid;
+    place-items: center;
+  }
+
+  .notification-list-item-title {
+    min-height: 26px;
+    padding-right: 40px;
+  }
 }
 
 .notification-item-button::after {

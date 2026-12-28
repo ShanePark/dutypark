@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick, reactive } from 'vue'
-import { findHostNode, mountHost, triggerHost } from '@/test/hostRenderer'
+import { findHostNode, hostFocusedNode, mountHost, triggerHost } from '@/test/hostRenderer'
 
 const notificationStore = reactive({
   hasUnread: true,
@@ -47,6 +47,20 @@ beforeEach(() => {
 afterEach(() => { apps.splice(0).forEach(app => app.unmount()) })
 
 describe('NotificationBell close policy', () => {
+  it('reports the dialog state and restores focus to the bell on close', async () => {
+    const { root, app } = mountHost(NotificationBell)
+    apps.push(app)
+    const bell = findHostNode(root, node => node.type === 'button')!
+    expect(bell.props['aria-haspopup']).toBe('dialog')
+    triggerHost(bell, 'onClick')
+    await settle()
+    expect(bell.props['aria-expanded']).toBe(true)
+    triggerHost(bell, 'onClick')
+    await settle()
+    expect(bell.props['aria-expanded']).toBe(false)
+    expect(hostFocusedNode()).toBe(bell)
+  })
+
   it('marks every notification read on close in the member own session', async () => {
     await openThenClose()
     expect(notificationStore.markAllAsRead).toHaveBeenCalledTimes(1)

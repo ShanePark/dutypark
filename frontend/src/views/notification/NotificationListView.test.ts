@@ -154,6 +154,17 @@ describe('notification list states and dates', () => {
     expect(findHostNode(root, node => node.props.role === 'alert')).toBeNull()
   })
 
+  it('keeps both timestamps at full secondary text contrast', () => {
+    expect(source).toMatch(/\.notification-list-item-time,\s*\.notification-list-item-date\s*\{\s*color: var\(--dp-text-secondary\);\s*\}/)
+  })
+
+  it('exposes a full-size delete target without requiring hover on touch screens', () => {
+    const touch = source.match(/@media \(hover: none\), \(pointer: coarse\)\s*\{\s*\.notification-delete-icon-btn\s*\{([^}]+)/)?.[1]
+    expect(touch).toContain('opacity: 1')
+    expect(touch).toContain('width: 44px')
+    expect(touch).toContain('height: 44px')
+  })
+
   it('formats the absolute date with the shared display format', async () => {
     mocks.getNotifications.mockResolvedValue(page([notification('a', false)]))
     const root = await mount()
