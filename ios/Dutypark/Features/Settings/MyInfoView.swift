@@ -14,6 +14,36 @@ nonisolated struct MyInfoAccountActionVisibility {
     }
 }
 
+nonisolated enum AppleLinkFailure: Equatable {
+    case unavailable
+    case retry(String)
+
+    init?(_ error: Error) {
+        switch error {
+        case let apple as AppleSignInError:
+            switch apple {
+            case .configurationUnavailable: self = .unavailable
+            case .providerUnavailable, .invalidCredential, .stateMismatch: self = .retry(error.localizedDescription)
+            case .cancelled: return nil
+            }
+        case let api as APIError:
+            switch api {
+            case .transport:
+                self = .retry(error.localizedDescription)
+            case .server(_, let code), .serverWithDetails(_, let code, _):
+                switch code {
+                case "auth.apple.configurationUnavailable": self = .unavailable
+                case "auth.apple.provider.unavailable", "auth.apple.credential.invalid":
+                    self = .retry(error.localizedDescription)
+                default: return nil
+                }
+            default: return nil
+            }
+        default: return nil
+        }
+    }
+}
+
 /// Account-owned settings. Preferences that are not tied to the account identity stay in
 /// `SettingsView`.
 struct MyInfoView: View {
@@ -48,6 +78,7 @@ struct MyInfoView: View {
     @State private var isUnlinking: OAuthProvider?
     @State private var socialManagementPresentation: SettingsSocialManagementPresentation?
     @State private var socialAction = SettingsDestructiveActionGate()
+    @State private var appleLinkFailure: AppleLinkFailure?
     @State private var oauthNoticeMessage: String?
     @State private var photoNoticeMessage: String?
     private let onProfilePhotoChanged: () -> Void
@@ -838,10 +869,21 @@ struct MyInfoView: View {
                 .naver,
                 connected: model.member?.naverId != nil
             )
-            socialRow(
-                .apple,
-                connected: model.member?.appleId != nil
-            )
+            if model.member?.appleId == nil, appleLinkFailure == .unavailable {
+                HStack(spacing: DPSpacing.compact) {
+                    Image(systemName: "apple.logo")
+                        .accessibilityHidden(true)
+                    SettingsLocalization.text("settings.social.appleUnavailable")
+                        .font(DPTypography.caption)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .foregroundStyle(DPColor.textSecondary)
+                .padding(DPSpacing.compact)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(DPColor.backgroundSecondary, in: RoundedRectangle(cornerRadius: DPRadius.standard))
+            } else {
+                socialRow(.apple, connected: model.member?.appleId != nil)
+            }
         }
     }
 
@@ -990,9 +1032,17 @@ struct MyInfoView: View {
                 .background(socialProviderColor(provider))
                 .clipShape(RoundedRectangle(cornerRadius: DPRadius.small))
                 .accessibilityHidden(true)
-            Text(SettingsSocialManagementPolicy.providerName(provider))
-                .font(DPTypography.bodyMedium)
-                .foregroundStyle(DPColor.textPrimary)
+            VStack(alignment: .leading, spacing: DPSpacing.extraSmall) {
+                Text(SettingsSocialManagementPolicy.providerName(provider))
+                    .font(DPTypography.bodyMedium)
+                    .foregroundStyle(DPColor.textPrimary)
+                if provider == .apple, !connected, case let .retry(message) = appleLinkFailure {
+                    Text(verbatim: message)
+                        .font(DPTypography.caption)
+                        .foregroundStyle(DPColor.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
             Spacer(minLength: DPSpacing.small)
             switch SettingsSocialRowAction.resolve(isConnected: connected) {
             case .manage:
@@ -1027,10 +1077,14 @@ struct MyInfoView: View {
                         if isLinking == provider {
                             ProgressView()
                                 .tint(DPColor.accent)
+                            SettingsLocalization.text("settings.social.linking")
+                        } else if provider == .apple, case .retry = appleLinkFailure {
+                            Image(systemName: "arrow.clockwise")
+                            SettingsLocalization.text("settings.action.retry")
                         } else {
                             Image(systemName: "link.badge.plus")
+                            SettingsLocalization.text("settings.social.connect")
                         }
-                        SettingsLocalization.text("settings.social.connect")
                     }
                     .fixedSize()
                 }
@@ -1085,6 +1139,7 @@ struct MyInfoView: View {
         }
         do {
             if provider == .apple {
+                appleLinkFailure = nil
                 try await appleSignInClient.link()
             } else {
                 try await oauthClient.link(provider: provider)
@@ -1098,8 +1153,12 @@ struct MyInfoView: View {
         } catch AppleSignInError.cancelled {
             return
         } catch {
-            oauthNoticeMessage = error.localizedDescription
-            model.noticeIsError = true
+            if provider == .apple, let failure = AppleLinkFailure(error) {
+                appleLinkFailure = failure
+            } else {
+                oauthNoticeMessage = error.localizedDescription
+                model.noticeIsError = true
+            }
             DPHapticCenter.shared.emit(.error)
         }
     }

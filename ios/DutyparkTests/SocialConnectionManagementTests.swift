@@ -69,6 +69,30 @@ struct SocialConnectionManagementTests {
     }
 
     @Test
+    func appleLinkConfigurationFailuresReplaceTheConnectAction() {
+        #expect(AppleLinkFailure(AppleSignInError.configurationUnavailable) == .unavailable)
+        let error = APIError.server(status: 503, code: "auth.apple.configurationUnavailable")
+        #expect(AppleLinkFailure(error) == .unavailable)
+    }
+
+    @Test
+    func appleLinkRetryIsLimitedToRecoverableErrors() {
+        let recoverable: [Error] = [
+            AppleSignInError.providerUnavailable,
+            AppleSignInError.invalidCredential,
+            APIError.transport,
+            APIError.serverWithDetails(
+                status: 503, code: "auth.apple.provider.unavailable", details: .init(remainingAttempts: nil)
+            )
+        ]
+        for error in recoverable {
+            #expect(AppleLinkFailure(error) == .retry(error.localizedDescription))
+        }
+        #expect(AppleLinkFailure(AppleSignInError.cancelled) == nil)
+        #expect(AppleLinkFailure(APIError.server(status: 409, code: "auth.apple.accountMismatch")) == nil)
+    }
+
+    @Test
     func settingsRowOffersManagementOnlyForConnectedProviders() {
         #expect(SettingsSocialRowAction.resolve(isConnected: true) == .manage)
         #expect(SettingsSocialRowAction.resolve(isConnected: false) == .connect)

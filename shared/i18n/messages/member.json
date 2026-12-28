@@ -1341,6 +1341,16 @@
     "en": "Couldn't connect your Apple account.",
     "web": ["member.sso.apple.linkFailed"]
   },
+  "member.sso.apple.preparationFailed": {
+    "ko": "Apple 인증을 시작하지 못했습니다.",
+    "en": "Couldn't start Apple authorization.",
+    "web": ["member.sso.apple.preparationFailed"]
+  },
+  "member.sso.apple.preparingLabel": {
+    "ko": "준비 중",
+    "en": "Preparing",
+    "web": ["member.sso.apple.preparingLabel"]
+  },
   "member.sso.apple.providerUnavailable": {
     "ko": "Apple 인증을 시작할 수 없습니다. 잠시 후 다시 시도해 주세요.",
     "en": "Couldn't start Apple authorization. Please try again later.",
@@ -1356,15 +1366,26 @@
     "en": "Apple account connected",
     "web": ["member.sso.apple.refreshFailedTitle"]
   },
-  "member.sso.apple.retry": {
-    "ko": "Apple 인증 다시 준비",
-    "en": "Prepare Apple authorization again",
-    "web": ["member.sso.apple.retry"]
-  },
   "member.sso.apple.retrying": {
-    "ko": "Apple 인증 준비 중…",
+    "ko": "Apple 인증을 준비하고 있습니다.",
     "en": "Preparing Apple authorization…",
     "web": ["member.sso.apple.retrying"]
+  },
+  "member.sso.apple.temporaryErrorLabel": {
+    "ko": "일시적 오류",
+    "en": "Temporary error",
+    "web": ["member.sso.apple.temporaryErrorLabel"]
+  },
+  "member.sso.apple.unavailable": {
+    "ko": "이 환경에서는 Apple 연결을 사용할 수 없습니다.",
+    "en": "Apple account linking is unavailable in this environment.",
+    "web": ["member.sso.apple.unavailable"],
+    "ios": ["Settings/settings.social.appleUnavailable"]
+  },
+  "member.sso.apple.unavailableLabel": {
+    "ko": "연결 불가",
+    "en": "Unavailable",
+    "web": ["member.sso.apple.unavailableLabel"]
   },
   "member.sso.connect": {
     "ko": "연결",
@@ -1380,7 +1401,8 @@
   "member.sso.connecting": {
     "ko": "연결 중…",
     "en": "Connecting…",
-    "web": ["member.sso.connecting"]
+    "web": ["member.sso.connecting"],
+    "ios": ["Settings/settings.social.linking"]
   },
   "member.sso.linkSuccess": {
     "ko": "{provider} 계정이 연결되었습니다.",
