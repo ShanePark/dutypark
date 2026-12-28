@@ -2,7 +2,7 @@
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { Loader2, SearchX, Users, X } from '@lucide/vue'
+import { Loader2, Users, X } from '@lucide/vue'
 import { useAuthStore } from '@/stores/auth'
 import adminMembersApi from '@/api/adminMembers'
 import { authApi } from '@/api/auth'
@@ -357,7 +357,7 @@ onUnmounted(() => {
     />
 
     <div class="rounded-xl bg-dp-bg-card border border-dp-border-primary">
-      <div class="p-4 border-b border-dp-border-primary">
+      <div class="p-4 max-sm:py-2 border-b border-dp-border-primary">
         <div class="flex items-center justify-between gap-2 mb-3">
           <h2 class="text-lg font-semibold text-dp-text-primary">{{ t('admin.dashboard.title') }}</h2>
           <Loader2 v-if="isListLoading && hasLoadedList" class="w-4 h-4 animate-spin text-dp-text-muted" :aria-label="t('common.states.loading')" />
@@ -380,7 +380,8 @@ onUnmounted(() => {
       />
       <EmptyState
         v-else-if="!members.length"
-        :icon="filtered ? SearchX : Users"
+        :icon="filtered ? undefined : Users"
+        :class="filtered ? 'py-2! gap-1!' : undefined"
         :title="filtered ? t('admin.dashboard.empty.filteredTitle') : t('admin.dashboard.empty.title')"
         :description="filtered ? t('admin.dashboard.empty.filteredDescription') : undefined"
         :action-label="filtered ? t('admin.dashboard.filters.clear') : undefined"

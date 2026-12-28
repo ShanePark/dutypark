@@ -1104,7 +1104,7 @@
   "team.view.createTeam.checkButton": {
     "ko": "중복 확인",
     "en": "Check availability",
-    "web": ["team.view.createTeam.checkButton"],
+    "web": ["admin.teamList.modal.checkButton", "team.view.createTeam.checkButton"],
     "ios": ["Team/team.create.checkName"]
   },
   "team.view.createTeam.createButton": {

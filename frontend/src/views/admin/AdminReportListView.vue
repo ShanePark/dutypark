@@ -344,12 +344,12 @@ onMounted(() => {
               {{ t('admin.reports.count', { filter: t(activeFilterLabelKey), count: totalElements }) }}
             </p>
           </div>
-          <div class="flex flex-wrap gap-2" role="group" :aria-label="t('admin.reports.filtersLabel')">
+          <div class="grid grid-cols-6 gap-2 min-[30rem]:flex min-[30rem]:flex-wrap" role="group" :aria-label="t('admin.reports.filtersLabel')">
             <button
               v-for="option in STATUS_FILTERS"
               :key="option.value"
               type="button"
-              class="min-h-9 px-3 py-1.5 text-sm font-medium rounded-lg transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-accent-ring"
+              class="col-span-2 nth-[n+4]:col-span-3 min-h-11 px-1 min-[30rem]:min-h-9 min-[30rem]:px-3 py-1.5 text-sm font-medium rounded-lg transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-accent-ring"
               :class="listState.status === option.value
                 ? 'bg-dp-surface-strong text-dp-text-on-dark'
                 : 'bg-dp-bg-tertiary text-dp-text-secondary hover-interactive'"

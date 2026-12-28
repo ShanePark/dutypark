@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { computed, ref, onMounted } from 'vue'
+import { computed, ref, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/stores/auth'
 import { adminApi } from '@/api/admin'
 import { useSwal } from '@/composables/useSwal'
+import { useTouchedFields } from '@/composables/useTouchedFields'
+import { createLatestRequestTracker } from './moderationListState'
 import BaseModal from '@/components/common/BaseModal.vue'
 import CharacterCounter from '@/components/common/CharacterCounter.vue'
 import type { SimpleTeam, TeamNameCheckResult } from '@/types'
@@ -27,6 +29,7 @@ const authStore = useAuthStore()
 const { t } = useI18n()
 const { showError, toastSuccess } = useSwal()
 
+const teamRequestTracker = createLatestRequestTracker()
 const teams = ref<SimpleTeam[]>([])
 const keyword = ref('')
 const searchKeyword = ref('')
@@ -45,26 +48,35 @@ const isCreating = ref(false)
 const newTeamNameFeedbackId = 'new-team-name-feedback'
 const trimmedNewTeamName = computed(() => newTeamName.value.trim())
 const trimmedNewTeamDescription = computed(() => newTeamDescription.value.trim())
+const { touch, showInvalid, reset } = useTouchedFields<'name' | 'description'>()
+const nameFeedback = computed(() =>
+  showInvalid('name', trimmedNewTeamName.value.length < 2) ? 'TOO_SHORT' : nameCheckResult.value
+)
+const descriptionInvalid = computed(() => showInvalid('description', !trimmedNewTeamDescription.value))
 const isCreateTeamDisabled = computed(() =>
   nameCheckResult.value !== 'OK' || !trimmedNewTeamDescription.value || isCreating.value
 )
 
 async function fetchTeams() {
+  const requestId = teamRequestTracker.start()
   isLoading.value = true
   try {
     const response = await adminApi.getTeams(searchKeyword.value, page.value, size)
+    if (!teamRequestTracker.isLatest(requestId)) return
     teams.value = response.data.content
     totalElements.value = response.data.totalElements
     totalPages.value = response.data.totalPages
   } catch (error) {
+    if (!teamRequestTracker.isLatest(requestId)) return
     console.error('Failed to fetch teams:', error)
     showError(t('admin.teamList.messages.loadFailed'))
   } finally {
-    isLoading.value = false
+    if (teamRequestTracker.isLatest(requestId)) isLoading.value = false
   }
 }
 
 function openNewTeamModal() {
+  reset()
   newTeamName.value = ''
   newTeamDescription.value = ''
   nameCheckResult.value = null
@@ -85,10 +97,11 @@ async function checkTeamName() {
     return
   }
 
+  const name = trimmedNewTeamName.value
   isCheckingName.value = true
   try {
-    const response = await adminApi.checkTeamName(trimmedNewTeamName.value)
-    nameCheckResult.value = response.data
+    const response = await adminApi.checkTeamName(name)
+    if (name === trimmedNewTeamName.value) nameCheckResult.value = response.data
   } catch (error) {
     console.error('Failed to check team name:', error)
     showError(t('admin.teamList.messages.nameCheckFailed'))
@@ -98,7 +111,7 @@ async function checkTeamName() {
 }
 
 function getNameCheckMessage(): string {
-  switch (nameCheckResult.value) {
+  switch (nameFeedback.value) {
     case 'TOO_SHORT':
       return t('admin.teamList.nameCheck.tooShort')
     case 'TOO_LONG':
@@ -108,7 +121,7 @@ function getNameCheckMessage(): string {
     case 'OK':
       return t('admin.teamList.nameCheck.ok')
     default:
-      return ''
+      return t('admin.teamList.modal.nameHint')
   }
 }
 
@@ -137,8 +150,12 @@ function manageTeam(teamId: number) {
   router.push(`/team/manage/${teamId}`)
 }
 
+watch(keyword, value => {
+  if (!value.trim() && searchKeyword.value) handleSearch()
+})
+
 function handleSearch() {
-  searchKeyword.value = keyword.value
+  searchKeyword.value = keyword.value.trim()
   page.value = 0
   fetchTeams()
 }
@@ -311,7 +328,15 @@ onMounted(() => {
         </div>
 
         <div v-if="teams.length === 0 && !isLoading" class="p-8 text-center text-dp-text-muted">
-          {{ t('admin.teamList.empty') }}
+          <p>{{ t('admin.teamList.empty') }}</p>
+          <button
+            v-if="searchKeyword"
+            type="button"
+            class="mt-2 min-h-11 px-3 text-sm font-medium text-dp-accent cursor-pointer"
+            @click="keyword = ''"
+          >
+            {{ t('admin.teamList.showAll') }}
+          </button>
         </div>
 
         <div v-if="totalPages > 1" class="p-4 flex justify-center" :style="{ borderTop: '1px solid var(--dp-border-primary)' }">
@@ -379,55 +404,65 @@ onMounted(() => {
       </div>
       <div class="modal-body-form">
         <div>
-          <label class="form-label">
-            {{ t('admin.teamList.modal.nameLabel') }}
+          <label class="form-label" for="new-team-name">
+            {{ t('admin.teamList.modal.nameLabel') }} <span aria-hidden="true" class="text-dp-danger">*</span>
             <CharacterCounter :current="newTeamName.length" :max="20" />
           </label>
           <div class="flex gap-2">
             <input
+              id="new-team-name"
               v-model="newTeamName"
+              required
               type="text"
               maxlength="20"
               minlength="2"
-              class="form-control-neutral flex-1"
+              class="form-control-neutral flex-1 min-w-0"
               :placeholder="t('admin.teamList.modal.namePlaceholder')"
-              :aria-invalid="!trimmedNewTeamName || nameCheckResult === 'TOO_SHORT' || nameCheckResult === 'TOO_LONG' || nameCheckResult === 'DUPLICATED'"
-              :aria-describedby="nameCheckResult ? newTeamNameFeedbackId : undefined"
+              :aria-invalid="!!nameFeedback && nameFeedback !== 'OK'"
+              :aria-describedby="newTeamNameFeedbackId"
+              @blur="touch('name')"
               @input="nameCheckResult = null"
             />
             <button
               @click="checkTeamName"
               :disabled="isCheckingName || trimmedNewTeamName.length < 2"
-              class="px-4 py-2 text-sm font-medium text-dp-text-on-dark bg-dp-accent hover:bg-dp-accent-hover rounded-lg transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+              class="shrink-0 px-2 sm:px-4 py-2 text-sm font-medium text-dp-text-on-dark bg-dp-accent hover:bg-dp-accent-hover rounded-lg transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
             >
               <Loader2 v-if="isCheckingName" class="w-4 h-4 animate-spin" />
               {{ t('admin.teamList.modal.checkButton') }}
             </button>
           </div>
           <p
-            v-if="nameCheckResult"
+            aria-live="polite"
             :id="newTeamNameFeedbackId"
             class="mt-1 text-sm flex items-center gap-1"
-            :class="nameCheckResult === 'OK' ? 'text-dp-success' : 'text-dp-danger'"
+            :class="!nameFeedback ? 'text-dp-text-secondary' : nameFeedback === 'OK' ? 'text-dp-success' : 'text-dp-danger'"
           >
-            <Check v-if="nameCheckResult === 'OK'" class="w-4 h-4" />
-            <AlertCircle v-else class="w-4 h-4" />
+            <Check v-if="nameFeedback === 'OK'" class="w-4 h-4 shrink-0" />
+            <AlertCircle v-else-if="nameFeedback" class="w-4 h-4 shrink-0" />
             {{ getNameCheckMessage() }}
           </p>
         </div>
         <div>
-          <label class="form-label">
-            {{ t('admin.teamList.modal.descriptionLabel') }}
+          <label class="form-label" for="new-team-description">
+            {{ t('admin.teamList.modal.descriptionLabel') }} <span aria-hidden="true" class="text-dp-danger">*</span>
             <CharacterCounter :current="newTeamDescription.length" :max="50" />
           </label>
           <input
+            id="new-team-description"
             v-model="newTeamDescription"
+            required
             type="text"
             maxlength="50"
             class="form-control-neutral"
             :placeholder="t('admin.teamList.modal.descriptionPlaceholder')"
-            :aria-invalid="!trimmedNewTeamDescription"
+            :aria-invalid="descriptionInvalid"
+            :aria-describedby="descriptionInvalid ? 'new-team-description-feedback' : undefined"
+            @blur="touch('description')"
           />
+          <p v-if="descriptionInvalid" id="new-team-description-feedback" class="mt-1 text-sm text-dp-danger">
+            {{ t('admin.teamList.modal.descriptionRequired') }}
+          </p>
         </div>
       </div>
       <div class="modal-actions modal-actions-end modal-footer-safe">

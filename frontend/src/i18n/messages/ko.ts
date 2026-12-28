@@ -153,6 +153,8 @@ export default {
         },
       },
       empty: '표시할 문의가 없습니다',
+      emptyClosed: '처리 완료된 문의가 없습니다',
+      emptyOpen: '미처리 문의가 없습니다',
       filters: {
         all: '전체',
         closed: '처리 완료',
@@ -178,7 +180,7 @@ export default {
         open: '미처리',
       },
       title: '문의 관리',
-      totalInquiries: '총 {count}건의 문의가 있습니다',
+      totalInquiries: '{filter} {count}건',
     },
     memberDetail: {
       actions: {
@@ -582,10 +584,12 @@ export default {
         nameCheckFailed: '팀 이름 확인에 실패했습니다.',
       },
       modal: {
-        checkButton: '확인',
+        checkButton: '중복 확인',
         createButton: '추가',
         descriptionLabel: '설명',
         descriptionPlaceholder: '팀 설명 입력',
+        descriptionRequired: '팀 설명을 입력해 주세요.',
+        nameHint: '팀 이름을 2~20자로 입력하고 중복을 확인해 주세요.',
         nameLabel: '팀 이름',
         namePlaceholder: '팀 이름 입력',
         title: '새 팀 추가',
@@ -600,6 +604,7 @@ export default {
       newTeamMobile: '추가',
       searchButton: '검색',
       searchPlaceholder: '팀 검색…',
+      showAll: '전체 팀 보기',
       table: {
         description: '설명',
         members: '멤버',

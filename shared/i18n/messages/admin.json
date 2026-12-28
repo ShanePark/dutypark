@@ -570,6 +570,16 @@
     "en": "No inquiries to show",
     "web": ["admin.inquiries.empty"]
   },
+  "admin.inquiries.emptyClosed": {
+    "ko": "처리 완료된 문의가 없습니다",
+    "en": "No closed inquiries",
+    "web": ["admin.inquiries.emptyClosed"]
+  },
+  "admin.inquiries.emptyOpen": {
+    "ko": "미처리 문의가 없습니다",
+    "en": "No open inquiries",
+    "web": ["admin.inquiries.emptyOpen"]
+  },
   "admin.inquiries.filters.all": {
     "ko": "전체",
     "en": "All",
@@ -654,11 +664,6 @@
     "ko": "문의 관리",
     "en": "Inquiry management",
     "web": ["admin.inquiries.title"]
-  },
-  "admin.inquiries.totalInquiries": {
-    "ko": "총 {count}건의 문의가 있습니다",
-    "en": "{count} inquiries total",
-    "web": ["admin.inquiries.totalInquiries"]
   },
   "admin.memberDetail.actions.changePassword": {
     "ko": "비밀번호 변경",
@@ -1308,7 +1313,7 @@
   "admin.reports.count": {
     "ko": "{filter} {count}건",
     "en": "{filter}: {count}",
-    "web": ["admin.reports.count"]
+    "web": ["admin.inquiries.totalInquiries", "admin.reports.count"]
   },
   "admin.reports.detail.actions.changeDecision": {
     "ko": "결정 변경",
@@ -2173,11 +2178,6 @@
     "en": "Couldn't check the team name.",
     "web": ["admin.teamList.messages.nameCheckFailed"]
   },
-  "admin.teamList.modal.checkButton": {
-    "ko": "확인",
-    "en": "Check",
-    "web": ["admin.teamList.modal.checkButton"]
-  },
   "admin.teamList.modal.createButton": {
     "ko": "추가",
     "en": "Add",
@@ -2192,6 +2192,16 @@
     "ko": "팀 설명 입력",
     "en": "Enter a team description",
     "web": ["admin.teamList.modal.descriptionPlaceholder"]
+  },
+  "admin.teamList.modal.descriptionRequired": {
+    "ko": "팀 설명을 입력해 주세요.",
+    "en": "Enter a team description.",
+    "web": ["admin.teamList.modal.descriptionRequired"]
+  },
+  "admin.teamList.modal.nameHint": {
+    "ko": "팀 이름을 2~20자로 입력하고 중복을 확인해 주세요.",
+    "en": "Enter 2–20 characters and check availability.",
+    "web": ["admin.teamList.modal.nameHint"]
   },
   "admin.teamList.modal.nameLabel": {
     "ko": "팀 이름",
@@ -2247,6 +2257,11 @@
     "ko": "팀 검색…",
     "en": "Search teams…",
     "web": ["admin.teamList.searchPlaceholder"]
+  },
+  "admin.teamList.showAll": {
+    "ko": "전체 팀 보기",
+    "en": "Show all teams",
+    "web": ["admin.teamList.showAll"]
   },
   "admin.teamList.table.description": {
     "ko": "설명",

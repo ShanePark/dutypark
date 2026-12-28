@@ -153,6 +153,8 @@ export default {
         },
       },
       empty: 'No inquiries to show',
+      emptyClosed: 'No closed inquiries',
+      emptyOpen: 'No open inquiries',
       filters: {
         all: 'All',
         closed: 'Closed',
@@ -178,7 +180,7 @@ export default {
         open: 'Open',
       },
       title: 'Inquiry management',
-      totalInquiries: '{count} inquiries total',
+      totalInquiries: '{filter}: {count}',
     },
     memberDetail: {
       actions: {
@@ -582,10 +584,12 @@ export default {
         nameCheckFailed: "Couldn't check the team name.",
       },
       modal: {
-        checkButton: 'Check',
+        checkButton: 'Check availability',
         createButton: 'Add',
         descriptionLabel: 'Description',
         descriptionPlaceholder: 'Enter a team description',
+        descriptionRequired: 'Enter a team description.',
+        nameHint: 'Enter 2–20 characters and check availability.',
         nameLabel: 'Team name',
         namePlaceholder: 'Enter a team name',
         title: 'New team',
@@ -600,6 +604,7 @@ export default {
       newTeamMobile: 'Add',
       searchButton: 'Search',
       searchPlaceholder: 'Search teams…',
+      showAll: 'Show all teams',
       table: {
         description: 'Description',
         members: 'Members',

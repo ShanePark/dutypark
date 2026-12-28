@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/stores/auth'
@@ -21,13 +21,14 @@ const { t, locale } = useI18n()
 const { showError, toastSuccess } = useSwal()
 const { loadInquiries } = useAdminModerationCounts()
 
-const STATUS_FILTERS: { value: InquiryStatusFilter; labelKey: string }[] = [
-  { value: 'OPEN', labelKey: 'admin.inquiries.filters.open' },
-  { value: 'CLOSED', labelKey: 'admin.inquiries.filters.closed' },
-  { value: 'ALL', labelKey: 'admin.inquiries.filters.all' },
+const STATUS_FILTERS: { value: InquiryStatusFilter; labelKey: string; emptyKey: string }[] = [
+  { value: 'OPEN', labelKey: 'admin.inquiries.filters.open', emptyKey: 'admin.inquiries.emptyOpen' },
+  { value: 'CLOSED', labelKey: 'admin.inquiries.filters.closed', emptyKey: 'admin.inquiries.emptyClosed' },
+  { value: 'ALL', labelKey: 'admin.inquiries.filters.all', emptyKey: 'admin.inquiries.empty' },
 ]
 
 const statusFilter = ref<InquiryStatusFilter>('OPEN')
+const activeFilter = computed(() => STATUS_FILTERS.find(option => option.value === statusFilter.value)!)
 const inquiries = ref<AdminInquiryDto[]>([])
 const page = ref(0)
 const pageSize = 10
@@ -210,7 +211,9 @@ onMounted(() => {
         <div class="flex flex-col gap-3">
           <div>
             <h2 class="text-lg font-semibold text-dp-text-primary">{{ t('admin.inquiries.title') }}</h2>
-            <p class="text-sm text-dp-text-secondary">{{ t('admin.inquiries.totalInquiries', { count: totalElements }) }}</p>
+            <p class="text-sm text-dp-text-secondary" aria-live="polite">
+              {{ t('admin.inquiries.totalInquiries', { filter: t(activeFilter.labelKey), count: totalElements }) }}
+            </p>
           </div>
           <div class="flex flex-wrap gap-2">
             <button
@@ -275,7 +278,7 @@ onMounted(() => {
           </div>
 
           <div v-if="inquiries.length === 0" class="p-8 text-center text-dp-text-muted">
-            {{ t('admin.inquiries.empty') }}
+            {{ t(activeFilter.emptyKey) }}
           </div>
         </template>
       </div>
