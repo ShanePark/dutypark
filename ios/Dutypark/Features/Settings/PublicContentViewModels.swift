@@ -4,6 +4,7 @@ import Combine
 @MainActor
 final class PublicGuideViewModel: ObservableObject {
     @Published private(set) var content: PublicGuideContent?
+    @Published private(set) var expandedSections: Set<String> = []
     @Published private(set) var loadedLocale: String?
     @Published private(set) var isLoading = false
     @Published private(set) var hasError = false
@@ -15,11 +16,34 @@ final class PublicGuideViewModel: ObservableObject {
         self.service = service
     }
 
+    var canExpandAll: Bool {
+        content?.sections.contains { !expandedSections.contains($0.id) } == true
+    }
+
+    func setExpanded(_ expanded: Bool, for id: String) {
+        guard expandedSections.contains(id) != expanded else { return }
+        if expanded {
+            expandedSections.insert(id)
+        } else {
+            expandedSections.remove(id)
+        }
+        DPHapticCenter.shared.emit(.selection)
+    }
+
+    func expandAll() {
+        expandedSections = Set(content?.sections.map(\.id) ?? [])
+    }
+
+    func collapseAll() {
+        expandedSections.removeAll()
+    }
+
     func load(locale: String) async {
         let currentRequestID = UUID()
         requestID = currentRequestID
         if loadedLocale != locale {
             content = nil
+            expandedSections.removeAll()
             loadedLocale = nil
         }
         isLoading = true
@@ -37,6 +61,7 @@ final class PublicGuideViewModel: ObservableObject {
         do {
             let content = try await service.guide(locale: locale)
             guard requestID == currentRequestID else { return }
+            expandedSections.formIntersection(content.sections.map(\.id))
             self.content = content
             loadedLocale = locale
             isLoading = false

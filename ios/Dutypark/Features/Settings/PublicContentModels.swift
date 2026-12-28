@@ -86,6 +86,12 @@ nonisolated struct PublicReleaseNote: Decodable, Equatable, Identifiable, Sendab
     let title: String
     let changes: [String]
 
+    var displayDate: String { date.replacingOccurrences(of: "-", with: ".") }
+
+    var distinctVersion: String? {
+        version == displayDate || version == date ? nil : version
+    }
+
     var externalURL: URL? {
         guard let url = URL(string: url), url.scheme?.lowercased() == "https" else { return nil }
         return url

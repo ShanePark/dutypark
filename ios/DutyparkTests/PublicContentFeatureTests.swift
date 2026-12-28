@@ -144,6 +144,51 @@ struct PublicContentFeatureTests {
         }
     }
 
+    @Test("Guide starts collapsed and only individual disclosure changes send selection feedback")
+    func guideExpansion() async {
+        let service = PublicContentServiceMock()
+        service.guideResults = [
+            .success(Self.guide(locale: "en", sectionIDs: ["start", "calendar"])),
+            .success(Self.guide(locale: "en", sectionIDs: ["start"])),
+        ]
+        let model = PublicGuideViewModel(service: service)
+        await model.load(locale: "en")
+        #expect(model.content?.sections.first?.id == "start")
+        #expect(model.expandedSections.isEmpty)
+        #expect(model.canExpandAll)
+        let before = DPHapticCenter.shared.event?.id
+        model.setExpanded(false, for: "calendar")
+        #expect(DPHapticCenter.shared.event?.id == before)
+        model.setExpanded(true, for: "calendar")
+        #expect(model.expandedSections == ["calendar"])
+        #expect(DPHapticCenter.shared.event?.kind == .selection)
+        let selected = DPHapticCenter.shared.event?.id
+        #expect(selected != before)
+        model.setExpanded(true, for: "calendar")
+        #expect(DPHapticCenter.shared.event?.id == selected)
+        await model.load(locale: "en")
+        #expect(model.expandedSections.isEmpty)
+        model.expandAll()
+        #expect(model.expandedSections == ["start"])
+        #expect(!model.canExpandAll)
+        model.collapseAll()
+        #expect(model.expandedSections.isEmpty)
+    }
+
+    @Test("Release notes omit only the repeated date and keep same-day sequence numbers")
+    func separateReleaseVersion() {
+        for version in ["2026.08.15", "2026-08-15", "2026.08.15.02", "1.0.0"] {
+            let note = PublicReleaseNote(
+                id: "pr-403", version: version, date: "2026-08-15", pr: 403,
+                url: "https://github.com/example/pull/403", category: "feature",
+                areas: ["guide"], title: "Title", changes: ["Change"]
+            )
+            #expect(note.displayDate == "2026.08.15")
+            let expected = version == "2026.08.15.02" || version == "1.0.0" ? version : nil
+            #expect(note.distinctVersion == expected)
+        }
+    }
+
     @Test("Guide view model exposes loading failure and retry success")
     func guideRetry() async {
         let service = PublicContentServiceMock()
@@ -321,7 +366,7 @@ struct PublicContentFeatureTests {
         #expect(PublicContentPresentation.tone("Accent") == .neutral)
     }
 
-    private static func guide(locale: String) -> PublicGuideContent {
+    private static func guide(locale: String, sectionIDs: [String] = []) -> PublicGuideContent {
         PublicGuideContent(
             schemaVersion: 1,
             contentVersion: "1",
@@ -330,7 +375,9 @@ struct PublicContentFeatureTests {
             description: "Description",
             footer: "Footer",
             actions: .init(expandAll: "Expand all", collapseAll: "Collapse all"),
-            sections: []
+            sections: sectionIDs.map {
+                PublicGuideSection(id: $0, title: $0, summary: "", icon: "home", tone: "accent", cards: [])
+            }
         )
     }
 
