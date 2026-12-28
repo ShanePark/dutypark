@@ -252,6 +252,19 @@ function shouldShowPrivateVisibility(schedule: Schedule) {
 </script>
 
 <template>
+  <ol
+    v-if="!batchEditMode && otherDuties.length"
+    class="comparison-legend flex flex-wrap items-center justify-evenly sm:justify-center gap-y-2 sm:gap-x-10 mb-1.5 sm:mb-2 py-1.5 sm:py-2.5 border border-dp-border-primary bg-dp-bg-primary rounded-[10px]"
+  >
+    <li
+      v-for="(otherDuty, position) in otherDuties"
+      :key="otherDuty.memberId"
+      class="flex items-center gap-1.5 min-w-0 px-1 text-[13px] sm:text-sm font-semibold text-dp-text-primary"
+    >
+      <span class="comparison-number">{{ position + 1 }}</span>
+      <span class="wrap-anywhere">{{ otherDuty.memberName }}</span>
+    </li>
+  </ol>
   <div
     ref="swipeContainer"
     class="calendar-month-swipe"
@@ -319,25 +332,20 @@ function shouldShowPrivateVisibility(schedule: Schedule) {
         </template>
 
         <template #day-pinned="{ index }">
-          <div v-if="!batchEditMode && otherDuties.length > 0" class="other-duty-chips mb-1 grid gap-0.5 sm:flex sm:flex-wrap sm:justify-center sm:gap-1">
+          <div v-if="!batchEditMode && otherDuties.length > 0" class="other-duty-chips mb-1 grid grid-cols-1 justify-items-center gap-0.5 sm:gap-1">
             <div
-              v-for="otherDuty in otherDuties"
+              v-for="(otherDuty, position) in otherDuties"
               :key="otherDuty.memberId"
-              class="other-duty-chip w-full max-w-full border border-dp-overlay-light/50 sm:w-auto"
+              class="other-duty-chip w-full sm:w-4/5 max-w-[90px] border border-dp-overlay-light/50"
+              role="img"
+              :aria-label="`${position + 1} ${otherDuty.memberName}: ${otherDuty.duties[index]?.dutyType ?? ''}`"
               :title="`${otherDuty.memberName}: ${otherDuty.duties[index]?.dutyType ?? ''}`"
               :style="{
                 backgroundColor: otherDuty.duties[index]?.dutyColor || 'var(--dp-duty-fallback)',
                 color: getOtherDutyTextColor(otherDuty.duties[index]?.dutyColor || null),
               }"
             >
-              <ProfileAvatar
-                :member-id="otherDuty.memberId"
-                :name="otherDuty.memberName"
-                :has-profile-photo="otherDuty.hasProfilePhoto"
-                :profile-photo-version="otherDuty.profilePhotoVersion"
-                size="xs"
-                class="other-duty-chip__avatar"
-              />
+              <span class="comparison-number">{{ position + 1 }}</span>
               <span class="other-duty-chip__label">
                 {{ otherDuty.duties[index]?.dutyType ?? '' }}
               </span>
@@ -688,17 +696,52 @@ function shouldShowPrivateVisibility(schedule: Schedule) {
   }
 }
 
+.comparison-number {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  width: 1rem;
+  height: 1rem;
+  background: #2257a9;
+  color: #fff;
+  font: bold 11px/1 Arial, sans-serif;
+}
+
+.comparison-legend li:nth-child(2) .comparison-number,
+.other-duty-chip:nth-child(2) .comparison-number {
+  background: #006962;
+}
+
+.comparison-legend li:nth-child(3) .comparison-number,
+.other-duty-chip:nth-child(3) .comparison-number {
+  background: #6f439c;
+}
+
 .other-duty-chip {
   display: inline-flex;
   align-items: center;
   min-width: 0;
-  min-height: 1.05rem;
-  gap: 0.18rem;
-  padding: 0.08rem 0.22rem 0.08rem 0.12rem;
-  border-radius: 9999px;
-  box-sizing: border-box;
+  min-height: 17px;
+  gap: 3px;
+  padding: 1px 1.5px;
+  border-radius: 5px;
   font-size: 10px;
+  font-weight: 500;
   line-height: 1.1;
+}
+
+.other-duty-chip .comparison-number {
+  width: 12px;
+  height: 12px;
+  font-size: 9px;
+}
+
+@media (max-width: 639px) {
+  :deep(.calendar-day:has(.other-duty-chips) .calendar-day-body) {
+    min-height: 24px;
+  }
 }
 
 .other-duty-chip__label {
@@ -755,13 +798,6 @@ function shouldShowPrivateVisibility(schedule: Schedule) {
   font-weight: 600;
 }
 
-:deep(.other-duty-chip__avatar.profile-avatar) {
-  box-sizing: border-box;
-  border-width: 1px;
-  width: 0.62rem;
-  height: 0.62rem;
-}
-
 :deep(.schedule-tag-avatar.profile-avatar) {
   box-sizing: border-box;
   border-width: 1px;
@@ -782,9 +818,7 @@ function shouldShowPrivateVisibility(schedule: Schedule) {
 }
 
 .calendar-day--on-light .calendar-items :deep(.schedule-tag-avatar.profile-avatar),
-.calendar-day--on-dark .calendar-items :deep(.schedule-tag-avatar.profile-avatar),
-.calendar-day--on-light .other-duty-chips :deep(.other-duty-chip__avatar.profile-avatar),
-.calendar-day--on-dark .other-duty-chips :deep(.other-duty-chip__avatar.profile-avatar) {
+.calendar-day--on-dark .calendar-items :deep(.schedule-tag-avatar.profile-avatar) {
   border-color: rgba(255, 255, 255, 0.9);
   background-color: #e5e7eb;
 }
@@ -831,9 +865,10 @@ function shouldShowPrivateVisibility(schedule: Schedule) {
 
 @media (min-width: 640px) {
   .other-duty-chip {
-    gap: 0.28rem;
+    gap: 7px;
     min-height: 1.5rem;
-    padding: 0.15rem 0.42rem 0.15rem 0.18rem;
+    border-radius: 7px;
+    padding: 2px 5px;
     font-size: 14px;
   }
 
@@ -859,9 +894,16 @@ function shouldShowPrivateVisibility(schedule: Schedule) {
     font-size: 12px;
   }
 
-  :deep(.other-duty-chip__avatar.profile-avatar) {
-    width: 0.94rem;
-    height: 0.94rem;
+  .comparison-legend .comparison-number {
+    width: 18px;
+    height: 18px;
+    font-size: 12px;
+  }
+
+  .other-duty-chip .comparison-number {
+    width: 16px;
+    height: 16px;
+    font-size: 11px;
   }
 
   :deep(.schedule-tag-avatar.profile-avatar) {

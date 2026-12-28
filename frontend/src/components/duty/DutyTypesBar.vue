@@ -151,6 +151,7 @@ function toggleBatchEdit() {
       >
         <button
           type="button"
+          :aria-label="t('duty.typesBar.compare')"
           @click="emit('toggle-other-duties')"
           class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm transition-colors duration-150 cursor-pointer hover:bg-dp-accent-soft-hover"
         >
@@ -175,6 +176,8 @@ function toggleBatchEdit() {
       </div>
       <button
         v-else-if="!batchEditMode"
+        type="button"
+        :aria-label="t('duty.typesBar.compare')"
         @click="emit('toggle-other-duties')"
         class="px-2.5 sm:px-3 py-1.5 min-h-[44px] text-xs sm:text-sm transition-colors duration-150 flex items-center gap-1.5 border-r cursor-pointer border-dp-border-secondary hover:bg-dp-bg-hover hover:text-dp-text-primary text-dp-text-secondary"
       >

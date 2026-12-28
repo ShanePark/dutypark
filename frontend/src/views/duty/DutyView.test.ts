@@ -16,7 +16,7 @@ const mocks = vi.hoisted(() => ({
     if (key === 'apiErrors.contentFilter.blocked') return 'server-filtered-message'
     return key
   }),
-  route: { params: { id: '1' } },
+  route: { fullPath: '/duty/2', params: { id: '1' } },
   router: { push: vi.fn(), replace: vi.fn() },
   authStore: {
     user: { id: 1, name: 'Tester', teamId: null, isAdmin: false },
@@ -277,6 +277,7 @@ vi.mock('@/components/duty/OtherDutiesModal.vue', () => ({
     setup(_props, { emit }) {
       return () => h('div', [
         h('button', { 'data-test': 'toggle-comparison', onClick: () => emit('toggle', 2) }),
+        h('button', { 'data-test': 'toggle-third', onClick: () => emit('toggle', 3) }),
         h('button', { 'data-test': 'clear-comparison', onClick: () => emit('clear') }),
       ])
     },
@@ -466,7 +467,11 @@ async function flush() {
 
 async function mountDutyView() {
   installBrowserGlobals()
-  const mounted = mountHost(DutyView)
+  const mounted = mountHost(DutyView, {}, [{
+    install(app: ReturnType<typeof mountHost>['app']) {
+      app.component('RouterLink', defineComponent({ setup: (_, { slots }) => () => h('a', slots.default?.()) }))
+    },
+  }])
   await flush()
   return mounted
 }
@@ -1063,6 +1068,30 @@ describe('DutyView calendar response ordering', () => {
     closeMounted(mounted)
   })
 
+  it('numbers comparisons in selection order across month changes and reselection', async () => {
+    const mounted = await mountDutyView()
+    mocks.dutyApi.getOtherDuties.mockImplementation((ids: number[]) =>
+      [...ids].reverse().map(memberId => ({ memberId, name: String(memberId), duties: [] })))
+    async function click(action: string) {
+      triggerHost(nodeByDataTest(mounted.root, action), 'onClick')
+      await flush()
+    }
+    function order() {
+      const data = nodeByDataTest(mounted.root, 'duty-calendar-content').props['data-comparison']
+      return JSON.parse(String(data)).map((item: { memberId: number }) => item.memberId)
+    }
+    await click('toggle-third')
+    await click('toggle-comparison')
+    expect(order()).toEqual([3, 2])
+    await click('next-month')
+    expect(order()).toEqual([3, 2])
+    await click('toggle-third')
+    expect(order()).toEqual([2])
+    await click('toggle-third')
+    expect(order()).toEqual([2, 3])
+    closeMounted(mounted)
+  })
+
   it.each(['resolve', 'reject'] as const)('ignores a comparison %s after the comparison is cleared', async outcome => {
     const mounted = await mountDutyView()
     const pending = deferred<unknown[]>()
@@ -1505,6 +1534,10 @@ describe('DutyView calendar access denied', () => {
     const denied = nodeByDataTest(mounted.root, 'calendar-access-denied')
     expect(hostText(denied)).toContain('apiErrors.member.visibility.forbidden')
     expect(hostText(denied)).not.toContain('apiErrors.member.visibility.friendsOnly')
+    expect(findHostNode(denied, node => node.props.to === '/')).toBeTruthy()
+    const login = findHostNode(denied, node => node.type === 'a' && hostText(node) === 'duty.view.loginToCheck')
+    if (loggedIn) expect(login).toBeNull()
+    else expect(login?.props.to).toEqual({ name: 'login', query: { redirect: '/duty/2' } })
     expect(queryByDataTest(mounted.root, 'calendar-friend-request')).toBeNull()
     expect(hostText(mounted.root)).not.toContain('duty.view.retry')
 

@@ -170,40 +170,40 @@ function handleClose() {
         />
       </div>
 
-      <div class="flex flex-wrap justify-center gap-1.5 sm:gap-2">
+      <div class="grid grid-cols-5 gap-[5px] text-xs min-[350px]:gap-1.5 min-[350px]:text-[13px] sm:gap-2 sm:text-sm">
         <button
           @click="addDays(-7)"
           :disabled="isSubmitting"
-          class="date-adjust-btn flex items-center justify-center gap-1 whitespace-nowrap px-1.5 py-1.5 text-xs rounded sm:px-3"
+          class="date-adjust-btn"
         >
           {{ t('duty.ddayModal.quick.minusWeek') }}
         </button>
         <button
           @click="addDays(-1)"
           :disabled="isSubmitting"
-          class="date-adjust-btn flex items-center justify-center gap-1 whitespace-nowrap px-1.5 py-1.5 text-xs rounded sm:px-3"
+          class="date-adjust-btn"
         >
           {{ t('duty.ddayModal.quick.minusDay') }}
         </button>
         <button
           @click="resetToToday"
           :disabled="isSubmitting"
-          class="date-adjust-btn date-adjust-btn--today flex items-center justify-center gap-1 whitespace-nowrap px-1.5 py-1.5 text-xs rounded sm:px-3"
+          class="date-adjust-btn date-adjust-btn--today"
         >
-          <RotateCcw class="w-3 h-3" />
+          <RotateCcw class="w-3 h-3 shrink-0" />
           {{ t('duty.ddayModal.quick.today') }}
         </button>
         <button
           @click="addDays(1)"
           :disabled="isSubmitting"
-          class="date-adjust-btn flex items-center justify-center gap-1 whitespace-nowrap px-1.5 py-1.5 text-xs rounded sm:px-3"
+          class="date-adjust-btn"
         >
           {{ t('duty.ddayModal.quick.plusDay') }}
         </button>
         <button
           @click="addDays(7)"
           :disabled="isSubmitting"
-          class="date-adjust-btn flex items-center justify-center gap-1 whitespace-nowrap px-1.5 py-1.5 text-xs rounded sm:px-3"
+          class="date-adjust-btn"
         >
           {{ t('duty.ddayModal.quick.plusWeek') }}
         </button>
@@ -257,7 +257,27 @@ function handleClose() {
 </template>
 
 <style scoped>
+@media (max-height: 480px) {
+  .modal-header,
+  .modal-body-form-compact,
+  .modal-actions-compact {
+    padding-block: 8px;
+  }
+
+  .modal-body-form-compact > :not(:last-child) {
+    margin-block-end: 8px;
+  }
+}
+
 .date-adjust-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  min-height: 44px;
+  border-radius: 0.5rem;
+  font-weight: 500;
   cursor: pointer;
   background-color: var(--dp-bg-tertiary);
   color: var(--dp-text-primary);
@@ -265,6 +285,23 @@ function handleClose() {
   transition: all 0.15s ease;
   position: relative;
   overflow: hidden;
+}
+
+@media (min-width: 640px) and (pointer: fine) {
+  .date-adjust-btn {
+    min-height: 40px;
+    gap: 4px;
+  }
+}
+
+@media (max-width: 379px) {
+  .date-adjust-btn:lang(en) {
+    letter-spacing: -0.025em;
+  }
+
+  .date-adjust-btn--today:lang(en) svg {
+    display: none;
+  }
 }
 
 .date-adjust-btn:hover {
@@ -286,7 +323,7 @@ function handleClose() {
 .date-adjust-btn--today {
   background-color: var(--dp-accent-bg);
   color: var(--dp-accent-text);
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .date-adjust-btn--today:hover {

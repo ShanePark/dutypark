@@ -1463,6 +1463,7 @@ export default {
       loadDutiesFailed: "Couldn't load duties.",
       loadOtherDutiesFailed: "Couldn't load shared duty overlays.",
       loading: 'Loading calendar…',
+      loginToCheck: 'Sign in to check again',
       retry: 'Try again',
       teamRequired: 'You cannot enter duties until you belong to a team.',
       teamRequiredDescription: 'Create a team first, or ask a team manager to add you to one.',

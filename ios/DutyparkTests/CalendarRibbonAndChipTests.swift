@@ -681,7 +681,7 @@ struct CalendarComparedDutyRowsTests {
             [duty(5, day: 10)],
             [],
             [duty(5, day: 12), duty(3, day: 12)],
-        ])
+        ], selection: [3, 5])
 
         #expect(rows.map { $0.map { $0?.memberID } } == [
             [3, 5],
@@ -693,8 +693,14 @@ struct CalendarComparedDutyRowsTests {
     }
 
     @Test
+    func missingMiddleMemberDoesNotRenumberTheLastChip() {
+        let rows = CalendarComparedDutyRows.rows(for: [[duty(3, day: 9), duty(5, day: 9)]], selection: [5, 8, 3])
+        #expect(rows.first?.map { $0?.memberID } == [5, nil, 3])
+    }
+
+    @Test
     func noComparisonLeavesNoRows() {
-        let rows = CalendarComparedDutyRows.rows(for: [[], []])
+        let rows = CalendarComparedDutyRows.rows(for: [[], []], selection: [])
         #expect(rows.map(\.count) == [0, 0])
     }
 }

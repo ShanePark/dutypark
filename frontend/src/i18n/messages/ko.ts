@@ -1463,6 +1463,7 @@ export default {
       loadDutiesFailed: '근무표를 불러오는 데 실패했습니다.',
       loadOtherDutiesFailed: '함께 보기 근무표를 불러오는 데 실패했습니다.',
       loading: '캘린더를 불러오는 중…',
+      loginToCheck: '로그인 후 다시 확인',
       retry: '다시 시도',
       teamRequired: '팀에 소속되지 않아 듀티를 입력할 수 없습니다.',
       teamRequiredDescription: '듀티를 입력하려면 먼저 팀을 만들거나 팀 관리자에게 회원 추가를 요청해 주세요.',

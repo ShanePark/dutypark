@@ -163,7 +163,9 @@ final class DutyparkUITests: XCTestCase {
         let todoTab = primaryTab("tab.todo", in: app)
         XCTAssertTrue(todoTab.exists, "The dock Todo entry must remain")
 
-        let comparedDuty = app.descendants(matching: .any)["calendar.compared-duty.2"]
+        let comparedDuty = app.descendants(matching: .any).matching(
+            NSPredicate(format: "identifier BEGINSWITH %@ AND value == %@", "calendar.day.", "1, Profile friend, Day")
+        ).firstMatch
         XCTAssertTrue(comparedDuty.waitForExistence(timeout: 10))
 
         let calendarEvidence = XCTAttachment(screenshot: XCUIScreen.main.screenshot())

@@ -886,6 +886,11 @@
     "web": ["duty.view.loading"],
     "ios": ["Calendar/calendar.loading", "Guest/guest.calendar.loading"]
   },
+  "duty.view.loginToCheck": {
+    "ko": "로그인 후 다시 확인",
+    "en": "Sign in to check again",
+    "web": ["duty.view.loginToCheck"]
+  },
   "duty.view.teamRequired": {
     "ko": "팀에 소속되지 않아 듀티를 입력할 수 없습니다.",
     "en": "You cannot enter duties until you belong to a team.",

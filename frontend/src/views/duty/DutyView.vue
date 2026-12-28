@@ -1533,16 +1533,20 @@ async function loadOtherDuties() {
       context.month
     )
     if (!isCurrent()) return
-    otherDuties.value = response.map((item) => ({
-      memberId: item.memberId,
-      memberName: item.name,
-      hasProfilePhoto: item.hasProfilePhoto ?? false,
-      profilePhotoVersion: item.profilePhotoVersion ?? 0,
-      duties: item.duties.map((d) => ({
-        dutyType: d.dutyType || t('duty.common.off'),
-        dutyColor: d.dutyColor || 'var(--dp-duty-fallback)',
-      })),
-    }))
+    const byMember = new Map(response.map(item => [item.memberId, item]))
+    otherDuties.value = memberIdsToFetch
+      .map(id => byMember.get(id))
+      .filter(item => item !== undefined)
+      .map(item => ({
+        memberId: item.memberId,
+        memberName: item.name,
+        hasProfilePhoto: item.hasProfilePhoto ?? false,
+        profilePhotoVersion: item.profilePhotoVersion ?? 0,
+        duties: item.duties.map((d) => ({
+          dutyType: d.dutyType || t('duty.common.off'),
+          dutyColor: d.dutyColor || 'var(--dp-duty-fallback)',
+        })),
+      }))
   } catch (error) {
     if (!isCurrent()) return
     console.error('Failed to load other duties:', error)
@@ -1926,6 +1930,16 @@ async function showExcelUploadModal() {
           <span>{{ t('friendSearchModal.requestFriend') }}</span>
         </button>
       </template>
+      <RouterLink
+        v-if="!isLoggedIn"
+        :to="buildLoginRoute(route.fullPath)"
+        class="btn btn-primary m-btn m-btn-primary min-h-11 text-sm"
+      >
+        {{ t('duty.view.loginToCheck') }}
+      </RouterLink>
+      <RouterLink to="/" class="mt-2 inline-flex min-h-11 items-center px-4 text-sm text-dp-text-secondary hover:underline">
+        {{ t('common.navigation.backHome') }}
+      </RouterLink>
     </div>
 
     <ErrorState

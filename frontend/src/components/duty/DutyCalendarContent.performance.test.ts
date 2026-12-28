@@ -515,6 +515,28 @@ describe('together view chips', () => {
     return false
   }
 
+  it('pairs each number with its name and exposes the full duty on every day', async () => {
+    const props = reactive(makeProps(0))
+    props.otherDuties = ['Lee', 'Park', 'Kim'].map((memberName, i) => ({
+      memberId: 7 - i, memberName, hasProfilePhoto: i === 1, profilePhotoVersion: 0,
+      duties: props.days.map(() => ({ dutyType: 'Night shift', dutyColor: '#ffffff' })),
+    }))
+    const root = mountCalendar(props)
+    const legend = () => findHostNodes(root, node => node.type === 'li'
+      && hasAncestorClass(node, 'comparison-legend')).map(item => hostText(item).replace(/\s/g, ''))
+    expect(legend()).toEqual(['1Lee', '2Park', '3Kim'])
+    expect(otherDutyChips(root).slice(0, 3).map(chip => chip.props['aria-label'])).toEqual([
+      '1 Lee: Night shift', '2 Park: Night shift', '3 Kim: Night shift',
+    ])
+    props.otherDuties.splice(1, 1)
+    await nextTick()
+    expect(legend()).toEqual(['1Lee', '2Kim'])
+    expect(otherDutyChips(root)[1]!.props['aria-label']).toBe('2 Kim: Night shift')
+    props.batchEditMode = true
+    await nextTick()
+    expect(legend()).toEqual([])
+  })
+
   it('pins compared duties under the date, above the multi-day lanes, and hides them in batch edit', async () => {
     const props = reactive(makeProps(0))
     props.schedulesByDays = []

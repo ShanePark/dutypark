@@ -17,7 +17,7 @@ const types = [
   { id: null, name: '휴무', color: '#aabbcc' },
 ]
 
-function mountBar(isMyCalendar: boolean, batchEditMode = true, isCalendarMonthLoaded = true) {
+function mountBar(isMyCalendar: boolean, batchEditMode = true, isCalendarMonthLoaded = true, isOtherDutyActive = false) {
   const selected: Array<number | null> = []
   const mounted = mountHost(createHostWrapper(() => h(DutyTypesBar, {
     batchEditMode,
@@ -32,8 +32,8 @@ function mountBar(isMyCalendar: boolean, batchEditMode = true, isCalendarMonthLo
     isCalendarMonthLoaded,
     canEdit: true,
     canEditMyCalendar: isMyCalendar,
-    otherDutyCount: 0,
-    isOtherDutyActive: false,
+    otherDutyCount: isOtherDutyActive ? 1 : 0,
+    isOtherDutyActive,
     teamHasDutyBatchTemplate: false,
     onQuickDutyChange: (id: number | null) => selected.push(id),
   })))
@@ -41,6 +41,16 @@ function mountBar(isMyCalendar: boolean, batchEditMode = true, isCalendarMonthLo
     && String(node.props.class ?? '').includes('duty-quick-btn'))
   return { ...mounted, buttons, selected }
 }
+
+describe('duty comparison', () => {
+  it.each([false, true])('names the icon button on mobile when active is %s', active => {
+    const mounted = mountBar(true, false, true, active)
+    const buttons = findHostNodes(mounted.root, node => node.type === 'button'
+      && hostText(node).includes('duty.typesBar.compare'))
+    expect(buttons.map(button => button.props['aria-label'])).toEqual(['duty.typesBar.compare'])
+    mounted.app.unmount()
+  })
+})
 
 describe('duty quick input abbreviations', () => {
   it('shows abbreviations for the owner while preserving full accessible names and IDs', () => {
