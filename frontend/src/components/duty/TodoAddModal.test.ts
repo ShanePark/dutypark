@@ -101,6 +101,14 @@ describe('TodoAddModal two-column layout', () => {
     expect(todoAddModal).toMatch(/:deep\(\.drop-zone\) \{[\s\S]*?grid-template-columns: auto minmax\(0, 1fr\);[\s\S]*?padding: 0\.375rem 0\.5rem;/)
   })
 
+  it('gives the phone title up to two full-width lines above the status picker', () => {
+    const mobile = todoAddModal.slice(todoAddModal.indexOf('@media (max-width: 639px)'))
+    expect(mobile).toMatch(/\.todo-add-modal-title-row \{[^}]*grid-template-columns: minmax\(0, 1fr\);/)
+    expect(mobile).toMatch(/\.todo-add-modal-title-input \{[^}]*field-sizing: content;[^}]*max-height: 4.25rem;/)
+    expect(mobile).toMatch(/\.todo-add-modal-mobile-status \{[^}]*grid-template-columns: auto minmax\(0, 1fr\);/)
+    expect(todoAddModal).toContain('<CharacterCounter :current="title.length" :max="50" />')
+  })
+
   it('compresses the initial mobile layout while preserving touch-sized controls', () => {
     expect(todoAddModal).toMatch(/@media \(max-width: 639px\) \{[\s\S]*?\.todo-add-modal-body \{[\s\S]*?padding: 0\.625rem;/)
     expect(todoAddModal).toMatch(/@media \(max-width: 639px\) \{[\s\S]*?\.todo-add-modal-columns \{[\s\S]*?gap: 0\.625rem;/)

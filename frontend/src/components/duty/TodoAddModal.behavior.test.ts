@@ -50,11 +50,12 @@ vi.doMock('@/components/common/FileUploader.vue', () => ({
 }))
 
 const listenerTarget = { addEventListener: () => {}, removeEventListener: () => {} }
+const windowStub = {
+  ...listenerTarget,
+  matchMedia: () => ({ matches: true, ...listenerTarget }),
+}
 beforeAll(() => {
-  vi.stubGlobal('window', {
-    ...listenerTarget,
-    matchMedia: () => ({ matches: true, ...listenerTarget }),
-  })
+  vi.stubGlobal('window', windowStub)
   vi.stubGlobal('document', listenerTarget)
   vi.stubGlobal('Document', class {})
   vi.stubGlobal('ShadowRoot', class {})
@@ -101,6 +102,38 @@ function tagSelector(root: HostNode) {
 function ids(candidates: unknown) {
   return (candidates as Array<{ id: number }>).map(candidate => candidate.id)
 }
+
+describe('TodoAddModal title entry', () => {
+  it('uses a wrapping phone field but keeps pasted text and saved titles single-line', async () => {
+    const media = vi.spyOn(windowStub, 'matchMedia').mockReturnValue({ matches: false, ...listenerTarget })
+    try {
+      const { root, state } = await mountAdd()
+      const field = findHostNode(root, node => node.props.id === 'todo-add-title')!
+      expect(field.type).toBe('textarea')
+      expect(field.props.maxlength).toBe('50')
+      Object.assign(field, { getRootNode: () => ({}), setSelectionRange: vi.fn() })
+      const preventDefault = vi.fn()
+      triggerHost(field, 'onBeforeinput', { inputType: 'insertLineBreak', isComposing: true, preventDefault })
+      expect(preventDefault).not.toHaveBeenCalled()
+      triggerHost(field, 'onBeforeinput', { inputType: 'insertLineBreak', isComposing: false, preventDefault })
+      expect(preventDefault).toHaveBeenCalledOnce()
+
+      field.value = 'Plan\nreview'
+      triggerHost(field, 'onInputCapture', { target: field, isComposing: true })
+      expect(field.value).toBe('Plan\nreview')
+      triggerHost(field, 'onInputCapture', { target: field })
+      expect(field.value).toBe('Plan review')
+      triggerHost(field, 'onInput', { target: field })
+      await settle()
+      const save = findHostNode(root, node => node.type === 'button' && hostText(node).includes('duty.todo.actions.save'))!
+      triggerHost(save, 'onClick')
+      await settle()
+      expect(state.saves[0]?.title).toBe('Plan review')
+    } finally {
+      media.mockRestore()
+    }
+  })
+})
 
 describe('TodoAddModal tag-first assignees', () => {
   it('offers only the author until friends are tagged, with a hint to tag them', async () => {

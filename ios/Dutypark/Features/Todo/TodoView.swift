@@ -2569,26 +2569,44 @@ struct TodoFormSheet: View {
                     .foregroundStyle(draft.title.count > 50 ? DPColor.danger : DPColor.textMuted)
             }
 
-            HStack(spacing: DPSpacing.small) {
-                TextField("", text: $draft.title, prompt: Text(todoLocalized("todo.field.title")))
-                    .textInputAutocapitalization(.sentences)
-                    .focused($focusedField, equals: .title)
-                    .accessibilityIdentifier("todo.form.title")
-                    .dpInputChrome(
-                        isFocused: focusedField == .title,
-                        isInvalid: isTitleTouched && draft.title.count > 50
-                    )
-                    .onChange(of: draft.title) { _, title in
-                        isTitleEdited = true
-                        if title.isEmpty { isTitleTouched = true }
-                    }
-                    .onChange(of: focusedField) { previous, _ in
-                        if previous == .title, isTitleEdited { isTitleTouched = true }
-                    }
+            TextField(
+                "",
+                text: $draft.title,
+                prompt: Text(todoLocalized("todo.field.title")),
+                axis: showsStatusSelection ? .vertical : .horizontal
+            )
+            .lineLimit(showsStatusSelection ? 2 : 1)
+            .frame(maxWidth: .infinity)
+            .textInputAutocapitalization(.sentences)
+            .submitLabel(showsStatusSelection ? .done : .return)
+            .onSubmit { focusedField = nil }
+            .focused($focusedField, equals: .title)
+            .accessibilityLabel(todoLocalized("todo.field.title"))
+            .accessibilityIdentifier("todo.form.title")
+            .dpInputChrome(
+                isFocused: focusedField == .title,
+                isInvalid: isTitleTouched && draft.title.count > 50
+            )
+            .onChange(of: draft.title) { _, title in
+                isTitleEdited = true
+                if title.isEmpty { isTitleTouched = true }
+                // Wrap visually without storing line breaks from the vertical field.
+                if showsStatusSelection, title.contains(where: \.isNewline) {
+                    draft.title = String(title.map { $0.isNewline ? " " : $0 })
+                }
+            }
+            .onChange(of: focusedField) { previous, _ in
+                if previous == .title, isTitleEdited { isTitleTouched = true }
+            }
 
-                if showsStatusSelection {
+            if showsStatusSelection {
+                HStack(spacing: DPSpacing.medium) {
+                    Text(todoLocalized("todo.field.status"))
+                        .font(DPFont.bold(size: 14, relativeTo: .subheadline))
+                        .foregroundStyle(DPColor.textSecondary)
+                        .fixedSize(horizontal: true, vertical: false)
+                        .accessibilityHidden(true)
                     statusPicker
-                        .frame(width: 132)
                 }
             }
         }
@@ -2602,6 +2620,7 @@ struct TodoFormSheet: View {
 
         return Button {
             guard !isBusy else { return }
+            focusedField = nil
             isStatusMenuPresented.toggle()
         } label: {
             HStack(spacing: DPSpacing.extraSmall) {

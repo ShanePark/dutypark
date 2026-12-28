@@ -468,10 +468,8 @@ struct TodoViewModelTests {
         #expect(boardSource.contains("statusChipContent(status)"))
     }
 
-    /// The title's counter belongs to the whole row, like every other counter in the app: it
-    /// ends where the status picker does, not where the title field does.
     @Test
-    func editorTitleCounterEndsAtTheRowsTrailingEdge() throws {
+    func createTitleGetsTwoLinesAboveTheStatusRowAndKeepsItsCounter() throws {
         let root = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent()
             .deletingLastPathComponent()
@@ -488,10 +486,29 @@ struct TodoViewModelTests {
         #expect(!form.contains("HStack(alignment: .bottom"))
         #expect(!form.contains("statusPicker"))
         let counter = try #require(title.range(of: #""\(draft.title.count)/50""#))
-        let field = try #require(title.range(of: "TextField(\"\", text: $draft.title"))
+        let field = try #require(title.range(of: "text: $draft.title"))
+        let status = try #require(title.range(of: #"Text(todoLocalized("todo.field.status"))"#))
         let picker = try #require(title.range(of: "statusPicker"))
         #expect(counter.lowerBound < field.lowerBound, "The counter heads the row")
-        #expect(field.lowerBound < picker.lowerBound, "The picker shares the field's line, under the counter")
+        try #require(field.lowerBound < status.lowerBound)
+        let input = String(title[field.lowerBound..<status.lowerBound])
+        #expect(input.contains("axis: showsStatusSelection ? .vertical : .horizontal"))
+        #expect(input.contains(".lineLimit(showsStatusSelection ? 2 : 1)"))
+        #expect(input.contains(".frame(maxWidth: .infinity)"))
+        #expect(input.contains("if showsStatusSelection {\n                HStack("))
+        #expect(status.lowerBound < picker.lowerBound)
+        #expect(!title.contains(".frame(width: 132)"))
+        #expect(input.contains(".isNewline"))
+    }
+
+    @Test
+    func wrappedTodoTitlePreservesTheFiftyCharacterSaveLimit() {
+        var draft = TodoDraft()
+        draft.title = String(repeating: "a", count: 50)
+        #expect(draft.canSave)
+        #expect(draft.request().title == draft.title)
+        draft.title += "b"
+        #expect(!draft.canSave)
     }
 
     /// The attachment controls sit on the form itself: a tinted, clipped well around them drew a

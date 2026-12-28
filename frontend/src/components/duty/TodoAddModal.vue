@@ -71,6 +71,21 @@ const { t } = useI18n()
 const isTitleMissing = computed(() => !title.value.trim())
 const titleFields = useTouchedFields<'title'>()
 
+function preventTitleLineBreak(event: InputEvent) {
+  if (!event.isComposing && ['insertLineBreak', 'insertParagraph'].includes(event.inputType)) {
+    event.preventDefault()
+  }
+}
+
+// Normalize pasted lines before v-model reads the value, without moving the caret.
+function normalizeTitleInput(event: Event) {
+  const field = event.target as HTMLTextAreaElement
+  if ((event as InputEvent).isComposing || !field.value.includes('\n')) return
+  const { selectionStart, selectionEnd } = field
+  field.value = field.value.replaceAll('\n', ' ')
+  field.setSelectionRange(selectionStart, selectionEnd)
+}
+
 function emptyDraft(initialStatus: TodoStatus): TodoDismissalDraft {
   return {
     title: '',
@@ -426,6 +441,7 @@ function onUploadError(message: string) {
                 <CharacterCounter :current="title.length" :max="50" />
               </label>
               <input
+                v-if="isDesktop"
                 id="todo-add-title"
                 v-model="title"
                 type="text"
@@ -435,6 +451,19 @@ function onUploadError(message: string) {
                 :aria-invalid="titleFields.showInvalid('title', isTitleMissing)"
                 @blur="titleFields.touch('title')"
               />
+              <textarea
+                v-else
+                id="todo-add-title"
+                v-model="title"
+                rows="2"
+                maxlength="50"
+                class="form-control todo-add-modal-title-input"
+                :placeholder="t('duty.todo.placeholders.title')"
+                :aria-invalid="titleFields.showInvalid('title', isTitleMissing)"
+                @beforeinput="preventTitleLineBreak"
+                @input.capture="normalizeTitleInput"
+                @blur="titleFields.touch('title')"
+              ></textarea>
             </div>
 
             <div class="todo-add-modal-mobile-status">
@@ -980,14 +1009,27 @@ function onUploadError(message: string) {
 
   .todo-add-modal-title-row {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 8rem;
-    gap: 0.5rem;
-    align-items: end;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.625rem;
+  }
+
+  .todo-add-modal-title-input {
+    display: block;
+    field-sizing: content;
+    min-height: 2.75rem;
+    max-height: 4.25rem;
+    line-height: 1.5rem;
+    padding-block: 0.5625rem;
+    resize: none;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
   }
 
   .todo-add-modal-mobile-status {
     display: grid;
-    gap: 0.25rem;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 1rem;
   }
 
   .todo-add-modal-mobile-status .form-label {
@@ -995,7 +1037,7 @@ function onUploadError(message: string) {
   }
 
   .todo-add-modal-status-trigger {
-    min-height: 2.625rem;
+    min-height: 2.75rem;
     padding-inline: 0.5rem;
     font-size: 1rem;
   }

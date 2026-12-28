@@ -135,16 +135,6 @@
     "en": "Set a due date",
     "ios": ["Todo/todo.field.setDueDate"]
   },
-  "Todo/todo.field.status": {
-    "ko": "상태",
-    "en": "Status",
-    "ios": ["Todo/todo.field.status"]
-  },
-  "Todo/todo.field.title": {
-    "ko": "제목",
-    "en": "Title",
-    "ios": ["Todo/todo.field.title"]
-  },
   "Todo/todo.form.editTitle": {
     "ko": "할 일 수정",
     "en": "Edit to-do",

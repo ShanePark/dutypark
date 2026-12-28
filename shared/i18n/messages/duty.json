@@ -607,12 +607,14 @@
   "duty.todo.fields.status": {
     "ko": "상태",
     "en": "Status",
-    "web": ["duty.todo.fields.status"]
+    "web": ["duty.todo.fields.status"],
+    "ios": ["Todo/todo.field.status"]
   },
   "duty.todo.fields.title": {
     "ko": "제목",
     "en": "Title",
-    "web": ["duty.todo.fields.title"]
+    "web": ["duty.todo.fields.title"],
+    "ios": ["Todo/todo.field.title"]
   },
   "duty.todo.labels.assignedBadge": {
     "ko": "담당",
