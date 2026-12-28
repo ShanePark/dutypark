@@ -23,7 +23,7 @@ final class SocialFriendOverflowReorderUITests: XCTestCase {
                 + "of \(seededOrder.count) friend drop targets."
         )
         XCTAssertFalse(
-            app.buttons["social.friend.\(seededOrder[seededOrder.count - 1])"].isHittable,
+            app.descendants(matching: .any)["social.friend.\(seededOrder[seededOrder.count - 1])"].isHittable,
             "The last friend must be scrolled out of the viewport."
         )
         let onScreen = hittableFriendCount(app)
@@ -49,8 +49,8 @@ final class SocialFriendOverflowReorderUITests: XCTestCase {
         XCTAssertEqual(before, seededOrder)
         XCTAssertLessThan(dropTargetCount(app), before.count)
 
-        let source = app.buttons["social.friend.41"]
-        let target = app.buttons["social.friend.44"]
+        let source = app.descendants(matching: .any)["social.friend.41"]
+        let target = app.descendants(matching: .any)["social.friend.44"]
         XCTAssertTrue(source.waitForExistence(timeout: 10))
         XCTAssertTrue(target.waitForExistence(timeout: 10))
 
@@ -84,25 +84,23 @@ final class SocialFriendOverflowReorderUITests: XCTestCase {
         capture("social-overflow-reorder-persisted")
     }
 
-    /// The whole card is the drag surface, not only the inner avatar+name button.
+    /// The drag surface spans the identity and trailing handle.
     @MainActor
-    func testReorderDragStartingOutsideTheAvatarButtonReorders() {
+    func testReorderDragStartingOnTheHandleReorders() {
         let app = launchSocial()
         let before = persistedOrder(app)
         XCTAssertEqual(before, seededOrder)
         XCTAssertLessThan(dropTargetCount(app), before.count)
 
-        let source = app.buttons["social.friend.41"]
-        let target = app.buttons["social.friend.44"]
-        let more = app.buttons["social.friend.41.more"]
+        let source = app.descendants(matching: .any)["social.friend.41"]
+        let target = app.descendants(matching: .any)["social.friend.44"]
         XCTAssertTrue(source.waitForExistence(timeout: 10))
         XCTAssertTrue(target.waitForExistence(timeout: 10))
-        XCTAssertTrue(more.waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["social.friend.41.more"].exists)
 
-        // The avatar+name button spans the full row height, so the only part of the
-        // card outside it is the trailing management column. Grab there.
-        let grab = CGPoint(x: more.frame.midX, y: more.frame.midY)
-        XCTAssertFalse(source.frame.contains(grab), "Grab point must be outside the inner button.")
+        // The handle fills the trailing 44 points, next to the VoiceOver move actions.
+        let grab = CGPoint(x: source.frame.maxX + 22, y: source.frame.midY)
+        XCTAssertFalse(source.frame.contains(grab), "Grab point must be outside the identity.")
         XCTAssertEqual(grab.y, source.frame.midY, accuracy: 2, "Grab point must be on the source card.")
 
         let start = app.coordinate(withNormalizedOffset: .zero)
@@ -121,7 +119,7 @@ final class SocialFriendOverflowReorderUITests: XCTestCase {
         XCTAssertNotEqual(
             after,
             before,
-            "A drag started on the card outside the avatar+name button must reorder. "
+            "A drag started on the card outside the identity must reorder. "
                 + "Order stayed \(after.joined(separator: ","))."
         )
         XCTAssertEqual(app.staticTexts["social.reorder.saveCount"].label, "1")
@@ -144,8 +142,8 @@ final class SocialFriendOverflowReorderUITests: XCTestCase {
         XCTAssertEqual(before, seededOrder)
 
         let list = app.descendants(matching: .any)["social.list"]
-        let source = app.buttons["social.friend.56"]
-        let target = app.buttons["social.friend.53"]
+        let source = app.descendants(matching: .any)["social.friend.56"]
+        let target = app.descendants(matching: .any)["social.friend.53"]
         for _ in 0..<8 where !(source.exists && target.exists && source.isHittable && target.isHittable) {
             list.swipeUp(velocity: .slow)
         }
@@ -181,12 +179,12 @@ final class SocialFriendOverflowReorderUITests: XCTestCase {
 
     @MainActor
     private func hittableFriendCount(_ app: XCUIApplication) -> Int {
-        seededOrder.filter { app.buttons["social.friend.\($0)"].isHittable }.count
+        seededOrder.filter { app.descendants(matching: .any)["social.friend.\($0)"].isHittable }.count
     }
 
     @MainActor
     private func existingFriendCount(_ app: XCUIApplication) -> Int {
-        seededOrder.filter { app.buttons["social.friend.\($0)"].exists }.count
+        seededOrder.filter { app.descendants(matching: .any)["social.friend.\($0)"].exists }.count
     }
 
     @MainActor
@@ -229,6 +227,9 @@ final class SocialFriendOverflowReorderUITests: XCTestCase {
         XCTAssertTrue(
             app.descendants(matching: .any)["social.list"].waitForExistence(timeout: 10)
         )
+        let toggle = app.buttons["social.reorder.toggle"]
+        XCTAssertTrue(toggle.waitForExistence(timeout: 10))
+        toggle.tap()
         return app
     }
 

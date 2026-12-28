@@ -3,7 +3,6 @@ import { useI18n } from 'vue-i18n'
 import { Info, X } from '@lucide/vue'
 import BaseModal from '@/components/common/BaseModal.vue'
 
-// The slot takes HelpSection blocks and a closing HelpNote.
 defineProps<{
   isOpen: boolean
   title: string

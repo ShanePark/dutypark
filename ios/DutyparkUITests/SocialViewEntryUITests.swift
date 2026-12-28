@@ -48,6 +48,8 @@ final class SocialViewEntryUITests: XCTestCase {
         let initialFirstY = firstFriend.frame.minY
         let initialSecondY = secondFriend.frame.minY
         capture("parity-ios-friends-after")
+        app.buttons["social.reorder.toggle"].tap()
+        XCTAssertFalse(app.buttons["social.friend.31.more"].exists)
 
         firstFriend.press(
             forDuration: 0.5,

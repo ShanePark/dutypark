@@ -1,8 +1,6 @@
 import XCTest
 
-/// A reorder drag may start anywhere on a friend card, including on top of the
-/// row's trailing action button. Once the long press has been recognized the
-/// button underneath must not fire when the finger lifts.
+/// The trailing control switches between management and reordering.
 final class FriendActionButtonDragUITests: XCTestCase {
     private let removeFriendLabel = "친구 삭제"
 
@@ -11,7 +9,7 @@ final class FriendActionButtonDragUITests: XCTestCase {
     }
 
     @MainActor
-    func testSocialReorderDragStartingOnTheMoreButtonDoesNotOpenTheActionMenu() {
+    func testSocialReorderDragStartingOnTheHandleDoesNotOpenTheActionMenu() {
         let app = launchSocial()
         let before = persistedOrder(app)
         XCTAssertEqual(before, ["31", "32", "33", "34", "35", "36"])
@@ -20,27 +18,35 @@ final class FriendActionButtonDragUITests: XCTestCase {
         let target = app.buttons["social.friend.34.more"]
         XCTAssertTrue(more.waitForExistence(timeout: 10))
         XCTAssertTrue(target.waitForExistence(timeout: 10))
+        let handleX = more.frame.midX
 
-        more.press(
+        app.buttons["social.reorder.toggle"].tap()
+        XCTAssertFalse(more.exists)
+        let start = app.descendants(matching: .any)["social.friend.31"]
+        let end = app.descendants(matching: .any)["social.friend.34"]
+        let origin = app.coordinate(withNormalizedOffset: .zero)
+        let handle = origin.withOffset(CGVector(dx: handleX, dy: start.frame.midY))
+        let destination = origin.withOffset(CGVector(dx: handleX, dy: end.frame.midY))
+        handle.press(
             forDuration: 0.4,
-            thenDragTo: target,
+            thenDragTo: destination,
             withVelocity: .slow,
             thenHoldForDuration: 0.2
         )
 
         XCTAssertFalse(
             app.buttons[removeFriendLabel].exists,
-            "A drag started on the more button must not open the friend action menu."
+            "A drag started on the handle must not open the friend action menu."
         )
         let after = persistedOrder(app)
         XCTAssertEqual(Set(after), Set(before))
         XCTAssertNotEqual(
             after,
             before,
-            "A drag started on the more button must still reorder. Order stayed "
+            "A drag started on the handle must still reorder. Order stayed "
                 + after.joined(separator: ",")
         )
-        capture("social-more-button-drag-reorders")
+        capture("social-handle-drag-reorders")
     }
 
     @MainActor
@@ -49,7 +55,7 @@ final class FriendActionButtonDragUITests: XCTestCase {
         app.buttons["social.friend.31.more"].tap()
         XCTAssertTrue(
             app.buttons[removeFriendLabel].waitForExistence(timeout: 10),
-            "A plain tap on the more button must still open the friend action menu."
+            "A plain tap on the handle must still open the friend action menu."
         )
         capture("social-action-buttons-plain-taps")
     }

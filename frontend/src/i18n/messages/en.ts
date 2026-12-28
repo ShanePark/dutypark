@@ -1544,10 +1544,12 @@ export default {
       approve: 'Accept',
       cancelRequest: 'Withdraw request',
       manageFriend: 'Manage {name}',
+      moveFriend: 'Move {name} with the up and down arrow keys',
       openCalendar: "View {name}'s calendar",
       reject: 'Reject',
       removeFamily: 'Remove from family',
       removeFriend: 'Remove friend',
+      reorder: 'Reorder',
     },
     block: {
       action: 'Block',
@@ -1566,12 +1568,9 @@ export default {
       unblockSuccess: 'Unblocked {name}.',
     },
     help: {
-      note: 'Press and hold a friend card to move it to the position you want.',
       openAriaLabel: 'How to reorder friends',
-      reorderText: 'Press and hold a friend card, then drag it to the position you want.',
-      reorderTitle: 'Press and hold a friend to move it',
-      saveText: 'Dropping a card saves the new order right away, so it looks the same on your other devices.',
-      saveTitle: 'The order saves itself',
+      reorderText: 'Select Reorder and drag the handle on the right up or down.',
+      saveText: 'The new order is saved automatically and synced across your devices.',
       title: 'Reorder friends',
     },
     labels: {
@@ -1579,6 +1578,7 @@ export default {
       familyRequest: 'Family request',
       friendRequest: 'Friend request',
       noFriends: 'No friends yet.',
+      reorderHint: 'Drag the handle on the right up or down.',
       sentRequestStatus: '{type} · Pending',
     },
     messages: {

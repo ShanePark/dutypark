@@ -24,7 +24,7 @@ struct SocialView: View {
     @State private var friendDropTargets: [DPFriendDropTarget] = []
     @State private var friendDragReferenceTargets: [DPFriendDropTarget] = []
     @State private var friendDragOriginalOrder: [MemberID] = []
-    @State private var dragSuppressedFriendID: MemberID?
+    @State private var isEditingOrder = false
     @State private var isSavingFriendOrder = false
 
     private let onOpenCalendar: (MemberID) -> Void
@@ -60,6 +60,11 @@ struct SocialView: View {
             guard phase != .active else { return }
             pressedFriendID = nil
             if let draggedFriendID { cancelFriendDrag(draggedFriendID) }
+        }
+        .onChange(of: viewModel.friends.count) { _, count in
+            guard isEditingOrder else { return }
+            if let draggedFriendID { cancelFriendDrag(draggedFriendID) }
+            if count < 2 { isEditingOrder = false }
         }
         .refreshable { await viewModel.refresh() }
         .overlay {
@@ -283,16 +288,28 @@ struct SocialView: View {
     private var friendsPanel: some View {
         VStack(alignment: .leading, spacing: DPSpacing.small) {
             HStack(spacing: DPSpacing.small) {
-                Text(social("social.section.friends"))
-                    .font(DPFont.bold(size: 16, relativeTo: .body))
-                    .foregroundStyle(DPColor.textPrimary)
-                Text(String(viewModel.friends.count))
-                    .font(DPTypography.caption)
-                    .foregroundStyle(DPColor.textMuted)
+                HStack(spacing: DPSpacing.small) {
+                    Text(social("social.section.friends"))
+                        .font(DPFont.bold(size: 16, relativeTo: .body))
+                        .foregroundStyle(DPColor.textPrimary)
+                    Text(String(viewModel.friends.count))
+                        .font(DPTypography.caption)
+                        .foregroundStyle(DPColor.textMuted)
+                }
+                .accessibilityElement(children: .combine)
                 Spacer(minLength: 0)
+                if viewModel.friends.count >= 2 {
+                    orderToggle
+                }
             }
             .padding(.horizontal, DPSpacing.compact)
-            .accessibilityElement(children: .combine)
+
+            if isEditingOrder {
+                Label(social("social.reorder.hint"), systemImage: "arrow.up.arrow.down")
+                    .font(DPTypography.caption)
+                    .foregroundStyle(DPColor.textSecondary)
+                    .padding(.horizontal, DPSpacing.compact)
+            }
 
             LazyVStack(spacing: 0) {
                 if displayedFriends.isEmpty {
@@ -304,8 +321,10 @@ struct SocialView: View {
                         }
                         friendCard(friend)
                     }
-                    friendRowSeparator
-                    addFriendCard
+                    if !isEditingOrder {
+                        friendRowSeparator
+                        addFriendCard
+                    }
                 }
             }
             .padding(.horizontal, SocialFriendCardLayout.panelInset)
@@ -316,6 +335,33 @@ struct SocialView: View {
                     .stroke(DPColor.borderPrimary, lineWidth: DPChrome.borderWidth)
             }
         }
+    }
+
+    private var orderToggle: some View {
+        Button {
+            isEditingOrder.toggle()
+            DPHapticCenter.shared.emit(.selection)
+        } label: {
+            Label(
+                isEditingOrder ? social("social.action.done") : social("social.action.reorder"),
+                systemImage: isEditingOrder ? "checkmark" : "arrow.up.arrow.down"
+            )
+            .font(DPTypography.label)
+            .foregroundStyle(isEditingOrder ? DPColor.textOnDark : DPColor.textPrimary)
+            .padding(.horizontal, DPSpacing.compact)
+            .frame(minHeight: 36)
+            .background(isEditingOrder ? DPColor.accent : DPColor.backgroundCard)
+            .clipShape(RoundedRectangle(cornerRadius: DPRadius.standard))
+            .overlay {
+                RoundedRectangle(cornerRadius: DPRadius.standard)
+                    .stroke(isEditingOrder ? DPColor.accent : DPColor.borderPrimary, lineWidth: DPChrome.borderWidth)
+            }
+            .frame(minHeight: DPSize.minimumTouchTarget)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(SocialCompactActionButtonStyle())
+        .accessibilityIdentifier("social.reorder.toggle")
+        .disabled(isMutationInFlight || draggedFriendID != nil)
     }
 
     private var friendRowSeparator: some View {
@@ -459,59 +505,43 @@ struct SocialView: View {
         isDragPreview: Bool = false
     ) -> some View {
         HStack(alignment: .center, spacing: 0) {
-            Button {
-                guard let id = friend.member.id else { return }
-                guard !consumeDragSuppression(for: id) else { return }
-                DPHapticCenter.shared.emit(.routine)
-                onOpenCalendar(id)
-            } label: {
-                HStack(alignment: .center, spacing: SocialFriendCardLayout.contentSpacing) {
-                    SocialAvatar(member: friend.member, size: SocialFriendCardLayout.avatarSize)
-
-                    HStack(spacing: 6) {
-                        Text(friend.member.name)
-                            .font(DPFont.bold(size: 15, relativeTo: .subheadline))
-                            .foregroundStyle(DPColor.textPrimary)
-                            .lineLimit(1)
-                        if friend.isFamily {
-                            Image(systemName: "house.fill")
-                                .font(.system(size: 14))
-                                .foregroundStyle(DPColor.warning)
-                                .accessibilityLabel(social("social.label.family"))
+            if isEditingOrder {
+                friendIdentity(friend)
+                    .accessibilityElement(children: .combine)
+                    .accessibilityIdentifier("social.friend.\(friend.member.id ?? -1)")
+                    .accessibilityHint(social("social.hint.friendOrder"))
+                    .accessibilityActions {
+                        ForEach(accessibleFriendMoves(friend), id: \.offset) { move in
+                            Button(social(move.key)) {
+                                guard let memberID = friend.member.id else { return }
+                                moveFriend(memberID: memberID, to: move.destinationIndex)
+                            }
                         }
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: "line.3.horizontal")
+                    .font(.system(size: 18, weight: .semibold))
+                    .foregroundStyle(DPColor.textSecondary)
+                    .frame(width: SocialFriendCardLayout.managementWidth, height: DPSize.minimumTouchTarget)
+                    .background(DPColor.backgroundTertiary, in: RoundedRectangle(cornerRadius: DPRadius.standard))
+                    .accessibilityHidden(true)
+            } else {
+                Button {
+                    guard let id = friend.member.id else { return }
+                    DPHapticCenter.shared.emit(.routine)
+                    onOpenCalendar(id)
+                } label: {
+                    friendIdentity(friend)
                 }
-                .frame(
-                    maxWidth: .infinity,
-                    minHeight: SocialFriendCardLayout.rowHeight,
-                    alignment: .leading
-                )
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityIdentifier("social.friend.\(friend.member.id ?? -1)")
-            .accessibilityHint(
-                isFriendReorderEnabled(friend, isDragPreview: isDragPreview)
-                    ? social("social.action.openCalendar") + " " + social("social.hint.friendOrder")
-                    : social("social.action.openCalendar")
-            )
-            .accessibilityActions {
-                ForEach(accessibleFriendMoves(friend), id: \.offset) { move in
-                    Button(social(move.key)) {
-                        guard let memberID = friend.member.id else { return }
-                        moveFriend(memberID: memberID, to: move.destinationIndex)
-                    }
-                }
-            }
+                .buttonStyle(.plain)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityIdentifier("social.friend.\(friend.member.id ?? -1)")
+                .accessibilityHint(social("social.action.openCalendar"))
 
-            friendManagementButton(friend)
+                friendManagementButton(friend)
+            }
         }
         .frame(maxWidth: .infinity, minHeight: SocialFriendCardLayout.rowHeight)
         .contentShape(Rectangle())
-        // On the whole row, so a long press over the management control starts a
-        // reorder while a short press still goes to that control's button.
         .modifier(friendReorderGesture(friend, isDragPreview: isDragPreview))
         .background {
             if isDragPreview {
@@ -544,9 +574,34 @@ struct SocialView: View {
         )
     }
 
+    private func friendIdentity(_ friend: DashboardFriendDetailDTO) -> some View {
+        HStack(spacing: SocialFriendCardLayout.contentSpacing) {
+            SocialAvatar(member: friend.member, size: SocialFriendCardLayout.avatarSize)
+            HStack(spacing: 6) {
+                Text(friend.member.name)
+                    .font(DPFont.bold(size: 15, relativeTo: .subheadline))
+                    .foregroundStyle(DPColor.textPrimary)
+                    .lineLimit(1)
+                if friend.isFamily {
+                    Image(systemName: "house.fill")
+                        .font(.system(size: 14))
+                        .foregroundStyle(DPColor.warning)
+                        .accessibilityLabel(social("social.label.family"))
+                }
+                if !isEditingOrder {
+                    Image(systemName: "calendar")
+                        .font(.system(size: 14))
+                        .foregroundStyle(DPColor.accent)
+                        .accessibilityHidden(true)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, minHeight: SocialFriendCardLayout.rowHeight, alignment: .leading)
+        .contentShape(Rectangle())
+    }
+
     private func friendManagementButton(_ friend: DashboardFriendDetailDTO) -> some View {
         Button {
-            guard !consumeDragSuppression(for: friend.member.id) else { return }
             DPHapticCenter.shared.emit(.selection)
             actionCandidate = ActionCandidate(friend: friend)
         } label: {
@@ -571,7 +626,7 @@ struct SocialView: View {
         _ friend: DashboardFriendDetailDTO,
         isDragPreview: Bool
     ) -> Bool {
-        !isDragPreview && viewModel.orderedFriends.count >= 2
+        isEditingOrder && !isDragPreview && friend.member.id != nil && viewModel.friends.count >= 2
     }
 
     /// The final drag location the iOS 17 fallback reports is unused: the last
@@ -637,36 +692,14 @@ struct SocialView: View {
     private func cancelFriendDrag(_ memberID: MemberID) {
         guard DPFriendLiveOrder.cancel(memberID, draggedID: draggedFriendID, inlineOrder: &inlineFriendOrder) else { return }
         clearFriendDrag()
-        scheduleDragSuppressionReset(for: memberID)
-    }
-
-    /// A reorder drag keeps the pressed control alive underneath the finger — the
-    /// row moves with the drag, so the lift still lands inside the control that
-    /// started it. Every control on a friend card therefore has to swallow the
-    /// lift that ends a drag; only the touch that began the drag is suppressed,
-    /// so plain taps are untouched.
-    private func consumeDragSuppression(for memberID: MemberID?) -> Bool {
-        guard let memberID, dragSuppressedFriendID == memberID else { return false }
-        dragSuppressedFriendID = nil
-        return true
-    }
-
-    private func scheduleDragSuppressionReset(for memberID: MemberID) {
-        Task { @MainActor in
-            try? await Task.sleep(for: .milliseconds(250))
-            if dragSuppressedFriendID == memberID {
-                dragSuppressedFriendID = nil
-            }
-        }
     }
 
     private func updateFriendDrag(memberID: MemberID, location: CGPoint) {
-        guard !isSavingFriendOrder, !viewModel.isReordering else { return }
+        guard isEditingOrder, !isMutationInFlight, !viewModel.isReordering else { return }
         if draggedFriendID != memberID {
             let ids = displayedFriends.compactMap(\.member.id)
             inlineFriendOrder = ids
             draggedFriendID = memberID
-            dragSuppressedFriendID = memberID
             friendDragOriginalOrder = ids
             friendDragReferenceTargets = friendDropTargets.sorted { $0.frame.minY < $1.frame.minY }
             if let frame = friendDropTargets.last(where: { $0.memberID == memberID })?.frame {
@@ -704,7 +737,6 @@ struct SocialView: View {
         guard scenePhase == .active, let memberID, draggedFriendID == memberID else { return }
         let finalOrder = inlineFriendOrder
         clearFriendDrag()
-        scheduleDragSuppressionReset(for: memberID)
         guard let finalOrder,
               finalOrder != viewModel.orderedFriends.compactMap(\.member.id) else {
             inlineFriendOrder = nil
@@ -714,7 +746,7 @@ struct SocialView: View {
     }
 
     private func moveFriend(memberID: MemberID, to destinationIndex: Int) {
-        guard !isSavingFriendOrder, !viewModel.isReordering else { return }
+        guard isEditingOrder, !isMutationInFlight, !viewModel.isReordering else { return }
         var ids = displayedFriends.compactMap(\.member.id)
         guard let sourceIndex = ids.firstIndex(of: memberID), sourceIndex != destinationIndex else { return }
         ids.remove(at: sourceIndex)

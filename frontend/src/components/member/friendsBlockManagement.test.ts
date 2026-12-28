@@ -58,10 +58,10 @@ describe('friends page composition', () => {
     expect(friendCard).not.toContain('MoreVertical')
     expect(friendCard).toContain("friends.actions.manageFriend")
     expect(friendCard).not.toContain('pinned-friend')
-    expect(friendCard).not.toContain('friend-drag-handle')
+    expect(friendCard).toContain('friend-drag-handle')
 
     expect(friendsView).toContain("draggable: '.friend-card'")
-    expect(friendsView).not.toContain("handle: '.handle'")
+    expect(friendsView).toContain("handle: '.friend-drag-handle'")
     expect(friendsView).not.toContain("filter: '.friend-card-action'")
     expect(friendsView).not.toContain('preventOnFilter')
     expect(friendsView).toContain('friend-list-surface')
@@ -72,10 +72,12 @@ describe('friends page composition', () => {
     expect(friendsView).toContain("getAttribute('data-member-id')")
   })
 
-  it('starts a deliberate long-press before moving a card', () => {
-    expect(friendsView).toContain('delay: 150')
-    expect(friendsView).toContain('delayOnTouchOnly: true')
-    expect(friendsView).toContain('touchStartThreshold: 4')
+  it('allows immediate dragging only on a handle in reorder mode', () => {
+    expect(friendsView).toContain('if (!list || !editing) return')
+    expect(friendsView).toContain('friends.actions.reorder')
+    expect(friendsView).toContain('friends.labels.reorderHint')
+    expect(friendsView).not.toContain('delayOnTouchOnly')
+    expect(friendCard).toContain('touch-none')
     expect(friendCard).toContain('touch-manipulation')
   })
 
@@ -97,13 +99,16 @@ describe('friend card actions', () => {
     displayOrder: null,
   }
 
-  function mountFriend(displayOrder: number | null = null) {
+  function mountFriend(displayOrder: number | null = null, reordering = false) {
     const events = {
       select: vi.fn(),
+      move: vi.fn(),
       openMenu: vi.fn(),
     }
     const mounted = mountHost(createHostWrapper(() => h(FriendCard, {
       friend: { ...friend, displayOrder },
+      reordering,
+      onMove: events.move,
       onSelect: events.select,
       onOpenMenu: events.openMenu,
     })))
@@ -119,6 +124,8 @@ describe('friend card actions', () => {
       node.type === 'button' && String(node.props.class ?? '').includes('friend-card-action'))
 
     expect(calendar).toBeTruthy()
+    expect(findHostNode(mounted.root, node => String(node.props.class).includes('friend-calendar-icon'))).toBeTruthy()
+    expect(findHostNode(mounted.root, node => String(node.props.class).includes('friend-drag-handle'))).toBeFalsy()
     expect(management).toBeTruthy()
     expect(String(management?.props.class)).toContain('friend-card-action')
     expect(String(management?.props.class)).toContain('h-11')
@@ -132,6 +139,28 @@ describe('friend card actions', () => {
     expect(mounted.events.openMenu).toHaveBeenCalledOnce()
     expect(mounted.events.select).toHaveBeenCalledOnce()
     mounted.app.unmount()
+  })
+
+  it('replaces calendar and management with a keyboard-operable handle when editing', () => {
+    const mounted = mountFriend(2, true)
+    try {
+      const findClass = (name: string) => findHostNode(mounted.root, node => String(node.props.class).includes(name))
+      expect(findClass('friend-calendar-icon')).toBeFalsy()
+      expect(findClass('friend-card-action')).toBeFalsy()
+      const calendar = findClass('friend-card-calendar')!
+      expect(calendar.props.disabled).toBe(true)
+      triggerHost(calendar, 'onClick', { stopPropagation: vi.fn() })
+      expect(mounted.events.select).not.toHaveBeenCalled()
+      const handle = findClass('friend-drag-handle')!
+      expect(handle.props['aria-label']).toBe('friends.actions.moveFriend')
+      for (const key of ['ArrowUp', 'ArrowDown']) {
+        triggerHost(handle, 'onKeydown', { key, preventDefault: vi.fn() })
+      }
+      expect(mounted.events.move.mock.calls).toEqual([[-1], [1]])
+      expect(mounted.events.openMenu).not.toHaveBeenCalled()
+    } finally {
+      mounted.app.unmount()
+    }
   })
 
   it('does not make an unlabelled card surface navigate', () => {
@@ -293,11 +322,9 @@ describe('block translations', () => {
       openCalendar: '{name}님의 시간표 보기',
       helpOpenAriaLabel: '친구 순서 변경 도움말',
       helpTitle: '친구 순서 바꾸기',
-      reorderTitle: '친구 카드를 꾹 눌러 옮기세요',
-      reorderText: '친구 카드를 꾹 누른 채 원하는 위치로 끌어 옮기세요.',
-      saveTitle: '순서는 자동으로 저장됩니다',
-      saveText: '카드를 놓는 순간 바뀐 순서가 저장되어 다른 기기에서도 똑같이 보입니다.',
-      helpNote: '친구 카드를 꾹 눌러 원하는 위치로 옮길 수 있어요.',
+      reorder: '순서 변경',
+      reorderText: '순서 변경을 누르고 오른쪽 손잡이를 위아래로 끌어 옮기세요.',
+      saveText: '바꾼 순서는 자동으로 저장되어 다른 기기에도 적용됩니다.',
     }],
     ['en', en, {
       dashboardSection: 'Friends',
@@ -306,11 +333,9 @@ describe('block translations', () => {
       openCalendar: "View {name}'s calendar",
       helpOpenAriaLabel: 'How to reorder friends',
       helpTitle: 'Reorder friends',
-      reorderTitle: 'Press and hold a friend to move it',
-      reorderText: 'Press and hold a friend card, then drag it to the position you want.',
-      saveTitle: 'The order saves itself',
-      saveText: 'Dropping a card saves the new order right away, so it looks the same on your other devices.',
-      helpNote: 'Press and hold a friend card to move it to the position you want.',
+      reorder: 'Reorder',
+      reorderText: 'Select Reorder and drag the handle on the right up or down.',
+      saveText: 'The new order is saved automatically and synced across your devices.',
     }],
   ] as const)('uses the whole-friend reorder terminology consistently in %s', (_locale, messages, expected) => {
     expect(messages.dashboard.labels.friends).toBe(expected.dashboardSection)
@@ -333,11 +358,10 @@ describe('block translations', () => {
     expect(messages.friends.messages).not.toHaveProperty('unpinConfirm')
     expect(messages.friends.help.openAriaLabel).toBe(expected.helpOpenAriaLabel)
     expect(messages.friends.help.title).toBe(expected.helpTitle)
-    expect(messages.friends.help.reorderTitle).toBe(expected.reorderTitle)
+    expect(messages.friends.actions.reorder).toBe(expected.reorder)
     expect(messages.friends.help.reorderText).toBe(expected.reorderText)
-    expect(messages.friends.help.saveTitle).toBe(expected.saveTitle)
     expect(messages.friends.help.saveText).toBe(expected.saveText)
-    expect(messages.friends.help.note).toBe(expected.helpNote)
+    expect(messages.friends.help).not.toHaveProperty('note')
   })
 })
 

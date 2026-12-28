@@ -90,15 +90,17 @@ final class DragFeedbackTests: XCTestCase {
 
     }
 
-    /// The friend drag keeps the pressed control alive under the finger, so
-    /// the rationale for swallowing the lift that ends a drag has to stay next to
-    /// the code that does it on both friend surfaces.
-    func testTapSuppressionRationaleStaysDocumented() throws {
+    func testReorderingCannotTriggerFriendButtonsOnRelease() throws {
         let social = try Self.projectSource(at: "Dutypark/Features/Social/SocialView.swift")
+        let card = try XCTUnwrap(social.range(of: "private func friendCard("))
+        let editing = try XCTUnwrap(social.range(of: "if isEditingOrder {", range: card.upperBound..<social.endIndex))
+        let normal = try XCTUnwrap(social.range(of: "} else {", range: editing.upperBound..<social.endIndex))
+        let editingRow = social[editing.upperBound..<normal.lowerBound]
+        XCTAssertTrue(editingRow.contains("accessibleFriendMoves(friend)"))
+        XCTAssertFalse(editingRow.contains("onOpenCalendar("))
+        XCTAssertFalse(editingRow.contains("friendManagementButton("))
 
-        XCTAssertTrue(social.contains("A reorder drag keeps the pressed control alive underneath the finger"))
-        XCTAssertTrue(social.contains("private func consumeDragSuppression(for memberID: MemberID?) -> Bool"))
-
+        // Home still lets a press on a calendar button start a drag.
         let home = try Self.projectSource(at: "Dutypark/Features/Home/HomeView.swift")
         XCTAssertTrue(home.contains("consumeDragSuppression"))
     }

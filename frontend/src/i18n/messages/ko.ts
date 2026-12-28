@@ -1544,10 +1544,12 @@ export default {
       approve: '승인',
       cancelRequest: '요청 철회',
       manageFriend: '{name}님 친구 관리',
+      moveFriend: '{name}님 순서 변경 (위아래 방향키)',
       openCalendar: '{name}님의 시간표 보기',
       reject: '거절',
       removeFamily: '가족에서 제외',
       removeFriend: '친구 삭제',
+      reorder: '순서 변경',
     },
     block: {
       action: '차단',
@@ -1566,12 +1568,9 @@ export default {
       unblockSuccess: '{name}님의 차단을 해제했습니다.',
     },
     help: {
-      note: '친구 카드를 꾹 눌러 원하는 위치로 옮길 수 있어요.',
       openAriaLabel: '친구 순서 변경 도움말',
-      reorderText: '친구 카드를 꾹 누른 채 원하는 위치로 끌어 옮기세요.',
-      reorderTitle: '친구 카드를 꾹 눌러 옮기세요',
-      saveText: '카드를 놓는 순간 바뀐 순서가 저장되어 다른 기기에서도 똑같이 보입니다.',
-      saveTitle: '순서는 자동으로 저장됩니다',
+      reorderText: '순서 변경을 누르고 오른쪽 손잡이를 위아래로 끌어 옮기세요.',
+      saveText: '바꾼 순서는 자동으로 저장되어 다른 기기에도 적용됩니다.',
       title: '친구 순서 바꾸기',
     },
     labels: {
@@ -1579,6 +1578,7 @@ export default {
       familyRequest: '가족 요청',
       friendRequest: '친구 요청',
       noFriends: '아직 친구가 없습니다.',
+      reorderHint: '오른쪽 손잡이를 위아래로 끌어 옮기세요.',
       sentRequestStatus: '{type} · 대기 중',
     },
     messages: {

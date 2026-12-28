@@ -9,10 +9,17 @@ final class SocialFriendReorderUITests: XCTestCase {
     func testLongPressDragReordersSixFriendsAndSavesOnceWithoutReload() {
         let app = launchSocial()
         let list = app.descendants(matching: .any)["social.list"]
-        let first = app.buttons["social.friend.31"]
-        let second = app.buttons["social.friend.32"]
+        let toggle = app.buttons["social.reorder.toggle"]
+        XCTAssertTrue(toggle.waitForExistence(timeout: 10))
+        toggle.tap()
+        let first = app.descendants(matching: .any)["social.friend.31"]
+        let second = app.descendants(matching: .any)["social.friend.32"]
         XCTAssertTrue(first.waitForExistence(timeout: 10))
         XCTAssertTrue(second.waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["social.friend.31.more"].exists)
+        first.tap()
+        XCTAssertTrue(toggle.exists)
+        XCTAssertFalse(app.descendants(matching: .any)["screen.calendar.member"].exists)
         let firstY = first.frame.minY
         let secondY = second.frame.minY
 
@@ -31,6 +38,9 @@ final class SocialFriendReorderUITests: XCTestCase {
         let saveCount = app.staticTexts["social.reorder.saveCount"]
         XCTAssertEqual(saveCount.label, "1")
         XCTAssertFalse(app.descendants(matching: .any)["screen.calendar"].exists)
+        toggle.tap()
+        XCTAssertTrue(app.buttons["social.friend.31.more"].waitForExistence(timeout: 5))
+        XCTAssertEqual(saveCount.label, "1")
         let sixthFriend = app.buttons["social.friend.36"]
         for _ in 0..<4 where !sixthFriend.exists {
             list.swipeUp()
