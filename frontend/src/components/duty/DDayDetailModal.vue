@@ -163,30 +163,33 @@ const ddayBadgeClass = computed(() => {
       </div>
 
       <div class="modal-actions modal-actions-between modal-footer-safe" :class="{ 'm-hidden': !canEdit }">
-        <div class="flex gap-2">
+        <button
+          v-if="canEdit"
+          type="button"
+          @click="handleDelete"
+          class="btn min-h-11 gap-1.5 text-dp-danger border border-dp-danger-border hover:bg-dp-danger-soft cursor-pointer"
+        >
+          <Trash2 class="w-4 h-4" />
+          <span>{{ t('common.actions.delete') }}</span>
+        </button>
+        <div class="ml-auto flex gap-2">
+          <button
+            type="button"
+            @click="handleClose"
+            class="m-hidden min-h-11 px-4 py-2 rounded-lg transition btn-outline cursor-pointer"
+          >
+            {{ t('common.actions.close') }}
+          </button>
           <button
             v-if="canEdit"
+            type="button"
             @click="handleEdit"
-            class="m-btn m-btn-outline flex items-center gap-1.5 px-3 py-2 rounded-lg transition btn-outline cursor-pointer"
+            class="btn btn-primary min-h-11 min-w-[104px] gap-1.5 cursor-pointer"
           >
             <Pencil class="w-4 h-4" />
             <span>{{ t('duty.ddayDetail.edit') }}</span>
           </button>
-          <button
-            v-if="canEdit"
-            @click="handleDelete"
-            class="m-btn m-btn-danger flex items-center gap-1.5 px-3 py-2 rounded-lg text-dp-danger border border-dp-danger-border hover:bg-dp-danger-soft transition cursor-pointer"
-          >
-            <Trash2 class="w-4 h-4" />
-            <span>{{ t('common.actions.delete') }}</span>
-          </button>
         </div>
-        <button
-          @click="handleClose"
-          class="m-hidden px-4 py-2 rounded-lg transition btn-outline cursor-pointer"
-        >
-          {{ t('common.actions.close') }}
-        </button>
       </div>
     </template>
   </BaseModal>

@@ -1081,6 +1081,13 @@ final class CalendarFeatureTests: XCTestCase {
         // and takes the destructive outline rather than a red fill.
         XCTAssertTrue(detailFooter.contains(".buttonStyle(DPDestructiveOutlineButtonStyle())"))
         XCTAssertFalse(detailFooter.contains("DPDestructiveButtonStyle()"))
+        let delete = try XCTUnwrap(detailFooter.range(of: "Button(action: delete)"))
+        let edit = try XCTUnwrap(detailFooter.range(of: "Button(action: edit)"))
+        XCTAssertLessThan(delete.lowerBound, edit.lowerBound)
+        guard delete.lowerBound < edit.lowerBound else { return }
+        XCTAssertTrue(detailFooter[delete.lowerBound..<edit.lowerBound].contains("alignment: .leading"))
+        XCTAssertTrue(detailFooter[edit.lowerBound...].contains(".buttonStyle(DPPrimaryButtonStyle())"))
+        XCTAssertTrue(detailFooter[edit.lowerBound...].contains("alignment: .trailing"))
     }
 
     func testQuickDutyStatusSharesTheExitRowAndControlsHaveFullTouchTargets() throws {

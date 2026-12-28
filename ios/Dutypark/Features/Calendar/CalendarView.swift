@@ -4660,22 +4660,22 @@ private struct DDayDetailModal: View {
 
     @ViewBuilder
     private var footerActions: some View {
-        Button(action: edit) {
-            Label(CalendarLocalization.text("calendar.dday.edit.action"), systemImage: "pencil")
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-                .frame(maxWidth: .infinity)
-        }
-        .buttonStyle(DPOutlineButtonStyle())
-
         Button(action: delete) {
             Label(CalendarLocalization.text("calendar.delete"), systemImage: "trash")
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
-                .frame(maxWidth: .infinity)
         }
         // Only opens the confirmation, so it is outlined; the red fill belongs to the final Delete.
         .buttonStyle(DPDestructiveOutlineButtonStyle())
+        .frame(maxWidth: .infinity, alignment: .leading)
+
+        Button(action: edit) {
+            Label(CalendarLocalization.text("calendar.dday.edit.action"), systemImage: "pencil")
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+        }
+        .buttonStyle(DPPrimaryButtonStyle())
+        .frame(maxWidth: .infinity, alignment: .trailing)
     }
 
     private func detailField(label: String, value: String, systemImage: String?) -> some View {
