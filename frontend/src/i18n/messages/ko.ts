@@ -2553,6 +2553,7 @@ export default {
       year: '연도',
     },
     dutyType: {
+      abbreviationHint: '단축어는 한글·영문 1~3자',
       defaultNoticeEnd: ' 유형도 이름과 색상을 바꿀 수 있습니다.',
       defaultNoticeStart: '기본 ',
       defaultNoticeStrong: '휴무',

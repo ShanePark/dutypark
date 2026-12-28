@@ -2553,6 +2553,7 @@ export default {
       year: 'Year',
     },
     dutyType: {
+      abbreviationHint: 'Use 1–3 Korean or English letters for the abbreviation.',
       defaultNoticeEnd: ' duty can also be renamed and recolored.',
       defaultNoticeStart: 'The default ',
       defaultNoticeStrong: 'Off',

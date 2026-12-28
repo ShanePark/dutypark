@@ -469,6 +469,22 @@ describe('DutyTypeModal previews', () => {
     })).toBe(true)
   })
 
+  it('uses the full row for abbreviation help and a validation example', async () => {
+    const mounted = mountDutyType()
+    const input = abbreviationInput(mounted.root)
+    for (const value of ['', 'N2']) {
+      triggerHost(input, 'onInput', { target: { value } })
+      await flush()
+      const id = input.props['aria-describedby']
+      expect(id).toBeTruthy()
+      const help = findHostNode(mounted.root, node => node.props.id === id)!
+      expect(help.parent).toBe(input.parent!.parent)
+      expect(help.props.class).toContain('col-span-2')
+      expect(hostText(help)).toContain(value ? 'dutyAbbreviation.invalid' : 'team.dutyType.abbreviationHint')
+      if (value) expect(hostText(help)).toContain('dutyAbbreviation.placeholder')
+    }
+  })
+
   it('keeps the edit form compact and removes redundant explanatory copy', () => {
     expect(dutyTypeModalSource).toContain('grid grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)]')
     expect(dutyTypeModalSource).not.toContain("t('dutyAbbreviation.hint')")
@@ -577,6 +593,28 @@ describe('DutyTypeModal custom spectrum', () => {
     if (!option) throw new Error('Could not find custom color option')
     return option
   }
+
+  it('reveals the preview when the user opens the picker', async () => {
+    const mounted = mountDutyType()
+    const preview = findHostNode(mounted.root, node => String(node.props.class).includes('duty-type-preview'))!
+    const scrollIntoView = vi.fn()
+    Object.assign(preview.parent!.parent!, { scrollIntoView })
+    triggerHost(customOption(mounted.root), 'onChange')
+    await flush()
+    expect(scrollIntoView).toHaveBeenCalledExactlyOnceWith({ block: 'nearest' })
+    expect(preview.parent!.parent!.props.class).toContain('scroll-mb-3')
+  })
+
+  it('keeps the selected preset visible after closing the spectrum', async () => {
+    const mounted = mountDutyType()
+    triggerHost(customOption(mounted.root), 'onChange')
+    await flush()
+    const option = findHostNode(mounted.root, node => node.props.value === '#A6D99B')!
+    const scrollIntoView = vi.fn()
+    triggerHost(option, 'onChange', { currentTarget: { closest: () => ({ scrollIntoView }) } })
+    await flush()
+    expect(scrollIntoView).toHaveBeenCalledExactlyOnceWith({ block: 'nearest' })
+  })
 
   it('opens the spectrum without changing the current color and ignores repeated selection', async () => {
     const mounted = mountDutyType()

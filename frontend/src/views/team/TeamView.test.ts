@@ -92,3 +92,19 @@ describe('team self-service creation', () => {
     expect(teamView).toMatch(/v-if="canLeaveTeam"[\s\S]*?@click="leaveTeam"[\s\S]*?t\('team\.view\.leave\.action'\)/)
   })
 })
+
+describe('team calendar on phones', () => {
+  it('keeps the icon-only management button named and touch sized', () => {
+    const button = teamView.match(/<button[^>]*@click="goToTeamManage"[^>]*>/)?.[0]
+    expect(button).toContain(`:aria-label="t('team.view.actions.manage')"`)
+    expect(button).toContain('max-sm:min-h-11')
+    expect(button).toContain('max-sm:min-w-11')
+  })
+
+  it('uses the widest date label for both rows without narrowing the text fields', () => {
+    const mobile = teamView.split('@media (max-width: 639px)')[1]!
+    expect(mobile).toMatch(/\.team-schedule-form__dates\s*\{[^}]*grid-template-columns: max-content minmax\(0, 1fr\)/)
+    expect(mobile).toMatch(/\.team-schedule-form__dates > \.team-schedule-form__row\s*\{[^}]*grid-template-columns: subgrid/)
+    expect(mobile).not.toContain('--team-schedule-label-width')
+  })
+})
