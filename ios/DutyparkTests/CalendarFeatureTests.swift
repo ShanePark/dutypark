@@ -1083,6 +1083,25 @@ final class CalendarFeatureTests: XCTestCase {
         XCTAssertFalse(detailFooter.contains("DPDestructiveButtonStyle()"))
     }
 
+    func testQuickDutyStatusSharesTheExitRowAndControlsHaveFullTouchTargets() throws {
+        let source = try Self.calendarViewSource()
+        let panel = try Self.declaration(named: "private var quickDutyPanel:", in: source)
+        let header = try Self.declaration(named: "private var editModeHeader:", in: source)
+        XCTAssertTrue(header.contains("calendar.duty.quick.active"))
+        XCTAssertTrue(header.contains("calendar.duty.quick.exit"))
+        XCTAssertFalse(header.contains("calendar.duty.quick.description"))
+        XCTAssertTrue(panel.contains("calendar.duty.quick.description"))
+
+        let bar = try Self.declaration(named: "private var quickDutyBar:", in: source)
+        XCTAssertTrue(bar.contains("calendar.duty.quick.prevDay"))
+        XCTAssertTrue(bar.contains("calendar.duty.quick.nextDay"))
+        let step = try Self.declaration(named: "private func quickDutyStep(", in: source)
+        XCTAssertTrue(step.contains(".frame(width: DPSize.minimumTouchTarget, height: DPSize.minimumTouchTarget)"))
+        XCTAssertTrue(step.contains(".contentShape(Rectangle())"))
+        let type = try Self.declaration(named: "private func quickDutyButton(", in: source)
+        XCTAssertTrue(type.contains("minWidth: DPSize.minimumTouchTarget, minHeight: DPSize.minimumTouchTarget"))
+    }
+
     func testDDayStepTargetsUseTheFullWidthAndTouchHeightInsideTheirLabels() throws {
         let buttons = try Self.declaration(named: "private var dayStepButtons: some View", in: Self.calendarViewSource())
         XCTAssertTrue(buttons.contains("[-7, -1, 0, 1, 7]"))

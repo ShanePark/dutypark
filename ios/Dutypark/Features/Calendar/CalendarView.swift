@@ -1158,6 +1158,10 @@ struct CalendarView: View {
     private var quickDutyPanel: some View {
         VStack(alignment: .leading, spacing: DPSpacing.small) {
             editModeHeader
+            Text("calendar.duty.quick.description", tableName: "Calendar")
+                .font(DPTypography.caption)
+                .foregroundStyle(DPColor.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
             Divider().overlay(DPColor.warningBorder)
             quickDutyBar
         }
@@ -1179,16 +1183,12 @@ struct CalendarView: View {
                         .stroke(DPColor.warningBorder, lineWidth: DPChrome.borderWidth)
                 }
 
-            VStack(alignment: .leading, spacing: 1) {
-                Text(CalendarLocalization.text("calendar.duty.quick.start"))
-                    .font(DPFont.bold(size: 13, relativeTo: .subheadline))
-                    .foregroundStyle(DPColor.textPrimary)
-                Text("calendar.duty.quick.description", tableName: "Calendar")
-                    .font(DPTypography.caption)
-                    .foregroundStyle(DPColor.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            Text(CalendarLocalization.text("calendar.duty.quick.active"))
+                .font(DPFont.bold(size: 13, relativeTo: .subheadline))
+                .foregroundStyle(DPColor.textPrimary)
+                .minimumScaleFactor(0.8)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
 
             DPIconActionButton(
                 systemImage: "xmark",
@@ -1198,6 +1198,7 @@ struct CalendarView: View {
             ) {
                 model.setQuickDutyEditing(false, emitFeedback: false)
             }
+            .fixedSize()
             .padding(.trailing, -DPIconActionMetrics.touchPadding)
             .accessibilityIdentifier("calendar.duty.quick.exit")
         }
@@ -1239,11 +1240,7 @@ struct CalendarView: View {
     private var quickDutyBar: some View {
         CalendarFlowLayout(spacing: DPSpacing.small) {
             HStack(spacing: 0) {
-                Button { model.moveQuickDutyFocus(by: -1) } label: {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 14, weight: .semibold))
-                        .frame(width: Self.quickDutyStepWidth, height: DPSize.minimumTouchTarget)
-                }
+                quickDutyStep(offset: -1, label: CalendarLocalization.text("calendar.duty.quick.prevDay"))
                 Text(CalendarLocalization.monthDay(
                     year: model.quickDutyDay?.cell.year ?? model.year,
                     month: model.quickDutyDay?.cell.month ?? model.month,
@@ -1252,11 +1249,7 @@ struct CalendarView: View {
                     .font(DPFont.bold(size: 14, relativeTo: .subheadline))
                     .foregroundStyle(DPColor.warningHover)
                     .frame(minWidth: 38)
-                Button { model.moveQuickDutyFocus(by: 1) } label: {
-                    Image(systemName: "chevron.right")
-                        .font(.system(size: 14, weight: .semibold))
-                        .frame(width: Self.quickDutyStepWidth, height: DPSize.minimumTouchTarget)
-                }
+                quickDutyStep(offset: 1, label: CalendarLocalization.text("calendar.duty.quick.nextDay"))
             }
             .background(DPColor.backgroundCard)
             .clipShape(RoundedRectangle(cornerRadius: DPRadius.standard))
@@ -1278,6 +1271,16 @@ struct CalendarView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
+    private func quickDutyStep(offset: Int, label: String) -> some View {
+        Button { model.moveQuickDutyFocus(by: offset) } label: {
+            Image(systemName: offset < 0 ? "chevron.left" : "chevron.right")
+                .font(.system(size: 14, weight: .semibold))
+                .frame(width: DPSize.minimumTouchTarget, height: DPSize.minimumTouchTarget)
+                .contentShape(Rectangle())
+        }
+        .accessibilityLabel(Text(verbatim: label))
+    }
+
     private func quickDutyButton(
         id: DutyTypeID?,
         name: String,
@@ -1290,7 +1293,7 @@ struct CalendarView: View {
                 .font(DPTypography.label)
                 .foregroundStyle(foreground)
                 .padding(.horizontal, DPSpacing.compact)
-                .frame(minHeight: DPSize.minimumTouchTarget)
+                .frame(minWidth: DPSize.minimumTouchTarget, minHeight: DPSize.minimumTouchTarget)
                 .background(color)
                 .clipShape(RoundedRectangle(cornerRadius: DPRadius.standard))
                 .overlay {
@@ -1309,9 +1312,6 @@ struct CalendarView: View {
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
-
-    // Narrower than a full touch target to leave room for the day readout; still 44pt tall.
-    private static let quickDutyStepWidth: CGFloat = 36
 
     private var visibleCalendarDays: [CalendarDayContent] {
         let cells = model.days.map(\.cell)

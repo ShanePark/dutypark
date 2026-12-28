@@ -806,12 +806,14 @@
   "duty.typesBar.editModeActive": {
     "ko": "편집 모드 사용 중",
     "en": "Edit mode is active",
-    "web": ["duty.typesBar.editModeActive"]
+    "web": ["duty.typesBar.editModeActive"],
+    "ios": ["Calendar/calendar.duty.quick.active"]
   },
   "duty.typesBar.editModeDescription": {
     "ko": "근무 유형을 선택하면 선택한 날짜에 바로 반영되고 다음 날짜로 이동합니다.",
     "en": "Select a duty type to apply it to the selected day and move to the next day.",
-    "web": ["duty.typesBar.editModeDescription"]
+    "web": ["duty.typesBar.editModeDescription"],
+    "ios": ["Calendar/calendar.duty.quick.description"]
   },
   "duty.typesBar.empty": {
     "ko": "등록된 근무 유형이 없습니다.",
@@ -842,12 +844,14 @@
   "duty.typesBar.nextDay": {
     "ko": "다음 날짜",
     "en": "Next day",
-    "web": ["duty.typesBar.nextDay"]
+    "web": ["duty.typesBar.nextDay"],
+    "ios": ["Calendar/calendar.duty.quick.nextDay"]
   },
   "duty.typesBar.prevDay": {
     "ko": "이전 날짜",
     "en": "Previous day",
-    "web": ["duty.typesBar.prevDay"]
+    "web": ["duty.typesBar.prevDay"],
+    "ios": ["Calendar/calendar.duty.quick.prevDay"]
   },
   "duty.untagConfirm.action": {
     "ko": "해제",

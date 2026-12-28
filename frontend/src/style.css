@@ -1059,10 +1059,11 @@ html.dark {
     align-items: center;
     justify-content: center;
     padding: 6px 10px;
-    min-height: 32px;
-    font-size: 12px;
+    min-height: 46px;
+    min-width: 46px;
+    font-size: 14px;
     font-weight: 600;
-    border-radius: 8px;
+    border-radius: 10px;
     background-color: var(--duty-color);
     color: var(--duty-text);
     box-shadow:
@@ -1077,9 +1078,6 @@ html.dark {
 @media (min-width: 640px) {
     .duty-quick-btn-inner {
         padding: 8px 14px;
-        min-height: 38px;
-        font-size: 14px;
-        border-radius: 10px;
     }
 }
 

@@ -133,11 +133,6 @@
     "en": "Join a team to enter duties",
     "ios": ["Calendar/calendar.duty.noTeam.title"]
   },
-  "Calendar/calendar.duty.quick.description": {
-    "ko": "근무를 선택하면 저장 후 다음 날로 이동합니다.",
-    "en": "Choose a duty to save it and move to the next day.",
-    "ios": ["Calendar/calendar.duty.quick.description"]
-  },
   "Calendar/calendar.duty.quick.start": {
     "ko": "편집 모드",
     "en": "Edit mode",
