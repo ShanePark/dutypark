@@ -107,6 +107,12 @@ function openSelector() {
   isInternallyExpanded.value = true
 }
 
+function handleSearchEscape(event: KeyboardEvent) {
+  if (!searchQuery.value && !event.isComposing) return
+  event.stopPropagation()
+  if (!event.isComposing) searchQuery.value = ''
+}
+
 function updateRailHints() {
   const rail = railRef.value
   if (!rail) {
@@ -185,7 +191,7 @@ function getSubtitle(friend: TaggableFriend) {
           inputmode="search"
           class="form-control friend-tag-selector__search-input w-full"
           :placeholder="t('friendTagSelector.searchPlaceholder')"
-          @keydown.esc="searchQuery = ''"
+          @keydown.esc="handleSearchEscape"
         />
         <button
           v-if="searchQuery"

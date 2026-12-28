@@ -1390,6 +1390,7 @@ export default {
         assignee: '담당자',
         assignees: '담당자',
         attachments: '첨부파일',
+        clearDueDate: '마감일 지우기',
         content: '내용',
         dueDate: '마감일',
         participants: '참여자',

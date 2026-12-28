@@ -1390,6 +1390,7 @@ export default {
         assignee: 'Assignee',
         assignees: 'Assignees',
         attachments: 'Attachments',
+        clearDueDate: 'Clear due date',
         content: 'Details',
         dueDate: 'Due date',
         participants: 'Participants',

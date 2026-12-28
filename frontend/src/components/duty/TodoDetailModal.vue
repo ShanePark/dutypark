@@ -874,6 +874,7 @@ function onUploadError(message: string) {
           <DatePickerField
             v-model="editDueDate"
             :aria-label="t('duty.todo.fields.dueDate')"
+            :clear-label="t('duty.todo.fields.clearDueDate')"
           />
         </div>
 

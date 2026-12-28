@@ -73,7 +73,6 @@ vi.mock('@/components/common/BaseModal.vue', async () => {
 for (const path of [
   '@/components/common/AttachmentGrid.vue',
   '@/components/common/CharacterCounter.vue',
-  '@/components/common/DatePickerField.vue',
   '@/components/common/SaveShortcutHint.vue',
   '@/components/common/CopyTextButton.vue',
 ]) {
@@ -81,6 +80,7 @@ for (const path of [
 }
 // These render their props onto a host node so the tests can read what the modal passes down.
 for (const [path, tag] of [
+  ['@/components/common/DatePickerField.vue', 'date-picker-field'],
   ['@/components/common/FriendTagSelector.vue', 'friend-tag-selector'],
   ['@/components/common/MemberTagChips.vue', 'member-tag-chips'],
   ['@/components/todo/TodoAssigneePicker.vue', 'todo-assignee-picker'],
@@ -174,6 +174,24 @@ describe('TodoDetailModal editing from the detail view', () => {
     vi.clearAllMocks()
     mocks.listAttachments.mockResolvedValue([])
     mocks.confirmAction.mockResolvedValue(true)
+  })
+
+  it('saves a cleared due date as null without changing the title, participants or assignees', async () => {
+    const tagged = { id: 7, name: 'Kim' }
+    const { root, state } = await mountDetail(true, {
+      todo: { ...todo, tags: [tagged], assignees: [tagged] },
+      currentMemberId: 1,
+    })
+    const date = findHostNode(root, node => node.type === 'date-picker-field')!
+    expect(date.props.clearLabel).toBe('duty.todo.fields.clearDueDate')
+    expect(date.props.modelValue).toBe(todo.dueDate)
+    triggerHost(date, 'onUpdate:modelValue', '')
+    await settle()
+    triggerHost(buttonWithText(root, 'duty.todo.actions.save')!, 'onClick')
+    await settle()
+    expect(state.updates[0]).toMatchObject({
+      title: todo.title, dueDate: null, tagFriendIds: [7], assigneeIds: [7],
+    })
   })
 
   it('shows dates in the shared display format', async () => {

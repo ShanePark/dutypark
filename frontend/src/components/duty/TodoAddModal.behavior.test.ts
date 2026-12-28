@@ -20,13 +20,13 @@ vi.mock('@/components/common/BaseModal.vue', () => ({
 }))
 for (const path of [
   '@/components/common/CharacterCounter.vue',
-  '@/components/common/DatePickerField.vue',
   '@/components/common/SaveShortcutHint.vue',
 ]) {
   vi.doMock(path, () => ({ default: defineComponent({ setup: () => () => null }) }))
 }
 // These render their props onto a host node so the tests can read what the modal passes down.
 for (const [path, tag] of [
+  ['@/components/common/DatePickerField.vue', 'date-picker-field'],
   ['@/components/common/FriendTagSelector.vue', 'friend-tag-selector'],
   ['@/components/todo/TodoAssigneePicker.vue', 'todo-assignee-picker'],
 ] as const) {
@@ -138,7 +138,7 @@ describe('TodoAddModal tag-first assignees', () => {
     expect(tagSelector(root).props.modelValue).toEqual([3])
   })
 
-  it('saves every tag, assignees included', async () => {
+  it('saves every tag and assignee when the optional due date is cleared', async () => {
     const { root, state } = await mountAdd()
     triggerHost(tagSelector(root), 'onUpdate:modelValue', [7, 3])
     await settle()
@@ -150,11 +150,19 @@ describe('TodoAddModal tag-first assignees', () => {
     triggerHost(titleInput, 'onInput', { target: { value: 'Plan' } })
     await settle()
 
+    const date = findHostNode(root, node => node.type === 'date-picker-field')!
+    expect(date.props.clearLabel).toBe('duty.todo.fields.clearDueDate')
+    triggerHost(date, 'onUpdate:modelValue', '2026-08-01')
+    await settle()
+    expect(date.props.modelValue).toBe('2026-08-01')
+    triggerHost(date, 'onUpdate:modelValue', '')
+    await settle()
+
     triggerHost(findHostNode(root, node => node.type === 'button' && hostText(node).includes('duty.todo.actions.save'))!, 'onClick')
     await settle()
 
     expect(state.saves).toHaveLength(1)
-    expect(state.saves[0]).toMatchObject({ tagFriendIds: [7, 3], assigneeIds: [7] })
+    expect(state.saves[0]).toMatchObject({ title: 'Plan', dueDate: undefined, tagFriendIds: [7, 3], assigneeIds: [7] })
   })
 
   it('places the tag selector before the assignee picker', async () => {

@@ -1,5 +1,14 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import { nextTick } from 'vue'
+import { findHostNode, mountHost, triggerHost } from '@/test/hostRenderer'
+import FriendTagSelector from './FriendTagSelector.vue'
 import friendTagSelector from './FriendTagSelector.vue?raw'
+
+vi.mock('vue-i18n', async (original) => ({
+  ...await original<typeof import('vue-i18n')>(),
+  useI18n: () => ({ t: (key: string) => key, locale: { value: 'ko' } }),
+}))
+vi.mock('@/composables/useSwal', () => ({ useSwal: () => ({ confirmAction: vi.fn() }) }))
 
 const script = friendTagSelector.slice(0, friendTagSelector.indexOf('<template>'))
 const template = friendTagSelector.slice(
@@ -56,6 +65,29 @@ describe('FriendTagSelector card rail', () => {
 })
 
 describe('FriendTagSelector expanded layout', () => {
+  it('consumes Escape only while clearing the current search', async () => {
+    vi.stubGlobal('window', { addEventListener: vi.fn(), removeEventListener: vi.fn() })
+    vi.stubGlobal('Document', class {})
+    vi.stubGlobal('ShadowRoot', class {})
+    const { root, app } = mountHost(FriendTagSelector, { alwaysExpanded: true, friends: [], modelValue: [] })
+    try {
+      const input = findHostNode(root, node => node.type === 'input')!
+      Object.assign(input, { getRootNode: () => ({}) })
+      triggerHost(input, 'onInput', { target: { value: 'Lee' } })
+      await nextTick()
+      const escape = { key: 'Escape', stopPropagation: vi.fn(), preventDefault: vi.fn() }
+      triggerHost(input, 'onKeydown', escape)
+      await nextTick()
+      expect(input.value).toBe('')
+      expect(escape.stopPropagation).toHaveBeenCalledOnce()
+      triggerHost(input, 'onKeydown', escape)
+      expect(escape.stopPropagation).toHaveBeenCalledOnce()
+    } finally {
+      app.unmount()
+      vi.unstubAllGlobals()
+    }
+  })
+
   it('orders the panel as search, then rail, then the selected friends', () => {
     const search = templateIndex('class="friend-tag-selector__search"')
     const rail = templateIndex('class="friend-tag-selector__rail-frame"')

@@ -583,6 +583,11 @@
     "en": "Attachments",
     "web": ["duty.todo.fields.attachments"]
   },
+  "duty.todo.fields.clearDueDate": {
+    "ko": "마감일 지우기",
+    "en": "Clear due date",
+    "web": ["duty.todo.fields.clearDueDate"]
+  },
   "duty.todo.fields.content": {
     "ko": "내용",
     "en": "Details",

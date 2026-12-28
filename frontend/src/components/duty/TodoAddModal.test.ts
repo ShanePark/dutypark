@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 import todoAddModal from './TodoAddModal.vue?raw'
 
 describe('TodoAddModal two-column layout', () => {
+  const desktop = todoAddModal.slice(todoAddModal.indexOf('@media (min-width: 640px)'), todoAddModal.indexOf('@media (max-width: 639px)'))
+
   it('uses a wide desktop modal with a main and options column', () => {
     expect(todoAddModal).toContain('size="3xl"')
     expect(todoAddModal).toContain('todo-add-modal-columns')
@@ -63,14 +65,29 @@ describe('TodoAddModal two-column layout', () => {
     expect(todoAddModal).toContain('.todo-add-modal-side-column::-webkit-scrollbar')
   })
 
-  it('fades the scrolling side rail at its lower edge instead of cutting a line in half', () => {
-    expect(todoAddModal).toMatch(/@media \(min-width: 640px\) \{[\s\S]*?\.todo-add-modal-side-column \{[\s\S]*?padding-bottom: 1\.5rem;[\s\S]*?mask-image: linear-gradient\(to bottom, #000 calc\(100% - 1\.5rem\), transparent\);/)
+  it('leaves room between desktop controls and the scrollbar without fading the attachment action', () => {
+    const rail = desktop.match(/\.todo-add-modal-side-column \{([^}]*)\}/)?.[1]
+    expect(rail).toContain('padding-right: 0.75rem;')
+    expect(rail).toContain('scrollbar-gutter: stable;')
+    expect(desktop).not.toContain('mask-image:')
+  })
+
+  it('fits four whole participant cards per desktop row with snapping between pages', () => {
+    expect(desktop).toMatch(/:deep\(\.friend-tag-selector__rail\) \{[^}]*scroll-snap-type: x mandatory;/)
+    expect(desktop).toMatch(/:deep\(\.friend-tag-selector__card\) \{[^}]*--friend-card-width: calc\(\(100% - 3 \* var\(--friend-card-gap\)\) \/ 4\);/)
+  })
+
+  it('wraps selected participants instead of hiding the last removal button', () => {
+    expect(desktop).toMatch(/:deep\(\.friend-tag-selector__chips\) \{[^}]*flex-wrap: wrap;/)
+  })
+
+  it('keeps the text area reachable on short desktop windows', () => {
+    expect(desktop).toMatch(/\.todo-add-modal-content-input \{[^}]*min-height: 6rem;/)
+    expect(desktop).toMatch(/\.todo-add-modal-main-column \{[^}]*overflow-y: auto;/)
   })
 
   it('keeps desktop geometry stable and constrains the inline selector to the side rail', () => {
-    const desktopMedia = todoAddModal.slice(todoAddModal.indexOf('@media (min-width: 640px)'))
-
-    expect(desktopMedia).toMatch(/\.todo-add-modal-body \{[\s\S]*?height: min\(32\.875rem, calc\(var\(--dp-viewport-height, 100dvh\) - 10rem\)\);[\s\S]*?flex: 1 1 auto;/)
+    expect(desktop).toMatch(/\.todo-add-modal-body \{[\s\S]*?height: min\(34\.5rem, calc\(var\(--dp-viewport-height, 100dvh\) - 10rem\)\);[\s\S]*?flex: 1 1 auto;/)
     expect(todoAddModal).toMatch(/\.todo-add-modal-side-section > \.friend-tag-selector \{[\s\S]*?width: 100%;[\s\S]*?min-width: 0;[\s\S]*?max-width: 100%;/)
   })
 
@@ -111,7 +128,7 @@ describe('TodoAddModal two-column layout', () => {
   it('keeps the mobile shell height stable while allowing the body to scroll after expansion', () => {
     const mobileBodyRule = todoAddModal.match(/@media \(max-width: 639px\) \{\n  \.todo-add-modal-body \{[\s\S]*?\n  \}/)?.[0] ?? ''
 
-    expect(mobileBodyRule).toMatch(/height: min\(35rem, calc\(var\(--dp-viewport-height, 100dvh\) - 9\.5rem\)\);/)
+    expect(mobileBodyRule).toMatch(/height: min\(39rem, calc\(var\(--dp-viewport-height, 100dvh\) - 9\.5rem\)\);/)
     expect(mobileBodyRule).toContain('flex: 1 1 auto;')
     expect(mobileBodyRule).toContain('overflow-y: auto;')
   })
@@ -135,6 +152,7 @@ describe('TodoAddModal two-column layout', () => {
     expect(todoAddModal).toContain('@keydown.esc.stop.prevent="closeStatusMenu({ restoreFocus: true })"')
     expect(todoAddModal).toContain('@click.stop="selectStatus(option.value)"')
     expect(todoAddModal).toContain('useEscapeKey(isStatusMenuOpen')
+    expect(todoAddModal).toContain('useModalFocus(statusMenuRef, { manageFocus: false })')
     expect(todoAddModal).toContain('status-option--todo')
     expect(todoAddModal).toContain('status-option--in-progress')
     expect(todoAddModal).toContain('status-option--done')
