@@ -1658,6 +1658,7 @@ export default {
     uploadHint: 'PNG, JPG, WEBP, GIF 파일을 지원합니다.',
     uploadTitle: '이미지 선택',
     validationFailed: '선택한 이미지를 사용할 수 없습니다.',
+    zoom: '확대 비율',
   },
   imageViewer: {
     closeAria: '이미지 뷰어 닫기',

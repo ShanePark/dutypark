@@ -1658,6 +1658,7 @@ export default {
     uploadHint: 'PNG, JPG, WEBP, and GIF files are supported.',
     uploadTitle: 'Choose an image',
     validationFailed: 'The selected image cannot be used.',
+    zoom: 'Zoom level',
   },
   imageViewer: {
     closeAria: 'Close image viewer',

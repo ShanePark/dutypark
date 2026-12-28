@@ -10,6 +10,13 @@ const template = imageCropModal.slice(
   imageCropModal.indexOf('<style'),
 )
 
+it('offers a native file picker button with accessible crop controls', () => {
+  expect(template).toMatch(/<button[^>]*class="upload-area"[^>]*@click="triggerFileInput"/)
+  for (const key of ['imageViewer.zoomInAria', 'imageViewer.zoomOutAria', 'imageCropModal.zoom']) {
+    expect(template).toContain(`:aria-label="t('${key}')"`)
+  }
+})
+
 describe('ImageCropModal save state', () => {
   it('keeps saving disabled until the image or crop is changed', () => {
     expect(script).toContain('const hasCropChanges = ref(false)')

@@ -178,6 +178,8 @@ describe('MemberView profile photo', () => {
     const photo = findHostNode(uploader, (node) => hasClass(node, 'photo-container'))!
     const cropModal = findHostNode(root, (node) => node.type === 'crop-modal')!
 
+    expect(photo.type).toBe('button')
+    expect(photo.props['aria-label']).toBe('profilePhoto.uploadPrompt')
     viewport.innerWidth = 1280
     await nextTick()
     expect(hasClass(photo, 'photo-size-responsive')).toBe(true)
