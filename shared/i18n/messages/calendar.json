@@ -419,6 +419,12 @@
     "en": "Search",
     "ios": ["Calendar/calendar.search.short"]
   },
+  "Calendar/calendar.search.summary": {
+    "ko": "\"{query}\" 검색 결과 {count}건",
+    "en": "Results for \"{query}\" ({count})",
+    "ios": ["Calendar/calendar.search.summary"],
+    "iosArgs": ["query", "count:lld"]
+  },
   "Calendar/calendar.share": {
     "ko": "캘린더 공유",
     "en": "Share calendar",

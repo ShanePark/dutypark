@@ -1361,11 +1361,13 @@ export default {
     },
     search: {
       action: '검색',
+      collapseQuery: '검색어 접기',
       emptyQuery: '검색할 키워드를 입력해 주세요.',
       emptyResults: '검색 결과가 없습니다.',
+      expandQuery: '검색어 전체 보기',
       failed: '일정 검색에 실패했습니다.',
       placeholder: '제목이나 상세로 검색',
-      summary: '"{query}" 검색 결과 {count}건',
+      resultCount: '검색 결과 {count}건',
       title: '일정 검색',
     },
     todo: {

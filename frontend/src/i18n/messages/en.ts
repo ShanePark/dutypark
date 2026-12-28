@@ -1361,11 +1361,13 @@ export default {
     },
     search: {
       action: 'Search',
+      collapseQuery: 'Collapse query',
       emptyQuery: 'Enter a keyword to search schedules.',
       emptyResults: 'No schedules matched your search.',
+      expandQuery: 'Show full query',
       failed: "Couldn't search schedules.",
       placeholder: 'Search by title or details',
-      summary: 'Results for "{query}" ({count})',
+      resultCount: '{count} result | {count} results',
       title: 'Search schedules',
     },
     todo: {
