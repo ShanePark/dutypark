@@ -57,9 +57,9 @@ struct GuestPolicyView: View {
                 .padding(DPSpacing.large)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if let policy = model.policy {
-                ScrollView {
+                DPPolicyScrollView { proxy in
                     VStack(alignment: .leading, spacing: DPSpacing.medium) {
-                        DPLongFormDocument(policy: policy)
+                        DPLongFormDocument(policy: policy, proxy: proxy)
 
                         Divider()
 

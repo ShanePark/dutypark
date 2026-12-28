@@ -1,4 +1,4 @@
-import { marked, Renderer, type Tokens } from 'marked'
+import { marked, Renderer, type Token, type Tokens } from 'marked'
 import type { PolicyDto } from '@/api/policy'
 
 const LINK_SCHEMES = new Set(['http', 'https', 'mailto', 'tel'])
@@ -73,6 +73,47 @@ class PrivacyMarkdownRenderer extends PolicyMarkdownRenderer {
 const renderer = new PolicyMarkdownRenderer()
 const privacyRenderer = new PrivacyMarkdownRenderer()
 
+function policyOptions(type?: PolicyDto['policyType']) {
+  return { ...marked.getDefaults(), breaks: true, renderer: type === 'PRIVACY' ? privacyRenderer : renderer }
+}
+
 export function renderPolicyMarkdown(markdown: string, type?: PolicyDto['policyType']): string {
-  return String(marked(markdown, { breaks: true, renderer: type === 'PRIVACY' ? privacyRenderer : renderer }))
+  return String(marked(markdown, policyOptions(type)))
+}
+
+export function preparePolicyDocument(policy: PolicyDto, title: string) {
+  const options = policyOptions(policy.policyType)
+  // Lex the whole document once so references can resolve across article boundaries.
+  const tokens = marked.lexer(policy.content, options)
+  const render = (part: Token[]) => marked.parser(part, options)
+  const first = tokens[0]
+  if (first && (first.type === 'paragraph' || (first.type === 'heading' && first.depth === 1))
+    && (first.text === title || first.text === `Dutypark ${title}`)) {
+    tokens.shift()
+  }
+
+  // Leave rich headings in the original Markdown flow instead of flattening links or formatting.
+  const headings = tokens.flatMap((token, index) => {
+    if (token.type !== 'heading' || token.depth !== 2
+      || token.tokens?.length !== 1 || token.tokens[0]?.type !== 'text') return []
+    const match = /^([\p{L}]+\s?\d+\p{L}*)\s+(.+)$/u.exec(token.text)
+    return match ? [{ index, number: match[1]!, title: match[2]! }] : []
+  })
+
+  const lead = tokens.slice(0, headings[0]?.index)
+  const dateIndex = lead.findIndex(token => token.type === 'paragraph'
+    && /^[\p{L} ]+:\s*\d{4}-\d{2}-\d{2}$/u.test(token.text)
+    && token.text.endsWith(policy.effectiveDate))
+  const date = lead[dateIndex]
+
+  return {
+    preface: dateIndex === -1 ? '' : render(lead.slice(0, dateIndex)),
+    date: date?.type === 'paragraph' ? date.text : '',
+    intro: render(lead.slice(dateIndex + 1)),
+    articles: headings.map(({ index, number, title }, i) => ({
+      number,
+      title,
+      html: render(tokens.slice(index + 1, headings[i + 1]?.index)),
+    })),
+  }
 }

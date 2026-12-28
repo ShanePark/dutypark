@@ -26,6 +26,19 @@
     "en": "Terms of Service",
     "web": ["policy.terms.title"]
   },
+  "policy.toc.count": {
+    "ko": "{count}개 조항",
+    "en": "{count} article | {count} articles",
+    "web": ["policy.toc.count"],
+    "ios": ["Guest/policy.toc.count"],
+    "iosArgs": ["count:lld"]
+  },
+  "policy.toc.title": {
+    "ko": "조항 목차",
+    "en": "Contents",
+    "web": ["policy.toc.title"],
+    "ios": ["Guest/policy.toc.title"]
+  },
   "policy.unavailable": {
     "ko": "정책을 불러오지 못했습니다.",
     "en": "Couldn't load the policy.",

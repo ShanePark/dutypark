@@ -776,10 +776,10 @@ private struct PolicyView: View {
     let policy: PolicyDTO?
 
     var body: some View {
-        ScrollView {
+        DPPolicyScrollView { proxy in
             if let policy {
                 VStack(alignment: .leading, spacing: 16) {
-                    DPLongFormDocument(policy: policy)
+                    DPLongFormDocument(policy: policy, proxy: proxy)
                     Divider()
                     Text(verbatim: SettingsLocalization.format("settings.policy.meta", policy.version, policy.effectiveDate.rawValue))
                         .font(DPTypography.caption)

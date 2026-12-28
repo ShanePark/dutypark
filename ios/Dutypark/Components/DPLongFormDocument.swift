@@ -199,27 +199,207 @@ nonisolated enum DPLongFormDocumentStyle: Equatable, Sendable {
     var contentPadding: CGFloat { self == .regular ? 14 : 9 }
 }
 
-struct DPLongFormDocument: View {
-    let policy: PolicyDTO
-    var style: DPLongFormDocumentStyle = .regular
+nonisolated struct DPPolicyOutline {
+    nonisolated struct Article: Identifiable {
+        let id: Int
+        let text: String
+    }
 
-    private var blocks: [DPLongFormBlock] {
-        DPLongFormMarkdownParser.parse(policy.content)
+    let blocks: ArraySlice<DPLongFormBlock>
+    let dateIndex: Int?
+    let articles: [Article]
+
+    init(_ policy: PolicyDTO) {
+        let parsed = DPLongFormMarkdownParser.parse(policy.content)
+        guard policy.policyType == .terms || policy.policyType == .privacy else {
+            blocks = parsed[...]
+            dateIndex = nil
+            articles = []
+            return
+        }
+        // Keep the source positions stable even when a duplicate title is omitted.
+        let body = parsed.dropFirst(Self.hasTitle(parsed.first, type: policy.policyType) ? 1 : 0)
+        blocks = body
+        articles = body.indices.compactMap { index in
+            guard case let .heading(2, text) = body[index] else { return nil }
+            return Article(id: index, text: text)
+        }
+        let preamble = body[..<(articles.first?.id ?? body.endIndex)]
+        dateIndex = preamble.indices.first { index in
+            guard case let .paragraph(line) = preamble[index] else { return false }
+            return !line.contains("\n") && line.hasSuffix(policy.effectiveDate.rawValue)
+        }
+    }
+
+    private static func hasTitle(_ first: DPLongFormBlock?, type: PolicyType) -> Bool {
+        let line: String
+        switch first {
+        case let .paragraph(text), let .heading(1, text): line = text
+        default: return false
+        }
+        // The server can return the Korean original when a translation is unavailable.
+        return ["ko", "en"].contains { language in
+            let locale = Locale(identifier: language)
+            let title = type == .terms
+                ? AppLocalization.string("guest.policy.terms", table: "Guest", locale: locale)
+                : AppLocalization.string("guest.policy.privacy", table: "Guest", locale: locale)
+            let brand = SettingsLocalization.string("settings.notice.title", locale: locale)
+            return line == title || line == "\(brand) \(title)"
+        }
+    }
+}
+
+nonisolated struct DPPolicyContentsState {
+    private(set) var isExpanded = false
+    private(set) var destination: Int?
+
+    mutating func setExpanded(_ expanded: Bool) -> DPHapticKind? {
+        guard expanded != isExpanded else { return nil }
+        isExpanded = expanded
+        destination = nil
+        return .selection
+    }
+
+    mutating func jump(to index: Int) -> DPHapticKind? {
+        guard isExpanded else { return nil }
+        isExpanded = false
+        destination = index
+        return .routine
+    }
+}
+
+struct DPPolicyScrollView<Content: View>: View {
+    @ViewBuilder var content: (ScrollViewProxy) -> Content
+
+    var body: some View {
+        ScrollViewReader { proxy in
+            ScrollView { content(proxy) }
+        }
+    }
+}
+
+struct DPLongFormDocument: View {
+    private struct ArticleAnchor: Hashable {
+        let index: Int
+    }
+
+    let policy: PolicyDTO
+    let style: DPLongFormDocumentStyle
+    let proxy: ScrollViewProxy?
+    private let outline: DPPolicyOutline
+    @State private var contents = DPPolicyContentsState()
+
+    init(policy: PolicyDTO, style: DPLongFormDocumentStyle = .regular, proxy: ScrollViewProxy? = nil) {
+        self.policy = policy
+        self.style = style
+        self.proxy = proxy
+        self.outline = DPPolicyOutline(policy)
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: style.blockSpacing) {
-            ForEach(Array(blocks.enumerated()), id: \.offset) { index, block in
-                blockView(block, index: index)
+            if outline.dateIndex == nil { contentsMenu }
+            ForEach(outline.blocks.indices, id: \.self) { index in
+                if index == outline.dateIndex, case let .paragraph(date) = outline.blocks[index] {
+                    Label(date, systemImage: "calendar")
+                        .font(DPTypography.supporting)
+                        .foregroundStyle(DPColor.textSecondary)
+                    contentsMenu
+                } else {
+                    blockView(outline.blocks[index], index: index)
+                }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .textSelection(.enabled)
+        .task(id: contents.destination) {
+            guard let index = contents.destination else { return }
+            // The expanded menu must leave the layout before resolving the heading's position.
+            await Task.yield()
+            guard !Task.isCancelled else { return }
+            proxy?.scrollTo(ArticleAnchor(index: index), anchor: .top)
+        }
+    }
+
+    @ViewBuilder
+    private var contentsMenu: some View {
+        if proxy != nil && !outline.articles.isEmpty {
+            DisclosureGroup(isExpanded: Binding(
+                get: { contents.isExpanded },
+                set: { expanded in
+                    if let feedback = contents.setExpanded(expanded) {
+                        DPHapticCenter.shared.emit(feedback)
+                    }
+                }
+            )) {
+                VStack(spacing: 0) {
+                    ForEach(outline.articles) { article in
+                        Divider()
+                        Button {
+                            if let feedback = contents.jump(to: article.id) {
+                                DPHapticCenter.shared.emit(feedback)
+                            }
+                        } label: {
+                            HStack {
+                                articleTitle(article.text, inMenu: true)
+                                Spacer(minLength: 0)
+                                Image(systemName: "chevron.right")
+                                    .font(.caption)
+                                    .foregroundStyle(DPColor.textMuted)
+                            }
+                            .frame(minHeight: DPSize.minimumTouchTarget)
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            } label: {
+                HStack {
+                    Image(systemName: "list.bullet").foregroundStyle(DPColor.accent)
+                    Text(verbatim: GuestLocalization.text("policy.toc.title"))
+                        .font(DPFont.bold(size: 15, relativeTo: .subheadline))
+                    Text(verbatim: GuestLocalization.format("policy.toc.count", Int64(outline.articles.count)))
+                        .font(DPTypography.caption)
+                        .foregroundStyle(DPColor.textSecondary)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(minHeight: DPSize.minimumTouchTarget)
+            }
+            .tint(DPColor.textSecondary)
+            .padding(.horizontal, DPSpacing.compact)
+            .overlay(RoundedRectangle(cornerRadius: DPRadius.standard).stroke(DPColor.borderPrimary))
+        }
+    }
+
+    private func articleTitle(_ text: String, inMenu: Bool) -> some View {
+        var title = inlineMarkdown(text)
+        if let digit = title.characters.firstIndex(where: \.isNumber),
+           let space = title.characters[digit...].firstIndex(where: \.isWhitespace) {
+            var attributes = AttributeContainer()
+            attributes.foregroundColor = DPColor.accent
+            attributes.font = DPFont.bold(size: inMenu ? 13 : 14, relativeTo: .subheadline)
+            title[..<space].mergeAttributes(attributes)
+        }
+        return Text(title)
+            .font(inMenu ? DPFont.bold(size: 14, relativeTo: .subheadline) : DPTypography.sectionTitle)
+            .foregroundStyle(DPColor.textPrimary)
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.vertical, DPSpacing.extraSmall)
     }
 
     @ViewBuilder
     private func blockView(_ block: DPLongFormBlock, index: Int) -> some View {
         switch block {
+        case let .heading(2, text) where !outline.articles.isEmpty:
+            VStack(alignment: .leading, spacing: DPSpacing.medium) {
+                Divider()
+                articleTitle(text, inMenu: false)
+                    .accessibilityAddTraits(.isHeader)
+                    .accessibilityIdentifier("dp.longForm.heading.\(index)")
+            }
+            .id(ArticleAnchor(index: index))
+
         case let .heading(level, text):
             Text(inlineMarkdown(text))
                 .font(headingFont(level: level))

@@ -5,6 +5,66 @@ import Testing
 @Suite("Long-form policy documents")
 struct DPLongFormDocumentTests {
     @Test
+    func outlinePreservesNoticeAndBodyAndLinksRepeatedHeadingsByPosition() {
+        let policy = PolicyDTO(
+            policyType: .terms, version: "1",
+            content: """
+            Dutypark Terms of Service
+
+            Translation notice.
+
+            Effective date: 2026-08-20
+
+            Intro.
+
+            ## Article 1 (Scope)
+
+            ### Detail
+
+            ## Article 1 (Scope)
+            """,
+            effectiveDate: DateOnly(rawValue: "2026-08-20")
+        )
+        let outline = DPPolicyOutline(policy)
+        #expect(Array(outline.blocks) == DPLongFormMarkdownParser.parse(policy.content).dropFirst().map { $0 })
+        #expect(outline.dateIndex == 2)
+        #expect(outline.articles.map(\.id) == [4, 6])
+        #expect(outline.articles.map(\.text) == ["Article 1 (Scope)", "Article 1 (Scope)"])
+    }
+
+    @Test
+    func outlineOnlyOmitsAnExactPolicyTitleAndLeavesOtherDocumentsAlone() {
+        func outline(_ type: PolicyType, _ first: String) -> DPPolicyOutline {
+            DPPolicyOutline(PolicyDTO(
+                policyType: type, version: "1", content: first + "\n\n## Details",
+                effectiveDate: DateOnly(rawValue: "2026-08-20")
+            ))
+        }
+        #expect(outline(.privacy, "# Privacy Policy").blocks.startIndex == 1)
+        #expect(outline(.privacy, "About this Privacy Policy").blocks.startIndex == 0)
+        #expect(outline(.terms, "Privacy Policy").blocks.startIndex == 0)
+        let consent = outline(.aiScheduleParsing, "# Privacy Policy")
+        #expect(consent.blocks.startIndex == 0)
+        #expect(consent.articles.isEmpty)
+    }
+
+    @Test
+    func contentsToggleAndJumpEmitOneEventPerChange() {
+        var contents = DPPolicyContentsState()
+        #expect(!contents.isExpanded)
+        #expect(contents.setExpanded(false) == nil)
+        #expect(contents.setExpanded(true) == .selection)
+        #expect(contents.setExpanded(true) == nil)
+        #expect(contents.jump(to: 3) == .routine)
+        #expect(!contents.isExpanded)
+        #expect(contents.destination == 3)
+        #expect(contents.jump(to: 4) == nil)
+        #expect(contents.setExpanded(true) == .selection)
+        #expect(contents.destination == nil)
+        #expect(contents.setExpanded(false) == .selection)
+    }
+
+    @Test
     func parserKeepsDocumentHierarchyAndListOrder() {
         let blocks = DPLongFormMarkdownParser.parse(
             """

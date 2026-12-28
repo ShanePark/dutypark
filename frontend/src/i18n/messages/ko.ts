@@ -2339,6 +2339,10 @@ export default {
       loadError: '이용약관을 불러오는 데 실패했습니다.',
       title: '이용약관',
     },
+    toc: {
+      count: '{count}개 조항',
+      title: '조항 목차',
+    },
     unavailable: '정책을 불러오지 못했습니다.',
   },
   profilePhoto: {

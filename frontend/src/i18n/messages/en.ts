@@ -2339,6 +2339,10 @@ export default {
       loadError: "Couldn't load the Terms of Service.",
       title: 'Terms of Service',
     },
+    toc: {
+      count: '{count} article | {count} articles',
+      title: 'Contents',
+    },
     unavailable: "Couldn't load the policy.",
   },
   profilePhoto: {

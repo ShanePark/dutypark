@@ -32,7 +32,7 @@ final class LongFormPolicyReadabilityUITests: XCTestCase {
 
         openSettings(in: app, waitForSettingsScreen: false)
 
-        let privacyHeading = app.descendants(matching: .any)["dp.longForm.heading.0"]
+        let privacyHeading = app.descendants(matching: .any)["dp.longForm.heading.2"]
         XCTAssertTrue(privacyHeading.waitForExistence(timeout: 10))
         assertFitsScreen(privacyHeading, in: app)
         let firstTableRow = app.descendants(matching: .any)["dp.longForm.table.3.row.0"]
@@ -49,7 +49,7 @@ final class LongFormPolicyReadabilityUITests: XCTestCase {
 
         openSettings(in: app, waitForSettingsScreen: false)
 
-        let termsHeading = app.descendants(matching: .any)["dp.longForm.heading.0"]
+        let termsHeading = app.descendants(matching: .any)["dp.longForm.heading.2"]
         XCTAssertTrue(termsHeading.waitForExistence(timeout: 10))
         assertFitsScreen(termsHeading, in: app)
         XCTAssertTrue(app.descendants(matching: .any)["dp.longForm.list.4.0"].exists)
