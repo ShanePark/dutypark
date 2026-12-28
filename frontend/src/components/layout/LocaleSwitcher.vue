@@ -10,6 +10,7 @@ const { t } = useI18n()
 
 const isOpen = ref(false)
 const isSuggestionDismissedLocally = ref(false)
+const toggleRef = ref<HTMLButtonElement | null>(null)
 const switcherRef = ref<HTMLDivElement | null>(null)
 const suggestionRef = ref<HTMLDivElement | null>(null)
 const suggestionShift = ref(0)
@@ -63,6 +64,19 @@ function closeDropdown() {
   isOpen.value = false
 }
 
+function handleEscape(event: KeyboardEvent) {
+  if (!isOpen.value) return
+  event.stopPropagation()
+  closeDropdown()
+  toggleRef.value?.focus()
+}
+
+function handleFocusOut(event: FocusEvent) {
+  if (event.relatedTarget && !switcherRef.value?.contains(event.relatedTarget as Node)) {
+    closeDropdown()
+  }
+}
+
 function dismissSuggestion() {
   localeStore.dismissLocaleSuggestion()
   isSuggestionDismissedLocally.value = false
@@ -73,6 +87,7 @@ function chooseAnotherLanguage() {
   isOpen.value = false
   void nextTick(() => {
     isOpen.value = true
+    toggleRef.value?.focus()
   })
 }
 
@@ -112,8 +127,10 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div ref="switcherRef" class="relative">
+  <div ref="switcherRef" class="relative" @keydown.esc="handleEscape" @focusout="handleFocusOut">
     <button
+      ref="toggleRef"
+      :aria-expanded="isOpen"
       type="button"
       class="locale-toggle-btn cursor-pointer rounded-full transition-all duration-150 min-h-[44px] min-w-[44px] px-2 sm:px-3 flex items-center justify-center gap-1 sm:gap-1.5"
       :aria-label="t('header.actions.changeLanguage')"

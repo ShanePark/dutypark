@@ -2130,7 +2130,6 @@ export default {
       },
     },
     theme: {
-      current: '현재 테마: {theme}',
       helperDark: '다크 모드가 적용됩니다',
       helperLight: '라이트 모드가 적용됩니다',
       options: {

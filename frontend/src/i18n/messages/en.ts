@@ -2130,7 +2130,6 @@ export default {
       },
     },
     theme: {
-      current: 'Current theme: {theme}',
       helperDark: 'Dark mode is active.',
       helperLight: 'Light mode is active.',
       options: {

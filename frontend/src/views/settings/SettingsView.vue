@@ -9,7 +9,7 @@ import { usePushNotification } from '@/composables/usePushNotification'
 import PageHeader from '@/components/common/PageHeader.vue'
 import ToggleSwitch from '@/components/common/ToggleSwitch.vue'
 import LoadingState from '@/components/common/LoadingState.vue'
-import { Info, Sun, Moon, Bell, Settings, Languages } from '@lucide/vue'
+import { Info, Sun, Moon, Bell, Settings, Languages, Check } from '@lucide/vue'
 
 const themeStore = useThemeStore()
 const localeStore = useLocaleStore()
@@ -72,12 +72,6 @@ const themeOptions = computed<{ value: ThemeMode; label: string; icon: typeof Su
   { value: 'dark', label: t('member.theme.options.dark'), icon: Moon },
 ])
 
-const currentThemeLabel = computed(() => {
-  return themeStore.mode === 'dark'
-    ? t('member.theme.options.dark')
-    : t('member.theme.options.light')
-})
-
 function setTheme(mode: ThemeMode) {
   themeStore.setTheme(mode)
 }
@@ -117,22 +111,16 @@ onMounted(async () => {
           <button
             v-for="option in themeOptions"
             :key="option.value"
+            type="button"
+            :aria-pressed="themeStore.mode === option.value"
             @click="setTheme(option.value)"
-            class="flex-1 px-4 py-3 rounded-lg font-medium flex items-center justify-center gap-2 hover-lift cursor-pointer"
-            :style="{
-              borderWidth: '2px',
-              borderColor: themeStore.mode === option.value ? 'var(--dp-accent)' : 'var(--dp-border-primary)',
-              backgroundColor: themeStore.mode === option.value ? 'var(--dp-accent-bg)' : 'var(--dp-bg-secondary)',
-              color: themeStore.mode === option.value ? 'var(--dp-accent)' : 'var(--dp-text-primary)'
-            }"
+            class="relative flex-1 px-10 py-3 rounded-lg font-medium flex items-center justify-center gap-2 hover-lift cursor-pointer text-dp-text-primary border-2 border-dp-border-primary bg-dp-bg-secondary aria-pressed:border-dp-accent aria-pressed:bg-dp-accent-soft"
           >
             <component :is="option.icon" class="w-5 h-5" />
             {{ option.label }}
+            <Check v-if="themeStore.mode === option.value" aria-hidden="true" class="absolute right-3 w-5 h-5" />
           </button>
         </div>
-        <p class="text-sm mt-3 text-dp-text-muted">
-          {{ t('member.theme.current', { theme: currentThemeLabel }) }}
-        </p>
       </section>
 
       <section class="rounded-xl shadow-sm p-6 mb-4 max-sm:rounded-lg max-sm:p-4 bg-dp-bg-card border border-dp-border-primary">
@@ -147,15 +135,10 @@ onMounted(async () => {
             type="button"
             :aria-pressed="localeStore.locale === option.value"
             @click="localeStore.setLocale(option.value)"
-            class="flex-1 px-4 py-3 rounded-lg font-medium flex items-center justify-center gap-2 hover-lift cursor-pointer"
-            :style="{
-              borderWidth: '2px',
-              borderColor: localeStore.locale === option.value ? 'var(--dp-accent)' : 'var(--dp-border-primary)',
-              backgroundColor: localeStore.locale === option.value ? 'var(--dp-accent-bg)' : 'var(--dp-bg-secondary)',
-              color: localeStore.locale === option.value ? 'var(--dp-accent)' : 'var(--dp-text-primary)'
-            }"
+            class="relative flex-1 px-10 py-3 rounded-lg font-medium flex items-center justify-center gap-2 hover-lift cursor-pointer text-dp-text-primary border-2 border-dp-border-primary bg-dp-bg-secondary aria-pressed:border-dp-accent aria-pressed:bg-dp-accent-soft"
           >
             {{ option.label }}
+            <Check v-if="localeStore.locale === option.value" aria-hidden="true" class="absolute right-3 w-5 h-5" />
           </button>
         </div>
       </section>

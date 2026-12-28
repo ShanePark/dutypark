@@ -1540,11 +1540,6 @@
     "en": "Disconnecting…",
     "web": ["member.sso.unlink.unlinking"]
   },
-  "member.theme.current": {
-    "ko": "현재 테마: {theme}",
-    "en": "Current theme: {theme}",
-    "web": ["member.theme.current"]
-  },
   "member.theme.helperDark": {
     "ko": "다크 모드가 적용됩니다",
     "en": "Dark mode is active.",
