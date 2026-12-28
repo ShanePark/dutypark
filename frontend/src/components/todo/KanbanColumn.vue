@@ -84,6 +84,7 @@ const statusConfig: Record<TodoStatus, { labelKey: string; shortLabelKey: string
 
 <style scoped>
 .kanban-column {
+  container: kanban-column / inline-size;
   display: flex;
   flex-direction: column;
   min-width: 62vw;
@@ -106,7 +107,7 @@ const statusConfig: Record<TodoStatus, { labelKey: string; shortLabelKey: string
 
 @media (min-width: 640px) {
   .kanban-column {
-    min-width: 0;
+    min-width: 11.5rem;
     max-width: 100%;
     flex: 1 1 0;
   }
@@ -128,9 +129,9 @@ const statusConfig: Record<TodoStatus, { labelKey: string; shortLabelKey: string
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem;
+  gap: 0.25rem;
   margin-bottom: 0.75rem;
-  padding: 0.25rem 0.5rem;
+  padding: 0.25rem 0.375rem;
   border-radius: 0.5rem;
   background-color: var(--dp-bg-card);
   flex-shrink: 0;
@@ -156,9 +157,9 @@ const statusConfig: Record<TodoStatus, { labelKey: string; shortLabelKey: string
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem;
+  gap: 0.25rem;
   flex: 1;
-  min-width: 0;
+  min-width: max-content;
   padding: 0;
   border: none;
   background: transparent;
@@ -193,13 +194,19 @@ const statusConfig: Record<TodoStatus, { labelKey: string; shortLabelKey: string
   gap: 0.375rem;
   font-size: 0.875rem;
   font-weight: 700;
-  min-width: 0;
+  white-space: nowrap;
 }
 
 .kanban-column-icon {
   width: 1rem;
   height: 1rem;
   flex-shrink: 0;
+}
+
+@container kanban-column (max-width: 11rem) {
+  .kanban-column-icon {
+    display: none;
+  }
 }
 
 .kanban-title-todo {
@@ -223,6 +230,7 @@ const statusConfig: Record<TodoStatus, { labelKey: string; shortLabelKey: string
 
 .kanban-column-add-btn {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   justify-content: center;
   width: 1.5rem;
@@ -231,7 +239,7 @@ const statusConfig: Record<TodoStatus, { labelKey: string; shortLabelKey: string
   background-color: var(--dp-accent);
   color: var(--dp-text-on-dark);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: background-color 0.15s ease, transform 0.15s ease;
   border: none;
 }
 
@@ -240,10 +248,39 @@ const statusConfig: Record<TodoStatus, { labelKey: string; shortLabelKey: string
   transform: scale(1.1);
 }
 
+@media (max-width: 639px) {
+  .kanban-column-header {
+    gap: 2px;
+    padding-right: 2px;
+  }
+
+  .kanban-column-add-btn {
+    width: 44px;
+    height: 44px;
+    border: 5px solid var(--dp-bg-card);
+    border-radius: 0.8125rem;
+  }
+
+  .kanban-column-add-btn svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  @container kanban-column (max-width: 12rem) {
+    .kanban-column-done .kanban-column-icon {
+      display: none;
+    }
+  }
+}
+
 .kanban-column-header-actions {
   display: flex;
   align-items: center;
   gap: 0.375rem;
+}
+
+.kanban-column-header-actions:empty {
+  display: none;
 }
 
 .kanban-column-content {

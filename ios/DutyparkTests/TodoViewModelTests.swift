@@ -606,7 +606,7 @@ struct TodoViewModelTests {
     }
 
     @Test
-    func completedCleanupActionMatchesTheCompactWebHeaderControl() throws {
+    func completedCleanupLivesInTheMoreMenuAndStillRequiresConfirmation() throws {
         let root = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent()
             .deletingLastPathComponent()
@@ -621,15 +621,22 @@ struct TodoViewModelTests {
         let cleanupButton = try #require(column.range(of: "if let clearCompleted"))
 
         #expect(addButton.lowerBound < cleanupButton.lowerBound)
-        #expect(column.contains(#"Image(systemName: "paintbrush.fill")"#))
+        let cleanup = String(column[cleanupButton.lowerBound...])
+        let menu = try #require(cleanup.range(of: "Menu {"))
+        let action = try #require(cleanup.range(of: "Button(role: .destructive, action: clearCompleted)"))
+        #expect(menu.lowerBound < action.lowerBound)
+        #expect(cleanup.contains(#"Label(todoLocalized("todo.action.clearCompleted"), systemImage: "paintbrush.fill")"#))
+        #expect(cleanup.contains(#"Image(systemName: "ellipsis")"#))
+        #expect(cleanup.contains(#".accessibilityLabel(todoLocalized("todo.action.more"))"#))
         #expect(!column.contains(#"Image(systemName: "trash")"#))
-        #expect(column.contains(".frame(width: 36, height: 36)"))
-        #expect(column.contains("DPColor.dangerSoft"))
-        #expect(column.contains("DPColor.dangerBorder"))
-        #expect(column.contains(".frame(width: DPSize.minimumTouchTarget, height: DPSize.minimumTouchTarget)"))
-        #expect(column.contains(".contentShape(Rectangle())"))
-        #expect(column.contains(".accessibilityLabel(todoLocalized(\"todo.action.clearCompleted\"))"))
-        #expect(column.contains(".accessibilityIdentifier(\"todo.clearCompleted\")"))
+        #expect(!cleanup.contains("DPColor.dangerSoft"))
+        #expect(!cleanup.contains("DPColor.dangerBorder"))
+        #expect(cleanup.contains(".frame(width: DPSize.minimumTouchTarget, height: DPSize.minimumTouchTarget)"))
+        #expect(cleanup.contains(".contentShape(Rectangle())"))
+        #expect(cleanup.contains(".accessibilityIdentifier(\"todo.clearCompleted\")"))
+        #expect(source.contains("return { requestCompletedCleanup() }"))
+        #expect(source.contains("item: $completedCleanupConfirmation"))
+        #expect(source.contains("clearCompleted(selection, dismiss: dismiss)"))
     }
 
     @Test
@@ -657,7 +664,10 @@ struct TodoViewModelTests {
         #expect(!source.contains("\"todo.add\""))
         #expect(!source.contains("showingHelp"))
         #expect(rootTabSource.contains("primaryTab(.todo) {"))
+        #expect(headerAddButton.contains(".frame(width: 34, height: 34)"))
         #expect(headerAddButton.contains(".frame(width: DPSize.minimumTouchTarget, height: DPSize.minimumTouchTarget)"))
+        #expect(headerAddButton.contains(".contentShape(Rectangle())"))
+        #expect(column.contains("ViewThatFits(in: .horizontal)"))
         #expect(headerAddButton.contains(".accessibilityIdentifier(\"todo.column.\\(status.rawValue).add\")"))
         // Opening the create sheet is one routine event, even when it also switches columns.
         let addClosureStart = try #require(source.range(of: "add: {"))

@@ -2823,6 +2823,7 @@ export default {
       untagTitle: 'Leave this to-do?',
       updateFailed: "Couldn't update the to-do.",
     },
+    more: 'More',
     status: {
       done: 'Done',
       inProgress: 'In progress',

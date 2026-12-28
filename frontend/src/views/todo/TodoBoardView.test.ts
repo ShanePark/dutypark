@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import kanbanColumn from '@/components/todo/KanbanColumn.vue?raw'
 import todoBoardView from './TodoBoardView.vue?raw'
 import en from '@/i18n/messages/en'
 import ko from '@/i18n/messages/ko'
@@ -14,6 +15,37 @@ const dragMoveHandler = script.slice(dragMoveAt, dragMoveEndAt)
 const dragPointerMoveAt = script.indexOf('function handleDragPointerMove')
 const dragPointerMoveEndAt = script.indexOf('function removeDragPointerListeners')
 const dragPointerMoveHandler = script.slice(dragPointerMoveAt, dragPointerMoveEndAt)
+
+describe('todo board compact layout', () => {
+  it('collapses the cleanup label by column width, keeping the tooltip and accessible name', () => {
+    expect(kanbanColumn).toContain('container: kanban-column / inline-size')
+    expect(style).toMatch(/@container kanban-column [^{]+\{[\s\S]*?\.todo-board-clear-completed span \{\s*display: none/)
+    expect(template).toContain(`:aria-label="t('todoBoard.actions.clearCompleted')"`)
+    expect(template).toContain(`:title="t('todoBoard.actions.clearCompleted')"`)
+  })
+
+  it('keeps mobile add targets separate from the cleanup action in the shared accessible menu', () => {
+    const actions = template.split('<template #header-actions>')[1]?.split('</OverflowMenu>')[0] ?? ''
+    const [desktop, mobile] = actions.split('<OverflowMenu')
+    expect(script).toContain('const isPhone = useIsPhone()')
+    expect(desktop).toContain('v-if="!isPhone"')
+    expect(desktop).toContain('class="todo-board-clear-completed"')
+    expect(mobile).toContain('v-else')
+    expect(mobile).toContain(`:menu-label="t('todoBoard.more')"`)
+    expect(mobile).toContain('role="menuitem"')
+    expect(mobile).toContain("{{ t('todoBoard.actions.clearCompleted') }}")
+    for (const action of [desktop, mobile]) {
+      expect(action).toContain(':disabled="isClearingCompleted"')
+      expect(action).toContain('@click="handleDeleteCompletedTodos"')
+    }
+    expect(kanbanColumn).toMatch(/@media \(max-width: 639px\)[\s\S]*?\.kanban-column-add-btn \{[^}]*width: 44px;[^}]*height: 44px;/)
+  })
+
+  it('prioritizes labels and counts on narrow phones and reserves the same border space when selected', () => {
+    expect(style).toMatch(/@media \(max-width: [^)]+\) \{[\s\S]*?\.todo-board-tab-icon \{\s*display: none/)
+    expect(style.match(/\.todo-board-tab\.active \{[^}]*\}/)?.[0]).not.toContain('border-width')
+  })
+})
 
 describe('todo board mobile drag navigation', () => {
   it('tracks the Sortable destination while dragging and follows it horizontally', () => {

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
-import { createHostWrapper, findHostNodes, hostText, mountHost } from '@/test/hostRenderer'
+import { createHostWrapper, findHostNodes, hostText, mountHost, triggerHost } from '@/test/hostRenderer'
 import type { Todo, TodoTagMember } from '@/types'
 import KanbanCard from './KanbanCard.vue'
 import kanbanCard from './KanbanCard.vue?raw'
@@ -35,7 +35,7 @@ describe('KanbanCard due date', () => {
   })
 })
 
-describe('KanbanCard assignees in the tag chips', () => {
+describe('KanbanCard interactions and tag chips', () => {
   const ME = 1
   const member = (id: number, name: string): TodoTagMember => ({ id, name })
 
@@ -59,6 +59,25 @@ describe('KanbanCard assignees in the tag chips', () => {
       ...overrides,
     }
   }
+
+  it('opens the named card from the keyboard without scrolling the board', () => {
+    const onClick = vi.fn()
+    const mounted = mountHost(createHostWrapper(() => h(KanbanCard, { todo: todo({}), onClick })))
+    const [card] = findHostNodes(mounted.root, node => node.props.class === 'kanban-card')
+    expect(card.props.role).toBe('button')
+    expect(String(card.props.tabindex)).toBe('0')
+    expect(card.props['aria-label']).toBe('Title')
+    expect(kanbanCard).toContain('.kanban-card:focus-visible')
+    const preventDefault = vi.fn()
+    for (const key of ['Enter', ' ', 'Tab']) {
+      triggerHost(card, 'onKeydown', { key, preventDefault })
+    }
+    expect(onClick).toHaveBeenCalledTimes(2)
+    expect(preventDefault).toHaveBeenCalledTimes(2)
+    triggerHost(card, 'onClick')
+    expect(onClick).toHaveBeenCalledTimes(3)
+    mounted.app.unmount()
+  })
 
   function renderChips(value: Todo) {
     const mounted = mountHost(createHostWrapper(() => h(KanbanCard, { todo: value, currentMemberId: ME })))

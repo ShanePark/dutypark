@@ -2823,6 +2823,7 @@ export default {
       untagTitle: '참여를 취소할까요?',
       updateFailed: '할 일 수정에 실패했습니다.',
     },
+    more: '더보기',
     status: {
       done: '완료',
       inProgress: '진행 중',

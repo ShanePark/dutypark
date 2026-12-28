@@ -9,11 +9,6 @@
     "en": "Complete",
     "ios": ["Todo/todo.action.complete"]
   },
-  "Todo/todo.action.more": {
-    "ko": "더보기",
-    "en": "More",
-    "ios": ["Todo/todo.action.more"]
-  },
   "Todo/todo.action.moveDown": {
     "ko": "아래로",
     "en": "Move down",

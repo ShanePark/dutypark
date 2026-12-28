@@ -1252,15 +1252,24 @@ private struct TodoKanbanColumn: View {
         VStack(spacing: 0) {
             HStack(spacing: DPSpacing.extraSmall) {
                 Button(action: select) {
-                    HStack(spacing: 6) {
-                        Image(systemName: status.systemImage)
-                            .font(.system(size: 16, weight: .semibold))
-                        Text(todoLocalized(status.titleKey))
-                            .font(DPFont.bold(size: 14, relativeTo: .subheadline))
+                    let title = Text(todoLocalized(status.titleKey))
+                        .font(DPFont.bold(size: 14, relativeTo: .subheadline))
+                    HStack(spacing: 0) {
+                        ViewThatFits(in: .horizontal) {
+                            HStack(spacing: 6) {
+                                Image(systemName: status.systemImage)
+                                    .font(.system(size: 16, weight: .semibold))
+                                title
+                            }
+                            title
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.8)
+                        }
                         Spacer(minLength: 4)
                         Text(verbatim: "\(count)")
                             .font(DPFont.bold(size: 12, relativeTo: .caption))
                             .frame(minWidth: 24)
+                            .fixedSize()
                     }
                     .foregroundStyle(status.color)
                     .frame(maxWidth: .infinity, minHeight: DPSize.minimumTouchTarget)
@@ -1270,10 +1279,10 @@ private struct TodoKanbanColumn: View {
 
                 Button(action: add) {
                     Image(systemName: "plus")
-                        .font(.system(size: 14, weight: .bold))
+                        .font(.system(size: 16, weight: .bold))
                         .foregroundStyle(DPColor.textOnDark)
-                        .frame(width: 24, height: 24)
-                        .background(DPColor.accent, in: RoundedRectangle(cornerRadius: DPRadius.compact))
+                        .frame(width: 34, height: 34)
+                        .background(DPColor.accent, in: RoundedRectangle(cornerRadius: DPRadius.standard))
                         .frame(width: DPSize.minimumTouchTarget, height: DPSize.minimumTouchTarget)
                         .contentShape(Rectangle())
                 }
@@ -1282,28 +1291,21 @@ private struct TodoKanbanColumn: View {
                 .accessibilityIdentifier("todo.column.\(status.rawValue).add")
 
                 if let clearCompleted {
-                    Button(action: clearCompleted) {
-                        Image(systemName: "paintbrush.fill")
-                            .font(.system(size: 14, weight: .semibold))
-                            .foregroundStyle(DPColor.danger)
-                            .frame(width: 36, height: 36)
-                            .background(
-                                DPColor.dangerSoft,
-                                in: RoundedRectangle(cornerRadius: DPRadius.standard)
-                            )
-                            .overlay(
-                                RoundedRectangle(cornerRadius: DPRadius.standard)
-                                    .stroke(DPColor.dangerBorder, lineWidth: DPChrome.borderWidth)
-                            )
-                            .frame(
-                                width: DPSize.minimumTouchTarget,
-                                height: DPSize.minimumTouchTarget
-                            )
+                    Menu {
+                        Button(role: .destructive, action: clearCompleted) {
+                            Label(todoLocalized("todo.action.clearCompleted"), systemImage: "paintbrush.fill")
+                        }
+                        .accessibilityIdentifier("todo.clearCompleted")
+                    } label: {
+                        Image(systemName: "ellipsis")
+                            .font(.system(size: 17, weight: .semibold))
+                            .foregroundStyle(DPColor.textSecondary)
+                            .frame(width: DPSize.minimumTouchTarget, height: DPSize.minimumTouchTarget)
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel(todoLocalized("todo.action.clearCompleted"))
-                    .accessibilityIdentifier("todo.clearCompleted")
+                    .accessibilityLabel(todoLocalized("todo.action.more"))
+                    .accessibilityIdentifier("todo.column.\(status.rawValue).more")
                 }
             }
             .padding(.leading, DPSpacing.small)
