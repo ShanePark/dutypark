@@ -1349,7 +1349,11 @@ export default {
       },
       time: {
         add: '시간 추가',
+        midnightHint: '00:00은 시간을 지정하지 않은 것으로 처리해요.',
         remove: '시간 삭제',
+      },
+      validation: {
+        endBeforeStart: '종료가 시작보다 빨라요. 종료 시간이나 날짜를 바꿔 주세요.',
       },
       warnings: {
         uploadInProgress: '파일 업로드가 아직 진행 중입니다.',

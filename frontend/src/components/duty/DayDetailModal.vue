@@ -18,7 +18,7 @@ import {
   isAiTimeParsingCandidate,
 } from '@/utils/aiScheduleConsentFlow'
 import { VISIBILITY_ICONS, VISIBILITY_COLORS, type CalendarVisibility } from '@/utils/visibility'
-import { effectiveEndDateTime, isRangeInvalid } from '@/utils/scheduleDateTime'
+import { effectiveEndDateTime, extractDate, isRangeInvalid } from '@/utils/scheduleDateTime'
 import { isScheduleDescriptionTooLong } from '@/utils/scheduleDescription'
 import { hasUnsavedScheduleChanges, type ScheduleDismissalDraft } from '@/utils/formDismissal'
 import { dutyLabel, dutyTypeLabel } from '@/utils/dutyAbbreviation'
@@ -246,6 +246,7 @@ async function requestUntag(schedule: Pick<Schedule, 'id' | 'content'>) {
 }
 
 const formattedDate = computed(() => {
+  if (isEditMode.value) return formatDisplayDate(extractDate(newSchedule.value.startDateTime))
   const { year, month, day } = props.date
   return formatDisplayDate(new Date(year, month - 1, day))
 })
@@ -604,7 +605,7 @@ function handleUploadError(message: string) {
     <div class="day-detail-modal-header modal-header">
       <div class="w-full">
         <div class="flex items-center justify-between gap-3">
-          <div class="flex items-center gap-2 min-w-0">
+          <div class="flex flex-1 items-center gap-2 min-w-0">
             <button
               v-if="isCreateMode || isEditMode"
               type="button"
@@ -616,9 +617,13 @@ function handleUploadError(message: string) {
             >
               <ChevronLeft class="w-6 h-6" aria-hidden="true" />
             </button>
-            <span v-if="isCreateMode" class="px-2 py-0.5 bg-dp-success-soft text-dp-success text-xs font-medium rounded">{{ t('duty.schedule.dayDetail.createBadge') }}</span>
-            <span v-else-if="isEditMode" class="px-2 py-0.5 bg-dp-accent-soft text-dp-accent-hover text-xs font-medium rounded">{{ t('duty.schedule.dayDetail.editBadge') }}</span>
-            <h2>{{ formattedDate }}</h2>
+            <div class="day-detail-title flex-1 min-w-0">
+              <div class="day-detail-heading flex items-center gap-2">
+                <span v-if="isCreateMode" class="px-2 py-0.5 bg-dp-success-soft text-dp-success text-xs font-medium rounded">{{ t('duty.schedule.dayDetail.createBadge') }}</span>
+                <span v-else-if="isEditMode" class="px-2 py-0.5 bg-dp-accent-soft text-dp-accent-hover text-xs font-medium rounded">{{ t('duty.schedule.dayDetail.editBadge') }}</span>
+                <h2>{{ formattedDate }}</h2>
+              </div>
+            </div>
           </div>
           <button @click="requestClose" :disabled="isScheduleFormBusy()" class="p-2 rounded-full flex-shrink-0 hover-close-btn cursor-pointer disabled:cursor-not-allowed disabled:opacity-50">
             <X class="w-6 h-6 text-dp-text-primary" />
@@ -744,6 +749,27 @@ function handleUploadError(message: string) {
 </template>
 
 <style scoped>
+.day-detail-title {
+  container: day-detail / inline-size;
+}
+
+.day-detail-heading {
+  white-space: nowrap;
+}
+
+@container day-detail (max-width: 15rem) {
+  .day-detail-heading {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.125rem;
+  }
+
+  .day-detail-heading span {
+    padding: 0;
+    background: transparent;
+  }
+}
+
 @media (max-width: 639px) {
   .day-detail-modal-header {
     padding: 0.75rem 0.875rem;

@@ -1349,7 +1349,11 @@ export default {
       },
       time: {
         add: 'Add time',
+        midnightHint: '00:00 means no time is set.',
         remove: 'Remove time',
+      },
+      validation: {
+        endBeforeStart: 'The end is before the start. Change the end time or date.',
       },
       warnings: {
         uploadInProgress: 'A file upload is still in progress.',

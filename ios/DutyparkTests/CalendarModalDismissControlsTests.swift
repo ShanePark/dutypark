@@ -136,7 +136,10 @@ struct CalendarModalDismissControlsTests {
 
         #expect(day.contains("onCancel: closeEditor"))
         #expect(day.contains("onClose: dismiss"))
-        #expect(day.contains("modalHeader(onBack: actions.back, onClose: actions.close)"))
+        #expect(day.contains("modalHeader(date: startDay, onBack: actions.back, onClose: actions.close)"))
+        #expect(editor.contains("header(startDay, ScheduleEditorHeaderActions("))
+        #expect(day.contains("modalHeader(date: day.cell.date, onClose: requestDismissal)"))
+        #expect(day.contains("DatePickerGridLogic.fieldLabel(date, locale: CalendarLocalization.selectedLocale)"))
         #expect(editor.contains("back: { requestDismissal(.returnToList) }"))
         #expect(editor.contains("close: { requestDismissal(.closeModal) }"))
         #expect(editor.contains("discardAndExit(pendingExit)"), "the discard confirmation keeps the chosen exit")

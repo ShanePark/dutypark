@@ -438,11 +438,21 @@
     "web": ["duty.schedule.time.add"],
     "ios": ["Calendar/calendar.schedule.time.add"]
   },
+  "duty.schedule.time.midnightHint": {
+    "ko": "00:00은 시간을 지정하지 않은 것으로 처리해요.",
+    "en": "00:00 means no time is set.",
+    "web": ["duty.schedule.time.midnightHint"]
+  },
   "duty.schedule.time.remove": {
     "ko": "시간 삭제",
     "en": "Remove time",
     "web": ["duty.schedule.time.remove"],
     "ios": ["Calendar/calendar.schedule.time.remove"]
+  },
+  "duty.schedule.validation.endBeforeStart": {
+    "ko": "종료가 시작보다 빨라요. 종료 시간이나 날짜를 바꿔 주세요.",
+    "en": "The end is before the start. Change the end time or date.",
+    "web": ["duty.schedule.validation.endBeforeStart"]
   },
   "duty.schedule.warnings.uploadInProgress": {
     "ko": "파일 업로드가 아직 진행 중입니다.",

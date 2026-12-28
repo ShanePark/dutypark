@@ -2603,15 +2603,15 @@ private struct DayDetailView: View {
                     onSaved: closeEditor,
                     dismissRequest: editorDismissRequest,
                     onWorkingChange: updateEditorWorking
-                ) { actions in
-                    modalHeader(onBack: actions.back, onClose: actions.close)
+                ) { startDay, actions in
+                    modalHeader(date: startDay, onBack: actions.back, onClose: actions.close)
                 }
                 .id(editorSchedule?.id.uuidString ?? "new-\(day.id)")
             } else if model.canEdit {
                 DPModalPanel(
                     maximumPanelHeight: maximumHeight * CalendarCompactModalLayout.maximumPanelHeightRatio
                 ) {
-                    modalHeader(onClose: requestDismissal)
+                    modalHeader(date: day.cell.date, onClose: requestDismissal)
                 } content: {
                     scheduleList
                 } footer: {
@@ -2622,7 +2622,7 @@ private struct DayDetailView: View {
                 DPModalPanel(
                     maximumPanelHeight: maximumHeight * CalendarCompactModalLayout.maximumPanelHeightRatio
                 ) {
-                    modalHeader(onClose: requestDismissal)
+                    modalHeader(date: day.cell.date, onClose: requestDismissal)
                 } content: {
                     scheduleList
                 }
@@ -2687,10 +2687,13 @@ private struct DayDetailView: View {
     }
 
     private func modalHeader(
+        date: DateOnly,
         onBack: (() -> Void)? = nil,
         onClose: @escaping () -> Void
     ) -> some View {
-        DPModalHeader(
+        let label = DatePickerGridLogic.fieldLabel(date, locale: CalendarLocalization.selectedLocale)
+        let formattedDate = label.isEmpty ? date.rawValue : label
+        return DPModalHeader(
             onBack: onBack,
             isBackDisabled: !dayModalCanRequestDismissal,
             isCloseDisabled: !dayModalCanRequestDismissal,
@@ -3091,17 +3094,6 @@ private struct DayDetailView: View {
         )
     }
 
-    private var formattedDate: String {
-        guard let date = CalendarDateSupport.date(from: day.cell.date) else {
-            return day.cell.date.rawValue
-        }
-        return DPDisplayDateFormat.date(
-            date,
-            locale: CalendarLocalization.selectedLocale,
-            timeZone: CalendarDateSupport.calendar.timeZone
-        )
-    }
-
     private func scheduleTime(_ schedule: ScheduleDTO) -> String? {
         CalendarVisualLogic.scheduleListTimeText(
             start: schedule.startDateTime,
@@ -3166,7 +3158,7 @@ private struct ScheduleEditorView<Header: View>: View {
     let onSaved: () -> Void
     let dismissRequest: Int
     let onWorkingChange: (Bool) -> Void
-    let header: (ScheduleEditorHeaderActions) -> Header
+    let header: (DateOnly, ScheduleEditorHeaderActions) -> Header
     @State private var initialContent: String
     @State private var initialDescription: String
     @State private var initialVisibility: Visibility
@@ -3232,7 +3224,7 @@ private struct ScheduleEditorView<Header: View>: View {
         onSaved: @escaping () -> Void,
         dismissRequest: Int = 0,
         onWorkingChange: @escaping (Bool) -> Void = { _ in },
-        @ViewBuilder header: @escaping (ScheduleEditorHeaderActions) -> Header
+        @ViewBuilder header: @escaping (DateOnly, ScheduleEditorHeaderActions) -> Header
     ) {
         self.model = model
         self.day = day
@@ -3315,7 +3307,7 @@ private struct ScheduleEditorView<Header: View>: View {
             maximumPanelHeight: maximumPanelHeight,
             scrollTarget: scrollTarget
         ) {
-            header(ScheduleEditorHeaderActions(
+            header(startDay, ScheduleEditorHeaderActions(
                 back: { requestDismissal(.returnToList) },
                 close: { requestDismissal(.closeModal) }
             ))
