@@ -927,23 +927,24 @@ onMounted(async () => {
               <div
                 v-for="member in managedMembers"
                 :key="member.id ?? 'unknown'"
-                class="flex items-center justify-between p-3 rounded-lg bg-dp-bg-secondary"
+                class="flex items-center justify-between gap-2 p-3 rounded-lg bg-dp-bg-secondary"
               >
-                <div class="flex items-center gap-3">
+                <div class="flex min-w-0 items-center gap-3">
                   <ProfileAvatar :member-id="member.id" :has-profile-photo="member.hasProfilePhoto" :profile-photo-version="member.profilePhotoVersion" size="md" :name="member.name" />
-                  <div>
-                    <p class="font-medium text-dp-text-primary">{{ member.name }}</p>
-                    <p v-if="member.team" class="text-xs text-dp-text-muted">{{ member.team }}</p>
+                  <div class="min-w-0">
+                    <p class="truncate font-medium text-dp-text-primary">{{ member.name }}</p>
+                    <p v-if="member.team" class="truncate text-xs text-dp-text-muted">{{ member.team }}</p>
                   </div>
                 </div>
                 <button
+                  :aria-label="t('member.manager.switchTo', { name: member.name })"
                   @click="handleImpersonate(member)"
                   :disabled="impersonating === member.id"
-                  class="flex items-center gap-1.5 px-3 py-2 min-h-10 text-sm font-medium text-dp-accent bg-dp-accent-soft hover:bg-dp-accent-soft-hover rounded-lg transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                  class="flex items-center shrink-0 gap-1.5 px-3 py-2 min-h-11 text-sm font-medium text-dp-text-primary bg-dp-accent-soft hover:bg-dp-accent-soft-hover rounded-lg transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                 >
                   <Loader2 v-if="impersonating === member.id" class="w-4 h-4 animate-spin" />
                   <LogIn v-else class="w-4 h-4" />
-                  <span class="hidden sm:inline">{{ t('member.manager.login') }}</span>
+                  <span>{{ t('member.manager.impersonateAction') }}</span>
                 </button>
               </div>
               <button
@@ -1130,9 +1131,13 @@ onMounted(async () => {
       </div>
       <div class="modal-body-form-lg">
         <div>
-          <label class="form-label">{{ t('member.password.currentLabel') }}</label>
+          <label for="member-current-password" class="form-label">{{ t('member.password.currentLabel') }}</label>
           <input
+            id="member-current-password"
             v-model="passwordForm.currentPassword"
+            autocomplete="current-password"
+            :aria-invalid="!!passwordErrors.currentPassword"
+            :aria-describedby="passwordErrors.currentPassword ? 'member-current-password-error' : undefined"
             type="password"
             maxlength="20"
             class="form-control-card"
@@ -1141,14 +1146,18 @@ onMounted(async () => {
             }"
             :placeholder="t('member.password.currentPlaceholder')"
           />
-          <p v-if="passwordErrors.currentPassword" class="text-sm text-dp-danger mt-1">
+          <p v-if="passwordErrors.currentPassword" id="member-current-password-error" class="text-sm text-dp-danger mt-1">
             {{ passwordErrors.currentPassword }}
           </p>
         </div>
         <div>
-          <label class="form-label">{{ t('member.password.newLabel') }}</label>
+          <label for="member-new-password" class="form-label">{{ t('member.password.newLabel') }}</label>
           <input
+            id="member-new-password"
             v-model="passwordForm.newPassword"
+            autocomplete="new-password"
+            :aria-invalid="!!passwordErrors.newPassword"
+            :aria-describedby="passwordErrors.newPassword ? 'member-new-password-hint member-new-password-error' : 'member-new-password-hint'"
             type="password"
             maxlength="20"
             class="form-control-card"
@@ -1157,14 +1166,21 @@ onMounted(async () => {
             }"
             :placeholder="t('member.password.newPlaceholder')"
           />
-          <p v-if="passwordErrors.newPassword" class="text-sm text-dp-danger mt-1">
+          <p id="member-new-password-hint" class="text-sm text-dp-text-secondary mt-1">
+            {{ t('member.password.newHint') }}
+          </p>
+          <p v-if="passwordErrors.newPassword" id="member-new-password-error" class="text-sm text-dp-danger mt-1">
             {{ passwordErrors.newPassword }}
           </p>
         </div>
         <div>
-          <label class="form-label">{{ t('member.password.confirmLabel') }}</label>
+          <label for="member-confirm-password" class="form-label">{{ t('member.password.confirmLabel') }}</label>
           <input
+            id="member-confirm-password"
             v-model="passwordForm.confirmPassword"
+            autocomplete="new-password"
+            :aria-invalid="!!passwordErrors.confirmPassword"
+            :aria-describedby="passwordErrors.confirmPassword ? 'member-confirm-password-error' : undefined"
             type="password"
             maxlength="20"
             class="form-control-card"
@@ -1173,7 +1189,7 @@ onMounted(async () => {
             }"
             :placeholder="t('member.password.confirmPlaceholder')"
           />
-          <p v-if="passwordErrors.confirmPassword" class="text-sm text-dp-danger mt-1">
+          <p v-if="passwordErrors.confirmPassword" id="member-confirm-password-error" class="text-sm text-dp-danger mt-1">
             {{ passwordErrors.confirmPassword }}
           </p>
         </div>

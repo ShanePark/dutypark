@@ -1,9 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, nextTick, ref } from 'vue'
-import { findHostNode, mountHost, triggerHost } from '@/test/hostRenderer'
+import { findHostNode, hostFocusedNode, hostText, mountHost, triggerHost } from '@/test/hostRenderer'
 
 const mocks = vi.hoisted(() => ({
   appleLogin: vi.fn(),
+  login: vi.fn(),
   push: vi.fn(),
   replace: vi.fn(),
   checkAuth: vi.fn(),
@@ -14,7 +15,7 @@ vi.mock('vue-router', () => ({
   useRoute: () => ({ query: {} }),
   useRouter: () => ({ push: mocks.push, replace: mocks.replace }),
 }))
-vi.mock('@/stores/auth', () => ({ useAuthStore: () => ({ checkAuth: mocks.checkAuth, login: vi.fn() }) }))
+vi.mock('@/stores/auth', () => ({ useAuthStore: () => ({ checkAuth: mocks.checkAuth, login: mocks.login }) }))
 vi.mock('@/composables/useKakao', () => ({ useKakao: () => ({ kakaoLogin: vi.fn() }) }))
 vi.mock('@/composables/useNaver', () => ({ useNaver: () => ({ isNaverEnabled: false, naverLogin: vi.fn() }) }))
 vi.mock('@/composables/useApple', () => ({
@@ -42,7 +43,7 @@ async function flush() {
   }
 }
 
-describe('LoginView Apple signup navigation', () => {
+describe('LoginView', () => {
   const apps: ReturnType<typeof mountHost>['app'][] = []
 
   beforeEach(() => {
@@ -56,7 +57,7 @@ describe('LoginView Apple signup navigation', () => {
     vi.unstubAllGlobals()
   })
 
-  async function clickAppleLogin() {
+  async function mountLogin() {
     const mounted = mountHost(LoginView, {}, [{
       install(app: ReturnType<typeof mountHost>['app']) {
         app.component('RouterLink', { setup: () => () => null })
@@ -64,6 +65,34 @@ describe('LoginView Apple signup navigation', () => {
     }])
     apps.push(mounted.app)
     await flush()
+    return mounted
+  }
+
+  it('validates both fields and moves focus to the first missing value without logging in', async () => {
+    const { root } = await mountLogin()
+    const form = findHostNode(root, node => node.type === 'form')!
+    const email = findHostNode(root, node => node.props.id === 'email')!
+    const password = findHostNode(root, node => node.props.id === 'password')!
+    const submit = () => triggerHost(form, 'onSubmit', { preventDefault: vi.fn() })
+
+    submit()
+    await flush()
+    expect(mocks.login).not.toHaveBeenCalled()
+    expect(hostFocusedNode()).toBe(email)
+    expect(hostText(form)).toContain('auth.login.error.emailRequired')
+    expect(hostText(form)).toContain('auth.login.error.passwordRequired')
+
+    triggerHost(email, 'onInput', { target: { value: 'test@example.com' } })
+    await flush()
+    expect(hostText(form)).not.toContain('auth.login.error.emailRequired')
+    submit()
+    await flush()
+    expect(hostFocusedNode()).toBe(password)
+    expect(mocks.login).not.toHaveBeenCalled()
+  })
+
+  async function clickAppleLogin() {
+    const mounted = await mountLogin()
     const button = findHostNode(mounted.root, (node) => (
       node.type === 'button' && node.props['aria-label'] === 'auth.login.social.apple'
     ))!

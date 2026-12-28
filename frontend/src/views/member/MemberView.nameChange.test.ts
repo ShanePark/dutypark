@@ -139,6 +139,25 @@ describe('MemberView name change', () => {
     return mounted.root
   }
 
+  it('links password fields to labels and keeps the new password requirements visible while typing', async () => {
+    mocks.getMyInfo.mockResolvedValue({ data: { ...member, hasPassword: true } })
+    const root = await mountMember()
+    triggerHost(button(root, node => hostText(node).includes('member.account.changePassword'))!, 'onClick')
+    await flush()
+    for (const field of ['current', 'new', 'confirm']) {
+      const label = findHostNode(root, node => node.type === 'label' && hostText(node).includes(`member.password.${field}Label`))!
+      expect(label.props.for).toBeTruthy()
+      const input = findHostNode(root, node => node.type === 'input' && node.props.id === label.props.for)!
+      expect(input.props.autocomplete).toBe(field === 'current' ? 'current-password' : 'new-password')
+      if (field === 'new') {
+        type(input, 'abcd')
+        await flush()
+        const hint = findHostNode(root, node => node.type === 'p' && node.props.id === input.props['aria-describedby'])
+        expect(hostText(hint!)).toContain('member.password.newHint')
+      }
+    }
+  })
+
   async function openNameModal(root: HostNode) {
     const edit = button(root, (node) => node.props['aria-label'] === 'member.profile.nameChange.action')
     expect(edit).not.toBeNull()

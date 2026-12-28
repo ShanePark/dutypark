@@ -263,7 +263,7 @@
   "admin.dashboard.password.newPlaceholder": {
     "ko": "새 비밀번호 입력",
     "en": "Enter a new password",
-    "web": ["admin.dashboard.password.newPlaceholder"]
+    "web": ["admin.dashboard.password.newPlaceholder", "member.password.newPlaceholder"]
   },
   "admin.dashboard.password.validation.min": {
     "ko": "비밀번호는 8자 이상이어야 합니다.",

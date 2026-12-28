@@ -17,7 +17,7 @@ vi.mock('vue', async (importOriginal) => ({
   ...await importOriginal<typeof import('vue')>(),
   vModelSelect: {},
 }))
-vi.mock('vue-i18n', () => ({ useI18n: () => ({ t: (key: string) => key }) }))
+vi.mock('vue-i18n', () => ({ useI18n: () => ({ t: (key: string, args?: { name?: string }) => args?.name ? key + ' ' + args.name : key }) }))
 vi.mock('@/i18n', () => ({ translateGlobal: (key: string) => key }))
 vi.mock('vue-router', () => ({
   useRoute: () => ({ query: {} }),
@@ -193,6 +193,9 @@ describe('MemberView progressive loading', () => {
 
     expect(sectionLoaders(root, 'member-managers-loading')).toHaveLength(0)
     expect(sectionLoaders(root, 'member-managed-loading')).toHaveLength(0)
+    const action = findHostNode(root, node => node.type === 'button' && node.props['aria-label'] === 'member.manager.switchTo Helper')
+    expect(action).toBeTruthy()
+    expect(hostText(action!)).toContain('member.manager.impersonateAction')
     expect(hostText(root)).toContain('member.manager.empty')
     expect(hostText(root)).toContain('Helper')
     expect(sessionList(root)?.props).toMatchObject({ loading: false, count: 1 })

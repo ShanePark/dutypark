@@ -930,11 +930,6 @@
     "web": ["member.manager.info"],
     "ios": ["Settings/settings.manager.description"]
   },
-  "member.manager.login": {
-    "ko": "로그인하기",
-    "en": "Sign in",
-    "web": ["member.manager.login"]
-  },
   "member.manager.managedAccountsTitle": {
     "ko": "내가 관리 중인 계정",
     "en": "Accounts I manage",
@@ -945,6 +940,11 @@
     "ko": "관리 권한 위임",
     "en": "Delegated management",
     "web": ["member.manager.sectionTitle"]
+  },
+  "member.manager.switchTo": {
+    "ko": "{name} 계정으로 전환",
+    "en": "Switch to {name}'s account",
+    "web": ["member.manager.switchTo"]
   },
   "member.manager.unassignAction": {
     "ko": "해제",
@@ -1013,15 +1013,15 @@
     "en": "Change password",
     "web": ["member.password.modalTitle"]
   },
+  "member.password.newHint": {
+    "ko": "현재 비밀번호와 다른 8~20자로 입력해 주세요.",
+    "en": "Choose a new password of 8–20 characters that differs from your current one.",
+    "web": ["member.password.newHint"]
+  },
   "member.password.newLabel": {
     "ko": "새 비밀번호",
     "en": "New password",
     "web": ["member.password.newLabel"]
-  },
-  "member.password.newPlaceholder": {
-    "ko": "새 비밀번호 (8-20자)",
-    "en": "New password (8-20 characters)",
-    "web": ["member.password.newPlaceholder"]
   },
   "member.password.submit": {
     "ko": "변경",
