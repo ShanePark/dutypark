@@ -81,36 +81,70 @@ struct SupportView: View {
 
     private var guidance: some View {
         card {
-            VStack(alignment: .leading, spacing: DPSpacing.medium) {
-                VStack(alignment: .leading, spacing: DPSpacing.extraSmall) {
-                    Text(verbatim: SupportLocalization.text("support.intro.title"))
-                        .font(DPTypography.heading)
+            DisclosureGroup(isExpanded: Binding(
+                get: { model.isGuideExpanded },
+                set: { model.setGuideExpanded($0) }
+            )) {
+                guidanceDetails
+            } label: {
+                Label {
+                    Text(verbatim: SupportLocalization.text("support.guide.summary"))
+                        .font(DPTypography.label)
                         .foregroundStyle(DPColor.textPrimary)
-                    Text(verbatim: SupportLocalization.text("support.intro.description"))
-                        .font(DPTypography.supporting)
-                        .foregroundStyle(DPColor.textSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
+                } icon: {
+                    Image(systemName: "flag")
+                        .foregroundStyle(DPColor.accent)
                 }
-
-                guidanceRow(
-                    icon: "flag",
-                    title: "support.guide.report.title",
-                    description: "support.guide.report.description"
-                )
-                guidanceRow(
-                    icon: "hand.raised",
-                    title: "support.guide.block.title",
-                    description: "support.guide.block.description"
-                )
-                guidanceRow(
-                    icon: "clock.badge.checkmark",
-                    title: "support.guide.policy.title",
-                    description: "support.guide.policy.description"
-                )
+                .frame(minHeight: DPSize.minimumTouchTarget)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(DPSpacing.medium)
+            .tint(DPColor.textSecondary)
+            .padding(.horizontal, DPSpacing.medium)
+            .padding(.vertical, DPSpacing.extraSmall)
         }
+    }
+
+    private var guidanceDetails: some View {
+        VStack(alignment: .leading, spacing: DPSpacing.medium) {
+            VStack(alignment: .leading, spacing: DPSpacing.extraSmall) {
+                Text(verbatim: SupportLocalization.text("support.intro.title"))
+                    .font(DPTypography.heading)
+                    .foregroundStyle(DPColor.textPrimary)
+                Text(verbatim: SupportLocalization.text("support.intro.description"))
+                    .font(DPTypography.supporting)
+                    .foregroundStyle(DPColor.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            guidanceRow(
+                icon: "flag",
+                title: "support.guide.report.title",
+                description: "support.guide.report.description"
+            )
+            guidanceRow(
+                icon: "hand.raised",
+                title: "support.guide.block.title",
+                description: "support.guide.block.description"
+            )
+            guidanceRow(
+                icon: "clock.badge.checkmark",
+                title: "support.guide.policy.title",
+                description: "support.guide.policy.description"
+            )
+
+            NavigationLink {
+                GuestPolicyView(type: .terms)
+            } label: {
+                Label(SupportLocalization.text("support.guide.termsLink"), systemImage: "doc.text")
+                    .font(DPTypography.label)
+                    .foregroundStyle(DPColor.accent)
+                    .frame(minHeight: DPSize.minimumTouchTarget)
+            }
+            .simultaneousGesture(TapGesture().onEnded {
+                DPHapticCenter.shared.emit(.routine)
+            })
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.bottom, DPSpacing.small)
     }
 
     private func guidanceRow(icon: String, title: String, description: String) -> some View {

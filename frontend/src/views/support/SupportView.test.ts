@@ -26,27 +26,36 @@ describe('support page', () => {
     expect(support?.meta?.requiresAuth).toBe(false)
   })
 
-  it('returns to the more tab when opened directly', () => {
+  it('returns direct visitors to the public home for guests and More for members', () => {
     const header = supportView.match(/<PageHeader\b[^>]*>/)?.[0] ?? ''
 
     expect(header).toContain('show-back')
-    expect(header).toContain('back-fallback="/more"')
+    expect(header).toContain(`:back-fallback="isSignedIn ? '/more' : '/'"`)
   })
 
-  it('explains reporting, blocking, the handling standard and appeals', () => {
+  it('starts with a collapsed guide and keeps the shared form and terms dialog outside it', () => {
+    const disclosure = supportView.match(/<details\b[^>]*>[\s\S]*?<\/details>/)?.[0] ?? ''
+
+    expect(disclosure).toMatch(/<summary\b[^>]*>[\s\S]*?support\.guide\.summary[\s\S]*?<\/summary>/)
+    expect(disclosure.match(/<details\b[^>]*>/)?.[0]).not.toMatch(/\s:?open\b|v-if|v-show/)
+    expect(supportView).toMatch(/<\/details>\s*<PolicyModal[\s\S]*?<form v-else/)
     for (const marker of [
       'support.guide.reportDescription',
       'support.guide.blockDescription',
       'support.guide.handlingDescription',
       'support.guide.appealDescription',
+      'support.guide.termsLink',
     ]) {
-      expect(supportView, marker).toContain(marker)
+      expect(disclosure, marker).toContain(marker)
     }
   })
 
-  it('links to the terms of service', () => {
-    expect(supportView).toContain('to="/terms"')
+  it('keeps the inquiry mounted while terms are open and lets Back dismiss them', () => {
     expect(supportView).toContain('support.guide.termsLink')
+    expect(supportView).toContain("router.push({ query: route.query, hash: '#terms' })")
+    expect(supportView).toMatch(/<PolicyModal\s+:type="route.hash === '#terms' \? 'terms' : null"/)
+    expect(supportView).toContain('@close="goBack({ query: route.query })"')
+    expect(supportView).not.toContain('to="/terms"')
   })
 
   it('collects an optional subject and the message', () => {
@@ -68,6 +77,18 @@ describe('support page', () => {
     expect(supportView).toContain('const isEmailValid = computed(() => isSignedIn.value || EMAIL_PATTERN.test(email.value.trim()))')
     expect(supportView).toContain('email: isSignedIn.value ? undefined : email.value.trim()')
     expect(supportView).not.toContain("authStore.user?.email")
+  })
+
+  it('links the guest email to an inline error and example after blur', () => {
+    expect(supportView).toContain(`@blur="fields.touch('email')"`)
+    expect(supportView).toContain("fields.showInvalid('email', !isEmailValid.value)")
+    expect(supportView).toContain(':aria-invalid="showEmailError"')
+    expect(supportView).toContain(`:aria-describedby="showEmailError ? 'support-email-error' : undefined"`)
+    const hint = supportView.match(/<p\s+v-if="showEmailError"[\s\S]*?<\/p>/)?.[0] ?? ''
+    expect(hint).toContain('id="support-email-error"')
+    expect(hint).toContain('role="alert"')
+    expect(hint).toContain('support.form.error.email')
+    expect(hint).toContain('support.form.emailPlaceholder')
   })
 
   it('submits through the inquiry api and confirms receipt', () => {

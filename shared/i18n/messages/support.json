@@ -292,15 +292,17 @@
     "en": "Report",
     "web": ["support.guide.reportTitle"]
   },
+  "support.guide.summary": {
+    "ko": "신고·차단 및 처리 기준",
+    "en": "Reporting, blocking and how we handle reports",
+    "web": ["support.guide.summary"],
+    "ios": ["Support/support.guide.summary"]
+  },
   "support.guide.termsLink": {
     "ko": "이용약관 보기",
     "en": "Read the terms of service",
-    "web": ["support.guide.termsLink"]
-  },
-  "support.guide.title": {
-    "ko": "신고와 차단",
-    "en": "Reporting and blocking",
-    "web": ["support.guide.title"]
+    "web": ["support.guide.termsLink"],
+    "ios": ["Support/support.guide.termsLink"]
   },
   "support.history.answerTitle": {
     "ko": "답변",

@@ -2455,8 +2455,8 @@ export default {
       handlingTitle: 'How we handle reports',
       reportDescription: "Open another member's calendar and select their photo or name at the top left to report the user, or use the report button on an individual schedule or to-do. Reporting requires you to be signed in.",
       reportTitle: 'Report',
+      summary: 'Reporting, blocking and how we handle reports',
       termsLink: 'Read the terms of service',
-      title: 'Reporting and blocking',
     },
     history: {
       answerTitle: 'Reply',

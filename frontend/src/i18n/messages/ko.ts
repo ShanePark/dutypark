@@ -2455,8 +2455,8 @@ export default {
       handlingTitle: '처리 기준',
       reportDescription: '다른 회원의 달력에서 왼쪽 위의 프로필 사진이나 이름을 눌러 사용자를 신고할 수 있고, 일정과 할 일은 각 항목의 신고 버튼으로 신고할 수 있습니다. 신고하려면 로그인이 필요합니다.',
       reportTitle: '신고하기',
+      summary: '신고·차단 및 처리 기준',
       termsLink: '이용약관 보기',
-      title: '신고와 차단',
     },
     history: {
       answerTitle: '답변',

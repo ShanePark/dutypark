@@ -3,9 +3,12 @@ import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { AxiosError } from 'axios'
-import { CircleCheck, Clock, FileText, Flag, LifeBuoy, Send, UserX } from '@lucide/vue'
+import { ChevronDown, CircleCheck, Clock, FileText, Flag, LifeBuoy, Send, UserX } from '@lucide/vue'
 import PageHeader from '@/components/common/PageHeader.vue'
 import CharacterCounter from '@/components/common/CharacterCounter.vue'
+import PolicyModal from '@/components/common/PolicyModal.vue'
+import { useNavigateBack } from '@/composables/useNavigateBack'
+import { useTouchedFields } from '@/composables/useTouchedFields'
 import MyInquiryList from './MyInquiryList.vue'
 import MyReportList from './MyReportList.vue'
 import { inquiryApi } from '@/api/inquiry'
@@ -26,6 +29,7 @@ const TABS: { value: SupportTab; labelKey: string }[] = [
 const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
+const { goBack } = useNavigateBack()
 const authStore = useAuthStore()
 
 /** Guests keep the published contact layout: no tabs, no history, e-mail reply copy. */
@@ -68,6 +72,7 @@ const successDescription = computed(() => isSignedIn.value
  * records the account e-mail on its own.
  */
 const email = ref('')
+const fields = useTouchedFields<'email'>()
 const subject = ref('')
 const content = ref('')
 const isSubmitting = ref(false)
@@ -75,6 +80,7 @@ const isSubmitted = ref(false)
 const error = ref('')
 
 const isEmailValid = computed(() => isSignedIn.value || EMAIL_PATTERN.test(email.value.trim()))
+const showEmailError = computed(() => fields.showInvalid('email', !isEmailValid.value))
 const hasContent = computed(() => content.value.trim().length > 0)
 const canSubmit = computed(() => isEmailValid.value && hasContent.value && !isSubmitting.value)
 
@@ -83,7 +89,7 @@ async function handleSubmit() {
   error.value = ''
 
   if (!isEmailValid.value) {
-    error.value = t('support.form.error.email')
+    fields.touch('email')
     return
   }
 
@@ -113,6 +119,7 @@ async function handleSubmit() {
 }
 
 function startAnotherInquiry() {
+  fields.reset()
   subject.value = ''
   content.value = ''
   error.value = ''
@@ -122,7 +129,7 @@ function startAnotherInquiry() {
 
 <template>
   <div class="max-w-4xl mx-auto px-4 py-6">
-    <PageHeader :title="t('support.title')" :icon="LifeBuoy" show-back back-fallback="/more" />
+    <PageHeader :title="t('support.title')" :icon="LifeBuoy" show-back :back-fallback="isSignedIn ? '/more' : '/'" />
 
     <p class="mb-4 text-sm leading-relaxed text-dp-text-muted">{{ t('support.subtitle') }}</p>
 
@@ -152,10 +159,18 @@ function startAnotherInquiry() {
     <MyReportList v-else-if="activeSection === 'reports'" />
 
     <template v-else>
-      <section class="card card-body mb-4">
-        <h2 class="mb-4 text-lg font-semibold text-dp-text-primary">{{ t('support.guide.title') }}</h2>
+      <details class="card group mb-4">
+        <summary
+          class="cursor-pointer list-none rounded-lg px-4.5 py-4 hover:bg-dp-bg-hover focus-visible:ring-2 focus-visible:ring-dp-accent-ring group-open:rounded-b-none group-open:border-b group-open:border-dp-border-primary group-open:bg-dp-bg-secondary [&::-webkit-details-marker]:hidden"
+        >
+          <h2 class="flex items-center gap-2.5 text-[15px] font-semibold text-dp-text-primary">
+            <Flag class="size-4.5 shrink-0 text-dp-accent" aria-hidden="true" />
+            {{ t('support.guide.summary') }}
+            <ChevronDown class="ml-auto size-4.5 shrink-0 text-dp-text-muted group-open:rotate-180" aria-hidden="true" />
+          </h2>
+        </summary>
 
-        <div class="space-y-4 text-sm text-dp-text-secondary">
+        <div class="space-y-4 px-4.5 pt-4 text-pretty break-keep text-sm text-dp-text-secondary">
           <div class="flex gap-3">
             <Flag class="mt-0.5 h-4 w-4 shrink-0 text-dp-text-muted" />
             <div>
@@ -182,14 +197,20 @@ function startAnotherInquiry() {
           </div>
         </div>
 
-        <router-link
-          to="/terms"
-          class="mt-4 inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-dp-accent transition-colors hover:bg-dp-bg-hover"
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          class="mt-2 mb-3 ml-3.5 inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-dp-accent transition-colors hover:bg-dp-bg-hover"
+          @click="router.push({ query: route.query, hash: '#terms' })"
         >
           <FileText class="h-4 w-4" />
           {{ t('support.guide.termsLink') }}
-        </router-link>
-      </section>
+        </button>
+      </details>
+      <PolicyModal
+        :type="route.hash === '#terms' ? 'terms' : null"
+        @close="goBack({ query: route.query })"
+      />
 
       <section class="card card-body">
         <div v-if="isSubmitted" class="py-6 text-center">
@@ -208,7 +229,7 @@ function startAnotherInquiry() {
         <form v-else class="space-y-4" @submit.prevent="handleSubmit">
           <div>
             <h2 class="text-lg font-semibold text-dp-text-primary">{{ t('support.form.title') }}</h2>
-            <p class="mt-1 text-sm leading-relaxed text-dp-text-muted">{{ formDescription }}</p>
+            <p class="mt-1 text-pretty break-keep text-sm leading-relaxed text-dp-text-muted">{{ formDescription }}</p>
           </div>
 
           <div v-if="!isSignedIn">
@@ -224,7 +245,18 @@ function startAnotherInquiry() {
               autocomplete="email"
               class="form-control"
               :placeholder="t('support.form.emailPlaceholder')"
+              :aria-invalid="showEmailError"
+              :aria-describedby="showEmailError ? 'support-email-error' : undefined"
+              @blur="fields.touch('email')"
             />
+            <p
+              v-if="showEmailError"
+              id="support-email-error"
+              role="alert"
+              class="mt-1 text-sm text-dp-danger"
+            >
+              {{ t('support.form.error.email') }} ({{ t('support.form.emailPlaceholder') }})
+            </p>
           </div>
 
           <div>

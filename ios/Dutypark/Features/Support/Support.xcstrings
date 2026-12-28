@@ -385,6 +385,38 @@
         }
       }
     },
+    "support.guide.summary" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reporting, blocking and how we handle reports"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "신고·차단 및 처리 기준"
+          }
+        }
+      }
+    },
+    "support.guide.termsLink" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read the terms of service"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이용약관 보기"
+          }
+        }
+      }
+    },
     "support.history.answerTitle" : {
       "localizations" : {
         "en" : {
