@@ -8,6 +8,7 @@ import com.tistory.shanepark.dutypark.security.domain.enums.ClientType
 import com.tistory.shanepark.dutypark.security.repository.LoginAttemptRepository
 import jakarta.servlet.http.Cookie
 import org.assertj.core.api.Assertions.assertThat
+import org.hamcrest.Matchers.containsString
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -51,6 +52,8 @@ class AuthControllerTest : DutyparkIntegrationTest() {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(json)
         ).andExpect(status().isUnauthorized)
+            .andExpect(header().string(HttpHeaders.CACHE_CONTROL, containsString("no-store")))
+            .andExpect(header().string("Referrer-Policy", "no-referrer"))
     }
 
     @Test
@@ -76,6 +79,10 @@ class AuthControllerTest : DutyparkIntegrationTest() {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(json)
         ).andExpect(status().isOk)
+            .andExpect(header().string(HttpHeaders.CACHE_CONTROL, containsString("no-store")))
+            .andExpect(header().string("X-Content-Type-Options", "nosniff"))
+            .andExpect(header().string("X-Frame-Options", "DENY"))
+            .andExpect(header().string("Referrer-Policy", "no-referrer"))
             .andExpect(jsonPath("$.expiresIn").exists())
             .andExpect(jsonPath("$.tokenType").doesNotExist())
             .andExpect(cookie().exists("access_token"))

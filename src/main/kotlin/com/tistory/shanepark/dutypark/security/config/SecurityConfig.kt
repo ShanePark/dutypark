@@ -16,6 +16,7 @@ import org.springframework.core.Ordered
 import org.springframework.security.config.annotation.web.builders.HttpSecurity
 import org.springframework.security.web.SecurityFilterChain
 import org.springframework.security.web.access.intercept.AuthorizationFilter
+import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy
 import org.springframework.web.cors.CorsConfiguration
 import org.springframework.web.cors.CorsConfigurationSource
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource
@@ -49,6 +50,9 @@ class SecurityConfig(
             .authorizeHttpRequests { it.anyRequest().permitAll() }
             .logout { it.disable() }
             .csrf { it.disable() }
+            .headers { headers ->
+                headers.referrerPolicy { it.policy(ReferrerPolicy.NO_REFERRER) }
+            }
             .cors { it.configurationSource(corsConfigurationSource()) }
             .build()
     }

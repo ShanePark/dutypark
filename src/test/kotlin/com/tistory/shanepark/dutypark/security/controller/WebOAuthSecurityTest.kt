@@ -17,6 +17,7 @@ import com.tistory.shanepark.dutypark.security.oauth.web.WebOAuthPurpose
 import com.tistory.shanepark.dutypark.security.oauth.web.WebOAuthTransaction
 import com.tistory.shanepark.dutypark.security.oauth.web.WebOAuthTransactionRepository
 import org.assertj.core.api.Assertions.assertThat
+import org.hamcrest.Matchers.containsString
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.TestConfiguration
@@ -81,6 +82,8 @@ class WebOAuthSecurityTest : DutyparkIntegrationTest() {
                 .param("state", flow.state)
         )
             .andExpect(status().isFound)
+            .andExpect(header().string(HttpHeaders.CACHE_CONTROL, containsString("no-store")))
+            .andExpect(header().string("Referrer-Policy", "no-referrer"))
             .andExpect(
                 header().string(
                     HttpHeaders.LOCATION,
