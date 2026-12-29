@@ -41,6 +41,8 @@ nonisolated enum DPColor {
     static let textOnDark = fixed(0xFFFFFF)
     static let textOnDarkMuted = fixed(0xFFFFFF, opacity: 0.70)
     static let textOnLight = fixed(0x1F2937)
+    /// Behind white text on a duty that has no colour; the web's `--dp-duty-fallback`.
+    static let dutyFallback = fixed(0x6C757D)
 
     // MARK: Borders
 

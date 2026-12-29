@@ -302,6 +302,13 @@ final class HomeDashboardTests: XCTestCase {
         XCTAssertFalse(columns.contains("shape: .roundedRectangle"))
     }
 
+    /// The badges draw white text, which `textMuted` is too light to carry in dark mode.
+    func testDutyBadgesWithoutAColorUseTheDutyFallback() throws {
+        let source = try Self.projectSource(at: "Dutypark/Features/Home/HomeView.swift")
+        XCTAssertEqual(source.components(separatedBy: "parsedColor?.color ?? DPColor.dutyFallback").count, 3)
+        XCTAssertFalse(source.contains("?? DPColor.textMuted"))
+    }
+
     func testFriendCardDutyLineDistinguishesMissingInformationFromOffDuty() {
         let korean = Locale(identifier: "ko")
         XCTAssertEqual(

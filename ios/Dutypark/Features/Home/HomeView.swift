@@ -966,7 +966,7 @@ private struct HomeFriendDutyBadge: View {
 
     private var background: Color {
         guard duty != nil else { return DPColor.backgroundTertiary }
-        return parsedColor?.color ?? DPColor.textMuted
+        return parsedColor?.color ?? DPColor.dutyFallback
     }
 
     private var foreground: Color {
@@ -984,7 +984,7 @@ private struct DutyBadge: View {
             .foregroundStyle(parsedColor?.isLight == true ? Color.black : Color.white)
             .padding(.horizontal, 10)
             .padding(.vertical, 2)
-            .background(parsedColor?.color ?? DPColor.textMuted)
+            .background(parsedColor?.color ?? DPColor.dutyFallback)
             .clipShape(RoundedRectangle(cornerRadius: DPRadius.compact))
     }
 
