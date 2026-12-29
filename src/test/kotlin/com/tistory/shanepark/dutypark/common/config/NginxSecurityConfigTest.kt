@@ -9,6 +9,17 @@ class NginxSecurityConfigTest {
 
     @ParameterizedTest
     @ValueSource(strings = ["data/nginx.conf", "data/nginx.local.conf"])
+    fun `nginx rejects the entire actuator prefix without forwarding requests`(path: String) {
+        val config = File(path).readLines().map { it.substringBefore('#').trim() }.filter { it.isNotEmpty() }
+        val location = "location ^~ /actuator {"
+        assertThat(config.filter { it.startsWith("location ") && it.contains("/actuator") })
+            .containsExactly(location)
+        assertThat(config.dropWhile { it != location }.drop(1).takeWhile { it != "}" })
+            .containsExactly("return 404;")
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = ["data/nginx.conf", "data/nginx.local.conf"])
     fun `access logs use only approved request metadata`(path: String) {
         val config = File(path).readLines().map { it.substringBefore('#').trim() }
         assertThat(config.filter { it.startsWith("access_log ") })
