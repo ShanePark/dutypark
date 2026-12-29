@@ -19,6 +19,7 @@
 		F10000000000000000000001 /* DPFont.swift in Sources */ = {isa = PBXBuildFile; fileRef = F40000000000000000000001 /* DPFont.swift */; };
 		F10000000000000000000002 /* Maplestory OTF Light.otf in Resources */ = {isa = PBXBuildFile; fileRef = F40000000000000000000002 /* Maplestory OTF Light.otf */; };
 		F10000000000000000000003 /* Maplestory OTF Bold.otf in Resources */ = {isa = PBXBuildFile; fileRef = F40000000000000000000003 /* Maplestory OTF Bold.otf */; };
+		F10000000000000000000004 /* art in Resources */ = {isa = PBXBuildFile; fileRef = F40000000000000000000004 /* art */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -55,6 +56,7 @@
 		F40000000000000000000001 /* DPFont.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Dutypark/Components/DPFont.swift; sourceTree = SOURCE_ROOT; };
 		F40000000000000000000002 /* Maplestory OTF Light.otf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Dutypark/Resources/Fonts/Maplestory OTF Light.otf"; sourceTree = SOURCE_ROOT; };
 		F40000000000000000000003 /* Maplestory OTF Bold.otf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Dutypark/Resources/Fonts/Maplestory OTF Bold.otf"; sourceTree = SOURCE_ROOT; };
+		F40000000000000000000004 /* art */ = {isa = PBXFileReference; lastKnownFileType = folder; path = "../frontend/src/components/intro/art"; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -165,6 +167,7 @@
 				F40000000000000000000001 /* DPFont.swift */,
 				F40000000000000000000002 /* Maplestory OTF Light.otf */,
 				F40000000000000000000003 /* Maplestory OTF Bold.otf */,
+				F40000000000000000000004 /* art */,
 				C30000000000000000000001 /* OAuth.xcconfig */,
 				C30000000000000000000002 /* Version.xcconfig */,
 				A60000000000000000000002 /* Products */,
@@ -342,6 +345,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				F10000000000000000000004 /* art in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

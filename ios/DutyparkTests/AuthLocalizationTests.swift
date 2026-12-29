@@ -113,12 +113,27 @@ struct AuthLocalizationTests {
     func guestCallToActionNamesEverySocialProvider() {
         #expect(
             AppLocalization.string("guest.cta.description", table: "Guest", locale: .korean)
-                == "당신의 일정은 단순한 근무 그 이상이니까요. 카카오·네이버·Apple 계정으로 지금 바로 시작하세요."
+                == "카카오·네이버·Apple 계정으로 가입하거나 로그인할 수 있어요."
         )
         #expect(
             AppLocalization.string("guest.cta.description", table: "Guest", locale: .english)
-                == "Your schedule is more than just work. Start right now with your Kakao, Naver, or Apple account."
+                == "Sign up or sign in with Kakao, Naver, or Apple."
         )
+    }
+
+    @Test
+    func guestTourNamesTheFeatureInNavigationAndZoomLabels() {
+        for locale in [Locale.korean, .english] {
+            let label = AppLocalization.string("guest.feature.calendar.label", table: "Guest", locale: locale)
+            let navigate = AppLocalization.format(
+                "guest.hero.featureAriaLabel", table: "Guest", arguments: [label], locale: locale
+            )
+            let zoom = AppLocalization.format(
+                "guest.hero.zoom", table: "Guest", arguments: [label], locale: locale
+            )
+            #expect(navigate == (locale == .korean ? "내 달력 화면으로 이동" : "Go to Monthly calendar"))
+            #expect(zoom == (locale == .korean ? "내 달력 크게 보기" : "Enlarge Monthly calendar"))
+        }
     }
 
     @Test
