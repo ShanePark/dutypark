@@ -492,7 +492,8 @@ struct SocialView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityIdentifier("social.friend.\(friend.member.id ?? -1)")
             .accessibilityHint(social("social.action.openCalendar"))
-            .disabled(draggedFriendID != nil)
+            // Disabling would dim every row, the lifted card included, during a drag.
+            .allowsHitTesting(draggedFriendID == nil)
 
             friendManagementButton(friend)
         }
@@ -567,7 +568,8 @@ struct SocialView: View {
             maxWidth: SocialFriendCardLayout.managementWidth,
             minHeight: SocialFriendCardLayout.rowHeight
         )
-        .disabled(isMutationInFlight || draggedFriendID != nil)
+        .disabled(isMutationInFlight)
+        .allowsHitTesting(draggedFriendID == nil)
     }
 
     private func isFriendReorderEnabled(

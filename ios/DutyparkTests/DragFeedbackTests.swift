@@ -102,8 +102,14 @@ final class DragFeedbackTests: XCTestCase {
         let end = try XCTUnwrap(social.range(of: "private func friendIdentity("))
         let rest = social[button.lowerBound..<end.lowerBound]
         XCTAssertFalse(rest.contains(".modifier(friendReorderGesture("))
-        XCTAssertTrue(rest.contains(".disabled(draggedFriendID != nil)"))
-        XCTAssertTrue(social.contains(".disabled(isMutationInFlight || draggedFriendID != nil)"))
+        // Disabling the buttons would dim every row, the lifted card included, during a drag.
+        XCTAssertTrue(rest.contains(".allowsHitTesting(draggedFriendID == nil)"))
+        let more = try XCTUnwrap(social.range(of: "private func friendManagementButton("))
+        let moreEnd = try XCTUnwrap(social.range(of: "private func isFriendReorderEnabled("))
+        let management = social[more.lowerBound..<moreEnd.lowerBound]
+        XCTAssertTrue(management.contains(".disabled(isMutationInFlight)"))
+        XCTAssertTrue(management.contains(".allowsHitTesting(draggedFriendID == nil)"))
+        XCTAssertNil(social.range(of: #"\.disabled\([^)]*draggedFriendID"#, options: .regularExpression))
 
         // Home still lets a press on a calendar button start a drag.
         let home = try Self.projectSource(at: "Dutypark/Features/Home/HomeView.swift")
