@@ -59,6 +59,10 @@ npm run dev
 
 웹 앱은 [http://localhost:5173](http://localhost:5173)에서 실행되고, API 요청은 `http://localhost:8080`의 백엔드로 프록시해요.
 
+## 배포
+
+`stage` 또는 `main`에서 배포하기 전에 [SSH 호스트 키 등록과 서버 설정 반영 절차](docs/deployment-security.md)를 확인하세요.
+
 ## 라이선스
 
 [MIT](LICENSE)
