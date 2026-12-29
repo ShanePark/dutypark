@@ -14,6 +14,15 @@ final class APIClientAuthTests: XCTestCase {
         super.tearDown()
     }
 
+    func testDecodeFailureLoggingExcludesRequestPaths() throws {
+        let file = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .appending(path: "Dutypark/Core/Networking/APIClient.swift")
+        let source = try String(contentsOf: file, encoding: .utf8)
+        XCTAssertNil(source.range(of: #"logDecodeFailure[^()]*\([^)]*\bpath\b"#, options: .regularExpression))
+    }
+
     func testLoginStoresSetCookieAndReturnsStatus() async throws {
         URLProtocolStub.handler = { request in
             switch request.url?.path {
