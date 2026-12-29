@@ -101,6 +101,22 @@ describe('landing presentation', () => {
     assert.doesNotMatch(fade, /border|box-shadow|backdrop-filter/)
   })
 
+  it('keeps the controls and both tour layouts inside the safe area', () => {
+    const controls = ruleFor(section, '.intro-controls')
+    const stage = ruleFor(showcase, '.stage')
+    assert.match(ruleFor(section, '.showroom'), /--safe-top: env\(safe-area-inset-top, 0px\)/)
+    assert.match(controls, /padding-top: var\(--safe-top\)/)
+    assert.match(controls, /height: calc\(var\(--controls-height\) \+ var\(--safe-top\)\)/)
+    for (const side of ['left', 'right']) {
+      const inset = `env(safe-area-inset-${side}, 0px)`
+      assert.ok(controls.includes(`padding-${side}: max(var(--gutter), ${inset})`))
+      assert.ok(stage.includes(`padding-${side}: ${inset}`))
+    }
+    assert.match(stage, /padding-top: calc\(var\(--stage-top\) \+ var\(--safe-top\)\)/)
+    assert.match(showcase, /\.linear \.stage \{ --stage-top: 68px;/)
+    assert.match(showcase, /scroll-margin-top: calc\(v-bind\([^)]+\) \+ var\(--safe-top\)\)/)
+  })
+
   it('exposes the existing persisted locale switcher without scrolling it away', () => {
     assert.match(section, /import LocaleSwitcher from '@\/components\/layout\/LocaleSwitcher.vue'/)
     assert.match(section, /<LocaleSwitcher \/>/)

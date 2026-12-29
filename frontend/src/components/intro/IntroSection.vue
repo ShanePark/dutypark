@@ -44,6 +44,7 @@ function backToTop() {
 }
 
 .showroom {
+  --safe-top: env(safe-area-inset-top, 0px);
   --paper: #f6fafc;
   --ink: #101b2e;
   --muted: #364966;
@@ -72,14 +73,18 @@ function backToTop() {
 }
 
 .intro-controls {
+  --controls-height: 72px;
+  --gutter: clamp(1rem, 3.5vw, 4rem);
   position: absolute;
   inset: 0 0 auto;
   z-index: 200;
   display: flex;
   align-items: center;
-  height: 72px;
+  height: calc(var(--controls-height) + var(--safe-top));
   gap: 0.125rem;
-  padding-inline: clamp(1rem, 3.5vw, 4rem);
+  padding-top: var(--safe-top);
+  padding-left: max(var(--gutter), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--gutter), env(safe-area-inset-right, 0px));
 }
 
 .intro-controls::before {
@@ -129,6 +134,6 @@ function backToTop() {
 }
 
 @media (max-width: 940px) {
-  .intro-controls { height: 60px; }
+  .intro-controls { --controls-height: 60px; }
 }
 </style>

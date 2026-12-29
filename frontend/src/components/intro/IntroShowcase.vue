@@ -159,6 +159,7 @@ button, a { cursor: pointer; }
 :is(button, a):focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
 .reel { height: 540dvh; }
 .stage {
+  --stage-top: 78px;
   position: sticky;
   top: 0;
   height: 100dvh;
@@ -166,7 +167,10 @@ button, a { cursor: pointer; }
   isolation: isolate;
   display: grid;
   grid-template-rows: 1fr auto;
-  padding: 78px 0 max(3.5dvh, env(safe-area-inset-bottom));
+  padding-top: calc(var(--stage-top) + var(--safe-top));
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+  padding-bottom: max(3.5dvh, env(safe-area-inset-bottom));
   /* Fade to the page color before the sticky stage meets the header or the next section. */
   background:
     radial-gradient(ellipse 48% 44% at 76% 52%, hsl(var(--tone) 94% 65% / 25%), transparent),
@@ -371,7 +375,8 @@ dialog button { position: sticky; top: 0; margin: 0 0 -44px auto; z-index: 1; }
 }
 @media (max-width: 760px), (max-aspect-ratio: 4/5) {
   .stage {
-    padding: clamp(78px, 12dvh, 8rem) 0 max(1rem, env(safe-area-inset-bottom));
+    --stage-top: clamp(78px, 12dvh, 8rem);
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
     background: radial-gradient(ellipse 85% 33% at 50% 65%, hsl(var(--tone) 94% 65% / 25%), transparent);
   }
   .spread { width: 100%; grid-template-columns: 100%; grid-template-rows: auto 1fr; }
@@ -401,7 +406,7 @@ dialog button { position: sticky; top: 0; margin: 0 0 -44px auto; z-index: 1; }
 .linear .spread, .linear article { display: grid; grid-template-columns: 100%; grid-template-rows: auto; }
 .linear .copy { display: block; visibility: visible; grid-area: auto; animation: none; text-align: center; padding: 1rem; }
 .linear .slot { grid-area: auto; container-type: normal; }
-.linear article { scroll-margin-top: v-bind("articleInset + 'px'"); padding-bottom: 3rem; }
+.linear article { scroll-margin-top: calc(v-bind("articleInset + 'px'") + var(--safe-top)); padding-bottom: 3rem; }
 .linear .caption, .linear .actions { justify-content: center; }
 .linear p { margin-inline: auto; }
 .linear .device {
@@ -415,13 +420,13 @@ dialog button { position: sticky; top: 0; margin: 0 0 -44px auto; z-index: 1; }
 }
 .linear h1, .linear h2 { font-size: clamp(2.125rem, 8vw, 4.25rem); }
 @media (max-width: 639px) {
-  .linear .stage { padding-top: 68px; }
+  .linear .stage { --stage-top: 68px; }
   .linear .copy { padding-block: .5rem; }
   .linear .caption { margin-block: 1rem .5rem; }
 }
 @media (max-height: 600px) and (min-width: 640px) {
   .linear .spread { grid-template-columns: 50% 50%; align-items: start; }
-  .linear .hero { position: sticky; top: 74px; grid-row: 1 / 7; }
+  .linear .hero { position: sticky; top: calc(74px + var(--safe-top)); grid-row: 1 / 7; }
   .linear .copy { padding: .75rem; }
   .linear .device { width: min(40vw, 300px); }
   .linear .copy :is(h1, h2) { font-size: 2.3rem; }
