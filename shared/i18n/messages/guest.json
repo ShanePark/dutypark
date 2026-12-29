@@ -125,40 +125,90 @@
     "en": "Your schedule is more than just work. Start right now with your Kakao, Naver, or Apple account.",
     "ios": ["Guest/guest.cta.description"]
   },
+  "Guest/guest.cta.title": {
+    "ko": "소중한 사람들과 연결되세요",
+    "en": "Stay connected with the people you care about",
+    "ios": ["Guest/guest.cta.title"]
+  },
   "Guest/guest.feature.dday.description": {
     "ko": "기념일, 마감일, 중요한 날. 함께 기다리고, 함께 기억해요.",
     "en": "Anniversaries, deadlines, and meaningful dates. Wait together and remember together.",
     "ios": ["Guest/guest.feature.dday.description"]
+  },
+  "Guest/guest.feature.dday.title": {
+    "ko": "D-Day 카운트다운",
+    "en": "D-Day countdown",
+    "ios": ["Guest/guest.feature.dday.title"]
   },
   "Guest/guest.feature.duty.description": {
     "ko": "교대근무도, 평일 근무도 한눈에 정리. 연차는 휴무로 바꾸고, 팀원들과 공유하세요.",
     "en": "Organize shift work and standard work at a glance. Turn vacation into days off and share it with your team.",
     "ios": ["Guest/guest.feature.duty.description"]
   },
+  "Guest/guest.feature.duty.title": {
+    "ko": "근무 & 연차 관리",
+    "en": "Shifts and time off",
+    "ios": ["Guest/guest.feature.duty.title"]
+  },
   "Guest/guest.feature.holiday.description": {
     "ko": "대한민국 공휴일이 자동으로 표시됩니다. 일정 계획이 더 쉬워집니다.",
     "en": "South Korean public holidays appear automatically. Planning your schedule gets easier.",
     "ios": ["Guest/guest.feature.holiday.description"]
+  },
+  "Guest/guest.feature.holiday.title": {
+    "ko": "공휴일 자동 연동",
+    "en": "Holiday sync",
+    "ios": ["Guest/guest.feature.holiday.title"]
   },
   "Guest/guest.feature.life.description": {
     "ko": "아이 등하원, 응원팀 경기 일정, 모임까지. 내 일상의 모든 것을 한 곳에서 관리하세요.",
     "en": "School runs, sports fixtures, and meetups too. Keep everything in one place.",
     "ios": ["Guest/guest.feature.life.description"]
   },
+  "Guest/guest.feature.life.title": {
+    "ko": "다양한 일상",
+    "en": "Everyday life",
+    "ios": ["Guest/guest.feature.life.title"]
+  },
   "Guest/guest.feature.share.description": {
     "ko": "가족, 친구와 서로의 일정을 공유하세요. \"오늘 뭐 해?\" 더 이상 물어볼 필요 없어요.",
     "en": "Share schedules with family and friends. No more asking, \"What are you doing today?\"",
     "ios": ["Guest/guest.feature.share.description"]
+  },
+  "Guest/guest.feature.share.title": {
+    "ko": "일상을 함께",
+    "en": "Life together",
+    "ios": ["Guest/guest.feature.share.title"]
   },
   "Guest/guest.feature.todo.description": {
     "ko": "까먹지 않는 일상을 위한 투두 보드. 드래그로 순서 변경, 완료 체크까지.",
     "en": "A to-do board for the things you do not want to forget. Drag to reorder and check off what is done.",
     "ios": ["Guest/guest.feature.todo.description"]
   },
+  "Guest/guest.feature.todo.title": {
+    "ko": "할 일 관리",
+    "en": "To-do management",
+    "ios": ["Guest/guest.feature.todo.title"]
+  },
+  "Guest/guest.guide.short": {
+    "ko": "먼저 기능 둘러보기",
+    "en": "Explore features first",
+    "ios": ["Guest/guest.guide.short"]
+  },
+  "Guest/guest.hero.scroll": {
+    "ko": "스크롤하여 더 알아보기",
+    "en": "Scroll to learn more",
+    "ios": ["Guest/guest.hero.scroll"]
+  },
   "Guest/guest.hero.subtitle": {
     "ko": "근무 일정, 아이 등원, 응원하는 팀의 경기까지. 서로의 일상을 공유하고 함께 계획하세요.",
     "en": "From work shifts to school drop-offs to your favorite team schedules. Share daily life and make plans together.",
     "ios": ["Guest/guest.hero.subtitle"]
+  },
+  "Guest/guest.hero.tagline": {
+    "ko": "나와 소중한 사람들을 위한 소셜 캘린더",
+    "en": "A social calendar for you and the people who matter most",
+    "ios": ["Guest/guest.hero.tagline"]
   },
   "Guest/guest.login.short": {
     "ko": "로그인",
@@ -179,10 +229,5 @@
     "ko": "이용약관",
     "en": "Terms of Service",
     "ios": ["Guest/guest.policy.terms"]
-  },
-  "Guest/guest.start": {
-    "ko": "시작하기",
-    "en": "Get started",
-    "ios": ["Guest/guest.start"]
   }
 }
