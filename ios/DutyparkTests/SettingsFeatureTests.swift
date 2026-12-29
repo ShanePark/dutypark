@@ -1604,6 +1604,26 @@ struct SettingsFeatureTests {
         }
     }
 
+    /// The two titles share the row: the longer one shrinks instead of wrapping, and only wraps at
+    /// accessibility text sizes, where shrinking alone would cut it off.
+    @Test
+    func dutyPatternFooterTitlesStayOnOneLineBelowAccessibilitySizes() throws {
+        let source = try String(
+            contentsOf: URL(fileURLWithPath: #filePath)
+                .deletingLastPathComponent()
+                .deletingLastPathComponent()
+                .appending(path: "Dutypark/Features/Settings/MyInfoView.swift"),
+            encoding: .utf8
+        )
+        let modal = try #require(source.range(of: "private struct DutyPatternSettingsModal: View"))
+        let start = try #require(source.range(of: "SettingsModalActions {", range: modal.upperBound..<source.endIndex))
+        let end = try #require(source.range(of: "\"settings.pattern.submit\"", range: start.upperBound..<source.endIndex))
+        let footer = source[start.lowerBound..<end.lowerBound]
+
+        #expect(footer.components(separatedBy: ".lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)").count == 3)
+        #expect(footer.components(separatedBy: ".minimumScaleFactor(0.65)").count == 3)
+    }
+
     @Test
     func myInfoNameChangeUpdatesTheSessionAndRefreshesHomeAfterSuccess() throws {
         let root = URL(fileURLWithPath: #filePath)

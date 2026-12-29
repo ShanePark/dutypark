@@ -1768,6 +1768,7 @@ enum DutyPatternConfirmation: String, Identifiable {
 }
 
 private struct DutyPatternSettingsModal: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @ObservedObject var model: SettingsViewModel
     let maximumHeight: CGFloat
     let dismiss: () -> Void
@@ -1812,6 +1813,8 @@ private struct DutyPatternSettingsModal: View {
                         dismiss()
                     } label: {
                         SettingsLocalization.text("settings.action.cancel")
+                            .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
+                            .minimumScaleFactor(0.65)
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(DPOutlineButtonStyle())
@@ -1821,6 +1824,8 @@ private struct DutyPatternSettingsModal: View {
                         SettingsLocalization.text(
                             model.dutyPattern?.pattern == nil ? "settings.action.save" : "settings.pattern.update"
                         )
+                        .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
+                        .minimumScaleFactor(0.65)
                         .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(DPPrimaryButtonStyle())

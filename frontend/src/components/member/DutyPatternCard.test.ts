@@ -67,6 +67,12 @@ async function open(data = saved) {
 }
 
 describe('duty pattern editor', () => {
+  it('keeps the submit label on one line in a narrow footer', async () => {
+    const { submit } = await open()
+    const classes = String(submit.props.class).split(/\s+/)
+    expect(classes).toEqual(expect.arrayContaining(['whitespace-nowrap', 'px-2', 'sm:px-4']))
+  })
+
   it('keeps reset scope next to the save action and allows initial setup with defaults', async () => {
     const { submit, click } = await open({ ...saved, pattern: null })
     expect(hostText(submit.parent!.parent!)).toContain('member.dutyPattern.resetWarning')

@@ -416,7 +416,7 @@ onMounted(loadPattern)
           <button
             type="button"
             :disabled="saving"
-            class="flex-1 px-4 py-3 sm:py-2 min-h-11 rounded-lg font-medium hover-interactive cursor-pointer disabled:opacity-50"
+            class="flex-1 px-2 sm:px-4 py-3 sm:py-2 min-h-11 rounded-lg font-medium hover-interactive cursor-pointer disabled:opacity-50"
             :style="{ backgroundColor: 'var(--dp-bg-hover)', color: 'var(--dp-text-primary)' }"
             @click="closeModal"
           >
@@ -426,7 +426,7 @@ onMounted(loadPattern)
             type="button"
             :disabled="saving || assignments.length === 0 || applicationPaused || !hasPatternChanges"
             aria-describedby="duty-pattern-reset-warning"
-            class="flex-1 px-4 py-3 sm:py-2 min-h-11 bg-dp-accent hover:bg-dp-accent-hover rounded-lg text-dp-text-on-dark font-medium transition disabled:bg-dp-bg-hover disabled:text-dp-text-secondary disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer"
+            class="flex-1 px-2 sm:px-4 py-3 sm:py-2 min-h-11 whitespace-nowrap bg-dp-accent hover:bg-dp-accent-hover rounded-lg text-dp-text-on-dark font-medium transition disabled:bg-dp-bg-hover disabled:text-dp-text-secondary disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer"
             @click="savePattern"
           >
             <Loader2 v-if="saving" class="w-4 h-4 animate-spin" />
