@@ -12,9 +12,6 @@ struct DPMonthPickerModal: View {
         let currentMonth: String
         /// The grid label for a month number, for example "8월" or "8".
         let month: (Int) -> String
-        /// VoiceOver labels for the year stepper, given the year it moves to.
-        let previousYear: (Int) -> String
-        let nextYear: (Int) -> String
     }
 
     static let maximumPanelHeightRatio: CGFloat = 0.9
@@ -76,17 +73,18 @@ struct DPMonthPickerModal: View {
 
     private var pickerBody: some View {
         VStack(spacing: DPSpacing.medium) {
-            HStack(spacing: DPSpacing.small) {
-                yearStep(by: -1, systemImage: "chevron.left", label: labels.previousYear, identifier: "previousYear")
-                Spacer(minLength: 0)
-                Text(verbatim: String(pickerYear))
-                    .font(DPTypography.sectionTitle)
-                    .foregroundStyle(DPColor.textPrimary)
-                Spacer(minLength: 0)
-                yearStep(by: 1, systemImage: "chevron.right", label: labels.nextYear, identifier: "nextYear")
-            }
-            .foregroundStyle(DPColor.accent)
+            DPDateFieldMenu.year(selection: Binding(
+                get: { pickerYear },
+                set: { year in
+                    guard !isSelecting, pickerYear != year else { return }
+                    pickerYear = year
+                    DPHapticCenter.shared.emit(.selection)
+                }
+            ))
+            .padding(.horizontal, DPSpacing.small)
+            .background(DPColor.backgroundTertiary, in: RoundedRectangle(cornerRadius: DPRadius.standard))
             .disabled(isSelecting)
+            .accessibilityIdentifier("\(identifierPrefix).year")
 
             LazyVGrid(
                 columns: Array(repeating: GridItem(.flexible(), spacing: DPSpacing.small), count: 4),
@@ -98,24 +96,6 @@ struct DPMonthPickerModal: View {
             }
         }
         .padding(DPSpacing.medium)
-    }
-
-    private func yearStep(
-        by offset: Int,
-        systemImage: String,
-        label: (Int) -> String,
-        identifier: String
-    ) -> some View {
-        Button {
-            pickerYear += offset
-            DPHapticCenter.shared.emit(.selection)
-        } label: {
-            Image(systemName: systemImage)
-                .frame(width: DPSize.minimumTouchTarget, height: DPSize.minimumTouchTarget)
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(label(pickerYear + offset))
-        .accessibilityIdentifier("\(identifierPrefix).\(identifier)")
     }
 
     private func monthButton(_ month: Int) -> some View {

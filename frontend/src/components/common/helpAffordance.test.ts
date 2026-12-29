@@ -23,7 +23,10 @@ describe('help affordance', () => {
       expect(view, name).toContain('<HelpButton')
       expect(view, name).toContain('<HelpModal')
       expect(view, name).toContain('<HelpSection')
-      expect(view, name).toContain('<HelpNote')
+      expect(view, name).not.toContain('<HelpNote')
+      expect(view.match(/<HelpSection\b/g)).toHaveLength(2)
+      expect(view.match(/friends\.help\.reorderText/g)).toHaveLength(1)
+      expect(view.match(/friends\.help\.saveText/g)).toHaveLength(1)
     }
   })
 

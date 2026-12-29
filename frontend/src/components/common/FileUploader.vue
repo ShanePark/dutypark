@@ -664,9 +664,13 @@ async function loadExistingImages() {
 
 <template>
   <div ref="uploaderRootRef" class="file-uploader">
-    <div
+    <button
+      type="button"
       class="drop-zone cursor-pointer"
-      :class="{ 'drag-over': isDragging }"
+      :class="{
+        'drag-over': isDragging,
+        'drop-zone--compact': contextType === 'SCHEDULE' && !hasAttachments && !isDragging,
+      }"
       @dragover="onDragOver"
       @dragleave="onDragLeave"
       @drop="onDrop"
@@ -674,9 +678,10 @@ async function loadExistingImages() {
     >
       <Upload class="upload-icon" :size="20" />
       <span class="drop-text-desktop">{{ t('fileUploader.dropDesktop') }}</span>
+      <span class="drop-text-compact">{{ t('fileUploader.chooseFile') }}</span>
       <span class="drop-text-mobile">{{ t('fileUploader.dropMobile') }}</span>
       <span class="drop-hint-desktop">{{ t('fileUploader.maxSize', { size: attachmentValidation.maxFileSizeLabel }) }}</span>
-    </div>
+    </button>
 
     <input
       ref="fileInputRef"
@@ -846,6 +851,7 @@ async function loadExistingImages() {
   color: var(--dp-text-secondary);
 }
 
+.drop-text-compact,
 .drop-text-desktop {
   display: none;
   font-size: 0.875rem;
@@ -873,6 +879,39 @@ async function loadExistingImages() {
   }
   .drop-hint-desktop {
     display: inline;
+  }
+}
+
+@media (min-width: 640px) and (max-height: 50rem) {
+  .drop-zone--compact {
+    flex-direction: row;
+    min-height: 3rem;
+    padding: 0.5rem 1rem;
+    color: var(--dp-accent-hover);
+  }
+
+  :global(.dark .drop-zone--compact) {
+    color: var(--dp-accent-light);
+  }
+
+  .drop-zone--compact .drop-text-desktop {
+    display: none;
+  }
+
+  .drop-zone--compact .drop-text-compact {
+    display: inline;
+    font-weight: 600;
+  }
+
+  .drop-zone--compact .upload-icon,
+  .drop-zone--compact .drop-text-compact {
+    color: inherit;
+  }
+
+  .drop-zone--compact .drop-hint-desktop {
+    padding-left: 0.625rem;
+    border-left: 1px solid var(--dp-border-secondary);
+    color: var(--dp-text-secondary);
   }
 }
 

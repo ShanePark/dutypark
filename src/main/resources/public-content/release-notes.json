@@ -40,6 +40,14 @@
         }
       },
       "entries": {
+        "pr-464": {
+          "title": "일정 날짜 선택과 친구 정렬",
+          "changes": [
+            "일정 날짜를 고를 때 연도를 바로 선택하고 시작일과 종료일을 확인한 뒤 적용할 수 있습니다.",
+            "친구 카드의 손잡이를 끌어 친구 순서를 바꿀 수 있습니다.",
+            "작은 화면에서도 긴 할 일 제목이 상태 선택 버튼 위에 여러 줄로 표시됩니다."
+          ]
+        },
         "pr-463": {
           "title": "바로 열리는 내 달력",
           "changes": [
@@ -2289,6 +2297,14 @@
         }
       },
       "entries": {
+        "pr-464": {
+          "title": "Schedule dates and friend ordering",
+          "changes": [
+            "Pick a year directly and review the start and end dates before applying them to a schedule.",
+            "Drag the handle on a friend's card to reorder your friends.",
+            "Long To-do titles wrap above the status picker on small screens."
+          ]
+        },
         "pr-463": {
           "title": "My calendar opens at once",
           "changes": [
@@ -4501,6 +4517,19 @@
     }
   },
   "items": [
+    {
+      "id": "pr-464",
+      "version": "2026.12.30",
+      "date": "2026-12-30",
+      "pr": 464,
+      "url": "https://github.com/ShanePark/dutypark/pull/464",
+      "category": "improvement",
+      "areas": [
+        "schedule",
+        "friends",
+        "todo"
+      ]
+    },
     {
       "id": "pr-463",
       "version": "2026.12.24",

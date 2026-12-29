@@ -151,21 +151,28 @@ onUnmounted(() => {
 
 <template>
   <div class="profile-photo-uploader">
-    <div class="photo-container" :class="sizeClasses[props.size]" @click="openCropModal">
-      <div v-if="hasPhoto" class="photo-preview">
+    <button
+      type="button"
+      class="photo-container"
+      :class="sizeClasses[props.size]"
+      :aria-label="t('profilePhoto.uploadPrompt')"
+      :disabled="isUploading || isDeleting"
+      @click="openCropModal"
+    >
+      <span v-if="hasPhoto" class="photo-preview">
         <img :src="displayPhotoUrl!" :alt="t('profilePhoto.alt')" class="photo-image" />
-        <div class="photo-overlay">
+        <span class="photo-overlay">
           <Camera :class="props.size === 'sm' ? 'w-4 h-4' : props.size === 'responsive' ? 'w-4 h-4 sm:w-6 sm:h-6' : 'w-6 h-6'" class="text-dp-text-on-dark" />
-        </div>
-      </div>
-      <div v-else class="photo-placeholder">
+        </span>
+      </span>
+      <span v-else class="photo-placeholder">
         <Upload :class="props.size === 'sm' ? 'w-5 h-5' : props.size === 'responsive' ? 'w-5 h-5 sm:w-8 sm:h-8' : 'w-8 h-8'" />
         <span v-if="props.size !== 'sm'" class="text-sm mt-1" :class="{ 'hidden sm:inline': props.size === 'responsive' }">{{ t('profilePhoto.uploadPrompt') }}</span>
-      </div>
-      <div v-if="isUploading || isDeleting" class="upload-loading">
+      </span>
+      <span v-if="isUploading || isDeleting" class="upload-loading">
         <Loader2 class="w-8 h-8 animate-spin text-dp-text-on-dark" />
-      </div>
-    </div>
+      </span>
+    </button>
 
     <ImageCropModal
       :is-open="showCropModal"
@@ -219,6 +226,7 @@ onUnmounted(() => {
 }
 
 .photo-preview {
+  display: block;
   width: 100%;
   height: 100%;
   position: relative;
@@ -241,6 +249,12 @@ onUnmounted(() => {
   transition: opacity 0.2s ease;
 }
 
+.photo-container:focus-visible {
+  outline: 3px solid var(--dp-accent);
+  outline-offset: 3px;
+}
+
+.photo-container:focus-visible .photo-overlay,
 .photo-preview:hover .photo-overlay {
   opacity: 1;
 }

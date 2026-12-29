@@ -23,6 +23,13 @@ struct DPDesignTokensTests {
         #expect(rgb(of: DPColor.dangerSoftHover, style: .dark) == (127, 29, 29))
     }
 
+    /// `--dp-duty-fallback` is the same in both web themes because its text is always white.
+    @Test
+    func dutyFallbackIsTheSameInBothThemes() {
+        #expect(rgb(of: DPColor.dutyFallback, style: .light) == (108, 117, 125))
+        #expect(rgb(of: DPColor.dutyFallback, style: .dark) == (108, 117, 125))
+    }
+
     @Test
     func layoutAndChromeMatchWebComponents() {
         #expect(DPRadius.standard == 8)

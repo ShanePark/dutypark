@@ -86,6 +86,12 @@ nonisolated struct PublicReleaseNote: Decodable, Equatable, Identifiable, Sendab
     let title: String
     let changes: [String]
 
+    var displayDate: String { date.replacingOccurrences(of: "-", with: ".") }
+
+    var distinctVersion: String? {
+        version == displayDate || version == date ? nil : version
+    }
+
     var externalURL: URL? {
         guard let url = URL(string: url), url.scheme?.lowercased() == "https" else { return nil }
         return url
@@ -211,6 +217,44 @@ extension PublicGuideContent {
                     ]
                 )
             ]
+        )
+    }
+}
+
+extension PublicReleaseNotesPage {
+    static func uiTestingFixture(locale: String) -> PublicReleaseNotesPage {
+        PublicReleaseNotesPage(
+            schemaVersion: 1,
+            contentVersion: "ui-testing",
+            locale: locale,
+            labels: PublicReleaseNoteLabels(
+                title: "업데이트 내역",
+                count: "{count}개",
+                loadMore: "더 보기",
+                latest: "최신",
+                pr: "PR #{number}",
+                areas: "적용 범위",
+                categoryLabels: ["improvement": "개선"],
+                areaLabels: ["ios": "iOS"]
+            ),
+            items: [
+                PublicReleaseNote(
+                    id: "pr-1",
+                    version: "2026.08.01",
+                    date: "2026-08-01",
+                    pr: 1,
+                    url: "https://example.com/pull/1",
+                    category: "improvement",
+                    areas: ["ios"],
+                    title: "할 일을 더 쉽게 정리할 수 있어요",
+                    changes: ["완료한 할 일을 한 번에 정리합니다."]
+                )
+            ],
+            page: 0,
+            size: 5,
+            totalElements: 1,
+            totalPages: 1,
+            hasNext: false
         )
     }
 }

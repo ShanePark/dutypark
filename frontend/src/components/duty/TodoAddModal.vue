@@ -10,6 +10,7 @@ import FriendTagSelector from '@/components/common/FriendTagSelector.vue'
 import TodoAssigneePicker, { type AssigneeCandidate } from '@/components/todo/TodoAssigneePicker.vue'
 import SaveShortcutHint from '@/components/common/SaveShortcutHint.vue'
 import { useEscapeKey } from '@/composables/useEscapeKey'
+import { useModalFocus } from '@/composables/useModalFocus'
 import { useSaveShortcut } from '@/composables/useSaveShortcut'
 import type { NormalizedAttachment, TaggableFriend, TodoStatus } from '@/types'
 import { useSwal } from '@/composables/useSwal'
@@ -70,6 +71,21 @@ const { t } = useI18n()
 const isTitleMissing = computed(() => !title.value.trim())
 const titleFields = useTouchedFields<'title'>()
 
+function preventTitleLineBreak(event: InputEvent) {
+  if (!event.isComposing && ['insertLineBreak', 'insertParagraph'].includes(event.inputType)) {
+    event.preventDefault()
+  }
+}
+
+// Normalize pasted lines before v-model reads the value, without moving the caret.
+function normalizeTitleInput(event: Event) {
+  const field = event.target as HTMLTextAreaElement
+  if ((event as InputEvent).isComposing || !field.value.includes('\n')) return
+  const { selectionStart, selectionEnd } = field
+  field.value = field.value.replaceAll('\n', ' ')
+  field.setSelectionRange(selectionStart, selectionEnd)
+}
+
 function emptyDraft(initialStatus: TodoStatus): TodoDismissalDraft {
   return {
     title: '',
@@ -127,6 +143,8 @@ const statusTriggerRef = ref<HTMLButtonElement | null>(null)
 const statusMenuRef = ref<HTMLDivElement | null>(null)
 const statusMenuStyle = ref<CSSProperties | undefined>()
 const statusMenuOpenUpward = ref(false)
+
+useModalFocus(statusMenuRef, { manageFocus: false })
 
 function statusModifier(statusValue: TodoStatus) {
   return statusValue.toLowerCase().replace('_', '-')
@@ -423,6 +441,7 @@ function onUploadError(message: string) {
                 <CharacterCounter :current="title.length" :max="50" />
               </label>
               <input
+                v-if="isDesktop"
                 id="todo-add-title"
                 v-model="title"
                 type="text"
@@ -432,6 +451,19 @@ function onUploadError(message: string) {
                 :aria-invalid="titleFields.showInvalid('title', isTitleMissing)"
                 @blur="titleFields.touch('title')"
               />
+              <textarea
+                v-else
+                id="todo-add-title"
+                v-model="title"
+                rows="2"
+                maxlength="50"
+                class="form-control todo-add-modal-title-input"
+                :placeholder="t('duty.todo.placeholders.title')"
+                :aria-invalid="titleFields.showInvalid('title', isTitleMissing)"
+                @beforeinput="preventTitleLineBreak"
+                @input.capture="normalizeTitleInput"
+                @blur="titleFields.touch('title')"
+              ></textarea>
             </div>
 
             <div class="todo-add-modal-mobile-status">
@@ -546,6 +578,7 @@ function onUploadError(message: string) {
               id="todo-add-due-date"
               v-model="dueDate"
               :aria-label="t('duty.todo.fields.dueDate')"
+              :clear-label="t('duty.todo.fields.clearDueDate')"
             />
           </div>
 
@@ -832,7 +865,7 @@ function onUploadError(message: string) {
 
 @media (min-width: 640px) {
   .todo-add-modal-body {
-    height: min(32.875rem, calc(var(--dp-viewport-height, 100dvh) - 10rem));
+    height: min(34.5rem, calc(var(--dp-viewport-height, 100dvh) - 10rem));
     flex: 1 1 auto;
     padding: 1rem;
     overflow: hidden;
@@ -847,20 +880,20 @@ function onUploadError(message: string) {
 
   .todo-add-modal-main-column {
     padding-right: 1.25rem;
+    min-height: 0;
   }
 
   .todo-add-modal-side-column {
     min-height: 0;
     overflow-y: auto;
+    scrollbar-gutter: stable;
     scrollbar-width: thin;
     scrollbar-color: var(--dp-border-secondary) transparent;
     border-left: 1px solid var(--dp-border-primary);
     padding-left: 1.25rem;
+    margin-right: -0.75rem;
+    padding-right: 0.75rem;
     gap: 0.5rem;
-    /* The fade shows that the rail scrolls on, and the padding lets the last item scroll clear. */
-    padding-bottom: 1.5rem;
-    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 1.5rem), transparent);
-    mask-image: linear-gradient(to bottom, #000 calc(100% - 1.5rem), transparent);
   }
 
   .todo-add-modal-side-column::-webkit-scrollbar {
@@ -884,6 +917,21 @@ function onUploadError(message: string) {
     width: 100%;
     min-width: 0;
     max-width: 100%;
+  }
+
+  .todo-add-modal-side-column :deep(.friend-tag-selector__rail) {
+    padding: 0.25rem;
+    scroll-padding-inline: 0.25rem;
+    scroll-snap-type: x mandatory;
+  }
+
+  .todo-add-modal-side-column :deep(.friend-tag-selector__card) {
+    --friend-card-width: calc((100% - 3 * var(--friend-card-gap)) / 4);
+  }
+
+  .todo-add-modal-side-column :deep(.friend-tag-selector__chips) {
+    flex-wrap: wrap;
+    overflow: visible;
   }
 
   /* Denser than ScheduleForm, so the date and attachment controls fit beside the content field. */
@@ -919,13 +967,22 @@ function onUploadError(message: string) {
   }
 
   .todo-add-modal-content-input {
-    min-height: 16rem;
+    min-height: 6rem;
+  }
+}
+
+@media (min-width: 640px) and (max-height: 560px) {
+  .todo-add-modal-main-column {
+    overflow-y: auto;
+    scrollbar-width: thin;
+    margin-left: -0.25rem;
+    padding-left: 0.25rem;
   }
 }
 
 @media (max-width: 639px) {
   .todo-add-modal-body {
-    height: min(35rem, calc(var(--dp-viewport-height, 100dvh) - 9.5rem));
+    height: min(39rem, calc(var(--dp-viewport-height, 100dvh) - 9.5rem));
     flex: 1 1 auto;
     padding: 0.625rem;
     padding-block: 0.5rem;
@@ -952,14 +1009,27 @@ function onUploadError(message: string) {
 
   .todo-add-modal-title-row {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 8rem;
-    gap: 0.5rem;
-    align-items: end;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.625rem;
+  }
+
+  .todo-add-modal-title-input {
+    display: block;
+    field-sizing: content;
+    min-height: 2.75rem;
+    max-height: 4.25rem;
+    line-height: 1.5rem;
+    padding-block: 0.5625rem;
+    resize: none;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
   }
 
   .todo-add-modal-mobile-status {
     display: grid;
-    gap: 0.25rem;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 1rem;
   }
 
   .todo-add-modal-mobile-status .form-label {
@@ -967,7 +1037,7 @@ function onUploadError(message: string) {
   }
 
   .todo-add-modal-status-trigger {
-    min-height: 2.625rem;
+    min-height: 2.75rem;
     padding-inline: 0.5rem;
     font-size: 1rem;
   }

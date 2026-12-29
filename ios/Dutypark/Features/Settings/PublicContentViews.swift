@@ -48,7 +48,6 @@ struct PublicGuideView: View {
 
 private struct PublicGuideContentView: View {
     @StateObject private var model: PublicGuideViewModel
-    @State private var expandedSections: Set<String> = []
     private let fallbackTitle: String
 
     init(fallbackTitle: String, service: any PublicContentServicing) {
@@ -90,11 +89,6 @@ private struct PublicGuideContentView: View {
         .task(id: locale) {
             await model.load(locale: locale)
         }
-        .onChange(of: model.content?.contentVersion) { _, _ in
-            if expandedSections.isEmpty, let first = model.content?.sections.first {
-                expandedSections.insert(first.id)
-            }
-        }
         .accessibilityIdentifier("screen.nativeGuide")
     }
 
@@ -121,31 +115,23 @@ private struct PublicGuideContentView: View {
                 .accessibilityElement(children: .combine)
 
                 HStack(spacing: DPSpacing.small) {
-                    Button(content.actions.expandAll) {
-                        expandedSections = Set(content.sections.map(\.id))
-                    }
-                    .buttonStyle(DPSecondaryButtonStyle())
-                    .accessibilityIdentifier("guide.expandAll")
+                    Button(content.actions.expandAll, action: model.expandAll)
+                        .buttonStyle(DPSecondaryButtonStyle())
+                        .disabled(!model.canExpandAll)
+                        .accessibilityIdentifier("guide.expandAll")
 
-                    Button(content.actions.collapseAll) {
-                        expandedSections.removeAll()
-                    }
-                    .buttonStyle(DPSecondaryButtonStyle())
-                    .accessibilityIdentifier("guide.collapseAll")
+                    Button(content.actions.collapseAll, action: model.collapseAll)
+                        .buttonStyle(DPSecondaryButtonStyle())
+                        .disabled(model.expandedSections.isEmpty)
+                        .accessibilityIdentifier("guide.collapseAll")
                 }
 
                 ForEach(content.sections) { section in
                     PublicGuideSectionView(
                         section: section,
                         isExpanded: Binding(
-                            get: { expandedSections.contains(section.id) },
-                            set: { isExpanded in
-                                if isExpanded {
-                                    expandedSections.insert(section.id)
-                                } else {
-                                    expandedSections.remove(section.id)
-                                }
-                            }
+                            get: { model.expandedSections.contains(section.id) },
+                            set: { model.setExpanded($0, for: section.id) }
                         )
                     )
                 }
@@ -355,33 +341,23 @@ private struct PublicReleaseNoteCard: View {
     var body: some View {
         let presentation = PublicContentPresentation.releaseCategory(note.category)
         VStack(alignment: .leading, spacing: DPSpacing.compact) {
-            HStack(alignment: .top, spacing: DPSpacing.small) {
-                Image(systemName: presentation.symbol)
-                    .foregroundStyle(presentation.tone.color)
-                    .frame(width: 28, height: 28)
-                    .background(presentation.tone.softColor, in: Circle())
-                    .accessibilityHidden(true)
+            Text(verbatim: note.title)
+                .font(DPTypography.heading)
+                .foregroundStyle(DPColor.textPrimary)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
 
-                VStack(alignment: .leading, spacing: DPSpacing.extraSmall) {
-                    HStack(spacing: DPSpacing.small) {
-                        Text(verbatim: note.version)
-                            .font(DPTypography.caption)
-                            .foregroundStyle(DPColor.textMuted)
-                        if isLatest, let latest = labels?.latest {
-                            Text(verbatim: latest)
-                                .font(DPTypography.caption)
-                                .foregroundStyle(DPColor.accent)
-                                .padding(.horizontal, DPSpacing.small)
-                                .padding(.vertical, 2)
-                                .background(DPColor.accentSoft, in: Capsule())
-                        }
-                    }
-                    Text(verbatim: note.title)
-                        .font(DPTypography.heading)
-                        .foregroundStyle(DPColor.textPrimary)
+            VStack(alignment: .leading, spacing: DPSpacing.extraSmall) {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: DPSpacing.small) { metadata(presentation) }
+                    VStack(alignment: .leading, spacing: DPSpacing.extraSmall) { metadata(presentation) }
                 }
-                Spacer(minLength: 0)
+                if let version = note.distinctVersion {
+                    Text(verbatim: version)
+                        .foregroundStyle(DPColor.textSecondary)
+                }
             }
+            .font(DPTypography.caption)
 
             ForEach(Array(note.changes.enumerated()), id: \.offset) { _, change in
                 HStack(alignment: .firstTextBaseline, spacing: DPSpacing.small) {
@@ -397,9 +373,13 @@ private struct PublicReleaseNoteCard: View {
                 .accessibilityElement(children: .combine)
             }
 
-            PublicReleaseNoteFooter(note: note, labels: labels)
+            if !note.areas.isEmpty || note.externalURL != nil {
+                Divider()
+                PublicReleaseNoteFooter(note: note, labels: labels)
+            }
         }
         .padding(DPSpacing.medium)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .background(DPColor.backgroundCard, in: RoundedRectangle(cornerRadius: DPRadius.large))
         .overlay {
             RoundedRectangle(cornerRadius: DPRadius.large)
@@ -408,6 +388,24 @@ private struct PublicReleaseNoteCard: View {
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("releaseNotes.item.\(note.id)")
     }
+
+    @ViewBuilder
+    private func metadata(_ presentation: PublicContentSymbol) -> some View {
+        Text(verbatim: note.displayDate)
+            .foregroundStyle(DPColor.textSecondary)
+        if isLatest, let latest = labels?.latest {
+            Text(verbatim: latest)
+                .foregroundStyle(DPColor.accent)
+                .padding(.horizontal, DPSpacing.small)
+                .padding(.vertical, 2)
+                .background(DPColor.accentSoft, in: Capsule())
+        }
+        Label(labels?.categoryLabels[note.category] ?? note.category, systemImage: presentation.symbol)
+            .foregroundStyle(presentation.tone.color)
+            .padding(.horizontal, DPSpacing.small)
+            .padding(.vertical, 2)
+            .background(presentation.tone.softColor, in: Capsule())
+    }
 }
 
 struct PublicReleaseNoteFooter: View {
@@ -415,25 +413,7 @@ struct PublicReleaseNoteFooter: View {
     let labels: PublicReleaseNoteLabels?
 
     var body: some View {
-        let presentation = PublicContentPresentation.releaseCategory(note.category)
         VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: DPSpacing.small) {
-                Text(verbatim: note.date.replacingOccurrences(of: "-", with: "."))
-                    .font(DPTypography.caption)
-                    .foregroundStyle(DPColor.textMuted)
-
-                Text(verbatim: labels?.categoryLabels[note.category] ?? note.category)
-                    .font(DPTypography.caption)
-                    .foregroundStyle(presentation.tone.color)
-
-                Spacer(minLength: 0)
-
-                if let url = note.externalURL {
-                    PublicReleaseNotePRLink(url: url, text: labels?.prText(note.pr) ?? String(note.pr))
-                        .accessibilityIdentifier("releaseNotes.pr.\(note.pr)")
-                }
-            }
-
             if !note.areas.isEmpty {
                 Text(verbatim: [
                     labels?.areas,
@@ -442,6 +422,11 @@ struct PublicReleaseNoteFooter: View {
                     .font(DPTypography.caption)
                     .foregroundStyle(DPColor.textMuted)
                     .fixedSize(horizontal: false, vertical: true)
+            }
+
+            if let url = note.externalURL {
+                PublicReleaseNotePRLink(url: url, text: labels?.prText(note.pr) ?? String(note.pr))
+                    .accessibilityIdentifier("releaseNotes.pr.\(note.pr)")
             }
         }
     }

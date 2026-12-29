@@ -65,6 +65,22 @@
         }
       }
     },
+    "attachment.action.chooseFiles" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose file"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "파일 선택"
+          }
+        }
+      }
+    },
     "attachment.action.delete" : {
       "localizations" : {
         "en" : {
@@ -541,6 +557,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "첨부파일을 불러오는 중…"
+          }
+        }
+      }
+    },
+    "attachment.maxSize" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Up to %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "최대 %@"
           }
         }
       }

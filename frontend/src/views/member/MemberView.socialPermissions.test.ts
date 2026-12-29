@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
 }))
 const authState = reactive({ user: { id: 1 }, isImpersonating: false })
 const appleReady = ref(true)
+let appleConfigured = true
 // The host renderer emits model updates explicitly without DOM directives.
 vi.mock('vue', async original => ({ ...await original<typeof import('vue')>(), vModelSelect: {}, vModelText: {} }))
 vi.mock('vue-i18n', () => ({ useI18n: () => ({ t: (key: string, args?: { provider?: string }) => args?.provider ? `${key}:${args.provider}` : key }) }))
@@ -37,7 +38,7 @@ vi.mock('@/composables/useKakao', () => ({ useKakao: () => ({ kakaoLink: mocks.k
 vi.mock('@/composables/useNaver', () => ({ useNaver: () => ({ isNaverEnabled: true, naverLink: mocks.naverLink }) }))
 vi.mock('@/composables/useApple', () => ({
   AppleSignInError: class extends Error {}, isAppleSignInCancellation: () => false,
-  useApple: () => ({ isAppleConfigured: true, isAppleReady: appleReady, preloadAppleSdk: mocks.preloadAppleSdk, appleLink: mocks.appleLink }),
+  useApple: () => ({ isAppleConfigured: appleConfigured, isAppleReady: appleReady, preloadAppleSdk: mocks.preloadAppleSdk, appleLink: mocks.appleLink }),
 }))
 const empty = { default: defineComponent({ setup: () => () => null }) }
 vi.mock('@/components/common/BaseModal.vue', () => ({ default: defineComponent({
@@ -82,6 +83,7 @@ function connectButtons(root: HostNode) {
 beforeEach(() => {
   vi.clearAllMocks()
   authState.isImpersonating = false
+  appleConfigured = true
   appleReady.value = true
   mocks.getMyInfo.mockResolvedValue({ data: { id: 1, name: 'Tester', email: 'tester@example.com', hasPassword: true, kakaoId: 'kakao', naverId: null, appleId: null } })
   mocks.preloadAppleSdk.mockResolvedValue(undefined)
@@ -201,6 +203,71 @@ describe('social account permissions', () => {
     confirm(true)
     await settle()
     expect(mocks.unlink).not.toHaveBeenCalled()
+  })
+
+  it('hides only the visible connected text on the narrowest phones so it does not cover the provider name', async () => {
+    const root = await mountMember(false)
+    const label = findHostNode(root, node => node.type === 'span'
+      && String(node.props.class).split(' ').includes('max-[359px]:sr-only'))!
+    expect(hostText(label).trim()).toBe('member.sso.connected')
+  })
+
+  it('explains missing Apple configuration without an inactive action', async () => {
+    appleConfigured = false
+    const root = await mountMember(false)
+    expect(hostText(root)).toContain('member.sso.apple.unavailableLabel')
+    expect(hostText(root)).toContain('member.sso.apple.unavailable')
+    expect(hostText(root)).not.toContain('member.sso.apple.retry')
+    expect(connectButtons(root)).toHaveLength(1)
+    expect(mocks.preloadAppleSdk).not.toHaveBeenCalled()
+  })
+
+  it('does not offer SDK retries when the browser cannot prepare Apple authentication', async () => {
+    vi.stubGlobal('crypto', {})
+    const root = await mountMember(false)
+    expect(hostText(root)).toContain('member.sso.apple.unavailableLabel')
+    expect(hostText(root)).not.toContain('member.sso.apple.retry')
+    expect(mocks.preloadAppleSdk).not.toHaveBeenCalled()
+  })
+
+  it('does not retry a permanent browser capability error reported during preparation', async () => {
+    mocks.preloadAppleSdk.mockRejectedValueOnce(new DOMException('Unsupported', 'NotSupportedError'))
+    const root = await mountMember(false)
+    expect(hostText(root)).toContain('member.sso.apple.unavailableLabel')
+    expect(hostText(root)).not.toContain('member.sso.apple.retry')
+    expect(connectButtons(root)).toHaveLength(1)
+  })
+
+  it('keeps the settings of a linked Apple account available without connection notices', async () => {
+    appleConfigured = false
+    mocks.getMyInfo.mockResolvedValueOnce({ data: { id: 1, name: 'Tester', appleId: 'linked' } })
+    const root = await mountMember(false)
+    expect(manageButton(root).props['aria-label']).toContain('member.sso.providers.apple')
+    expect(hostText(root)).not.toContain('member.sso.apple.unavailable')
+  })
+
+  it('displays progress, then offers one retry for a failed SDK load and restores connect on success', async () => {
+    appleReady.value = false
+    let fail!: () => void
+    mocks.preloadAppleSdk.mockReturnValueOnce(new Promise<void>((_, reject) => {
+      fail = () => reject(new Error('unavailable'))
+    }))
+    const root = await mountMember(false)
+    expect(hostText(root)).toContain('member.sso.apple.preparingLabel')
+    expect(connectButtons(root)).toHaveLength(1)
+    fail()
+    await settle()
+    expect(hostText(root)).toContain('member.sso.apple.temporaryErrorLabel')
+    expect(hostText(root)).toContain('member.sso.apple.preparationFailed')
+    const retry = findHostNode(root, node => node.type === 'button' && hostText(node).trim() === 'member.sso.apple.retry')!
+    mocks.preloadAppleSdk.mockImplementationOnce(async () => { appleReady.value = true })
+    triggerHost(retry, 'onClick')
+    triggerHost(retry, 'onClick')
+    await settle()
+    expect(mocks.preloadAppleSdk).toHaveBeenCalledTimes(2)
+    expect(hostText(root)).not.toContain('member.sso.apple.retry')
+    expect(connectButtons(root)).toHaveLength(2)
+    expect(mocks.appleLink).not.toHaveBeenCalled()
   })
 
   it('hides and guards Apple SDK retry after impersonation begins', async () => {

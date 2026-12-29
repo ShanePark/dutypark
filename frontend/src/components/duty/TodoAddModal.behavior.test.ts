@@ -20,13 +20,13 @@ vi.mock('@/components/common/BaseModal.vue', () => ({
 }))
 for (const path of [
   '@/components/common/CharacterCounter.vue',
-  '@/components/common/DatePickerField.vue',
   '@/components/common/SaveShortcutHint.vue',
 ]) {
   vi.doMock(path, () => ({ default: defineComponent({ setup: () => () => null }) }))
 }
 // These render their props onto a host node so the tests can read what the modal passes down.
 for (const [path, tag] of [
+  ['@/components/common/DatePickerField.vue', 'date-picker-field'],
   ['@/components/common/FriendTagSelector.vue', 'friend-tag-selector'],
   ['@/components/todo/TodoAssigneePicker.vue', 'todo-assignee-picker'],
 ] as const) {
@@ -50,11 +50,12 @@ vi.doMock('@/components/common/FileUploader.vue', () => ({
 }))
 
 const listenerTarget = { addEventListener: () => {}, removeEventListener: () => {} }
+const windowStub = {
+  ...listenerTarget,
+  matchMedia: () => ({ matches: true, ...listenerTarget }),
+}
 beforeAll(() => {
-  vi.stubGlobal('window', {
-    ...listenerTarget,
-    matchMedia: () => ({ matches: true, ...listenerTarget }),
-  })
+  vi.stubGlobal('window', windowStub)
   vi.stubGlobal('document', listenerTarget)
   vi.stubGlobal('Document', class {})
   vi.stubGlobal('ShadowRoot', class {})
@@ -102,6 +103,38 @@ function ids(candidates: unknown) {
   return (candidates as Array<{ id: number }>).map(candidate => candidate.id)
 }
 
+describe('TodoAddModal title entry', () => {
+  it('uses a wrapping phone field but keeps pasted text and saved titles single-line', async () => {
+    const media = vi.spyOn(windowStub, 'matchMedia').mockReturnValue({ matches: false, ...listenerTarget })
+    try {
+      const { root, state } = await mountAdd()
+      const field = findHostNode(root, node => node.props.id === 'todo-add-title')!
+      expect(field.type).toBe('textarea')
+      expect(field.props.maxlength).toBe('50')
+      Object.assign(field, { getRootNode: () => ({}), setSelectionRange: vi.fn() })
+      const preventDefault = vi.fn()
+      triggerHost(field, 'onBeforeinput', { inputType: 'insertLineBreak', isComposing: true, preventDefault })
+      expect(preventDefault).not.toHaveBeenCalled()
+      triggerHost(field, 'onBeforeinput', { inputType: 'insertLineBreak', isComposing: false, preventDefault })
+      expect(preventDefault).toHaveBeenCalledOnce()
+
+      field.value = 'Plan\nreview'
+      triggerHost(field, 'onInputCapture', { target: field, isComposing: true })
+      expect(field.value).toBe('Plan\nreview')
+      triggerHost(field, 'onInputCapture', { target: field })
+      expect(field.value).toBe('Plan review')
+      triggerHost(field, 'onInput', { target: field })
+      await settle()
+      const save = findHostNode(root, node => node.type === 'button' && hostText(node).includes('duty.todo.actions.save'))!
+      triggerHost(save, 'onClick')
+      await settle()
+      expect(state.saves[0]?.title).toBe('Plan review')
+    } finally {
+      media.mockRestore()
+    }
+  })
+})
+
 describe('TodoAddModal tag-first assignees', () => {
   it('offers only the author until friends are tagged, with a hint to tag them', async () => {
     const { root } = await mountAdd()
@@ -138,7 +171,7 @@ describe('TodoAddModal tag-first assignees', () => {
     expect(tagSelector(root).props.modelValue).toEqual([3])
   })
 
-  it('saves every tag, assignees included', async () => {
+  it('saves every tag and assignee when the optional due date is cleared', async () => {
     const { root, state } = await mountAdd()
     triggerHost(tagSelector(root), 'onUpdate:modelValue', [7, 3])
     await settle()
@@ -150,11 +183,19 @@ describe('TodoAddModal tag-first assignees', () => {
     triggerHost(titleInput, 'onInput', { target: { value: 'Plan' } })
     await settle()
 
+    const date = findHostNode(root, node => node.type === 'date-picker-field')!
+    expect(date.props.clearLabel).toBe('duty.todo.fields.clearDueDate')
+    triggerHost(date, 'onUpdate:modelValue', '2026-08-01')
+    await settle()
+    expect(date.props.modelValue).toBe('2026-08-01')
+    triggerHost(date, 'onUpdate:modelValue', '')
+    await settle()
+
     triggerHost(findHostNode(root, node => node.type === 'button' && hostText(node).includes('duty.todo.actions.save'))!, 'onClick')
     await settle()
 
     expect(state.saves).toHaveLength(1)
-    expect(state.saves[0]).toMatchObject({ tagFriendIds: [7, 3], assigneeIds: [7] })
+    expect(state.saves[0]).toMatchObject({ title: 'Plan', dueDate: undefined, tagFriendIds: [7, 3], assigneeIds: [7] })
   })
 
   it('places the tag selector before the assignee picker', async () => {

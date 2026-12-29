@@ -247,13 +247,7 @@ final class DemoAppStoreCaptureUITests: XCTestCase {
         monthDisplay.tap()
         let monthPicker = app.descendants(matching: .any)["calendar.monthPicker"]
         XCTAssertTrue(monthPicker.waitForExistence(timeout: 5), "Calendar month picker did not load")
-        moveMonthPickerYear(from: displayed.year, to: englishCaptureYear) { _, step in
-            app.buttons[step > 0 ? "calendar.monthPicker.nextYear" : "calendar.monthPicker.previousYear"]
-        }
-        XCTAssertTrue(
-            app.staticTexts["2026"].waitForExistence(timeout: 5),
-            "The English month picker must be on the 2026 year"
-        )
+        selectCaptureYear(in: app, prefix: "calendar.monthPicker", displayedYear: displayed.year)
 
         let november = app.buttons["calendar.monthPicker.month.11"]
         XCTAssertTrue(november.waitForExistence(timeout: 5), "November month button did not load")
@@ -284,13 +278,7 @@ final class DemoAppStoreCaptureUITests: XCTestCase {
         monthDisplay.tap()
         let monthPicker = app.descendants(matching: .any)["team.calendar.monthPicker"]
         XCTAssertTrue(monthPicker.waitForExistence(timeout: 5), "Team month picker did not load")
-        moveMonthPickerYear(from: displayed.year, to: englishCaptureYear) { _, step in
-            app.buttons[step > 0 ? "team.calendar.monthPicker.nextYear" : "team.calendar.monthPicker.previousYear"]
-        }
-        XCTAssertTrue(
-            app.staticTexts[String(englishCaptureYear)].waitForExistence(timeout: 5),
-            "The English team month picker must be on the 2026 year"
-        )
+        selectCaptureYear(in: app, prefix: "team.calendar.monthPicker", displayedYear: displayed.year)
 
         let november = app.buttons["team.calendar.monthPicker.month.11"]
         XCTAssertTrue(november.waitForExistence(timeout: 5), "Team November month button did not load")
@@ -317,25 +305,21 @@ final class DemoAppStoreCaptureUITests: XCTestCase {
         return (parts[0], parts[1])
     }
 
-    /// Steps an open month picker from `startYear` to `targetYear` with its year arrows.
-    /// `yearButton` receives the picker's current year and the step (-1 or +1) to take.
     @MainActor
-    private func moveMonthPickerYear(
-        from startYear: Int,
-        to targetYear: Int,
-        yearButton: (_ pickerYear: Int, _ step: Int) -> XCUIElement
-    ) {
-        let step = targetYear < startYear ? -1 : 1
-        var pickerYear = startYear
-        while pickerYear != targetYear {
-            let button = yearButton(pickerYear, step)
-            XCTAssertTrue(
-                button.waitForExistence(timeout: 5),
-                "Month picker year control did not load for \(pickerYear + step)"
-            )
-            button.tap()
-            pickerYear += step
+    private func selectCaptureYear(in app: XCUIApplication, prefix: String, displayedYear: Int) {
+        let menu = app.buttons["\(prefix).year"]
+        XCTAssertTrue(menu.waitForExistence(timeout: 5))
+        if displayedYear != englishCaptureYear {
+            menu.tap()
+            let year = app.buttons[String(englishCaptureYear)]
+            XCTAssertTrue(year.waitForExistence(timeout: 5))
+            year.tap()
         }
+        let selection = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "value == %@", String(englishCaptureYear)),
+            object: menu
+        )
+        XCTAssertEqual(XCTWaiter.wait(for: [selection], timeout: 5), .completed)
     }
 
     @MainActor

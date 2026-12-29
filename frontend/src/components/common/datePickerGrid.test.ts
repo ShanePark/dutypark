@@ -5,6 +5,8 @@ import {
   addDaysIso,
   addMonthsIso,
   buildMonthGrid,
+  buildMonthOptions,
+  buildYearOptions,
   buildWeekdayLabels,
   clampIsoToRange,
   countDaysInclusive,
@@ -17,11 +19,57 @@ import {
   isIsoDate,
   maxPopoverWidth,
   resolveInitialMonth,
+  resolveMonthFocus,
   resolvePopoverPosition,
   resolveRangeDayState,
   resolveRangeMin,
   startOfWeekIso,
 } from './datePickerGrid'
+
+describe('year and month navigation', () => {
+  it('centres the year list on the displayed year, within four-digit limits', () => {
+    const years = buildYearOptions(2026)
+    expect(years).toHaveLength(101)
+    expect([years[0], years[50], years[100]]).toEqual([1976, 2026, 2076])
+    expect(buildYearOptions(2076).at(-1)).toBe(2126)
+    expect(buildYearOptions(1001)[0]).toBe(1000)
+    expect(buildYearOptions(9999).at(-1)).toBe(9999)
+  })
+
+  it('keeps adjacent spillover cells outside the four-digit range unselectable', () => {
+    for (const [year, month] of [[1000, 1], [9999, 12]] as const) {
+      const cells = buildMonthGrid(year, month)
+      expect(cells).toHaveLength(42)
+      for (const cell of cells) {
+        expect(isDateDisabled(cell.date)).toBe(!isIsoDate(cell.date))
+      }
+    }
+  })
+
+  it('retains partial years and only enables months with a selectable day', () => {
+    const min = '2026-10-31'
+    const max = '2027-01-01'
+    expect(buildYearOptions(2027, min, max)).toEqual([2026, 2027])
+    const months = buildMonthOptions(2026, 'ko', min, max)
+    expect(months.filter(m => !m.disabled).map(m => m.value)).toEqual([10, 11, 12])
+    expect(months[11]?.label).toBe('12월')
+    expect(buildMonthOptions(2027, 'en', min, max).filter(m => !m.disabled))
+      .toEqual([{ value: 1, label: 'Jan', disabled: false }])
+  })
+
+  it('keeps the focused day where possible, including after focus on an adjacent month cell', () => {
+    expect(resolveMonthFocus('2024-02-29', { year: 2025, month: 2 })).toBe('2025-02-28')
+    expect(resolveMonthFocus('2026-03-31', { year: 2026, month: 4 })).toBe('2026-04-30')
+    expect(resolveMonthFocus('2026-03-02', { year: 2027, month: 2 })).toBe('2027-02-02')
+  })
+
+  it('lands on the nearest valid date when a year jump exceeds a bound', () => {
+    const min = resolveRangeMin('2025-01-01', '2026-08-15')
+    expect(resolveMonthFocus('2027-01-31', { year: 2026, month: 1 }, min)).toBe('2026-08-15')
+    expect(resolveMonthFocus('2026-12-31', { year: 2027, month: 12 }, min, '2027-02-14'))
+      .toBe('2027-02-14')
+  })
+})
 
 describe('isIsoDate', () => {
   it('accepts a real calendar date', () => {

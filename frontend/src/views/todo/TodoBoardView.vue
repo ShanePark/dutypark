@@ -3,13 +3,14 @@ import { ref, computed, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Sortable from 'sortablejs'
 import type { MoveEvent, SortableEvent } from 'sortablejs'
-import { ListTodo, Clock, CheckCircle2, Plus, BrushCleaning } from '@lucide/vue'
+import { ListTodo, Clock, CheckCircle2, Plus, BrushCleaning, MoreHorizontal } from '@lucide/vue'
 import { todoApi } from '@/api/todo'
 import { friendApi, memberApi } from '@/api/member'
 import { reportApi } from '@/api/report'
 import { useSwal } from '@/composables/useSwal'
 import { useContentFilterStore } from '@/stores/contentFilter'
 import { useAuthStore } from '@/stores/auth'
+import { useIsPhone } from '@/composables/useIsPhone'
 import { useDragClickGuard } from '@/composables/useDragClickGuard'
 import { resolveApiErrorMessage } from '@/utils/resolveApiError'
 import KanbanColumn from '@/components/todo/KanbanColumn.vue'
@@ -17,6 +18,7 @@ import KanbanCard from '@/components/todo/KanbanCard.vue'
 import TodoAddModal from '@/components/duty/TodoAddModal.vue'
 import TodoDetailModal from '@/components/duty/TodoDetailModal.vue'
 import ReportModal from '@/components/common/ReportModal.vue'
+import OverflowMenu from '@/components/common/OverflowMenu.vue'
 import ErrorState from '@/components/common/ErrorState.vue'
 import type { TaggableFriend, Todo, TodoBoard, TodoStatus } from '@/types'
 import type { ReportSubmission, ReportTarget } from '@/types/report'
@@ -46,6 +48,8 @@ const pendingStatusTodoIds = ref<Set<string>>(new Set())
 const reportTarget = ref<ReportTarget | null>(null)
 const isSubmittingReport = ref(false)
 const isClearingCompleted = ref(false)
+const isPhone = useIsPhone()
+
 let scrollRafId: number | null = null
 let dragFocusRafId: number | null = null
 let activeDragStatus: TodoStatus | null = null
@@ -938,18 +942,40 @@ onBeforeUnmount(() => {
           @add="openAddModal('DONE')"
         >
           <template #header-actions>
-            <button
-              v-if="doneList.length > 0"
-              type="button"
-              class="todo-board-clear-completed"
-              :disabled="isClearingCompleted"
-              :aria-label="t('todoBoard.actions.clearCompleted')"
-              :title="t('todoBoard.actions.clearCompleted')"
-              @click="handleDeleteCompletedTodos"
-            >
-              <BrushCleaning class="w-4 h-4" />
-              <span class="hidden sm:inline">{{ t('todoBoard.actions.clearCompleted') }}</span>
-            </button>
+            <template v-if="doneList.length > 0">
+              <button
+                v-if="!isPhone"
+                type="button"
+                class="todo-board-clear-completed"
+                :disabled="isClearingCompleted"
+                :aria-label="t('todoBoard.actions.clearCompleted')"
+                :title="t('todoBoard.actions.clearCompleted')"
+                @click="handleDeleteCompletedTodos"
+              >
+                <BrushCleaning class="w-4 h-4" />
+                <span>{{ t('todoBoard.actions.clearCompleted') }}</span>
+              </button>
+              <OverflowMenu
+                v-else
+                :menu-label="t('todoBoard.more')"
+                :disabled="isClearingCompleted"
+                align="right"
+                trigger-class="todo-board-more"
+              >
+                <template #trigger>
+                  <MoreHorizontal class="w-5 h-5" />
+                </template>
+                <button
+                  type="button"
+                  role="menuitem"
+                  class="todo-board-cleanup-item"
+                  @click="handleDeleteCompletedTodos"
+                >
+                  <BrushCleaning class="w-4 h-4 shrink-0" />
+                  {{ t('todoBoard.actions.clearCompleted') }}
+                </button>
+              </OverflowMenu>
+            </template>
           </template>
           <div data-column="DONE" class="kanban-column-drop-zone">
             <div
@@ -1082,9 +1108,8 @@ onBeforeUnmount(() => {
 }
 
 .todo-board-tab.active {
-  border-width: 2px;
   background-color: var(--dp-bg-card);
-  box-shadow: var(--dp-shadow-sm);
+  box-shadow: inset 0 0 0 1px currentColor, var(--dp-shadow-sm);
 }
 
 .todo-board-tab-todo {
@@ -1114,6 +1139,18 @@ onBeforeUnmount(() => {
 .todo-board-tab-icon {
   width: 0.95rem;
   height: 0.95rem;
+}
+
+@media (max-width: 374px) {
+  .todo-board-tab {
+    grid-template-columns: 1fr auto;
+    gap: 0.25rem;
+    padding-inline: 0.375rem;
+  }
+
+  .todo-board-tab-icon {
+    display: none;
+  }
 }
 
 .todo-board-tab-label {
@@ -1196,7 +1233,6 @@ onBeforeUnmount(() => {
 
 @media (min-width: 640px) {
   .todo-board-content {
-    overflow-x: hidden;
     scroll-snap-type: none;
     scroll-padding: 0;
   }
@@ -1252,13 +1288,50 @@ onBeforeUnmount(() => {
   touch-action: manipulation;
 }
 
+.todo-board-columns :deep(.todo-board-more) {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 5px solid var(--dp-bg-card);
+  border-radius: 0.8125rem;
+  color: var(--dp-text-secondary);
+  cursor: pointer;
+}
+
+.todo-board-columns :deep(.todo-board-more[aria-expanded="true"]),
+.todo-board-columns :deep(.todo-board-more:hover) {
+  background-color: var(--dp-bg-tertiary);
+  color: var(--dp-text-primary);
+}
+
+.todo-board-cleanup-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 0.3125rem;
+  width: calc(100% - 0.625rem);
+  min-height: 44px;
+  border-radius: 0.5rem;
+  background-color: var(--dp-danger-bg);
+  color: var(--dp-danger);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.todo-board-cleanup-item:hover {
+  background-color: var(--dp-danger-bg-hover);
+}
+
 .todo-board-clear-completed {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.375rem;
   min-height: 2.25rem;
-  padding: 0.375rem 0.625rem;
+  padding: 0.375rem;
   border: 1px solid var(--dp-danger-border);
   border-radius: 0.5rem;
   background-color: var(--dp-danger-bg);
@@ -1270,12 +1343,20 @@ onBeforeUnmount(() => {
   transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
+@container kanban-column (max-width: 15.25rem) {
+  .todo-board-clear-completed span {
+    display: none;
+  }
+}
+
 .todo-board-clear-completed:hover {
   background-color: var(--dp-danger-bg-hover);
   border-color: var(--dp-danger);
   color: var(--dp-danger-hover);
 }
 
+.todo-board-columns :deep(.todo-board-more:focus-visible),
+.todo-board-cleanup-item:focus-visible,
 .todo-board-clear-completed:focus-visible {
   outline: 2px solid var(--dp-accent);
   outline-offset: 2px;

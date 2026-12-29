@@ -32,6 +32,30 @@ struct SupportFeatureTests {
     }
 
     @Test
+    func guidanceStartsCollapsedAndOnlyChangesProduceSelectionFeedback() {
+        for signedIn in [false, true] {
+            let haptics = DPHapticCenter()
+            let model = SupportViewModel(
+                isSignedIn: signedIn, repository: SupportRepositorySpy(), hapticCenter: haptics
+            )
+            model.content = "Draft"
+            #expect(!model.isGuideExpanded)
+            #expect(haptics.event == nil)
+            model.setGuideExpanded(true)
+            #expect(model.isGuideExpanded)
+            #expect(haptics.event?.kind == .selection)
+            let first = haptics.event
+            model.setGuideExpanded(true)
+            #expect(haptics.event == first)
+            model.setGuideExpanded(false)
+            #expect(!model.isGuideExpanded)
+            #expect(haptics.event?.kind == .selection)
+            #expect(haptics.event != first)
+            #expect(model.content == "Draft")
+        }
+    }
+
+    @Test
     func supportTabSelectionEmitsOnlyForAnActualChange() {
         let haptics = DPHapticCenter()
         let model = SupportViewModel(
@@ -929,6 +953,8 @@ struct SupportFeatureTests {
             let bundle = try #require(Bundle(url: url))
             for key in [
                 "support.title",
+                "support.guide.summary",
+                "support.guide.termsLink",
                 "support.guide.report.title",
                 "support.guide.block.title",
                 "support.guide.policy.description",

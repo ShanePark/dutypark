@@ -108,6 +108,27 @@ describe('team member search modal', () => {
     expect(hostText(root)).toContain('t:team.invite.searchHint')
   })
 
+  it('links the short-query hint and applies the same threshold to the button and Enter', async () => {
+    const root = await mountOpen()
+    const button = findHostNode(root, node => node.props['aria-label'] === 't:common.actions.search')!
+    expect(button.props.disabled).toBe(true)
+    for (const keyword of [' 😀 ', '😀A']) {
+      input(root).value = keyword
+      triggerHost(input(root), 'onUpdate:modelValue', keyword)
+      await settle()
+      expect(button.props.disabled).toBe(keyword !== '😀A')
+      triggerHost(input(root), 'onKeyup', { key: 'Enter' })
+      await settle()
+      if (keyword !== '😀A') {
+        const hint = findHostNode(root, node => node.props.id === 'team-member-search-hint')!
+        expect(input(root).props['aria-describedby']).toBe(hint.props.id)
+        expect(hostText(hint)).toContain('t:team.invite.searchHint')
+        expect(mocks.searchMembersToInvite).not.toHaveBeenCalled()
+      }
+    }
+    expect(mocks.searchMembersToInvite).toHaveBeenCalledExactlyOnceWith(3, '😀A', 0, 5)
+  })
+
   it('searches with the trimmed keyword from the first page once it has two characters', async () => {
     const root = await mountOpen()
 
@@ -116,6 +137,18 @@ describe('team member search modal', () => {
     expect(mocks.searchMembersToInvite).toHaveBeenCalledExactlyOnceWith(3, '김철', 0, 5)
     expect(hostText(root)).toContain('김철수')
     expect(hostText(root)).not.toContain('t:team.invite.searchHint')
+  })
+
+  it('hides stale candidates and pagination when the keyword changes', async () => {
+    const root = await mountOpen()
+    await search(root, '김철')
+    expect(hostText(root)).toContain('t:team.memberSearch.pagination')
+    input(root).value = '김영'
+    triggerHost(input(root), 'onUpdate:modelValue', input(root).value)
+    await settle()
+    expect(hostText(root)).not.toContain('김철수')
+    expect(hostText(root)).not.toContain('t:team.memberSearch.pagination')
+    expect(hostText(root)).not.toContain('t:team.memberSearch.empty')
   })
 
   it('sends an invitation without claiming the member joined the team', async () => {

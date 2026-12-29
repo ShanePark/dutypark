@@ -45,6 +45,8 @@ ios/Config/OAuth.local.xcconfig
 
 ### Ignore other profiles ###
 src/main/resources/application-**.yml
+src/main/resources/application-**.yaml
+src/main/resources/application-**.properties
 src/main/resources/spy.properties
 spy.log
 src/main/resources/static/docs/**
@@ -61,6 +63,20 @@ data/storage/
 
 ### Environment Variables
 .env
+.env.*
+!.env.sample
+!.env.example
+!/frontend/.env.development
+!/frontend/.env.production
+
+### Private keys and signing credentials
+*.key
+*.pem
+*.p8
+*.p12
+*.pfx
+*.jks
+*.keystore
 
 .playwright-mcp/
 .DS_Store

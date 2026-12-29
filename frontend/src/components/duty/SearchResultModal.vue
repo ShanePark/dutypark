@@ -41,6 +41,21 @@ const { t } = useI18n()
 
 const localQuery = ref(props.query)
 
+const queryPreview = ref<HTMLElement | null>(null)
+const queryExpanded = ref(false)
+const queryClipped = ref(false)
+
+watch([queryPreview, () => props.query], ([preview], _, onCleanup) => {
+  queryExpanded.value = false
+  queryClipped.value = false
+  if (!preview) return
+  const observer = new ResizeObserver(() => {
+    if (!queryExpanded.value) queryClipped.value = preview.scrollHeight > preview.clientHeight
+  })
+  observer.observe(preview)
+  onCleanup(() => observer.disconnect())
+}, { flush: 'post' })
+
 watch(() => props.query, (newQuery) => {
   localQuery.value = newQuery
 })
@@ -83,6 +98,11 @@ const pagesToShow = computed(() => {
   background-color: var(--dp-bg-secondary);
 }
 
+.result-item:focus-visible {
+  outline: 2px solid var(--dp-accent);
+  outline-offset: 2px;
+}
+
 .result-item:hover {
   background-color: var(--dp-bg-secondary);
 }
@@ -122,9 +142,25 @@ const pagesToShow = computed(() => {
           <span>{{ t('duty.search.action') }}</span>
         </button>
       </form>
-      <p v-if="query" class="text-sm text-dp-text-muted">
-        {{ t('duty.search.summary', { query, count: pageInfo.totalElements }) }}
-      </p>
+      <div v-if="query" class="flex items-start gap-2 text-sm text-dp-text-muted">
+        <div class="min-w-0 flex-1">
+          <p
+            ref="queryPreview"
+            class="wrap-anywhere"
+            :class="queryExpanded ? 'max-h-24 overflow-y-auto' : 'line-clamp-2'"
+          >{{ query }}</p>
+          <button
+            v-if="queryExpanded || queryClipped"
+            type="button"
+            :aria-expanded="queryExpanded"
+            class="py-1 text-dp-accent hover:underline cursor-pointer"
+            @click="queryExpanded = !queryExpanded"
+          >
+            {{ queryExpanded ? t('duty.search.collapseQuery') : t('duty.search.expandQuery') }}
+          </button>
+        </div>
+        <span class="shrink-0">{{ t('duty.search.resultCount', { count: pageInfo.totalElements }, pageInfo.totalElements) }}</span>
+      </div>
     </div>
 
     <div class="modal-body-form-compact">
@@ -136,34 +172,31 @@ const pagesToShow = computed(() => {
       </div>
 
       <div v-else class="space-y-3">
-        <div
+        <button
           v-for="result in results"
           :key="result.id"
+          type="button"
           @click="emit('goToDate', result)"
-          class="p-4 border rounded-lg cursor-pointer transition result-item border-dp-border-primary"
+          class="block w-full text-left wrap-anywhere p-4 border rounded-lg cursor-pointer transition result-item border-dp-border-primary"
         >
-          <div class="flex items-start justify-between">
-            <div class="flex-1">
-              <div class="flex items-center gap-2">
-                <span class="font-medium text-dp-text-primary">{{ result.content }}</span>
-                <Paperclip
-                  v-if="result.hasAttachments"
-                  class="w-4 h-4 text-dp-text-muted"
-                />
-              </div>
-              <p
-                v-if="result.description"
-                class="text-sm mt-1 line-clamp-2 text-dp-text-secondary"
-              >
-                {{ result.description }}
-              </p>
-              <div class="flex items-center gap-1 mt-2 text-sm text-dp-text-muted">
-                <Calendar class="w-4 h-4" />
-                {{ formatDisplayDateRange(result.startDateTime, result.endDateTime) }}
-              </div>
-            </div>
-          </div>
-        </div>
+          <span class="flex items-center gap-2">
+            <span class="font-medium text-dp-text-primary">{{ result.content }}</span>
+            <Paperclip
+              v-if="result.hasAttachments"
+              class="w-4 h-4 shrink-0 text-dp-text-muted"
+            />
+          </span>
+          <span
+            v-if="result.description"
+            class="text-sm mt-1 line-clamp-2 text-dp-text-secondary"
+          >
+            {{ result.description }}
+          </span>
+          <span class="flex items-center gap-1 mt-2 text-sm text-dp-text-muted">
+            <Calendar class="w-4 h-4" />
+            {{ formatDisplayDateRange(result.startDateTime, result.endDateTime) }}
+          </span>
+        </button>
       </div>
     </div>
 

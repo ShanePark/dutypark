@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { createPinia } from 'pinia'
-import { findHostNode, findHostNodes, hostText, mountHost, triggerHost, type HostNode } from '@/test/hostRenderer'
+import { findHostNode, findHostNodes, hostFocusedNode, hostText, mountHost, triggerHost, type HostNode } from '@/test/hostRenderer'
 
 const storage = new Map<string, string>()
 const localStorageMock = {
@@ -76,6 +76,34 @@ async function chooseLanguage(root: HostNode, label: string) {
   triggerHost(option!, 'onClick', clickEvent)
   await settle()
 }
+
+it('closes on Escape or focus leaving the switcher without selecting a language', async () => {
+  storage.clear()
+  setNavigator('ko-KR', false)
+  const { root, app, store } = mountSwitcher()
+  const trigger = toggleButton(root)
+  const switcher = trigger.parent!
+  triggerHost(trigger, 'onClick', clickEvent)
+  await settle()
+  expect(trigger.props['aria-expanded']).toBe(true)
+  triggerHost(switcher, 'onKeydown', { key: 'Escape', stopPropagation: noop })
+  await settle()
+  expect(hostFocusedNode()).toBe(trigger)
+  expect(trigger.props['aria-expanded']).toBe(false)
+
+  triggerHost(trigger, 'onClick', clickEvent)
+  await settle()
+  const option = dropdownItems(root)[0]!
+  Object.assign(switcher, { contains: (node: HostNode) => node === option })
+  triggerHost(switcher, 'onFocusout', { relatedTarget: option })
+  await settle()
+  expect(trigger.props['aria-expanded']).toBe(true)
+  triggerHost(switcher, 'onFocusout', { relatedTarget: root })
+  await settle()
+  expect(trigger.props['aria-expanded']).toBe(false)
+  expect(store.locale).toBe('ko')
+  app.unmount()
+})
 
 describe.each([
   { context: 'without a registered service worker (push not enabled, e.g. mobile Safari)', hasRegisteredServiceWorker: false },

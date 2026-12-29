@@ -114,7 +114,8 @@ final class TeamParityVisualUITests: XCTestCase {
         XCTAssertTrue(close.waitForExistence(timeout: 10))
         close.tap()
 
-        XCTAssertTrue(app.staticTexts["팀 일정 추가"].waitForNonExistence(timeout: 5))
+        // The add button on the team screen carries the same text, so the close button tells the state.
+        XCTAssertTrue(close.waitForNonExistence(timeout: 5))
         XCTAssertEqual(app.state, .runningForeground)
         XCTAssertTrue(app.buttons["팀 일정 추가"].waitForExistence(timeout: 5))
     }
@@ -141,7 +142,7 @@ final class TeamParityVisualUITests: XCTestCase {
         XCTAssertEqual(cancel.label, "취소")
         XCTAssertEqual(confirm.label, "제외")
         XCTAssertTrue(app.staticTexts["팀원을 제외할까요?"].exists)
-        XCTAssertTrue(app.staticTexts["테스트 관리자 님을 팀에서 제외할까요?"].exists)
+        XCTAssertTrue(app.staticTexts["테스트 관리자님을 팀에서 제외할까요?"].exists)
         XCTAssertEqual((cancel.frame.midX + confirm.frame.midX) / 2, app.frame.midX, accuracy: 20)
         capture("parity-ios-team-management-confirmation-after")
 
@@ -210,7 +211,7 @@ final class TeamParityVisualUITests: XCTestCase {
 
         let cancel = app.buttons["dp.confirmation.cancel"]
         let confirm = app.buttons["dp.confirmation.confirm"]
-        let message = app.staticTexts["김듀티 님의 팀 대표 권한을 초기화할까요?"]
+        let message = app.staticTexts["김듀티님의 팀 대표 권한을 초기화할까요?"]
         XCTAssertTrue(cancel.waitForExistence(timeout: 10))
         XCTAssertTrue(confirm.waitForExistence(timeout: 10))
         XCTAssertTrue(message.exists)

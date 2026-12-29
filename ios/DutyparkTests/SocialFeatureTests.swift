@@ -72,6 +72,32 @@ final class SocialFeatureTests: XCTestCase {
         XCTAssertFalse(source.contains("displayOrder"))
     }
 
+    func testFriendOrderHandleRequiresTwoFriendsAndPreservesVoiceOverMoves() throws {
+        let source = try Self.projectSource(at: "Dutypark/Features/Social/SocialView.swift")
+        XCTAssertFalse(source.contains("isEditingOrder"))
+        XCTAssertFalse(source.contains("orderToggle"))
+        XCTAssertFalse(source.contains(#"Image(systemName: "calendar")"#))
+        let row = try XCTUnwrap(source.range(of: "private func friendCard("))
+        let calendar = try XCTUnwrap(source.range(of: "Button {", range: row.upperBound..<source.endIndex))
+        let handle = source[row.upperBound..<calendar.lowerBound]
+        XCTAssertTrue(handle.contains("if viewModel.friends.count >= 2"))
+        XCTAssertTrue(handle.contains("FriendOrderGrip()"))
+        XCTAssertTrue(handle.contains(".frame(width: DPSize.minimumTouchTarget, height: DPSize.minimumTouchTarget)"))
+        XCTAssertTrue(handle.contains(".contentShape(Rectangle())"))
+        XCTAssertTrue(handle.contains(".accessibilityActions"))
+        XCTAssertFalse(handle.contains("DPHapticCenter.shared.emit("))
+        XCTAssertTrue(source.contains("social.action.moveUp"))
+        XCTAssertTrue(source.contains("social.action.moveDown"))
+    }
+
+    func testFriendHelpHasOneInstructionAndOneSyncMessage() throws {
+        let help = try Self.projectSource(at: "Dutypark/Features/Social/SocialHelpModal.swift")
+        XCTAssertEqual(help.components(separatedBy: "social.help.reorder.body").count, 2)
+        XCTAssertEqual(help.components(separatedBy: "social.help.save.body").count, 2)
+        XCTAssertTrue(help.contains("FriendOrderGrip()"))
+        XCTAssertFalse(help.contains("DPHelpNote("))
+    }
+
     func testSocialNavigationAndModalActionsUseSemanticHaptics() throws {
         let source = try Self.projectSource(at: "Dutypark/Features/Social/SocialView.swift")
 
@@ -187,17 +213,21 @@ final class SocialFeatureTests: XCTestCase {
 
     func testFriendOrderStringsUseConsistentTerminology() throws {
         let expected: [String: [String: String]] = [
+            "social.action.more": [
+                "en": "More actions",
+                "ko": "더보기"
+            ],
             "social.hint.friendOrder": [
-                "en": "Press and hold this friend, then drag to reorder.",
-                "ko": "친구를 꾹 눌러 원하는 위치로 끌어 옮기세요."
+                "en": "Use the Move up or Move down action to reorder.",
+                "ko": "위로 이동 또는 아래로 이동 동작으로 순서를 바꿀 수 있습니다."
             ],
             "social.help.reorder.body": [
-                "en": "Press and hold any friend's card until the ring around it fills, then drag it to where you want it and let go.",
-                "ko": "친구 카드를 테두리가 채워질 때까지 꾹 누른 다음, 원하는 위치로 끌어다 놓으세요."
+                "en": "Touch and hold the handle on the left, then drag it to the position you want.",
+                "ko": "왼쪽 손잡이를 길게 눌러 원하는 위치로 끌어 놓으세요."
             ],
-            "social.help.note": [
-                "en": "You can move any friend. With VoiceOver on, use the \"Move up\" and \"Move down\" actions.",
-                "ko": "모든 친구를 옮길 수 있어요. VoiceOver를 사용할 때는 \"위로 이동\", \"아래로 이동\" 동작을 이용하세요."
+            "social.help.save.body": [
+                "en": "The new order is saved automatically and synced across your devices.",
+                "ko": "바꾼 순서는 자동으로 저장되어 다른 기기에도 적용됩니다."
             ]
         ]
 
@@ -231,9 +261,9 @@ final class SocialFeatureTests: XCTestCase {
         let source = try Self.projectSource(at: "Dutypark/Features/Social/SocialView.swift")
 
         XCTAssertTrue(source.contains("SocialFriendCardLayout.managementWidth"))
-        XCTAssertTrue(source.contains("social.action.manage"))
-        XCTAssertTrue(source.contains(#"Image(systemName: "slider.horizontal.3")"#))
-        XCTAssertFalse(source.contains(#"Image(systemName: "ellipsis")"#))
+        XCTAssertTrue(source.contains("social.action.more"))
+        XCTAssertFalse(source.contains(#"Image(systemName: "slider.horizontal.3")"#))
+        XCTAssertTrue(source.contains(#"Image(systemName: "ellipsis")"#))
         XCTAssertTrue(source.contains("friendRowSeparator"))
         XCTAssertTrue(source.contains(".modifier(friendReorderGesture(friend, isDragPreview: isDragPreview))"))
         XCTAssertTrue(source.contains("if isDragPreview"))
@@ -413,6 +443,38 @@ final class SocialFeatureTests: XCTestCase {
         XCTAssertFalse(modal.contains("search(page: viewModel.searchPage"), "Paging does not read the live field")
     }
 
+    func testEditingFriendSearchClearsResultsAndPagination() async throws {
+        let repository = SocialRepositorySpy(searchPages: 3)
+        let viewModel = SocialViewModel(repository: repository)
+        await viewModel.search(keyword: "kim", page: 1)
+        viewModel.clearSearch()
+        await viewModel.showSearchPage(2)
+
+        XCTAssertTrue(viewModel.searchResults.isEmpty)
+        XCTAssertEqual(viewModel.searchPage, 0)
+        XCTAssertEqual(viewModel.searchTotalPages, 0)
+        XCTAssertEqual(viewModel.searchTotalElements, 0)
+        XCTAssertEqual(repository.searchRequests, ["kim#1"])
+        let modal = try Self.projectSource(at: "Dutypark/Features/Social/FriendSearchModalView.swift")
+        XCTAssertTrue(modal.contains(".onChange(of: keyword.trimmingCharacters(in: .whitespacesAndNewlines))"))
+    }
+
+    func testClearedFriendSearchIgnoresLateResultsAndErrors() async {
+        for pages in [0, 3] {
+            let repository = SocialRepositorySpy(searchPages: pages)
+            let haptics = DPHapticCenter()
+            let viewModel = SocialViewModel(repository: repository, haptics: haptics)
+            repository.beforeSearchResponse = { [weak viewModel] in viewModel?.clearSearch() }
+            await viewModel.search(keyword: "old", page: 1)
+
+            XCTAssertFalse(viewModel.isSearching)
+            XCTAssertNil(viewModel.searchedKeyword)
+            XCTAssertTrue(viewModel.searchResults.isEmpty)
+            XCTAssertNil(viewModel.errorKey)
+            XCTAssertNil(haptics.event)
+        }
+    }
+
     func testFriendSearchSubmitUsesThePrimaryButtonStyle() throws {
         let modal = try Self.projectSource(at: "Dutypark/Features/Social/FriendSearchModalView.swift")
         let start = try XCTUnwrap(modal.range(of: "private var searchBar: some View"))
@@ -423,6 +485,19 @@ final class SocialFeatureTests: XCTestCase {
         XCTAssertTrue(bar.contains(".disabled(keyword.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || viewModel.isSearching)"))
         XCTAssertFalse(bar.contains("surfaceStrong"))
         XCTAssertFalse(bar.contains(".opacity("), "the style owns the disabled look")
+    }
+
+    /// The field and the button are one row, so they share a height and a corner radius.
+    func testFriendSearchFieldMatchesTheSubmitButton() throws {
+        let modal = try Self.projectSource(at: "Dutypark/Features/Social/FriendSearchModalView.swift")
+        let start = try XCTUnwrap(modal.range(of: "private var searchBar: some View"))
+        let end = try XCTUnwrap(modal.range(of: "Button { search() } label:", range: start.upperBound..<modal.endIndex))
+        let field = String(modal[start.lowerBound..<end.lowerBound])
+
+        XCTAssertTrue(field.contains(".frame(minHeight: DPSize.minimumTouchTarget)"))
+        XCTAssertFalse(field.contains("minHeight: 48"))
+        XCTAssertEqual(field.components(separatedBy: "cornerRadius: DPRadius.standard").count, 3)
+        XCTAssertFalse(field.contains("DPRadius.large"))
     }
 
     /// A submitted search puts the keyboard away, from the return key and the button alike,
@@ -479,10 +554,7 @@ final class SocialFeatureTests: XCTestCase {
         XCTAssertTrue(source.contains("onCancelled:"))
     }
 
-    /// The management slider is a child control of the row. The UIKit recognizer
-    /// must observe that touch as a simultaneous gesture, without filtering the
-    /// child view out of its hit-test chain.
-    func testFriendReorderRecognizerObservesManagementControlTouches() throws {
+    func testFriendReorderRecognizerStaysCompatibleWithScrollingOnTheHandle() throws {
         let recognizer = try Self.projectSource(at: "Dutypark/Components/DPTapLongPressGestureSurface.swift")
         let social = try Self.projectSource(at: "Dutypark/Features/Social/SocialView.swift")
 
@@ -490,6 +562,7 @@ final class SocialFeatureTests: XCTestCase {
         XCTAssertTrue(recognizer.contains("shouldRecognizeSimultaneouslyWith"))
         XCTAssertFalse(recognizer.contains("shouldReceive"))
         XCTAssertTrue(social.contains("friendManagementButton(friend)"))
+        XCTAssertTrue(social.contains("FriendOrderGrip()"))
         XCTAssertTrue(social.contains(".modifier(friendReorderGesture(friend, isDragPreview: isDragPreview))"))
     }
 
@@ -943,6 +1016,7 @@ private final class SocialRepositorySpy: SocialRepository, @unchecked Sendable {
     private var storedBlockedMemberIDs: [MemberID]
     /// Pages of one result each answered for any keyword; zero fails the search.
     private let searchPages: Int
+    @MainActor var beforeSearchResponse: (@MainActor () -> Void)?
     /// Each search request as "keyword#page".
     private var storedSearchRequests: [String] = []
 
@@ -1008,6 +1082,7 @@ private final class SocialRepositorySpy: SocialRepository, @unchecked Sendable {
 
     func search(keyword: String, page: Int, size: Int) async throws -> PageResponse<MemberPreviewDTO> {
         lock.withLock { storedSearchRequests.append("\(keyword)#\(page)") }
+        await beforeSearchResponse?()
         guard searchPages > 0 else { throw APIError.transport }
         let result = MemberPreviewDTO(
             id: MemberID(100 + page),

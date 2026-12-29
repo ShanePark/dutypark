@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import teamListView from './AdminTeamListView.vue?raw'
 import reportListView from './AdminReportListView.vue?raw'
 import inquiryListView from './AdminInquiryListView.vue?raw'
 import inquiryUpdateRequest from './inquiryUpdateRequest.ts?raw'
@@ -373,5 +374,41 @@ describe('admin moderation label maps', () => {
     expect(inquiryStatusToneClass('OPEN')).not.toBe(inquiryStatusToneClass('CLOSED'))
     expect(memberStatusToneClass('SUSPENDED')).toContain('danger')
     expect(memberStatusToneClass('ACTIVE')).not.toContain('danger')
+  })
+})
+
+describe('Admin list feedback', () => {
+  it('restores the team list when a search is cleared and ignores stale responses', () => {
+    expect(teamListView).toContain('watch(keyword,')
+    expect(teamListView).toContain('admin.teamList.showAll')
+    expect(functionBody(teamListView, 'fetchTeams')).toContain('teamRequestTracker.isLatest(requestId)')
+  })
+
+  it('explains the name check before validation and discards replies for edited names', () => {
+    expect(teamListView).toContain('admin.teamList.modal.nameHint')
+    expect(functionBody(teamListView, 'checkTeamName')).toContain('name === trimmedNewTeamName.value')
+  })
+
+  it('waits for interaction before flagging required fields on the new team form', () => {
+    expect(teamListView).toContain("showInvalid('name'")
+    expect(teamListView).toContain("showInvalid('description'")
+    expect(teamListView).toContain('admin.teamList.modal.descriptionRequired')
+  })
+
+  it('compacts the filtered empty state to keep the reset action above the tabs', () => {
+    expect(adminDashboardView).toContain(':icon="filtered ? undefined : Users"')
+    expect(adminDashboardView).toContain("filtered ? 'py-2! gap-1!'")
+  })
+
+  it('names the active inquiry queue in both the count and the empty state', () => {
+    expect(inquiryListView).toContain('filter: t(activeFilter.labelKey)')
+    expect(inquiryListView).toContain('admin.inquiries.emptyOpen')
+    expect(inquiryListView).toContain('admin.inquiries.emptyClosed')
+    expect(inquiryListView).toContain('t(activeFilter.emptyKey)')
+  })
+
+  it('arranges the five report filters in two balanced rows on narrow phones', () => {
+    expect(reportListView).toContain('grid grid-cols-6')
+    expect(reportListView).toContain('col-span-2 nth-[n+4]:col-span-3')
   })
 })

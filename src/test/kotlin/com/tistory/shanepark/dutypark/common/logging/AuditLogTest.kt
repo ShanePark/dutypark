@@ -277,6 +277,37 @@ class AuditLogTest {
     }
 
     @Test
+    fun `nested credential headers are omitted without hiding diagnostics`() {
+        val headers = mapOf(
+            "Cookie" to "secret-cookie",
+            "Set-Cookie" to listOf("secret-session", "secret-refresh"),
+            "proxy_authorization" to "secret-proxy",
+            "X-API-KEY" to "secret-key",
+            "cookieCount" to 2,
+            "apiKeyId" to 37,
+        )
+
+        val context = auditContext(mapOf("headers" to listOf(headers)))
+
+        assertThat(context).contains("\"cookieCount\":2", "\"apiKeyId\":37")
+            .doesNotContain("secret-", "Cookie", "proxy_authorization", "X-API-KEY")
+    }
+
+    @Test
+    fun `changes to credential headers alone do not create audit events`() {
+        val logged = logger.auditChangeAfterCommit(
+            event = "session.updated",
+            actor = null,
+            target = mapOf("sessionId" to 9),
+            before = mapOf("setCookie" to "secret-before"),
+            after = mapOf("setCookie" to "secret-after"),
+        )
+
+        assertThat(logged).isFalse()
+        assertThat(appender.list).isEmpty()
+    }
+
+    @Test
     fun `audit event freezes request correlation before commit`() {
         TransactionSynchronizationManager.initSynchronization()
         MDC.put("requestId", "original-request")

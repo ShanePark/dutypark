@@ -389,7 +389,7 @@ struct TeamManageView: View {
             Button {
                 editDutyType(dutyType)
             } label: {
-                TeamDutyTypeBadge(name: dutyType.name, color: dutyType.color, memberCount: nil)
+                TeamDutyTypeBadge(name: dutyType.name, color: dutyType.color, accessory: .edit)
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
                     .frame(maxWidth: .infinity, minHeight: DPSize.minimumTouchTarget)
@@ -1139,6 +1139,7 @@ private struct TeamMemberSearchView: View {
                     .submitLabel(.search)
                     .focused($focusedField, equals: .keyword)
                     .dpInputChrome()
+                    .accessibilityHint(Text("team.invite.searchHint", tableName: "Team"))
                     .onSubmit { submitSearch() }
 
                     Button {
@@ -1148,12 +1149,20 @@ private struct TeamMemberSearchView: View {
                             .frame(width: DPSize.minimumTouchTarget, height: DPSize.minimumTouchTarget)
                     }
                     .buttonStyle(DPPrimaryButtonStyle())
+                    .disabled(!viewModel.canSearch)
                     .accessibilityLabel(Text("team.memberSearch.searchPlaceholder", tableName: "Team"))
                 }
                 .id(Field.keyword)
 
+                if viewModel.needsLongerKeyword {
+                    Text(verbatim: teamLocalized("team.invite.searchHint"))
+                        .font(DPTypography.supporting)
+                        .foregroundStyle(DPColor.textMuted)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+
                 VStack(spacing: DPSpacing.small) {
-                    if !viewModel.searchFailed {
+                    if viewModel.showsCurrentSearch, !viewModel.searchFailed {
                         ForEach(Array(viewModel.results.enumerated()), id: \.offset) { index, member in
                             memberRow(member, index: index)
                         }
@@ -1164,20 +1173,14 @@ private struct TeamMemberSearchView: View {
                 .overlay {
                     if viewModel.isWorking {
                         ProgressView()
-                    } else if viewModel.needsLongerKeyword {
-                        Text(verbatim: teamLocalized("team.invite.searchHint"))
-                            .font(DPTypography.supporting)
-                            .foregroundStyle(DPColor.textMuted)
-                            .multilineTextAlignment(.center)
-                            .padding(.horizontal, DPSpacing.medium)
-                    } else if viewModel.searchFailed {
+                    } else if viewModel.showsCurrentSearch, viewModel.searchFailed {
                         DPErrorState(
                             title: teamLocalized("team.common.error"),
                             retryTitle: teamLocalized("team.common.retry")
                         ) {
                             Task { await viewModel.search() }
                         }
-                    } else if viewModel.results.isEmpty {
+                    } else if viewModel.showsCurrentSearch, viewModel.results.isEmpty {
                         ContentUnavailableView {
                             Label {
                                 Text("team.memberSearch.empty", tableName: "Team")
@@ -1189,7 +1192,7 @@ private struct TeamMemberSearchView: View {
                     }
                 }
 
-                if !viewModel.results.isEmpty, !viewModel.searchFailed {
+                if viewModel.showsCurrentSearch, !viewModel.results.isEmpty, !viewModel.searchFailed {
                     Text(
                         String(
                             format: teamLocalized("team.memberSearch.pagination"),
@@ -1231,6 +1234,7 @@ private struct TeamMemberSearchView: View {
 
     /// The keyboard goes away with the search so it does not cover the results.
     private func submitSearch() {
+        guard viewModel.canSearch else { return }
         focusedField = nil
         Task { await viewModel.search(resetPage: true) }
     }

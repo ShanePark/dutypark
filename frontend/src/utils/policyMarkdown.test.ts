@@ -29,6 +29,49 @@ describe('renderPolicyMarkdown', () => {
     expect(rendered).toMatch(/^<div class="policy-table-scroll"><table>[\s\S]*<\/table>\s*<\/div>/)
   })
 
+  it('pairs privacy row titles with their labels and values in source order on phones', () => {
+    const markdown = [
+      '| Category | **Items** | Method |',
+      '| --- | --- | --- |',
+      '| Direct | Name | [Entered](/signup) |',
+      '| Push | `Token` | Registered |',
+      '',
+      '| Item | Retention |',
+      '| --- | --- |',
+      '| Cookie | 30 minutes |',
+    ].join('\n')
+    const html = renderPolicyMarkdown(markdown, 'PRIVACY')
+    const cards = html.match(/<section>.*?<\/section>/gs)
+    expect(cards).toHaveLength(3)
+    expect(cards?.[0]).toContain('<h3><span class="sr-only">Category </span>Direct</h3>')
+    expect(cards?.[0]).toContain('<dt><strong>Items</strong></dt><dd>Name</dd><dt>Method</dt><dd><a href="/signup">Entered</a></dd>')
+    expect(cards?.[1]).toContain('Push</h3><dl><dt><strong>Items</strong></dt><dd><code>Token</code></dd><dt>Method</dt><dd>Registered</dd>')
+    expect(cards?.[2]).toContain('Cookie</h3><dl><dt>Retention</dt><dd>30 minutes</dd>')
+    expect(html.match(/<table>/g)).toHaveLength(2)
+    expect(renderPolicyMarkdown(markdown)).not.toContain('<section>')
+  })
+
+  it('applies the same HTML and link restrictions to privacy card headings, labels and values', () => {
+    const html = renderPolicyMarkdown([
+      '| Category | [Label](javascript:bad) |',
+      '| --- | --- |',
+      '| <img onerror="bad">Name | [Value](javascript&colon;bad) |',
+    ].join('\n'), 'PRIVACY')
+    expect(html).toContain('Name</h3><dl><dt>Label</dt><dd>Value</dd>')
+    expect(html).not.toMatch(/javascript|onerror|<img/i)
+  })
+
+  it.each([
+    '| A | B | C | D |\n| --- | --- | --- | --- |\n| One | Two | Three | Four |',
+    '| A | B |\n| --- | --- |',
+    '| [A](/link) | B |\n| --- | --- |\n| One | Two |',
+    '| A | B | C |\n| --- | --- | --- |\n| One | Two |',
+    '| A | |\n| --- | --- |\n| One | Two |',
+    '| A | B |\n| --- | --- |\n| | Two |',
+  ])('keeps unsupported privacy tables scrollable: %s', markdown => {
+    expect(renderPolicyMarkdown(markdown, 'PRIVACY')).toBe(renderPolicyMarkdown(markdown))
+  })
+
   it('removes executable HTML and unsafe URLs', () => {
     const rendered = renderPolicyMarkdown([
       '<script>alert(1)</script>',

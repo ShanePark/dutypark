@@ -30,7 +30,6 @@ vi.mock('@/stores/locale', () => {
 })
 vi.mock('@/stores/contentFilter', () => ({ useContentFilterStore: () => ({ isBlocked: () => false }) }))
 vi.mock('@/composables/useSwal', () => ({ useSwal: () => ({ showError: mocks.showError }) }))
-vi.mock('@/utils/policyMarkdown', () => ({ renderPolicyMarkdown: (content: string) => content }))
 vi.mock('@/utils/resolveApiError', () => ({ resolveApiErrorMessage: (_error: unknown, options: { fallbackKey: string }) => options.fallbackKey }))
 vi.mock('@/components/common/PolicyModal.vue', () => ({
   default: defineComponent({ setup: () => () => null }),
@@ -180,14 +179,14 @@ describe('SsoSignupView name pre-fill', () => {
     const previews = () => findHostNodes(root, (node) => typeof node.props.innerHTML === 'string')
       .map((node) => node.props.innerHTML)
     expect(mocks.getCurrentPolicies).toHaveBeenCalledWith('ko')
-    expect(previews()).toEqual(['terms-ko', 'privacy-ko'])
+    expect(previews()).toEqual(['<p>terms-ko</p>\n', '<p>privacy-ko</p>\n'])
 
     const { useLocaleStore } = await import('@/stores/locale')
     useLocaleStore().locale = 'en'
     await flush()
 
     expect(mocks.getCurrentPolicies).toHaveBeenLastCalledWith('en')
-    expect(previews()).toEqual(['terms-en', 'privacy-en'])
+    expect(previews()).toEqual(['<p>terms-en</p>\n', '<p>privacy-en</p>\n'])
 
     check(root, 'termAgree')
     check(root, 'privacyAgree')

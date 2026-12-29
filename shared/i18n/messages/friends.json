@@ -25,6 +25,11 @@
     "en": "Manage {name}",
     "web": ["friends.actions.manageFriend"]
   },
+  "friends.actions.moveFriend": {
+    "ko": "{name}님 순서 변경 (위아래 방향키)",
+    "en": "Move {name} with the up and down arrow keys",
+    "web": ["friends.actions.moveFriend"]
+  },
   "friends.actions.openCalendar": {
     "ko": "{name}님의 시간표 보기",
     "en": "View {name}'s calendar",
@@ -124,36 +129,21 @@
     "en": "Unblocked {name}.",
     "web": ["friends.block.unblockSuccess"]
   },
-  "friends.help.note": {
-    "ko": "친구 카드를 꾹 눌러 원하는 위치로 옮길 수 있어요.",
-    "en": "Press and hold a friend card to move it to the position you want.",
-    "web": ["friends.help.note"]
-  },
   "friends.help.openAriaLabel": {
     "ko": "친구 순서 변경 도움말",
     "en": "How to reorder friends",
     "web": ["friends.help.openAriaLabel"]
   },
   "friends.help.reorderText": {
-    "ko": "친구 카드를 꾹 누른 채 원하는 위치로 끌어 옮기세요.",
-    "en": "Press and hold a friend card, then drag it to the position you want.",
+    "ko": "목록 왼쪽의 손잡이를 위아래로 끌어 순서를 바꾸세요.",
+    "en": "Drag the handle on the left up or down to reorder friends.",
     "web": ["friends.help.reorderText"]
   },
-  "friends.help.reorderTitle": {
-    "ko": "친구 카드를 꾹 눌러 옮기세요",
-    "en": "Press and hold a friend to move it",
-    "web": ["friends.help.reorderTitle"]
-  },
   "friends.help.saveText": {
-    "ko": "카드를 놓는 순간 바뀐 순서가 저장되어 다른 기기에서도 똑같이 보입니다.",
-    "en": "Dropping a card saves the new order right away, so it looks the same on your other devices.",
-    "web": ["friends.help.saveText"]
-  },
-  "friends.help.saveTitle": {
-    "ko": "순서는 자동으로 저장됩니다",
-    "en": "The order saves itself",
-    "web": ["friends.help.saveTitle"],
-    "ios": ["Social/social.help.save.title"]
+    "ko": "바꾼 순서는 자동으로 저장되어 다른 기기에도 적용됩니다.",
+    "en": "The new order is saved automatically and synced across your devices.",
+    "web": ["friends.help.saveText"],
+    "ios": ["Social/social.help.save.body"]
   },
   "friends.help.title": {
     "ko": "친구 순서 바꾸기",

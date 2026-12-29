@@ -61,6 +61,13 @@ onMounted(() => {
       >
         {{ t('common.actions.close') }}
       </button>
+      <RouterLink
+        v-if="errorMessage"
+        to="/"
+        class="mt-2 inline-flex min-h-11 items-center px-4 text-sm text-dp-text-secondary hover:underline"
+      >
+        {{ t('common.navigation.backHome') }}
+      </RouterLink>
     </section>
   </main>
 </template>

@@ -39,6 +39,11 @@ struct InformationArchitectureTests {
         #expect(myInfo.contains("VisibilitySettingsModal("))
         #expect(myInfo.contains("AIScheduleConsentActivationModal("))
         #expect(myInfo.contains("AIScheduleConsentPolicyView("))
+
+        let settings = try source("Dutypark/Features/Settings/SettingsView.swift")
+        let policy = try #require(settings.range(of: "struct AIScheduleConsentPolicyView: View"))
+        let document = try #require(settings[policy.upperBound...].range(of: "DPLongFormDocument("))
+        #expect(settings[policy.upperBound..<document.lowerBound].contains("settings.aiConsent.revokeHint"))
     }
 
     @Test("My Info loads the friends behind the visibility audience; Settings does not")

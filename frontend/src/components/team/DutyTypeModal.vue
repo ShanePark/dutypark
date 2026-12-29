@@ -85,12 +85,15 @@ const saveError = ref<string | null>(null)
 const isDutyTypeSaveDisabled = computed(() => props.saving || submitting.value || isDutyTypeNameInvalid.value || isDutyAbbreviationInvalid.value)
 
 const customColorMode = ref(false)
+const previewRef = ref<HTMLElement | null>(null)
+let revealPicker = false
 const colorPickerRef = ref<HTMLElement | null>(null)
 let pickrInstance: Pickr | null = null
 
 const hasLegacyColor = computed(() => !!props.dutyType?.color && !isDutyTypePaletteColor(props.dutyType.color))
 
 function setFormFromProps() {
+  revealPicker = false
   customColorMode.value = !!props.dutyType?.color && !isDutyTypePaletteColor(props.dutyType.color)
   if (!props.dutyType) {
       dutyTypeForm.value = {
@@ -141,14 +144,21 @@ watch(
 // Sync so an edit queued in the same tick cannot clear an error set by the save that follows it.
 watch(dutyTypeForm, () => { saveError.value = null }, { deep: true, flush: 'sync' })
 
-function selectColor(color: string) {
+async function selectColor(color: string, event: Event) {
   if (props.saving || submitting.value) return
+  const wasCustom = customColorMode.value
   customColorMode.value = false
   if (dutyTypeForm.value.color.toLowerCase() !== color.toLowerCase()) dutyTypeForm.value.color = color
+  if (wasCustom) {
+    const option = (event?.currentTarget as HTMLInputElement)?.closest('label')
+    await nextTick()
+    option?.scrollIntoView({ block: 'nearest' })
+  }
 }
 
 function selectCustomColor() {
   if (props.saving || submitting.value || customColorMode.value) return
+  revealPicker = true
   customColorMode.value = true
 }
 
@@ -182,7 +192,12 @@ watch(
     // Pickr initializes its internal color to black before applying the configured default.
     instance.setColor(dutyTypeForm.value.color, true)
     let initialized = false
-    instance.on('init', () => { initialized = true })
+    instance.on('init', () => {
+      initialized = true
+      if (pickrInstance !== instance || !revealPicker) return
+      revealPicker = false
+      previewRef.value?.scrollIntoView?.({ block: 'nearest' })
+    })
     instance.on('change', (color: Pickr.HSVaColor) => {
       if (!initialized || pickrInstance !== instance || !props.isOpen || !customColorMode.value || props.saving || submitting.value) return
       const selectedColor = color.toHEXA().toString()
@@ -284,7 +299,7 @@ async function saveDutyType() {
     </div>
 
     <div class="modal-body-form-compact space-y-3">
-      <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)] gap-3">
+      <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)] gap-x-3 gap-y-1">
         <div class="min-w-0">
           <label for="duty-type-name" class="form-label flex min-h-5 items-center justify-between gap-1 whitespace-nowrap text-xs">
             <span class="inline-flex min-w-0 items-center gap-1 whitespace-nowrap">
@@ -325,20 +340,24 @@ async function saveDutyType() {
             :placeholder="automaticDutyAbbreviation || t('dutyAbbreviation.placeholder')"
             class="form-control"
             :aria-invalid="isDutyAbbreviationInvalid"
-            :aria-describedby="isDutyAbbreviationInvalid ? 'duty-type-abbreviation-error' : undefined"
+            aria-describedby="duty-type-abbreviation-help"
             @input="handleDutyAbbreviationInput"
             @compositionstart="startDutyAbbreviationComposition"
             @compositionend="finishDutyAbbreviationComposition"
           />
-          <p
-            v-if="isDutyAbbreviationInvalid"
-            id="duty-type-abbreviation-error"
-            class="mt-1 text-xs text-dp-danger"
-            role="alert"
-          >
-            {{ t('dutyAbbreviation.invalid') }}
-          </p>
         </div>
+        <p
+          id="duty-type-abbreviation-help"
+          class="col-span-2 text-xs break-keep text-balance"
+          :class="isDutyAbbreviationInvalid ? 'text-dp-danger' : 'text-dp-text-secondary'"
+          aria-live="polite"
+        >
+          <template v-if="isDutyAbbreviationInvalid">
+            {{ t('dutyAbbreviation.invalid') }}
+            <span class="whitespace-nowrap">{{ t('dutyAbbreviation.placeholder') }}</span>
+          </template>
+          <template v-else>{{ t('team.dutyType.abbreviationHint') }}</template>
+        </p>
       </div>
 
       <fieldset class="min-w-0">
@@ -353,7 +372,7 @@ async function saveDutyType() {
               :disabled="saving || submitting"
               :aria-label="t(`team.dutyType.palette.${option.name}`)"
               class="peer sr-only"
-              @change="selectColor(option.color)"
+              @change="selectColor(option.color, $event)"
             />
             <span class="duty-color-option">
               <span
@@ -395,7 +414,7 @@ async function saveDutyType() {
         <div ref="colorPickerRef" class="color-picker color-picker--compact"></div>
       </div>
 
-      <div class="flex items-center gap-3">
+      <div ref="previewRef" class="flex scroll-mb-3 items-center gap-3">
         <label class="form-label shrink-0">
           {{ t('team.dutyType.fields.preview') }}
         </label>

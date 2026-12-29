@@ -129,7 +129,9 @@ final class CalendarPreloadTests: XCTestCase {
         XCTAssertEqual(preloaded, [Self.august], "An app launch must not start the rolling prefetch")
 
         await model.openTab()
-        await waitUntil { await repository.months.count >= 13 }
+        // Adjacent month previews can request the same months as the rolling prefetch.
+        let expected = Set((-6...6).map { Self.august.offsetByMonths($0) })
+        await waitUntil { Set(await repository.months).isSuperset(of: expected) }
         let opened = await repository.months
         XCTAssertTrue(opened.contains(Self.august.offsetByMonths(6)), "Opening the tab still starts it")
     }

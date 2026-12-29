@@ -1081,6 +1081,48 @@ final class CalendarFeatureTests: XCTestCase {
         // and takes the destructive outline rather than a red fill.
         XCTAssertTrue(detailFooter.contains(".buttonStyle(DPDestructiveOutlineButtonStyle())"))
         XCTAssertFalse(detailFooter.contains("DPDestructiveButtonStyle()"))
+        let delete = try XCTUnwrap(detailFooter.range(of: "Button(action: delete)"))
+        let edit = try XCTUnwrap(detailFooter.range(of: "Button(action: edit)"))
+        XCTAssertLessThan(delete.lowerBound, edit.lowerBound)
+        guard delete.lowerBound < edit.lowerBound else { return }
+        XCTAssertTrue(detailFooter[delete.lowerBound..<edit.lowerBound].contains("alignment: .leading"))
+        XCTAssertTrue(detailFooter[edit.lowerBound...].contains(".buttonStyle(DPPrimaryButtonStyle())"))
+        XCTAssertTrue(detailFooter[edit.lowerBound...].contains("alignment: .trailing"))
+    }
+
+    func testQuickDutyStatusSharesTheExitRowAndControlsHaveFullTouchTargets() throws {
+        let source = try Self.calendarViewSource()
+        let panel = try Self.declaration(named: "private var quickDutyPanel:", in: source)
+        let header = try Self.declaration(named: "private var editModeHeader:", in: source)
+        XCTAssertTrue(header.contains("calendar.duty.quick.active"))
+        XCTAssertTrue(header.contains("calendar.duty.quick.exit"))
+        XCTAssertFalse(header.contains("calendar.duty.quick.description"))
+        XCTAssertTrue(panel.contains("calendar.duty.quick.description"))
+
+        let bar = try Self.declaration(named: "private var quickDutyBar:", in: source)
+        XCTAssertTrue(bar.contains("calendar.duty.quick.prevDay"))
+        XCTAssertTrue(bar.contains("calendar.duty.quick.nextDay"))
+        let step = try Self.declaration(named: "private func quickDutyStep(", in: source)
+        XCTAssertTrue(step.contains(".frame(width: DPSize.minimumTouchTarget, height: DPSize.minimumTouchTarget)"))
+        XCTAssertTrue(step.contains(".contentShape(Rectangle())"))
+        let type = try Self.declaration(named: "private func quickDutyButton(", in: source)
+        XCTAssertTrue(type.contains("minWidth: DPSize.minimumTouchTarget, minHeight: DPSize.minimumTouchTarget"))
+    }
+
+    func testDDayStepTargetsUseTheFullWidthAndTouchHeightInsideTheirLabels() throws {
+        let buttons = try Self.declaration(named: "private var dayStepButtons: some View", in: Self.calendarViewSource())
+        XCTAssertTrue(buttons.contains("[-7, -1, 0, 1, 7]"))
+        XCTAssertTrue(buttons.contains("minWidth: 0, maxWidth: .infinity, minHeight: DPSize.minimumTouchTarget"))
+        XCTAssertTrue(buttons.contains(".contentShape(Rectangle())"))
+        XCTAssertTrue(buttons.contains(".buttonStyle(.plain)"))
+    }
+
+    func testComparisonNumbersAreSharedByLegendAndAccessibleCalendarCells() throws {
+        let source = try Self.calendarViewSource()
+        XCTAssertTrue(source.contains("comparisonLegend"))
+        XCTAssertTrue(source.contains("selection: model.comparedMemberIDs"))
+        XCTAssertTrue(source.contains("comparedDutyChip(item, number: index + 1)"))
+        XCTAssertTrue(source.contains(".accessibilityValue(Text(verbatim: comparisonDescription))"))
     }
 
     func testDDayEditorKeepsTheNameInViewWhileTheDateCalendarIsOpen() throws {
@@ -2891,6 +2933,31 @@ final class CalendarFeatureTests: XCTestCase {
         XCTAssertTrue(model.comparedMemberIDs.isEmpty)
     }
 
+    func testComparisonFriendToggleEmitsOncePerChangeAndIgnoresUnavailableChoices() {
+        let haptics = DPHapticCenter()
+        let model = CalendarViewModel(repository: CalendarRepositoryMock(), now: date(2026, 8, 12), hapticCenter: haptics)
+        let friend = FriendDTO(id: 4, name: "C", teamId: 7, team: "Team", hasProfilePhoto: false, profilePhotoVersion: 0, isFamily: false, displayOrder: nil)
+        let unavailable = FriendDTO(id: 5, name: "D", teamId: nil, team: nil, hasProfilePhoto: false, profilePhotoVersion: 0, isFamily: false, displayOrder: nil)
+        var draft: [MemberID] = [2, 3]
+        model.toggleComparisonFriend(unavailable, in: &draft)
+        XCTAssertNil(haptics.event)
+        model.toggleComparisonFriend(friend, in: &draft)
+        XCTAssertEqual(draft, [2, 3, 4])
+        XCTAssertEqual(haptics.event?.kind, .selection)
+        XCTAssertEqual(haptics.event?.id, 1)
+
+        draft = [2, 3, 6]
+        model.toggleComparisonFriend(friend, in: &draft)
+        XCTAssertEqual(draft, [2, 3, 6])
+        XCTAssertEqual(haptics.event?.id, 1)
+
+        draft = [2, 4, 3]
+        model.toggleComparisonFriend(friend, in: &draft)
+        XCTAssertEqual(draft, [2, 3])
+        XCTAssertEqual(haptics.event?.kind, .selection)
+        XCTAssertEqual(haptics.event?.id, 2)
+    }
+
     func testComparisonSelectionOnlyAcceptsKnownFriendsAndThreeMembers() async {
         let repository = CalendarRepositoryMock(friends: [
             FriendDTO(id: 2, name: "A", teamId: 7, team: "Team", hasProfilePhoto: false, profilePhotoVersion: 0, isFamily: false, displayOrder: nil),
@@ -2898,13 +2965,21 @@ final class CalendarFeatureTests: XCTestCase {
             FriendDTO(id: 4, name: "C", teamId: 7, team: "Team", hasProfilePhoto: false, profilePhotoVersion: 0, isFamily: false, displayOrder: nil),
             FriendDTO(id: 5, name: "D", teamId: 7, team: "Team", hasProfilePhoto: false, profilePhotoVersion: 0, isFamily: false, displayOrder: nil)
         ])
-        let model = CalendarViewModel(repository: repository, now: date(2026, 8, 12))
+        let haptics = DPHapticCenter()
+        let model = CalendarViewModel(repository: repository, now: date(2026, 8, 12), hapticCenter: haptics)
         await model.load()
 
-        await model.setFriendDutyComparisons([2, 3, 4, 5, 999])
+        await model.setFriendDutyComparisons([5, 2, 5, 999, 4, 3])
 
+        XCTAssertNil(haptics.event, "The confirm button already provides feedback")
         XCTAssertEqual(model.comparedMemberIDs.count, 3)
-        XCTAssertTrue(model.comparedMemberIDs.isSubset(of: [2, 3, 4, 5]))
+        XCTAssertEqual(model.comparedMemberIDs, [5, 2, 4])
+        let requests = await repository.refreshRequestCounts().duties
+        await model.setFriendDutyComparisons([2, 4, 5])
+        XCTAssertNil(haptics.event, "Reordering must not repeat the confirmation feedback")
+        XCTAssertEqual(model.comparedMemberIDs, [2, 4, 5])
+        let afterReorder = await repository.refreshRequestCounts().duties
+        XCTAssertEqual(afterReorder, requests, "Only display order changed")
     }
 
     func testComparisonSelectionDropsFriendsWithoutTeamAndDoesNotRequestThem() async {

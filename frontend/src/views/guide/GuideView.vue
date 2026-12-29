@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import type { ReleaseNoteCategory } from '@/api/publicContent'
 import { useAuthStore } from '@/stores/auth'
 import { useLocaleStore } from '@/stores/locale'
+import { useIsPhone } from '@/composables/useIsPhone'
 import { formatPublicContentLabel } from './publicContentLabel'
 import { useGuideContent } from './useGuideContent'
 import {
@@ -60,19 +61,8 @@ const {
   retryLoadMoreReleaseNotes,
 } = useGuideContent()
 
-const sectionState = ref<Record<string, boolean>>({
-  start: true,
-  dashboard: false,
-  calendar: false,
-  todo: false,
-  team: false,
-  friends: false,
-  notifications: false,
-  support: false,
-  settings: false,
-  member: false,
-  ios: false,
-})
+const openFirstOnLoad = !useIsPhone().value
+const sectionState = ref<Record<string, boolean>>({})
 type GuideTab = 'guide' | 'releaseNotes'
 const TABS: { value: GuideTab; labelKey: string }[] = [
   { value: 'guide', labelKey: 'guide.tabs.guide' },
@@ -116,7 +106,7 @@ const guideSections = computed<GuideSectionView[]>(() => {
   const sections = guideContent.value?.sections ?? []
 
   return sections.map((section, sectionIndex) => {
-    const defaultOpen = sectionIndex === 0
+    const defaultOpen = openFirstOnLoad && sectionIndex === 0
 
     return {
       id: section.id,
@@ -135,6 +125,8 @@ const guideSections = computed<GuideSectionView[]>(() => {
     }
   })
 })
+
+const hasOpenSections = computed(() => guideSections.value.some(section => section.isOpen))
 
 function toggleSection(id: string) {
   const section = guideSections.value.find(item => item.id === id)
@@ -236,7 +228,8 @@ watch(
         </button>
         <button
           @click="closeAllSections"
-          class="px-3 py-1.5 text-sm rounded-lg border transition hover:bg-opacity-80 cursor-pointer border-dp-border-secondary text-dp-text-secondary"
+          :disabled="!hasOpenSections"
+          class="px-3 py-1.5 text-sm rounded-lg border transition hover:bg-opacity-80 cursor-pointer border-dp-border-secondary text-dp-text-secondary disabled:cursor-not-allowed disabled:opacity-45"
         >
           {{ guideContent.actions.collapseAll }}
         </button>
@@ -276,6 +269,7 @@ watch(
       >
         <button
           @click="toggleSection(section.id)"
+          :aria-expanded="section.isOpen"
           class="w-full px-5 py-4 flex items-center justify-between cursor-pointer hover:bg-opacity-50 transition bg-dp-bg-secondary"
         >
           <div class="flex items-center gap-3">
@@ -365,55 +359,56 @@ watch(
             :key="note.id"
             class="rounded-lg border p-4 bg-dp-bg-secondary border-dp-border-primary"
           >
-            <div class="mb-3 flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="font-semibold text-dp-text-primary">{{ note.version }}</span>
-                <span
-                  v-if="noteIndex === 0"
-                  class="rounded-full border px-2 py-1 text-xs bg-dp-accent-soft text-dp-accent border-dp-accent-border"
-                >
-                  {{ releaseNotesContent?.labels.latest }}
-                </span>
-                <span
-                  class="rounded-full border px-2 py-1 text-xs"
-                  :class="categoryClassMap[note.category]"
-                >
-                  {{ releaseNotesContent?.labels.categoryLabels[note.category] ?? note.category }}
-                </span>
-                <span class="text-xs text-dp-text-muted">{{ formatReleaseDate(note.date) }}</span>
-              </div>
+            <h3 class="mb-2 text-pretty break-keep text-[17px] font-semibold text-dp-text-primary">{{ note.title }}</h3>
 
+            <div class="mb-3 flex flex-wrap items-center gap-2 text-[13px] text-dp-text-secondary">
+              <time :datetime="note.date" class="tabular-nums">{{ formatReleaseDate(note.date) }}</time>
+              <span v-if="note.version !== formatReleaseDate(note.date) && note.version !== note.date" class="font-semibold">
+                {{ note.version }}
+              </span>
+              <span
+                v-if="noteIndex === 0"
+                class="rounded-full border px-2 py-1 text-xs bg-dp-accent-soft text-dp-accent border-dp-accent-border"
+              >
+                {{ releaseNotesContent?.labels.latest }}
+              </span>
+              <span
+                class="rounded-full border px-2 py-1 text-xs"
+                :class="categoryClassMap[note.category]"
+              >
+                {{ releaseNotesContent?.labels.categoryLabels[note.category] ?? note.category }}
+              </span>
+            </div>
+
+            <ul class="mb-3 ml-5 list-disc space-y-1.5 text-pretty break-keep text-sm leading-6 text-dp-text-secondary">
+              <li v-for="(change, changeIndex) in note.changes" :key="changeIndex">{{ change }}</li>
+            </ul>
+
+            <footer class="-mb-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-dp-border-primary pt-1.5">
+              <div class="flex flex-wrap items-center gap-2 max-[360px]:gap-1">
+                <span class="text-xs text-dp-text-muted">
+                  {{ releaseNotesContent?.labels.areas }}
+                </span>
+                <span
+                  v-for="area in note.areas"
+                  :key="`${note.id}-${area}`"
+                  class="rounded-full border px-2 py-1 text-xs border-dp-border-secondary text-dp-text-secondary max-[360px]:px-1.5"
+                >
+                  {{ releaseNotesContent?.labels.areaLabels[area] ?? area }}
+                </span>
+              </div>
               <a
                 :href="note.url"
                 target="_blank"
                 rel="noreferrer"
-                class="inline-flex min-h-[44px] items-center gap-1.5 self-start text-sm transition-colors text-dp-accent hover:text-dp-accent-hover"
+                class="inline-flex min-h-11 items-center gap-1.5 text-[13px] font-medium transition-colors text-dp-accent hover:text-dp-accent-hover"
               >
                 {{ formatPublicContentLabel(releaseNotesContent?.labels.pr ?? '', {
                   number: note.pr,
                 }) }}
                 <ExternalLink class="w-4 h-4" />
               </a>
-            </div>
-
-            <h3 class="mb-2 text-base font-semibold text-dp-text-primary">{{ note.title }}</h3>
-
-            <ul class="mb-3 ml-5 list-disc space-y-1.5 text-sm leading-6 text-dp-text-secondary">
-              <li v-for="(change, changeIndex) in note.changes" :key="changeIndex">{{ change }}</li>
-            </ul>
-
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="text-xs text-dp-text-muted">
-                {{ releaseNotesContent?.labels.areas }}
-              </span>
-              <span
-                v-for="area in note.areas"
-                :key="`${note.id}-${area}`"
-                class="rounded-full border px-2 py-1 text-xs border-dp-border-secondary text-dp-text-secondary"
-              >
-                {{ releaseNotesContent?.labels.areaLabels[area] ?? area }}
-              </span>
-            </div>
+            </footer>
           </article>
 
           <div

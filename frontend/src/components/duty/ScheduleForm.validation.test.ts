@@ -111,6 +111,30 @@ describe('ScheduleForm validation timing', () => {
     expect(titleInput(root).props['aria-invalid']).toBe(true)
   })
 
+  it.each([0, 1])('explains explicit midnight in time field %i and lets the user finish typing 00:30', async index => {
+    const { root, state } = mountForm({ content: '회의', startDateTime: '2026-11-29T10:00', endDateTime: '2026-11-30T12:00' })
+    const hint = () => findHostNode(root, node => node.props.role === 'status')
+    expect(hint()).toBeNull()
+    const input = timeInputs(root)[index]!
+    triggerHost(input, 'onInput', { target: { value: '00:00' } })
+    await nextTick()
+    expect(hostText(hint()!)).toBe('duty.schedule.time.midnightHint')
+    expect(timeInputs(root)[index]).toBe(input)
+    triggerHost(input, 'onInput', { target: { value: '00:30' } })
+    await nextTick()
+    expect(index ? state.endDateTime : state.startDateTime).toMatch(/T00:30$/)
+    expect(hint()).toBeNull()
+
+    triggerHost(input, 'onInput', { target: { value: '00:00' } })
+    await nextTick()
+    triggerHost(input, 'onBlur')
+    await nextTick()
+    expect(index ? state.endDateTime : state.startDateTime).toMatch(/T00:00$/)
+    if (index === 0) expect(state.endDateTime).toBe('2026-11-30T12:00')
+    expect(timeInputs(root)).not.toContain(input)
+    expect(hint()).not.toBeNull()
+  })
+
   it('leaves an inherited broken range unmarked until the user changes it', async () => {
     const { root, state } = mountForm({ content: '회의', startDateTime: '2026-11-29T10:00', endDateTime: '2026-11-29T09:00' })
     await nextTick()
@@ -122,6 +146,17 @@ describe('ScheduleForm validation timing', () => {
     expect(state.endDateTime).toBe('2026-11-29T08:00')
     expect(datePickers(root).map(node => node.props['data-invalid'])).toEqual([true, true])
     expect(timeInputs(root).map(node => node.props['aria-invalid'])).toEqual([true, true])
+    const alert = findHostNode(root, node => node.props.role === 'alert')
+    expect(alert?.props.id).toBeTruthy()
+    expect(hostText(alert!)).toBe('duty.schedule.validation.endBeforeStart')
+    for (const field of [...datePickers(root), ...timeInputs(root)]) {
+      expect(field.props['aria-describedby']).toBe(alert!.props.id)
+    }
+
+    triggerHost(datePickers(root)[1]!, 'onPick', { value: '2026-11-30' })
+    await nextTick()
+    expect(findHostNode(root, node => node.props.role === 'alert')).toBeNull()
+    expect(timeInputs(root)[1]!.props['aria-describedby']).toBeUndefined()
   })
 })
 

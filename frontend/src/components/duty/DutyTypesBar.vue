@@ -56,58 +56,58 @@ function toggleBatchEdit() {
   <div
     v-if="batchEditMode"
     role="status"
-    class="mb-2 flex flex-col gap-3 rounded-xl border border-dp-warning-border bg-dp-warning-soft px-3 py-3 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:px-4"
+    class="mb-2 rounded-xl border border-dp-warning-border bg-dp-warning-soft px-2.5 py-2 shadow-sm sm:px-4"
   >
-    <div class="flex min-w-0 items-start gap-2.5">
-      <span class="grid size-9 shrink-0 place-items-center rounded-full bg-dp-bg-primary text-dp-warning shadow-sm">
-        <PencilLine class="size-4.5" aria-hidden="true" />
-      </span>
-      <div class="min-w-0 pt-0.5">
+    <div class="flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="grid size-8 shrink-0 place-items-center rounded-full bg-dp-bg-primary text-dp-warning shadow-sm">
+          <PencilLine class="size-4.5" aria-hidden="true" />
+        </span>
         <p class="text-sm font-bold text-dp-text-primary">
           {{ t('duty.typesBar.editModeActive') }}
         </p>
-        <p class="mt-0.5 text-xs leading-relaxed text-dp-text-secondary sm:text-sm">
-          {{ t('duty.typesBar.editModeDescription') }}
-        </p>
       </div>
+      <button
+        type="button"
+        @click="toggleBatchEdit"
+        class="flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-lg border border-dp-warning-border bg-dp-bg-primary px-2.5 sm:px-3.5 py-2 text-sm font-bold text-dp-warning-hover shadow-sm transition-colors hover:bg-dp-bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dp-warning cursor-pointer"
+      >
+        <X class="size-4" aria-hidden="true" />
+        {{ t('duty.typesBar.exitEditMode') }}
+      </button>
     </div>
-    <button
-      type="button"
-      @click="toggleBatchEdit"
-      class="flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-lg border border-dp-warning-border bg-dp-bg-primary px-3.5 py-2 text-sm font-bold text-dp-warning-hover shadow-sm transition-colors hover:bg-dp-bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dp-warning cursor-pointer sm:self-center"
-    >
-      <X class="size-4" aria-hidden="true" />
-      {{ t('duty.typesBar.exitEditMode') }}
-    </button>
+    <p class="mt-1 text-xs leading-relaxed text-dp-text-secondary sm:text-sm">
+      {{ t('duty.typesBar.editModeDescription') }}
+    </p>
   </div>
 
   <div class="flex flex-wrap items-center justify-between gap-1 mb-1.5">
-    <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+    <div class="flex flex-wrap items-center sm:gap-3" :class="batchEditMode ? 'w-full gap-2.5 sm:w-auto' : 'gap-2'">
       <template v-if="batchEditMode && dutyTypes.length > 0">
-        <!-- Stretches to match the duty quick buttons' height. -->
-        <div class="flex items-stretch self-stretch min-h-8 sm:min-h-[38px] overflow-hidden rounded-lg border bg-dp-bg-tertiary border-dp-border-secondary">
+        <div class="flex flex-auto sm:flex-none items-center justify-between overflow-hidden rounded-lg border bg-dp-bg-tertiary border-dp-border-secondary">
           <button
             type="button"
             @click="moveFocusDay(-1)"
             :disabled="!isCalendarMonthLoaded || focusedDayValue === 1"
             :aria-label="t('duty.typesBar.prevDay')"
-            class="flex min-w-10 sm:min-w-11 items-center justify-center transition-all cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed hover:bg-dp-bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-dp-warning"
+            class="flex size-11 shrink-0 items-center justify-center transition-all cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed hover:bg-dp-bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-dp-warning"
           >
             <ChevronLeft class="w-5 h-5 text-dp-text-secondary" />
           </button>
-          <span class="flex items-center whitespace-nowrap px-1 text-xs sm:text-sm font-bold text-dp-warning">{{ focusedDayLabel }}</span>
+          <span class="flex items-center whitespace-nowrap px-1 text-sm font-bold text-dp-text-primary">{{ focusedDayLabel }}</span>
           <button
             type="button"
             @click="moveFocusDay(1)"
             :disabled="!isCalendarMonthLoaded || focusedDayValue === lastDayInMonth"
             :aria-label="t('duty.typesBar.nextDay')"
-            class="flex min-w-10 sm:min-w-11 items-center justify-center transition-all cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed hover:bg-dp-bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-dp-warning"
+            class="flex size-11 shrink-0 items-center justify-center transition-all cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed hover:bg-dp-bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-dp-warning"
           >
             <ChevronRight class="w-5 h-5 text-dp-text-secondary" />
           </button>
         </div>
         <button
           v-for="dutyType in dutyTypes"
+          type="button"
           :key="dutyType.id ?? 'off'"
           :disabled="!isCalendarMonthLoaded"
           @click="emit('quick-duty-change', dutyType.id)"
@@ -151,6 +151,7 @@ function toggleBatchEdit() {
       >
         <button
           type="button"
+          :aria-label="t('duty.typesBar.compare')"
           @click="emit('toggle-other-duties')"
           class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm transition-colors duration-150 cursor-pointer hover:bg-dp-accent-soft-hover"
         >
@@ -175,6 +176,8 @@ function toggleBatchEdit() {
       </div>
       <button
         v-else-if="!batchEditMode"
+        type="button"
+        :aria-label="t('duty.typesBar.compare')"
         @click="emit('toggle-other-duties')"
         class="px-2.5 sm:px-3 py-1.5 min-h-[44px] text-xs sm:text-sm transition-colors duration-150 flex items-center gap-1.5 border-r cursor-pointer border-dp-border-secondary hover:bg-dp-bg-hover hover:text-dp-text-primary text-dp-text-secondary"
       >

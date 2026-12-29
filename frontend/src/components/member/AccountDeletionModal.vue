@@ -556,12 +556,12 @@ function receiptRecoveryLabel(): string {
               <p class="mt-2 text-sm leading-6 text-dp-text-secondary">{{ t('member.accountDeletion.scope.message') }}</p>
             </div>
             <div class="space-y-2">
-              <div class="flex items-start gap-2 rounded-xl bg-dp-danger-soft p-3 text-sm leading-6 text-dp-danger">
-                <AlertTriangle class="mt-1 h-4 w-4 shrink-0" aria-hidden="true" />
+              <div class="flex items-start gap-2 rounded-xl bg-dp-danger-soft p-3 text-sm leading-6 text-dp-text-primary">
+                <AlertTriangle class="mt-1 h-4 w-4 shrink-0 text-dp-danger" aria-hidden="true" />
                 {{ t('member.accountDeletion.scope.access') }}
               </div>
-              <div class="flex items-start gap-2 rounded-xl bg-dp-warning-soft p-3 text-sm leading-6 text-dp-warning">
-                <AlertTriangle class="mt-1 h-4 w-4 shrink-0" aria-hidden="true" />
+              <div class="flex items-start gap-2 rounded-xl bg-dp-warning-soft p-3 text-sm leading-6 text-dp-text-primary">
+                <AlertTriangle class="mt-1 h-4 w-4 shrink-0 text-dp-warning" aria-hidden="true" />
                 {{ t('member.accountDeletion.scope.async') }}
               </div>
             </div>

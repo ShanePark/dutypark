@@ -280,6 +280,16 @@ describe('DDayModal validation and errors', () => {
     expect(iconCounts).toEqual([0, 0, 1, 0, 0])
   })
 
+  it('keeps the date controls in five equal columns with phone-sized touch targets', async () => {
+    const mounted = mountDday()
+    await flush()
+
+    const row = buttonByClass(mounted.root, 'date-adjust-btn--today').parent!
+    expect(row.props.class).toContain('grid-cols-5')
+    expect(row.children.filter(node => node.type === 'button')).toHaveLength(5)
+    expect(ddayModalSource).toMatch(/\.date-adjust-btn \{[^}]*min-height: 44px;/)
+  })
+
   it('outlines the Today chip so it stands out on the dark surface', () => {
     expect(ddayModalSource).toMatch(/\.date-adjust-btn--today,\s*\.date-adjust-btn--today:hover \{\s*border-color: var\(--dp-accent-border\);/)
   })

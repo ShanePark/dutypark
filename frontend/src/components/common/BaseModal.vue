@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, onUnmounted, toRef, watch, type HTMLAttributes } from 'vue'
+import { computed, onUnmounted, toRef, useTemplateRef, watch, type HTMLAttributes } from 'vue'
 import { useBodyScrollLock } from '@/composables/useBodyScrollLock'
 import { useEscapeKey } from '@/composables/useEscapeKey'
+import { useModalFocus } from '@/composables/useModalFocus'
 import { useVisualViewport } from '@/composables/useVisualViewport'
 
 type ModalSize = 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | '5xl'
@@ -44,6 +45,7 @@ const emit = defineEmits<{
 }>()
 
 useBodyScrollLock(toRef(props, 'isOpen'))
+useModalFocus(useTemplateRef<HTMLElement>('panel'))
 useVisualViewport(toRef(props, 'isOpen'))
 useEscapeKey(toRef(props, 'isOpen'), () => {
   if (props.closeOnEscape) {
@@ -139,6 +141,8 @@ onUnmounted(cancelFocusScroll)
       @click="handleOverlayClick"
     >
       <div
+        ref="panel"
+        tabindex="-1"
         :class="panelClasses"
         :style="props.panelStyle"
         role="dialog"

@@ -51,17 +51,19 @@ describe('friends page composition', () => {
     expect(friendCard).toContain('friend-card')
     expect(friendCard).toContain('friend-card-calendar')
     expect(friendCard).toContain('friend-card-action')
-    expect(friendCard).toContain('SlidersHorizontal')
+    expect(friendCard).toContain('<Ellipsis ')
+    expect(friendCard).not.toContain('SlidersHorizontal')
+    expect(friendCard).not.toContain('CalendarDays')
     expect(friendCard).toContain('h-11 w-11')
     expect(friendCard).toContain('!h-11 !w-11')
     expect(friendCard).toContain('border-b')
     expect(friendCard).not.toContain('MoreVertical')
     expect(friendCard).toContain("friends.actions.manageFriend")
     expect(friendCard).not.toContain('pinned-friend')
-    expect(friendCard).not.toContain('friend-drag-handle')
+    expect(friendCard).toContain('friend-drag-handle')
 
     expect(friendsView).toContain("draggable: '.friend-card'")
-    expect(friendsView).not.toContain("handle: '.handle'")
+    expect(friendsView).toContain("handle: '.friend-drag-handle'")
     expect(friendsView).not.toContain("filter: '.friend-card-action'")
     expect(friendsView).not.toContain('preventOnFilter')
     expect(friendsView).toContain('friend-list-surface')
@@ -72,10 +74,18 @@ describe('friends page composition', () => {
     expect(friendsView).toContain("getAttribute('data-member-id')")
   })
 
-  it('starts a deliberate long-press before moving a card', () => {
-    expect(friendsView).toContain('delay: 150')
-    expect(friendsView).toContain('delayOnTouchOnly: true')
-    expect(friendsView).toContain('touchStartThreshold: 4')
+  it('enables direct handle dragging for multiple friends and guards post-drag clicks', () => {
+    expect(friendsView).toContain('sortedFriends.value.length > 1')
+    expect(friendsView).toContain(':can-reorder="canReorder"')
+    expect(friendsView).toContain('onStart: dragClickGuard.startDrag')
+    expect(friendsView).toContain('onEnd: dragClickGuard.endDrag')
+    expect(friendsView).toContain('@click.capture="dragClickGuard.handleClick"')
+    expect(friendsView).toContain('@pointerdown.capture="dragClickGuard.handlePointerDown"')
+    expect(friendsView).not.toContain('friend-reorder-toggle')
+    expect(friendsView).not.toContain('isReordering')
+    expect(friendsView).not.toContain('friends.labels.reorderHint')
+    expect(friendsView).not.toContain('delayOnTouchOnly')
+    expect(friendCard).toContain('touch-none')
     expect(friendCard).toContain('touch-manipulation')
   })
 
@@ -97,20 +107,23 @@ describe('friend card actions', () => {
     displayOrder: null,
   }
 
-  function mountFriend(displayOrder: number | null = null) {
+  function mountFriend(displayOrder: number | null = null, canReorder = false) {
     const events = {
       select: vi.fn(),
+      move: vi.fn(),
       openMenu: vi.fn(),
     }
     const mounted = mountHost(createHostWrapper(() => h(FriendCard, {
       friend: { ...friend, displayOrder },
+      canReorder,
+      onMove: events.move,
       onSelect: events.select,
       onOpenMenu: events.openMenu,
     })))
     return { ...mounted, events }
   }
 
-  it('separates calendar and friend-management actions into two touch regions', () => {
+  it('keeps only calendar and management actions for a single friend', () => {
     const mounted = mountFriend()
     const buttons = findHostNodes(mounted.root, (node) => node.type === 'button')
     const calendar = findHostNode(mounted.root, (node) =>
@@ -119,6 +132,8 @@ describe('friend card actions', () => {
       node.type === 'button' && String(node.props.class ?? '').includes('friend-card-action'))
 
     expect(calendar).toBeTruthy()
+    expect(findHostNode(mounted.root, node => String(node.props.class).includes('friend-calendar-icon'))).toBeFalsy()
+    expect(findHostNode(mounted.root, node => String(node.props.class).includes('friend-drag-handle'))).toBeFalsy()
     expect(management).toBeTruthy()
     expect(String(management?.props.class)).toContain('friend-card-action')
     expect(String(management?.props.class)).toContain('h-11')
@@ -134,6 +149,37 @@ describe('friend card actions', () => {
     mounted.app.unmount()
   })
 
+  it('keeps a separate keyboard-operable handle to the left of the photo and name', () => {
+    const mounted = mountFriend(2, true)
+    try {
+      const findClass = (name: string) => findHostNode(mounted.root, node => String(node.props.class).includes(name))
+      expect(findClass('friend-calendar-icon')).toBeFalsy()
+      const calendar = findClass('friend-card-calendar')!
+      const handle = findClass('friend-drag-handle')!
+      const menu = findClass('friend-card-action')!
+      expect(findHostNodes(mounted.root, node => node.type === 'button')).toEqual([handle, calendar, menu])
+      expect(calendar.props.disabled).toBeFalsy()
+      expect(handle.props.class).toContain('h-11 w-11')
+      expect(handle.props.class).not.toMatch(/(?:^| )bg-/)
+      const stopPropagation = vi.fn()
+      triggerHost(handle, 'onClick', { stopPropagation })
+      expect(stopPropagation).toHaveBeenCalledOnce()
+      expect(mounted.events.select).not.toHaveBeenCalled()
+      expect(handle.props['aria-label']).toBe('friends.actions.moveFriend')
+      for (const key of ['ArrowUp', 'ArrowDown']) {
+        triggerHost(handle, 'onKeydown', { key, preventDefault: vi.fn() })
+      }
+      expect(mounted.events.move.mock.calls).toEqual([[-1], [1]])
+      expect(mounted.events.openMenu).not.toHaveBeenCalled()
+      triggerHost(calendar, 'onClick', { stopPropagation })
+      triggerHost(menu, 'onClick', { stopPropagation })
+      expect(mounted.events.select).toHaveBeenCalledOnce()
+      expect(mounted.events.openMenu).toHaveBeenCalledOnce()
+    } finally {
+      mounted.app.unmount()
+    }
+  })
+
   it('does not make an unlabelled card surface navigate', () => {
     const mounted = mountFriend(3)
     const card = findHostNode(mounted.root, (node) =>
@@ -147,6 +193,12 @@ describe('friend card actions', () => {
 })
 
 describe('friend blocking', () => {
+  it('reserves the amber accent for the family icon and strengthens destructive menu text', () => {
+    expect(friendActionMenu).toMatch(/text-dp-text-primary[^"]*hover:bg-dp-warning-soft[^>]*>\s*<UserMinus[^>]*text-dp-warning/)
+    expect(friendActionMenu).toMatch(/\.friend-menu-danger-actions\s*\{[^}]*color: color-mix\(in srgb, var\(--dp-danger\) 70%, var\(--dp-text-primary\)\)/)
+    expect(friendActionMenu).not.toMatch(/class="friend-menu-action [^"]*text-dp-danger/)
+  })
+
   it('offers block under unfriend in the kebab menu', () => {
     const unfriendAt = friendActionMenu.indexOf("friends.actions.removeFriend")
     const blockAt = friendActionMenu.indexOf("friends.block.action")
@@ -287,11 +339,8 @@ describe('block translations', () => {
       openCalendar: '{name}님의 시간표 보기',
       helpOpenAriaLabel: '친구 순서 변경 도움말',
       helpTitle: '친구 순서 바꾸기',
-      reorderTitle: '친구 카드를 꾹 눌러 옮기세요',
-      reorderText: '친구 카드를 꾹 누른 채 원하는 위치로 끌어 옮기세요.',
-      saveTitle: '순서는 자동으로 저장됩니다',
-      saveText: '카드를 놓는 순간 바뀐 순서가 저장되어 다른 기기에서도 똑같이 보입니다.',
-      helpNote: '친구 카드를 꾹 눌러 원하는 위치로 옮길 수 있어요.',
+      reorderText: '목록 왼쪽의 손잡이를 위아래로 끌어 순서를 바꾸세요.',
+      saveText: '바꾼 순서는 자동으로 저장되어 다른 기기에도 적용됩니다.',
     }],
     ['en', en, {
       dashboardSection: 'Friends',
@@ -300,11 +349,8 @@ describe('block translations', () => {
       openCalendar: "View {name}'s calendar",
       helpOpenAriaLabel: 'How to reorder friends',
       helpTitle: 'Reorder friends',
-      reorderTitle: 'Press and hold a friend to move it',
-      reorderText: 'Press and hold a friend card, then drag it to the position you want.',
-      saveTitle: 'The order saves itself',
-      saveText: 'Dropping a card saves the new order right away, so it looks the same on your other devices.',
-      helpNote: 'Press and hold a friend card to move it to the position you want.',
+      reorderText: 'Drag the handle on the left up or down to reorder friends.',
+      saveText: 'The new order is saved automatically and synced across your devices.',
     }],
   ] as const)('uses the whole-friend reorder terminology consistently in %s', (_locale, messages, expected) => {
     expect(messages.dashboard.labels.friends).toBe(expected.dashboardSection)
@@ -327,11 +373,10 @@ describe('block translations', () => {
     expect(messages.friends.messages).not.toHaveProperty('unpinConfirm')
     expect(messages.friends.help.openAriaLabel).toBe(expected.helpOpenAriaLabel)
     expect(messages.friends.help.title).toBe(expected.helpTitle)
-    expect(messages.friends.help.reorderTitle).toBe(expected.reorderTitle)
+    expect(messages.friends.actions).not.toHaveProperty('reorder')
     expect(messages.friends.help.reorderText).toBe(expected.reorderText)
-    expect(messages.friends.help.saveTitle).toBe(expected.saveTitle)
     expect(messages.friends.help.saveText).toBe(expected.saveText)
-    expect(messages.friends.help.note).toBe(expected.helpNote)
+    expect(messages.friends.help).not.toHaveProperty('note')
   })
 })
 

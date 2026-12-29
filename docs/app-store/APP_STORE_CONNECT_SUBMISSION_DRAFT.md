@@ -140,7 +140,7 @@ fields, never in these notes.
 
 Put the reviewer username and password only in App Store Connect's secure
 `App Review Information` fields, and keep that account and the core backend available for
-the review window. This is covered by the consolidated App Store Connect list below.
+the review window.
 
 Use a reviewer account created after the AI consent was introduced (`V2.2.30`, August 2026).
 Older accounts already have AI schedule parsing on, so the disclosure described in the
@@ -167,12 +167,3 @@ The saved result is global **4+**, **All Ages** in Korea, **6+** in Brazil, and 
 Vietnam. If the product later adds a social feed, discovery/recommendation, user chat,
 advertising, age-gated content, or intentionally provided mature content, reassess the
 answers before the next submission.
-
-## 5. Required in App Store Connect
-
-- [x] App Store Connect Privacy Details saved values and public privacy-policy URL.
-- [x] Content Rights declares that the app has the necessary rights to its third-party content.
-- Review Notes and secure reviewer-account fields saved values.
-- [x] Questionnaire answers and calculated age rating.
-- [x] Prepared ko/en screenshots uploaded in the intended order.
-- Uploaded build processing and export-compliance status.

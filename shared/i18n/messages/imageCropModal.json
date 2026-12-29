@@ -53,5 +53,10 @@
     "ko": "선택한 이미지를 사용할 수 없습니다.",
     "en": "The selected image cannot be used.",
     "web": ["imageCropModal.validationFailed"]
+  },
+  "imageCropModal.zoom": {
+    "ko": "확대 비율",
+    "en": "Zoom level",
+    "web": ["imageCropModal.zoom"]
   }
 }

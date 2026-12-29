@@ -89,7 +89,8 @@ describe('more sub-page back navigation', () => {
     for (const [path, source] of Object.entries(PAGE_HEADER_VIEWS)) {
       const header = pageHeaderTag(source)
       expect(header, path).toContain('show-back')
-      expect(header, path).toContain('back-fallback="/more"')
+      const fallback = path === '/support' ? `:back-fallback="isSignedIn ? '/more' : '/'"` : 'back-fallback="/more"'
+      expect(header, path).toContain(fallback)
     }
   })
 })

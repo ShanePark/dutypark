@@ -49,6 +49,12 @@
     "en": "Loading…",
     "web": ["dashboard.labels.loadingName"]
   },
+  "dashboard.labels.noDutyInfo": {
+    "ko": "정보 없음",
+    "en": "No info",
+    "web": ["dashboard.labels.noDutyInfo"],
+    "ios": ["Home/home.noDutyInfo"]
+  },
   "dashboard.labels.noFriends": {
     "ko": "아직 친구가 없습니다.",
     "en": "No friends yet.",

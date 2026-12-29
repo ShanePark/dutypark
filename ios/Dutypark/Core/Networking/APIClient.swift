@@ -299,7 +299,7 @@ nonisolated final class APIClient: Sendable {
         do {
             return try decode(Response.self, from: data)
         } catch {
-            Self.logDecodeFailure(method: method, path: path, response: Response.self)
+            Self.logDecodeFailure(method: method, response: Response.self)
             throw error
         }
     }
@@ -333,7 +333,7 @@ nonisolated final class APIClient: Sendable {
         do {
             return try decode(Response.self, from: data)
         } catch {
-            Self.logDecodeFailure(method: method, path: path, response: Response.self)
+            Self.logDecodeFailure(method: method, response: Response.self)
             throw error
         }
     }
@@ -354,7 +354,7 @@ nonisolated final class APIClient: Sendable {
         do {
             return try decode(Response.self, from: data)
         } catch {
-            Self.logDecodeFailure(method: method, path: path, response: Response.self)
+            Self.logDecodeFailure(method: method, response: Response.self)
             throw error
         }
     }
@@ -774,12 +774,11 @@ nonisolated final class APIClient: Sendable {
 
     private static func logDecodeFailure<Response>(
         method: HTTPMethod,
-        path: String,
         response: Response.Type
     ) {
         #if DEBUG
         logger.error(
-            "Decode failed: \(method.rawValue, privacy: .public) \(path, privacy: .public) as \(String(describing: response), privacy: .public)"
+            "Decode failed: \(method.rawValue, privacy: .public) as \(String(describing: response), privacy: .public)"
         )
         #endif
     }

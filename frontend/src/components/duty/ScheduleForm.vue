@@ -31,7 +31,7 @@ export function endFollowingStart(
 </script>
 
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, useId } from 'vue'
 import { Check, Clock, X } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 import FileUploader from '@/components/common/FileUploader.vue'
@@ -96,14 +96,26 @@ const endDate = computed({
   },
 })
 
+// 00:00 may still be the first half of typing 00:30. Keep the native input mounted
+// through that intermediate value, then show the normal unspecified state on blur.
+const midnight = ref<'start' | 'end' | 'committed' | null>(null)
+
+function finishTimeInput() {
+  if (midnight.value) midnight.value = 'committed'
+}
+
 const startTime = computed({
-  get: () => extractTime(props.form.startDateTime),
-  set: (time: string | null) => setStart(startDate.value, time),
+  get: () => midnight.value === 'start' ? '00:00' : extractTime(props.form.startDateTime),
+  set: (time: string | null) => {
+    midnight.value = time === '00:00' ? 'start' : null
+    setStart(startDate.value, time)
+  },
 })
 
 const endTime = computed({
-  get: () => extractEndTime(props.form.endDateTime, props.form.startDateTime),
+  get: () => midnight.value === 'end' ? '00:00' : extractEndTime(props.form.endDateTime, props.form.startDateTime),
   set: (time: string | null) => {
+    midnight.value = time === '00:00' ? 'end' : null
     props.form.endDateTime = joinDateTime(endDate.value, time)
   },
 })
@@ -113,6 +125,7 @@ function addStartTime() {
 }
 
 function addEndTime() {
+  midnight.value = null
   // The default can have to move the end date itself, so it sets the whole end.
   props.form.endDateTime = defaultEndDateTime(props.form.startDateTime, endDate.value)
 }
@@ -142,6 +155,7 @@ watch(() => props.form.content, (content) => {
 })
 watch(() => [props.form.startDateTime, props.form.endDateTime], () => touch('range'))
 const showTitleInvalid = computed(() => showInvalid('title', isTitleMissing.value))
+const rangeErrorId = useId()
 const showTimeRangeInvalid = computed(() => showInvalid('range', isTimeRangeInvalid.value))
 
 function getSessionId() {
@@ -212,6 +226,7 @@ defineExpose({
         v-else
         v-model="startDate"
         :invalid="showTimeRangeInvalid"
+        :aria-describedby="showTimeRangeInvalid ? rangeErrorId : undefined"
         :aria-label="t('duty.schedule.fields.startDateTime')"
         class="schedule-form__date"
         @backdrop-dismiss="emit('date-picker-backdrop-dismiss')"
@@ -225,6 +240,8 @@ defineExpose({
             class="schedule-form__input schedule-form__time sm:px-3 sm:py-2 rounded-lg focus:ring-2 focus:ring-dp-accent form-control"
             :class="{ 'schedule-form__input--invalid': showTimeRangeInvalid }"
             :aria-invalid="showTimeRangeInvalid"
+            :aria-describedby="showTimeRangeInvalid ? rangeErrorId : undefined"
+            @blur="finishTimeInput"
           />
           <button
             type="button"
@@ -249,6 +266,7 @@ defineExpose({
         :range-start="startDate"
         :min="startDate"
         :invalid="showTimeRangeInvalid"
+        :aria-describedby="showTimeRangeInvalid ? rangeErrorId : undefined"
         :aria-label="t('duty.schedule.fields.endDateTime')"
         class="schedule-form__date"
         @backdrop-dismiss="emit('date-picker-backdrop-dismiss')"
@@ -262,6 +280,8 @@ defineExpose({
             class="schedule-form__input schedule-form__time sm:px-3 sm:py-2 rounded-lg focus:ring-2 focus:ring-dp-accent form-control"
             :class="{ 'schedule-form__input--invalid': showTimeRangeInvalid }"
             :aria-invalid="showTimeRangeInvalid"
+            :aria-describedby="showTimeRangeInvalid ? rangeErrorId : undefined"
+            @blur="finishTimeInput"
           />
           <button
             type="button"
@@ -283,6 +303,12 @@ defineExpose({
           <span>{{ t('duty.schedule.time.add') }}</span>
         </button>
       </div>
+      <p v-if="showTimeRangeInvalid" :id="rangeErrorId" role="alert" class="schedule-form__range-error col-start-2 -col-end-1 text-xs break-keep text-balance">
+        {{ t('duty.schedule.validation.endBeforeStart') }}
+      </p>
+      <p v-else-if="midnight" role="status" class="col-start-2 -col-end-1 text-xs break-keep text-balance text-dp-text-secondary">
+        {{ t('duty.schedule.time.midnightHint') }}
+      </p>
     </div>
 
     <div class="schedule-form__row schedule-form__row--top">
@@ -306,7 +332,7 @@ defineExpose({
       </div>
     </div>
 
-    <div class="schedule-form__row schedule-form__row--top">
+    <div class="schedule-form__row schedule-form__row--visibility schedule-form__row--top">
       <label class="schedule-form__label schedule-form__label--top text-sm text-dp-text-secondary">{{ t('duty.schedule.fields.visibility') }}</label>
       <div class="schedule-form__control grid grid-cols-4 gap-1 sm:gap-2">
         <button
@@ -434,6 +460,10 @@ defineExpose({
   min-width: 0;
 }
 
+.schedule-form__range-error {
+  color: color-mix(in srgb, var(--dp-danger) 70%, var(--dp-text-primary));
+}
+
 /* Label, date, time: start and end share this grid so their controls line up in columns. */
 .schedule-form__datetime {
   display: grid;
@@ -554,6 +584,22 @@ input.schedule-form__input,
     /* An end with no time to offer yet renders nothing; on its own row it would still cost a gap. */
     .schedule-form__datetime--locked-start .schedule-form__time-slot:empty {
       display: none;
+    }
+
+    .schedule-form:not(:lang(ko)) .schedule-form__row--visibility {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 0.375rem;
+    }
+
+    .schedule-form:not(:lang(ko)) .schedule-form__row--visibility .schedule-form__label {
+      padding-top: 0;
+      width: auto;
+    }
+  }
+
+  @container schedule-form (max-width: 14rem) {
+    .schedule-form__row--visibility .schedule-form__control {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 

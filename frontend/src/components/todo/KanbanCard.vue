@@ -75,6 +75,10 @@ const visibleTags = computed(() => {
 <template>
   <div
     class="kanban-card"
+    role="button"
+    tabindex="0"
+    :aria-label="todo.title"
+    @keydown.enter.space.prevent="emit('click')"
     @click="emit('click')"
   >
     <div class="kanban-card-header">
@@ -122,6 +126,11 @@ const visibleTags = computed(() => {
     box-shadow 0.15s ease,
     transform 0.15s ease;
   user-select: none;
+}
+
+.kanban-card:focus-visible {
+  outline: 2px solid var(--dp-accent);
+  outline-offset: -2px;
 }
 
 .kanban-card:hover {

@@ -1,17 +1,11 @@
 <script setup lang="ts">
-import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { policyApi } from '@/api/policy'
 import { useLocalizedResource } from '@/composables/useLocalizedResource'
-import { renderPolicyMarkdown } from '@/utils/policyMarkdown'
+import PolicyDocument from '@/components/common/PolicyDocument.vue'
 
 const { t } = useI18n()
 const { data: policy, isLoading, error } = useLocalizedResource(locale => policyApi.getPolicy('TERMS', locale))
-
-const renderedContent = computed(() => {
-  if (!policy.value?.content) return ''
-  return renderPolicyMarkdown(policy.value.content)
-})
 </script>
 
 <template>
@@ -24,12 +18,11 @@ const renderedContent = computed(() => {
           border: '1px solid var(--dp-border-default)',
         }"
       >
-        <h1 class="text-2xl font-bold mb-6 text-dp-text-primary">
+        <h1 class="text-2xl font-bold mb-2.5 text-dp-text-primary">
           {{ t('policy.terms.title') }}
         </h1>
 
-        <div v-if="policy" class="prose max-w-none text-dp-text-secondary" v-html="renderedContent">
-        </div>
+        <PolicyDocument v-if="policy" :policy="policy" />
 
         <div v-else-if="isLoading" class="flex flex-col items-center justify-center py-12">
           <div class="animate-spin rounded-full h-8 w-8 border-2 border-dp-accent-border border-t-transparent"></div>

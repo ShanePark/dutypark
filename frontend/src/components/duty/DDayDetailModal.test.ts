@@ -112,6 +112,20 @@ describe('DDayDetailModal', () => {
     expect(ddayDetailModalSource).toMatch(/class="m-hidden relative inline-flex h-6 w-11/)
   })
 
+  it('separates outlined deletion from the primary edit action on both layouts', () => {
+    const { root } = mountModal()
+    const actions = footer(root)
+    const buttons = findHostNodes(actions, node => node.type === 'button')
+    expect(buttons.map(button => hostText(button).trim())).toEqual([
+      'common.actions.delete', 'common.actions.close', 'duty.ddayDetail.edit',
+    ])
+    expect(classOf(buttons[0]!)).toContain('border-dp-danger-border')
+    expect(classOf(buttons[0]!)).not.toContain('m-btn-danger')
+    expect(classOf(buttons[2]!)).toContain('btn-primary')
+    expect(buttons[0]!.parent).not.toBe(buttons[2]!.parent)
+    expect(classOf(actions)).toContain('modal-actions-between')
+  })
+
   it('keeps edit and delete in the footer but drops the phone close', async () => {
     const { root } = mountModal({ canEdit: true })
     await nextTick()

@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { h } from 'vue'
+import { readFileSync } from 'node:fs'
 import { createHostWrapper, findHostNodes, hostText, mountHost, triggerHost } from '@/test/hostRenderer'
 
 vi.mock('vue-i18n', async () => {
@@ -17,7 +18,7 @@ const types = [
   { id: null, name: '휴무', color: '#aabbcc' },
 ]
 
-function mountBar(isMyCalendar: boolean, batchEditMode = true, isCalendarMonthLoaded = true) {
+function mountBar(isMyCalendar: boolean, batchEditMode = true, isCalendarMonthLoaded = true, isOtherDutyActive = false) {
   const selected: Array<number | null> = []
   const mounted = mountHost(createHostWrapper(() => h(DutyTypesBar, {
     batchEditMode,
@@ -32,8 +33,8 @@ function mountBar(isMyCalendar: boolean, batchEditMode = true, isCalendarMonthLo
     isCalendarMonthLoaded,
     canEdit: true,
     canEditMyCalendar: isMyCalendar,
-    otherDutyCount: 0,
-    isOtherDutyActive: false,
+    otherDutyCount: isOtherDutyActive ? 1 : 0,
+    isOtherDutyActive,
     teamHasDutyBatchTemplate: false,
     onQuickDutyChange: (id: number | null) => selected.push(id),
   })))
@@ -42,7 +43,41 @@ function mountBar(isMyCalendar: boolean, batchEditMode = true, isCalendarMonthLo
   return { ...mounted, buttons, selected }
 }
 
+describe('duty comparison', () => {
+  it.each([false, true])('names the icon button on mobile when active is %s', active => {
+    const mounted = mountBar(true, false, true, active)
+    const buttons = findHostNodes(mounted.root, node => node.type === 'button'
+      && hostText(node).includes('duty.typesBar.compare'))
+    expect(buttons.map(button => button.props['aria-label'])).toEqual(['duty.typesBar.compare'])
+    mounted.app.unmount()
+  })
+})
+
 describe('duty quick input abbreviations', () => {
+  it('places the exit action beside the status and keeps the immediate update hint below', () => {
+    const mounted = mountBar(true)
+    const [exit] = findHostNodes(mounted.root, node => node.type === 'button'
+      && hostText(node).includes('duty.typesBar.exitEditMode'))
+    const row = exit!.parent!
+    expect(hostText(row)).toContain('duty.typesBar.editModeActive')
+    expect(hostText(row)).not.toContain('duty.typesBar.editModeDescription')
+    expect(hostText(row.parent!)).toContain('duty.typesBar.editModeDescription')
+    mounted.app.unmount()
+  })
+
+  it('provides at least 44px targets for navigation and immediate duty changes', () => {
+    const mounted = mountBar(true)
+    const arrows = findHostNodes(mounted.root, node =>
+      ['duty.typesBar.prevDay', 'duty.typesBar.nextDay'].includes(String(node.props['aria-label'])))
+    expect(arrows).toHaveLength(2)
+    for (const arrow of arrows) expect(arrow.props.class).toContain('size-11')
+    const styles = readFileSync('src/style.css', 'utf8')
+    const quick = styles.match(/\.duty-quick-btn-inner\s*\{([^}]+)\}/)?.[1]
+    expect(quick).toContain('min-height: 46px')
+    expect(quick).toContain('min-width: 46px')
+    mounted.app.unmount()
+  })
+
   it('shows abbreviations for the owner while preserving full accessible names and IDs', () => {
     const mounted = mountBar(true)
     expect(hostText(mounted.root)).toContain('9월 1일')

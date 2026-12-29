@@ -99,9 +99,8 @@ function moveTo(id: number | null) {
   router.push(`/duty/${id}`)
 }
 
-/** The duty slot always renders, so a friend without a duty gets a dash instead of an empty line. */
 function dutyLabel(friend: DashboardFriendDetail) {
-  if (!friend.duty) return '-'
+  if (!friend.duty) return t('dashboard.labels.noDutyInfo')
   return friend.duty.dutyType || t('dashboard.labels.offDuty')
 }
 
@@ -366,6 +365,7 @@ watch(
           <span class="dashboard-friend-card__team truncate" :title="friend.member.team || undefined">{{ friend.member.team }}</span>
           <span
             class="dashboard-friend-card__duty truncate"
+            :class="{ 'dashboard-friend-card__duty--missing': !friend.duty }"
             :style="friend.duty ? {
               backgroundColor: friend.duty.dutyColor || 'var(--dp-duty-fallback)',
               color: isLightColor(friend.duty.dutyColor) ? 'var(--dp-text-on-light)' : 'var(--dp-text-on-dark)'
@@ -487,8 +487,19 @@ watch(
   font-size: 0.8125rem;
   font-weight: 600;
   line-height: 1.375rem;
-  color: var(--dp-text-muted);
   text-align: center;
+}
+
+.dashboard-friend-card__duty--missing {
+  padding-inline: 0.125rem;
+  color: var(--dp-text-secondary);
+  font-weight: 500;
+}
+
+@media (max-width: 349px) {
+  .dashboard-friend-card__duty--missing {
+    font-size: 0.75rem;
+  }
 }
 
 @media (hover: hover) and (pointer: fine) {

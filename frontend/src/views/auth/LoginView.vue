@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, onMounted } from 'vue'
+import { computed, ref, onMounted, nextTick } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/stores/auth'
@@ -31,6 +31,11 @@ const { activeAttempt, isAttemptPending, startAttempt, finishAttempt } = useLogi
 
 const email = ref('')
 const password = ref('')
+const emailInput = ref<HTMLInputElement | null>(null)
+const passwordInput = ref<HTMLInputElement | null>(null)
+const submitted = ref(false)
+const emailMissing = computed(() => submitted.value && !email.value.trim())
+const passwordMissing = computed(() => submitted.value && !password.value.trim())
 const rememberMe = ref(false)
 const isLoading = computed(() => activeAttempt.value === 'PASSWORD')
 const isKakaoLoading = computed(() => activeAttempt.value === 'KAKAO')
@@ -79,6 +84,14 @@ async function handleLogin() {
   remainingAttempts.value = null
 
   try {
+    submitted.value = true
+    if (emailMissing.value || passwordMissing.value) {
+      const firstMissing = emailMissing.value ? emailInput : passwordInput
+      await nextTick()
+      firstMissing.value?.focus()
+      return
+    }
+
     await authStore.login({
       email: email.value,
       password: password.value,
@@ -203,13 +216,17 @@ async function handleAppleRetry() {
       </div>
 
       <div class="rounded-2xl shadow-sm p-8 bg-dp-bg-card border border-dp-border-primary">
-        <form @submit.prevent="handleLogin" class="space-y-5">
+        <form novalidate @submit.prevent="handleLogin" class="space-y-5">
           <div>
             <label for="email" class="block text-sm font-medium mb-2 text-dp-text-secondary">
               {{ t('auth.login.emailLabel') }}
             </label>
             <input
               id="email"
+              ref="emailInput"
+              required
+              :aria-invalid="emailMissing"
+              :aria-describedby="emailMissing ? 'email-error' : undefined"
               v-model="email"
               type="text"
               autocomplete="email"
@@ -221,6 +238,9 @@ async function handleAppleRetry() {
               }"
               :placeholder="t('auth.login.emailPlaceholder')"
             />
+            <p v-if="emailMissing" id="email-error" role="alert" class="mt-1 text-sm text-dp-danger">
+              {{ t('auth.login.error.emailRequired') }}
+            </p>
             <div class="flex items-center mt-3">
               <input
                 id="rememberMe"
@@ -240,6 +260,9 @@ async function handleAppleRetry() {
             </label>
             <input
               id="password"
+              ref="passwordInput"
+              :aria-invalid="passwordMissing"
+              :aria-describedby="passwordMissing ? 'password-error' : undefined"
               v-model="password"
               type="password"
               required
@@ -253,6 +276,9 @@ async function handleAppleRetry() {
               }"
               :placeholder="t('auth.login.passwordPlaceholder')"
             />
+            <p v-if="passwordMissing" id="password-error" role="alert" class="mt-1 text-sm text-dp-danger">
+              {{ t('auth.login.error.passwordRequired') }}
+            </p>
           </div>
 
           <div v-if="error" class="text-sm p-3 rounded-xl border" :class="remainingAttempts !== null && remainingAttempts <= 1 ? 'text-dp-warning bg-dp-warning-soft border-dp-warning-border' : 'text-dp-danger bg-dp-danger-soft border-dp-danger-border'">
@@ -364,30 +390,28 @@ async function handleAppleRetry() {
         </form>
       </div>
 
-      <div class="text-center mt-6">
-        <router-link to="/" class="text-sm transition text-dp-text-muted">
+      <div class="text-center mt-3">
+        <router-link to="/" class="inline-flex min-h-11 items-center px-2 text-sm transition text-dp-text-muted">
           {{ t('common.navigation.backHome') }}
         </router-link>
       </div>
 
-      <div class="text-center mt-4">
+      <div class="flex flex-wrap justify-center pb-4">
         <button
           type="button"
-          class="text-xs transition hover:underline text-dp-text-muted"
+          class="inline-flex min-h-11 items-center px-2 text-xs transition hover:underline text-dp-text-muted"
           @click="policyModal = 'terms'"
         >
           {{ t('policy.terms.title') }}
         </button>
-        <span class="mx-2 text-xs text-dp-text-muted">|</span>
         <button
           type="button"
-          class="text-xs transition hover:underline text-dp-text-muted"
+          class="inline-flex min-h-11 items-center px-2 text-xs transition hover:underline text-dp-text-muted"
           @click="policyModal = 'privacy'"
         >
           {{ t('policy.privacy.title') }}
         </button>
-        <span class="mx-2 text-xs text-dp-text-muted">|</span>
-        <router-link to="/support" class="text-xs transition hover:underline text-dp-text-muted">
+        <router-link to="/support" class="inline-flex min-h-11 items-center px-2 text-xs transition hover:underline text-dp-text-muted">
           {{ t('header.menu.support') }}
         </router-link>
       </div>

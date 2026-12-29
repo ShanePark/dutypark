@@ -59,6 +59,10 @@ npm run dev
 
 The web app runs at [http://localhost:5173](http://localhost:5173) and proxies API requests to the backend at `http://localhost:8080`.
 
+## Deployment
+
+Before deploying from `stage` or `main`, [configure the SSH host key and update the server templates](docs/deployment-security.md).
+
 ## License
 
 [MIT](LICENSE)

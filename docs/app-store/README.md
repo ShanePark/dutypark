@@ -128,11 +128,8 @@ missing exported files fail without writing a partial set. `more.png` is kept
 as a raw capture, while the checked-in six-screen manifests intentionally omit
 it from the App Store submission set.
 
-The example manifests are minimal one-screen compositions that use the current
-raw captures and generated artwork. Copy one when starting a new locale or
-layout, then replace its input, output, and localized copy. The local smoke test
-checks the output dimensions, opaque pixels, safe-area text placement, and
-explicit failure for missing generated assets:
+The local smoke test checks the output dimensions, opaque pixels, safe-area text
+placement, and explicit failure for missing generated assets:
 
 ```sh
 scripts/test-compose-app-store-screenshots.sh

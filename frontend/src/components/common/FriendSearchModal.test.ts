@@ -1,7 +1,18 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import { defineComponent, h, nextTick, reactive } from 'vue'
+import { createHostWrapper, hostText, mountHost } from '@/test/hostRenderer'
+import FriendSearchModal from './FriendSearchModal.vue'
 import friendSearchModal from './FriendSearchModal.vue?raw'
 import friendsView from '@/views/member/FriendsView.vue?raw'
 import dashboardView from '@/views/dashboard/DashboardView.vue?raw'
+
+vi.mock('vue-i18n', async (original) => ({
+  ...await original<typeof import('vue-i18n')>(),
+  useI18n: () => ({ t: (key: string) => key }),
+}))
+vi.mock('./BaseModal.vue', () => ({
+  default: defineComponent({ setup: (_, { slots }) => () => h('dialog', slots.default?.()) }),
+}))
 
 const styleStart = friendSearchModal.indexOf('<style')
 const template = friendSearchModal.slice(friendSearchModal.indexOf('<template>'), styleStart > -1 ? styleStart : friendSearchModal.length)
@@ -14,12 +25,40 @@ function ruleFor(selector: string) {
   return style.slice(start, end)
 }
 
-// The empty message describes the last search that ran, not the live field.
+// An edited field must not describe the results of an earlier search.
 describe('FriendSearchModal empty state', () => {
+  it('hides stale results, actions and pager after edits, including when the old search arrives late', async () => {
+    const state = reactive({
+      isOpen: true, keyword: 'Lee', searchedKeyword: 'Lee', loading: false,
+      results: [{ id: 1, name: 'Lee', team: null, teamId: null }],
+      currentPage: 0, totalPages: 2, totalElements: 6,
+    })
+    const { root, app } = mountHost(createHostWrapper(() => h(FriendSearchModal, state)))
+    try {
+      expect(hostText(root)).toContain('friendSearchModal.requestFriend')
+      state.keyword = ''
+      await nextTick()
+      expect(hostText(root)).not.toContain('friendSearchModal.requestFriend')
+      expect(hostText(root)).not.toContain('friendSearchModal.resultsSummary')
+      state.loading = true
+      state.keyword = 'Kim'
+      await nextTick()
+      state.loading = false
+      await nextTick()
+      expect(hostText(root)).not.toContain('Lee')
+      expect(hostText(root)).toContain('friendSearchModal.emptyWithoutKeyword')
+      state.searchedKeyword = 'Kim'
+      state.results = []
+      await nextTick()
+      expect(hostText(root)).toContain('friendSearchModal.emptyWithKeyword')
+    } finally {
+      app.unmount()
+    }
+  })
   it('reports no matches only after a submitted search', () => {
     expect(friendSearchModal).toContain('searchedKeyword: string | null')
     expect(template).toContain(
-      "searchedKeyword !== null ? t('friendSearchModal.emptyWithKeyword') : t('friendSearchModal.emptyWithoutKeyword')",
+      "isCurrentSearch ? t('friendSearchModal.emptyWithKeyword') : t('friendSearchModal.emptyWithoutKeyword')",
     )
     expect(template).not.toContain("keyword.trim() ? t('friendSearchModal.emptyWithKeyword')")
   })

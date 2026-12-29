@@ -78,9 +78,44 @@ nonisolated enum DPDateFieldHapticPolicy {
 
     static func monthNavigation(
         from: DatePickerMonth,
-        to: DatePickerMonth
+        to: DatePickerMonth,
+        viaPicker: Bool = false
     ) -> DPHapticKind? {
-        from == to ? nil : .routine
+        guard from != to else { return nil }
+        return viaPicker ? .selection : .routine
+    }
+}
+
+/// The year menu moves with the visible month. A partial year remains reachable even if
+/// the month currently on screen would be outside its bounds.
+nonisolated struct DPDateFieldNavigation {
+    private let first: DatePickerMonth
+    private let last: DatePickerMonth
+
+    init(mode: DPDateFieldMode, minimum: DateOnly?, maximum: DateOnly?) {
+        let lower = DPDateFieldPolicy.lowerBound(mode: mode, minimum: minimum)
+        let years = DatePickerGridLogic.supportedYears
+        first = lower.flatMap(DatePickerGridLogic.month(of:)) ?? DatePickerMonth(year: years.lowerBound, month: 1)
+        last = maximum.flatMap(DatePickerGridLogic.month(of:)) ?? DatePickerMonth(year: years.upperBound, month: 12)
+    }
+
+    func years(around year: Int) -> Range<Int> {
+        let start = max(first.year, year - 50)
+        let end = min(last.year, year + 50)
+        return start..<max(start, end + 1)
+    }
+
+    func months(in year: Int) -> Range<Int> {
+        guard year >= first.year, year <= last.year else { return 0..<0 }
+        let start = year == first.year ? first.month : 1
+        let end = year == last.year ? last.month : 12
+        return start..<max(start, end + 1)
+    }
+
+    func destination(year: Int, preferredMonth: Int) -> DatePickerMonth? {
+        let options = months(in: year)
+        guard let lower = options.first, let upper = options.last else { return nil }
+        return DatePickerMonth(year: year, month: min(max(preferredMonth, lower), upper))
     }
 }
 
@@ -91,10 +126,14 @@ nonisolated enum DPDateFieldLayout {
     /// to square while six weeks still fit an iPhone 13 mini.
     static let dayCellHeight: CGFloat = 36
     static let weekdayHeaderHeight: CGFloat = 22
-    static let headerControlSize: CGFloat = 32
+    static let headerControlSize: CGFloat = 44
     /// `DPSize.minimumTouchTarget`: the footer draws the house button styles.
     static let footerActionHeight: CGFloat = 44
-    static let footerSummaryHeight: CGFloat = 34
+    /// The title and value lines with `footerSummarySpacing` between them.
+    static let footerSummaryHeight: CGFloat = 36
+    static let footerSummarySpacing: CGFloat = 2
+    /// `DPSpacing.compact`, between the start and end, the duration and the buttons.
+    static let footerGroupSpacing: CGFloat = 12
     /// The duration chip: a 12-point line plus the padding that makes it a capsule.
     static let footerDurationHeight: CGFloat = 21
     /// `DPRadius.standard`.
@@ -145,11 +184,12 @@ nonisolated enum DPDateFieldLayout {
             + contentSpacing
             + monthGridHeight(dayHeight: dayHeight, headerHeight: headerHeight)
         guard includesFooter else { return height }
-        height += contentSpacing * 2
+        // The panel pads all three sections independently and separates them with dividers.
+        height += contentSpacing * 3 + 2
             + footerSummaryHeight
             + footerDurationHeight
             + footerActionHeight
-            + contentSpacing
+            + footerGroupSpacing * 2
         return height
     }
 }
@@ -210,14 +250,12 @@ nonisolated enum DPDateFieldPolicy {
         minimum: DateOnly?
     ) -> Bool {
         let bound = lowerBound(mode: mode, minimum: minimum)
-        guard DatePickerGridLogic.isValidDay(bound) else { return true }
         guard let previous = DatePickerGridLogic.addingDays(-1, to: DatePickerGridLogic.firstDay(of: month))
         else { return false }
         return !DatePickerGridLogic.isDisabled(previous, minimum: bound)
     }
 
     static func canGoToNextMonth(from month: DatePickerMonth, maximum: DateOnly?) -> Bool {
-        guard DatePickerGridLogic.isValidDay(maximum) else { return true }
         guard let next = DatePickerGridLogic.addingMonths(1, to: DatePickerGridLogic.firstDay(of: month))
         else { return false }
         return !DatePickerGridLogic.isDisabled(next, maximum: maximum)
@@ -387,7 +425,7 @@ nonisolated enum DPDateFieldPolicy {
 }
 
 /// The component's own keys are namespaced `datePicker.*`. Strings the app already has, such as
-/// "Today", "Cancel" and "OK", are reused rather than duplicated.
+/// "Today" and "Cancel", are reused rather than duplicated.
 nonisolated enum DPDateFieldLocalization {
     static let table = "Calendar"
 
@@ -425,11 +463,55 @@ nonisolated enum DPDateFieldLocalization {
     }
 }
 
-/// The app's date-selection control, mirrored from
-/// `frontend/src/components/common/DatePickerField.vue`.
-///
-/// The calendar expands inline, not in a popover or a sheet: a field can already sit inside a
-/// modal, and another layer's backdrop tap would close the editor rather than the calendar.
+/// The calendar month picker and date fields use the same list and year format.
+@MainActor
+enum DPDateFieldMenu {
+    static func year(
+        selection: Binding<Int>,
+        navigation: DPDateFieldNavigation = DPDateFieldNavigation(mode: .single, minimum: nil, maximum: nil),
+        locale: Locale = AppLocalization.locale,
+        headerControlHeight: CGFloat = DPSize.minimumTouchTarget
+    ) -> some View {
+        DPDateFieldYearMenu(
+            selection: selection,
+            options: navigation.years(around: selection.wrappedValue),
+            locale: locale,
+            headerControlHeight: headerControlHeight
+        )
+    }
+
+    static func menu(
+        locale: Locale,
+        headerControlHeight: CGFloat,
+        key: String,
+        options: Range<Int>,
+        selection: Binding<Int>,
+        label: @escaping (Int) -> String
+    ) -> some View {
+        let title = DPDateFieldLocalization.text(key, locale: locale)
+        let current = label(selection.wrappedValue)
+        return Menu {
+            Picker(title, selection: selection) {
+                ForEach(options, id: \.self) { option in
+                    Text(verbatim: label(option)).tag(option)
+                }
+            }
+        } label: {
+            DPDateFieldMenuLabel(
+                title: current,
+                showsChevron: options.count > 1,
+                height: headerControlHeight
+            )
+        }
+        .buttonStyle(.plain)
+        .disabled(options.count < 2)
+        .accessibilityLabel(title)
+        .accessibilityValue(current)
+    }
+}
+
+/// Single dates expand inline. Ranges keep their staged end and actions in a dedicated panel
+/// so dismissing the picker never dismisses the schedule editor.
 struct DPDateField<Accessory: View>: View {
     @Binding private var value: DateOnly
     private let fieldName: String
@@ -532,12 +614,15 @@ struct DPDateField<Accessory: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: DPSpacing.small) {
             collapsedRow
-            if isExpanded, !isReadOnly {
+            if isExpanded, !isReadOnly, !isRange {
                 calendar
                     // Negative padding widens the calendar over the row's label column without
                     // changing the width this field reports, so nothing around it moves.
                     .padding(.leading, -max(0, calendarLeadingBleed))
             }
+        }
+        .fullScreenCover(isPresented: rangePresentation) {
+            rangePanel
         }
         .onChange(of: isReadOnly) { _, locked in
             if locked { collapse(emitFeedback: false) }
@@ -698,13 +783,33 @@ struct DPDateField<Accessory: View>: View {
 
     // MARK: - The calendar
 
+    private var rangePresentation: Binding<Bool> {
+        Binding(
+            get: { isRange && isExpanded && !isReadOnly },
+            set: { presented in
+                if !presented, isRange, isExpanded { collapse(emitFeedback: false) }
+            }
+        )
+    }
+
+    private var rangePanel: some View {
+        DPModalOverlay(maximumContentWidth: 376, onDismiss: { collapse(emitFeedback: false) }) { size in
+            DPModalPanel(maximumPanelHeight: size.height) {
+                header.padding(DPSpacing.small)
+            } content: {
+                grid.padding(DPSpacing.small)
+            } footer: {
+                footer.padding(DPSpacing.small)
+            }
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel(DPDateFieldLocalization.dialogLabel(isRange: true, locale: locale))
+        }
+    }
+
     private var calendar: some View {
         VStack(spacing: DPSpacing.small) {
             header
             grid
-            if isRange {
-                footer
-            }
         }
         .padding(DPSpacing.small)
         .background(DPColor.backgroundCard)
@@ -714,45 +819,67 @@ struct DPDateField<Accessory: View>: View {
                 .strokeBorder(DPColor.borderPrimary, lineWidth: DPChrome.borderWidth)
         }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel(DPDateFieldLocalization.dialogLabel(isRange: isRange, locale: locale))
+        .accessibilityLabel(DPDateFieldLocalization.dialogLabel(isRange: false, locale: locale))
     }
 
+    private var headerControlHeight: CGFloat { max(DPSize.minimumTouchTarget, headerControlSize) }
+
     private var header: some View {
-        HStack(spacing: DPSpacing.extraSmall) {
-            Text(DatePickerGridLogic.monthLabel(
-                year: visibleMonth.year,
-                month: visibleMonth.month,
-                locale: locale
-            ))
-                .font(DPFont.bold(size: DPDateFieldLayout.monthTitleFontSize, relativeTo: .subheadline))
-                .foregroundStyle(DPColor.textPrimary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-
-            Spacer(minLength: 0)
-
-            Button {
-                goToToday()
-            } label: {
-                Text(DPDateFieldLocalization.text("calendar.today", locale: locale))
-                    .font(DPFont.bold(size: DPDateFieldLayout.todayFontSize, relativeTo: .caption))
-                    .foregroundStyle(DPColor.accent)
-                    .padding(.horizontal, DPSpacing.small)
-                    .frame(height: headerControlSize)
-                    .background(DPColor.accentSoft)
-                    .clipShape(Capsule())
-                    .contentShape(Rectangle())
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 0) {
+                monthNavigation
+                Spacer(minLength: DPSpacing.small)
+                todayButton
             }
-            .buttonStyle(.plain)
-            .disabled(!canGoToToday)
-            .opacity(canGoToToday ? 1 : DPChrome.disabledOpacity)
-            .accessibilityLabel(DPDateFieldLocalization.text(
-                isRange ? "datePicker.goToToday" : "calendar.today",
-                locale: locale
-            ))
-            .accessibilityIdentifier(accessibilityIdentifier.map { "\($0).today" } ?? "")
+            VStack(alignment: .trailing, spacing: 0) {
+                monthNavigation.frame(maxWidth: .infinity)
+                todayButton
+            }
+        }
+    }
 
+    private var monthNavigation: some View {
+        let navigation = DPDateFieldNavigation(mode: mode, minimum: minimum, maximum: maximum)
+        let yearMenu = DPDateFieldMenu.year(
+            selection: Binding(
+                get: { visibleMonth.year },
+                set: { year in
+                    if let month = navigation.destination(year: year, preferredMonth: visibleMonth.month) {
+                        move(to: month, viaPicker: true)
+                    }
+                }
+            ),
+            navigation: navigation,
+            locale: locale,
+            headerControlHeight: headerControlHeight
+        )
+        let months = navigation.months(in: visibleMonth.year)
+        let monthMenu = DPDateFieldMenu.menu(
+            locale: locale,
+            headerControlHeight: headerControlHeight,
+            key: "datePicker.chooseMonth",
+            options: months,
+            selection: Binding(
+                get: { visibleMonth.month },
+                set: { month in
+                    guard months.contains(month) else { return }
+                    move(to: DatePickerMonth(year: visibleMonth.year, month: month), viaPicker: true)
+                }
+            )
+        ) { month in
+            let date = CalendarDateSupport.calendar.date(from: DateComponents(year: visibleMonth.year, month: month, day: 1))
+            return date?.formatted(.dateTime.month(.abbreviated).locale(locale)) ?? String(month)
+        }
+
+        return HStack(spacing: 0) {
             monthStep(symbol: "chevron.left", labelKey: "datePicker.previousMonth", isEnabled: canGoToPreviousMonth, delta: -1)
+            if locale.language.languageCode?.identifier == "ko" {
+                yearMenu
+                monthMenu
+            } else {
+                monthMenu
+                yearMenu
+            }
             monthStep(symbol: "chevron.right", labelKey: "datePicker.nextMonth", isEnabled: canGoToNextMonth, delta: 1)
         }
     }
@@ -764,13 +891,38 @@ struct DPDateField<Accessory: View>: View {
             Image(systemName: symbol)
                 .font(.system(size: DPDateFieldLayout.navigationIconSize, weight: .semibold))
                 .foregroundStyle(DPColor.textSecondary)
-                .frame(width: headerControlSize, height: headerControlSize)
+                .frame(width: DPSize.minimumTouchTarget, height: headerControlHeight)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .disabled(!isEnabled)
         .opacity(isEnabled ? 1 : DPChrome.disabledOpacity)
         .accessibilityLabel(DPDateFieldLocalization.text(labelKey, locale: locale))
+    }
+
+    private var todayButton: some View {
+        Button {
+            goToToday()
+        } label: {
+            Text(DPDateFieldLocalization.text("calendar.today", locale: locale))
+                .font(DPFont.bold(size: DPDateFieldLayout.todayFontSize, relativeTo: .caption))
+                .foregroundStyle(DPColor.accent)
+                .lineLimit(1)
+                .padding(.horizontal, DPSpacing.small)
+                .padding(.vertical, DPSpacing.extraSmall)
+                .frame(minWidth: DPSize.minimumTouchTarget)
+                .background(DPColor.accentSoft, in: Capsule())
+                .frame(minHeight: headerControlHeight)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(!canGoToToday)
+        .opacity(canGoToToday ? 1 : DPChrome.disabledOpacity)
+        .accessibilityLabel(DPDateFieldLocalization.text(
+            isRange ? "datePicker.goToToday" : "calendar.today",
+            locale: locale
+        ))
+        .accessibilityIdentifier(accessibilityIdentifier.map { "\($0).today" } ?? "")
     }
 
     private var grid: some View {
@@ -854,7 +1006,7 @@ struct DPDateField<Accessory: View>: View {
     // MARK: - The range footer
 
     private var footer: some View {
-        VStack(spacing: DPSpacing.extraSmall) {
+        VStack(spacing: DPDateFieldLayout.footerGroupSpacing) {
             HStack(spacing: DPSpacing.extraSmall) {
                 summaryLeg(
                     title: DPDateFieldLocalization.text("calendar.schedule.start", locale: locale),
@@ -886,9 +1038,10 @@ struct DPDateField<Accessory: View>: View {
 
             HStack(spacing: DPSpacing.small) {
                 Button {
-                    collapse()
+                    collapse(emitFeedback: false)
                 } label: {
                     Text(DPDateFieldLocalization.text("calendar.cancel", locale: locale))
+                        .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(DPOutlineButtonStyle())
                 .frame(maxWidth: .infinity)
@@ -896,23 +1049,18 @@ struct DPDateField<Accessory: View>: View {
                 Button {
                     confirm()
                 } label: {
-                    Text(DPDateFieldLocalization.text("calendar.ok", locale: locale))
+                    Text(DPDateFieldLocalization.text("datePicker.applyRange", locale: locale))
+                        .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(DPPrimaryButtonStyle())
                 .frame(maxWidth: .infinity)
                 .disabled(!canConfirm)
             }
         }
-        .padding(.top, DPSpacing.small)
-        .overlay(alignment: .top) {
-            Rectangle()
-                .fill(DPColor.borderPrimary)
-                .frame(height: DPChrome.borderWidth)
-        }
     }
 
     private func summaryLeg(title: String, value: String, isEmpty: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: DPDateFieldLayout.footerSummarySpacing) {
             Text(title)
                 .font(DPFont.bold(size: DPDateFieldLayout.summaryLabelFontSize, relativeTo: .caption2))
                 .foregroundStyle(DPColor.textMuted)
@@ -1051,10 +1199,17 @@ struct DPDateField<Accessory: View>: View {
 
     private func confirm() {
         guard let stagedDay, canConfirm else { return }
-        let didChange = value != stagedDay
-        value = stagedDay
-        if didChange { DPHapticCenter.shared.emit(.selection) }
+        // The selection already ticked when staged. Both footer buttons own their press feedback.
+        if value != stagedDay { value = stagedDay }
         collapse(emitFeedback: false)
+    }
+
+    private func move(to month: DatePickerMonth, viaPicker: Bool = false) {
+        guard let feedback = DPDateFieldHapticPolicy.monthNavigation(
+            from: visibleMonth, to: month, viaPicker: viaPicker
+        ) else { return }
+        visibleMonth = month
+        DPHapticCenter.shared.emit(feedback)
     }
 
     private func shiftMonth(_ delta: Int) {
@@ -1064,9 +1219,7 @@ struct DPDateField<Accessory: View>: View {
         ),
             let month = DatePickerGridLogic.month(of: moved)
         else { return }
-        guard DPDateFieldHapticPolicy.monthNavigation(from: visibleMonth, to: month) != nil else { return }
-        visibleMonth = month
-        DPHapticCenter.shared.emit(.routine)
+        move(to: month)
     }
 
     private func goToToday() {
@@ -1080,9 +1233,7 @@ struct DPDateField<Accessory: View>: View {
             break
         }
         guard let month = DatePickerGridLogic.month(of: DatePickerGridLogic.day(from: today)) else { return }
-        guard DPDateFieldHapticPolicy.monthNavigation(from: visibleMonth, to: month) != nil else { return }
-        visibleMonth = month
-        DPHapticCenter.shared.emit(.routine)
+        move(to: month)
     }
 }
 

@@ -202,11 +202,31 @@ nonisolated enum CalendarDayOpenPolicy {
 nonisolated enum CalendarComparedDutyRows {
     static let chipHeight: CGFloat = 17
 
-    static func rows(for days: [[ComparedDuty]]) -> [[ComparedDuty?]] {
-        let members = Set(days.flatMap { $0.map(\.memberID) }).sorted()
-        return days.map { duties in
-            members.map { member in duties.first { $0.memberID == member } }
+    static func rows(for days: [[ComparedDuty]], selection: [MemberID]) -> [[ComparedDuty?]] {
+        days.map { duties in
+            selection.map { member in duties.first { $0.memberID == member } }
         }
+    }
+}
+
+private struct ComparisonNumber: View {
+    let number: Int
+    var compact = false
+
+    private var color: Color {
+        switch number {
+        case 1: Color(red: 34 / 255, green: 87 / 255, blue: 169 / 255)
+        case 2: Color(red: 0, green: 105 / 255, blue: 98 / 255)
+        default: Color(red: 111 / 255, green: 67 / 255, blue: 156 / 255)
+        }
+    }
+
+    var body: some View {
+        Text(verbatim: String(number))
+            .font(.system(size: compact ? 9 : 12, weight: .bold))
+            .foregroundStyle(.white)
+            .frame(width: compact ? 13 : 18, height: compact ? 13 : 18)
+            .background(color, in: Circle())
     }
 }
 
@@ -502,7 +522,7 @@ struct CalendarView: View {
                     selectedYear: model.year,
                     selectedMonth: model.month,
                     availableHeight: availableSize.height,
-                    labels: CalendarMonthPickerLabels.labels(month: model.month),
+                    labels: CalendarMonthPickerLabels.labels,
                     identifierPrefix: "calendar.monthPicker",
                     onDismissabilityChange: { monthPickerCanDismiss = $0 },
                     onSelect: { year, month in
@@ -619,6 +639,9 @@ struct CalendarView: View {
                         }
                         if showsDutyToolbar {
                             dutyToolbar
+                        }
+                        if !model.isQuickDutyEditing && !model.comparedMemberIDs.isEmpty {
+                            comparisonLegend
                         }
                         swipeableCalendarGrid
                         if !model.isQuickDutyEditing {
@@ -1056,6 +1079,26 @@ struct CalendarView: View {
         }
     }
 
+    private var comparisonLegend: some View {
+        HStack(spacing: DPSpacing.extraSmall) {
+            ForEach(Array(model.comparedMemberIDs.enumerated()), id: \.element) { index, id in
+                let name = model.me?.id == id ? model.me?.name : model.friends.first { $0.id == id }?.name
+                HStack(spacing: DPSpacing.extraSmall) {
+                    ComparisonNumber(number: index + 1)
+                    Text(verbatim: name ?? "")
+                        .font(DPTypography.label)
+                        .foregroundStyle(DPColor.textPrimary)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.8)
+                }
+                .frame(maxWidth: .infinity)
+                .accessibilityElement(children: .combine)
+            }
+        }
+        .padding(DPSpacing.small)
+        .background(DPColor.backgroundSecondary, in: RoundedRectangle(cornerRadius: DPRadius.standard))
+    }
+
     private var showsDutyToolbar: Bool {
         CalendarMainLayout.shouldShowDutyToolbar(
             hasDutySummary: model.days.contains { $0.duty?.month == model.month },
@@ -1115,6 +1158,10 @@ struct CalendarView: View {
     private var quickDutyPanel: some View {
         VStack(alignment: .leading, spacing: DPSpacing.small) {
             editModeHeader
+            Text("calendar.duty.quick.description", tableName: "Calendar")
+                .font(DPTypography.caption)
+                .foregroundStyle(DPColor.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
             Divider().overlay(DPColor.warningBorder)
             quickDutyBar
         }
@@ -1136,16 +1183,12 @@ struct CalendarView: View {
                         .stroke(DPColor.warningBorder, lineWidth: DPChrome.borderWidth)
                 }
 
-            VStack(alignment: .leading, spacing: 1) {
-                Text(CalendarLocalization.text("calendar.duty.quick.start"))
-                    .font(DPFont.bold(size: 13, relativeTo: .subheadline))
-                    .foregroundStyle(DPColor.textPrimary)
-                Text("calendar.duty.quick.description", tableName: "Calendar")
-                    .font(DPTypography.caption)
-                    .foregroundStyle(DPColor.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            Text(CalendarLocalization.text("calendar.duty.quick.active"))
+                .font(DPFont.bold(size: 13, relativeTo: .subheadline))
+                .foregroundStyle(DPColor.textPrimary)
+                .minimumScaleFactor(0.8)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
 
             DPIconActionButton(
                 systemImage: "xmark",
@@ -1155,6 +1198,7 @@ struct CalendarView: View {
             ) {
                 model.setQuickDutyEditing(false, emitFeedback: false)
             }
+            .fixedSize()
             .padding(.trailing, -DPIconActionMetrics.touchPadding)
             .accessibilityIdentifier("calendar.duty.quick.exit")
         }
@@ -1196,11 +1240,7 @@ struct CalendarView: View {
     private var quickDutyBar: some View {
         CalendarFlowLayout(spacing: DPSpacing.small) {
             HStack(spacing: 0) {
-                Button { model.moveQuickDutyFocus(by: -1) } label: {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 14, weight: .semibold))
-                        .frame(width: Self.quickDutyStepWidth, height: DPSize.minimumTouchTarget)
-                }
+                quickDutyStep(offset: -1, label: CalendarLocalization.text("calendar.duty.quick.prevDay"))
                 Text(CalendarLocalization.monthDay(
                     year: model.quickDutyDay?.cell.year ?? model.year,
                     month: model.quickDutyDay?.cell.month ?? model.month,
@@ -1209,11 +1249,7 @@ struct CalendarView: View {
                     .font(DPFont.bold(size: 14, relativeTo: .subheadline))
                     .foregroundStyle(DPColor.warningHover)
                     .frame(minWidth: 38)
-                Button { model.moveQuickDutyFocus(by: 1) } label: {
-                    Image(systemName: "chevron.right")
-                        .font(.system(size: 14, weight: .semibold))
-                        .frame(width: Self.quickDutyStepWidth, height: DPSize.minimumTouchTarget)
-                }
+                quickDutyStep(offset: 1, label: CalendarLocalization.text("calendar.duty.quick.nextDay"))
             }
             .background(DPColor.backgroundCard)
             .clipShape(RoundedRectangle(cornerRadius: DPRadius.standard))
@@ -1235,6 +1271,16 @@ struct CalendarView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
+    private func quickDutyStep(offset: Int, label: String) -> some View {
+        Button { model.moveQuickDutyFocus(by: offset) } label: {
+            Image(systemName: offset < 0 ? "chevron.left" : "chevron.right")
+                .font(.system(size: 14, weight: .semibold))
+                .frame(width: DPSize.minimumTouchTarget, height: DPSize.minimumTouchTarget)
+                .contentShape(Rectangle())
+        }
+        .accessibilityLabel(Text(verbatim: label))
+    }
+
     private func quickDutyButton(
         id: DutyTypeID?,
         name: String,
@@ -1247,7 +1293,7 @@ struct CalendarView: View {
                 .font(DPTypography.label)
                 .foregroundStyle(foreground)
                 .padding(.horizontal, DPSpacing.compact)
-                .frame(minHeight: DPSize.minimumTouchTarget)
+                .frame(minWidth: DPSize.minimumTouchTarget, minHeight: DPSize.minimumTouchTarget)
                 .background(color)
                 .clipShape(RoundedRectangle(cornerRadius: DPRadius.standard))
                 .overlay {
@@ -1266,9 +1312,6 @@ struct CalendarView: View {
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
-
-    // Narrower than a full touch target to leave room for the day readout; still 44pt tall.
-    private static let quickDutyStepWidth: CGFloat = 36
 
     private var visibleCalendarDays: [CalendarDayContent] {
         let cells = model.days.map(\.cell)
@@ -1389,7 +1432,7 @@ struct CalendarView: View {
                 isToday: $0.cell.year == today.year && $0.cell.month == today.month && $0.cell.day == today.day
             )
         }
-        let comparedDutyRows = CalendarComparedDutyRows.rows(for: days.map(\.comparedDuties))
+        let comparedDutyRows = CalendarComparedDutyRows.rows(for: days.map(\.comparedDuties), selection: model.comparedMemberIDs)
 
         return CalendarMonthCellGrid(items: days) { index, day in
                 let opensDetail = isInteractive
@@ -1848,14 +1891,12 @@ enum CalendarCompactModalLayout {
 }
 
 enum CalendarMonthPickerLabels {
-    static func labels(month: Int) -> DPMonthPickerModal.Labels {
+    static var labels: DPMonthPickerModal.Labels {
         DPMonthPickerModal.Labels(
             title: CalendarLocalization.text("calendar.month.choose"),
             cancel: CalendarLocalization.text("calendar.cancel"),
             currentMonth: CalendarLocalization.text("calendar.month.current"),
-            month: { CalendarLocalization.format("calendar.month.short", $0) },
-            previousYear: { CalendarLocalization.format("calendar.month.format", $0, month) },
-            nextYear: { CalendarLocalization.format("calendar.month.format", $0, month) }
+            month: { CalendarLocalization.format("calendar.month.short", $0) }
         )
     }
 }
@@ -1864,7 +1905,7 @@ private struct DutyComparisonView: View {
     @ObservedObject var model: CalendarViewModel
     let maximumHeight: CGFloat
     let dismiss: () -> Void
-    @State private var selection: Set<MemberID>
+    @State private var selection: [MemberID]
     @State private var isApplying = false
 
     init(model: CalendarViewModel, maximumHeight: CGFloat, dismiss: @escaping () -> Void) {
@@ -1984,11 +2025,7 @@ private struct DutyComparisonView: View {
         let selected = selectable && selection.contains(friend.id)
         let disabled = !selectable || (!selected && selection.count >= CalendarComparisonPolicy.maximumSelectionCount)
         return Button {
-            if selected {
-                selection.remove(friend.id)
-            } else if selection.count < CalendarComparisonPolicy.maximumSelectionCount {
-                selection.insert(friend.id)
-            }
+            model.toggleComparisonFriend(friend, in: &selection)
         } label: {
             HStack(spacing: DPSpacing.small) {
                 CalendarMemberAvatar(
@@ -2015,8 +2052,12 @@ private struct DutyComparisonView: View {
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                Image(systemName: selected ? "checkmark.circle.fill" : "circle")
-                    .foregroundStyle(selected ? DPColor.accent : DPColor.textMuted)
+                if let index = selection.firstIndex(of: friend.id) {
+                    ComparisonNumber(number: index + 1)
+                } else {
+                    Image(systemName: "circle")
+                        .foregroundStyle(DPColor.textMuted)
+                }
             }
             .padding(.horizontal, DPSpacing.small)
             .frame(maxWidth: .infinity, minHeight: 58)
@@ -2201,6 +2242,7 @@ private struct CalendarDayCell: View {
         // schedule, chip and Todo button, giving VoiceOver and UI automation duplicate targets.
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(day.cell.date.rawValue)
+        .accessibilityValue(Text(verbatim: comparisonDescription))
         .accessibilityIdentifier("calendar.day.\(day.cell.date.rawValue)")
         // A day that opens nothing has no tap gesture, so it must not be offered as a button.
         .accessibilityAddTraits(opensDetail ? .isButton : [])
@@ -2219,14 +2261,23 @@ private struct CalendarDayCell: View {
         }
     }
 
+    private var comparisonDescription: String {
+        guard !hidesDetails else { return "" }
+        return comparedDuties.enumerated().compactMap { index, item -> String? in
+            guard let item else { return nil }
+            let duty = item.duty.dutyType ?? CalendarLocalization.text("calendar.off")
+            return "\(index + 1), \(item.name), \(duty)"
+        }.joined(separator: ", ")
+    }
+
     // Draws every schedule and due to-do: the tile grows instead of hiding any behind a count.
     private var details: some View {
         VStack(alignment: .leading, spacing: 0) {
             if !comparedDuties.isEmpty {
                 VStack(alignment: .leading, spacing: 2) {
-                    ForEach(Array(comparedDuties.enumerated()), id: \.offset) { _, item in
+                    ForEach(Array(comparedDuties.enumerated()), id: \.offset) { index, item in
                         if let item {
-                            comparedDutyChip(item)
+                            comparedDutyChip(item, number: index + 1)
                         } else {
                             Color.clear.frame(height: CalendarComparedDutyRows.chipHeight)
                         }
@@ -2414,7 +2465,7 @@ private struct CalendarDayCell: View {
             .overlay(RoundedRectangle(cornerRadius: 4).stroke(colors.border, lineWidth: 1))
     }
 
-    private func comparedDutyChip(_ item: ComparedDuty) -> some View {
+    private func comparedDutyChip(_ item: ComparedDuty, number: Int) -> some View {
         let color = item.duty.dutyColor
         let background = DPCalendarCellStyle.rgb(color) == nil
             ? Self.comparedDutyFallback
@@ -2423,12 +2474,7 @@ private struct CalendarDayCell: View {
             ? DPColor.textOnDark
             : DPColor.textOnLight
         return HStack(spacing: 2) {
-            CalendarMemberAvatar(
-                memberID: item.memberID,
-                hasProfilePhoto: item.hasProfilePhoto,
-                profilePhotoVersion: item.profilePhotoVersion,
-                size: 10
-            )
+            ComparisonNumber(number: number, compact: true)
             Text(item.duty.dutyType ?? CalendarLocalization.text("calendar.off"))
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
@@ -2442,9 +2488,6 @@ private struct CalendarDayCell: View {
         .frame(height: CalendarComparedDutyRows.chipHeight)
         .background(background, in: Capsule())
         .overlay(Capsule().stroke(Color.white.opacity(0.5), lineWidth: 1))
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(item.name), \(item.duty.dutyType ?? CalendarLocalization.text("calendar.off"))")
-        .accessibilityIdentifier("calendar.compared-duty.\(item.memberID)")
     }
 
     /// The web's `--dp-duty-fallback`.
@@ -2605,15 +2648,15 @@ private struct DayDetailView: View {
                     onSaved: closeEditor,
                     dismissRequest: editorDismissRequest,
                     onWorkingChange: updateEditorWorking
-                ) { actions in
-                    modalHeader(onBack: actions.back, onClose: actions.close)
+                ) { startDay, actions in
+                    modalHeader(date: startDay, onBack: actions.back, onClose: actions.close)
                 }
                 .id(editorSchedule?.id.uuidString ?? "new-\(day.id)")
             } else if model.canEdit {
                 DPModalPanel(
                     maximumPanelHeight: maximumHeight * CalendarCompactModalLayout.maximumPanelHeightRatio
                 ) {
-                    modalHeader(onClose: requestDismissal)
+                    modalHeader(date: day.cell.date, onClose: requestDismissal)
                 } content: {
                     scheduleList
                 } footer: {
@@ -2624,7 +2667,7 @@ private struct DayDetailView: View {
                 DPModalPanel(
                     maximumPanelHeight: maximumHeight * CalendarCompactModalLayout.maximumPanelHeightRatio
                 ) {
-                    modalHeader(onClose: requestDismissal)
+                    modalHeader(date: day.cell.date, onClose: requestDismissal)
                 } content: {
                     scheduleList
                 }
@@ -2689,10 +2732,13 @@ private struct DayDetailView: View {
     }
 
     private func modalHeader(
+        date: DateOnly,
         onBack: (() -> Void)? = nil,
         onClose: @escaping () -> Void
     ) -> some View {
-        DPModalHeader(
+        let label = DatePickerGridLogic.fieldLabel(date, locale: CalendarLocalization.selectedLocale)
+        let formattedDate = label.isEmpty ? date.rawValue : label
+        return DPModalHeader(
             onBack: onBack,
             isBackDisabled: !dayModalCanRequestDismissal,
             isCloseDisabled: !dayModalCanRequestDismissal,
@@ -3093,17 +3139,6 @@ private struct DayDetailView: View {
         )
     }
 
-    private var formattedDate: String {
-        guard let date = CalendarDateSupport.date(from: day.cell.date) else {
-            return day.cell.date.rawValue
-        }
-        return DPDisplayDateFormat.date(
-            date,
-            locale: CalendarLocalization.selectedLocale,
-            timeZone: CalendarDateSupport.calendar.timeZone
-        )
-    }
-
     private func scheduleTime(_ schedule: ScheduleDTO) -> String? {
         CalendarVisualLogic.scheduleListTimeText(
             start: schedule.startDateTime,
@@ -3168,7 +3203,7 @@ private struct ScheduleEditorView<Header: View>: View {
     let onSaved: () -> Void
     let dismissRequest: Int
     let onWorkingChange: (Bool) -> Void
-    let header: (ScheduleEditorHeaderActions) -> Header
+    let header: (DateOnly, ScheduleEditorHeaderActions) -> Header
     @State private var initialContent: String
     @State private var initialDescription: String
     @State private var initialVisibility: Visibility
@@ -3234,7 +3269,7 @@ private struct ScheduleEditorView<Header: View>: View {
         onSaved: @escaping () -> Void,
         dismissRequest: Int = 0,
         onWorkingChange: @escaping (Bool) -> Void = { _ in },
-        @ViewBuilder header: @escaping (ScheduleEditorHeaderActions) -> Header
+        @ViewBuilder header: @escaping (DateOnly, ScheduleEditorHeaderActions) -> Header
     ) {
         self.model = model
         self.day = day
@@ -3317,7 +3352,7 @@ private struct ScheduleEditorView<Header: View>: View {
             maximumPanelHeight: maximumPanelHeight,
             scrollTarget: scrollTarget
         ) {
-            header(ScheduleEditorHeaderActions(
+            header(startDay, ScheduleEditorHeaderActions(
                 back: { requestDismissal(.returnToList) },
                 close: { requestDismissal(.closeModal) }
             ))
@@ -3448,7 +3483,7 @@ private struct ScheduleEditorView<Header: View>: View {
             }
 
             formRow("calendar.schedule.attachments", alignment: .top) {
-                AttachmentPicker(model: attachmentModel)
+                AttachmentPicker(model: attachmentModel, compactWhenEmpty: existing == nil && maximumPanelHeight <= 720)
             }
 
             if ScheduleFriendTagSelectorPolicy.shouldShow(
@@ -4625,22 +4660,22 @@ private struct DDayDetailModal: View {
 
     @ViewBuilder
     private var footerActions: some View {
-        Button(action: edit) {
-            Label(CalendarLocalization.text("calendar.dday.edit.action"), systemImage: "pencil")
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-                .frame(maxWidth: .infinity)
-        }
-        .buttonStyle(DPOutlineButtonStyle())
-
         Button(action: delete) {
             Label(CalendarLocalization.text("calendar.delete"), systemImage: "trash")
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
-                .frame(maxWidth: .infinity)
         }
         // Only opens the confirmation, so it is outlined; the red fill belongs to the final Delete.
         .buttonStyle(DPDestructiveOutlineButtonStyle())
+        .frame(maxWidth: .infinity, alignment: .leading)
+
+        Button(action: edit) {
+            Label(CalendarLocalization.text("calendar.dday.edit.action"), systemImage: "pencil")
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+        }
+        .buttonStyle(DPPrimaryButtonStyle())
+        .frame(maxWidth: .infinity, alignment: .trailing)
     }
 
     private func detailField(label: String, value: String, systemImage: String?) -> some View {
@@ -5006,9 +5041,9 @@ private struct DDayEditorView: View {
     }
 
     private var dayStepButtons: some View {
-        HStack(spacing: DPSpacing.small) {
+        HStack(spacing: DPSpacing.extraSmall) {
             ForEach([-7, -1, 0, 1, 7], id: \.self) { offset in
-                Button(offset == 0 ? CalendarLocalization.text("calendar.today") : (offset > 0 ? "+\(offset)" : "\(offset)")) {
+                Button {
                     let moved = CalendarDateSupport.calendar.date(
                         byAdding: .day,
                         value: offset,
@@ -5017,14 +5052,20 @@ private struct DDayEditorView: View {
                     guard !CalendarDateSupport.calendar.isDate(moved, inSameDayAs: date) else { return }
                     date = moved
                     DPHapticCenter.shared.emit(.selection)
+                } label: {
+                    Text(offset == 0 ? CalendarLocalization.text("calendar.today") : (offset > 0 ? "+\(offset)" : "\(offset)"))
+                        .font(DPTypography.caption)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
+                        .foregroundStyle(
+                            offset == 0 ? DDayQuickDateChipStyle.todayForeground(for: colorScheme) : DPColor.textPrimary
+                        )
+                        .frame(minWidth: 0, maxWidth: .infinity, minHeight: DPSize.minimumTouchTarget)
+                        .background(offset == 0 ? DDayQuickDateChipStyle.todayBackground : DPColor.backgroundTertiary)
+                        .clipShape(RoundedRectangle(cornerRadius: DPRadius.small))
+                        .contentShape(Rectangle())
                 }
-                .font(DPTypography.caption)
-                .foregroundStyle(
-                    offset == 0 ? DDayQuickDateChipStyle.todayForeground(for: colorScheme) : DPColor.textPrimary
-                )
-                .frame(maxWidth: .infinity, minHeight: DPSize.minimumTouchTarget)
-                .background(offset == 0 ? DDayQuickDateChipStyle.todayBackground : DPColor.backgroundTertiary)
-                .clipShape(RoundedRectangle(cornerRadius: DPRadius.small))
+                .buttonStyle(.plain)
                 .disabled(isSaving)
             }
         }

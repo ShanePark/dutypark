@@ -468,10 +468,8 @@ struct TodoViewModelTests {
         #expect(boardSource.contains("statusChipContent(status)"))
     }
 
-    /// The title's counter belongs to the whole row, like every other counter in the app: it
-    /// ends where the status picker does, not where the title field does.
     @Test
-    func editorTitleCounterEndsAtTheRowsTrailingEdge() throws {
+    func createTitleGetsTwoLinesAboveTheStatusRowAndKeepsItsCounter() throws {
         let root = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent()
             .deletingLastPathComponent()
@@ -488,10 +486,29 @@ struct TodoViewModelTests {
         #expect(!form.contains("HStack(alignment: .bottom"))
         #expect(!form.contains("statusPicker"))
         let counter = try #require(title.range(of: #""\(draft.title.count)/50""#))
-        let field = try #require(title.range(of: "TextField(\"\", text: $draft.title"))
+        let field = try #require(title.range(of: "text: $draft.title"))
+        let status = try #require(title.range(of: #"Text(todoLocalized("todo.field.status"))"#))
         let picker = try #require(title.range(of: "statusPicker"))
         #expect(counter.lowerBound < field.lowerBound, "The counter heads the row")
-        #expect(field.lowerBound < picker.lowerBound, "The picker shares the field's line, under the counter")
+        try #require(field.lowerBound < status.lowerBound)
+        let input = String(title[field.lowerBound..<status.lowerBound])
+        #expect(input.contains("axis: showsStatusSelection ? .vertical : .horizontal"))
+        #expect(input.contains(".lineLimit(showsStatusSelection ? 2 : 1)"))
+        #expect(input.contains(".frame(maxWidth: .infinity)"))
+        #expect(input.contains("if showsStatusSelection {\n                HStack("))
+        #expect(status.lowerBound < picker.lowerBound)
+        #expect(!title.contains(".frame(width: 132)"))
+        #expect(input.contains(".isNewline"))
+    }
+
+    @Test
+    func wrappedTodoTitlePreservesTheFiftyCharacterSaveLimit() {
+        var draft = TodoDraft()
+        draft.title = String(repeating: "a", count: 50)
+        #expect(draft.canSave)
+        #expect(draft.request().title == draft.title)
+        draft.title += "b"
+        #expect(!draft.canSave)
     }
 
     /// The attachment controls sit on the form itself: a tinted, clipped well around them drew a
@@ -606,7 +623,7 @@ struct TodoViewModelTests {
     }
 
     @Test
-    func completedCleanupActionMatchesTheCompactWebHeaderControl() throws {
+    func completedCleanupLivesInTheMoreMenuAndStillRequiresConfirmation() throws {
         let root = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent()
             .deletingLastPathComponent()
@@ -621,15 +638,22 @@ struct TodoViewModelTests {
         let cleanupButton = try #require(column.range(of: "if let clearCompleted"))
 
         #expect(addButton.lowerBound < cleanupButton.lowerBound)
-        #expect(column.contains(#"Image(systemName: "paintbrush.fill")"#))
+        let cleanup = String(column[cleanupButton.lowerBound...])
+        let menu = try #require(cleanup.range(of: "Menu {"))
+        let action = try #require(cleanup.range(of: "Button(role: .destructive, action: clearCompleted)"))
+        #expect(menu.lowerBound < action.lowerBound)
+        #expect(cleanup.contains(#"Label(todoLocalized("todo.action.clearCompleted"), systemImage: "paintbrush.fill")"#))
+        #expect(cleanup.contains(#"Image(systemName: "ellipsis")"#))
+        #expect(cleanup.contains(#".accessibilityLabel(todoLocalized("todo.action.more"))"#))
         #expect(!column.contains(#"Image(systemName: "trash")"#))
-        #expect(column.contains(".frame(width: 36, height: 36)"))
-        #expect(column.contains("DPColor.dangerSoft"))
-        #expect(column.contains("DPColor.dangerBorder"))
-        #expect(column.contains(".frame(width: DPSize.minimumTouchTarget, height: DPSize.minimumTouchTarget)"))
-        #expect(column.contains(".contentShape(Rectangle())"))
-        #expect(column.contains(".accessibilityLabel(todoLocalized(\"todo.action.clearCompleted\"))"))
-        #expect(column.contains(".accessibilityIdentifier(\"todo.clearCompleted\")"))
+        #expect(!cleanup.contains("DPColor.dangerSoft"))
+        #expect(!cleanup.contains("DPColor.dangerBorder"))
+        #expect(cleanup.contains(".frame(width: DPSize.minimumTouchTarget, height: DPSize.minimumTouchTarget)"))
+        #expect(cleanup.contains(".contentShape(Rectangle())"))
+        #expect(cleanup.contains(".accessibilityIdentifier(\"todo.clearCompleted\")"))
+        #expect(source.contains("return { requestCompletedCleanup() }"))
+        #expect(source.contains("item: $completedCleanupConfirmation"))
+        #expect(source.contains("clearCompleted(selection, dismiss: dismiss)"))
     }
 
     @Test
@@ -657,8 +681,15 @@ struct TodoViewModelTests {
         #expect(!source.contains("\"todo.add\""))
         #expect(!source.contains("showingHelp"))
         #expect(rootTabSource.contains("primaryTab(.todo) {"))
+        #expect(headerAddButton.contains(".frame(width: 34, height: 34)"))
         #expect(headerAddButton.contains(".frame(width: DPSize.minimumTouchTarget, height: DPSize.minimumTouchTarget)"))
+        #expect(headerAddButton.contains(".contentShape(Rectangle())"))
+        #expect(column.contains("ViewThatFits(in: .horizontal)"))
         #expect(headerAddButton.contains(".accessibilityIdentifier(\"todo.column.\\(status.rawValue).add\")"))
+        // On the whole column the identifier would replace the ones of the header buttons.
+        let columnID = try #require(column.range(of: #".accessibilityIdentifier("todo.column.\(status.rawValue)")"#))
+        let columnFrame = try #require(column.range(of: ".frame(width: width)"))
+        #expect(columnID.upperBound < columnFrame.lowerBound)
         // Opening the create sheet is one routine event, even when it also switches columns.
         let addClosureStart = try #require(source.range(of: "add: {"))
         let addClosureEnd = try #require(
@@ -1188,7 +1219,7 @@ struct TodoViewModelTests {
     }
 
     @Test
-    func todoDetailFooterActionsFillTheAvailableWidth() throws {
+    func onlyTheSharedTodoLeaveActionFillsTheFooter() throws {
         let source = try String(
             contentsOf: URL(fileURLWithPath: #filePath)
                 .deletingLastPathComponent()
@@ -1197,10 +1228,11 @@ struct TodoViewModelTests {
             encoding: .utf8
         )
 
-        for name in ["TodoModalBorderedAction", "TodoModalDestructiveAction", "TodoModalLeaveAction"] {
-            let start = try #require(source.range(of: "private struct \(name): View"))
-            let action = String(source[start.lowerBound...].prefix(900))
-            #expect(action.contains(".frame(maxWidth: .infinity)"), "\(name) fills its share of the footer")
+        let names = ["TodoModalPrimaryAction", "TodoModalDestructiveAction", "TodoModalLeaveAction", "TodoModalActionContent"]
+        let starts = try names.map { try #require(source.range(of: "private struct \($0): View")).lowerBound }
+        for (index, fills) in [false, false, true].enumerated() {
+            let action = source[starts[index]..<starts[index + 1]]
+            #expect(action.contains(".frame(maxWidth: .infinity)") == fills, "\(names[index])")
         }
     }
 

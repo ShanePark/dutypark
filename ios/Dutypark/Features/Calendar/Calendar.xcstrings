@@ -38,13 +38,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To extract a time, the schedule date and text content are sent to an external AI processing service. Member and team identifiers are not sent. This is optional, can be withdrawn in Settings, and manual time entry is always available. If the consent request fails, the schedule is still saved without AI."
+            "value" : "To extract a time, the schedule date and text content are sent to an external AI processing service. Member and team identifiers are not sent. This is optional, can be withdrawn in My info, and manual time entry is always available. If the consent request fails, the schedule is still saved without AI."
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "시간 추출을 위해 일정 날짜와 내용 텍스트를 외부 AI 처리 서비스로 전송합니다. 회원·팀 식별자는 전송하지 않습니다. 선택 사항이며 설정에서 철회할 수 있고, 수동 시간 입력도 항상 가능합니다. 동의 처리에 실패해도 일정은 AI 없이 저장됩니다."
+            "value" : "시간 추출을 위해 일정 날짜와 내용 텍스트를 외부 AI 처리 서비스로 전송합니다. 회원·팀 식별자는 전송하지 않습니다. 선택 사항이며 내 정보에서 철회할 수 있고, 수동 시간 입력도 항상 가능합니다. 동의 처리에 실패해도 일정은 AI 없이 저장됩니다."
           }
         }
       }
@@ -753,18 +753,34 @@
         }
       }
     },
-    "calendar.duty.quick.description" : {
+    "calendar.duty.quick.active" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choose a duty to save it and move to the next day."
+            "value" : "Edit mode is active"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "근무를 선택하면 저장 후 다음 날로 이동합니다."
+            "value" : "편집 모드 사용 중"
+          }
+        }
+      }
+    },
+    "calendar.duty.quick.description" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select a duty type to apply it to the selected day and move to the next day."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "근무 유형을 선택하면 선택한 날짜에 바로 반영되고 다음 날짜로 이동합니다."
           }
         }
       }
@@ -781,6 +797,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "편집 종료"
+          }
+        }
+      }
+    },
+    "calendar.duty.quick.nextDay" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next day"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다음 날짜"
+          }
+        }
+      }
+    },
+    "calendar.duty.quick.prevDay" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previous day"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이전 날짜"
           }
         }
       }
@@ -2349,6 +2397,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "원래 크기"
+          }
+        }
+      }
+    },
+    "datePicker.applyRange" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apply dates"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기간 적용"
+          }
+        }
+      }
+    },
+    "datePicker.chooseMonth" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose month"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "월 선택"
+          }
+        }
+      }
+    },
+    "datePicker.chooseYear" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose year"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "연도 선택"
           }
         }
       }

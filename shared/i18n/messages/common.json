@@ -48,7 +48,7 @@
     "ko": "완료",
     "en": "Done",
     "web": ["common.actions.done"],
-    "ios": ["Social/social.action.done", "Todo/common.done"]
+    "ios": ["Todo/common.done"]
   },
   "common.actions.download": {
     "ko": "다운로드",
@@ -58,7 +58,7 @@
   "common.actions.retry": {
     "ko": "다시 시도",
     "en": "Try again",
-    "web": ["common.actions.retry", "duty.view.retry", "support.history.retry"],
+    "web": ["common.actions.retry", "duty.view.retry", "member.sso.apple.retry", "support.history.retry"],
     "ios": ["Calendar/calendar.retry", "Guest/guest.retry", "Home/home.retry", "Localizable/common.retry", "Notifications/notifications.common.retry", "Settings/settings.action.retry", "Support/support.history.retry", "Team/team.common.retry", "Todo/common.retry"]
   },
   "common.actions.save": {
@@ -93,12 +93,6 @@
     "web": ["common.calendar.nextMonth"],
     "ios": ["Team/team.view.calendar.nextMonth"]
   },
-  "common.calendar.nextYear": {
-    "ko": "다음 연도",
-    "en": "Next year",
-    "web": ["common.calendar.nextYear"],
-    "ios": ["Team/team.view.calendar.nextYear"]
-  },
   "common.calendar.pickerTitle": {
     "ko": "연월 선택",
     "en": "Choose month",
@@ -111,12 +105,6 @@
     "web": ["common.calendar.previousMonth"],
     "ios": ["Team/team.view.calendar.previousMonth"]
   },
-  "common.calendar.previousYear": {
-    "ko": "이전 연도",
-    "en": "Previous year",
-    "web": ["common.calendar.previousYear"],
-    "ios": ["Team/team.view.calendar.previousYear"]
-  },
   "common.calendar.thisMonth": {
     "ko": "이번 달 ({date})",
     "en": "This month ({date})",
@@ -127,16 +115,28 @@
     "en": "{year}",
     "web": ["common.calendar.yearLabel"]
   },
+  "common.datePicker.applyRange": {
+    "ko": "기간 적용",
+    "en": "Apply dates",
+    "web": ["common.datePicker.applyRange"],
+    "ios": ["Calendar/datePicker.applyRange"]
+  },
   "common.datePicker.cancel": {
     "ko": "취소",
     "en": "Cancel",
     "web": ["common.datePicker.cancel"]
   },
-  "common.datePicker.confirm": {
-    "ko": "확인",
-    "en": "Confirm",
-    "web": ["common.datePicker.confirm"],
-    "ios": ["Team/team.common.confirm"]
+  "common.datePicker.chooseMonth": {
+    "ko": "월 선택",
+    "en": "Choose month",
+    "web": ["common.datePicker.chooseMonth"],
+    "ios": ["Calendar/datePicker.chooseMonth"]
+  },
+  "common.datePicker.chooseYear": {
+    "ko": "연도 선택",
+    "en": "Choose year",
+    "web": ["common.datePicker.chooseYear"],
+    "ios": ["Calendar/datePicker.chooseYear"]
   },
   "common.datePicker.dialogLabel": {
     "ko": "날짜 선택 달력",

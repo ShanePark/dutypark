@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed, ref, useId, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { ChevronLeft, ChevronRight, X } from '@lucide/vue'
+import { ChevronDown, X } from '@lucide/vue'
 import BaseModal from '@/components/common/BaseModal.vue'
+import { buildYearOptions } from './datePickerGrid'
 
 const props = defineProps<{
   isOpen: boolean
@@ -19,6 +20,7 @@ const emit = defineEmits<{
 const { t, locale } = useI18n()
 const titleId = `year-month-picker-title-${useId()}`
 const pickerYear = ref(props.currentYear)
+const yearOptions = computed(() => buildYearOptions(pickerYear.value))
 const monthFormatter = computed(() => new Intl.DateTimeFormat(locale.value, { month: 'long' }))
 const dateFormatter = computed(() => new Intl.DateTimeFormat(locale.value, { year: 'numeric', month: 'long' }))
 const monthNames = computed(() =>
@@ -30,6 +32,10 @@ watch(() => props.isOpen, (open) => {
     pickerYear.value = props.currentYear
   }
 })
+
+function changeYear(event: Event) {
+  pickerYear.value = Number((event.target as HTMLSelectElement).value)
+}
 
 function selectYearMonth(month: number) {
   emit('select', pickerYear.value, month)
@@ -50,24 +56,6 @@ function handleGoToThisMonth() {
     :aria-labelledby="titleId"
     @close="emit('close')"
   >
-    <!-- Desktop keeps the year stepper as its header; phones get the title + X header. -->
-    <div class="modal-header m-hidden">
-      <button
-        @click="pickerYear--"
-        class="calendar-nav-btn p-2 rounded-full cursor-pointer"
-        :aria-label="t('common.calendar.previousYear')"
-      >
-        <ChevronLeft class="w-6 h-6 sm:w-5 sm:h-5" />
-      </button>
-      <span class="text-xl font-bold text-dp-text-primary">{{ t('common.calendar.yearLabel', { year: pickerYear }) }}</span>
-      <button
-        @click="pickerYear++"
-        class="calendar-nav-btn p-2 rounded-full cursor-pointer"
-        :aria-label="t('common.calendar.nextYear')"
-      >
-        <ChevronRight class="w-6 h-6 sm:w-5 sm:h-5" />
-      </button>
-    </div>
     <div class="modal-header m-only">
       <h2 :id="titleId">{{ t('common.calendar.pickerTitle') }}</h2>
       <button
@@ -80,26 +68,26 @@ function handleGoToThisMonth() {
       </button>
     </div>
 
-    <div class="modal-body-form-compact space-y-0">
-      <div class="year-month-picker__year-nav m-only flex items-center justify-between mb-3 text-dp-accent">
-        <button
-          type="button"
-          @click="pickerYear--"
-          class="calendar-nav-btn flex items-center justify-center w-11 h-11 rounded-full cursor-pointer"
-          :aria-label="t('common.calendar.previousYear')"
+    <div class="year-month-picker__year-nav flex shrink-0 justify-center pt-3 sm:border-b sm:border-dp-border-primary sm:bg-dp-bg-tertiary sm:py-4">
+      <div class="relative">
+        <select
+          :value="pickerYear"
+          :aria-label="t('common.datePicker.chooseYear')"
+          class="h-11 cursor-pointer appearance-none rounded-xl border border-dp-border-secondary bg-dp-bg-tertiary pl-4 pr-9 text-center text-lg font-bold text-dp-text-primary hover:border-dp-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dp-accent"
+          @change="changeYear"
         >
-          <ChevronLeft class="w-5 h-5" aria-hidden="true" />
-        </button>
-        <span class="text-lg font-bold text-dp-text-primary">{{ t('common.calendar.yearLabel', { year: pickerYear }) }}</span>
-        <button
-          type="button"
-          @click="pickerYear++"
-          class="calendar-nav-btn flex items-center justify-center w-11 h-11 rounded-full cursor-pointer"
-          :aria-label="t('common.calendar.nextYear')"
-        >
-          <ChevronRight class="w-5 h-5" aria-hidden="true" />
-        </button>
+          <option v-for="year in yearOptions" :key="year" :value="year">
+            {{ t('common.calendar.yearLabel', { year }) }}
+          </option>
+        </select>
+        <ChevronDown
+          class="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-dp-text-secondary"
+          aria-hidden="true"
+        />
       </div>
+    </div>
+
+    <div class="modal-body-form-compact space-y-0">
       <div class="grid grid-cols-4 gap-1.5 sm:gap-2">
         <button
           v-for="(name, idx) in monthNames"

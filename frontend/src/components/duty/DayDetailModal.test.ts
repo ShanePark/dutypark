@@ -83,9 +83,16 @@ vi.mock('@/components/duty/ScheduleList.vue', async () => {
   const { defineComponent, h } = await import('vue')
   return {
     default: defineComponent({
-      emits: ['request-untag'],
+      emits: ['request-untag', 'edit'],
       setup(_props, { emit }) {
         return () => h('div', { 'data-test': 'schedule-list' }, [
+          h('button', {
+            'data-test': 'edit',
+            onClick: () => emit('edit', {
+              id: 's1', content: '회의', visibility: 'PRIVATE',
+              startDateTime: '2026-11-29T10:00', endDateTime: '2026-11-29T11:00',
+            }),
+          }),
           h('button', {
             'data-test': 'request-untag',
             onClick: () => emit('request-untag', { id: 's1', content: '회의' }),
@@ -110,6 +117,10 @@ vi.mock('@/components/duty/ScheduleForm.vue', async () => {
           isUploading: () => false,
         })
         return () => h('div', { 'data-test': 'schedule-form' }, [
+          h('button', {
+            'data-test': 'move-start',
+            onClick: () => { props.form.startDateTime = '2026-12-01T10:00' },
+          }),
           h('button', {
             'data-test': 'type-title',
             onClick: (event: { value: string }) => {
@@ -193,6 +204,26 @@ describe('DayDetailModal header', () => {
     await flush()
     const title = findHostNode(root, node => node.type === 'h2')
     expect(hostText(title!)).toBe('2026.11.29 (일)')
+  })
+
+  it('follows a moved start while editing and restores the opened day after cancel', async () => {
+    const { root } = mountModal({ canEdit: true })
+    await flush()
+    const heading = () => hostText(findHostNode(root, node => node.type === 'h2')!)
+    triggerHost(button(root, node => node.props['data-test'] === 'edit', 'edit'), 'onClick')
+    await flush()
+    triggerHost(button(root, node => node.props['data-test'] === 'move-start', 'move'), 'onClick')
+    await flush()
+    expect(heading()).toBe('2026.12.01 (화)')
+    mocks.confirmAction.mockResolvedValueOnce(true)
+    triggerHost(button(root, byClass('modal-back-btn'), 'back'), 'onClick')
+    await flush()
+    expect(heading()).toBe('2026.11.29 (일)')
+  })
+
+  it('keeps the badge and date intact on narrow screens', () => {
+    expect(dayDetailModalSource).toMatch(/\.day-detail-heading\s*\{[^}]*white-space: nowrap;/)
+    expect(dayDetailModalSource).toMatch(/@container day-detail[^{}]+\{\s*\.day-detail-heading\s*\{[^}]*flex-direction: column;/)
   })
 
   it('offers a phone back control only while adding or editing', async () => {

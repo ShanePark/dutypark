@@ -26,6 +26,11 @@
     "en": "Upload",
     "ios": ["Team/team.batchUpload.upload"]
   },
+  "Team/team.common.confirm": {
+    "ko": "확인",
+    "en": "Confirm",
+    "ios": ["Team/team.common.confirm"]
+  },
   "Team/team.common.error": {
     "ko": "오류가 발생했습니다.",
     "en": "Something went wrong.",
@@ -318,6 +323,11 @@
     "en": "Year",
     "web": ["team.batchUpload.year"],
     "ios": ["Team/team.batchUpload.year"]
+  },
+  "team.dutyType.abbreviationHint": {
+    "ko": "단축어는 한글·영문 1~3자",
+    "en": "Use 1–3 Korean or English letters for the abbreviation.",
+    "web": ["team.dutyType.abbreviationHint"]
   },
   "team.dutyType.defaultNoticeEnd": {
     "ko": " 유형도 이름과 색상을 바꿀 수 있습니다.",
@@ -1094,7 +1104,7 @@
   "team.view.createTeam.checkButton": {
     "ko": "중복 확인",
     "en": "Check availability",
-    "web": ["team.view.createTeam.checkButton"],
+    "web": ["admin.teamList.modal.checkButton", "team.view.createTeam.checkButton"],
     "ios": ["Team/team.create.checkName"]
   },
   "team.view.createTeam.createButton": {

@@ -86,11 +86,11 @@ nonisolated enum CalendarComparisonPolicy {
     }
 
     static func normalizedSelection(
-        _ memberIDs: Set<MemberID>,
+        _ memberIDs: [MemberID],
         friends: [FriendDTO]
-    ) -> Set<MemberID> {
-        let selectableIDs = Set(friends.filter(isSelectable).map(\.id))
-        return Set(memberIDs.intersection(selectableIDs).sorted().prefix(maximumSelectionCount))
+    ) -> [MemberID] {
+        var remaining = Set(friends.filter(isSelectable).map(\.id))
+        return Array(memberIDs.filter { remaining.remove($0) != nil }.prefix(maximumSelectionCount))
     }
 }
 
@@ -245,7 +245,8 @@ final class CalendarViewModel: ObservableObject {
     /// The focused day of quick duty editing, a persistent selection.
     @Published var highlightedDate: DateOnly?
     @Published private(set) var dateFlash: CalendarDateFlash?
-    @Published var comparedMemberIDs: Set<MemberID> = []
+    /// Selection order defines the legend numbers. Only network and cache identity use a set.
+    @Published var comparedMemberIDs: [MemberID] = []
     @Published var isQuickDutyEditing = false
     @Published private(set) var quickDutyDay: CalendarDayContent?
     @Published private(set) var canLoadMoreSearchResults = false
@@ -363,7 +364,7 @@ final class CalendarViewModel: ObservableObject {
         let normalized = isMyCalendar
             ? CalendarComparisonPolicy.normalizedSelection(comparedMemberIDs, friends: friends)
             : comparedMemberIDs
-        return Set(normalized.sorted().prefix(CalendarComparisonPolicy.maximumSelectionCount))
+        return Set(normalized.prefix(CalendarComparisonPolicy.maximumSelectionCount))
     }
 
     func configure(
@@ -1863,13 +1864,25 @@ final class CalendarViewModel: ObservableObject {
     }
 #endif
 
-    func setFriendDutyComparisons(_ memberIDs: Set<MemberID>) async {
+    func toggleComparisonFriend(_ friend: FriendDTO, in draft: inout [MemberID]) {
+        guard CalendarComparisonPolicy.isSelectable(friend) else { return }
+        if let index = draft.firstIndex(of: friend.id) {
+            draft.remove(at: index)
+        } else {
+            guard draft.count < CalendarComparisonPolicy.maximumSelectionCount else { return }
+            draft.append(friend.id)
+        }
+        emit(.selection)
+    }
+
+    func setFriendDutyComparisons(_ memberIDs: [MemberID]) async {
         guard isMyCalendar else { return }
         let validIDs = CalendarComparisonPolicy.normalizedSelection(memberIDs, friends: friends)
         guard validIDs != comparedMemberIDs else { return }
-        invalidatePrefetch()
+        let changedMembers = Set(validIDs) != Set(comparedMemberIDs)
         comparedMemberIDs = validIDs
-        emit(.selection)
+        guard changedMembers else { return }
+        invalidatePrefetch()
         await reloadMonth()
     }
 

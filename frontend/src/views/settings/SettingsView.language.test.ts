@@ -76,6 +76,19 @@ describe('SettingsView language section', () => {
     storage.clear()
   })
 
+  it('marks the selected theme and language visually and for assistive technologies', async () => {
+    const { root, app } = await mountSettings()
+    for (const section of findHostNodes(root, node => node.type === 'section').slice(0, 2)) {
+      const options = findHostNodes(section, node => node.type === 'button')
+      expect(options.filter(node => node.props['aria-pressed'] === true)).toHaveLength(1)
+      for (const option of options) {
+        const check = findHostNode(option, node => String(node.props.class).includes('lucide-check'))
+        expect(Boolean(check)).toBe(option.props['aria-pressed'])
+      }
+    }
+    app.unmount()
+  })
+
   it('offers every supported language in its own section', async () => {
     const { root, app } = await mountSettings()
 

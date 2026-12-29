@@ -1,7 +1,6 @@
 import SwiftUI
 
-/// The panel a `DPHelpButton` opens, presented inside `DPModalOverlay`. Its content is
-/// `DPHelpSection` blocks and a closing `DPHelpNote`.
+/// The panel a `DPHelpButton` opens, presented inside `DPModalOverlay`.
 struct DPHelpModal<Content: View>: View {
     let title: String
     let maximumHeight: CGFloat
@@ -40,90 +39,24 @@ struct DPHelpModal<Content: View>: View {
 }
 
 enum DPHelpSectionLayout {
-    static let stepSize: CGFloat = 26
+    static let iconSize: CGFloat = 36
 }
 
-/// Set `step` only when the blocks describe an ordered procedure.
-struct DPHelpSection: View {
-    let systemImage: String
-    let title: String
+struct DPHelpSection<Icon: View>: View {
     let message: String
-    var tint: Color = DPColor.accent
-    var step: Int?
+    @ViewBuilder let icon: () -> Icon
 
     var body: some View {
         HStack(alignment: .top, spacing: DPSpacing.compact) {
-            if let step {
-                Text(verbatim: "\(step)")
-                    .font(DPFont.bold(size: 13, relativeTo: .footnote))
-                    .foregroundStyle(tint)
-                    .frame(
-                        width: DPHelpSectionLayout.stepSize,
-                        height: DPHelpSectionLayout.stepSize
-                    )
-                    .background(DPColor.backgroundTertiary, in: Circle())
-                    .overlay {
-                        Circle().stroke(tint.opacity(0.5), lineWidth: DPChrome.borderWidth)
-                    }
-                    .accessibilityHidden(true)
-            }
-
-            VStack(alignment: .leading, spacing: DPSpacing.small) {
-                Label(title, systemImage: systemImage)
-                    .font(DPTypography.bodyMedium)
-                    .foregroundStyle(tint)
-                Text(verbatim: message)
-                    .font(DPTypography.supporting)
-                    .foregroundStyle(DPColor.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            icon()
+                .foregroundStyle(DPColor.accent)
+                .frame(width: DPHelpSectionLayout.iconSize, height: DPHelpSectionLayout.iconSize)
+                .background(DPColor.backgroundTertiary, in: RoundedRectangle(cornerRadius: DPRadius.standard))
+                .accessibilityHidden(true)
+            Text(verbatim: message)
+                .font(DPTypography.body)
+                .foregroundStyle(DPColor.textPrimary)
+                .fixedSize(horizontal: false, vertical: true)
         }
-    }
-}
-
-/// The closing note of a help panel: a bulleted list when it has a title, otherwise a
-/// remark beside the icon.
-struct DPHelpNote: View {
-    var systemImage: String = DPHelpChrome.systemImage
-    var title: String?
-    var tint: Color = DPColor.textMuted
-    let messages: [String]
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: DPSpacing.small) {
-            if let title {
-                Label(title, systemImage: systemImage)
-                    .font(DPTypography.bodyMedium)
-                    .foregroundStyle(tint)
-
-                ForEach(Array(messages.enumerated()), id: \.offset) { _, message in
-                    HStack(alignment: .firstTextBaseline, spacing: DPSpacing.small) {
-                        Text(verbatim: "•")
-                        Text(verbatim: message)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    .font(DPTypography.supporting)
-                    .foregroundStyle(DPColor.textSecondary)
-                }
-            } else {
-                ForEach(Array(messages.enumerated()), id: \.offset) { _, message in
-                    HStack(alignment: .firstTextBaseline, spacing: DPSpacing.small) {
-                        Image(systemName: systemImage)
-                            .font(.system(size: DPSize.iconSmall))
-                            .foregroundStyle(tint)
-                            .accessibilityHidden(true)
-                        Text(verbatim: message)
-                            .font(DPTypography.supporting)
-                            .foregroundStyle(DPColor.textSecondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-            }
-        }
-        .padding(DPSpacing.compact)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(DPColor.backgroundTertiary)
-        .clipShape(RoundedRectangle(cornerRadius: DPRadius.standard, style: .continuous))
     }
 }

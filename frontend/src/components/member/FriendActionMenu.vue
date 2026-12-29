@@ -213,10 +213,10 @@ onUnmounted(() => {
           <button
             v-if="friend.isFamily"
             type="button"
-            class="friend-menu-action flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm text-dp-warning transition hover:bg-dp-warning-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-dp-accent-ring cursor-pointer"
+            class="friend-menu-action flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm text-dp-text-primary transition hover:bg-dp-warning-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-dp-accent-ring cursor-pointer"
             @click="runAction('removeFamily')"
           >
-            <UserMinus class="h-5 w-5 shrink-0" aria-hidden="true" />
+            <UserMinus class="h-5 w-5 shrink-0 text-dp-warning" aria-hidden="true" />
             {{ t('friends.actions.removeFamily') }}
           </button>
         </div>
@@ -224,7 +224,7 @@ onUnmounted(() => {
         <div class="friend-menu-danger-actions">
           <button
             type="button"
-            class="friend-menu-action flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm text-dp-danger transition hover:bg-dp-danger-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-dp-accent-ring cursor-pointer"
+            class="friend-menu-action flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm transition hover:bg-dp-danger-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-dp-accent-ring cursor-pointer"
             @click="runAction('unfriend')"
           >
             <Trash2 class="h-5 w-5 shrink-0" aria-hidden="true" />
@@ -232,7 +232,7 @@ onUnmounted(() => {
           </button>
           <button
             type="button"
-            class="friend-menu-action flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm text-dp-danger transition hover:bg-dp-danger-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-dp-accent-ring cursor-pointer"
+            class="friend-menu-action flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm transition hover:bg-dp-danger-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-dp-accent-ring cursor-pointer"
             @click="runAction('block')"
           >
             <Ban class="h-5 w-5 shrink-0" aria-hidden="true" />
@@ -279,6 +279,7 @@ onUnmounted(() => {
 }
 
 .friend-menu-danger-actions {
+  color: color-mix(in srgb, var(--dp-danger) 70%, var(--dp-text-primary));
   margin-top: 0.25rem;
   border-top: 1px solid var(--dp-border-primary);
 }

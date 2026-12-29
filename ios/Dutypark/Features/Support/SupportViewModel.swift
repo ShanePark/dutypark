@@ -30,6 +30,7 @@ final class SupportViewModel: ObservableObject {
     @Published private(set) var didSubmit = false
     @Published var errorKey: String?
     @Published var selectedTab: SupportTab
+    @Published private(set) var isGuideExpanded = false
     @Published private(set) var inquiries: [MyInquiryDTO] = []
     @Published private(set) var isLoadingInquiries = false
     @Published private(set) var isLoadingMoreInquiries = false
@@ -100,6 +101,12 @@ final class SupportViewModel: ObservableObject {
         !isSubmitting
             && (isSignedIn || !email.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             && !content.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    func setGuideExpanded(_ expanded: Bool) {
+        guard isGuideExpanded != expanded else { return }
+        isGuideExpanded = expanded
+        hapticCenter.emit(.selection)
     }
 
     /// The guard keeps picker rebindings and programmatic no-ops silent.

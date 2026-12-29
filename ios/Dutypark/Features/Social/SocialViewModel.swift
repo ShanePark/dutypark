@@ -13,6 +13,8 @@ final class SocialViewModel: ObservableObject {
     @Published private(set) var searchTotalElements: Int64 = 0
     /// The keyword of the last search that ran; the modal's field is only what is being edited.
     private(set) var searchedKeyword: String?
+    // Reject late responses even when a name is cleared and then retyped.
+    private var searchGeneration = 0
     @Published private(set) var isLoading = false
     @Published private(set) var isSearching = false
     @Published private(set) var isPerformingAction = false
@@ -114,8 +116,12 @@ final class SocialViewModel: ObservableObject {
             clearSearch()
             return
         }
+        searchGeneration += 1
+        let request = searchGeneration
         isSearching = true
-        defer { isSearching = false }
+        defer {
+            if request == searchGeneration { isSearching = false }
+        }
         do {
             let previousPage = searchPage
             let result = try await repository.search(
@@ -123,6 +129,7 @@ final class SocialViewModel: ObservableObject {
                 page: max(0, page),
                 size: searchPageSize
             )
+            guard request == searchGeneration else { return }
             searchResults = result.content
             searchedKeyword = keyword
             searchPage = result.number
@@ -132,6 +139,7 @@ final class SocialViewModel: ObservableObject {
                 haptics.emit(.selection)
             }
         } catch {
+            guard request == searchGeneration else { return }
             searchResults = []
             errorKey = "social.error.search"
             haptics.emit(.error)
@@ -144,6 +152,9 @@ final class SocialViewModel: ObservableObject {
     }
 
     func clearSearch() {
+        guard isSearching || searchedKeyword != nil else { return }
+        searchGeneration += 1
+        isSearching = false
         searchResults = []
         searchedKeyword = nil
         searchPage = 0
@@ -377,6 +388,7 @@ final class SocialViewModel: ObservableObject {
             friends: friends,
             receivedRequests: receivedRequests,
             sentRequests: sentRequests,
+            searchGeneration: searchGeneration,
             searchResults: searchResults,
             blockedMembers: blockedMembers,
             friendOrderIDs: friendOrderIDs
@@ -387,7 +399,7 @@ final class SocialViewModel: ObservableObject {
         friends = snapshot.friends
         receivedRequests = snapshot.receivedRequests
         sentRequests = snapshot.sentRequests
-        searchResults = snapshot.searchResults
+        if snapshot.searchGeneration == searchGeneration { searchResults = snapshot.searchResults }
         blockedMembers = snapshot.blockedMembers
         friendOrderIDs = snapshot.friendOrderIDs
     }
@@ -396,6 +408,7 @@ final class SocialViewModel: ObservableObject {
         let friends: [DashboardFriendDetailDTO]
         let receivedRequests: [FriendRequestDTO]
         let sentRequests: [FriendRequestDTO]
+        let searchGeneration: Int
         let searchResults: [MemberPreviewDTO]
         let blockedMembers: [BlockedMemberDTO]
         let friendOrderIDs: [MemberID]?

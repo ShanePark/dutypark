@@ -10,7 +10,7 @@ import { useSwal } from '@/composables/useSwal'
 import { useContentFilterStore } from '@/stores/contentFilter'
 import CharacterCounter from '@/components/common/CharacterCounter.vue'
 import PolicyModal from '@/components/common/PolicyModal.vue'
-import { renderPolicyMarkdown } from '@/utils/policyMarkdown'
+import PolicyDocument from '@/components/common/PolicyDocument.vue'
 import { getSafeRedirect } from '@/utils/redirect'
 import { resolveApiErrorMessage } from '@/utils/resolveApiError'
 import { MEMBER_NAME_MAX_LENGTH, generateDefaultSignupName, readSsoSignupNameState } from '@/utils/signupName'
@@ -39,16 +39,6 @@ const isPoliciesLoading = computed(() => policies.value === null && policiesErro
 const policyModal = ref<'terms' | 'privacy' | null>(null)
 const usernameInput = ref<HTMLInputElement | null>(null)
 const redirectTarget = computed(() => getSafeRedirect(route.query.redirect))
-
-const renderedTerms = computed(() => {
-  if (!policies.value?.terms?.content) return ''
-  return renderPolicyMarkdown(policies.value.terms.content)
-})
-
-const renderedPrivacy = computed(() => {
-  if (!policies.value?.privacy?.content) return ''
-  return renderPolicyMarkdown(policies.value.privacy.content)
-})
 
 function openPolicyModal(type: 'terms' | 'privacy') {
   policyModal.value = type
@@ -253,14 +243,14 @@ async function handleSubmit() {
             </div>
             <div
               v-else
-              class="w-full h-32 sm:h-48 px-3 py-2 rounded-lg overflow-y-auto prose max-w-none"
+              class="w-full h-32 sm:h-48 px-3 py-2 rounded-lg overflow-y-auto"
               :style="{
                 border: '1px solid var(--dp-border-input)',
                 backgroundColor: 'var(--dp-bg-tertiary)',
                 color: 'var(--dp-text-secondary)'
               }"
-              v-html="renderedTerms"
             >
+              <PolicyDocument :policy="policies.terms" />
             </div>
           </div>
 
@@ -313,14 +303,14 @@ async function handleSubmit() {
             </div>
             <div
               v-else
-              class="w-full h-32 sm:h-48 px-3 py-2 rounded-lg overflow-y-auto prose max-w-none"
+              class="w-full h-32 sm:h-48 px-3 py-2 rounded-lg overflow-y-auto"
               :style="{
                 border: '1px solid var(--dp-border-input)',
                 backgroundColor: 'var(--dp-bg-tertiary)',
                 color: 'var(--dp-text-secondary)'
               }"
-              v-html="renderedPrivacy"
             >
+              <PolicyDocument :policy="policies.privacy" />
             </div>
           </div>
 

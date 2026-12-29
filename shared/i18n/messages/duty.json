@@ -236,7 +236,7 @@
   "duty.schedule.actions.edit": {
     "ko": "수정",
     "en": "Edit",
-    "web": ["duty.schedule.actions.edit"],
+    "web": ["duty.schedule.actions.edit", "team.dutyType.actions.edit"],
     "ios": ["Team/team.dutyType.actions.edit"]
   },
   "duty.schedule.actions.save": {
@@ -438,11 +438,21 @@
     "web": ["duty.schedule.time.add"],
     "ios": ["Calendar/calendar.schedule.time.add"]
   },
+  "duty.schedule.time.midnightHint": {
+    "ko": "00:00은 시간을 지정하지 않은 것으로 처리해요.",
+    "en": "00:00 means no time is set.",
+    "web": ["duty.schedule.time.midnightHint"]
+  },
   "duty.schedule.time.remove": {
     "ko": "시간 삭제",
     "en": "Remove time",
     "web": ["duty.schedule.time.remove"],
     "ios": ["Calendar/calendar.schedule.time.remove"]
+  },
+  "duty.schedule.validation.endBeforeStart": {
+    "ko": "종료가 시작보다 빨라요. 종료 시간이나 날짜를 바꿔 주세요.",
+    "en": "The end is before the start. Change the end time or date.",
+    "web": ["duty.schedule.validation.endBeforeStart"]
   },
   "duty.schedule.warnings.uploadInProgress": {
     "ko": "파일 업로드가 아직 진행 중입니다.",
@@ -453,6 +463,11 @@
     "ko": "검색",
     "en": "Search",
     "web": ["duty.search.action"]
+  },
+  "duty.search.collapseQuery": {
+    "ko": "검색어 접기",
+    "en": "Collapse query",
+    "web": ["duty.search.collapseQuery"]
   },
   "duty.search.emptyQuery": {
     "ko": "검색할 키워드를 입력해 주세요.",
@@ -465,6 +480,11 @@
     "web": ["duty.search.emptyResults"],
     "ios": ["Calendar/calendar.search.empty"]
   },
+  "duty.search.expandQuery": {
+    "ko": "검색어 전체 보기",
+    "en": "Show full query",
+    "web": ["duty.search.expandQuery"]
+  },
   "duty.search.failed": {
     "ko": "일정 검색에 실패했습니다.",
     "en": "Couldn't search schedules.",
@@ -476,12 +496,10 @@
     "web": ["duty.search.placeholder"],
     "ios": ["Calendar/calendar.search.placeholder"]
   },
-  "duty.search.summary": {
-    "ko": "\"{query}\" 검색 결과 {count}건",
-    "en": "Results for \"{query}\" ({count})",
-    "web": ["duty.search.summary"],
-    "ios": ["Calendar/calendar.search.summary"],
-    "iosArgs": ["query", "count:lld"]
+  "duty.search.resultCount": {
+    "ko": "검색 결과 {count}건",
+    "en": "{count} result | {count} results",
+    "web": ["duty.search.resultCount"]
   },
   "duty.search.title": {
     "ko": "일정 검색",
@@ -565,6 +583,11 @@
     "en": "Attachments",
     "web": ["duty.todo.fields.attachments"]
   },
+  "duty.todo.fields.clearDueDate": {
+    "ko": "마감일 지우기",
+    "en": "Clear due date",
+    "web": ["duty.todo.fields.clearDueDate"]
+  },
   "duty.todo.fields.content": {
     "ko": "내용",
     "en": "Details",
@@ -584,12 +607,14 @@
   "duty.todo.fields.status": {
     "ko": "상태",
     "en": "Status",
-    "web": ["duty.todo.fields.status"]
+    "web": ["duty.todo.fields.status"],
+    "ios": ["Todo/todo.field.status"]
   },
   "duty.todo.fields.title": {
     "ko": "제목",
     "en": "Title",
-    "web": ["duty.todo.fields.title"]
+    "web": ["duty.todo.fields.title"],
+    "ios": ["Todo/todo.field.title"]
   },
   "duty.todo.labels.assignedBadge": {
     "ko": "담당",
@@ -783,12 +808,14 @@
   "duty.typesBar.editModeActive": {
     "ko": "편집 모드 사용 중",
     "en": "Edit mode is active",
-    "web": ["duty.typesBar.editModeActive"]
+    "web": ["duty.typesBar.editModeActive"],
+    "ios": ["Calendar/calendar.duty.quick.active"]
   },
   "duty.typesBar.editModeDescription": {
     "ko": "근무 유형을 선택하면 선택한 날짜에 바로 반영되고 다음 날짜로 이동합니다.",
     "en": "Select a duty type to apply it to the selected day and move to the next day.",
-    "web": ["duty.typesBar.editModeDescription"]
+    "web": ["duty.typesBar.editModeDescription"],
+    "ios": ["Calendar/calendar.duty.quick.description"]
   },
   "duty.typesBar.empty": {
     "ko": "등록된 근무 유형이 없습니다.",
@@ -819,12 +846,14 @@
   "duty.typesBar.nextDay": {
     "ko": "다음 날짜",
     "en": "Next day",
-    "web": ["duty.typesBar.nextDay"]
+    "web": ["duty.typesBar.nextDay"],
+    "ios": ["Calendar/calendar.duty.quick.nextDay"]
   },
   "duty.typesBar.prevDay": {
     "ko": "이전 날짜",
     "en": "Previous day",
-    "web": ["duty.typesBar.prevDay"]
+    "web": ["duty.typesBar.prevDay"],
+    "ios": ["Calendar/calendar.duty.quick.prevDay"]
   },
   "duty.untagConfirm.action": {
     "ko": "해제",
@@ -875,6 +904,11 @@
     "en": "Loading calendar…",
     "web": ["duty.view.loading"],
     "ios": ["Calendar/calendar.loading", "Guest/guest.calendar.loading"]
+  },
+  "duty.view.loginToCheck": {
+    "ko": "로그인 후 다시 확인",
+    "en": "Sign in to check again",
+    "web": ["duty.view.loginToCheck"]
   },
   "duty.view.teamRequired": {
     "ko": "팀에 소속되지 않아 듀티를 입력할 수 없습니다.",

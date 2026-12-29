@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n'
 import BaseModal from '@/components/common/BaseModal.vue'
 import { policyApi, type CurrentPoliciesDto } from '@/api/policy'
 import { useLocalizedResource } from '@/composables/useLocalizedResource'
-import { renderPolicyMarkdown } from '@/utils/policyMarkdown'
+import PolicyDocument from '@/components/common/PolicyDocument.vue'
 
 const props = defineProps<{
   type: 'terms' | 'privacy' | null
@@ -35,11 +35,8 @@ const modalTitle = computed(() => {
 })
 
 const modalContent = computed(() => {
-  if (!effectivePolicies.value) return ''
-  if (props.type === 'terms') {
-    return effectivePolicies.value.terms?.content ? renderPolicyMarkdown(effectivePolicies.value.terms.content) : ''
-  }
-  return effectivePolicies.value.privacy?.content ? renderPolicyMarkdown(effectivePolicies.value.privacy.content) : ''
+  const policy = props.type && effectivePolicies.value?.[props.type]
+  return policy?.content ? policy : null
 })
 
 function close() {
@@ -68,9 +65,9 @@ function close() {
           </button>
         </div>
         <div
-          class="flex-1 overflow-y-auto p-6 prose max-w-none text-dp-text-secondary"
+          class="flex-1 overflow-y-auto p-6 text-dp-text-secondary"
         >
-          <div v-if="modalContent" v-html="modalContent"></div>
+          <PolicyDocument v-if="modalContent" :policy="modalContent" />
           <div v-else-if="isLoading" class="flex items-center justify-center h-32">
             <div class="flex flex-col items-center">
               <div class="animate-spin rounded-full h-6 w-6 border-2 border-dp-accent-border border-t-transparent"></div>

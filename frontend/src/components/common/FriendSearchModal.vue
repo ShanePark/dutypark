@@ -28,6 +28,7 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 const currentPageDisplay = computed(() => props.currentPage + 1)
+const isCurrentSearch = computed(() => props.keyword === props.searchedKeyword)
 
 function handleKeywordInput(event: Event) {
   emit('update:keyword', (event.target as HTMLInputElement).value)
@@ -68,7 +69,7 @@ function handleKeywordInput(event: Event) {
             :placeholder="t('friendSearchModal.searchPlaceholder')"
             class="form-control-neutral w-full friend-search-modal__search-input"
             @input="handleKeywordInput"
-            @keyup.enter="emit('search')"
+            @keyup.enter="!loading && emit('search')"
           />
         </div>
         <button
@@ -85,7 +86,7 @@ function handleKeywordInput(event: Event) {
         <Loader2 class="w-8 h-8 animate-spin text-dp-accent" />
       </div>
 
-      <div v-else-if="results.length > 0" class="space-y-4">
+      <div v-else-if="isCurrentSearch && results.length > 0" class="space-y-4">
         <div class="space-y-2">
           <div
             v-for="(member, index) in results"
@@ -151,7 +152,7 @@ function handleKeywordInput(event: Event) {
       <div v-else class="text-center py-12">
         <Search class="w-12 h-12 mx-auto mb-3 text-dp-border-secondary" />
         <p class="text-dp-text-secondary">
-          {{ searchedKeyword !== null ? t('friendSearchModal.emptyWithKeyword') : t('friendSearchModal.emptyWithoutKeyword') }}
+          {{ isCurrentSearch ? t('friendSearchModal.emptyWithKeyword') : t('friendSearchModal.emptyWithoutKeyword') }}
         </p>
       </div>
     </div>

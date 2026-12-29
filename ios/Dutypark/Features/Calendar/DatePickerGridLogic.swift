@@ -32,6 +32,7 @@ nonisolated enum DatePickerGridLogic {
     /// Every grid is six weeks, so the picker keeps one height all year.
     static let weeksPerGrid = 6
     static let daysPerWeek = 7
+    static let supportedYears = 1000...9999
 
     private static var calendar: Foundation.Calendar { CalendarDateSupport.calendar }
 
@@ -55,6 +56,7 @@ nonisolated enum DatePickerGridLogic {
     private static func resolve(_ value: DateOnly?) -> Date? {
         guard let value,
               let date = CalendarDateSupport.date(from: value),
+              supportedYears.contains(calendar.component(.year, from: date)),
               day(from: date) == value
         else { return nil }
         return date
@@ -134,7 +136,7 @@ nonisolated enum DatePickerGridLogic {
                 date: value,
                 day: parts.day ?? 0,
                 isCurrentMonth: parts.year == year && parts.month == month,
-                isDisabled: isOutside(date, lower: lower, upper: upper),
+                isDisabled: !supportedYears.contains(parts.year ?? 0) || isOutside(date, lower: lower, upper: upper),
                 isToday: value == todayValue
             )
         }
@@ -158,7 +160,7 @@ nonisolated enum DatePickerGridLogic {
         minimum: DateOnly? = nil,
         maximum: DateOnly? = nil
     ) -> Bool {
-        guard let date = resolve(value) else { return false }
+        guard let date = resolve(value) else { return true }
         return isOutside(date, lower: resolve(minimum), upper: resolve(maximum))
     }
 

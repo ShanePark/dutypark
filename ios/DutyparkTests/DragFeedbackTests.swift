@@ -90,15 +90,28 @@ final class DragFeedbackTests: XCTestCase {
 
     }
 
-    /// The friend drag keeps the pressed control alive under the finger, so
-    /// the rationale for swallowing the lift that ends a drag has to stay next to
-    /// the code that does it on both friend surfaces.
-    func testTapSuppressionRationaleStaysDocumented() throws {
+    func testReorderingCannotTriggerFriendButtonsOnRelease() throws {
         let social = try Self.projectSource(at: "Dutypark/Features/Social/SocialView.swift")
+        let card = try XCTUnwrap(social.range(of: "private func friendCard("))
+        let button = try XCTUnwrap(social.range(of: "Button {", range: card.upperBound..<social.endIndex))
+        let handle = social[card.upperBound..<button.lowerBound]
+        XCTAssertTrue(handle.contains("FriendOrderGrip()"))
+        XCTAssertTrue(handle.contains(".modifier(friendReorderGesture("))
+        XCTAssertFalse(handle.contains("onOpenCalendar("))
+        XCTAssertFalse(handle.contains("friendManagementButton("))
+        let end = try XCTUnwrap(social.range(of: "private func friendIdentity("))
+        let rest = social[button.lowerBound..<end.lowerBound]
+        XCTAssertFalse(rest.contains(".modifier(friendReorderGesture("))
+        // Disabling the buttons would dim every row, the lifted card included, during a drag.
+        XCTAssertTrue(rest.contains(".allowsHitTesting(draggedFriendID == nil)"))
+        let more = try XCTUnwrap(social.range(of: "private func friendManagementButton("))
+        let moreEnd = try XCTUnwrap(social.range(of: "private func isFriendReorderEnabled("))
+        let management = social[more.lowerBound..<moreEnd.lowerBound]
+        XCTAssertTrue(management.contains(".disabled(isMutationInFlight)"))
+        XCTAssertTrue(management.contains(".allowsHitTesting(draggedFriendID == nil)"))
+        XCTAssertNil(social.range(of: #"\.disabled\([^)]*draggedFriendID"#, options: .regularExpression))
 
-        XCTAssertTrue(social.contains("A reorder drag keeps the pressed control alive underneath the finger"))
-        XCTAssertTrue(social.contains("private func consumeDragSuppression(for memberID: MemberID?) -> Bool"))
-
+        // Home still lets a press on a calendar button start a drag.
         let home = try Self.projectSource(at: "Dutypark/Features/Home/HomeView.swift")
         XCTAssertTrue(home.contains("consumeDragSuppression"))
     }

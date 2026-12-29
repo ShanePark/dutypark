@@ -25,6 +25,7 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v7
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Set up Node.js
@@ -45,9 +46,13 @@ jobs:
         if: steps.prepare.outputs.skipped != 'true' && steps.prepare.outputs.exists != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ steps.prepare.outputs.tag }}
+          RELEASE_TARGET: ${{ steps.prepare.outputs.target }}
+          RELEASE_TITLE: ${{ steps.prepare.outputs.title }}
+          NOTES_FILE: ${{ steps.prepare.outputs.notes_file }}
         run: |
-          gh release create "${{ steps.prepare.outputs.tag }}" \
-            --target "${{ steps.prepare.outputs.target }}" \
-            --title "${{ steps.prepare.outputs.title }}" \
-            --notes-file "${{ steps.prepare.outputs.notes_file }}" \
+          gh release create "$RELEASE_TAG" \
+            --target "$RELEASE_TARGET" \
+            --title "$RELEASE_TITLE" \
+            --notes-file "$NOTES_FILE" \
             --latest

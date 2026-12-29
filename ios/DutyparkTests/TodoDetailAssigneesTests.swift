@@ -310,7 +310,7 @@ struct TodoDetailAssigneesTests {
 
         let labelStart = try #require(detail.range(of: "private struct TodoDetailStatusMenuLabel: View"))
         let labelEnd = try #require(
-            detail.range(of: "private struct TodoModalBorderedAction", range: labelStart.upperBound..<detail.endIndex)
+            detail.range(of: "private struct TodoModalPrimaryAction", range: labelStart.upperBound..<detail.endIndex)
         )
         let label = String(detail[labelStart.lowerBound..<labelEnd.lowerBound])
         #expect(label.contains(".fill(color)"))
@@ -647,7 +647,7 @@ struct TodoDetailAssigneesTests {
     @Test
     func editAndDeleteShareOneLabelLayout() throws {
         let detail = try source(of: "Dutypark/Features/Todo/TodoModalViews.swift")
-        let editStart = try #require(detail.range(of: "private struct TodoModalBorderedAction: View"))
+        let editStart = try #require(detail.range(of: "private struct TodoModalPrimaryAction: View"))
         let deleteStart = try #require(detail.range(of: "private struct TodoModalDestructiveAction: View"))
         let leaveStart = try #require(detail.range(of: "private struct TodoModalLeaveAction: View"))
         let edit = String(detail[editStart.lowerBound..<deleteStart.lowerBound])

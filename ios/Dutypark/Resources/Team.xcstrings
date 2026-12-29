@@ -2993,22 +2993,6 @@
         }
       }
     },
-    "team.view.calendar.nextYear" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Next year"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "다음 연도"
-          }
-        }
-      }
-    },
     "team.view.calendar.previousMonth" : {
       "localizations" : {
         "en" : {
@@ -3021,22 +3005,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "이전 월"
-          }
-        }
-      }
-    },
-    "team.view.calendar.previousYear" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Previous year"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이전 연도"
           }
         }
       }

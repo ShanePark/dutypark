@@ -859,7 +859,7 @@ struct TeamView: View {
                     TeamDutyTypeBadge(
                         name: shift.dutyType.name,
                         color: shift.dutyType.color,
-                        memberCount: shift.members.count
+                        accessory: .memberCount(shift.members.count)
                     )
 
                     let memberColumns = Array(repeating: GridItem(.flexible(), spacing: DPSpacing.small), count: 2)
@@ -1619,17 +1619,26 @@ nonisolated enum TeamShiftListPolicy {
 }
 
 nonisolated struct TeamDutyTypeBadge: View {
+    enum Accessory {
+        case memberCount(Int)
+        case edit
+    }
+
     let name: String
     let color: String?
-    let memberCount: Int?
+    let accessory: Accessory
 
     var body: some View {
         HStack {
             Text(verbatim: name)
                 .font(DPTypography.bodyMedium)
-                .foregroundStyle(TeamVisualStyle.foregroundColor(on: color))
             Spacer()
-            if let memberCount {
+            switch accessory {
+            case .edit:
+                Image(systemName: "pencil")
+                    .font(DPTypography.bodyMedium)
+                    .accessibilityHidden(true)
+            case .memberCount(let memberCount):
                 Text(verbatim: TeamLocalization.shiftMemberCount(memberCount))
                     .font(DPTypography.caption)
                     .foregroundStyle(DPColor.textOnLight)
@@ -1640,6 +1649,7 @@ nonisolated struct TeamDutyTypeBadge: View {
                     .accessibilityIdentifier("team.shift.memberCount")
             }
         }
+        .foregroundStyle(TeamVisualStyle.foregroundColor(on: color))
         .padding(DPSpacing.compact)
         .background(Color(teamHex: color))
     }
@@ -1669,9 +1679,7 @@ enum TeamMonthPickerCopy {
                     arguments: [month],
                     locale: locale
                 )
-            },
-            previousYear: { _ in teamLocalized("team.view.calendar.previousYear", locale: locale) },
-            nextYear: { _ in teamLocalized("team.view.calendar.nextYear", locale: locale) }
+            }
         )
     }
 }

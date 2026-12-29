@@ -155,7 +155,7 @@ final class SocialConnectionVisualUITests: XCTestCase {
         XCTAssertTrue(unlinkButton.isEnabled)
         XCTAssertTrue(
             app.staticTexts[
-                "Apple 연동을 해제하면 Dutypark가 먼저 Apple 인증 권한을 철회한 뒤 연결 정보를 삭제합니다. 철회에 실패하면 Apple 권한과 Dutypark 연결 정보가 모두 유지됩니다."
+                "Apple 연결을 해제하면 Dutypark가 먼저 Apple 인증 권한을 철회한 뒤 연결 정보를 삭제합니다. 철회에 실패하면 Apple 권한과 Dutypark 연결 정보가 모두 유지됩니다."
             ].waitForExistence(timeout: 10)
         )
         capture("parity-ios-apple-social-connection-management-after")

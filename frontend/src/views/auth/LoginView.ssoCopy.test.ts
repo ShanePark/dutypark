@@ -25,14 +25,16 @@ describe('SSO sign-in and sign-up copy', () => {
     expect(en.auth.login.social.signupHint).toBe('New here? You can sign up with these too.')
   })
 
-  it('names every SSO provider in the landing CTA', () => {
-    expect(ko.intro.cta.descriptionLine2).toBe('카카오·네이버·Apple 계정으로 지금 바로 시작하세요.')
-    expect(en.intro.cta.descriptionLine2).toBe('Start right now with your Kakao, Naver, or Apple account.')
+  it('names every SSO provider and both signup and sign-in in the landing CTA', () => {
+    expect(ko.intro.cta.description).toBe('카카오·네이버·Apple 계정으로 가입하거나 로그인할 수 있어요.')
+    expect(en.intro.cta.description).toBe('Sign up or sign in with Kakao, Naver, or Apple.')
+    expect(introCta).toContain("t('intro.cta.description')")
   })
 
   it('wraps the longer Korean CTA between words, not inside them', () => {
-    const description = introCta.match(/<p[^>]*>\s*\{\{ t\('intro\.cta\.descriptionLine1'\) \}\}/)?.[0] ?? ''
+    const description = introCta.match(/<p[^>]*>\s*\{\{ t\('intro\.cta\.description'\) \}\}/)?.[0] ?? ''
     expect(description).toContain('break-keep')
+    expect(description).toContain('text-balance')
   })
 
   it('shows the signup hint instead of the plain "or" divider above the social buttons', () => {

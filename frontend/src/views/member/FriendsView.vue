@@ -5,8 +5,8 @@ import { useI18n } from 'vue-i18n'
 import { dashboardApi } from '@/api/dashboard'
 import { friendApi } from '@/api/member'
 import { blockApi } from '@/api/block'
-import { useSwal } from '@/composables/useSwal'
 import { useDragClickGuard } from '@/composables/useDragClickGuard'
+import { useSwal } from '@/composables/useSwal'
 import { useNotificationStore } from '@/stores/notification'
 import Sortable from 'sortablejs'
 import type { DashboardFriendInfo, DashboardFriendRequestDto, MemberPreviewDto } from '@/types'
@@ -20,15 +20,13 @@ import FriendActionMenu from '@/components/member/FriendActionMenu.vue'
 import BlockedMemberList from '@/components/member/BlockedMemberList.vue'
 import HelpButton from '@/components/common/HelpButton.vue'
 import HelpModal from '@/components/common/HelpModal.vue'
-import HelpNote from '@/components/common/HelpNote.vue'
 import HelpSection from '@/components/common/HelpSection.vue'
-import { Users, UserPlus, CheckCircle2 } from '@lucide/vue'
+import { GripVertical, RefreshCw, Users, UserPlus } from '@lucide/vue'
 
 const router = useRouter()
 const notificationStore = useNotificationStore()
 const { t } = useI18n()
 const { showWarning, confirmAction, toastSuccess } = useSwal()
-const dragClickGuard = useDragClickGuard()
 
 watch(() => notificationStore.friendsRefreshTrigger, (newValue) => {
   if (newValue > 0) {
@@ -51,9 +49,8 @@ const openDropdownId = ref<number | null>(null)
 const dropdownPosition = ref({ top: 0, left: 0 })
 const MENU_WIDTH = 240 // 15rem, matches FriendActionMenu on desktop
 
-let friendSortable: Sortable | null = null
+const dragClickGuard = useDragClickGuard()
 const friendListRef = ref<HTMLElement | null>(null)
-const friendSectionRef = ref<HTMLElement | null>(null)
 const isSavingFriendOrder = ref(false)
 
 const showSearchModal = ref(false)
@@ -74,6 +71,8 @@ const sortedFriends = computed(() => {
   })
 })
 
+const canReorder = computed(() => sortedFriends.value.length > 1)
+
 const openDropdownFriend = computed(() => {
   if (!openDropdownId.value || !friendInfo.value) return null
   return friendInfo.value.friends.find(f => f.member.id === openDropdownId.value) || null
@@ -84,9 +83,6 @@ async function loadFriendInfo() {
   error.value = null
   try {
     friendInfo.value = await dashboardApi.getFriendsDashboard()
-    nextTick(() => {
-      initFriendSortable()
-    })
   } catch (e) {
     console.error('Failed to load friend info:', e)
     error.value = t('friends.messages.loadFailed')
@@ -389,50 +385,56 @@ function goToPage(page: number) {
   search(searchedKeyword.value, page)
 }
 
-function initFriendSortable() {
-  if (!friendListRef.value) {
-    destroyFriendSortable()
-    return
-  }
+watch([friendListRef, canReorder], ([list, enabled], _, onCleanup) => {
+  if (!list || !enabled) return
 
-  destroyFriendSortable()
-
-  friendSortable = new Sortable(friendListRef.value, {
+  const sortable = new Sortable(list, {
     animation: 150,
     draggable: '.friend-card',
-    delay: 150,
-    delayOnTouchOnly: true,
-    touchStartThreshold: 4,
+    handle: '.friend-drag-handle',
     ghostClass: 'sortable-ghost',
     fallbackClass: 'sortable-fallback',
     fallbackOnBody: true,
     forceFallback: true,
     chosenClass: 'sortable-chosen',
-    disabled: isSavingFriendOrder.value,
-    onStart: () => {
-      if (isSavingFriendOrder.value) return
-      dragClickGuard.startDrag()
-      friendSectionRef.value?.classList.add('friend-section-sorting')
-    },
-    onEnd: () => {
-      dragClickGuard.endDrag()
-      friendSectionRef.value?.classList.remove('friend-section-sorting')
-      void updateFriendsOrder()
+    fallbackTolerance: 4,
+    onStart: dragClickGuard.startDrag,
+    onEnd: dragClickGuard.endDrag,
+    onUpdate: () => {
+      const friendIds = Array.from(list.querySelectorAll('.friend-card'))
+        .map((el) => Number(el.getAttribute('data-member-id')))
+        .filter(id => id > 0)
+      void updateFriendsOrder(friendIds)
     },
   })
+  const stop = watch(isSavingFriendOrder, saving => sortable.option('disabled', saving), { immediate: true })
+  onCleanup(() => {
+    stop()
+    sortable.destroy()
+    dragClickGuard.cancelDrag()
+  })
+}, { flush: 'post' })
+
+async function moveFriend(index: number, direction: -1 | 1) {
+  if (!canReorder.value || isSavingFriendOrder.value || dragClickGuard.isDragging.value) return
+  const ids = sortedFriends.value.map(friend => friend.member.id)
+  const target = index + direction
+  const memberId = ids[index]
+  if (!memberId || target < 0 || target >= ids.length) return
+  ids.splice(index, 1)
+  ids.splice(target, 0, memberId)
+  const handle = document.activeElement
+  void updateFriendsOrder(ids.filter((id): id is number => id !== null))
+  await nextTick()
+  if (handle instanceof HTMLElement) handle.focus()
 }
 
-async function updateFriendsOrder() {
-  if (!friendListRef.value || !friendInfo.value) return
+async function updateFriendsOrder(friendIds: number[]) {
+  if (!canReorder.value || !friendInfo.value) return
   if (isSavingFriendOrder.value) return
-
-  const friendIds = Array.from(friendListRef.value.querySelectorAll('.friend-card'))
-    .map((el) => Number(el.getAttribute('data-member-id')))
-    .filter((id) => !isNaN(id) && id > 0)
-
   if (friendIds.length === 0) return
 
-  const currentFriendIds = friendInfo.value.friends
+  const currentFriendIds = sortedFriends.value
     .map((friend) => friend.member.id)
     .filter((id): id is number => id !== null && id > 0)
   if (friendIds.length !== currentFriendIds.length || new Set(friendIds).size !== currentFriendIds.length) return
@@ -441,11 +443,6 @@ async function updateFriendsOrder() {
   const previousFriends = friendInfo.value.friends
   applyFriendOrder(friendIds)
   isSavingFriendOrder.value = true
-  friendSortable?.option('disabled', true)
-
-  nextTick(() => {
-    initFriendSortable()
-  })
 
   try {
     await friendApi.updateFriendsOrder(friendIds)
@@ -455,9 +452,6 @@ async function updateFriendsOrder() {
     showWarning(t('friends.messages.reorderFailed'))
   } finally {
     isSavingFriendOrder.value = false
-    nextTick(() => {
-      initFriendSortable()
-    })
   }
 }
 
@@ -479,28 +473,14 @@ function applyFriendOrder(friendIds: number[]) {
   }))
 }
 
-function destroyFriendSortable() {
-  if (friendSortable) {
-    friendSortable.destroy()
-    friendSortable = null
-  }
-  if (dragClickGuard.isDragging.value) {
-    dragClickGuard.cancelDrag()
-  }
-}
-
 onMounted(async () => {
   document.addEventListener('click', closeDropdown)
   loadBlockedMembers()
   await loadFriendInfo()
-  nextTick(() => {
-    initFriendSortable()
-  })
 })
 
 onUnmounted(() => {
   document.removeEventListener('click', closeDropdown)
-  destroyFriendSortable()
 })
 </script>
 
@@ -537,10 +517,7 @@ onUnmounted(() => {
         @cancel="cancelRequest"
       />
 
-      <div
-        ref="friendSectionRef"
-        class="friend-section"
-      >
+      <div class="friend-section" :class="{ 'friend-section-sorting': dragClickGuard.isDragging.value }">
         <div class="mb-3 flex items-center gap-2 px-1">
           <Users class="h-5 w-5 text-dp-text-secondary" />
           <span class="font-semibold text-dp-text-primary">{{ t('friends.sections.list') }}</span>
@@ -566,21 +543,24 @@ onUnmounted(() => {
         <div
           v-else
           ref="friendListRef"
-          class="friend-list-surface overflow-hidden rounded-2xl border border-dp-border-primary bg-dp-bg-card"
           @pointerdown.capture="dragClickGuard.handlePointerDown"
           @click.capture="dragClickGuard.handleClick"
+          class="friend-list-surface overflow-hidden rounded-2xl border border-dp-border-primary bg-dp-bg-card"
         >
           <FriendCard
-            v-for="friend in sortedFriends"
+            v-for="(friend, index) in sortedFriends"
             :key="friend.member.id ?? 'unknown'"
             :friend="friend"
+            :can-reorder="canReorder"
+            @move="moveFriend(index, $event)"
             @select="moveTo(friend.member.id)"
             @open-menu="toggleDropdown"
           />
 
           <button
             type="button"
-            class="friend-card-add flex min-h-[72px] w-full items-center gap-3 px-4 text-left text-dp-text-secondary transition hover:bg-dp-bg-tertiary hover:text-dp-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-dp-accent-ring cursor-pointer"
+            :class="canReorder ? 'pl-12' : 'pl-4'"
+            class="friend-card-add flex min-h-[72px] w-full items-center gap-3 pr-4 text-left text-dp-text-secondary transition hover:bg-dp-bg-tertiary hover:text-dp-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-dp-accent-ring cursor-pointer"
             :aria-label="t('friends.actions.addFriend')"
             @click="openSearchModal"
           >
@@ -635,20 +615,8 @@ onUnmounted(() => {
       :title="t('friends.help.title')"
       @close="isHelpModalOpen = false"
     >
-      <HelpSection
-        :step="1"
-        :icon="Users"
-        :title="t('friends.help.reorderTitle')"
-        :text="t('friends.help.reorderText')"
-      />
-      <HelpSection
-        :step="2"
-        :icon="CheckCircle2"
-        :title="t('friends.help.saveTitle')"
-        :text="t('friends.help.saveText')"
-      />
-
-      <HelpNote :messages="[t('friends.help.note')]" />
+      <HelpSection :icon="GripVertical" :text="t('friends.help.reorderText')" />
+      <HelpSection :icon="RefreshCw" :text="t('friends.help.saveText')" />
     </HelpModal>
   </div>
 </template>

@@ -108,16 +108,17 @@ final class TodoConfirmationVisualUITests: XCTestCase {
         XCTAssertTrue(detailEditButton.exists)
         XCTAssertTrue(detailDeleteButton.exists)
         // Status changes go through the status menu, never a direct 완료/다시 열기 action.
-        let detailStatusMenu = detailButtons
-            .matching(NSPredicate(format: "label == %@", "상태 변경"))
-            .firstMatch
+        let detailStatusMenu = app.buttons["todo.detail.status"]
         XCTAssertTrue(detailStatusMenu.exists)
-        for action in [detailStatusMenu, detailEditButton, detailDeleteButton] {
+        XCTAssertEqual(detailStatusMenu.label, "상태 변경")
+        XCTAssertGreaterThanOrEqual(detailStatusMenu.frame.width, 44)
+        // The menu sits in the status row of the body, above the footer actions.
+        XCTAssertLessThanOrEqual(detailStatusMenu.frame.maxY, detailEditButton.frame.minY)
+        for action in [detailEditButton, detailDeleteButton] {
             XCTAssertGreaterThanOrEqual(action.frame.width, 44)
             XCTAssertEqual(action.frame.midY, detailEditButton.frame.midY, accuracy: 2)
         }
-        XCTAssertLessThanOrEqual(detailStatusMenu.frame.maxX, detailEditButton.frame.minX)
-        XCTAssertLessThanOrEqual(detailEditButton.frame.maxX, detailDeleteButton.frame.minX)
+        XCTAssertLessThanOrEqual(detailDeleteButton.frame.maxX, detailEditButton.frame.minX)
         XCTAssertFalse(detailButtons.matching(NSPredicate(format: "label == %@", "완료")).firstMatch.exists)
         XCTAssertFalse(detailButtons.matching(NSPredicate(format: "label == %@", "다시 열기")).firstMatch.exists)
 

@@ -681,7 +681,8 @@ watch(() => notificationStore.teamRefreshTrigger, () => {
           <button
             v-if="isTeamManager"
             @click="goToTeamManage"
-            class="px-3 py-2 border rounded-lg flex flex-shrink-0 items-center gap-1 hover-interactive cursor-pointer border-dp-border-secondary"
+            :aria-label="t('team.view.actions.manage')"
+            class="max-sm:min-h-11 max-sm:min-w-11 justify-center px-3 py-2 border rounded-lg flex flex-shrink-0 items-center gap-1 hover-interactive cursor-pointer border-dp-border-secondary"
           >
             <Settings class="w-4 h-4" />
             <span class="hidden sm:inline">{{ t('team.view.actions.manage') }}</span>
@@ -1006,7 +1007,7 @@ watch(() => notificationStore.teamRefreshTrigger, () => {
           </div>
         </div>
 
-        <div class="team-schedule-form__row team-schedule-form__row--top">
+        <div class="team-schedule-form__row">
           <label class="form-label team-schedule-form__label" for="team-schedule-description">
             {{ t('team.view.schedule.modal.descriptionLabel') }}
           </label>
@@ -1096,34 +1097,20 @@ watch(() => notificationStore.teamRefreshTrigger, () => {
 }
 
 @media (max-width: 639px) {
-  /* The same label column and control height as the personal schedule form (ScheduleForm.vue). */
-  .team-schedule-form {
-    --team-schedule-label-width: 5.5rem;
-    --team-schedule-column-gap: 0.5rem;
-  }
-
-  .team-schedule-form:lang(ko) {
-    --team-schedule-label-width: 2rem;
-    --team-schedule-column-gap: 0.25rem;
-  }
-
   .team-schedule-form > :not(:first-child) {
-    margin-top: 0.375rem;
+    margin-top: 0.5rem;
   }
 
   .team-schedule-form__dates {
-    gap: 0.375rem;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 0.375rem 0.5rem;
   }
 
-  .team-schedule-form__row {
+  .team-schedule-form__dates > .team-schedule-form__row {
     display: grid;
-    grid-template-columns: var(--team-schedule-label-width) minmax(0, 1fr);
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
     align-items: center;
-    column-gap: var(--team-schedule-column-gap);
-  }
-
-  .team-schedule-form__row--top {
-    align-items: start;
   }
 
   .team-schedule-form__label {
@@ -1133,8 +1120,8 @@ watch(() => notificationStore.teamRefreshTrigger, () => {
     color: var(--dp-text-secondary);
   }
 
-  .team-schedule-form__row--top .team-schedule-form__label {
-    padding-top: calc(0.625rem + 1px + (1.40625rem - 1.15rem) / 2);
+  .team-schedule-form__label[for] {
+    margin-bottom: 0.25rem;
   }
 
   .team-schedule-form :deep(.team-schedule-form__control) {

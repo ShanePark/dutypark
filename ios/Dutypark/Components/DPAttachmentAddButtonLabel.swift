@@ -6,8 +6,45 @@ struct DPAttachmentAddButtonLabel: View {
     static let minimumHeight: CGFloat = 52
 
     let title: String
+    var sizeLimit: String? = nil
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
+        if let sizeLimit {
+            compactLabel(sizeLimit)
+        } else {
+            standardLabel
+        }
+    }
+
+    private func compactLabel(_ limit: String) -> some View {
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: DPSpacing.extraSmall))
+            : AnyLayout(HStackLayout(spacing: DPSpacing.extraSmall))
+        return layout {
+            Label(title, systemImage: "square.and.arrow.up")
+                .font(DPTypography.label)
+                .foregroundStyle(DPColor.accent)
+            if !dynamicTypeSize.isAccessibilitySize {
+                Divider().frame(height: DPSize.iconSmall)
+            }
+            Text(verbatim: limit)
+                .font(DPTypography.caption)
+                .foregroundStyle(DPColor.textSecondary)
+        }
+        .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
+        .minimumScaleFactor(0.8)
+        .padding(.horizontal, DPSpacing.small)
+        .frame(maxWidth: .infinity, minHeight: DPSize.minimumTouchTarget)
+        .background(DPColor.backgroundTertiary, in: RoundedRectangle(cornerRadius: DPRadius.standard))
+        .overlay {
+            RoundedRectangle(cornerRadius: DPRadius.standard)
+                .strokeBorder(DPColor.borderPrimary, style: StrokeStyle(lineWidth: DPChrome.borderWidth, dash: [4, 3]))
+        }
+        .contentShape(Rectangle())
+    }
+
+    private var standardLabel: some View {
         HStack(spacing: DPSpacing.compact) {
             Image(systemName: "paperclip")
                 .font(.system(size: DPSize.icon, weight: .semibold))

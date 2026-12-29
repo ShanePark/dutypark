@@ -1,7 +1,7 @@
 {
   "Calendar/calendar.aiConsent.prompt.message": {
-    "ko": "시간 추출을 위해 일정 날짜와 내용 텍스트를 외부 AI 처리 서비스로 전송합니다. 회원·팀 식별자는 전송하지 않습니다. 선택 사항이며 설정에서 철회할 수 있고, 수동 시간 입력도 항상 가능합니다. 동의 처리에 실패해도 일정은 AI 없이 저장됩니다.",
-    "en": "To extract a time, the schedule date and text content are sent to an external AI processing service. Member and team identifiers are not sent. This is optional, can be withdrawn in Settings, and manual time entry is always available. If the consent request fails, the schedule is still saved without AI.",
+    "ko": "시간 추출을 위해 일정 날짜와 내용 텍스트를 외부 AI 처리 서비스로 전송합니다. 회원·팀 식별자는 전송하지 않습니다. 선택 사항이며 내 정보에서 철회할 수 있고, 수동 시간 입력도 항상 가능합니다. 동의 처리에 실패해도 일정은 AI 없이 저장됩니다.",
+    "en": "To extract a time, the schedule date and text content are sent to an external AI processing service. Member and team identifiers are not sent. This is optional, can be withdrawn in My info, and manual time entry is always available. If the consent request fails, the schedule is still saved without AI.",
     "ios": ["Calendar/calendar.aiConsent.prompt.message"]
   },
   "Calendar/calendar.block.confirm.action": {
@@ -132,11 +132,6 @@
     "ko": "팀에 소속되어야 근무를 입력할 수 있습니다",
     "en": "Join a team to enter duties",
     "ios": ["Calendar/calendar.duty.noTeam.title"]
-  },
-  "Calendar/calendar.duty.quick.description": {
-    "ko": "근무를 선택하면 저장 후 다음 날로 이동합니다.",
-    "en": "Choose a duty to save it and move to the next day.",
-    "ios": ["Calendar/calendar.duty.quick.description"]
   },
   "Calendar/calendar.duty.quick.start": {
     "ko": "편집 모드",
@@ -418,6 +413,12 @@
     "ko": "검색",
     "en": "Search",
     "ios": ["Calendar/calendar.search.short"]
+  },
+  "Calendar/calendar.search.summary": {
+    "ko": "\"{query}\" 검색 결과 {count}건",
+    "en": "Results for \"{query}\" ({count})",
+    "ios": ["Calendar/calendar.search.summary"],
+    "iosArgs": ["query", "count:lld"]
   },
   "Calendar/calendar.share": {
     "ko": "캘린더 공유",

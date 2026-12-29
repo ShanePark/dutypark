@@ -67,7 +67,8 @@ final class AccountDeletionParityUITests: XCTestCase {
         }
         XCTAssertTrue(deleteEntry.isHittable)
         deleteEntry.tap()
-        XCTAssertTrue(app.staticTexts["회원 탈퇴"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["accountDeletion.continue"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["계정 삭제"].firstMatch.exists)
     }
 
     @MainActor

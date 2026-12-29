@@ -8,11 +8,13 @@ Server logs serve two purposes: audit successful user actions and diagnose opera
 
 Request logs use Spring's matched route pattern, never the raw URI or query string. If no route is available, the pattern is `<unmatched>`. Only the rejection warnings of `AdminAuthFilter` and `OriginCheckFilter` name the request path, without its query string. Handled REST failures expose only normalized application error codes and exception class names to the request logger. They do not alter the error response contract. Global unexpected-error diagnostics retain message-free stack frames and include request correlation.
 
+The Nginx access log records the peer address, timestamp, method, status, response size, duration and upstream `X-Request-ID`. Use the ID to find the backend event. Keep request URLs and client headers out of this format. Nginx error logs and the external TLS proxy have separate settings.
+
 ## User actions
 
 Use `Logger.auditEventAfterCommit` for completed actions and `Logger.auditChangeAfterCommit` for updates. Include the actor's ID and display name, target IDs and useful names, and the values that changed. If the actor is unknown, record it as `null`. For impersonation, include the effective actor ID/name and original actor ID when available. Derive audit context from values already needed or loaded by the business operation; never add database queries, transaction boundaries, external calls, filesystem metadata probes, eager/lazy relation traversal, or repeated collection traversal solely to enrich logs. Use IDs when names are unavailable. Change records omit unchanged and sensitive fields. When a transaction is active, success records are written only after commit.
 
-Do not use email to identify an actor. Do not log passwords, tokens, provider credentials, authorization headers, proof/receipt credentials, social account identifiers, raw OAuth state/authorization codes, or other authentication secrets. Use `auditContext(fields)` for immediate warning and error context; it produces a single-line JSON object and filters exact sensitive field names. Pass scalar values and explicit IDs rather than entities.
+Do not use email to identify an actor. Do not log passwords, tokens, provider credentials, cookies, authorization headers, API keys, proof/receipt credentials, social account identifiers, raw OAuth state/authorization codes, or other authentication secrets. Use `auditContext(fields)` for immediate warning and error context. It produces a single-line JSON object and filters exact sensitive field names after normalizing case and punctuation. Pass scalar values and explicit IDs. Never pass raw headers or embed secrets in free text.
 
 ## Operational diagnostics
 

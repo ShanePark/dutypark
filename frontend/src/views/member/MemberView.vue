@@ -42,7 +42,7 @@ import {
   storePendingSocialLinkProvider,
   type SocialLinkProvider,
 } from '@/utils/socialLinkCallback'
-import { resolveApiErrorMessage } from '@/utils/resolveApiError'
+import { extractApiError, resolveApiErrorMessage } from '@/utils/resolveApiError'
 import { MEMBER_NAME_MAX_LENGTH } from '@/utils/signupName'
 import CharacterCounter from '@/components/common/CharacterCounter.vue'
 import {
@@ -167,19 +167,21 @@ const {
   preloadAppleSdk,
   appleLink,
 } = useApple()
-const isApplePreparing = ref(false)
-const applePreparationFailed = ref(false)
+const applePreparation = ref<'idle' | 'preparing' | 'unavailable' | 'retry'>(
+  isAppleConfigured && globalThis.crypto?.subtle && typeof globalThis.crypto.getRandomValues === 'function'
+    ? 'idle' : 'unavailable',
+)
 
 async function prepareAppleLink() {
-  if (!canManageOwnAccount.value || !isAppleConfigured || isApplePreparing.value) return
-  isApplePreparing.value = true
-  applePreparationFailed.value = false
+  if (!canManageOwnAccount.value || applePreparation.value === 'unavailable' || applePreparation.value === 'preparing') return
+  applePreparation.value = 'preparing'
   try {
     await preloadAppleSdk()
-  } catch {
-    applePreparationFailed.value = true
-  } finally {
-    isApplePreparing.value = false
+    applePreparation.value = 'idle'
+  } catch (error) {
+    const unsupported = (error instanceof AppleSignInError && error.code === 'CONFIGURATION_UNAVAILABLE')
+      || (error instanceof DOMException && error.name === 'NotSupportedError')
+    applePreparation.value = unsupported ? 'unavailable' : 'retry'
   }
 }
 
@@ -385,17 +387,37 @@ function toSocialLinkProvider(provider: RedirectConnectableSsoProvider): SocialL
   return provider === 'KAKAO' ? 'kakao' : 'naver'
 }
 
-function appleLinkStatusMessage(): string {
-  if (isApplePreparing.value) return t('member.sso.apple.retrying')
-  if (applePreparationFailed.value) return t('member.sso.apple.providerUnavailable')
-  return ''
-}
+const appleLinkStatus = computed(() => {
+  if (connectingSso.value === 'APPLE') return null
+  switch (applePreparation.value) {
+    case 'unavailable':
+      return {
+        label: t('member.sso.apple.unavailableLabel'),
+        message: t('member.sso.apple.unavailable'),
+        style: 'bg-dp-bg-hover text-dp-text-secondary',
+      }
+    case 'retry':
+      return {
+        label: t('member.sso.apple.temporaryErrorLabel'),
+        message: t('member.sso.apple.preparationFailed'),
+        style: 'bg-dp-warning-soft text-amber-900 dark:text-amber-100',
+      }
+    case 'preparing':
+      return {
+        label: t('member.sso.apple.preparingLabel'),
+        message: t('member.sso.apple.retrying'),
+        style: 'bg-dp-accent-soft text-blue-800 dark:text-blue-200',
+      }
+    default:
+      return null
+  }
+})
 
 function getAppleLinkErrorMessage(error: unknown): string {
   if (error instanceof AppleSignInError) {
     switch (error.code) {
       case 'CONFIGURATION_UNAVAILABLE':
-        return t('member.sso.apple.providerUnavailable')
+        return t('member.sso.apple.unavailable')
       case 'SDK_UNAVAILABLE':
         return t('member.sso.apple.providerUnavailable')
       case 'INVALID_CREDENTIAL':
@@ -424,7 +446,7 @@ async function closeSsoSettings() {
 
 async function connectSso(provider: SsoProvider) {
   if (!canManageOwnAccount.value || isSsoActionPending.value || !isWebConnectableSsoProvider(provider)) return
-  if (provider === 'APPLE' && (!isAppleConfigured || !isAppleReady.value)) return
+  if (provider === 'APPLE' && (applePreparation.value !== 'idle' || !isAppleReady.value)) return
 
   const prompts: Record<SsoProvider, { message: string; title: string; connect: () => Promise<unknown> }> = {
     KAKAO: {
@@ -484,8 +506,11 @@ async function connectSso(provider: SsoProvider) {
     if (provider === 'APPLE' && isAppleSignInCancellation(error)) return
     console.error('Failed to connect sso:', error)
     if (provider === 'APPLE') {
-      if (error instanceof AppleSignInError && error.code === 'SDK_UNAVAILABLE') {
-        applePreparationFailed.value = true
+      if ((error instanceof AppleSignInError && error.code === 'CONFIGURATION_UNAVAILABLE')
+        || extractApiError(error)?.code === 'auth.apple.configurationUnavailable') {
+        applePreparation.value = 'unavailable'
+      } else if (error instanceof AppleSignInError && error.code === 'SDK_UNAVAILABLE') {
+        applePreparation.value = 'retry'
       }
       showError(getAppleLinkErrorMessage(error))
     } else {
@@ -494,6 +519,10 @@ async function connectSso(provider: SsoProvider) {
     }
   } finally {
     connectingSso.value = null
+    // The credential attempt is consumed even when the Apple popup is cancelled.
+    if (provider === 'APPLE' && !isAppleReady.value && applePreparation.value === 'idle') {
+      void prepareAppleLink()
+    }
   }
 }
 
@@ -927,23 +956,24 @@ onMounted(async () => {
               <div
                 v-for="member in managedMembers"
                 :key="member.id ?? 'unknown'"
-                class="flex items-center justify-between p-3 rounded-lg bg-dp-bg-secondary"
+                class="flex items-center justify-between gap-2 p-3 rounded-lg bg-dp-bg-secondary"
               >
-                <div class="flex items-center gap-3">
+                <div class="flex min-w-0 items-center gap-3">
                   <ProfileAvatar :member-id="member.id" :has-profile-photo="member.hasProfilePhoto" :profile-photo-version="member.profilePhotoVersion" size="md" :name="member.name" />
-                  <div>
-                    <p class="font-medium text-dp-text-primary">{{ member.name }}</p>
-                    <p v-if="member.team" class="text-xs text-dp-text-muted">{{ member.team }}</p>
+                  <div class="min-w-0">
+                    <p class="truncate font-medium text-dp-text-primary">{{ member.name }}</p>
+                    <p v-if="member.team" class="truncate text-xs text-dp-text-muted">{{ member.team }}</p>
                   </div>
                 </div>
                 <button
+                  :aria-label="t('member.manager.switchTo', { name: member.name })"
                   @click="handleImpersonate(member)"
                   :disabled="impersonating === member.id"
-                  class="flex items-center gap-1.5 px-3 py-2 min-h-10 text-sm font-medium text-dp-accent bg-dp-accent-soft hover:bg-dp-accent-soft-hover rounded-lg transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                  class="flex items-center shrink-0 gap-1.5 px-3 py-2 min-h-11 text-sm font-medium text-dp-text-primary bg-dp-accent-soft hover:bg-dp-accent-soft-hover rounded-lg transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                 >
                   <Loader2 v-if="impersonating === member.id" class="w-4 h-4 animate-spin" />
                   <LogIn v-else class="w-4 h-4" />
-                  <span class="hidden sm:inline">{{ t('member.manager.login') }}</span>
+                  <span>{{ t('member.manager.impersonateAction') }}</span>
                 </button>
               </div>
               <button
@@ -1005,23 +1035,33 @@ onMounted(async () => {
               </span>
               <img v-else :src="sso.icon" :alt="sso.label" class="w-8 h-8 rounded" />
               <div class="min-w-0">
-                <p class="truncate font-medium text-dp-text-primary">{{ sso.label }}</p>
+                <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <p class="font-medium text-dp-text-primary">{{ sso.label }}</p>
+                  <span
+                    v-if="sso.provider === 'APPLE' && !sso.connected && appleLinkStatus"
+                    class="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-medium"
+                    :class="appleLinkStatus.style"
+                  >
+                    <Loader2 v-if="applePreparation === 'preparing'" class="h-3 w-3 animate-spin" aria-hidden="true" />
+                    {{ appleLinkStatus.label }}
+                  </span>
+                </div>
                 <p v-if="sso.connected && sso.accountName" class="text-sm text-dp-text-secondary">
                   {{ sso.accountName }}
                 </p>
                 <p
-                  v-else-if="sso.provider === 'APPLE' && appleLinkStatusMessage()"
-                  class="mt-0.5 max-w-md text-xs text-dp-text-muted"
-                  aria-live="polite"
-                >
-                  {{ appleLinkStatusMessage() }}
-                </p>
+                  v-if="sso.provider === 'APPLE' && !sso.connected"
+                  id="apple-link-status"
+                  class="max-w-md break-keep text-[13px] leading-5 text-dp-text-secondary"
+                  :class="{ 'mt-1': appleLinkStatus }"
+                  role="status"
+                >{{ appleLinkStatus?.message }}</p>
               </div>
             </div>
-            <div class="flex shrink-0 items-center gap-2">
+            <div class="flex shrink-0 items-center gap-2 empty:hidden">
               <span v-if="sso.connected" class="flex min-h-6 items-center gap-1 whitespace-nowrap rounded-full bg-dp-success-soft px-2 py-0.5 text-xs font-medium text-dp-success">
                 <Check class="w-4 h-4" />
-                {{ t('member.sso.connected') }}
+                <span class="max-[359px]:sr-only">{{ t('member.sso.connected') }}</span>
               </span>
               <button
                 v-if="sso.connected"
@@ -1044,22 +1084,23 @@ onMounted(async () => {
                 {{ t('member.sso.unlink.manageHint') }}
               </span>
               <button
-                v-else-if="isWebConnectableSsoProvider(sso.provider) && !(sso.provider === 'APPLE' && applePreparationFailed)"
+                v-else-if="isWebConnectableSsoProvider(sso.provider) && (sso.provider !== 'APPLE' || !appleLinkStatus)"
                 type="button"
                 @click="connectSso(sso.provider)"
-                :disabled="isSsoActionPending || (sso.provider === 'APPLE' && (!isAppleConfigured || !isAppleReady))"
+                :disabled="isSsoActionPending || (sso.provider === 'APPLE' && !isAppleReady)"
                 class="min-h-11 w-full rounded-lg bg-dp-accent-soft px-4 py-2.5 text-sm font-medium text-dp-accent transition hover:bg-dp-accent-soft-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-accent disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
               >
                 {{ connectingSso === sso.provider ? t('member.sso.connecting') : t('member.sso.connect') }}
               </button>
               <button
-                v-else-if="sso.provider === 'APPLE' && applePreparationFailed"
+                v-else-if="sso.provider === 'APPLE' && applePreparation === 'retry'"
                 type="button"
                 @click="prepareAppleLink"
-                :disabled="isSsoActionPending || isApplePreparing"
-                class="min-h-11 w-full rounded-lg bg-dp-accent-soft px-4 py-2.5 text-sm font-medium text-dp-accent transition hover:bg-dp-accent-soft-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-accent disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+                :disabled="isSsoActionPending"
+                aria-describedby="apple-link-status"
+                class="min-h-11 w-full rounded-lg bg-dp-accent-soft px-3 py-2.5 text-sm font-medium text-blue-800 dark:text-blue-200 transition hover:bg-dp-accent-soft-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-accent disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
               >
-                {{ isApplePreparing ? t('member.sso.apple.retrying') : t('member.sso.apple.retry') }}
+                {{ t('member.sso.apple.retry') }}
               </button>
             </div>
           </div>
@@ -1130,9 +1171,13 @@ onMounted(async () => {
       </div>
       <div class="modal-body-form-lg">
         <div>
-          <label class="form-label">{{ t('member.password.currentLabel') }}</label>
+          <label for="member-current-password" class="form-label">{{ t('member.password.currentLabel') }}</label>
           <input
+            id="member-current-password"
             v-model="passwordForm.currentPassword"
+            autocomplete="current-password"
+            :aria-invalid="!!passwordErrors.currentPassword"
+            :aria-describedby="passwordErrors.currentPassword ? 'member-current-password-error' : undefined"
             type="password"
             maxlength="20"
             class="form-control-card"
@@ -1141,14 +1186,18 @@ onMounted(async () => {
             }"
             :placeholder="t('member.password.currentPlaceholder')"
           />
-          <p v-if="passwordErrors.currentPassword" class="text-sm text-dp-danger mt-1">
+          <p v-if="passwordErrors.currentPassword" id="member-current-password-error" class="text-sm text-dp-danger mt-1">
             {{ passwordErrors.currentPassword }}
           </p>
         </div>
         <div>
-          <label class="form-label">{{ t('member.password.newLabel') }}</label>
+          <label for="member-new-password" class="form-label">{{ t('member.password.newLabel') }}</label>
           <input
+            id="member-new-password"
             v-model="passwordForm.newPassword"
+            autocomplete="new-password"
+            :aria-invalid="!!passwordErrors.newPassword"
+            :aria-describedby="passwordErrors.newPassword ? 'member-new-password-hint member-new-password-error' : 'member-new-password-hint'"
             type="password"
             maxlength="20"
             class="form-control-card"
@@ -1157,14 +1206,21 @@ onMounted(async () => {
             }"
             :placeholder="t('member.password.newPlaceholder')"
           />
-          <p v-if="passwordErrors.newPassword" class="text-sm text-dp-danger mt-1">
+          <p id="member-new-password-hint" class="text-sm text-dp-text-secondary mt-1">
+            {{ t('member.password.newHint') }}
+          </p>
+          <p v-if="passwordErrors.newPassword" id="member-new-password-error" class="text-sm text-dp-danger mt-1">
             {{ passwordErrors.newPassword }}
           </p>
         </div>
         <div>
-          <label class="form-label">{{ t('member.password.confirmLabel') }}</label>
+          <label for="member-confirm-password" class="form-label">{{ t('member.password.confirmLabel') }}</label>
           <input
+            id="member-confirm-password"
             v-model="passwordForm.confirmPassword"
+            autocomplete="new-password"
+            :aria-invalid="!!passwordErrors.confirmPassword"
+            :aria-describedby="passwordErrors.confirmPassword ? 'member-confirm-password-error' : undefined"
             type="password"
             maxlength="20"
             class="form-control-card"
@@ -1173,7 +1229,7 @@ onMounted(async () => {
             }"
             :placeholder="t('member.password.confirmPlaceholder')"
           />
-          <p v-if="passwordErrors.confirmPassword" class="text-sm text-dp-danger mt-1">
+          <p v-if="passwordErrors.confirmPassword" id="member-confirm-password-error" class="text-sm text-dp-danger mt-1">
             {{ passwordErrors.confirmPassword }}
           </p>
         </div>

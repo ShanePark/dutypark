@@ -48,10 +48,13 @@ final class SocialViewEntryUITests: XCTestCase {
         let initialFirstY = firstFriend.frame.minY
         let initialSecondY = secondFriend.frame.minY
         capture("parity-ios-friends-after")
+        let firstHandle = app.descendants(matching: .any)["social.friend.31.handle"]
+        let secondHandle = app.descendants(matching: .any)["social.friend.32.handle"]
+        XCTAssertTrue(app.buttons["social.friend.31.more"].exists)
 
-        firstFriend.press(
+        firstHandle.press(
             forDuration: 0.5,
-            thenDragTo: secondFriend,
+            thenDragTo: secondHandle,
             withVelocity: .slow,
             thenHoldForDuration: 0.2
         )

@@ -1,14 +1,17 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { Calendar, ChevronLeft, ChevronRight, Lock } from '@lucide/vue'
+import { Calendar, ChevronDown, ChevronLeft, ChevronRight, Lock, X } from '@lucide/vue'
 import { useEscapeKey } from '@/composables/useEscapeKey'
+import { useModalFocus } from '@/composables/useModalFocus'
 import { formatDateOnly } from '@/utils/date'
 import {
   DAYS_PER_WEEK,
   addDaysIso,
   addMonthsIso,
   buildMonthGrid,
+  buildMonthOptions,
+  buildYearOptions,
   buildWeekdayLabels,
   clampIsoToRange,
   countDaysInclusive,
@@ -20,6 +23,7 @@ import {
   isIsoDate,
   maxPopoverWidth,
   resolveInitialMonth,
+  resolveMonthFocus,
   resolvePopoverPosition,
   resolveRangeDayState,
   resolveRangeMin,
@@ -29,8 +33,7 @@ import {
   type PopoverPosition,
 } from './datePickerGrid'
 
-// The trigger is a root element so it can sit directly in a grid or flex row; the Teleport is
-// then a second root, which turns off automatic fallthrough.
+// Forward the caller's id and layout attributes to the trigger, never the clear button.
 defineOptions({ inheritAttrs: false })
 
 const props = withDefaults(
@@ -52,6 +55,8 @@ const props = withDefaults(
     readonly?: boolean
     invalid?: boolean
     ariaLabel?: string
+    /** Enables clearing an optional single date and names the clear button. */
+    clearLabel?: string
     placeholder?: string
   }>(),
   {
@@ -63,6 +68,7 @@ const props = withDefaults(
     readonly: false,
     invalid: false,
     ariaLabel: undefined,
+    clearLabel: undefined,
     placeholder: undefined,
   },
 )
@@ -91,6 +97,9 @@ const isFocusInGrid = ref(false)
 
 const canOpen = computed(() => !props.disabled && !props.readonly)
 const hasValue = computed(() => isIsoDate(props.modelValue))
+const canClear = computed(
+  () => props.clearLabel && props.mode === 'single' && canOpen.value && hasValue.value,
+)
 const displayValue = computed(() => formatFieldValue(props.modelValue, locale.value))
 const placeholderText = computed(() => props.placeholder ?? t('common.datePicker.placeholder'))
 const weekdayLabels = computed(() => buildWeekdayLabels(locale.value))
@@ -116,12 +125,33 @@ const visibleMonthStart = computed(
   () => `${visibleMonth.value.year}-${String(visibleMonth.value.month).padStart(2, '0')}-01`,
 )
 const canGoPrevious = computed(
-  () =>
-    !isIsoDate(effectiveMin.value) || addDaysIso(visibleMonthStart.value, -1) >= effectiveMin.value,
+  () => !isDateDisabled(addDaysIso(visibleMonthStart.value, -1), effectiveMin.value),
 )
 const canGoNext = computed(
-  () => !isIsoDate(props.max) || addMonthsIso(visibleMonthStart.value, 1) <= props.max,
+  () => !isDateDisabled(addMonthsIso(visibleMonthStart.value, 1), undefined, props.max),
 )
+const yearFirst = computed(() => {
+  const formatter = new Intl.DateTimeFormat(locale.value, { year: 'numeric', month: 'short' })
+  return formatter.formatToParts()[0]?.type === 'year'
+})
+const monthControls = computed(() => {
+  const { year } = visibleMonth.value
+  const yearControl = {
+    key: 'year' as const,
+    label: t('common.datePicker.chooseYear'),
+    options: buildYearOptions(year, effectiveMin.value, props.max).map(value => ({
+      value,
+      label: t('common.calendar.yearLabel', { year: value }),
+      disabled: false,
+    })),
+  }
+  const monthControl = {
+    key: 'month' as const,
+    label: t('common.datePicker.chooseMonth'),
+    options: buildMonthOptions(year, locale.value, effectiveMin.value, props.max),
+  }
+  return yearFirst.value ? [yearControl, monthControl] : [monthControl, yearControl]
+})
 const canGoToToday = computed(() => !isDateDisabled(todayIso.value, effectiveMin.value, props.max))
 
 /** Hover wins over the keyboard cursor, and both win over the staged day that confirm commits. */
@@ -182,8 +212,8 @@ const rovingDate = computed(() => {
 })
 
 const popoverStyle = computed(() => ({
-  top: `${position.value?.top ?? 0}px`,
-  left: `${position.value?.left ?? 0}px`,
+  '--picker-top': `${position.value?.top ?? 0}px`,
+  '--picker-left': `${position.value?.left ?? 0}px`,
   maxWidth: popoverMaxWidth.value === null ? undefined : `${popoverMaxWidth.value}px`,
 }))
 
@@ -267,6 +297,11 @@ function commit(iso: string) {
   close({ restoreFocus: true })
 }
 
+function clearDate() {
+  commit('')
+  triggerRef.value?.focus()
+}
+
 function selectDate(iso: string) {
   if (isDateDisabled(iso, effectiveMin.value, props.max)) return
   if (isRange.value) {
@@ -290,14 +325,19 @@ function goToToday() {
   void focusRovingDay()
 }
 
+function navigateToMonth(target: DatePickerMonth) {
+  // Keep focus on the control and only move the grid's tab stop, never the selection.
+  focusedDate.value = resolveMonthFocus(focusedDate.value, target, effectiveMin.value, props.max)
+  visibleMonth.value = toMonth(focusedDate.value)
+}
+
+function changeMonthPart(key: keyof DatePickerMonth, event: Event) {
+  const select = event.target as HTMLSelectElement
+  navigateToMonth({ ...visibleMonth.value, [key]: Number(select.value) })
+}
+
 function shiftMonth(delta: number) {
-  visibleMonth.value = toMonth(addMonthsIso(visibleMonthStart.value, delta))
-  // Keep the roving target inside the month on screen without stealing focus from the nav button.
-  focusedDate.value = clampIsoToRange(
-    addMonthsIso(focusedDate.value, delta),
-    effectiveMin.value,
-    props.max,
-  )
+  navigateToMonth(toMonth(addMonthsIso(visibleMonthStart.value, delta)))
 }
 
 function moveFocusTo(iso: string) {
@@ -358,7 +398,11 @@ function stopListening() {
 
 watch(isOpen, (open) => {
   if (open) {
-    document.addEventListener('pointerdown', handlePointerDownOutside, true)
+    // Range mode consumes the whole click on its backdrop. Dismissing it on pointerdown
+    // would expose the underlying save button before the tap finishes.
+    if (!isRange.value) {
+      document.addEventListener('pointerdown', handlePointerDownOutside, true)
+    }
     window.addEventListener('resize', updatePosition)
     // Capture, because the field may live inside a scrolling modal body rather than the page.
     window.addEventListener('scroll', updatePosition, true)
@@ -383,58 +427,70 @@ watch(effectiveMin, () => {
   }
 })
 
+useModalFocus(popoverRef, { manageFocus: false })
 useEscapeKey(isOpen, () => close({ restoreFocus: true }))
 
 onBeforeUnmount(stopListening)
 </script>
 
 <template>
-  <button
-    ref="triggerRef"
-    type="button"
-    class="date-picker-field form-control"
-    :class="{
-      'date-picker-field--readonly': readonly,
-      'date-picker-field--empty': !hasValue,
-    }"
-    :disabled="disabled"
-    :aria-label="ariaLabel"
-    :aria-invalid="invalid ? 'true' : undefined"
-    :aria-readonly="readonly ? 'true' : undefined"
-    :aria-haspopup="canOpen ? 'dialog' : undefined"
-    :aria-expanded="canOpen ? isOpen : undefined"
-    :title="readonly ? t('common.datePicker.locked') : undefined"
-    @click="toggle"
-    v-bind="$attrs"
-  >
-    <span class="date-picker-field__value">{{ hasValue ? displayValue : placeholderText }}</span>
-    <!-- The only signal that survives every theme, so the lock stays on a narrow row. -->
-    <Lock v-if="readonly" class="date-picker-field__icon date-picker-field__icon--lock" aria-hidden="true" />
-    <Calendar v-else class="date-picker-field__icon date-picker-field__icon--calendar" aria-hidden="true" />
-  </button>
+  <div :class="canClear ? 'date-picker-row' : 'contents'">
+    <button
+      ref="triggerRef"
+      type="button"
+      class="date-picker-field form-control"
+      :class="{
+        'date-picker-field--readonly': readonly,
+        'date-picker-field--empty': !hasValue,
+        'date-picker-field--range-open': isOpen && isRange,
+      }"
+      :disabled="disabled"
+      :aria-label="ariaLabel"
+      :aria-invalid="invalid ? 'true' : undefined"
+      :aria-readonly="readonly ? 'true' : undefined"
+      :aria-haspopup="canOpen ? 'dialog' : undefined"
+      :aria-expanded="canOpen ? isOpen : undefined"
+      :title="readonly ? t('common.datePicker.locked') : undefined"
+      @click="toggle"
+      v-bind="$attrs"
+    >
+      <span class="date-picker-field__value">{{ hasValue ? displayValue : placeholderText }}</span>
+      <!-- The only signal that survives every theme, so the lock stays on a narrow row. -->
+      <Lock v-if="readonly" class="date-picker-field__icon date-picker-field__icon--lock" aria-hidden="true" />
+      <Calendar v-else class="date-picker-field__icon date-picker-field__icon--calendar" aria-hidden="true" />
+    </button>
+    <button
+      v-if="canClear"
+      type="button"
+      class="date-picker-clear"
+      :aria-label="clearLabel"
+      :title="clearLabel"
+      @click="clearDate"
+    >
+      <X class="h-4 w-4" aria-hidden="true" />
+    </button>
+  </div>
 
   <Teleport to="body">
+    <div
+      v-if="isOpen && isRange"
+      class="date-picker-range-backdrop"
+      aria-hidden="true"
+      @click="close({ restoreFocus: true })"
+    />
     <div
       v-if="isOpen"
       ref="popoverRef"
       class="date-picker-popover"
-      :class="{ 'date-picker-popover--placed': position !== null }"
+      :class="{ 'date-picker-popover--placed': position !== null, 'date-picker-popover--range': isRange }"
       :style="popoverStyle"
       role="dialog"
+      :aria-modal="isRange || undefined"
+      tabindex="-1"
       :aria-label="dialogLabel"
     >
       <div class="date-picker-popover__header">
-        <span class="date-picker-popover__title" aria-live="polite">{{ monthLabel }}</span>
         <div class="date-picker-popover__controls">
-          <button
-            type="button"
-            class="date-picker-popover__today"
-            :aria-label="t('common.datePicker.goToToday')"
-            :disabled="!canGoToToday"
-            @click="goToToday"
-          >
-            {{ t('common.datePicker.today') }}
-          </button>
           <button
             type="button"
             class="date-picker-popover__nav"
@@ -442,8 +498,25 @@ onBeforeUnmount(stopListening)
             :disabled="!canGoPrevious"
             @click="shiftMonth(-1)"
           >
-            <ChevronLeft class="h-4 w-4" />
+            <ChevronLeft class="h-5 w-5" aria-hidden="true" />
           </button>
+          <span class="sr-only" aria-live="polite">{{ monthLabel }}</span>
+          <div v-for="control in monthControls" :key="control.key" class="date-picker-popover__control">
+            <select
+              class="date-picker-popover__select"
+              :aria-label="control.label"
+              :value="visibleMonth[control.key]"
+              @change="changeMonthPart(control.key, $event)"
+            >
+              <option
+                v-for="option in control.options"
+                :key="option.value"
+                :value="option.value"
+                :disabled="option.disabled"
+              >{{ option.label }}</option>
+            </select>
+            <ChevronDown class="date-picker-popover__chevron" aria-hidden="true" />
+          </div>
           <button
             type="button"
             class="date-picker-popover__nav"
@@ -451,9 +524,18 @@ onBeforeUnmount(stopListening)
             :disabled="!canGoNext"
             @click="shiftMonth(1)"
           >
-            <ChevronRight class="h-4 w-4" />
+            <ChevronRight class="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
+        <button
+          type="button"
+          class="date-picker-popover__today"
+          :aria-label="t('common.datePicker.goToToday')"
+          :disabled="!canGoToToday"
+          @click="goToToday"
+        >
+          {{ t('common.datePicker.today') }}
+        </button>
       </div>
 
       <div
@@ -544,7 +626,7 @@ onBeforeUnmount(stopListening)
             :disabled="!canConfirm"
             @click="confirmRange"
           >
-            {{ t('common.datePicker.confirm') }}
+            {{ t('common.datePicker.applyRange') }}
           </button>
         </div>
       </div>
@@ -553,6 +635,32 @@ onBeforeUnmount(stopListening)
 </template>
 
 <style scoped>
+.date-picker-row {
+  display: flex;
+  gap: 0.375rem;
+}
+
+.date-picker-clear {
+  display: grid;
+  place-items: center;
+  flex: 0 0 2.75rem;
+  min-height: 2.75rem;
+  border-radius: 0.5rem;
+  background-color: var(--dp-bg-tertiary);
+  color: var(--dp-text-secondary);
+  cursor: pointer;
+}
+
+.date-picker-clear:hover {
+  background-color: var(--dp-bg-hover);
+  color: var(--dp-text-primary);
+}
+
+.date-picker-clear:focus-visible {
+  outline: 2px solid var(--dp-accent);
+  outline-offset: 1px;
+}
+
 .date-picker-field {
   display: flex;
   width: 100%;
@@ -630,9 +738,18 @@ onBeforeUnmount(stopListening)
   }
 }
 
+.date-picker-range-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  touch-action: none;
+}
+
 .date-picker-popover {
   position: fixed;
   z-index: 9999;
+  top: var(--picker-top);
+  left: var(--picker-left);
   width: 18rem;
   max-height: calc(100dvh - 1rem);
   overflow: auto;
@@ -643,6 +760,22 @@ onBeforeUnmount(stopListening)
   box-shadow: var(--dp-shadow-dropdown);
   /* Hidden until measured, so the first paint never lands at the top-left corner. */
   opacity: 0;
+}
+
+@media (max-width: 639px) {
+  .date-picker-range-backdrop {
+    background: var(--dp-overlay-scrim);
+    backdrop-filter: blur(2px);
+  }
+
+  .date-picker-popover--range {
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: min(calc(100vw - 2rem), 21.625rem);
+    padding: 0.75rem;
+    border-radius: 1.125rem;
+  }
 }
 
 .date-picker-popover--placed {
@@ -659,30 +792,54 @@ onBeforeUnmount(stopListening)
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.25rem;
-  padding: 0.125rem 0.25rem 0.375rem;
-}
-
-.date-picker-popover__title {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 0.9375rem;
-  font-weight: 600;
-  color: var(--dp-text-primary);
+  gap: 0.375rem;
+  padding-bottom: 0.375rem;
 }
 
 .date-picker-popover__controls {
   display: flex;
-  flex-shrink: 0;
+  min-width: 0;
   align-items: center;
-  gap: 0.125rem;
+}
+
+.date-picker-popover__control {
+  position: relative;
+  min-width: 0;
+}
+
+.date-picker-popover__select {
+  appearance: none;
+  height: 2.5rem;
+  width: 100%;
+  padding: 0 0.9375rem 0 0.125rem;
+  border-radius: 0.5rem;
+  background-color: transparent;
+  color: var(--dp-text-primary);
+  font-size: 1rem;
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+}
+
+.date-picker-popover__select option {
+  background-color: var(--dp-bg-card);
+}
+
+.date-picker-popover__chevron {
+  position: absolute;
+  top: 50%;
+  right: 0.0625rem;
+  transform: translateY(-50%);
+  width: 0.8125rem;
+  height: 0.8125rem;
+  color: var(--dp-text-secondary);
+  pointer-events: none;
 }
 
 .date-picker-popover__nav {
   display: flex;
-  height: 2rem;
-  width: 2rem;
+  height: 2.5rem;
+  width: 2.5rem;
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
@@ -692,6 +849,7 @@ onBeforeUnmount(stopListening)
   transition: background-color 0.15s ease;
 }
 
+.date-picker-popover__select:hover,
 .date-picker-popover__nav:hover:not(:disabled) {
   background-color: var(--dp-bg-hover);
 }
@@ -703,16 +861,18 @@ onBeforeUnmount(stopListening)
 
 .date-picker-popover__today {
   display: inline-flex;
-  height: 2rem;
-  flex-shrink: 0;
+  min-height: 2.25rem;
   align-items: center;
-  border-radius: 9999px;
-  padding: 0 0.625rem;
+  min-width: 2.75rem;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 0.5rem;
+  padding: 0 0.4375rem;
   background-color: var(--dp-accent-bg);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 700;
   white-space: nowrap;
-  color: var(--dp-accent);
+  color: var(--dp-text-primary);
   cursor: pointer;
   transition: background-color 0.15s ease;
 }
@@ -726,6 +886,8 @@ onBeforeUnmount(stopListening)
   cursor: not-allowed;
 }
 
+.date-picker-popover__select:focus-visible,
+.date-picker-popover__nav:focus-visible,
 .date-picker-popover__today:focus-visible {
   outline: 2px solid var(--dp-accent);
   outline-offset: 1px;
@@ -840,9 +1002,9 @@ onBeforeUnmount(stopListening)
 .date-picker-popover__footer {
   display: flex;
   flex-direction: column;
-  gap: 0.375rem;
+  gap: 0.75rem;
   margin-top: 0.5rem;
-  padding-top: 0.5rem;
+  padding-top: 0.75rem;
   border-top: 1px solid var(--dp-border-primary);
 }
 
@@ -858,6 +1020,7 @@ onBeforeUnmount(stopListening)
   min-width: 0;
   flex: 1;
   flex-direction: column;
+  gap: 0.125rem;
 }
 
 .date-picker-popover__summary-label {
@@ -937,5 +1100,28 @@ onBeforeUnmount(stopListening)
 .date-picker-popover__action:disabled {
   opacity: 0.4;
   cursor: not-allowed;
+}
+
+@media (pointer: coarse) {
+  .date-picker-popover__select,
+  .date-picker-popover__nav,
+  .date-picker-popover__today,
+  .date-picker-popover__action {
+    min-height: 2.75rem;
+  }
+
+  .date-picker-popover__nav {
+    width: 2.75rem;
+  }
+}
+</style>
+
+<style>
+/* Only the owning modal's footer sits behind the range confirmation. */
+@media (min-width: 640px) {
+  .modal-container:has(.date-picker-field--range-open) > .modal-footer-safe {
+    opacity: 0.35;
+    filter: grayscale(0.45) blur(0.65px);
+  }
 }
 </style>

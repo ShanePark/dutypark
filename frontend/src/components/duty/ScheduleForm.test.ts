@@ -55,6 +55,11 @@ describe('ScheduleForm start and end rows', () => {
     expect(scheduleForm).not.toContain('.schedule-form__time-add:disabled')
   })
 
+  it('gives visibility choices the full row and then two columns in tight spaces', () => {
+    expect(scheduleForm).toMatch(/@container schedule-form [^{]+\{[\s\S]*?\.schedule-form__row--visibility\s*\{[^}]*grid-template-columns: minmax\(0, 1fr\);/)
+    expect(scheduleForm).toMatch(/\.schedule-form__row--visibility \.schedule-form__control\s*\{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/)
+  })
+
   it('gives every row the same label column so the controls all start at one x', () => {
     // The date/time grid and the rows below it are laid out separately, so a single token is what
     // keeps their labels the same width.

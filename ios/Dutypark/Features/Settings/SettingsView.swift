@@ -776,10 +776,10 @@ private struct PolicyView: View {
     let policy: PolicyDTO?
 
     var body: some View {
-        ScrollView {
+        DPPolicyScrollView { proxy in
             if let policy {
                 VStack(alignment: .leading, spacing: 16) {
-                    DPLongFormDocument(content: policy.content)
+                    DPLongFormDocument(policy: policy, proxy: proxy)
                     Divider()
                     Text(verbatim: SettingsLocalization.format("settings.policy.meta", policy.version, policy.effectiveDate.rawValue))
                         .font(DPTypography.caption)
@@ -873,7 +873,7 @@ struct AIScheduleConsentActivationModal: View {
                     .clipShape(RoundedRectangle(cornerRadius: DPRadius.standard))
 
                 if let policy = store.response?.policy {
-                    DPLongFormDocument(content: policy.content)
+                    DPLongFormDocument(policy: policy)
 
                     Divider()
 
@@ -975,15 +975,18 @@ struct AIScheduleConsentPolicyView: View {
             if let policy = displayedPolicy {
                 ScrollView {
                     VStack(alignment: .leading, spacing: DPSpacing.medium) {
-                        SettingsLocalization.text("settings.aiConsent.dataFlow")
-                            .font(DPTypography.body)
-                            .foregroundStyle(DPColor.textPrimary)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .padding(DPSpacing.medium)
-                            .background(DPColor.accentSoft)
-                            .clipShape(RoundedRectangle(cornerRadius: DPRadius.standard))
+                        VStack(alignment: .leading, spacing: DPSpacing.small) {
+                            SettingsLocalization.text("settings.aiConsent.dataFlow")
+                            SettingsLocalization.text("settings.aiConsent.revokeHint")
+                        }
+                        .font(DPTypography.body)
+                        .foregroundStyle(DPColor.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(DPSpacing.medium)
+                        .background(DPColor.accentSoft)
+                        .clipShape(RoundedRectangle(cornerRadius: DPRadius.standard))
 
-                        DPLongFormDocument(content: policy.content)
+                        DPLongFormDocument(policy: policy)
 
                         Divider()
                         Text(verbatim: SettingsLocalization.format("settings.policy.meta", policy.version, policy.effectiveDate.rawValue))

@@ -82,14 +82,14 @@ final class GuestCalendarMonthPickerTests: XCTestCase {
     func testMonthPickerStringsResolveInEverySupportedLocale() throws {
         let keys = [
             "guest.calendar.month.choose",
-            "guest.calendar.month.previousYear",
-            "guest.calendar.month.nextYear",
             "guest.calendar.month.current"
         ]
 
         for locale in ["en", "ko"] {
             let url = try XCTUnwrap(Bundle.main.url(forResource: locale, withExtension: "lproj"))
             let bundle = try XCTUnwrap(Bundle(url: url))
+            let yearKey = "datePicker.chooseYear"
+            XCTAssertNotEqual(bundle.localizedString(forKey: yearKey, value: nil, table: "Calendar"), yearKey)
             for key in keys {
                 XCTAssertNotEqual(
                     bundle.localizedString(forKey: key, value: key, table: "Guest"),

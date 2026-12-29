@@ -261,6 +261,7 @@ function maxSizeDefault({ imageSize }: { imageSize: { width: number; height: num
         <div class="modal-header">
           <h2>{{ t('imageCropModal.title') }}</h2>
           <button
+            :aria-label="t('common.actions.close')"
             @click="handleClose"
             class="p-2 rounded-full hover-close-btn cursor-pointer"
             :disabled="isProcessing"
@@ -270,8 +271,9 @@ function maxSizeDefault({ imageSize }: { imageSize: { width: number; height: num
         </div>
 
         <div class="flex-1 overflow-hidden p-4 flex flex-col gap-4">
-          <div
+          <button
             v-if="!hasImage"
+            type="button"
             class="upload-area"
             :class="{ 'upload-area-dragging': isDragging }"
             @click="triggerFileInput"
@@ -279,13 +281,13 @@ function maxSizeDefault({ imageSize }: { imageSize: { width: number; height: num
             @dragleave="onDragLeave"
             @drop="onDrop"
           >
-            <div class="upload-content">
+            <span class="upload-content">
               <ImagePlus class="w-12 h-12 mb-3" />
-              <p class="upload-title">{{ t('imageCropModal.uploadTitle') }}</p>
-              <p class="upload-hint">{{ t('imageCropModal.uploadHint') }}</p>
-              <p class="upload-size">{{ t('imageCropModal.maxSize', { size: attachmentValidation.maxFileSizeLabel }) }}</p>
-            </div>
-          </div>
+              <span class="upload-title">{{ t('imageCropModal.uploadTitle') }}</span>
+              <span class="upload-hint">{{ t('imageCropModal.uploadHint') }}</span>
+              <span class="upload-size">{{ t('imageCropModal.maxSize', { size: attachmentValidation.maxFileSizeLabel }) }}</span>
+            </span>
+          </button>
 
           <template v-else>
             <div
@@ -321,6 +323,7 @@ function maxSizeDefault({ imageSize }: { imageSize: { width: number; height: num
             <div class="zoom-controls">
               <button
                 type="button"
+                :aria-label="t('imageViewer.zoomOutAria')"
                 @click="handleZoomOut"
                 class="zoom-btn"
                 :disabled="zoom <= minZoom || isProcessing"
@@ -330,6 +333,8 @@ function maxSizeDefault({ imageSize }: { imageSize: { width: number; height: num
               <div class="zoom-slider-wrapper">
                 <input
                   type="range"
+                  :aria-label="t('imageCropModal.zoom')"
+                  :aria-valuetext="zoomPercent + '%'"
                   :min="minZoom"
                   :max="maxZoom"
                   :step="zoomStep"
@@ -342,6 +347,7 @@ function maxSizeDefault({ imageSize }: { imageSize: { width: number; height: num
               </div>
               <button
                 type="button"
+                :aria-label="t('imageViewer.zoomInAria')"
                 @click="handleZoomIn"
                 class="zoom-btn"
                 :disabled="zoom >= maxZoom || isProcessing"
@@ -417,6 +423,11 @@ function maxSizeDefault({ imageSize }: { imageSize: { width: number; height: num
   cursor: pointer;
   transition: all 0.2s ease;
   background-color: var(--dp-bg-tertiary);
+}
+
+.upload-area:focus-visible {
+  outline: 3px solid var(--dp-accent);
+  outline-offset: 3px;
 }
 
 .upload-area:hover {

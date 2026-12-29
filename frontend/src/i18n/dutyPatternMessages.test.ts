@@ -13,6 +13,8 @@ const requiredKeys = [
   'member.dutyPattern.sectionTitle',
   'member.dutyPattern.modalTitle',
   'member.dutyPattern.description',
+  'member.dutyPattern.resetWarningTitle',
+  'member.dutyPattern.resetWarning',
   'member.dutyPattern.summary.edit',
   'member.dutyPattern.summary.offDay',
   'member.dutyPattern.summary.holidayOffBadge',

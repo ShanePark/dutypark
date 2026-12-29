@@ -628,10 +628,12 @@ struct TeamFeatureTests {
             repository: TeamRepository(client: makeClient())
         )
         #expect(viewModel.needsLongerKeyword)
+        #expect(!viewModel.canSearch)
 
         for keyword in ["", "   ", " 김 ", "a"] {
             let previousEventID = DPHapticCenter.shared.event?.id
             viewModel.keyword = keyword
+            #expect(!viewModel.canSearch)
             await viewModel.search(resetPage: true)
             #expect(viewModel.needsLongerKeyword, "\(keyword)")
             #expect(DPHapticCenter.shared.event?.kind == .warning, "\(keyword)")
@@ -640,14 +642,24 @@ struct TeamFeatureTests {
         #expect(recorder.requests.isEmpty)
 
         viewModel.keyword = "  김듀  "
+        #expect(viewModel.canSearch)
+        #expect(!viewModel.needsLongerKeyword)
+        #expect(!viewModel.showsCurrentSearch)
         await viewModel.search(resetPage: true)
 
         #expect(viewModel.needsLongerKeyword == false)
+        #expect(viewModel.showsCurrentSearch)
         let request = recorder.requests.last
         #expect(request?.url?.path == "/api/teams/manage/members")
         let query = URLComponents(url: request!.url!, resolvingAgainstBaseURL: false)?.queryItems ?? []
         #expect(query.first { $0.name == "keyword" }?.value == "김듀")
         #expect(query.first { $0.name == "teamId" }?.value == "7")
+        viewModel.keyword = "other"
+        #expect(viewModel.canSearch)
+        #expect(!viewModel.showsCurrentSearch)
+        viewModel.keyword = "a"
+        #expect(!viewModel.canSearch)
+        #expect(viewModel.needsLongerKeyword)
     }
 
     @Test
@@ -2154,9 +2166,13 @@ struct TeamFeatureTests {
 
         #expect(manageView.contains("person.crop.circle.badge.checkmark"))
         #expect(manageView.contains("TeamDutyTypeBadge("))
+        #expect(manageView.contains("accessory: .edit"))
+        #expect(manageView.contains(".accessibilityHint(Text(\"team.dutyType.actions.edit\", tableName: \"Team\"))"))
         #expect(manageView.contains("color.opacity(0.78)") == false)
         #expect(teamView.contains("TeamDutyTypeBadge("))
         #expect(teamView.contains("nonisolated struct TeamDutyTypeBadge"))
+        #expect(teamView.contains("accessory: .memberCount(shift.members.count)"))
+        #expect(teamView.contains("case .edit:\n                Image(systemName: \"pencil\")"))
         #expect(teamView.contains("enum TeamVisualStyle"))
         #expect(teamView.contains("static func foregroundColor(on hex: String?)"))
     }
@@ -2316,7 +2332,7 @@ struct TeamFeatureTests {
             "VStack(spacing: DPSpacing.small) { if let errorMessage = viewModel.errorMessage { DPInlineErrorMessage(errorMessage) } HStack(spacing: DPSpacing.small) {"
         )))
         #expect(teamView.contains("Text(verbatim: errorMessage)\n                    .font(DPTypography.caption)") == false)
-        #expect(manageView.contains("} else if viewModel.searchFailed {\n                        DPErrorState("))
+        #expect(manageView.contains("} else if viewModel.showsCurrentSearch, viewModel.searchFailed {\n                        DPErrorState("))
     }
 
     @Test
@@ -2887,9 +2903,11 @@ struct TeamFeatureTests {
         let start = try #require(manageView.range(of: "private var searchPanel: some View {"))
         let panel = String(manageView[start.lowerBound...].prefix(2_000))
         #expect(panel.contains(".onSubmit { submitSearch() }"))
+        #expect(panel.contains(".disabled(!viewModel.canSearch)"))
         #expect(panel.components(separatedBy: "submitSearch()").count - 1 == 2)
         let submit = try #require(manageView.range(of: "private func submitSearch() {"))
         let body = String(manageView[submit.lowerBound...].prefix(200))
+        #expect(body.contains("guard viewModel.canSearch else { return }"))
         #expect(body.contains("focusedField = nil"))
         #expect(body.contains("await viewModel.search(resetPage: true)"))
     }

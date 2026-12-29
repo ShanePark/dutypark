@@ -18,6 +18,7 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v7
         with:
+          persist-credentials: false
           fetch-depth: 0
       - name: Set up Node.js
         uses: actions/setup-node@v7
@@ -40,6 +41,7 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v7
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       # Backend build
@@ -121,25 +123,39 @@ jobs:
         with:
           name: deployment-config
           path: deployment-config
-      - name: Setup SSH
-        uses: webfactory/ssh-agent@v0.10.0
-        with:
-          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
-      - name: Add remote server to known hosts
+      - name: Verify host configuration and deploy
+        shell: bash
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+          SSH_IP: ${{ secrets.SSH_IP }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_USER: ${{ secrets.SSH_USER }}
         run: |
-          mkdir -p ~/.ssh
-          ssh-keyscan -p ${{ secrets.SSH_PORT }} ${{ secrets.SSH_IP }} >> ~/.ssh/known_hosts
-      - name: Deploy backend JAR
-        run: scp -P ${{ secrets.SSH_PORT }} backend/*.jar ${{ secrets.SSH_USER }}@${{ secrets.SSH_IP }}:/dutypark/download.jar
-      - name: Deploy frontend dist
-        run: |
-          ssh -p ${{ secrets.SSH_PORT }} ${{ secrets.SSH_USER }}@${{ secrets.SSH_IP }} "rm -rf /dutypark/frontend-download && mkdir -p /dutypark/frontend-download"
-          scp -r -P ${{ secrets.SSH_PORT }} frontend-dist/* ${{ secrets.SSH_USER }}@${{ secrets.SSH_IP }}:/dutypark/frontend-download/
-      - name: Deploy Docker Compose configuration
-        run: scp -P ${{ secrets.SSH_PORT }} deployment-config/docker-compose.yml ${{ secrets.SSH_USER }}@${{ secrets.SSH_IP }}:/dutypark/docker-compose.download.yml
-      - name: Execute remote commands
-        run: |
-          ssh -p ${{ secrets.SSH_PORT }} ${{ secrets.SSH_USER }}@${{ secrets.SSH_IP }} << 'EOF'
+          export -n SSH_PRIVATE_KEY
+          : "${SSH_PRIVATE_KEY:?Missing SSH_PRIVATE_KEY}"
+          : "${SSH_KNOWN_HOSTS:?Missing SSH_KNOWN_HOSTS}" "${SSH_IP:?}" "${SSH_PORT:?}" "${SSH_USER:?}"
+          known_hosts="$RUNNER_TEMP/deploy_known_hosts"
+          host_alias=dutypark-deploy
+          printf '%s\n' "$SSH_KNOWN_HOSTS" | awk -v host="$host_alias" '$1 == host' > "$known_hosts"
+          if ! ssh-keygen -l -f "$known_hosts" >/dev/null; then
+            echo "::error::SSH_KNOWN_HOSTS must contain a verified key for $host_alias."
+            exit 1
+          fi
+
+          agent_env="$(ssh-agent -s)"
+          eval "$agent_env"
+          trap 'ssh-agent -k >/dev/null' EXIT
+          printf '%s\n' "$SSH_PRIVATE_KEY" | ssh-add -q -
+          unset SSH_PRIVATE_KEY
+
+          target="$SSH_USER@$SSH_IP"
+          options=(-o StrictHostKeyChecking=yes -o "HostKeyAlias=$host_alias" -o "UserKnownHostsFile=$known_hosts" -o GlobalKnownHostsFile=/dev/null -o "Port=$SSH_PORT")
+          scp "${options[@]}" -- backend/*.jar "$target:/dutypark/download.jar"
+          ssh "${options[@]}" -- "$target" "rm -rf /dutypark/frontend-download && mkdir -p /dutypark/frontend-download"
+          scp "${options[@]}" -r -- frontend-dist/* "$target:/dutypark/frontend-download/"
+          scp "${options[@]}" -- deployment-config/docker-compose.yml "$target:/dutypark/docker-compose.download.yml"
+          ssh "${options[@]}" -- "$target" << 'EOF'
             set -eu
             docker compose --project-directory /dutypark --env-file /dutypark/.env -f /dutypark/docker-compose.download.yml config --quiet
             mv /dutypark/download.jar /dutypark/build/libs/dutypark.jar
