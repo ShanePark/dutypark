@@ -1002,9 +1002,9 @@ onBeforeUnmount(stopListening)
 .date-picker-popover__footer {
   display: flex;
   flex-direction: column;
-  gap: 0.375rem;
+  gap: 0.75rem;
   margin-top: 0.5rem;
-  padding-top: 0.5rem;
+  padding-top: 0.75rem;
   border-top: 1px solid var(--dp-border-primary);
 }
 
@@ -1020,6 +1020,7 @@ onBeforeUnmount(stopListening)
   min-width: 0;
   flex: 1;
   flex-direction: column;
+  gap: 0.125rem;
 }
 
 .date-picker-popover__summary-label {

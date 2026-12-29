@@ -330,6 +330,11 @@ describe('DatePickerField range mode', () => {
     expect(template).toContain('aria-live="polite"')
   })
 
+  it('separates the dates, the day count and the actions in the range footer', () => {
+    expect(style).toMatch(/\.date-picker-popover__footer \{[^}]*gap: 0\.75rem;/)
+    expect(style).toMatch(/\.date-picker-popover__summary-leg \{[^}]*gap: 0\.125rem;/)
+  })
+
   it('applies a single date immediately with no range summary or confirmation', () => {
     expect(script).toMatch(/function selectDate[\s\S]*?commit\(iso\)\s*\}/)
     expect(template).toContain('<div v-if="isRange" class="date-picker-popover__footer">')

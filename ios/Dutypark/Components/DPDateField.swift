@@ -129,7 +129,11 @@ nonisolated enum DPDateFieldLayout {
     static let headerControlSize: CGFloat = 44
     /// `DPSize.minimumTouchTarget`: the footer draws the house button styles.
     static let footerActionHeight: CGFloat = 44
-    static let footerSummaryHeight: CGFloat = 34
+    /// The title and value lines with `footerSummarySpacing` between them.
+    static let footerSummaryHeight: CGFloat = 36
+    static let footerSummarySpacing: CGFloat = 2
+    /// `DPSpacing.compact`, between the start and end, the duration and the buttons.
+    static let footerGroupSpacing: CGFloat = 12
     /// The duration chip: a 12-point line plus the padding that makes it a capsule.
     static let footerDurationHeight: CGFloat = 21
     /// `DPRadius.standard`.
@@ -185,7 +189,7 @@ nonisolated enum DPDateFieldLayout {
             + footerSummaryHeight
             + footerDurationHeight
             + footerActionHeight
-            + contentSpacing
+            + footerGroupSpacing * 2
         return height
     }
 }
@@ -468,16 +472,12 @@ enum DPDateFieldMenu {
         locale: Locale = AppLocalization.locale,
         headerControlHeight: CGFloat = DPSize.minimumTouchTarget
     ) -> some View {
-        menu(
-            locale: locale,
-            headerControlHeight: headerControlHeight,
-            key: "datePicker.chooseYear",
+        DPDateFieldYearMenu(
+            selection: selection,
             options: navigation.years(around: selection.wrappedValue),
-            selection: selection
-        ) { year in
-            let date = CalendarDateSupport.calendar.date(from: DateComponents(year: year, month: 1, day: 1))
-            return date?.formatted(.dateTime.year().locale(locale)) ?? String(year)
-        }
+            locale: locale,
+            headerControlHeight: headerControlHeight
+        )
     }
 
     static func menu(
@@ -497,21 +497,11 @@ enum DPDateFieldMenu {
                 }
             }
         } label: {
-            HStack(spacing: DPSpacing.extraSmall) {
-                Text(verbatim: current)
-                    .font(DPFont.bold(size: DPDateFieldLayout.monthTitleFontSize, relativeTo: .subheadline))
-                    .foregroundStyle(DPColor.textPrimary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                if options.count > 1 {
-                    Image(systemName: "chevron.down")
-                        .font(.system(size: DPDateFieldLayout.weekdayFontSize, weight: .semibold))
-                        .foregroundStyle(DPColor.textSecondary)
-                }
-            }
-            .padding(.horizontal, DPSpacing.extraSmall)
-            .frame(minWidth: DPSize.minimumTouchTarget, minHeight: headerControlHeight)
-            .contentShape(Rectangle())
+            DPDateFieldMenuLabel(
+                title: current,
+                showsChevron: options.count > 1,
+                height: headerControlHeight
+            )
         }
         .buttonStyle(.plain)
         .disabled(options.count < 2)
@@ -1016,7 +1006,7 @@ struct DPDateField<Accessory: View>: View {
     // MARK: - The range footer
 
     private var footer: some View {
-        VStack(spacing: DPSpacing.extraSmall) {
+        VStack(spacing: DPDateFieldLayout.footerGroupSpacing) {
             HStack(spacing: DPSpacing.extraSmall) {
                 summaryLeg(
                     title: DPDateFieldLocalization.text("calendar.schedule.start", locale: locale),
@@ -1070,7 +1060,7 @@ struct DPDateField<Accessory: View>: View {
     }
 
     private func summaryLeg(title: String, value: String, isEmpty: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: DPDateFieldLayout.footerSummarySpacing) {
             Text(title)
                 .font(DPFont.bold(size: DPDateFieldLayout.summaryLabelFontSize, relativeTo: .caption2))
                 .foregroundStyle(DPColor.textMuted)

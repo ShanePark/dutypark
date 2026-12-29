@@ -111,6 +111,56 @@ struct DPDateFieldTests {
         #expect(!DPDateFieldPolicy.canGoToNextMonth(from: .init(year: 9999, month: 12), maximum: nil))
     }
 
+    /// A bounded range puts the selected year at an end of the list rather than in its middle.
+    @Test(arguments: [(1976..<2077, 2026), (2026..<2077, 2026), (2026..<2077, 2076), (2026..<2029, 2028)])
+    func theYearListOpensOnTheSelectedYear(options: Range<Int>, selection: Int) async throws {
+        let list = DPDateFieldYearList(
+            selection: selection,
+            options: options,
+            locale: Locale(identifier: "ko")
+        ) { _ in }
+        let host = UIHostingController(rootView: list.dynamicTypeSize(.large).ignoresSafeArea())
+        host.view.frame = CGRect(origin: .zero, size: host.sizeThatFits(in: CGSize(width: 375, height: 812)))
+        let window = UIWindow(frame: host.view.frame)
+        window.rootViewController = host
+        window.isHidden = false
+        defer { window.isHidden = true }
+        host.view.layoutIfNeeded()
+        try await Task.sleep(for: .milliseconds(200))
+
+        let scroll = try #require(Self.scrollView(in: host.view))
+        let rowHeight = DPSize.minimumTouchTarget
+        let rowCenter = DPSpacing.small + (CGFloat(selection - options.lowerBound) + 0.5) * rowHeight
+        let viewport = scroll.bounds.height
+        #expect(viewport <= 7 * rowHeight + 2 * DPSpacing.small)
+        #expect(abs(scroll.contentSize.height - CGFloat(options.count) * rowHeight - 2 * DPSpacing.small) < 1)
+
+        let centered = min(max(0, rowCenter - viewport / 2), max(0, scroll.contentSize.height - viewport))
+        #expect(abs(scroll.contentOffset.y - centered) < 1, "\(selection) in \(options)")
+    }
+
+    @Test
+    func theYearMenuKeepsItsTriggerAndSetsTheYearOnce() throws {
+        let source = try Self.source("Dutypark/Components/DPDateFieldYearMenu.swift")
+        let trigger = try #require(source.range(of: "var body: some View"))
+        let popover = try #require(source.range(of: ".popover("))
+        let button = source[trigger.lowerBound..<popover.lowerBound]
+        #expect(button.contains(".disabled(options.count < 2)"))
+        #expect(button.contains(#".accessibilityLabel(DPDateFieldLocalization.text("datePicker.chooseYear""#))
+        #expect(button.contains(".accessibilityValue(current)"))
+        #expect(source.contains(".presentationCompactAdaptation(.popover)"))
+        #expect(source.contains("guard year != selection else { return }"))
+        #expect(source.components(separatedBy: "selection = year").count == 2)
+        #expect(source.contains(".accessibilityAddTraits(isSelected ? .isSelected : [])"))
+        #expect(!source.contains("DPHapticCenter"), "The bindings own the selection haptic")
+        #expect(!source.contains("sensoryFeedback"))
+
+        let menus = try Self.componentSource()
+        let year = try #require(menus.range(of: "static func year("))
+        let month = try #require(menus.range(of: "static func menu("))
+        #expect(menus[year.lowerBound..<month.lowerBound].contains("DPDateFieldYearMenu("))
+    }
+
     @Test
     func yearChangesKeepTheMonthWhenPossibleAndRespectPartialYears() {
         let navigation = DPDateFieldNavigation(
@@ -664,7 +714,8 @@ struct DPDateFieldTests {
 
         #expect(DPDateFieldLayout.monthGridHeight() < miniScreenHeight * 0.35)
         #expect(DPDateFieldLayout.expandedHeight(includesFooter: false) < miniScreenHeight * 0.45)
-        #expect(DPDateFieldLayout.expandedHeight(includesFooter: true) < miniScreenHeight * 0.55)
+        // The range opens in its own panel, so it takes no room from the form.
+        #expect(DPDateFieldLayout.expandedHeight(includesFooter: true) < miniScreenHeight * 0.6)
 
         let rendered = fittingSize(
             of: field(rowHeight: CalendarVisualLogic.scheduleDateRowHeight, expanded: true),
@@ -721,6 +772,7 @@ struct DPDateFieldTests {
         #expect(footer.contains("collapse(emitFeedback: false)"))
         #expect(footer.contains("confirm()"))
         #expect(!footer.contains("value ="))
+        #expect(footer.contains("VStack(spacing: DPDateFieldLayout.footerGroupSpacing)"))
         #expect(!source.contains(".sheet("))
         #expect(!source.contains(".popover("))
     }
@@ -953,6 +1005,10 @@ struct DPDateFieldTests {
             value <= 0.03928 ? value / 12.92 : pow((value + 0.055) / 1.055, 2.4)
         }
         return 0.2126 * linear(red) + 0.7152 * linear(green) + 0.0722 * linear(blue)
+    }
+
+    private static func scrollView(in view: UIView) -> UIScrollView? {
+        (view as? UIScrollView) ?? view.subviews.lazy.compactMap { scrollView(in: $0) }.first
     }
 
     private func fittingSize<V: View>(of view: V, proposedWidth: CGFloat) -> CGSize {
