@@ -2466,7 +2466,7 @@ export default {
     },
     guide: {
       appealDescription: 'If your account has been suspended, you can appeal with the form below.',
-      blockDescription: 'Block someone from the manage button on the right of a friend card in Manage friends, or select their photo or name at the top left of their calendar. Blocking removes the friendship and hides both calendars from each other, along with search, friend requests and notifications. Duty rosters shared with the same team stay visible. You can unblock them in Manage friends.',
+      blockDescription: 'Block someone from the More (⋯) button on the right of a friend card in Manage friends, or select their photo or name at the top left of their calendar. Blocking removes the friendship and hides both calendars from each other, along with search, friend requests and notifications. Duty rosters shared with the same team stay visible. You can unblock them in Manage friends.',
       blockTitle: 'Block',
       handlingDescription: 'We review every report within 24 hours and take action such as deleting the content or suspending the account.',
       handlingTitle: 'How we handle reports',
