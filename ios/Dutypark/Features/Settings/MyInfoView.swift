@@ -1018,6 +1018,24 @@ struct MyInfoView: View {
         _ provider: OAuthProvider,
         connected: Bool
     ) -> some View {
+        VStack(alignment: .leading, spacing: DPSpacing.small) {
+            socialActionRow(provider, connected: connected)
+            if provider == .apple, !connected, case let .retry(message) = appleLinkFailure {
+                Text(verbatim: message)
+                    .font(DPTypography.caption)
+                    .foregroundStyle(DPColor.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(DPSpacing.compact)
+        .background(DPColor.backgroundSecondary, in: RoundedRectangle(cornerRadius: DPRadius.standard))
+        .frame(minHeight: DPSize.minimumTouchTarget)
+    }
+
+    private func socialActionRow(
+        _ provider: OAuthProvider,
+        connected: Bool
+    ) -> some View {
         HStack(spacing: DPSpacing.compact) {
             Group {
                 if provider == .apple {
@@ -1032,17 +1050,9 @@ struct MyInfoView: View {
                 .background(socialProviderColor(provider))
                 .clipShape(RoundedRectangle(cornerRadius: DPRadius.small))
                 .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: DPSpacing.extraSmall) {
-                Text(SettingsSocialManagementPolicy.providerName(provider))
-                    .font(DPTypography.bodyMedium)
-                    .foregroundStyle(DPColor.textPrimary)
-                if provider == .apple, !connected, case let .retry(message) = appleLinkFailure {
-                    Text(verbatim: message)
-                        .font(DPTypography.caption)
-                        .foregroundStyle(DPColor.textSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
+            Text(SettingsSocialManagementPolicy.providerName(provider))
+                .font(DPTypography.bodyMedium)
+                .foregroundStyle(DPColor.textPrimary)
             Spacer(minLength: DPSpacing.small)
             switch SettingsSocialRowAction.resolve(isConnected: connected) {
             case .manage:
@@ -1093,9 +1103,6 @@ struct MyInfoView: View {
                 .accessibilityIdentifier("settings.social.connect.\(provider.rawValue.lowercased())")
             }
         }
-        .padding(DPSpacing.compact)
-        .background(DPColor.backgroundSecondary, in: RoundedRectangle(cornerRadius: DPRadius.standard))
-        .frame(minHeight: DPSize.minimumTouchTarget)
     }
 
     private func upload(_ item: PhotosPickerItem) async {

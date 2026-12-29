@@ -1061,7 +1061,7 @@ onMounted(async () => {
             <div class="flex shrink-0 items-center gap-2 empty:hidden">
               <span v-if="sso.connected" class="flex min-h-6 items-center gap-1 whitespace-nowrap rounded-full bg-dp-success-soft px-2 py-0.5 text-xs font-medium text-dp-success">
                 <Check class="w-4 h-4" />
-                {{ t('member.sso.connected') }}
+                <span class="max-[359px]:sr-only">{{ t('member.sso.connected') }}</span>
               </span>
               <button
                 v-if="sso.connected"

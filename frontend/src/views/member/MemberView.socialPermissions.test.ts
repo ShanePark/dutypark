@@ -205,6 +205,13 @@ describe('social account permissions', () => {
     expect(mocks.unlink).not.toHaveBeenCalled()
   })
 
+  it('hides only the visible connected text on the narrowest phones so it does not cover the provider name', async () => {
+    const root = await mountMember(false)
+    const label = findHostNode(root, node => node.type === 'span'
+      && String(node.props.class).split(' ').includes('max-[359px]:sr-only'))!
+    expect(hostText(label).trim()).toBe('member.sso.connected')
+  })
+
   it('explains missing Apple configuration without an inactive action', async () => {
     appleConfigured = false
     const root = await mountMember(false)

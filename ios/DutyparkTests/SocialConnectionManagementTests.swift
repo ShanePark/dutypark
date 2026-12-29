@@ -110,6 +110,26 @@ struct SocialConnectionManagementTests {
         #expect(source.contains("settings.social.connect.\\(provider.rawValue.lowercased())"))
     }
 
+    /// Beside the retry button the Apple message only gets a narrow column and wraps to six
+    /// lines, so it sits below the button row and uses the full card width.
+    @Test
+    func appleRetryMessageSitsBelowTheActionRow() throws {
+        let sourceURL = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .appending(path: "Dutypark/Features/Settings/MyInfoView.swift")
+        let source = try String(contentsOf: sourceURL, encoding: .utf8)
+        let row = try #require(source.range(of: "private func socialRow("))
+        let actionRow = try #require(source.range(of: "private func socialActionRow(", range: row.upperBound..<source.endIndex))
+        let nextMethod = try #require(source.range(of: "private func upload(", range: actionRow.upperBound..<source.endIndex))
+        let card = source[row.upperBound..<actionRow.lowerBound]
+        let action = try #require(card.range(of: "socialActionRow(provider, connected: connected)"))
+        let message = try #require(card.range(of: "Text(verbatim: message)"))
+
+        #expect(action.upperBound < message.lowerBound)
+        #expect(!source[actionRow.upperBound..<nextMethod.lowerBound].contains("Text(verbatim: message)"))
+    }
+
     @Test
     func unlinkConfirmationUsesCenteredPanelInsteadOfNativeAlert() throws {
         let sourceURL = URL(fileURLWithPath: #filePath)
