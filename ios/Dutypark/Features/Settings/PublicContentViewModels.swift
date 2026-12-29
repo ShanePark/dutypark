@@ -117,6 +117,18 @@ final class PublicReleaseNotesViewModel: ObservableObject {
         hasError = false
         nextPageHasError = false
 
+#if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-ui-testing-authenticated") {
+            let page = PublicReleaseNotesPage.uiTestingFixture(locale: locale)
+            labels = page.labels
+            items = page.items
+            totalElements = page.totalElements
+            loadedLocale = locale
+            isLoading = false
+            return
+        }
+#endif
+
         do {
             let response = try await service.releaseNotes(
                 locale: locale,

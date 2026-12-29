@@ -62,6 +62,12 @@ final class AttachmentMenuVisualUITests: XCTestCase {
             attachmentButton.waitForExistence(timeout: 10),
             "Todo form must expose one attachment action"
         )
+        // On small screens the action starts behind the fixed footer.
+        let cancelButton = app.buttons["todo.form.cancel"]
+        for _ in 0..<5 where attachmentButton.frame.maxY > cancelButton.frame.minY {
+            app.swipeUp()
+        }
+        XCTAssertLessThanOrEqual(attachmentButton.frame.maxY, cancelButton.frame.minY)
         XCTAssertTrue(attachmentButton.isHittable)
         XCTAssertGreaterThan(attachmentButton.frame.width, 200)
         XCTAssertGreaterThan(attachmentButton.frame.minY, titleField.frame.maxY)

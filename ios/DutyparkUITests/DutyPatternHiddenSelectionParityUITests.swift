@@ -35,7 +35,7 @@ final class DutyPatternHiddenSelectionParityUITests: XCTestCase {
         )
 
         let editPatternButton = app.buttons
-            .matching(NSPredicate(format: "label CONTAINS %@", "변경"))
+            .matching(NSPredicate(format: "label CONTAINS %@", "적용 시작"))
             .firstMatch
         XCTAssertTrue(editPatternButton.waitForExistence(timeout: 10))
         editPatternButton.tap()

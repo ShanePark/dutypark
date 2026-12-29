@@ -432,7 +432,7 @@ final class DutyparkUITests: XCTestCase {
         switch identifier {
         case "tab.home": return "Home"
         case "tab.calendar": return "Calendar"
-        case "tab.todo": return "Todo"
+        case "tab.todo": return "To-do"
         case "tab.team": return "Team"
         case "tab.more": return "More"
         default: return nil

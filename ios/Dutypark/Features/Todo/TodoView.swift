@@ -1375,6 +1375,7 @@ private struct TodoKanbanColumn: View {
             }
             .scrollIndicators(.hidden)
             .scrollDisabled(draggedTodoID != nil)
+            .accessibilityIdentifier("todo.column.\(status.rawValue)")
         }
         .frame(width: width)
         .background {
@@ -1403,7 +1404,6 @@ private struct TodoKanbanColumn: View {
                 )
                 .allowsHitTesting(false)
         )
-        .accessibilityIdentifier("todo.column.\(status.rawValue)")
     }
 }
 

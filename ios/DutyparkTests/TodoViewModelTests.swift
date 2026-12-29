@@ -686,6 +686,10 @@ struct TodoViewModelTests {
         #expect(headerAddButton.contains(".contentShape(Rectangle())"))
         #expect(column.contains("ViewThatFits(in: .horizontal)"))
         #expect(headerAddButton.contains(".accessibilityIdentifier(\"todo.column.\\(status.rawValue).add\")"))
+        // On the whole column the identifier would replace the ones of the header buttons.
+        let columnID = try #require(column.range(of: #".accessibilityIdentifier("todo.column.\(status.rawValue)")"#))
+        let columnFrame = try #require(column.range(of: ".frame(width: width)"))
+        #expect(columnID.upperBound < columnFrame.lowerBound)
         // Opening the create sheet is one routine event, even when it also switches columns.
         let addClosureStart = try #require(source.range(of: "add: {"))
         let addClosureEnd = try #require(
