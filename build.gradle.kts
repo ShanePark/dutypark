@@ -107,6 +107,11 @@ tasks.jar {
     enabled = false
 }
 
+tasks.bootJar {
+    // Keep local profiles available to bootRun without shipping them in the deployment artifact.
+    exclude("application-*.yml", "application-*.yaml", "application-*.properties", "spy.properties")
+}
+
 val snippetsDir = file("build/generated-snippets")
 tasks {
     test {

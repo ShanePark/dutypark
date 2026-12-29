@@ -1,4 +1,2 @@
-data/
-.git/
-README.md
-dutypark_dev_db/
+**
+!build/libs/*.jar
