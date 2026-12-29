@@ -84,12 +84,12 @@ struct FriendSearchModalView: View {
                     }
                     .onSubmit { search() }
             }
-            .padding(.horizontal, 14)
-            .frame(minHeight: 48)
+            .padding(.horizontal, DPChrome.inputHorizontalPadding)
+            .frame(minHeight: DPSize.minimumTouchTarget)
             .background(DPColor.backgroundInput)
-            .clipShape(RoundedRectangle(cornerRadius: DPRadius.large, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: DPRadius.standard))
             .overlay {
-                RoundedRectangle(cornerRadius: DPRadius.large, style: .continuous)
+                RoundedRectangle(cornerRadius: DPRadius.standard)
                     .stroke(DPColor.borderInput, lineWidth: DPChrome.borderWidth)
             }
 

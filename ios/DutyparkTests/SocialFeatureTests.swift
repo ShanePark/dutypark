@@ -487,6 +487,19 @@ final class SocialFeatureTests: XCTestCase {
         XCTAssertFalse(bar.contains(".opacity("), "the style owns the disabled look")
     }
 
+    /// The field and the button are one row, so they share a height and a corner radius.
+    func testFriendSearchFieldMatchesTheSubmitButton() throws {
+        let modal = try Self.projectSource(at: "Dutypark/Features/Social/FriendSearchModalView.swift")
+        let start = try XCTUnwrap(modal.range(of: "private var searchBar: some View"))
+        let end = try XCTUnwrap(modal.range(of: "Button { search() } label:", range: start.upperBound..<modal.endIndex))
+        let field = String(modal[start.lowerBound..<end.lowerBound])
+
+        XCTAssertTrue(field.contains(".frame(minHeight: DPSize.minimumTouchTarget)"))
+        XCTAssertFalse(field.contains("minHeight: 48"))
+        XCTAssertEqual(field.components(separatedBy: "cornerRadius: DPRadius.standard").count, 3)
+        XCTAssertFalse(field.contains("DPRadius.large"))
+    }
+
     /// A submitted search puts the keyboard away, from the return key and the button alike,
     /// so the results are not hidden behind it.
     func testFriendSearchSubmitDismissesTheKeyboard() throws {
