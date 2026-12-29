@@ -664,7 +664,15 @@ struct TodoDetailModal: View {
 
                 reportMenu
             } else {
-                TodoModalBorderedAction(
+                TodoModalDestructiveAction(
+                    title: todoLocalized("todo.action.delete"),
+                    systemImage: "trash",
+                    action: { confirmation = .delete }
+                )
+                .disabled(statusChangeIsBlocked)
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+                TodoModalPrimaryAction(
                     title: todoLocalized("common.edit"),
                     systemImage: "pencil",
                     isLoading: isLoadingEditAttachments,
@@ -678,13 +686,7 @@ struct TodoDetailModal: View {
                     statusChangeIsBlocked
                         || (currentTodo.hasAttachments && model.attachmentsByTodoID[currentTodo.uuid] == nil)
                 )
-
-                TodoModalDestructiveAction(
-                    title: todoLocalized("todo.action.delete"),
-                    systemImage: "trash",
-                    action: { confirmation = .delete }
-                )
-                .disabled(statusChangeIsBlocked)
+                .frame(maxWidth: .infinity, alignment: .trailing)
             }
         }
     }
@@ -770,7 +772,7 @@ private struct TodoDetailStatusMenuLabel: View {
 }
 
 /// The style emits the routine press feedback, so the action adds none.
-private struct TodoModalBorderedAction: View {
+private struct TodoModalPrimaryAction: View {
     let title: String
     let systemImage: String
     var isLoading = false
@@ -783,6 +785,7 @@ private struct TodoModalBorderedAction: View {
                     HStack(spacing: DPSpacing.extraSmall) {
                         ProgressView()
                             .controlSize(.small)
+                            .tint(DPColor.textOnDark)
                         Text(title)
                     }
                 } else {
@@ -791,9 +794,8 @@ private struct TodoModalBorderedAction: View {
             }
             .lineLimit(1)
             .minimumScaleFactor(0.8)
-            .frame(maxWidth: .infinity)
         }
-        .buttonStyle(DPOutlineButtonStyle())
+        .buttonStyle(DPPrimaryButtonStyle())
     }
 }
 
@@ -809,7 +811,6 @@ private struct TodoModalDestructiveAction: View {
             TodoModalActionContent(title: title, systemImage: systemImage)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
-                .frame(maxWidth: .infinity)
         }
         .buttonStyle(DPDestructiveOutlineButtonStyle())
     }

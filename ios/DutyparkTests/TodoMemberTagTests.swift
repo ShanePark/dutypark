@@ -418,27 +418,35 @@ struct TodoMemberTagTests {
         #expect(source.contains(#"Image(systemName: "ellipsis")"#))
     }
 
-    /// Edit and Delete are one pair: the same outline, size and weight as the D-Day detail's,
-    /// with only Delete in red. Both styles emit their own press feedback, so the actions add
-    /// none. The overflow control beside "Leave to-do" wears the same outline.
+    /// The footer matches the D-Day detail's: Delete is outlined on the leading edge and Edit is
+    /// the filled action on the trailing edge. Both styles emit their own press feedback, so the
+    /// actions add none. The overflow control beside "Leave to-do" keeps the neutral outline.
     @Test
-    func detailFooterActionsShareTheOutlineTreatment() throws {
+    func detailFooterSeparatesDeleteFromTheEmphasizedEdit() throws {
         let source = try source(of: "Dutypark/Features/Todo/TodoModalViews.swift")
         let actionsStart = try #require(source.range(of: "private var secondaryActions: some View"))
         let menuStart = try #require(source.range(of: "private var reportMenu: some View"))
         let labelStart = try #require(source.range(of: "private struct TodoDetailStatusMenuLabel: View"))
-        let editStart = try #require(source.range(of: "private struct TodoModalBorderedAction: View"))
+        let editStart = try #require(source.range(of: "private struct TodoModalPrimaryAction: View"))
         let destructiveStart = try #require(source.range(of: "private struct TodoModalDestructiveAction: View"))
         let actions = String(source[actionsStart.lowerBound..<menuStart.lowerBound])
         let menu = String(source[menuStart.lowerBound..<labelStart.lowerBound])
         let edit = String(source[editStart.lowerBound..<destructiveStart.lowerBound])
 
-        #expect(edit.contains(".buttonStyle(DPOutlineButtonStyle())"))
+        let deleteAction = try #require(actions.range(of: "TodoModalDestructiveAction("))
+        let editAction = try #require(actions.range(of: "TodoModalPrimaryAction("))
+        try #require(deleteAction.lowerBound < editAction.lowerBound)
+        #expect(actions[deleteAction.lowerBound..<editAction.lowerBound]
+            .contains(".frame(maxWidth: .infinity, alignment: .leading)"))
+        #expect(actions[editAction.lowerBound...]
+            .contains(".frame(maxWidth: .infinity, alignment: .trailing)"))
+
+        #expect(edit.contains(".buttonStyle(DPPrimaryButtonStyle())"))
+        #expect(edit.contains(".tint(DPColor.textOnDark)"), "The spinner sits on the blue fill")
         #expect(!edit.contains(".buttonStyle(.plain)"))
         #expect(edit.contains(".lineLimit(1)"))
         #expect(edit.contains(".minimumScaleFactor(0.8)"))
-        #expect(!actions.contains("color: DPColor.accent"), "Edit is neutral, not blue")
-        #expect(!actions.contains("model.emitHaptic("), "The outline styles own the press feedback")
+        #expect(!actions.contains("model.emitHaptic("), "The button styles own the press feedback")
         #expect(menu.contains(".stroke(DPColor.borderPrimary, lineWidth: DPChrome.borderWidth)"))
         #expect(menu.contains("RoundedRectangle(cornerRadius: DPRadius.standard)"))
     }

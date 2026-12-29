@@ -1215,7 +1215,7 @@ struct TodoViewModelTests {
     }
 
     @Test
-    func todoDetailFooterActionsFillTheAvailableWidth() throws {
+    func onlyTheSharedTodoLeaveActionFillsTheFooter() throws {
         let source = try String(
             contentsOf: URL(fileURLWithPath: #filePath)
                 .deletingLastPathComponent()
@@ -1224,10 +1224,11 @@ struct TodoViewModelTests {
             encoding: .utf8
         )
 
-        for name in ["TodoModalBorderedAction", "TodoModalDestructiveAction", "TodoModalLeaveAction"] {
-            let start = try #require(source.range(of: "private struct \(name): View"))
-            let action = String(source[start.lowerBound...].prefix(900))
-            #expect(action.contains(".frame(maxWidth: .infinity)"), "\(name) fills its share of the footer")
+        let names = ["TodoModalPrimaryAction", "TodoModalDestructiveAction", "TodoModalLeaveAction", "TodoModalActionContent"]
+        let starts = try names.map { try #require(source.range(of: "private struct \($0): View")).lowerBound }
+        for (index, fills) in [false, false, true].enumerated() {
+            let action = source[starts[index]..<starts[index + 1]]
+            #expect(action.contains(".frame(maxWidth: .infinity)") == fills, "\(names[index])")
         }
     }
 

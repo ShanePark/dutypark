@@ -940,8 +940,8 @@ function onUploadError(message: string) {
               :class="{ 'sm:ml-auto': !isTaggedTodo }"
             >
               <div
-                class="todo-detail-primary-actions grid min-w-0 flex-1 gap-2"
-                :class="isTaggedTodo ? 'grid-cols-1' : 'grid-cols-2'"
+                class="todo-detail-primary-actions min-w-0 flex-1 gap-2"
+                :class="isTaggedTodo ? 'grid grid-cols-1' : 'flex justify-between sm:justify-end'"
               >
                 <button
                   v-if="isTaggedTodo"
@@ -956,20 +956,22 @@ function onUploadError(message: string) {
 
                 <template v-if="!isTaggedTodo">
                   <button
-                    @click="enterEditMode"
-                    :disabled="statusChangePending || isSavingAssignees"
-                    class="todo-detail-primary-action flex min-h-11 min-w-0 w-full cursor-pointer items-center justify-center gap-1 rounded-lg border border-dp-accent-border px-3 py-2 text-center text-sm text-dp-accent transition hover:bg-dp-accent-soft disabled:cursor-not-allowed disabled:opacity-50"
-                  >
-                    <Pencil class="w-4 h-4 flex-shrink-0" />
-                    <span class="whitespace-nowrap">{{ t('duty.todo.actions.edit') }}</span>
-                  </button>
-                  <button
+                    type="button"
                     @click="emit('delete', { id: todo.id, title: todo.title })"
                     :disabled="statusChangePending || isSavingAssignees"
-                    class="todo-detail-primary-action flex min-h-11 min-w-0 w-full cursor-pointer items-center justify-center gap-1 rounded-lg border border-dp-danger-border px-3 py-2 text-center text-sm text-dp-danger transition hover:bg-dp-danger-soft disabled:cursor-not-allowed disabled:opacity-50"
+                    class="todo-detail-primary-action btn min-h-11 gap-1.5 text-dp-danger border border-dp-danger-border hover:bg-dp-danger-soft cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <Trash2 class="w-4 h-4 flex-shrink-0" />
                     <span class="whitespace-nowrap">{{ t('common.actions.delete') }}</span>
+                  </button>
+                  <button
+                    type="button"
+                    @click="enterEditMode"
+                    :disabled="statusChangePending || isSavingAssignees"
+                    class="todo-detail-primary-action btn btn-primary min-h-11 min-w-[104px] gap-1.5 cursor-pointer"
+                  >
+                    <Pencil class="w-4 h-4 flex-shrink-0" />
+                    <span class="whitespace-nowrap">{{ t('duty.todo.actions.edit') }}</span>
                   </button>
                 </template>
               </div>

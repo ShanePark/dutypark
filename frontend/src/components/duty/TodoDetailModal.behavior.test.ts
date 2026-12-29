@@ -999,6 +999,18 @@ describe('TodoDetailModal footer and forms', () => {
     expect(buttonWithText(root, 'common.actions.delete')).toBeNull()
   })
 
+  it('puts outlined deletion before the primary edit action, as the D-Day details do', async () => {
+    const { root } = await mountDetail(false, { currentMemberId: 1 })
+    const actions = byClass(root, 'todo-detail-primary-actions')!
+    const edit = buttonWithText(actions, 'duty.todo.actions.edit')!
+    const remove = buttonWithText(actions, 'common.actions.delete')!
+    const order = actions.children.filter(node => node === edit || node === remove)
+    expect(order).toEqual([remove, edit])
+    expect(String(edit.props.class)).toContain('btn-primary')
+    expect(String(remove.props.class)).toContain('border-dp-danger-border')
+    expect(String(remove.props.class)).not.toContain('btn-primary')
+  })
+
   it('right-aligns the owner actions on wider screens even without the back button', async () => {
     const owner = await mountDetail(false, { currentMemberId: 1 })
     expect(String(byClass(owner.root, 'todo-detail-footer-actions')!.props.class)).toContain('sm:ml-auto')

@@ -54,20 +54,20 @@ describe('TodoDetailModal status changes', () => {
   })
 
   it('exposes edit and delete as direct owner actions', () => {
-    expect(todoDetailModal).toMatch(/@click="enterEditMode"[\s\S]*?class="todo-detail-primary-action flex min-h-11/)
-    expect(todoDetailModal).toMatch(/@click="emit\('delete', \{ id: todo\.id, title: todo\.title \}\)"[\s\S]*?class="todo-detail-primary-action flex min-h-11/)
+    expect(todoDetailModal).toMatch(/@click="enterEditMode"[^>]*?class="todo-detail-primary-action btn btn-primary min-h-11/)
+    expect(todoDetailModal).toMatch(/@click="emit\('delete', \{ id: todo\.id, title: todo\.title \}\)"[^>]*?class="todo-detail-primary-action btn min-h-11/)
   })
 
   it('keeps tagged todo removal visible in the footer', () => {
-    expect(todoDetailModal).toMatch(/@click="emit\('untagSelf', \{ id: todo\.id, title: todo\.title \}\)"[\s\S]*?class="todo-detail-primary-action flex min-h-11/)
+    expect(todoDetailModal).toMatch(/class="todo-detail-primary-action flex min-h-11[^"]*"\s+@click="emit\('untagSelf', \{ id: todo\.id, title: todo\.title \}\)"/)
     expect(todoDetailModal).toContain('<OverflowMenu\n                v-if="canReport"')
     expect(todoDetailModal).not.toMatch(/<OverflowMenu[\s\S]*?emit\('untagSelf'/)
   })
 
-  it('keeps primary footer actions equal-width while reserving report for its own trigger', () => {
+  it('spreads the owner actions on phones while reserving report for its own trigger', () => {
     expect(todoDetailModal).toContain('todo-detail-footer-actions')
     expect(todoDetailModal).toContain('todo-detail-primary-actions')
-    expect(todoDetailModal).toContain("isTaggedTodo ? 'grid-cols-1' : 'grid-cols-2'")
+    expect(todoDetailModal).toContain("isTaggedTodo ? 'grid grid-cols-1' : 'flex justify-between sm:justify-end'")
     expect(todoDetailModal).toContain('todo-detail-report-trigger')
   })
 
@@ -86,8 +86,6 @@ describe('TodoDetailModal status changes', () => {
   it('expands the remaining detail actions across the mobile footer', () => {
     expect(todoDetailModal).toMatch(/v-if="showBackToList"[\s\S]*?class="flex min-h-11 w-full items-center justify-center gap-1 px-3 py-2 text-sm rounded-lg transition btn-outline cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto sm:flex-none"/)
     expect(todoDetailModal).toMatch(/class="todo-detail-footer-actions flex min-w-0 w-full items-stretch justify-end gap-2 sm:w-auto sm:flex-none"/)
-    expect(todoDetailModal).toMatch(/@click="enterEditMode"[\s\S]*?class="todo-detail-primary-action flex min-h-11/)
-    expect(todoDetailModal).toMatch(/emit\('delete'[\s\S]*?class="todo-detail-primary-action flex min-h-11/)
   })
 
   it('gives the back link and primary actions separate full-width rows on narrow screens', () => {
