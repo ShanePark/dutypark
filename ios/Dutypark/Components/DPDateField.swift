@@ -95,8 +95,8 @@ nonisolated struct DPDateFieldNavigation {
     init(mode: DPDateFieldMode, minimum: DateOnly?, maximum: DateOnly?) {
         let lower = DPDateFieldPolicy.lowerBound(mode: mode, minimum: minimum)
         let years = DatePickerGridLogic.supportedYears
-        first = DatePickerGridLogic.month(of: lower) ?? DatePickerMonth(year: years.lowerBound, month: 1)
-        last = DatePickerGridLogic.month(of: maximum) ?? DatePickerMonth(year: years.upperBound, month: 12)
+        first = lower.flatMap(DatePickerGridLogic.month(of:)) ?? DatePickerMonth(year: years.lowerBound, month: 1)
+        last = maximum.flatMap(DatePickerGridLogic.month(of:)) ?? DatePickerMonth(year: years.upperBound, month: 12)
     }
 
     func years(around year: Int) -> Range<Int> {
