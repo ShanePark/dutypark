@@ -214,3 +214,51 @@ class BootstrapTest(unittest.TestCase):
                 bootstrap.finalize(self.dep)
         self.assertFalse(self.dep.slot_file.exists())
         self.assertTrue(json.loads(self.dep.state_path.read_text())["legacy"])
+
+    def test_operator_can_acknowledge_an_investigated_exit_137_without_stopping_anything(self):
+        self.first_switch()
+        self.override.unlink()
+        after_drain = self.dep.state_path.stat().st_mtime + bootstrap.OAUTH_TTL + 1
+        with patch.object(bootstrap.time, "time", return_value=after_drain), \
+                patch.object(bootstrap, "docker", return_value="exited 137 no\n") as docker:
+            bootstrap.finalize(self.dep, acknowledge_exit_137=True)
+        docker.assert_called_once_with("inspect", "--format",
+                                       "{{.State.Status}} {{.State.ExitCode}} {{.HostConfig.RestartPolicy.Name}}",
+                                       bootstrap.LEGACY)
+        self.dep.verify.assert_called_with(NEW)
+        self.dep.reload.assert_not_called()
+        self.assertEqual(self.dep.slot_file.read_text(), "blue\n")
+        self.assertFalse(json.loads(self.dep.state_path.read_text())["legacy"])
+        self.assertFalse(self.ready.exists())
+
+    def test_acknowledgement_requires_exit_137_with_restarts_disabled_and_healthy_release(self):
+        self.first_switch()
+        self.override.unlink()
+        after_drain = self.dep.state_path.stat().st_mtime + bootstrap.OAUTH_TTL + 1
+        with patch.object(bootstrap.time, "time", return_value=after_drain):
+            for status in ("running 0 no", "exited 137 unless-stopped", "exited 1 no", "exited 143 no"):
+                with self.subTest(status=status), patch.object(bootstrap, "docker", return_value=status):
+                    with self.assertRaises(RuntimeError):
+                        bootstrap.finalize(self.dep, acknowledge_exit_137=True)
+            self.dep.verify.side_effect = RuntimeError("unhealthy")
+            with patch.object(bootstrap, "docker", return_value="exited 137 no"), \
+                    self.assertRaisesRegex(RuntimeError, "unhealthy"):
+                bootstrap.finalize(self.dep, acknowledge_exit_137=True)
+        self.assertFalse(self.dep.slot_file.exists())
+        self.assertTrue(json.loads(self.dep.state_path.read_text())["legacy"])
+
+    def test_acknowledgement_cannot_skip_oauth_drain_or_pending_switch(self):
+        self.first_switch()
+        with patch.object(bootstrap, "docker", return_value="exited 137 no"):
+            self.override.unlink()
+            with self.assertRaises(RuntimeError):
+                bootstrap.finalize(self.dep, acknowledge_exit_137=True)
+            after_drain = self.dep.state_path.stat().st_mtime + bootstrap.OAUTH_TTL + 1
+            with patch.object(bootstrap.time, "time", return_value=after_drain):
+                for marker in (self.override, self.dep.pending, self.dep.slot_file):
+                    marker.touch()
+                    with self.subTest(marker=marker), self.assertRaises(RuntimeError):
+                        bootstrap.finalize(self.dep, acknowledge_exit_137=True)
+                    marker.unlink()
+        self.assertFalse(self.dep.slot_file.exists())
+        self.assertTrue(self.ready.exists())

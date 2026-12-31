@@ -38,6 +38,8 @@ After the first switch, allow at least five minutes for Kakao and Naver callback
 
 During this window, bootstrap rechecks HTTPS every 15 seconds. On persistent failure it attempts to restore the legacy app after verifying its JAR and database access. On success it removes the temporary callback rule, disables restarts for the old app and stops it before handing off background work. Once this finishes, manual rollback becomes available only after a second successful rollout.
 
+AI time parsing for schedules added through the new app stays in `WAIT` during the first five-minute handoff. The new worker picks up pending rows after activation. If the legacy app resumes serving requests, those rows may wait until the next successful deployment or legacy restart. Check the queue after recovery.
+
 ## Verify a rollout
 
 The [deployment script](../scripts/deploy/deploy.py) checks the JAR identity, readiness and database-backed policy response before routing traffic. It validates the Nginx configuration, reloads the router and verifies HTTPS before retiring the previous slot. A failed post-switch check triggers restoration of the previous route.
@@ -67,7 +69,12 @@ The active slot uses shared file locks for scheduled work and rereads pending AI
 - **Preparation failed.** Confirm the old application still serves HTTPS. If automatic restoration failed, compare both backups with the mounted files before restoring them in place. Preserve each bind mount's inode. Validate and reload the affected service before retrying CI. Manual preparation with installed tools requires `python3 scripts/deploy/bootstrap.py --root /dutypark prepare --expected-sha "$ACTIVE_SHA"` from `/dutypark`, using the full 40-character SHA of the rehearsed legacy app.
 - **A switch was interrupted.** CI stops if `routing/pending.json` exists. Keep both slots and the journal intact. From `/dutypark`, run `python3 scripts/deploy/deploy.py --root /dutypark recover`. Before the `state.json` update this restores the previous route. After that update it finishes the handoff if HTTPS checks pass. If those checks fail, it attempts to restore the previous release. Verify the result before retrying CI or requesting another rollback.
 - **Preparation succeeded but the candidate failed.** Check `routing/legacy-ready` and verify `/__release` still reports the legacy SHA. Retry the current deployment after addressing the error. The receiver reuses a staged SHA, so ship a new commit to change the bundle.
-- **The first switch succeeded but `routing/state.json` still shows `legacy: true`.** Resolve shutdown or routing errors. If no switch is pending, run `python3 scripts/deploy/bootstrap.py --root /dutypark finalize` from `/dutypark`. A forced legacy stop needs investigation before the worker handoff.
+- **The first switch succeeded but `routing/state.json` still shows `legacy: true`.** Resolve shutdown or routing errors. If no switch is pending, run `python3 scripts/deploy/bootstrap.py --root /dutypark finalize` from `/dutypark`.
+- **The legacy container exited with code 137.** Automatic handoff remains blocked.
+  1. Check for memory pressure or shutdown timeouts, review the legacy logs and reconcile unfinished jobs and external side effects.
+  2. Verify the new release as above, confirm the OAuth window ended and check that `routing/legacy-oauth.conf` and `routing/pending.json` are absent.
+  3. Run `docker inspect --format '{{.State.Status}} {{.State.ExitCode}} {{.HostConfig.RestartPolicy.Name}}' dutypark-app`. Proceed only if it prints `exited 137 no`.
+  4. From `/dutypark`, run `python3 scripts/deploy/bootstrap.py --root /dutypark finalize --acknowledge-exit-137`. Confirm `legacy` is now false and `coordination/active-slot` matches the serving slot. Retry CI for the current head.
 - **A verified release later regressed.** Check that `previous` is set, its JAR, image, web files and `routing/previous.conf` are present, and the migrated database still supports that version. With no rollout in progress, run the command below, then repeat the verification against the previous SHA.
 
 ```bash

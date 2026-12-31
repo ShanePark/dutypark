@@ -151,17 +151,30 @@ def restore_legacy(dep, old_sha, failed_slot):
     dep.state_path.unlink()
 
 
-def finalize(dep):
+def finalize(dep, *, acknowledge_exit_137=False):
     root = dep.root
     ready = root / "routing/legacy-ready"
     state = json.loads(dep.state_path.read_text())
     if (dep.pending.exists() or not ready.exists() or state.get("legacy") is not True
             or state.get("slot") not in ("blue", "green")):
         raise RuntimeError("Expected a completed first deployment awaiting legacy handoff")
+    if dep.slot_file.exists() and dep.slot_file.read_text().strip() != state["slot"]:
+        raise RuntimeError("Unexpected active worker slot")
     dep.sha = state["sha"]
     # The deployment commits its state only after old nginx workers drain.
     # Sessions created by those workers may still return from the OAuth provider.
     remaining = min(OAUTH_TTL, dep.state_path.stat().st_mtime + OAUTH_TTL - time.time())
+    if acknowledge_exit_137:
+        # Acknowledgement only applies to a previous stop. Never stop or reconfigure
+        # a running container under an operator's acknowledgement of an earlier exit.
+        if remaining > 0 or (root / "routing/legacy-oauth.conf").exists():
+            raise RuntimeError("Legacy OAuth handoff is incomplete")
+        dep.verify(dep.sha)
+        status = docker("inspect", "--format",
+                        "{{.State.Status}} {{.State.ExitCode}} {{.HostConfig.RestartPolicy.Name}}", LEGACY).strip()
+        if status != "exited 137 no":
+            raise RuntimeError(f"Expected legacy exit 137 with restarts disabled ({status})")
+        return _enable_workers(dep, state, ready)
     try:
         while True:
             retry(lambda: dep.verify(dep.sha), 15)
@@ -181,6 +194,10 @@ def finalize(dep):
     status = docker("inspect", "--format", "{{.State.Status}} {{.State.ExitCode}}", LEGACY).strip()
     if status not in ("exited 0", "exited 143"):
         raise RuntimeError(f"Check legacy worker termination before handing off jobs ({status})")
+    _enable_workers(dep, state, ready)
+
+
+def _enable_workers(dep, state, ready):
     atomic_write(dep.slot_file, state["slot"] + "\n")
     state["legacy"] = False
     atomic_write(dep.state_path, json.dumps(state) + "\n")
@@ -192,11 +209,14 @@ if __name__ == "__main__":
     parser.add_argument("--root", required=True, type=Path)
     commands = parser.add_subparsers(dest="action", required=True)
     commands.add_parser("prepare").add_argument("--expected-sha", required=True)
-    commands.add_parser("finalize")
+    commands.add_parser("finalize", allow_abbrev=False).add_argument(
+        "--acknowledge-exit-137", action="store_true",
+        help="Resume worker handoff after investigating a forced legacy stop and unfinished jobs",
+    )
     args = parser.parse_args()
     with lock(args.root):
         deployment = Deployment(args.root)
         if args.action == "prepare":
             prepare(deployment, args.expected_sha)
         else:
-            finalize(deployment)
+            finalize(deployment, acknowledge_exit_137=args.acknowledge_exit_137)
