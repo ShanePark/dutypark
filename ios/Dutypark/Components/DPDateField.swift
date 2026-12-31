@@ -18,8 +18,6 @@ nonisolated enum DPDateFieldTodayAction: Equatable, Sendable {
     case ignored
     /// Only move the view to today's month.
     case navigate
-    /// Pick today, exactly as a tap on its cell would.
-    case commit(DateOnly)
 }
 
 /// Where the accessory goes when the caller decides. Rows that must look alike cannot each
@@ -195,8 +193,8 @@ nonisolated enum DPDateFieldLayout {
 }
 
 /// Field-level policy layered on `DatePickerGridLogic`, mirrored from
-/// `frontend/src/components/common/DatePickerField.vue`. Two things differ on the web: Today
-/// only navigates, and the middle of a span uses the softer `accentSoft`.
+/// `frontend/src/components/common/DatePickerField.vue`. The web uses the softer
+/// `accentSoft` for the middle of a span.
 nonisolated enum DPDateFieldPolicy {
     /// The anchor a range is measured from. `nil` also switches the mode: an anchor that is not
     /// a real day degrades the field to `single` rather than leaving a range grid with no floor.
@@ -274,19 +272,14 @@ nonisolated enum DPDateFieldPolicy {
         )
     }
 
-    /// A single field has no confirm step, so Today picks the day and closes. A range only moves
-    /// the view, so Today cannot slip a value past the confirm.
+    /// Only a tap on a day cell changes the selection in either mode.
     static func todayAction(
         mode: DPDateFieldMode,
         minimum: DateOnly?,
         maximum: DateOnly?,
         today: Date = Date()
     ) -> DPDateFieldTodayAction {
-        guard canGoToToday(mode: mode, minimum: minimum, maximum: maximum, today: today) else { return .ignored }
-        let day = DatePickerGridLogic.day(from: today)
-        guard case let .committed(committed) = tap(day, mode: mode, minimum: minimum, maximum: maximum)
-        else { return .navigate }
-        return .commit(committed)
+        canGoToToday(mode: mode, minimum: minimum, maximum: maximum, today: today) ? .navigate : .ignored
     }
 
     /// A committed day closes the calendar even when it is the day already chosen.
@@ -918,10 +911,7 @@ struct DPDateField<Accessory: View>: View {
         .buttonStyle(.plain)
         .disabled(!canGoToToday)
         .opacity(canGoToToday ? 1 : DPChrome.disabledOpacity)
-        .accessibilityLabel(DPDateFieldLocalization.text(
-            isRange ? "datePicker.goToToday" : "calendar.today",
-            locale: locale
-        ))
+        .accessibilityLabel(DPDateFieldLocalization.text("datePicker.goToToday", locale: locale))
         .accessibilityIdentifier(accessibilityIdentifier.map { "\($0).today" } ?? "")
     }
 
@@ -1223,15 +1213,8 @@ struct DPDateField<Accessory: View>: View {
     }
 
     private func goToToday() {
-        switch DPDateFieldPolicy.todayAction(mode: mode, minimum: minimum, maximum: maximum, today: today) {
-        case .ignored:
-            return
-        case let .commit(day):
-            select(day)
-            return
-        case .navigate:
-            break
-        }
+        guard DPDateFieldPolicy.todayAction(mode: mode, minimum: minimum, maximum: maximum, today: today) == .navigate
+        else { return }
         guard let month = DatePickerGridLogic.month(of: DatePickerGridLogic.day(from: today)) else { return }
         move(to: month)
     }

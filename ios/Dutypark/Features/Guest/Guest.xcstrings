@@ -1,6 +1,22 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "guest.brand" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dutypark"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dutypark"
+          }
+        }
+      }
+    },
     "guest.calendar.dday.empty" : {
       "localizations" : {
         "en" : {
@@ -502,13 +518,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your schedule is more than just work. Start right now with your Kakao, Naver, or Apple account."
+            "value" : "Sign up or sign in with Kakao, Naver, or Apple."
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "당신의 일정은 단순한 근무 그 이상이니까요. 카카오·네이버·Apple 계정으로 지금 바로 시작하세요."
+            "value" : "카카오·네이버·Apple 계정으로 가입하거나 로그인할 수 있어요."
           }
         }
       }
@@ -518,13 +534,61 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stay connected with the people you care about"
+            "value" : "Get started with Dutypark"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "소중한 사람들과 연결되세요"
+            "value" : "Dutypark 시작하기"
+          }
+        }
+      }
+    },
+    "guest.feature.calendar.description" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See color-coded night shifts and days off alongside school runs and get-togethers."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "근무별로 색을 정할 수 있어요.\n아이 하원이나 저녁 약속도 적어 두세요."
+          }
+        }
+      }
+    },
+    "guest.feature.calendar.label" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monthly calendar"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 달력"
+          }
+        }
+      }
+    },
+    "guest.feature.calendar.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shifts and daily life"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이번 달 근무표"
           }
         }
       }
@@ -534,13 +598,29 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Anniversaries, deadlines, and meaningful dates. Wait together and remember together."
+            "value" : "Pin a vacation or anniversary to see the countdown on each day of your calendar."
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "기념일, 마감일, 중요한 날. 함께 기다리고, 함께 기억해요."
+            "value" : "휴가나 기념일에 별표를 해 두세요.\n달력을 열 때마다 며칠 남았는지 보여요."
+          }
+        }
+      }
+    },
+    "guest.feature.dday.label" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "D-Day"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "디데이"
           }
         }
       }
@@ -550,141 +630,157 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "D-Day countdown"
+            "value" : "Vacation countdown"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "D-Day 카운트다운"
+            "value" : "휴가까지 며칠?"
           }
         }
       }
     },
-    "guest.feature.duty.description" : {
+    "guest.feature.home.description" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Organize shift work and standard work at a glance. Turn vacation into days off and share it with your team."
+            "value" : "See your plans alongside your friends' shifts to spot who's off today."
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "교대근무도, 평일 근무도 한눈에 정리. 연차는 휴무로 바꾸고, 팀원들과 공유하세요."
+            "value" : "저녁 약속을 잡기 전에 내 일정과\n친구들 근무를 한 번에 확인하세요."
           }
         }
       }
     },
-    "guest.feature.duty.title" : {
+    "guest.feature.home.label" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Shifts and time off"
+            "value" : "Home"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "근무 & 연차 관리"
+            "value" : "홈"
           }
         }
       }
     },
-    "guest.feature.holiday.description" : {
+    "guest.feature.home.title" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "South Korean public holidays appear automatically. Planning your schedule gets easier."
+            "value" : "Today's shifts and plans"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "대한민국 공휴일이 자동으로 표시됩니다. 일정 계획이 더 쉬워집니다."
+            "value" : "오늘은 누가 쉴까?"
           }
         }
       }
     },
-    "guest.feature.holiday.title" : {
+    "guest.feature.social.description" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Holiday sync"
+            "value" : "Choose who can see each event. Tag friends to add it to their calendars too."
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "공휴일 자동 연동"
+            "value" : "친구를 태그하면 서로의 달력에 떠요.\n가족 모임은 가족끼리만 공유할 수 있어요."
           }
         }
       }
     },
-    "guest.feature.life.description" : {
+    "guest.feature.social.label" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "School runs, sports fixtures, and meetups too. Keep everything in one place."
+            "value" : "Family and friends"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "아이 등하원, 응원팀 경기 일정, 모임까지. 내 일상의 모든 것을 한 곳에서 관리하세요."
+            "value" : "가족과 친구"
           }
         }
       }
     },
-    "guest.feature.life.title" : {
+    "guest.feature.social.title" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Everyday life"
+            "value" : "Shared calendars"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "다양한 일상"
+            "value" : "같은 약속은 한 번만"
           }
         }
       }
     },
-    "guest.feature.share.description" : {
+    "guest.feature.team.description" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Share schedules with family and friends. No more asking, \"What are you doing today?\""
+            "value" : "See who's on the night shift with you and when your team meets this week."
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "가족, 친구와 서로의 일정을 공유하세요. \"오늘 뭐 해?\" 더 이상 물어볼 필요 없어요."
+            "value" : "날짜를 누르면 그날 같이 일할 동료와\n팀 회의나 교육 일정까지 보여요."
           }
         }
       }
     },
-    "guest.feature.share.title" : {
+    "guest.feature.team.label" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Life together"
+            "value" : "Team schedule"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "일상을 함께"
+            "value" : "팀 근무표"
+          }
+        }
+      }
+    },
+    "guest.feature.team.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your shift team"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘 누구랑 일하지?"
           }
         }
       }
@@ -694,13 +790,29 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A to-do board for the things you do not want to forget. Drag to reorder and check off what is done."
+            "value" : "Share travel to-dos like booking a hotel. Due dates show up on both calendars."
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "까먹지 않는 일상을 위한 투두 보드. 드래그로 순서 변경, 완료 체크까지."
+            "value" : "숙소 예약은 내가, 기차표 예매는 친구가.\n어디까지 준비했는지 서로 알 수 있어요."
+          }
+        }
+      }
+    },
+    "guest.feature.todo.label" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To-dos"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "할 일"
           }
         }
       }
@@ -710,13 +822,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To-do management"
+            "value" : "Shared to-dos"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "할 일 관리"
+            "value" : "여행 준비도 같이"
           }
         }
       }
@@ -726,61 +838,125 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Explore features first"
+            "value" : "User guide"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "먼저 기능 둘러보기"
+            "value" : "사용 가이드"
           }
         }
       }
     },
-    "guest.hero.scroll" : {
+    "guest.hero.accent" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scroll to learn more"
+            "value" : "on one calendar"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "스크롤하여 더 알아보기"
+            "value" : "가족 일정까지"
           }
         }
       }
     },
-    "guest.hero.subtitle" : {
+    "guest.hero.description" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "From work shifts to school drop-offs to your favorite team schedules. Share daily life and make plans together."
+            "value" : "Compare shifts with family and friends to find days off together."
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "근무 일정, 아이 등원, 응원하는 팀의 경기까지. 서로의 일상을 공유하고 함께 계획하세요."
+            "value" : "매번 근무표를 주고받지 않아도\n같이 쉬는 날이 한눈에 보여요."
           }
         }
       }
     },
-    "guest.hero.tagline" : {
+    "guest.hero.featureAriaLabel" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A social calendar for you and the people who matter most"
+            "value" : "Go to %@"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "나와 소중한 사람들을 위한 소셜 캘린더"
+            "value" : "%@ 화면으로 이동"
+          }
+        }
+      }
+    },
+    "guest.hero.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shifts and plans"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "근무표부터"
+          }
+        }
+      }
+    },
+    "guest.hero.top" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back to top"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "맨 위로"
+          }
+        }
+      }
+    },
+    "guest.hero.tour" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Explore features"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기능 둘러보기"
+          }
+        }
+      }
+    },
+    "guest.hero.zoom" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enlarge %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 크게 보기"
           }
         }
       }

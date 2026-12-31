@@ -227,18 +227,15 @@ struct DPDateFieldTests {
         )
     }
 
-    /// A single field has no confirm step to protect, so its Today control is a tap on today's
-    /// cell — pick it and close. A range keeps the navigate-only shortcut, so it still cannot
-    /// slip a value past the footer's confirm.
     @Test
-    func todayPicksAndClosesASingleFieldButOnlyMovesARange() throws {
+    func todayOnlyNavigatesInBothModesUntilADayIsTapped() throws {
         let today = try date("2026-08-20")
 
-        #expect(
-            DPDateFieldPolicy.todayAction(mode: .single, minimum: nil, maximum: nil, today: today)
-                == .commit(value("2026-08-20"))
-        )
+        #expect(DPDateFieldPolicy.todayAction(mode: .single, minimum: nil, maximum: nil, today: today) == .navigate)
         #expect(DPDateFieldPolicy.todayAction(mode: rangeMode, minimum: nil, maximum: nil, today: today) == .navigate)
+        let day = DatePickerGridLogic.day(from: today)
+        #expect(DPDateFieldPolicy.tap(day, mode: .single, minimum: nil, maximum: nil) == .committed(day))
+        #expect(DPDateFieldPolicy.tap(day, mode: rangeMode, minimum: nil, maximum: nil) == .staged(day))
         #expect(
             DPDateFieldPolicy.todayAction(mode: .single, minimum: nil, maximum: value("2026-08-19"), today: today)
                 == .ignored
