@@ -40,6 +40,12 @@
         }
       },
       "entries": {
+        "pr-465": {
+          "title": "업데이트 중 서비스 안정성",
+          "changes": [
+            "업데이트 중에도 끊김 없이 일정을 확인하고 수정할 수 있습니다."
+          ]
+        },
         "pr-464": {
           "title": "일정 날짜 선택과 친구 정렬",
           "changes": [
@@ -2297,6 +2303,12 @@
         }
       },
       "entries": {
+        "pr-465": {
+          "title": "Uninterrupted access during updates",
+          "changes": [
+            "You can keep viewing and editing your schedule during updates."
+          ]
+        },
         "pr-464": {
           "title": "Schedule dates and friend ordering",
           "changes": [
@@ -4517,6 +4529,17 @@
     }
   },
   "items": [
+    {
+      "id": "pr-465",
+      "version": "2026.12.31",
+      "date": "2026-12-31",
+      "pr": 465,
+      "url": "https://github.com/ShanePark/dutypark/pull/465",
+      "category": "improvement",
+      "areas": [
+        "infra"
+      ]
+    },
     {
       "id": "pr-464",
       "version": "2026.12.30",

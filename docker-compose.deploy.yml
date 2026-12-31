@@ -1,0 +1,58 @@
+name: dutypark-rollout
+
+# Keep the legacy app's secrets, database and storage. Infrastructure lives in its own project.
+x-slot: &slot
+  extends:
+    file: docker-compose.app.yml
+    service: app
+  build: ./releases/${RELEASE_SHA:?Set RELEASE_SHA}
+  image: ${DUTYPARK_IMAGE_REPOSITORY:-dutypark-app}:${RELEASE_SHA:?Set RELEASE_SHA}
+  pull_policy: never
+  stop_grace_period: 3m
+
+services:
+  blue:
+    <<: *slot
+    environment:
+      DUTYPARK_DEPLOYMENT_SLOT: blue
+      DUTYPARK_SHARED_SESSIONS: "true"
+    volumes:
+      - ./data/logs/blue:/dutypark/logs
+      - ./coordination:/dutypark/coordination
+
+  green:
+    <<: *slot
+    environment:
+      DUTYPARK_DEPLOYMENT_SLOT: green
+      DUTYPARK_SHARED_SESSIONS: "true"
+    volumes:
+      - ./data/logs/green:/dutypark/logs
+      - ./coordination:/dutypark/coordination
+
+  router:
+    image: nginx:alpine
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ:-Asia/Seoul}
+    command: ["nginx", "-c", "/etc/dutypark/active.conf", "-g", "daemon off;"]
+    volumes:
+      - ./routing:/etc/dutypark:ro
+      - ./web:/srv/web:ro
+    networks:
+      edge:
+        aliases: [dutypark-router]
+      app-network:
+
+networks:
+  edge:
+    external: true
+    name: ${DUTYPARK_EDGE_NETWORK:-dutypark_edge}
+  app-network:
+    external: true
+    name: ${DUTYPARK_APP_NETWORK:-dutypark_app}
+  db:
+    external: true
+    name: ${DUTYPARK_DB_NETWORK:-dutypark_db}
+  monitoring:
+    external: true
+    name: ${DUTYPARK_MONITORING_NETWORK:-dutypark_monitoring}

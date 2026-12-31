@@ -37,6 +37,8 @@ jobs:
 
   build:
     runs-on: ubuntu-latest
+    outputs:
+      current: ${{ steps.current.outputs.current }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -86,82 +88,117 @@ jobs:
         run: npm run build
         working-directory: frontend
 
-      # Upload artifacts
-      - name: Upload backend artifact
+      - name: Test deployment tooling
+        run: python3 -m unittest discover -s scripts/deploy
+
+      # Rehearse schema changes with the previous application still serving requests.
+      - name: Check out the previous main commit
+        if: github.base_ref == 'main'
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: previous
+          fetch-depth: 0
+      - name: Build the previous main JAR
+        if: github.base_ref == 'main'
+        working-directory: previous
+        run: |
+          ./gradlew bootJar
+          unzip -p build/libs/*.jar BOOT-INF/classes/git.properties | grep -Fx "git.commit.id=$(git rev-parse HEAD)"
+      - name: Rehearse the rollout and rollback on isolated Docker networks
+        if: github.ref != 'refs/heads/main'
+        run: |
+          previous=()
+          if [[ -d previous ]]; then previous=(previous/build/libs/*.jar); fi
+          bash scripts/deploy/rehearse.sh build/libs/*.jar frontend/dist "${previous[@]}"
+
+      - name: Package the deployment
+        run: bash scripts/deploy/package.sh dutypark.tar
+      - name: Upload deployment bundle
         uses: actions/upload-artifact@v7
         with:
-          name: backend-jar
-          path: build/libs/*.jar
-      - name: Upload frontend artifact
-        uses: actions/upload-artifact@v7
-        with:
-          name: frontend-dist
-          path: frontend/dist
-      - name: Upload deployment configuration
-        uses: actions/upload-artifact@v7
-        with:
-          name: deployment-config
-          path: docker-compose.yml
+          name: deployment
+          path: dutypark.tar
+          if-no-files-found: error
+          compression-level: 0
+      # Older builds can finish last. Keep them from replacing a newer pending deployment.
+      - name: Check main before queuing deployment
+        id: current
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          head=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          if [[ "$head" == "$GITHUB_SHA" ]]; then echo "current=true" >> "$GITHUB_OUTPUT"; fi
 
   deploy:
     needs: build
-    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/stage')
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.build.outputs.current == 'true'
     runs-on: ubuntu-latest
+    concurrency:
+      group: dutypark-production
+      cancel-in-progress: false
+    outputs:
+      deployed: ${{ steps.rollout.outputs.deployed }}
     steps:
-      - name: Download backend artifact
+      - name: Checkout deployment scripts
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Download deployment bundle
         uses: actions/download-artifact@v8
         with:
-          name: backend-jar
-          path: backend
-      - name: Download frontend artifact
-        uses: actions/download-artifact@v8
-        with:
-          name: frontend-dist
-          path: frontend-dist
-      - name: Download deployment configuration
-        uses: actions/download-artifact@v8
-        with:
-          name: deployment-config
-          path: deployment-config
-      - name: Verify host configuration and deploy
-        shell: bash
-        env:
+          name: deployment
+      - name: Read active production commit
+        id: active
+        env: &deployment-credentials
+          GH_TOKEN: ${{ github.token }}
           SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
           SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
           SSH_IP: ${{ secrets.SSH_IP }}
           SSH_PORT: ${{ secrets.SSH_PORT }}
           SSH_USER: ${{ secrets.SSH_USER }}
+        run: bash scripts/deploy/upload.sh inspect
+
+      # main can advance without reaching production. Rehearse the actual upgrade.
+      - name: Check out active application
+        if: steps.active.outputs.sha != ''
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          ref: ${{ steps.active.outputs.sha }}
+          path: previous
+          fetch-depth: 0
+      - name: Set up JDK 25
+        if: steps.active.outputs.sha != ''
+        uses: actions/setup-java@v6
+        with:
+          java-version: '25'
+          distribution: 'temurin'
+      - name: Set up Gradle
+        if: steps.active.outputs.sha != ''
+        uses: gradle/actions/setup-gradle@v6
+      - name: Rehearse production upgrade and rollback
+        if: steps.active.outputs.sha != ''
+        env:
+          ACTIVE_SHA: ${{ steps.active.outputs.sha }}
         run: |
-          export -n SSH_PRIVATE_KEY
-          : "${SSH_PRIVATE_KEY:?Missing SSH_PRIVATE_KEY}"
-          : "${SSH_KNOWN_HOSTS:?Missing SSH_KNOWN_HOSTS}" "${SSH_IP:?}" "${SSH_PORT:?}" "${SSH_USER:?}"
-          known_hosts="$RUNNER_TEMP/deploy_known_hosts"
-          host_alias=dutypark-deploy
-          printf '%s\n' "$SSH_KNOWN_HOSTS" | awk -v host="$host_alias" '$1 == host' > "$known_hosts"
-          if ! ssh-keygen -l -f "$known_hosts" >/dev/null; then
-            echo "::error::SSH_KNOWN_HOSTS must contain a verified key for $host_alias."
-            exit 1
-          fi
+          (cd previous && ./gradlew bootJar)
+          unzip -p previous/build/libs/*.jar BOOT-INF/classes/git.properties | grep -Fx "git.commit.id=$ACTIVE_SHA"
+          mkdir candidate
+          tar -xf dutypark.tar -C candidate build/libs/dutypark.jar dist
+          bash scripts/deploy/rehearse.sh candidate/build/libs/dutypark.jar candidate/dist previous/build/libs/*.jar
+      - name: Deploy the rehearsed bundle
+        id: rollout
+        if: steps.active.outputs.sha != ''
+        env: *deployment-credentials
+        run: bash scripts/deploy/upload.sh deploy "${{ steps.active.outputs.sha }}"
 
-          agent_env="$(ssh-agent -s)"
-          eval "$agent_env"
-          trap 'ssh-agent -k >/dev/null' EXIT
-          printf '%s\n' "$SSH_PRIVATE_KEY" | ssh-add -q -
-          unset SSH_PRIVATE_KEY
-
-          target="$SSH_USER@$SSH_IP"
-          options=(-o StrictHostKeyChecking=yes -o "HostKeyAlias=$host_alias" -o "UserKnownHostsFile=$known_hosts" -o GlobalKnownHostsFile=/dev/null -o "Port=$SSH_PORT")
-          scp "${options[@]}" -- backend/*.jar "$target:/dutypark/download.jar"
-          ssh "${options[@]}" -- "$target" "rm -rf /dutypark/frontend-download && mkdir -p /dutypark/frontend-download"
-          scp "${options[@]}" -r -- frontend-dist/* "$target:/dutypark/frontend-download/"
-          scp "${options[@]}" -- deployment-config/docker-compose.yml "$target:/dutypark/docker-compose.download.yml"
-          ssh "${options[@]}" -- "$target" << 'EOF'
-            set -eu
-            docker compose --project-directory /dutypark --env-file /dutypark/.env -f /dutypark/docker-compose.download.yml config --quiet
-            mv /dutypark/download.jar /dutypark/build/libs/dutypark.jar
-            rm -rf /dutypark/frontend/dist/*
-            mv /dutypark/frontend-download/* /dutypark/frontend/dist/
-            docker compose --project-directory /dutypark --env-file /dutypark/.env -f /dutypark/docker-compose.download.yml build app
-            docker compose --project-directory /dutypark --env-file /dutypark/.env -f /dutypark/docker-compose.download.yml up -d app nginx
-            mv /dutypark/docker-compose.download.yml /dutypark/docker-compose.yml
-          EOF
+  release:
+    needs: deploy
+    if: success() && needs.deploy.outputs.deployed == 'true'
+    permissions:
+      contents: write
+      pull-requests: read
+    uses: ./.github/workflows/release.yml

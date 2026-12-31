@@ -3,6 +3,7 @@ package com.tistory.shanepark.dutypark.schedule.timeparsing.service
 import ch.qos.logback.classic.Logger
 import ch.qos.logback.classic.spi.ILoggingEvent
 import ch.qos.logback.core.read.ListAppender
+import com.tistory.shanepark.dutypark.common.scheduling.DeploymentSlot
 import com.tistory.shanepark.dutypark.consent.service.AiScheduleParsingConsentService
 import com.tistory.shanepark.dutypark.member.domain.entity.Member
 import com.tistory.shanepark.dutypark.schedule.domain.entity.Schedule
@@ -32,6 +33,7 @@ import org.mockito.kotlin.whenever
 import org.slf4j.LoggerFactory
 import org.springframework.test.util.ReflectionTestUtils
 import org.springframework.transaction.support.TransactionSynchronizationManager
+import java.nio.file.Path
 import java.time.LocalDateTime
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.RunnableScheduledFuture
@@ -43,6 +45,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 class ScheduleTimeParsingQueueManagerTest {
 
     private val fixedDateTime = LocalDateTime.of(2025, 1, 15, 12, 0, 0)
+    private val standalone = DeploymentSlot("", Path.of("."))
 
     @Mock
     lateinit var worker: ScheduleTimeParsingWorker
@@ -64,6 +67,7 @@ class ScheduleTimeParsingQueueManagerTest {
             geminiApiKey = "GEMINI_KEY",
             rpmLimit = 30,
             rpdLimit = 14400,
+            deployment = standalone,
         )
         lenient().`when`(aiScheduleParsingConsentService.hasCurrentConsent(any())).thenReturn(true)
         // Queue contents are asserted and drained by hand, so keep the background worker from taking tasks.
@@ -191,6 +195,7 @@ class ScheduleTimeParsingQueueManagerTest {
             geminiApiKey = apiKey,
             rpmLimit = 30,
             rpdLimit = 14400,
+            deployment = standalone,
         )
         val schedule = makeSchedule()
 
@@ -212,6 +217,7 @@ class ScheduleTimeParsingQueueManagerTest {
             geminiApiKey = secret,
             rpmLimit = 30,
             rpdLimit = 14400,
+            deployment = standalone,
         )
         whenever(scheduleRepository.findAllByParsingTimeStatus(WAIT)).thenReturn(emptyList())
         val logger = LoggerFactory.getLogger(ScheduleTimeParsingQueueManager::class.java) as Logger
