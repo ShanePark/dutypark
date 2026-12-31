@@ -40,6 +40,12 @@
         }
       },
       "entries": {
+        "pr-466": {
+          "title": "서비스 유지보수",
+          "changes": [
+            "이번 업데이트로 달라지는 화면이나 기능은 없습니다."
+          ]
+        },
         "pr-465": {
           "title": "업데이트 중 서비스 안정성",
           "changes": [
@@ -2303,6 +2309,12 @@
         }
       },
       "entries": {
+        "pr-466": {
+          "title": "Service maintenance",
+          "changes": [
+            "There are no changes to the screens or features you use."
+          ]
+        },
         "pr-465": {
           "title": "Uninterrupted access during updates",
           "changes": [
@@ -4529,6 +4541,17 @@
     }
   },
   "items": [
+    {
+      "id": "pr-466",
+      "version": "2027.01.01",
+      "date": "2027-01-01",
+      "pr": 466,
+      "url": "https://github.com/ShanePark/dutypark/pull/466",
+      "category": "maintenance",
+      "areas": [
+        "infra"
+      ]
+    },
     {
       "id": "pr-465",
       "version": "2026.12.31",

@@ -153,6 +153,7 @@ jobs:
       - name: Read active production commit
         id: active
         env: &deployment-credentials
+          DUTYPARK_DEPLOY_ROOT: ${{ vars.DUTYPARK_DEPLOY_ROOT }}
           GH_TOKEN: ${{ github.token }}
           SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
           SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}

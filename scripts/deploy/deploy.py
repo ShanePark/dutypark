@@ -317,7 +317,7 @@ class Deployment:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--root", type=Path, default=Path("/dutypark"))
+    parser.add_argument("--root", type=Path, default=Path.home() / "services/dutypark")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("deploy").add_argument("sha")
     commands.add_parser("rollback")

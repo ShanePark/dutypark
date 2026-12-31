@@ -1,0 +1,136 @@
+name: dutypark
+
+services:
+  mysql:
+    image: mysql:9.7.4
+    container_name: dutypark-db
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ:-Asia/Seoul}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: dutypark
+      MYSQL_USER: dutypark
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_INITDB_SKIP_TZINFO: 1
+    volumes:
+      - type: bind
+        source: ./data/my.cnf
+        target: /etc/mysql/my.cnf
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./data/db
+        target: /var/lib/mysql
+        bind:
+          create_host_path: false
+    networks:
+      - db
+    healthcheck:
+      # Answers once the server accepts TCP connections; the first start after a version upgrade can take a while.
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 120s
+
+  prometheus:
+    image: prom/prometheus
+    volumes:
+      - type: bind
+        source: ./data/prometheus/prometheus.yml
+        target: /etc/prometheus/prometheus.yml
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./data/prometheus/rules
+        target: /etc/prometheus/rules
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./data/prometheus/storage
+        target: /prometheus
+        bind:
+          create_host_path: false
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/usr/share/prometheus/console_libraries'
+      - '--web.console.templates=/usr/share/prometheus/consoles'
+    restart: unless-stopped
+    networks:
+      - monitoring
+
+  alertmanager:
+    image: prom/alertmanager
+    container_name: dutypark-alertmanager
+    restart: unless-stopped
+    environment:
+      SLACK_TOKEN: ${SLACK_TOKEN}
+      ALERTMANAGER_SLACK_WEBHOOK_URL: ${ALERTMANAGER_SLACK_WEBHOOK_URL:-}
+    volumes:
+      - type: bind
+        source: ./data/alertmanager/alertmanager.yml.template
+        target: /etc/alertmanager/alertmanager.yml.template
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./data/alertmanager/storage
+        target: /alertmanager
+        bind:
+          create_host_path: false
+    entrypoint: /bin/sh
+    command:
+      - -c
+      - |
+        webhook_url="$${ALERTMANAGER_SLACK_WEBHOOK_URL:-https://hooks.slack.com/services/$${SLACK_TOKEN}}"
+        sed "s|__SLACK_WEBHOOK_URL__|$${webhook_url}|g" /etc/alertmanager/alertmanager.yml.template > /tmp/alertmanager.yml
+        exec /bin/alertmanager --config.file=/tmp/alertmanager.yml --storage.path=/alertmanager
+    networks:
+      - monitoring
+
+  node-exporter:
+    image: prom/node-exporter
+    container_name: dutypark-node-exporter
+    restart: unless-stopped
+    pid: host
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/rootfs:ro,rslave
+    command:
+      - '--path.procfs=/host/proc'
+      - '--path.sysfs=/host/sys'
+      - '--path.rootfs=/rootfs'
+    networks:
+      - monitoring
+
+  grafana:
+    image: grafana/grafana
+    user: "${UID:-1000}:${GID:-1000}"
+    environment:
+      GF_SERVER_ROOT_URL: https://dutypark.o-r.kr/grafana/
+      GF_SERVER_SERVE_FROM_SUB_PATH: "true"
+    volumes:
+      - type: bind
+        source: ./data/grafana
+        target: /var/lib/grafana
+        bind:
+          create_host_path: false
+    restart: unless-stopped
+    networks:
+      - edge
+      - monitoring
+
+networks:
+  edge:
+    name: dutypark_edge
+  # Only rollout services use dutypark_app. On a new host, create it separately
+  # with docker network create dutypark_app before starting the rollout project.
+  db:
+    name: dutypark_db
+    internal: true
+  monitoring:
+    name: dutypark_monitoring

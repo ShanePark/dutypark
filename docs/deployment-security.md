@@ -17,9 +17,10 @@ The deploy job requires the `SSH_KNOWN_HOSTS` [GitHub Actions secret](https://do
 
 ## Production files
 
-Review the [blue-green runbook](blue-green-deployment.md) before the first push to `main`. The deploy job reads the active production SHA, rehearses the upgrade and starts the one-time transition automatically. This changes the live Caddy and Prometheus configuration. Restrict write access to `/dutypark`, the proxy configuration and the deployment account to trusted operators.
+Review the [blue-green runbook](blue-green-deployment.md) before the first push to `main`. On a single-app host the deploy job reads the active production SHA, rehearses the upgrade and starts the one-time transition automatically. This changes the live Caddy and Prometheus configuration. Restrict write access to the deployment root, its parent directories, the proxy configuration and the deployment account to trusted operators.
 
-- Each release includes its own [Dockerfile](../Dockerfile) and [`.dockerignore`](../.dockerignore). Only the JAR enters the image. Keep `/dutypark/.env`, database files, logs, backups and keys outside the release and web directories. Avoid printing interpolated Compose configuration in logs.
+- The GitHub Actions repository variable `DUTYPARK_DEPLOY_ROOT` defaults to the remote SSH account’s `$HOME/services/dutypark` when unset or empty. For an override, use a literal absolute path with no trailing slash. Each component may contain ASCII letters, digits, underscores, hyphens and dots but cannot start with a dot. See the [migration procedure](blue-green-deployment.md#move-a-blue-green-installation) before changing the path.
+- Each release includes its own [Dockerfile](../Dockerfile) and [`.dockerignore`](../.dockerignore). Only the JAR enters the image. Keep the root `.env`, database files, logs, backups and keys outside the release and web directories. Limit `.env` to the deployment account (mode `0600`) and protect backup copies equally. Avoid printing interpolated Compose configuration in logs.
 - The production router uses [`data/nginx.deploy.conf`](../data/nginx.deploy.conf). Preserve [request logging](logging.md), the public Actuator block and the framing and MIME protections for both `/index.html` and direct SPA routes. The original [single-app template](../data/nginx.conf) and [local template](../data/nginx.local.conf) serve the separate single-app configuration.
 
 ## Local configuration

@@ -27,6 +27,31 @@ def compose(filename, **env):
 
 
 class RolloutConfigTest(unittest.TestCase):
+    def test_production_infra_preserves_shared_services_without_legacy_app(self):
+        original = compose("docker-compose.yml")
+        infra = compose("docker-compose.infra.yml")
+        self.assertEqual("dutypark", infra["name"])
+        self.assertEqual({"mysql", "prometheus", "alertmanager", "node-exporter", "grafana"},
+                         set(infra["services"]))
+        for network in ("edge", "db", "monitoring"):
+            self.assertEqual(original["networks"][network], infra["networks"][network])
+        for name, service in infra["services"].items():
+            expected = original["services"][name]
+            if name in ("prometheus", "alertmanager"):
+                expected["volumes"].append({
+                    "type": "bind", "source": str(ROOT / "data" / name / "storage"),
+                    "target": f"/{name}",
+                })
+            # Compose versions differ in whether they serialize false bind options.
+            for model in (expected, service):
+                for mount in model["volumes"]:
+                    if Path(mount["source"]).is_relative_to(ROOT / "data"):
+                        bind = mount.pop("bind", {})
+                        if model is service:
+                            self.assertFalse(bind.get("create_host_path"), mount["source"])
+                model["volumes"].sort(key=lambda mount: mount["target"])
+            self.assertEqual(expected, service, name)
+
     def test_deploy_does_not_require_overwriting_the_legacy_compose_file(self):
         config = (ROOT / "docker-compose.deploy.yml").read_text()
         self.assertIn("file: docker-compose.app.yml", config)

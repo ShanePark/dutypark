@@ -1,6 +1,8 @@
 import os
 import shutil
 import subprocess
+import sys
+import tarfile
 import tempfile
 import unittest
 from pathlib import Path
@@ -32,7 +34,8 @@ class DeliveryTest(unittest.TestCase):
                      "docker-compose.deploy.yml", "docker-compose.app.yml",
                      "data/nginx.deploy.conf", "data/legacy-oauth.conf",
                      "data/prometheus/prometheus.deploy.yml", "frontend/dist/index.html",
-                     "frontend/dist/assets/script.js", "build/libs/app.jar", ".env"]:
+                     "frontend/dist/assets/script.js", "build/libs/app.jar", ".env",
+                     "src/main/App.kt", "frontend/src/App.vue", "data/db/test", ".git/HEAD"]:
             path = source / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(sha)
@@ -111,6 +114,13 @@ def finalize(dep):
         self.assertEqual((self.root / ".env").read_text(), "preserve")
         self.assertEqual((self.root / "docker-compose.yml").read_text(), "legacy")
 
+    def test_bundle_excludes_checkout_and_host_files(self):
+        incoming = self.stage()
+        with tarfile.open(self.root / "dutypark.tar") as archive:
+            self.assertFalse(any(Path(name).name.startswith("._") for name in archive.getnames()))
+        for name in ("docker-compose.yml", ".env", "src", "frontend", "data/db", ".git"):
+            self.assertFalse((incoming / name).exists(), name)
+
     def test_no_implicit_bootstrap_or_partial_install(self):
         incoming = self.stage()
         result = subprocess.run(["python3", incoming / "scripts/deploy/receive.py", SHA],
@@ -168,7 +178,7 @@ def finalize(dep):
         self.receive(self.stage())
         self.assertEqual(inspect(), SHA)
 
-    def test_stale_upload_or_failed_switch_cannot_publish(self):
+    def upload(self, command, root=None, stale=False, result=0):
         # Replace every network and credential helper. Never contact a deployment host.
         helpers = {
             "gh": 'head -n 1 refs; sed 1d refs > next; mv next refs',
@@ -176,7 +186,10 @@ def finalize(dep):
             "ssh-keygen": "exit 0",
             "ssh-add": "cat >/dev/null",
             "ssh": """
+for arg do :; done
+echo "$arg" >> commands
 case "$*" in
+    *'python3 -B -') cat >/dev/null; echo "$GITHUB_SHA" ;;
     *'mktemp -d'*) echo releases/.incoming-abcdefghij ;;
     *'tar -xf'*) cat >/dev/null ;;
     *'receive.py'*) touch switched; exit "$RESULT" ;;
@@ -189,16 +202,64 @@ esac""",
             helper.write_text("#!/bin/sh\n" + body + "\n")
             helper.chmod(0o700)
         (self.root / "dutypark.tar").touch()
+        scripts = self.root / "scripts/deploy"
+        scripts.mkdir(parents=True, exist_ok=True)
+        shutil.copy(REPO / "scripts/deploy/receive.py", scripts)
+        (self.root / "refs").write_text("\n".join([SHA, "b"*40 if stale else SHA, SHA, ""]))
+        env = dict(PATH=f"{self.root}:{os.environ['PATH']}", RUNNER_TEMP=str(self.root),
+                   GITHUB_SHA=SHA, GITHUB_REPOSITORY="example/repo", GITHUB_OUTPUT=str(self.root / "result"),
+                   SSH_PRIVATE_KEY="fake", SSH_KNOWN_HOSTS="fake", GH_TOKEN="fake",
+                   SSH_IP="invalid", SSH_PORT="1", SSH_USER="fake", RESULT=str(result))
+        if root is not None:
+            env["DUTYPARK_DEPLOY_ROOT"] = root
+        return subprocess.run(["bash", REPO / "scripts/deploy/upload.sh", command, LEGACY],
+                              env=env, cwd=self.root, capture_output=True, text=True)
+
+    def test_all_remote_commands_use_deployment_root(self):
+        commands = self.root / "commands"
+        for root in (None, "", "/srv/apps/dutypark-prod_2.0"):
+            with self.subTest(root=root):
+                commands.write_text("")
+                for command in ("inspect", "deploy"):
+                    run = self.upload(command, root)
+                    self.assertEqual(run.returncode, 0, run.stderr)
+                lines = commands.read_text().splitlines()
+                self.assertEqual(len(lines), 5)
+                expected = f"'{root}'" if root else '"${HOME:?}/services/dutypark"'
+                for line in lines:
+                    self.assertTrue(line.startswith(f"cd {expected} && "), line)
+
+    def test_deploy_cli_uses_deployment_account_home_or_explicit_root(self):
+        for explicit in (False, True):
+            with self.subTest(explicit=explicit):
+                root = self.root / ("custom" if explicit else "services/dutypark")
+                root.mkdir(parents=True)
+                (root / ".env").write_text("DOMAIN_NAME=test.local\n")
+                options = ["--root", root] if explicit else []
+                subprocess.run([sys.executable, REPO / "scripts/deploy/deploy.py", *options, "recover"],
+                               env={"HOME": str(self.root)}, check=True)
+                self.assertTrue((root / ".deploy.lock").exists())
+
+    def test_production_tools_and_runbooks_have_no_legacy_host_path(self):
+        for name in (".github/workflows/gradle.yml", "docs/blue-green-deployment.md",
+                     "docs/deployment-security.md", "scripts/deploy/upload.sh", "scripts/deploy/package.sh",
+                     "scripts/deploy/deploy.py", "scripts/deploy/receive.py", "scripts/deploy/bootstrap.py"):
+            with self.subTest(name=name):
+                self.assertNotRegex((REPO / name).read_text(), r"(?<![\w./])/dutypark\b")
+
+    def test_invalid_root_rejected_before_ssh(self):
+        for root in ("relative", "/", "/srv/../app", "/srv/.", "/srv//app", "/srv/app;id",
+                     "/srv/$(id)", "/srv/a'b", "/srv/a b", "/srv/app\nid"):
+            with self.subTest(root=root):
+                run = self.upload("inspect", root)
+                self.assertNotEqual(run.returncode, 0)
+                self.assertFalse((self.root / "commands").exists())
+
+    def test_stale_upload_or_failed_switch_cannot_publish(self):
         for stale, result in [(True, 0), (False, 1), (False, 0)]:
             with self.subTest(stale=stale, result=result):
                 output = self.root / "result"
-                (self.root / "refs").write_text("\n".join([SHA, "b"*40 if stale else SHA, SHA, ""]))
-                env = dict(PATH=f"{self.root}:{os.environ['PATH']}", RUNNER_TEMP=str(self.root),
-                           GITHUB_SHA=SHA, GITHUB_REPOSITORY="example/repo", GITHUB_OUTPUT=str(output),
-                           SSH_PRIVATE_KEY="fake", SSH_KNOWN_HOSTS="fake", GH_TOKEN="fake",
-                           SSH_IP="invalid", SSH_PORT="1", SSH_USER="fake", RESULT=str(result))
-                run = subprocess.run(["bash", REPO / "scripts/deploy/upload.sh", "deploy", LEGACY],
-                                     env=env, cwd=self.root)
+                run = self.upload("deploy", stale=stale, result=result)
                 self.assertEqual(run.returncode, result)
                 self.assertEqual((self.root / "switched").exists(), not stale)
                 self.assertTrue((self.root / "cleaned").exists())
@@ -219,6 +280,7 @@ esac""",
     def test_only_successful_production_deployments_publish_automatically(self):
         workflow = (REPO / ".github/workflows/gradle.yml").read_text()
         deploy_job = workflow.split("\n  deploy:\n")[1].split("\n  release:\n")[0]
+        self.assertIn("DUTYPARK_DEPLOY_ROOT: ${{ vars.DUTYPARK_DEPLOY_ROOT }}", deploy_job)
         self.assertNotIn("refs/heads/stage", deploy_job)
         self.assertIn("github.event_name == 'push' && github.ref == 'refs/heads/main'", deploy_job)
         self.assertIn("cancel-in-progress: false", deploy_job)

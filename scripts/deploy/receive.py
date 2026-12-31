@@ -1,4 +1,4 @@
-"""Install a staged Actions archive from /dutypark/releases/.incoming-* on the host."""
+"""Install a staged Actions archive from releases/.incoming-* under the host deployment root."""
 
 import json
 import os
