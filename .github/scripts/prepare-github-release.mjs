@@ -53,10 +53,14 @@ function readPrNumberFromTarget(target) {
     '-H',
     'Accept: application/vnd.github+json',
   ]))
-  const mergedPullRequest = pullRequests.find(pullRequest => pullRequest.merged_at)
+  const mergedPullRequest = pullRequests.find(pullRequest =>
+    pullRequest.merged_at && pullRequest.base?.ref === 'main' && pullRequest.merge_commit_sha === target
+  )
 
   if (!mergedPullRequest) {
-    throw new Error(`No merged PR found for commit ${target}`)
+    writeOutput('skipped', 'true')
+    writeOutput('reason', `No merged main PR found for commit ${target}`)
+    process.exit(0)
   }
 
   return String(mergedPullRequest.number)

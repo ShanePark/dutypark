@@ -61,7 +61,7 @@ The web app runs at [http://localhost:5173](http://localhost:5173) and proxies A
 
 ## Deployment
 
-Before deploying from `stage` or `main`, [configure the SSH host key and update the server templates](docs/deployment-security.md).
+Only pushes to `main` deploy to production. See [SSH setup](docs/deployment-security.md) and the [blue-green deployment and rollback guide](docs/blue-green-deployment.md).
 
 ## License
 

@@ -1,8 +1,7 @@
 name: GitHub Release
 
 on:
-  push:
-    branches: [ "main" ]
+  workflow_call:
   workflow_dispatch:
     inputs:
       pr_number:
@@ -51,6 +50,14 @@ jobs:
           RELEASE_TITLE: ${{ steps.prepare.outputs.title }}
           NOTES_FILE: ${{ steps.prepare.outputs.notes_file }}
         run: |
+          # A queued release or a rerun of only this job may have been superseded.
+          if [[ "$GITHUB_EVENT_NAME" != workflow_dispatch ]]; then
+            head=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+            if [[ "$head" != "$RELEASE_TARGET" ]]; then
+              echo "Skipping superseded release $RELEASE_TARGET"
+              exit 0
+            fi
+          fi
           gh release create "$RELEASE_TAG" \
             --target "$RELEASE_TARGET" \
             --title "$RELEASE_TITLE" \

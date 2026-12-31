@@ -61,7 +61,7 @@ npm run dev
 
 ## 배포
 
-`stage` 또는 `main`에서 배포하기 전에 [SSH 호스트 키 등록과 서버 설정 반영 절차](docs/deployment-security.md)를 확인하세요.
+`main`에 푸시할 때만 운영 환경에 배포해요. [SSH 호스트 키 등록](docs/deployment-security.md)과 [블루그린 배포 및 롤백 절차](docs/blue-green-deployment.md)를 참고하세요.
 
 ## 라이선스
 

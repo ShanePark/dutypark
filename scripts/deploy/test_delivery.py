@@ -1,0 +1,229 @@
+import os
+import shutil
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+from zipfile import ZipFile
+
+
+REPO = Path(__file__).resolve().parents[2]
+SHA = "a" * 40
+LEGACY = "c" * 40
+
+
+class DeliveryTest(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.working = self.root / "checkout"
+        self.releases = self.root / "releases"
+        self.releases.mkdir()
+        (self.root / "build/libs").mkdir(parents=True)
+        with ZipFile(self.root / "build/libs/dutypark.jar", "w") as jar:
+            jar.writestr("BOOT-INF/classes/git.properties", f"git.commit.id={LEGACY}\n")
+        (self.root / ".env").write_text("preserve")
+        (self.root / "docker-compose.yml").write_text("legacy")
+
+    def stage(self, sha=SHA):
+        source = self.working
+        for name in ["Dockerfile", ".dockerignore", "docker-compose.yml",
+                     "docker-compose.deploy.yml", "docker-compose.app.yml",
+                     "data/nginx.deploy.conf", "data/legacy-oauth.conf",
+                     "data/prometheus/prometheus.deploy.yml", "frontend/dist/index.html",
+                     "frontend/dist/assets/script.js", "build/libs/app.jar", ".env"]:
+            path = source / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(sha)
+        scripts = source / "scripts/deploy"
+        scripts.mkdir(parents=True, exist_ok=True)
+        shutil.copy(REPO / "scripts/deploy/receive.py", scripts)
+        (scripts / "deploy.py").write_text("""
+from contextlib import nullcontext
+from pathlib import Path
+
+def lock(root, blocking):
+    assert not blocking
+    return nullcontext()
+
+def jar_sha(path):
+    return path.read_text()
+
+def record(event):
+    with Path("events").open("a") as out:
+        print(event, file=out)
+
+class Deployment:
+    def __init__(self, root):
+        self.root = root
+    def state(self):
+        if not Path("state").exists():
+            return {}
+        return {"legacy": Path("state").read_text() == "legacy"}
+    def run(self, sha):
+        assert (self.root / "data/nginx.deploy.conf").read_text() == sha
+        record("deploy")
+        if (self.root / "fail").exists():
+            if (self.root / "simulate-interruption").exists():
+                (self.root / "routing/pending.json").touch()
+            raise RuntimeError("Candidate failed")
+        if not self.state():
+            Path("state").write_text("legacy")
+        Path("routing").mkdir(exist_ok=True)
+        Path("routing/state.json").write_text('{"sha":"' + sha + '"}')
+""")
+        (scripts / "bootstrap.py").write_text("""
+from deploy import record
+
+def legacy_sha(root):
+    return "d" * 40 if (root / "drift").exists() else "c" * 40
+
+def prepare(dep, expected_sha):
+    assert expected_sha == "c" * 40
+    record("prepare")
+
+def finalize(dep):
+    record("finalize")
+    (dep.root / "state").write_text("active")
+""")
+        archive = self.root / "dutypark.tar"
+        subprocess.run(["bash", REPO / "scripts/deploy/package.sh", archive], cwd=source, check=True)
+        incoming = Path(tempfile.mkdtemp(prefix=".incoming-", dir=self.releases))
+        subprocess.run(["tar", "-xf", archive, "-C", incoming], check=True)
+        self.assertFalse((incoming / ".env").exists())
+        self.assertEqual((incoming / "build/libs/dutypark.jar").read_text(), sha)
+        return incoming
+
+    def receive(self, incoming, sha=SHA, success=True, active=LEGACY):
+        result = subprocess.run(["python3", incoming / "scripts/deploy/receive.py", sha, active],
+                                cwd=self.root, capture_output=True, text=True)
+        self.assertEqual(result.returncode == 0, success, result.stderr)
+
+    def test_first_and_subsequent_deliveries_preserve_host_configuration_and_previous_release(self):
+        self.receive(self.stage())
+        second = "b" * 40
+        self.receive(self.stage(second), second, active=SHA)
+        self.assertEqual((self.root / "events").read_text().splitlines(),
+                         ["prepare", "deploy", "finalize", "deploy"])
+        self.assertEqual((self.root / "docker-compose.deploy.yml").read_text(), second)
+        self.assertEqual((self.releases / SHA / "dist/index.html").read_text(), SHA)
+        self.assertEqual((self.root / ".env").read_text(), "preserve")
+        self.assertEqual((self.root / "docker-compose.yml").read_text(), "legacy")
+
+    def test_no_implicit_bootstrap_or_partial_install(self):
+        incoming = self.stage()
+        result = subprocess.run(["python3", incoming / "scripts/deploy/receive.py", SHA],
+                                cwd=self.root, capture_output=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertFalse((self.root / "docker-compose.deploy.yml").exists())
+        incoming = self.stage()
+        (incoming / "data/legacy-oauth.conf").unlink()
+        self.receive(incoming, success=False)
+        self.assertFalse((self.root / "docker-compose.deploy.yml").exists())
+
+    def test_resume_interrupted_handoff_before_next_deploy(self):
+        (self.root / "state").write_text("legacy")
+        self.receive(self.stage())
+        self.assertEqual((self.root / "events").read_text().splitlines(),
+                         ["finalize", "deploy"])
+
+    def test_restores_last_working_tools_when_candidate_fails(self):
+        self.receive(self.stage())
+        (self.root / "fail").touch()
+        second = "b" * 40
+        self.receive(self.stage(second), second, success=False, active=SHA)
+        self.assertEqual((self.root / "docker-compose.deploy.yml").read_text(), SHA)
+        (self.root / "simulate-interruption").touch()
+        self.receive(self.stage(second), second, success=False, active=SHA)
+        self.assertEqual((self.root / "docker-compose.deploy.yml").read_text(), second)
+
+    def test_rejects_changed_base_commit_or_interrupted_deployment(self):
+        self.receive(self.stage(), success=False, active="d" * 40)
+        self.assertFalse((self.root / "docker-compose.deploy.yml").exists())
+        (self.root / "routing").mkdir()
+        (self.root / "routing/pending.json").touch()
+        self.receive(self.stage(), success=False)
+        self.assertFalse((self.root / "docker-compose.deploy.yml").exists())
+
+    def test_prepared_legacy_retry_checks_the_router_and_live_jar(self):
+        (self.root / "routing").mkdir()
+        ready = self.root / "routing/legacy-ready"
+        ready.write_text("d" * 40)
+        self.receive(self.stage(), success=False)
+        ready.write_text(LEGACY)
+        (self.root / "drift").touch()
+        self.receive(self.stage(), success=False)
+        (self.root / "drift").unlink()
+        self.receive(self.stage())
+        self.assertNotIn("prepare", (self.root / "events").read_text())
+
+    def test_read_only_preflight_checks_legacy_and_active_commit_without_local_modules(self):
+        def inspect():
+            return subprocess.check_output(["python3", "-B", "-"], cwd=self.root,
+                                           input=(REPO / "scripts/deploy/receive.py").read_text(),
+                                           text=True).strip()
+
+        self.assertEqual(inspect(), LEGACY)
+        self.receive(self.stage())
+        self.assertEqual(inspect(), SHA)
+
+    def test_stale_upload_or_failed_switch_cannot_publish(self):
+        # Replace every network and credential helper. Never contact a deployment host.
+        helpers = {
+            "gh": 'head -n 1 refs; sed 1d refs > next; mv next refs',
+            "ssh-agent": "exit 0",
+            "ssh-keygen": "exit 0",
+            "ssh-add": "cat >/dev/null",
+            "ssh": """
+case "$*" in
+    *'mktemp -d'*) echo releases/.incoming-abcdefghij ;;
+    *'tar -xf'*) cat >/dev/null ;;
+    *'receive.py'*) touch switched; exit "$RESULT" ;;
+    *'rm -rf'*) touch cleaned ;;
+    *) exit 2 ;;
+esac""",
+        }
+        for name, body in helpers.items():
+            helper = self.root / name
+            helper.write_text("#!/bin/sh\n" + body + "\n")
+            helper.chmod(0o700)
+        (self.root / "dutypark.tar").touch()
+        for stale, result in [(True, 0), (False, 1), (False, 0)]:
+            with self.subTest(stale=stale, result=result):
+                output = self.root / "result"
+                (self.root / "refs").write_text("\n".join([SHA, "b"*40 if stale else SHA, SHA, ""]))
+                env = dict(PATH=f"{self.root}:{os.environ['PATH']}", RUNNER_TEMP=str(self.root),
+                           GITHUB_SHA=SHA, GITHUB_REPOSITORY="example/repo", GITHUB_OUTPUT=str(output),
+                           SSH_PRIVATE_KEY="fake", SSH_KNOWN_HOSTS="fake", GH_TOKEN="fake",
+                           SSH_IP="invalid", SSH_PORT="1", SSH_USER="fake", RESULT=str(result))
+                run = subprocess.run(["bash", REPO / "scripts/deploy/upload.sh", "deploy", LEGACY],
+                                     env=env, cwd=self.root)
+                self.assertEqual(run.returncode, result)
+                self.assertEqual((self.root / "switched").exists(), not stale)
+                self.assertTrue((self.root / "cleaned").exists())
+                self.assertEqual(output.exists(), not stale and result == 0)
+                for file in ("switched", "cleaned", "result"):
+                    (self.root / file).unlink(missing_ok=True)
+
+    def test_direct_push_without_a_pr_skips_release(self):
+        gh = self.root / "gh"
+        gh.write_text("#!/bin/sh\necho '[]'\n")
+        gh.chmod(0o700)
+        output = self.root / "out"
+        env = dict(os.environ, PATH=f"{self.root}:{os.environ['PATH']}", GITHUB_OUTPUT=str(output),
+                   GITHUB_REPOSITORY="example/repo", TARGET_SHA=SHA, PR_NUMBER="")
+        subprocess.run(["node", REPO / ".github/scripts/prepare-github-release.mjs"], env=env, check=True)
+        self.assertIn("skipped<<EOF\ntrue\nEOF", output.read_text())
+
+    def test_only_successful_production_deployments_publish_automatically(self):
+        workflow = (REPO / ".github/workflows/gradle.yml").read_text()
+        deploy_job = workflow.split("\n  deploy:\n")[1].split("\n  release:\n")[0]
+        self.assertNotIn("refs/heads/stage", deploy_job)
+        self.assertIn("github.event_name == 'push' && github.ref == 'refs/heads/main'", deploy_job)
+        self.assertIn("cancel-in-progress: false", deploy_job)
+        self.assertIn("needs.deploy.outputs.deployed == 'true'", workflow)
+        release = (REPO / ".github/workflows/release.yml").read_text()
+        self.assertIn("workflow_call:", release)
+        self.assertIn("workflow_dispatch:", release)
+        self.assertNotIn("  push:", release)

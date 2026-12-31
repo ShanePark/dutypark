@@ -1,6 +1,6 @@
 # Deployment security
 
-## Before the next push to stage or main
+## Before the first production push to main
 
 The deploy job requires the `SSH_KNOWN_HOSTS` [GitHub Actions secret](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets). A missing entry or an unexpected server key stops deployment before any files are copied. Pull request builds do not need deployment secrets.
 
@@ -11,16 +11,16 @@ The deploy job requires the `SSH_KNOWN_HOSTS` [GitHub Actions secret](https://do
    dutypark-deploy ssh-ed25519 PUBLIC_KEY_BASE64
    ```
 
-   SSH and SCP use this same alias for every port. Keep the destination hostname or IP address in `SSH_IP`, the port in `SSH_PORT` and the deployment login key in `SSH_PRIVATE_KEY`.
+   The [SSH upload](../scripts/deploy/upload.sh) uses this alias for every port. Set `SSH_IP`, `SSH_PORT`, `SSH_USER` and `SSH_PRIVATE_KEY` for the deployment account.
 
 3. For a planned host key rotation, add the independently verified replacement on a separate line, deploy after the switch, then remove the old entry. Investigate unexpected mismatches before changing the secret.
 
-## Server-managed files
+## Production files
 
-The workflow transfers the application JAR, web build and Compose file. It leaves server-managed configuration in place. Before rollout, compare the following files with the copies under `/dutypark` and apply the changes while preserving local overrides.
+Review the [blue-green runbook](blue-green-deployment.md) before the first push to `main`. The deploy job reads the active production SHA, rehearses the upgrade and starts the one-time transition automatically. This changes the live Caddy and Prometheus configuration. Restrict write access to `/dutypark`, the proxy configuration and the deployment account to trusted operators.
 
-- [`.dockerignore`](../.dockerignore) limits the Docker build context to `build/libs/*.jar`. Check that the server's Dockerfile uses the same input as the [repository Dockerfile](../Dockerfile).
-- [`data/nginx.conf`](../data/nginx.conf) and [`data/nginx.local.conf`](../data/nginx.local.conf) define the [access log format](logging.md) and restrict framing of the web app to its own origin. Update the template selected by `NGINX_CONF_NAME` (default `nginx.conf`). Validate the rendered configuration with `nginx -t` on the Compose network. Recreate the Nginx container during rollout so it renders the updated template. Check both `/index.html` and a direct SPA route such as `/auth/login` for the framing and MIME headers.
+- Each release includes its own [Dockerfile](../Dockerfile) and [`.dockerignore`](../.dockerignore). Only the JAR enters the image. Keep `/dutypark/.env`, database files, logs, backups and keys outside the release and web directories. Avoid printing interpolated Compose configuration in logs.
+- The production router uses [`data/nginx.deploy.conf`](../data/nginx.deploy.conf). Preserve [request logging](logging.md), the public Actuator block and the framing and MIME protections for both `/index.html` and direct SPA routes. The original [single-app template](../data/nginx.conf) and [local template](../data/nginx.local.conf) serve the separate single-app configuration.
 
 ## Local configuration
 

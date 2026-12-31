@@ -1,0 +1,41 @@
+services:
+  mysql:
+    image: mysql:9.7.4
+    environment:
+      MYSQL_ROOT_PASSWORD: isolated-root
+      MYSQL_DATABASE: dutypark
+      MYSQL_USER: dutypark
+      MYSQL_PASSWORD: isolated
+      MYSQL_INITDB_SKIP_TZINFO: 1
+    tmpfs:
+      - /var/lib/mysql
+    volumes:
+      - ./data/my.cnf:/etc/mysql/my.cnf:ro
+    # Keep all three internal networks alive even when the legacy profile is off.
+    networks: [db, app-network, monitoring]
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      interval: 2s
+      timeout: 5s
+      retries: 60
+
+  caddy:
+    image: caddy:2.10.2-alpine
+    ports: ["127.0.0.1::443"]
+    networks: [edge]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./tls:/tls:ro
+
+networks:
+  edge:
+    name: ${DUTYPARK_EDGE_NETWORK:?}
+  app-network:
+    name: ${DUTYPARK_APP_NETWORK:?}
+    internal: true
+  monitoring:
+    name: ${DUTYPARK_MONITORING_NETWORK:?}
+    internal: true
+  db:
+    name: ${DUTYPARK_DB_NETWORK:?}
+    internal: true
