@@ -66,17 +66,24 @@ def mounted_config(container, destination, transform, reload):
             f.write(original)
             f.flush()
             os.fsync(f.fileno())
-    # These are single-file bind mounts. An atomic rename would leave the running
-    # container looking at the old inode, even after a successful reload command.
-    try:
-        source.write_text(candidate)
-        if docker("exec", container, "cat", destination) != candidate:
-            raise RuntimeError(f"{container} is not reading the updated mount")
+
+    def write_and_reload(config):
+        def check_mount():
+            if docker("exec", container, "cat", destination) != config or source.read_text() != config:
+                raise RuntimeError(f"{container} is not reading the updated mount")
+
+        # Keep the bind mount's inode and allow file sharing to catch up before reload.
+        if source.read_text() not in (original, candidate):
+            raise RuntimeError(f"Unexpected {container} config drift")
+        source.write_text(config)
+        retry(check_mount, 10)
         reload()
+
+    try:
+        write_and_reload(candidate)
         yield
     except BaseException:
-        source.write_text(original)
-        reload()
+        write_and_reload(original)
         raise
 
 

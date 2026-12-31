@@ -52,6 +52,7 @@ class BootstrapTest(unittest.TestCase):
         self.new_prometheus.write_text('  - job_name: "spring-actuator"\n    file_sd_configs:\n      - files: ["/etc/prometheus/rules/active.json"]\n')
         self.dep.compose.side_effect = lambda *args: OLD.encode() if args[-1].endswith("/__release") else b'{"terms":null,"privacy":null}'
         self.commands = []
+        self.real_retry = bootstrap.retry
         for name, method in (("docker", self.docker), ("retry", lambda f, *a: f())):
             p = patch.object(bootstrap, name, side_effect=method)
             p.start()
@@ -152,6 +153,47 @@ class BootstrapTest(unittest.TestCase):
             bootstrap.prepare(self.dep, OLD)
         self.assertEqual(self.caddy.read_text(), edited)
         self.assertFalse(self.ready.exists())
+
+    def test_bind_mount_waits_for_candidate_and_restored_content_before_reload(self):
+        reads = iter([CADDY, CADDY, "new", "new", CADDY])
+        observed, reloaded = [], []
+
+        def docker(*args):
+            if "cat" not in args:
+                return self.docker(*args)
+            observed.append(next(reads))
+            return observed[-1]
+
+        with patch.object(bootstrap, "docker", side_effect=docker), \
+                patch.object(bootstrap, "retry", self.real_retry), patch.object(bootstrap.time, "sleep") as sleep:
+            with self.assertRaisesRegex(RuntimeError, "failed probe"):
+                with bootstrap.mounted_config("caddy", "/etc/caddy/Caddyfile", lambda _: "new",
+                                              lambda: reloaded.append(observed[-1])):
+                    raise RuntimeError("failed probe")
+        self.assertEqual(reloaded, ["new", CADDY])
+        self.assertEqual(sleep.call_count, 2)
+        self.assertEqual(self.caddy.read_text(), CADDY)
+
+    def test_permanent_mount_mismatch_prevents_reload_even_during_restore(self):
+        reads = iter([CADDY, "stale", "stale", "stale", "stale"])
+        reload = Mock()
+        with patch.object(bootstrap, "docker", side_effect=lambda *a: next(reads) if "cat" in a else self.docker(*a)), \
+                patch.object(bootstrap, "retry", self.real_retry), patch.object(bootstrap.time, "sleep"), \
+                patch.object(bootstrap.time, "monotonic", side_effect=[0, 0, 60, 60, 60, 120]):
+            with self.assertRaisesRegex(RuntimeError, "not reading the updated mount"):
+                with bootstrap.mounted_config("caddy", "/etc/caddy/Caddyfile", lambda _: "new", reload):
+                    self.fail("Unexpectedly applied unverified config")
+        reload.assert_not_called()
+        self.assertEqual(self.caddy.read_text(), CADDY)
+
+    def test_restore_does_not_overwrite_an_operator_edit_during_rollout(self):
+        reload = Mock()
+        with self.assertRaisesRegex(RuntimeError, "config drift"):
+            with bootstrap.mounted_config("caddy", "/etc/caddy/Caddyfile", lambda _: "new", reload):
+                self.caddy.write_text("operator edit")
+                raise RuntimeError("failed probe")
+        self.assertEqual(self.caddy.read_text(), "operator edit")
+        reload.assert_called_once()
 
     def first_switch(self):
         self.ready.write_text(OLD)
