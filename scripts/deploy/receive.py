@@ -10,6 +10,7 @@ from zipfile import ZipFile
 
 TOOLS = (
     "scripts/deploy/deploy.py", "scripts/deploy/bootstrap.py",
+    "scripts/deploy/cleanup.py", "scripts/deploy/cleanup_images.py", "scripts/deploy/cleanup_web.py",
     "data/nginx.deploy.conf", "data/legacy-oauth.conf", "data/prometheus/prometheus.deploy.yml",
     "docker-compose.deploy.yml", "docker-compose.app.yml",
 )
@@ -74,6 +75,7 @@ def install(root, stage, sha):
 
 def receive(sha, expected):
     import bootstrap
+    import cleanup
     import deploy
 
     if not re.fullmatch("[0-9a-f]{40}", sha):
@@ -102,6 +104,11 @@ def receive(sha, expected):
             if previous and not (root / "routing/pending.json").exists() and dep.state() == old_state:
                 select_tools(root / "releases", previous)
             raise
+
+        try:
+            cleanup.run(dep, dry_run=False)
+        except Exception as error:
+            print(f"::warning::Post-deployment cleanup failed ({type(error).__name__}).")
 
 
 if __name__ == "__main__":

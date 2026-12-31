@@ -114,4 +114,12 @@ python3 scripts/deploy/deploy.py --root "$PWD" rollback
 
 **Rollback reuses the previous local image and web build.** It cannot undo schema changes, writes, notifications or external API calls. If the previous release is incompatible, ship a compatible fix instead.
 
-Monitor disk space. Keep the release directory (`releases/<sha>`), web root (`web/<sha>`) and image (`dutypark-app:<sha>`) for the active, previous and pending releases. Preserve the `releases/.tools` target too. Remove older versions only when unreferenced and no deployment is running. Keep shared `web/assets` files long enough for old tabs and rollbacks in either direction. Avoid broad Docker pruning.
+## Release cleanup
+
+After a successful CI rollout and any legacy handoff, the receiver runs cleanup under the deployment lock. It skips cleanup if deployment fails, a switch is pending or state is inconsistent. Manual `rollback` and `recover` never run cleanup. Cleanup errors produce warnings and leave the deployment in place.
+
+Cleanup keeps the active and previous releases and the target of `releases/.tools`. It removes older `releases/<sha>` directories only if the bundle is recognized and the directory name is a full 40-character hexadecimal SHA. For each candidate it targets only the matching `<repository>:<sha>` tag in the Compose app repository. If a running or stopped container uses the image, or tag removal fails, cleanup keeps the release.
+
+Cleanup removes obsolete `web/<sha>` directories. It removes their shared files from `web/assets` only when no retained build needs them. Tabs left open across two or more deployments may need a refresh.
+
+To preview cleanup without deleting anything, run `python3 -B scripts/deploy/cleanup.py --root "$PWD"` from the deployment root.

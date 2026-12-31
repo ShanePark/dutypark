@@ -42,13 +42,31 @@ class DeliveryTest(unittest.TestCase):
         scripts = source / "scripts/deploy"
         scripts.mkdir(parents=True, exist_ok=True)
         shutil.copy(REPO / "scripts/deploy/receive.py", scripts)
+        (scripts / "cleanup_images.py").write_text("")
+        (scripts / "cleanup_web.py").write_text("")
+        (scripts / "cleanup.py").write_text("""
+import cleanup_images
+import cleanup_web
+from deploy import record
+
+def run(dep, *, dry_run):
+    assert not dry_run and (dep.root / "locked").exists()
+    record("cleanup")
+    if (dep.root / "cleanup-error").exists():
+        raise OSError("Cleanup failed")
+""")
         (scripts / "deploy.py").write_text("""
-from contextlib import nullcontext
+from contextlib import contextmanager
 from pathlib import Path
 
+@contextmanager
 def lock(root, blocking):
     assert not blocking
-    return nullcontext()
+    (root / "locked").touch()
+    try:
+        yield
+    finally:
+        (root / "locked").unlink()
 
 def jar_sha(path):
     return path.read_text()
@@ -88,6 +106,8 @@ def prepare(dep, expected_sha):
 
 def finalize(dep):
     record("finalize")
+    if (dep.root / "finalize-error").exists():
+        raise RuntimeError("Handoff failed")
     (dep.root / "state").write_text("active")
 """)
         archive = self.root / "dutypark.tar"
@@ -102,13 +122,18 @@ def finalize(dep):
         result = subprocess.run(["python3", incoming / "scripts/deploy/receive.py", sha, active],
                                 cwd=self.root, capture_output=True, text=True)
         self.assertEqual(result.returncode == 0, success, result.stderr)
+        return result
 
     def test_first_and_subsequent_deliveries_preserve_host_configuration_and_previous_release(self):
         self.receive(self.stage())
         second = "b" * 40
-        self.receive(self.stage(second), second, active=SHA)
+        result = self.receive(self.stage(second), second, active=SHA)
+        self.assertNotIn("::warning::", result.stdout)
         self.assertEqual((self.root / "events").read_text().splitlines(),
-                         ["prepare", "deploy", "finalize", "deploy"])
+                         ["prepare", "deploy", "finalize", "cleanup", "deploy", "cleanup"])
+        for name in ("cleanup.py", "cleanup_images.py", "cleanup_web.py"):
+            tool = Path("scripts/deploy") / name
+            self.assertEqual((self.root / tool).resolve(strict=True), self.releases.resolve() / second / tool)
         self.assertEqual((self.root / "docker-compose.deploy.yml").read_text(), second)
         self.assertEqual((self.releases / SHA / "dist/index.html").read_text(), SHA)
         self.assertEqual((self.root / ".env").read_text(), "preserve")
@@ -136,7 +161,21 @@ def finalize(dep):
         (self.root / "state").write_text("legacy")
         self.receive(self.stage())
         self.assertEqual((self.root / "events").read_text().splitlines(),
-                         ["finalize", "deploy"])
+                         ["finalize", "deploy", "cleanup"])
+
+    def test_failed_handoff_skips_cleanup(self):
+        (self.root / "finalize-error").touch()
+        self.receive(self.stage(), success=False)
+        self.assertEqual((self.root / "events").read_text().splitlines(), ["prepare", "deploy", "finalize"])
+
+    def test_cleanup_failure_warns_without_reverting_deployment(self):
+        self.receive(self.stage())
+        (self.root / "cleanup-error").touch()
+        second = "b" * 40
+        result = self.receive(self.stage(second), second, active=SHA)
+        self.assertIn("::warning::", result.stdout)
+        self.assertEqual((self.root / "docker-compose.deploy.yml").read_text(), second)
+        self.assertIn(second, (self.root / "routing/state.json").read_text())
 
     def test_restores_last_working_tools_when_candidate_fails(self):
         self.receive(self.stage())
@@ -147,6 +186,8 @@ def finalize(dep):
         (self.root / "simulate-interruption").touch()
         self.receive(self.stage(second), second, success=False, active=SHA)
         self.assertEqual((self.root / "docker-compose.deploy.yml").read_text(), second)
+        self.assertEqual((self.root / "events").read_text().splitlines(),
+                         ["prepare", "deploy", "finalize", "cleanup", "deploy", "deploy"])
 
     def test_rejects_changed_base_commit_or_interrupted_deployment(self):
         self.receive(self.stage(), success=False, active="d" * 40)
