@@ -7,10 +7,7 @@ from pathlib import Path
 from unittest.mock import patch
 from zipfile import ZipFile
 
-if __package__:
-    from . import deploy
-else:
-    import deploy
+from deploy.scripts import deploy
 
 
 OLD, NEW = "a" * 40, "b" * 40

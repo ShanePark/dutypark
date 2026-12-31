@@ -10,7 +10,7 @@
 set -Eeuo pipefail
 
 readonly SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-readonly AVATAR_DIR="${SCRIPT_DIR}/../docs/demo/avatars"
+readonly AVATAR_DIR="${SCRIPT_DIR}/../../docs/demo/avatars"
 readonly DB_HOST="127.0.0.1"
 readonly DB_PORT="3307"
 readonly DB_NAME="dutypark_demo"
@@ -108,7 +108,7 @@ trap cleanup_all EXIT
 
 usage() {
     cat <<'EOF'
-Usage: scripts/seed-local-demo-content.sh [--dry-run]
+Usage: backend/scripts/seed-local-demo-content.sh [--dry-run]
 
 Creates the deterministic Korean and English local screenshot fixtures. The
 script first runs seed-local-demo-accounts.sh, creates/refreshes the English
@@ -123,12 +123,12 @@ The only writable targets are:
   API    http://127.0.0.1:8080 (default) or http://127.0.0.1:8081
 
 Required for a real write:
-  DUTYPARK_DEMO_CONFIRM=1 scripts/seed-local-demo-content.sh
+  DUTYPARK_DEMO_CONFIRM=1 backend/scripts/seed-local-demo-content.sh
 
 To use an isolated demo backend without touching a developer server on 8080:
   DUTYPARK_DEMO_CONFIRM=1 \
   DUTYPARK_DEMO_API_BASE_URL=http://127.0.0.1:8081 \
-  scripts/seed-local-demo-content.sh
+  backend/scripts/seed-local-demo-content.sh
 
 All accounts use the local-only password demo1234!. Never run this against a
 shared or production database.

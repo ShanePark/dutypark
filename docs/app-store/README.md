@@ -14,8 +14,8 @@ docs/app-store/
 Run a locale from the repository root:
 
 ```sh
-scripts/compose-app-store-screenshots.sh docs/app-store/manifests/ko.json
-scripts/compose-app-store-screenshots.sh docs/app-store/manifests/en.json
+ios/scripts/app-store/compose-app-store-screenshots.sh docs/app-store/manifests/ko.json
+ios/scripts/app-store/compose-app-store-screenshots.sh docs/app-store/manifests/en.json
 ```
 
 The current submission set contains six screens per locale: Home, Calendar,
@@ -108,11 +108,11 @@ xcodebuild -project ios/Dutypark.xcodeproj \
   'ASSETCATALOG_COMPILER_APPICON_NAME=$(CAPTURE_ICON_$(TARGET_NAME))' \
   CAPTURE_ICON_Dutypark=AppIcon \
   -only-testing:DutyparkUITests/DemoAppStoreCaptureUITests test
-scripts/extract-app-store-captures.sh \
+ios/scripts/app-store/extract-app-store-captures.sh \
   --result /tmp/dutypark-appstore-capture.xcresult \
   --locale ko \
   --force
-scripts/extract-app-store-captures.sh \
+ios/scripts/app-store/extract-app-store-captures.sh \
   --result /tmp/dutypark-appstore-capture.xcresult \
   --locale en \
   --force
@@ -132,8 +132,8 @@ The local smoke test checks the output dimensions, opaque pixels, safe-area text
 placement, and explicit failure for missing generated assets:
 
 ```sh
-scripts/test-compose-app-store-screenshots.sh
-scripts/test-extract-app-store-captures.sh
+ios/scripts/app-store/test-compose-app-store-screenshots.sh
+ios/scripts/app-store/test-extract-app-store-captures.sh
 ```
 
 The second test uses a fixture export to exercise the attachment-name mapping,

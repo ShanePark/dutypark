@@ -3,11 +3,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-if __package__:
-    from . import cleanup_web, deploy
-else:
-    import cleanup_web
-    import deploy
+from deploy.scripts import cleanup_web, deploy
 
 
 OLD, ACTIVE, PREVIOUS, EXTRA = (c * 40 for c in "abcd")

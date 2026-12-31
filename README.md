@@ -29,11 +29,12 @@ For a fuller product tour, visit the [Dutypark website](https://dutypark.o-r.kr/
 
 ## Repository
 
-- `src/` — Kotlin and Spring Boot backend
-- `frontend/` — Vue 3, TypeScript, and Vite web app
-- `ios/` — native SwiftUI iPhone app
-- `shared/` — Korean and English message catalog shared by the web and iOS apps ([`shared/i18n/README.md`](shared/i18n/README.md))
-- `docs/` — demo, App Store asset, and operations docs
+- [`backend/`](backend/) — Kotlin and Spring Boot API, Gradle build, [development MySQL](backend/dev-db/), and [demo seed scripts](backend/scripts/)
+- [`frontend/`](frontend/) — Vue 3, TypeScript, and Vite web app
+- [`ios/`](ios/) — SwiftUI iPhone app and [App Store screenshot tools](ios/scripts/app-store/)
+- [`shared/i18n/`](shared/i18n/README.md) — Korean and English messages and generators for web and iOS
+- [`deploy/`](deploy/) — Docker Compose files, deployment scripts, tests, and [blue-green rehearsals](deploy/rehearsal/)
+- [`docs/`](docs/) — demo, App Store asset, and operations docs
 
 The service uses MySQL with Flyway migrations. See [`frontend/README.md`](frontend/README.md), [`ios/README.md`](ios/README.md), and [`docs/app-store/README.md`](docs/app-store/README.md) for platform-specific details.
 
@@ -41,14 +42,21 @@ The service uses MySQL with Flyway migrations. See [`frontend/README.md`](fronte
 
 Requirements: JDK 25, Node.js 26.x (LTS), and Docker. iOS development additionally requires Xcode 26+.
 
-The `dev` profile reads `src/main/resources/application-dev.yml`, which is git-ignored. Create it with `spring.datasource.url: jdbc:mysql://localhost:3307/dutypark` and local paths for `dutypark.log.path` and `dutypark.storage.root`, and set the `JWT_SECRET` environment variable to a Base64-encoded key of at least 32 bytes.
+**Updating an existing checkout?** `git pull` leaves ignored files in place. Before starting the new layout, stop the local database and back up your files. Preserve ownership and permissions, and never overwrite existing data at the destination.
+
+- Move `application-dev.yml` and `spy.properties`, if present, from `src/main/resources/` to `backend/src/main/resources/`. Relink the Gradle project in your IDE to `backend/`.
+- Move `dutypark_dev_db/data/` to `backend/dev-db/data/` while MySQL is stopped.
+- If you used the local single-app Compose stack, stop it before moving the root `.env` to `deploy/.env` and local state from `data/` to `deploy/data/`.
+
+The `dev` profile reads `backend/src/main/resources/application-dev.yml`, which is git-ignored. Create it with `spring.datasource.url: jdbc:mysql://localhost:3307/dutypark` and local paths for `dutypark.log.path` and `dutypark.storage.root`, and set the `JWT_SECRET` environment variable to a Base64-encoded key of at least 32 bytes.
 
 ```bash
-# Terminal 1
-cd dutypark_dev_db
+# Terminal 1 (from the repository root)
+cd backend/dev-db
 docker compose up -d
 
 # Terminal 2 (from the repository root)
+cd backend
 ./gradlew bootRun --args='--spring.profiles.active=dev'
 
 # Terminal 3 (from the repository root)
@@ -58,6 +66,8 @@ npm run dev
 ```
 
 The web app runs at [http://localhost:5173](http://localhost:5173) and proxies API requests to the backend at `http://localhost:8080`.
+
+From the repository root, run `(cd backend && ./gradlew build)` to build the backend and `python3 -m unittest discover -s deploy/tests` to test the deployment tools.
 
 ## Deployment
 

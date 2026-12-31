@@ -1,7 +1,7 @@
 # Release Notes
 
 Release notes are shown in `/guide` under the changelog section. Their single source of truth is
-`src/main/resources/public-content/release-notes.json` at the repository root.
+`backend/src/main/resources/public-content/release-notes.json` at the repository root.
 
 When preparing a human-authored PR that targets `main`:
 

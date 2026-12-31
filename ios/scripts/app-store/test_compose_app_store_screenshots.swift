@@ -94,7 +94,9 @@ private func topPixel(_ image: RGBAImage, x: Int, y: Int) -> (UInt8, UInt8, UInt
     pixel(image, x: x, y: y)
 }
 
-let repo = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
+let scriptDirectory = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+let repo = scriptDirectory.appendingPathComponent("../../..").standardizedFileURL
+let compositor = scriptDirectory.appendingPathComponent("compose-app-store-screenshots.sh")
 let root = FileManager.default.temporaryDirectory.appendingPathComponent("dutypark-app-store-compositor-\(UUID().uuidString)")
 try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
 defer { try? FileManager.default.removeItem(at: root) }
@@ -140,8 +142,8 @@ try write([
 ], to: manifest)
 
 let process = Process()
-process.executableURL = URL(fileURLWithPath: "/bin/zsh")
-process.arguments = ["-lc", "scripts/compose-app-store-screenshots.sh \"\(manifest.path)\""]
+process.executableURL = compositor
+process.arguments = [manifest.path]
 process.currentDirectoryURL = repo
 let errors = Pipe()
 process.standardError = errors
@@ -196,8 +198,8 @@ try write([
 ], to: missingManifest)
 
 let missingProcess = Process()
-missingProcess.executableURL = URL(fileURLWithPath: "/bin/zsh")
-missingProcess.arguments = ["-lc", "scripts/compose-app-store-screenshots.sh \"\(missingManifest.path)\""]
+missingProcess.executableURL = compositor
+missingProcess.arguments = [missingManifest.path]
 missingProcess.currentDirectoryURL = repo
 let missingErrors = Pipe()
 missingProcess.standardError = missingErrors
@@ -230,8 +232,8 @@ try write([
     ]]
 ], to: ratioManifest)
 let ratioProcess = Process()
-ratioProcess.executableURL = URL(fileURLWithPath: "/bin/zsh")
-ratioProcess.arguments = ["-lc", "scripts/compose-app-store-screenshots.sh \"\(ratioManifest.path)\""]
+ratioProcess.executableURL = compositor
+ratioProcess.arguments = [ratioManifest.path]
 ratioProcess.currentDirectoryURL = repo
 let ratioErrors = Pipe()
 ratioProcess.standardError = ratioErrors
@@ -265,8 +267,8 @@ try write([
     ]]
 ], to: partialSubheadlineFontManifest)
 let partialSubheadlineFontProcess = Process()
-partialSubheadlineFontProcess.executableURL = URL(fileURLWithPath: "/bin/zsh")
-partialSubheadlineFontProcess.arguments = ["-lc", "scripts/compose-app-store-screenshots.sh \"\(partialSubheadlineFontManifest.path)\""]
+partialSubheadlineFontProcess.executableURL = compositor
+partialSubheadlineFontProcess.arguments = [partialSubheadlineFontManifest.path]
 partialSubheadlineFontProcess.currentDirectoryURL = repo
 let partialSubheadlineFontErrors = Pipe()
 partialSubheadlineFontProcess.standardError = partialSubheadlineFontErrors

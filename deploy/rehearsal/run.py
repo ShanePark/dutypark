@@ -16,8 +16,8 @@ from pathlib import Path
 from zipfile import ZipFile
 
 HERE = Path(__file__).resolve().parent
-REPO = HERE.parents[2]
-sys.path.insert(0, str(HERE.parent))
+DEPLOY = HERE.parent
+sys.path.insert(0, str(DEPLOY / "scripts"))
 from deploy import Deployment, check_policies, jar_sha, retry
 from receive import TOOLS
 
@@ -40,7 +40,7 @@ def stage(root, jar, dist, clone=False):
     else:
         shutil.copyfile(jar, libs / "dutypark.jar")
     for name in ("Dockerfile", ".dockerignore"):
-        shutil.copy(REPO / name, release)
+        shutil.copy(DEPLOY.parent / "backend" / name, release)
     web = shutil.copytree(dist, release / "dist")
     with (web / "index.html").open("a") as html:
         html.write(f"<!-- {sha} -->")
@@ -53,7 +53,7 @@ def stage(root, jar, dist, clone=False):
 def setup(root, project, legacy):
     for name in ("data/my.cnf", "scripts/deploy/receive.py", *TOOLS):
         (root / name).parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy(REPO / name, root / name)
+        shutil.copy(DEPLOY / name.replace("scripts/deploy/", "scripts/"), root / name)
     for name in ("data/storage", "data/logs/blue", "data/logs/green", "data/logs/legacy", "coordination"):
         path = root / name
         path.mkdir(parents=True)
@@ -187,10 +187,10 @@ def prepare_legacy(root, project, old):
                       DUTYPARK_CADDY_CONTAINER=project + "-infra-caddy-1",
                       DUTYPARK_PROMETHEUS_CONTAINER=project + "-infra-prometheus-1")
     (root / "data/prometheus/rules").mkdir()
-    shutil.copy(REPO / "data/prometheus/prometheus.yml", root / "data/prometheus")
+    shutil.copy(DEPLOY / "data/prometheus/prometheus.yml", root / "data/prometheus")
     shutil.copy(root / "docker-compose.app.yml", root / "legacy-app.yml")
     (root / "data/nginx.conf").write_text(
-        (REPO / "data/nginx.conf").read_text().replace("${DOMAIN_NAME}", "rehearsal.test"))
+        (DEPLOY / "data/nginx.conf").read_text().replace("${DOMAIN_NAME}", "rehearsal.test"))
     shutil.copytree(root / "releases" / old / "dist", root / "frontend/dist")
     shutil.copytree(root / "releases" / old / "build", root / "build")
 

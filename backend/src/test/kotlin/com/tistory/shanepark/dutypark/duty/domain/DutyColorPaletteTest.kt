@@ -18,9 +18,9 @@ class DutyColorPaletteTest {
             "#8FDCBD", "#9DDBDE", "#D1B8EC", "#E9AEE9", "#CCC8BD",
         )
         val hex = Regex("#[0-9A-F]{6}")
-        val web = Path.of("frontend/src/utils/dutyTypePalette.ts").readText()
+        val web = Path.of("../frontend/src/utils/dutyTypePalette.ts").readText()
             .substringAfter("export const dutyTypePalette = [").substringBefore("] as const")
-        val iOS = Path.of("ios/DutyparkWidgetShared/DutyTypeColorPalette.swift").readText()
+        val iOS = Path.of("../ios/DutyparkWidgetShared/DutyTypeColorPalette.swift").readText()
             .substringAfter("static let options = [").substringBefore("]")
 
         assertThat(DutyColorPalette.colors).containsExactlyElementsOf(expected)

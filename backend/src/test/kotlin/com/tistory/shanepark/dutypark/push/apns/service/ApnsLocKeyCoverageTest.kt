@@ -105,6 +105,6 @@ class ApnsLocKeyCoverageTest {
     }
 
     companion object {
-        private val LOCALIZABLE_CATALOG: Path = Path.of("ios/Dutypark/Resources/Localizable.xcstrings")
+        private val LOCALIZABLE_CATALOG: Path = Path.of("../ios/Dutypark/Resources/Localizable.xcstrings")
     }
 }

@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const repositoryRoot = path.resolve(__dirname, '..', '..')
-const releaseNotesPath = path.join(repositoryRoot, 'src', 'main', 'resources', 'public-content', 'release-notes.json')
+const releaseNotesPath = path.join(repositoryRoot, 'backend', 'src', 'main', 'resources', 'public-content', 'release-notes.json')
 
 function requiredEnv(name) {
   const value = process.env[name]

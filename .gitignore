@@ -44,16 +44,24 @@ out/
 ios/Config/OAuth.local.xcconfig
 
 ### Ignore other profiles ###
-src/main/resources/application-**.yml
-src/main/resources/application-**.yaml
-src/main/resources/application-**.properties
-src/main/resources/spy.properties
+**/src/main/resources/application-*.yml
+**/src/main/resources/application-*.yaml
+**/src/main/resources/application-*.properties
+**/src/main/resources/spy.properties
 spy.log
-src/main/resources/static/docs/**
+**/src/main/resources/static/docs/**
 
-### Monitoring
-data/grafana/
-data/storage/
+### Untracked local state left in older checkouts after a pull
+/dutypark_dev_db/data/
+/dutypark_dev_db/data-backup-*/
+/data/
+
+### Deployment data
+deploy/data/grafana/
+deploy/data/storage/*
+!deploy/data/storage/.gitkeep
+deploy/data/prometheus/storage/
+deploy/data/alertmanager/storage/
 
 ### Kotlin
 .kotlin

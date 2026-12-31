@@ -36,8 +36,9 @@ The source code, tests, and task-specific documentation are the source of truth 
 
 ### Local Development
 
-- The local development database is defined in `dutypark_dev_db/docker-compose.yml`. Start it with `(cd dutypark_dev_db && docker compose up -d)`.
-- Local backend database connection settings are in `src/main/resources/application-dev.yml`.
+- Run Gradle commands from `backend/`.
+- The local development database is defined in `backend/dev-db/docker-compose.yml`. Start it with `(cd backend/dev-db && docker compose up -d)`.
+- Local backend database connection settings are in `backend/src/main/resources/application-dev.yml`.
 - Check for already-running servers with `lsof -nP -iTCP:5173 -iTCP:8080 -sTCP:LISTEN`. If a port is listening, that server is the user's: use it, and never restart or stop it.
 
 ### Web Browser Verification

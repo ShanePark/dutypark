@@ -1,3 +1,5 @@
+name: dutypark_dev_db
+
 services:
   mysql:
     image: mysql:9.7.4

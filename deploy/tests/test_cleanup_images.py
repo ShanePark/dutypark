@@ -2,10 +2,7 @@ import subprocess
 import unittest
 from unittest.mock import Mock, patch
 
-if __package__:
-    from . import cleanup_images
-else:
-    import cleanup_images
+from deploy.scripts import cleanup_images
 
 
 REPO = "registry.local:5000/team/dutypark"

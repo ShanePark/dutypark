@@ -56,6 +56,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
       - name: Build backend with Gradle
         run: ./gradlew build
+        working-directory: backend
 
       # Frontend build
       - name: Set up Node.js
@@ -89,7 +90,7 @@ jobs:
         working-directory: frontend
 
       - name: Test deployment tooling
-        run: python3 -m unittest discover -s scripts/deploy
+        run: python3 -m unittest discover -s deploy/tests
 
       # Rehearse schema changes with the previous application still serving requests.
       - name: Check out the previous main commit
@@ -103,18 +104,23 @@ jobs:
       - name: Build the previous main JAR
         if: github.base_ref == 'main'
         working-directory: previous
-        run: |
+        env:
+          PREVIOUS_SHA: ${{ github.event.pull_request.base.sha }}
+        run: &build-previous |
+          # Both the PR base and the live release may predate the backend directory.
+          if [[ -f backend/gradlew ]]; then cd backend; fi
           ./gradlew bootJar
-          unzip -p build/libs/*.jar BOOT-INF/classes/git.properties | grep -Fx "git.commit.id=$(git rev-parse HEAD)"
+          mv build/libs/*.jar "$RUNNER_TEMP/previous.jar"
+          unzip -p "$RUNNER_TEMP/previous.jar" BOOT-INF/classes/git.properties | grep -Fx "git.commit.id=$PREVIOUS_SHA"
       - name: Rehearse the rollout and rollback on isolated Docker networks
         if: github.ref != 'refs/heads/main'
         run: |
           previous=()
-          if [[ -d previous ]]; then previous=(previous/build/libs/*.jar); fi
-          bash scripts/deploy/rehearse.sh build/libs/*.jar frontend/dist "${previous[@]}"
+          if [[ -d previous ]]; then previous=("$RUNNER_TEMP/previous.jar"); fi
+          bash deploy/scripts/rehearse.sh backend/build/libs/*.jar frontend/dist "${previous[@]}"
 
       - name: Package the deployment
-        run: bash scripts/deploy/package.sh dutypark.tar
+        run: bash deploy/scripts/package.sh dutypark.tar
       - name: Upload deployment bundle
         uses: actions/upload-artifact@v7
         with:
@@ -160,7 +166,7 @@ jobs:
           SSH_IP: ${{ secrets.SSH_IP }}
           SSH_PORT: ${{ secrets.SSH_PORT }}
           SSH_USER: ${{ secrets.SSH_USER }}
-        run: bash scripts/deploy/upload.sh inspect
+        run: bash deploy/scripts/upload.sh inspect
 
       # main can advance without reaching production. Rehearse the actual upgrade.
       - name: Check out active application
@@ -180,21 +186,23 @@ jobs:
       - name: Set up Gradle
         if: steps.active.outputs.sha != ''
         uses: gradle/actions/setup-gradle@v6
+      - name: Build the active production JAR
+        if: steps.active.outputs.sha != ''
+        working-directory: previous
+        env:
+          PREVIOUS_SHA: ${{ steps.active.outputs.sha }}
+        run: *build-previous
       - name: Rehearse production upgrade and rollback
         if: steps.active.outputs.sha != ''
-        env:
-          ACTIVE_SHA: ${{ steps.active.outputs.sha }}
         run: |
-          (cd previous && ./gradlew bootJar)
-          unzip -p previous/build/libs/*.jar BOOT-INF/classes/git.properties | grep -Fx "git.commit.id=$ACTIVE_SHA"
           mkdir candidate
           tar -xf dutypark.tar -C candidate build/libs/dutypark.jar dist
-          bash scripts/deploy/rehearse.sh candidate/build/libs/dutypark.jar candidate/dist previous/build/libs/*.jar
+          bash deploy/scripts/rehearse.sh candidate/build/libs/dutypark.jar candidate/dist "$RUNNER_TEMP/previous.jar"
       - name: Deploy the rehearsed bundle
         id: rollout
         if: steps.active.outputs.sha != ''
         env: *deployment-credentials
-        run: bash scripts/deploy/upload.sh deploy "${{ steps.active.outputs.sha }}"
+        run: bash deploy/scripts/upload.sh deploy "${{ steps.active.outputs.sha }}"
 
   release:
     needs: deploy

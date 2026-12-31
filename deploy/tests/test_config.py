@@ -8,14 +8,15 @@ import subprocess
 import unittest
 
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1]
 SHA = "0123456789" * 4
 NETWORKS = {"edge": "EDGE", "app-network": "APP", "db": "DB", "monitoring": "MONITORING"}
 
 
-def compose(filename, **env):
+def compose(*files, **env):
     result = subprocess.run(
-        ["docker", "compose", "--env-file", ".env.sample", "-f", filename, "config", "--format", "json"],
+        ["docker", "compose", "--env-file", ".env.sample",
+         *(arg for name in files for arg in ("-f", name)), "config", "--format", "json"],
         cwd=ROOT,
         env={"PATH": os.environ["PATH"], "HOME": str(Path.home()), **env},
         text=True,
@@ -27,6 +28,18 @@ def compose(filename, **env):
 
 
 class RolloutConfigTest(unittest.TestCase):
+    def test_single_app_compose_uses_sibling_builds(self):
+        for overrides in ((), ("docker-compose.local.yml",)):
+            with self.subTest(overrides=overrides):
+                config = compose("docker-compose.yml", *overrides)
+                self.assertEqual("dutypark", config["name"])
+                app = config["services"]["app"]
+                self.assertEqual(ROOT.parent / "backend", Path(app["build"]["context"]))
+                nginx = config["services"]["nginx"]
+                web, = (v for v in nginx["volumes"] if v["target"] == "/usr/share/nginx/html")
+                self.assertEqual(ROOT.parent / "frontend/dist", Path(web["source"]))
+                self.assertTrue(web["read_only"])
+
     def test_production_infra_preserves_shared_services_without_legacy_app(self):
         original = compose("docker-compose.yml")
         infra = compose("docker-compose.infra.yml")

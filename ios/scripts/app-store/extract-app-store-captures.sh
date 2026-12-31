@@ -3,7 +3,7 @@ set -euo pipefail
 
 usage() {
     cat >&2 <<'USAGE'
-Usage: scripts/extract-app-store-captures.sh --result <capture.xcresult> --locale <ko|en> [--output-root <dir>] [--force]
+Usage: ios/scripts/app-store/extract-app-store-captures.sh --result <capture.xcresult> --locale <ko|en> [--output-root <dir>] [--force]
 
 Exports XCTAttachments with names appstore-{locale}-01..07-*-demo and writes
 validated 1320x2868, opaque PNGs to <output-root>/{ko,en}/.
@@ -12,7 +12,7 @@ USAGE
 }
 
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-default_output_root="$(cd "$script_dir/.." && pwd)/docs/app-store/raw"
+default_output_root="$(cd "$script_dir/../../.." && pwd)/docs/app-store/raw"
 result_path=""
 locale=""
 output_root="$default_output_root"

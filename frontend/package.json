@@ -4,9 +4,9 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "i18n": "node ../scripts/i18n/generate.mjs",
-    "i18n:check": "node ../scripts/i18n/generate.mjs --check",
-    "i18n:test": "node --test ../scripts/i18n/generate.test.mjs",
+    "i18n": "node ../shared/i18n/generate.mjs",
+    "i18n:check": "node ../shared/i18n/generate.mjs --check",
+    "i18n:test": "node --test ../shared/i18n/generate.test.mjs",
     "predev": "npm run i18n",
     "dev": "vite",
     "prebuild": "npm run i18n",

@@ -36,7 +36,7 @@ The dev server runs on `http://localhost:5173` and proxies `/api`, `/admin/api`,
 | `VITE_APPLE_CLIENT_ID` | Apple Services ID for the Sign in with Apple JS SDK |
 | `VITE_APPLE_REDIRECT_URI` | Redirect URI registered for that Services ID; the Apple button stays disabled unless both Apple values are set |
 
-Vite reads these values from `frontend/.env.development`, `frontend/.env.production`, or process environment. Backend OAuth credentials and shared deployment variables live in the root `.env.sample`.
+Vite reads these values from `frontend/.env.development`, `frontend/.env.production`, or process environment. Backend OAuth credentials and shared deployment variables live in `deploy/.env.sample`.
 
 ## Project Structure
 
@@ -117,7 +117,7 @@ The service worker handles install/activate, push presentation, notification-cli
 
 ## Release Notes
 
-Main-targeting PRs require exactly one in-app release note entry after the PR number is known. Update the metadata item and both `locales.en.entries` and `locales.ko.entries` in `../src/main/resources/public-content/release-notes.json`, then run:
+Main-targeting PRs require exactly one in-app release note entry after the PR number is known. Update the metadata item and both `locales.en.entries` and `locales.ko.entries` in `../backend/src/main/resources/public-content/release-notes.json`, then run:
 
 ```bash
 npm run release-notes:check

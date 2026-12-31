@@ -8,7 +8,7 @@ import java.io.File
 class NginxSecurityConfigTest {
 
     @ParameterizedTest
-    @ValueSource(strings = ["data/nginx.conf", "data/nginx.local.conf", "data/nginx.deploy.conf"])
+    @ValueSource(strings = ["../deploy/data/nginx.conf", "../deploy/data/nginx.local.conf", "../deploy/data/nginx.deploy.conf"])
     fun `nginx rejects the entire actuator prefix without forwarding requests`(path: String) {
         val config = File(path).readLines().map { it.substringBefore('#').trim() }.filter { it.isNotEmpty() }
         val location = "location ^~ /actuator {"
@@ -19,7 +19,7 @@ class NginxSecurityConfigTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = ["data/nginx.conf", "data/nginx.local.conf", "data/nginx.deploy.conf"])
+    @ValueSource(strings = ["../deploy/data/nginx.conf", "../deploy/data/nginx.local.conf", "../deploy/data/nginx.deploy.conf"])
     fun `access logs use only approved request metadata`(path: String) {
         val config = File(path).readLines().map { it.substringBefore('#').trim() }
         assertThat(config.filter { it.startsWith("access_log ") })
@@ -34,7 +34,7 @@ class NginxSecurityConfigTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = ["data/nginx.conf", "data/nginx.local.conf", "data/nginx.deploy.conf"])
+    @ValueSource(strings = ["../deploy/data/nginx.conf", "../deploy/data/nginx.local.conf", "../deploy/data/nginx.deploy.conf"])
     fun `nginx hides version and disables MIME sniffing for SPA responses and assets`(path: String) {
         val config = File(path).readLines().map { it.substringBefore('#').trim() }
         assertThat(config.filter { it.startsWith("server_tokens ") }).containsExactly("server_tokens off;")
@@ -45,7 +45,7 @@ class NginxSecurityConfigTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = ["data/nginx.conf", "data/nginx.local.conf", "data/nginx.deploy.conf"])
+    @ValueSource(strings = ["../deploy/data/nginx.conf", "../deploy/data/nginx.local.conf", "../deploy/data/nginx.deploy.conf"])
     fun `only same origin pages can frame the SPA`(path: String) {
         val config = File(path).readLines().map { it.substringBefore('#').trim() }
         for (location in listOf("= /index.html", "@spa_fallback")) {

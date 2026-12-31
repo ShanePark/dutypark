@@ -6,7 +6,7 @@ const locales = ['en', 'ko']
 const maxChanges = 3
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const repositoryRoot = path.resolve(__dirname, '..', '..')
-const releaseNotesPath = path.join(repositoryRoot, 'src', 'main', 'resources', 'public-content', 'release-notes.json')
+const releaseNotesPath = path.join(repositoryRoot, 'backend', 'src', 'main', 'resources', 'public-content', 'release-notes.json')
 
 function fail(message) {
   console.error(message)

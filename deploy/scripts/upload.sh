@@ -50,7 +50,7 @@ remote() {
 
 if [[ $1 == inspect ]]; then
   # The old single-app installation does not have these scripts yet.
-  active=$(remote 'python3 -B -' < scripts/deploy/receive.py)
+  active=$(remote 'python3 -B -' < deploy/scripts/receive.py)
   [[ $active =~ ^[0-9a-f]{40}$ ]]
   echo "sha=$active" >> "$GITHUB_OUTPUT"
   exit 0

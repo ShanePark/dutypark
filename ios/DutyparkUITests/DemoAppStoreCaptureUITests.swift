@@ -12,7 +12,7 @@ final class DemoAppStoreCaptureUITests: XCTestCase {
     private let koreanWardEmail = "demo.doyoon@dutypark.local"
     private let englishWardEmail = "demo.en.noah@dutypark.local"
     private let demoPassword = "demo1234!"
-    /// `ENGLISH_CALENDAR_MONTH` in `scripts/seed-local-demo-content.sh` fills 2026-11.
+    /// `ENGLISH_CALENDAR_MONTH` in `backend/scripts/seed-local-demo-content.sh` fills 2026-11.
     private let englishCaptureYear = 2026
 
     override func setUpWithError() throws {

@@ -44,13 +44,13 @@ readonly -a STALE_MEMBERS=(
 
 usage() {
     cat <<'EOF'
-Usage: scripts/seed-local-demo-accounts.sh [--dry-run]
+Usage: backend/scripts/seed-local-demo-accounts.sh [--dry-run]
 
 Creates or refreshes only the local demo office and ward teams, their eight
 loginable accounts, and their duty types. The command is restricted to 127.0.0.1:3307/dutypark_demo.
 
 Required for a real write:
-  DUTYPARK_DEMO_CONFIRM=1 scripts/seed-local-demo-accounts.sh
+  DUTYPARK_DEMO_CONFIRM=1 backend/scripts/seed-local-demo-accounts.sh
 
 The password demo1234! is local-only and must never be used in production.
 The script does not upload profile photos or create schedules, todos, duties,

@@ -24,7 +24,7 @@ class UploadSizeLimitConfigTest {
         DataSize.parse(requireNotNull(production.getProperty(name)) { "$name is missing" }.toString())
 
     @ParameterizedTest
-    @ValueSource(strings = ["data/nginx.conf", "data/nginx.local.conf", "data/nginx.deploy.conf"])
+    @ValueSource(strings = ["../deploy/data/nginx.conf", "../deploy/data/nginx.local.conf", "../deploy/data/nginx.deploy.conf"])
     fun `multipart request limit matches the proxy body limit`(nginxConf: String) {
         // nginx sizes use binary units: 10M = 10 * 1024 * 1024 bytes, the same as Spring's 10MB.
         val proxyLimit = Regex("""client_max_body_size\s+(\d+)([kKmM]?);""")

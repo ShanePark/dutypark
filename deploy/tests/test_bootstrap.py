@@ -8,10 +8,7 @@ from pathlib import Path
 from unittest.mock import Mock, patch
 from zipfile import ZipFile
 
-if __package__:
-    from . import bootstrap
-else:
-    import bootstrap
+from deploy.scripts import bootstrap
 
 
 OLD, NEW = "a" * 40, "b" * 40
@@ -114,7 +111,7 @@ class BootstrapTest(unittest.TestCase):
             bootstrap.prometheus_config(other_job, self.new_prometheus.read_text())
 
     def test_server_local_prometheus_jobs_are_preserved(self):
-        existing = Path(__file__).resolve().parents[2] / "data/prometheus/prometheus.yml"
+        existing = Path(__file__).resolve().parents[1] / "data/prometheus/prometheus.yml"
         template = existing.with_name("prometheus.deploy.yml").read_text()
         extra = '  - job_name: "private"\n    static_configs:\n      - targets: [ "private:8080" ]\n'
         self.assertEqual(bootstrap.prometheus_config(existing.read_text() + extra, template), template + extra)

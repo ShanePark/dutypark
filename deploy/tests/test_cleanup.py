@@ -5,12 +5,7 @@ from pathlib import Path
 from unittest.mock import patch
 from zipfile import ZipFile
 
-if __package__:
-    from . import cleanup, deploy, receive
-else:
-    import cleanup
-    import deploy
-    import receive
+from deploy.scripts import cleanup, deploy, receive
 
 
 ACTIVE, PREVIOUS, TOOLS, OLD, IN_USE = (letter * 40 for letter in "abcde")

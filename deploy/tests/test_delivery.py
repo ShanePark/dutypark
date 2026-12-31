@@ -30,18 +30,19 @@ class DeliveryTest(unittest.TestCase):
 
     def stage(self, sha=SHA):
         source = self.working
-        for name in ["Dockerfile", ".dockerignore", "docker-compose.yml",
-                     "docker-compose.deploy.yml", "docker-compose.app.yml",
-                     "data/nginx.deploy.conf", "data/legacy-oauth.conf",
-                     "data/prometheus/prometheus.deploy.yml", "frontend/dist/index.html",
-                     "frontend/dist/assets/script.js", "build/libs/app.jar", ".env",
-                     "src/main/App.kt", "frontend/src/App.vue", "data/db/test", ".git/HEAD"]:
+        for name in ["backend/Dockerfile", "backend/.dockerignore", "backend/build/libs/app.jar",
+                     "deploy/docker-compose.yml", "deploy/docker-compose.infra.yml",
+                     "deploy/docker-compose.deploy.yml", "deploy/docker-compose.app.yml",
+                     "deploy/data/nginx.deploy.conf", "deploy/data/legacy-oauth.conf",
+                     "deploy/data/prometheus/prometheus.deploy.yml", "frontend/dist/index.html",
+                     "frontend/dist/assets/script.js", "deploy/.env", ".env",
+                     "backend/src/main/App.kt", "frontend/src/App.vue", "deploy/data/db/test", ".git/HEAD"]:
             path = source / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(sha)
-        scripts = source / "scripts/deploy"
+        scripts = source / "deploy/scripts"
         scripts.mkdir(parents=True, exist_ok=True)
-        shutil.copy(REPO / "scripts/deploy/receive.py", scripts)
+        shutil.copy(REPO / "deploy/scripts/receive.py", scripts)
         (scripts / "cleanup_images.py").write_text("")
         (scripts / "cleanup_web.py").write_text("")
         (scripts / "cleanup.py").write_text("""
@@ -111,7 +112,7 @@ def finalize(dep):
     (dep.root / "state").write_text("active")
 """)
         archive = self.root / "dutypark.tar"
-        subprocess.run(["bash", REPO / "scripts/deploy/package.sh", archive], cwd=source, check=True)
+        subprocess.run(["bash", REPO / "deploy/scripts/package.sh", archive], cwd=source, check=True)
         incoming = Path(tempfile.mkdtemp(prefix=".incoming-", dir=self.releases))
         subprocess.run(["tar", "-xf", archive, "-C", incoming], check=True)
         self.assertFalse((incoming / ".env").exists())
@@ -143,7 +144,8 @@ def finalize(dep):
         incoming = self.stage()
         with tarfile.open(self.root / "dutypark.tar") as archive:
             self.assertFalse(any(Path(name).name.startswith("._") for name in archive.getnames()))
-        for name in ("docker-compose.yml", ".env", "src", "frontend", "data/db", ".git"):
+        for name in ("docker-compose.yml", "docker-compose.infra.yml", ".env", "src", "frontend",
+                     "deploy", "backend", "data/db", ".git"):
             self.assertFalse((incoming / name).exists(), name)
 
     def test_no_implicit_bootstrap_or_partial_install(self):
@@ -212,7 +214,7 @@ def finalize(dep):
     def test_read_only_preflight_checks_legacy_and_active_commit_without_local_modules(self):
         def inspect():
             return subprocess.check_output(["python3", "-B", "-"], cwd=self.root,
-                                           input=(REPO / "scripts/deploy/receive.py").read_text(),
+                                           input=(REPO / "deploy/scripts/receive.py").read_text(),
                                            text=True).strip()
 
         self.assertEqual(inspect(), LEGACY)
@@ -243,9 +245,9 @@ esac""",
             helper.write_text("#!/bin/sh\n" + body + "\n")
             helper.chmod(0o700)
         (self.root / "dutypark.tar").touch()
-        scripts = self.root / "scripts/deploy"
+        scripts = self.root / "deploy/scripts"
         scripts.mkdir(parents=True, exist_ok=True)
-        shutil.copy(REPO / "scripts/deploy/receive.py", scripts)
+        shutil.copy(REPO / "deploy/scripts/receive.py", scripts)
         (self.root / "refs").write_text("\n".join([SHA, "b"*40 if stale else SHA, SHA, ""]))
         env = dict(PATH=f"{self.root}:{os.environ['PATH']}", RUNNER_TEMP=str(self.root),
                    GITHUB_SHA=SHA, GITHUB_REPOSITORY="example/repo", GITHUB_OUTPUT=str(self.root / "result"),
@@ -253,7 +255,7 @@ esac""",
                    SSH_IP="invalid", SSH_PORT="1", SSH_USER="fake", RESULT=str(result))
         if root is not None:
             env["DUTYPARK_DEPLOY_ROOT"] = root
-        return subprocess.run(["bash", REPO / "scripts/deploy/upload.sh", command, LEGACY],
+        return subprocess.run(["bash", REPO / "deploy/scripts/upload.sh", command, LEGACY],
                               env=env, cwd=self.root, capture_output=True, text=True)
 
     def test_all_remote_commands_use_deployment_root(self):
@@ -266,6 +268,7 @@ esac""",
                     self.assertEqual(run.returncode, 0, run.stderr)
                 lines = commands.read_text().splitlines()
                 self.assertEqual(len(lines), 5)
+                self.assertIn("releases/.incoming-abcdefghij/scripts/deploy/receive.py", lines[3])
                 expected = f"'{root}'" if root else '"${HOME:?}/services/dutypark"'
                 for line in lines:
                     self.assertTrue(line.startswith(f"cd {expected} && "), line)
@@ -277,14 +280,14 @@ esac""",
                 root.mkdir(parents=True)
                 (root / ".env").write_text("DOMAIN_NAME=test.local\n")
                 options = ["--root", root] if explicit else []
-                subprocess.run([sys.executable, REPO / "scripts/deploy/deploy.py", *options, "recover"],
+                subprocess.run([sys.executable, REPO / "deploy/scripts/deploy.py", *options, "recover"],
                                env={"HOME": str(self.root)}, check=True)
                 self.assertTrue((root / ".deploy.lock").exists())
 
     def test_production_tools_and_runbooks_have_no_legacy_host_path(self):
         for name in (".github/workflows/gradle.yml", "docs/blue-green-deployment.md",
-                     "docs/deployment-security.md", "scripts/deploy/upload.sh", "scripts/deploy/package.sh",
-                     "scripts/deploy/deploy.py", "scripts/deploy/receive.py", "scripts/deploy/bootstrap.py"):
+                     "docs/deployment-security.md", "deploy/scripts/upload.sh", "deploy/scripts/package.sh",
+                     "deploy/scripts/deploy.py", "deploy/scripts/receive.py", "deploy/scripts/bootstrap.py"):
             with self.subTest(name=name):
                 self.assertNotRegex((REPO / name).read_text(), r"(?<![\w./])/dutypark\b")
 
