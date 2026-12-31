@@ -52,8 +52,14 @@ class CleanupImagesTest(unittest.TestCase):
                         f"other:{MISSING} {IMAGE}\n{REPO}:{OLD}0 {OTHER}\n")
         protected = cleanup_images.clean(self.dep, {OLD, MISSING}, dry_run=False)
         self.dep.compose.assert_called_once_with("config", "--images", "blue", "green")
-        self.assertEqual(set(), protected)
+        self.assertEqual({CURRENT}, protected)
         self.assertEqual([f"{REPO}:{OLD}"], self.removed)
+
+    def test_web_only_shas_are_protected_by_id_or_tag_even_without_candidates(self):
+        self.images += f"{REPO}:{USED} {OTHER}\nother:{CURRENT} {IMAGE}\n"
+        self.containers = f"{IMAGE} {REPO}:{MISSING}\n"
+        self.assertEqual({OLD, MISSING}, cleanup_images.clean(self.dep, set(), dry_run=False))
+        self.assertEqual([], self.removed)
 
     def test_all_containers_protect_both_image_id_and_original_tag(self):
         self.images += f"{REPO}:{USED} {OTHER}\n"
@@ -69,7 +75,7 @@ class CleanupImagesTest(unittest.TestCase):
     def test_preview_does_not_remove_the_unused_tag(self):
         self.images += f"{REPO}:{USED} {OTHER}\n"
         with patch("builtins.print") as output:
-            self.assertEqual({USED}, cleanup_images.clean(self.dep, {OLD, USED}, dry_run=True))
+            self.assertEqual({CURRENT, USED}, cleanup_images.clean(self.dep, {OLD, USED}, dry_run=True))
         self.assertIn(OLD, str(output.call_args_list))
         self.assertNotIn(USED, str(output.call_args_list))
         self.assertEqual([], self.removed)
@@ -77,7 +83,7 @@ class CleanupImagesTest(unittest.TestCase):
     def test_failure_keeps_release(self):
         self.failure = subprocess.CalledProcessError(1, ["docker", "image", "rm"])
         with patch("builtins.print") as output:
-            self.assertEqual({OLD}, cleanup_images.clean(self.dep, {OLD}, dry_run=False))
+            self.assertEqual({CURRENT, OLD}, cleanup_images.clean(self.dep, {OLD}, dry_run=False))
         self.assertIn("::warning::", str(output.call_args_list))
 
     def test_invalid_slot_images_abort_before_removal(self):

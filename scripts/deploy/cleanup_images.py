@@ -10,8 +10,6 @@ def docker(*args):
 
 def clean(dep, candidates: set[str], *, dry_run: bool) -> set[str]:
     """Return releases that must remain because their images are in use or removal failed."""
-    if not candidates:
-        return set()
     slots = dep.compose("config", "--images", "blue", "green").decode().splitlines()
     if len(slots) != 2 or slots[0] != slots[1] or not slots[0].endswith(f":{dep.sha}"):
         raise RuntimeError("Cannot identify a shared rollout image repository")
@@ -39,12 +37,12 @@ def clean(dep, candidates: set[str], *, dry_run: bool) -> set[str]:
                 raise RuntimeError("Invalid Docker container image")
             used.update((image, tag))
 
-    protected = set()
-    for sha in sorted(candidates):
+    # A web root can outlive its release directory, so references are not limited to candidates.
+    referenced = used | {tag for tag, image in images.items() if image in used}
+    release_tag = re.compile(re.escape(repository) + r":([a-f0-9]{40})")
+    protected = {match[1] for tag in referenced if (match := release_tag.fullmatch(tag))}
+    for sha in sorted(candidates - protected):
         tag = f"{repository}:{sha}"
-        if tag in used or images.get(tag) in used:
-            protected.add(sha)
-            continue
         if tag not in images:
             continue
         if dry_run:
