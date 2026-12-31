@@ -11,6 +11,6 @@ cp "${jars[0]}" "$stage/build/libs/dutypark.jar"
 
 # Keep a positive list. In particular, never ship the checkout's .env or data directory.
 COPYFILE_DISABLE=1 tar -cf "$archive" Dockerfile .dockerignore docker-compose{.app,.deploy}.yml \
-    scripts/deploy/{deploy,bootstrap,receive}.py \
+    scripts/deploy/{deploy,bootstrap,receive,cleanup,cleanup_images,cleanup_web}.py \
     data/{nginx.deploy.conf,legacy-oauth.conf,prometheus/prometheus.deploy.yml} \
     -C frontend dist -C "$stage" build

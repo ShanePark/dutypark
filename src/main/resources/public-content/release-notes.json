@@ -40,6 +40,12 @@
         }
       },
       "entries": {
+        "pr-467": {
+          "title": "웹 업데이트 후 새로고침",
+          "changes": [
+            "오래 열어 둔 탭에서 화면이 제대로 표시되지 않으면 새로고침해 주세요."
+          ]
+        },
         "pr-466": {
           "title": "서비스 유지보수",
           "changes": [
@@ -2309,6 +2315,12 @@
         }
       },
       "entries": {
+        "pr-467": {
+          "title": "Refreshing tabs after a web update",
+          "changes": [
+            "If a page looks wrong in a tab you've had open for a long time, refresh the tab."
+          ]
+        },
         "pr-466": {
           "title": "Service maintenance",
           "changes": [
@@ -4541,6 +4553,17 @@
     }
   },
   "items": [
+    {
+      "id": "pr-467",
+      "version": "2027.01.01.02",
+      "date": "2027-01-01",
+      "pr": 467,
+      "url": "https://github.com/ShanePark/dutypark/pull/467",
+      "category": "maintenance",
+      "areas": [
+        "infra"
+      ]
+    },
     {
       "id": "pr-466",
       "version": "2027.01.01",
