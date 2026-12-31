@@ -40,6 +40,12 @@
         }
       },
       "entries": {
+        "pr-468": {
+          "title": "서비스 유지보수",
+          "changes": [
+            "이번 업데이트로 달라지는 화면이나 기능은 없습니다."
+          ]
+        },
         "pr-467": {
           "title": "웹 업데이트 후 새로고침",
           "changes": [
@@ -2315,6 +2321,12 @@
         }
       },
       "entries": {
+        "pr-468": {
+          "title": "Service maintenance",
+          "changes": [
+            "There are no changes to the screens or features you use."
+          ]
+        },
         "pr-467": {
           "title": "Refreshing tabs after a web update",
           "changes": [
@@ -4553,6 +4565,17 @@
     }
   },
   "items": [
+    {
+      "id": "pr-468",
+      "version": "2027.01.01.03",
+      "date": "2027-01-01",
+      "pr": 468,
+      "url": "https://github.com/ShanePark/dutypark/pull/468",
+      "category": "maintenance",
+      "areas": [
+        "infra"
+      ]
+    },
     {
       "id": "pr-467",
       "version": "2027.01.01.02",
