@@ -4,6 +4,16 @@ set -euo pipefail
 export -n SSH_PRIVATE_KEY GH_TOKEN
 [[ $GITHUB_SHA =~ ^[0-9a-f]{40}$ ]]
 
+# Expand HOME on the deployment host, never on the Actions runner.
+if [[ -z ${DUTYPARK_DEPLOY_ROOT:-} ]]; then
+  remote_root='"${HOME:?}/services/dutypark"'
+elif [[ $DUTYPARK_DEPLOY_ROOT =~ ^(/[a-zA-Z0-9_-][a-zA-Z0-9_.-]*)+$ ]]; then
+  remote_root="'$DUTYPARK_DEPLOY_ROOT'"
+else
+  echo "::error::Invalid DUTYPARK_DEPLOY_ROOT" >&2
+  exit 1
+fi
+
 check_main() {
   local head
   head=$(GH_TOKEN="$GH_TOKEN" gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
@@ -35,27 +45,27 @@ target="$SSH_USER@$SSH_IP"
 options=(-o StrictHostKeyChecking=yes -o "HostKeyAlias=$host_alias" -o "UserKnownHostsFile=$known_hosts"
          -o GlobalKnownHostsFile=/dev/null -o "Port=$SSH_PORT" -o BatchMode=yes -o ServerAliveInterval=20)
 remote() {
-  ssh "${options[@]}" -- "$target" "$@"
+  ssh "${options[@]}" -- "$target" "cd $remote_root && $1"
 }
 
 if [[ $1 == inspect ]]; then
   # The old single-app installation does not have these scripts yet.
-  active=$(remote 'cd /dutypark && python3 -B -' < scripts/deploy/receive.py)
+  active=$(remote 'python3 -B -' < scripts/deploy/receive.py)
   [[ $active =~ ^[0-9a-f]{40}$ ]]
   echo "sha=$active" >> "$GITHUB_OUTPUT"
   exit 0
 fi
 [[ $1 == deploy && $2 =~ ^[0-9a-f]{40}$ ]]
 
-stage=$(remote 'cd /dutypark && mkdir -p releases && mktemp -d releases/.incoming-XXXXXXXXXX')
+stage=$(remote 'mkdir -p releases && mktemp -d releases/.incoming-XXXXXXXXXX')
 [[ $stage =~ ^releases/\.incoming-[[:alnum:]]{10}$ ]]
 cleanup() {
-  remote "cd /dutypark && rm -rf -- '$stage'" || true
+  remote "rm -rf -- '$stage'" || true
   ssh-agent -k >/dev/null
 }
 trap cleanup EXIT
-remote "cd /dutypark && umask 022 && tar -xf - -C '$stage'" < dutypark.tar
+remote "umask 022 && tar -xf - -C '$stage'" < dutypark.tar
 check_main
-remote "cd /dutypark && umask 022 && python3 -B '$stage/scripts/deploy/receive.py' '$GITHUB_SHA' '$2'"
+remote "umask 022 && python3 -B '$stage/scripts/deploy/receive.py' '$GITHUB_SHA' '$2'"
 check_main
 echo "deployed=true" >> "$GITHUB_OUTPUT"
