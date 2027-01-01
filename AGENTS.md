@@ -37,7 +37,7 @@ The source code, tests, and task-specific documentation are the source of truth 
 ### Local Development
 
 - Run Gradle commands from `backend/`.
-- The local development database is defined in `backend/dev-db/docker-compose.yml`. Start it with `(cd backend/dev-db && docker compose up -d)`.
+- The local development database is defined in `deploy/dev-db/docker-compose.yml`. From the repository root, start it with `(cd deploy/dev-db && docker compose up -d)` and stop it with `(cd deploy/dev-db && docker compose stop)`. The `dutypark-dev-db` container stores MySQL data in the ignored `deploy/dev-db/data/` directory and serves `dutypark` on port 3307.
 - Local backend database connection settings are in `backend/src/main/resources/application-dev.yml`.
 - Check for already-running servers with `lsof -nP -iTCP:5173 -iTCP:8080 -sTCP:LISTEN`. If a port is listening, that server is the user's: use it, and never restart or stop it.
 

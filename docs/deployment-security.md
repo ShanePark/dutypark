@@ -25,6 +25,8 @@ Review the [blue-green runbook](blue-green-deployment.md) before the first push 
 
 ## Local configuration
 
-Use [`deploy/.env.sample`](../deploy/.env.sample) as the template for local Compose settings. From `backend/`, run `./gradlew bootRun --args='--spring.profiles.active=dev'` to load `backend/src/main/resources/application-dev.yml`. The deployment JAR excludes `application-*.yml`, `application-*.yaml`, `application-*.properties` and `spy.properties` from the resource root. Supply deployment settings through the environment or external configuration. Keep secrets out of the tracked web environment files and examples.
+For local backend development, start [development MySQL](../deploy/dev-db/docker-compose.yml) with `(cd deploy/dev-db && docker compose up -d)` from the repository root. From `backend/`, run `./gradlew bootRun --args='--spring.profiles.active=dev'` to load `backend/src/main/resources/application-dev.yml`. The development database uses port 3307 and stores its files in `deploy/dev-db/data/`.
+
+Use [`deploy/.env.sample`](../deploy/.env.sample) for the separate application Compose stack. The deployment JAR excludes `application-*.yml`, `application-*.yaml`, `application-*.properties` and `spy.properties` from the resource root. Supply deployment settings through the environment or external configuration. Keep secrets out of the tracked web environment files and examples.
 
 Git ignore rules do not remove previous commits or published artifacts. Enable [GitHub push protection](https://docs.github.com/en/code-security/concepts/secret-security/push-protection) for supported secret patterns. If a credential has been shared, revoke or rotate it and review access to the affected artifacts.
