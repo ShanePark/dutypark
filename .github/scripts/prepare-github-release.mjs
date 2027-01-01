@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const repositoryRoot = path.resolve(__dirname, '..', '..')
-const releaseNotesPath = path.join(repositoryRoot, 'src', 'main', 'resources', 'public-content', 'release-notes.json')
+const releaseNotesPath = path.join(repositoryRoot, 'backend', 'src', 'main', 'resources', 'public-content', 'release-notes.json')
 
 function requiredEnv(name) {
   const value = process.env[name]
@@ -86,7 +86,7 @@ const pr = JSON.parse(runGh([
   'view',
   prNumber,
   '--json',
-  'number,url,mergedAt,mergeCommit,headRefName,author',
+  'number,url,mergedAt,mergeCommit,headRefName,author,labels',
 ]))
 
 if (!pr.mergedAt) {
@@ -101,9 +101,11 @@ if (!target) {
 const authorLogin = pr.author?.login || ''
 const isDependabotPr = authorLogin === 'dependabot[bot]' || pr.headRefName?.startsWith('dependabot/')
 
-if (isDependabotPr) {
+if (isDependabotPr || pr.labels.some(label => label.name === 'skip-release-note')) {
   writeOutput('skipped', 'true')
-  writeOutput('reason', `PR #${pr.number} is a Dependabot dependency update`)
+  writeOutput('reason', isDependabotPr
+    ? `PR #${pr.number} is a Dependabot dependency update`
+    : `PR #${pr.number} has the skip-release-note label`)
   writeOutput('target', target)
   process.exit(0)
 }

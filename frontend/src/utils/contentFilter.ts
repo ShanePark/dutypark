@@ -4,7 +4,7 @@
  * `GET /api/public-content/banned-words` serves the list already normalized, so input must be
  * normalized the same way: NFKC, lowercased, only Unicode letters and digits. Dropping separators
  * makes `f.u.c.k` and `시 발` match too. Matching is a plain substring test; the list rules in
- * `src/main/resources/public-content/README.md` keep it from flagging everyday text.
+ * `backend/src/main/resources/public-content/README.md` keep it from flagging everyday text.
  */
 const NON_ALPHANUMERIC = /[^\p{L}\p{Nd}]/gu
 

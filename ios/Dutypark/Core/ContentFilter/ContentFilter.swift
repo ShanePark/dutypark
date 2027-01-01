@@ -5,7 +5,7 @@ import Foundation
 /// The list from `GET /api/public-content/banned-words` is already normalized, so input must be normalized the
 /// same way before matching. Stripping separators is what makes `f.u.c.k` and `시 발` match too. The list rules
 /// that keep a plain substring test from flagging everyday text are in
-/// `src/main/resources/public-content/README.md`.
+/// `backend/src/main/resources/public-content/README.md`.
 nonisolated enum ContentFilter {
     static func normalizeForMatching(_ value: String) -> String {
         let kept = value.precomposedStringWithCompatibilityMapping

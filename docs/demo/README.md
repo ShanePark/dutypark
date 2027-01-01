@@ -12,21 +12,23 @@ them away from any other database. Run either with `--help` first.
 
 | Script | Creates |
 |:-------|:--------|
-| [`seed-local-demo-accounts.sh`](../../scripts/seed-local-demo-accounts.sh) | Korean teams, loginable members, duty types |
-| [`seed-local-demo-content.sh`](../../scripts/seed-local-demo-content.sh) | Everything: runs the account seed, adds the English teams, uploads the avatars, then creates the content of both locales |
+| [`seed-local-demo-accounts.sh`](../../backend/scripts/seed-local-demo-accounts.sh) | Korean teams, loginable members, duty types |
+| [`seed-local-demo-content.sh`](../../backend/scripts/seed-local-demo-content.sh) | Everything: runs the account seed, adds the English teams, uploads the avatars, then creates the content of both locales |
 
-1. Create and migrate the local database `dutypark_demo` on `127.0.0.1:3307`.
+1. Start [development MySQL](../../deploy/dev-db/docker-compose.yml) with
+   `(cd deploy/dev-db && docker compose up -d)` from the repository root.
+   Compose initializes `dutypark`. Create and migrate a separate `dutypark_demo` database on `127.0.0.1:3307` for the demo.
    Do not change the constants in the scripts to point anywhere else.
 2. Run a backend connected to that database. Use port `8081` to leave a normal
    development backend on `8080` alone.
-3. Seed it:
+3. Run the seed commands from the repository root.
 
 ```sh
 DUTYPARK_DEMO_API_BASE_URL=http://127.0.0.1:8081 \
-  scripts/seed-local-demo-content.sh --dry-run
+  backend/scripts/seed-local-demo-content.sh --dry-run
 DUTYPARK_DEMO_CONFIRM=1 \
   DUTYPARK_DEMO_API_BASE_URL=http://127.0.0.1:8081 \
-  scripts/seed-local-demo-content.sh
+  backend/scripts/seed-local-demo-content.sh
 ```
 
 Re-running replaces only the content of the demo teams. Create anything extra

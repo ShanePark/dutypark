@@ -2,9 +2,13 @@
 
 [CI/CD](../.github/workflows/gradle.yml) deploys only pushes to `main`. It serializes deployments and skips superseded commits. PRs and `stage` pushes run checks only. Eligible merged PRs get a [GitHub Release](../.github/workflows/release.yml) after deployment succeeds. Publishing one manually does not deploy it.
 
+Follow the [release note guide](../frontend/src/releaseNotes/README.md) before marking a draft PR to `main` ready. A user-visible change requires exactly one entry. For a PR with no user-visible changes, apply `skip-release-note` to the draft and omit the entry. Dependabot-only dependency updates remain exempt. These exemptions skip the in-app note and GitHub Release, including manual retries. Builds and deployment still run.
+
 On the production host, Caddy terminates HTTPS and forwards requests to `dutypark-router:80`. Nginx switches the web root and API slot together. Both versions share one host, MySQL instance and attachment store. Outages of those services still affect both versions.
 
-The [infrastructure project](../docker-compose.infra.yml) (`dutypark`) runs MySQL and monitoring. The [rollout project](../docker-compose.deploy.yml) (`dutypark-rollout`) manages only `router`, `blue` and `green`. Install the infrastructure manifest manually after the legacy handoff. The [CI bundle](../scripts/deploy/package.sh) updates only rollout files. A migrated host needs neither a source checkout nor the [single-app configuration](../docker-compose.yml). Avoid blanket Compose `up`, `down` or `--remove-orphans` operations on production.
+The [infrastructure project](../deploy/docker-compose.infra.yml) (`dutypark`) runs MySQL and monitoring. The [rollout project](../deploy/docker-compose.deploy.yml) (`dutypark-rollout`) manages only `router`, `blue` and `green`. Install the infrastructure manifest manually after the legacy handoff. The [CI bundle](../deploy/scripts/package.sh) updates only rollout files. A migrated host needs neither a source checkout nor the [single-app configuration](../deploy/docker-compose.yml). Avoid blanket Compose `up`, `down` or `--remove-orphans` operations on production.
+
+Each release stores the Python tools from `deploy/scripts/` under `scripts/deploy/` and the JAR from `backend/build/libs/` as `build/libs/dutypark.jar`. The host commands below use these release paths.
 
 The uploader and `deploy.py` default to `$HOME/services/dutypark` on the production host. Run these examples as the SSH deployment account. For another location, set the GitHub Actions repository variable `DUTYPARK_DEPLOY_ROOT` to the absolute path and substitute that path in the examples. The repository variable applies only to CI. Pass `--root "$PWD"` from the deployment root for manual commands. The legacy bootstrap tool requires this flag.
 
@@ -14,17 +18,24 @@ The candidate runs Flyway against the shared database **before** it receives tra
 
 PRs to `main` rehearse against the PR base. On a `main` push, the deploy job reads the active production SHA over SSH from `routing/state.json` or the legacy JAR. It builds that commit and rehearses the upgrade and rollback against the candidate bundle using disposable MySQL. The receiver checks the same SHA again under the host lock. If the active version changed, rerun the current deployment to rehearse against the new baseline.
 
-For a [local rehearsal](../scripts/deploy/rehearse.sh), use a built checkout, local Docker socket, Compose, Python 3.10+, curl and OpenSSL 1.1.1+. Omitting the previous JAR tests the switch using two copies of the current build.
+For a [local rehearsal](../deploy/scripts/rehearse.sh), use a local Docker socket, Compose, Python 3.10+, curl and OpenSSL 1.1.1+. Run the following from the repository root. Omitting the previous JAR tests the switch using two copies of the current build.
 
 ```bash
+(cd backend && ./gradlew bootJar)
+(cd frontend && npm ci && npm run build)
+python3 -m unittest discover -s deploy/tests
+
+# Optional local copy of the CI bundle
+bash deploy/scripts/package.sh dutypark.tar
+
 # Routine rollout, induced verification failure and manual rollback
-bash scripts/deploy/rehearse.sh build/libs/*.jar frontend/dist /path/to/previous.jar
+bash deploy/scripts/rehearse.sh backend/build/libs/*.jar frontend/dist /path/to/previous.jar
 
 # Separate first-transition rehearsal with the full five-minute OAuth window
-bash scripts/deploy/rehearse.sh --legacy build/libs/*.jar frontend/dist /path/to/previous.jar
+bash deploy/scripts/rehearse.sh --legacy backend/build/libs/*.jar frontend/dist /path/to/previous.jar
 ```
 
-Both runs sample HTTPS requests for the API, HTML and a previous asset. The legacy run also exercises Caddy and Prometheus reloads, callback routing and the worker handoff.
+Both runs use the [rehearsal stack](../deploy/rehearsal/) and sample HTTPS requests for the API, HTML and a previous asset. The legacy run also exercises Caddy and Prometheus reloads, callback routing and the worker handoff.
 
 ## First transition from the single app
 
@@ -33,10 +44,10 @@ Skip this section for an existing blue-green deployment. During the transition k
 1. Verify [SSH host pinning and deployment secrets](deployment-security.md), current database and storage backups, console access and capacity for two apps.
 2. In the deployment root, confirm the running `dutypark-app` matches `build/libs/dutypark.jar` and the live web root is `frontend/dist`. Check the existing `.env`, including `DOMAIN_NAME`, and HTTPS through Caddy on loopback. Both slots must use the same JWT secret and cookie settings.
 3. Check Docker access, Python 3.10+, Compose and curl. Verify the external networks `dutypark_app`, `dutypark_db`, `dutypark_edge` and `dutypark_monitoring`. The application (UID 1000) must be able to write to `data/storage`, `data/logs/{blue,green}` and `coordination`.
-4. Verify the deployment account can update the files mounted at `caddy:/etc/caddy/Caddyfile` and `dutypark-prometheus-1:/etc/prometheus/prometheus.yml` and write backups alongside them. Check the site's `reverse_proxy dutypark-nginx:80` and the `app:8080` Prometheus target. Keep the [receiver's](../scripts/deploy/receive.py) `TOOLS` paths free for symlinks. Leave `docker-compose.yml` and `.env` in place.
+4. Verify the deployment account can update the files mounted at `caddy:/etc/caddy/Caddyfile` and `dutypark-prometheus-1:/etc/prometheus/prometheus.yml` and write backups alongside them. Check the site's `reverse_proxy dutypark-nginx:80` and the `app:8080` Prometheus target. Keep the [receiver's](../deploy/scripts/receive.py) `TOOLS` paths free for symlinks. Leave `docker-compose.yml` and `.env` in place.
 5. Push to `main` or retry the deployment of its current head. The first verified deployment starts the transition automatically.
 
-[Bootstrap](../scripts/deploy/bootstrap.py) verifies the running JAR and points the new router at the existing app. It backs up the Caddy and Prometheus configs as sibling `.before-rollout` files, updates their bind mounts in place and reloads both services. The Grafana route stays intact. Successful preparation records `routing/legacy-ready`.
+[Bootstrap](../deploy/scripts/bootstrap.py) verifies the running JAR and points the new router at the existing app. It backs up the Caddy and Prometheus configs as sibling `.before-rollout` files, updates their bind mounts in place and reloads both services. The Grafana route stays intact. Successful preparation records `routing/legacy-ready`.
 
 After the first switch, allow at least five minutes for Kakao and Naver callbacks with only the old `JSESSIONID` cookie. New flows use the shared JDBC `SESSION` cookie. If a browser starts another flow during this window and sends both cookies, the older callback can fail. Retry the sign-in or account link from the beginning. Both slots share new sessions on subsequent deployments.
 
@@ -48,8 +59,8 @@ AI time parsing for schedules added through the new app stays in `WAIT` during t
 
 1. Pause deployments and wait for uploads to finish. Hold an exclusive `flock` on `.deploy.lock` throughout the move. Preserve the lock inode on a local move or lock both roots. Resolve any `routing/pending.json` or legacy handoff [before moving](#recover-or-roll-back). Check the serving SHA and slot, the previous release and the target of `releases/.tools`.
 2. Record running image IDs and save both app images outside the root. For the default image names, set `active` and `previous` from `routing/state.json` (`sha` and `previous`) and run `docker image save -o "$backup/apps.tar" "dutypark-app:$active" "dutypark-app:$previous"`. Omit the second image if no rollback target exists. Save or provision the matching infrastructure and router images too. Check compatibility with the destination architecture.
-3. Drain traffic, stop the router and active app gracefully, then take a database dump and stop MySQL and monitoring. Keep the source offline. Back up the stopped database and attachments together. Copy the runtime tree with numeric owners, modes, timestamps, hard links and symlinks intact (for example, `rsync -aHAX --numeric-ids`). Include `.env`, `data`, `coordination`, `routing`, `web`, `releases` including hidden files, and all [tool links](../scripts/deploy/receive.py). Verify the copy and keep a protected backup. Preserve the separate Caddy configuration and TLS state, and account for scheduled backups outside the tree.
-4. Install `docker-compose.infra.yml` at the restored root. When converting from the single-app manifest, copy the stopped Prometheus and Alertmanager volumes mounted at `/prometheus` and `/alertmanager` into `data/prometheus/storage` and `data/alertmanager/storage` respectively, preserving directory ownership. Keep the live Prometheus configuration and rules. Check every bind source before starting, especially `data/db`, `data/storage` and `data/grafana`. Restore a cold MySQL directory only with a compatible server and configuration.
+3. Drain traffic, stop the router and active app gracefully, then take a database dump and stop MySQL and monitoring. Keep the source offline. Back up the stopped database and attachments together. Copy the runtime tree with numeric owners, modes, timestamps, hard links and symlinks intact (for example, `rsync -aHAX --numeric-ids`). Include `.env`, `data`, `coordination`, `routing`, `web`, `releases` including hidden files, and all [tool links](../deploy/scripts/receive.py). Verify the copy and keep a protected backup. Preserve the separate Caddy configuration and TLS state, and account for scheduled backups outside the tree.
+4. Copy [`deploy/docker-compose.infra.yml`](../deploy/docker-compose.infra.yml) to the restored root as `docker-compose.infra.yml`. When converting from the single-app manifest, copy the stopped Prometheus and Alertmanager volumes mounted at `/prometheus` and `/alertmanager` into `data/prometheus/storage` and `data/alertmanager/storage` respectively, preserving directory ownership. Keep the live Prometheus configuration and rules. Check every bind source before starting, especially `data/db`, `data/storage` and `data/grafana`. Restore a cold MySQL directory only with a compatible server and configuration.
 5. On a new host, run `docker image load -i "$backup/apps.tar"` and create `dutypark_app` with `docker network create dutypark_app` if absent. Infrastructure creates `dutypark_db`, `dutypark_monitoring` and `dutypark_edge`. Use the restored root and the saved active SHA and slot. Start infrastructure first and verify the expected database contents before starting any worker.
 
 ```bash
@@ -72,7 +83,7 @@ Ensure Caddy joins `dutypark_edge` and routes to `dutypark-router:80`. [Verify l
 
 ## Verify a rollout
 
-The [deployment script](../scripts/deploy/deploy.py) checks the JAR identity, readiness and database-backed policy response before routing traffic. It validates the Nginx configuration, reloads the router and verifies HTTPS before retiring the previous slot. A failed post-switch check triggers restoration of the previous route.
+The [deployment script](../deploy/scripts/deploy.py) checks the JAR identity, readiness and database-backed policy response before routing traffic. It validates the Nginx configuration, reloads the router and verifies HTTPS before retiring the previous slot. A failed post-switch check triggers restoration of the previous route.
 
 Compare `/__release` and `routing/state.json` with the expected SHA. Use the host's `DOMAIN_NAME` for `domain`.
 

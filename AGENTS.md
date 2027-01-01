@@ -36,8 +36,9 @@ The source code, tests, and task-specific documentation are the source of truth 
 
 ### Local Development
 
-- The local development database is defined in `dutypark_dev_db/docker-compose.yml`. Start it with `(cd dutypark_dev_db && docker compose up -d)`.
-- Local backend database connection settings are in `src/main/resources/application-dev.yml`.
+- Run Gradle commands from `backend/`.
+- The local development database is defined in `deploy/dev-db/docker-compose.yml`. From the repository root, start it with `(cd deploy/dev-db && docker compose up -d)` and stop it with `(cd deploy/dev-db && docker compose stop)`. The `dutypark-dev-db` container stores MySQL data in the ignored `deploy/dev-db/data/` directory and serves `dutypark` on port 3307.
+- Local backend database connection settings are in `backend/src/main/resources/application-dev.yml`.
 - Check for already-running servers with `lsof -nP -iTCP:5173 -iTCP:8080 -sTCP:LISTEN`. If a port is listening, that server is the user's: use it, and never restart or stop it.
 
 ### Web Browser Verification
@@ -121,7 +122,9 @@ Each booted simulator uses a lot of memory. The shared `Dutypark` scheme runs bo
 
 ### Release Notes
 
-- Every human-authored PR to `main` requires exactly one release note. Follow `frontend/src/releaseNotes/README.md`, including its rules for keeping entries short and user-facing, obtain the real PR number before adding its entry, and never guess the PR number. Open the PR as a draft, push the entry, then mark it ready, so CI does not fail on the missing note.
+- Open human-authored PRs to `main` as drafts. Follow [the release note guide](frontend/src/releaseNotes/README.md) before marking them ready. Dependabot dependency updates remain exempt.
+- For any user-visible change, use the real PR number and push exactly one short entry in English and Korean. Check that day's existing entries and published tags before choosing the next version. Never reuse an old tag.
+- Use `skip-release-note` only for PRs with no user-visible changes. Add the label to the draft and omit the PR's entry. The label and entry cannot coexist. Builds and deployment still run. Both automatic and manual GitHub Releases skip the PR.
 
 ## Communication
 

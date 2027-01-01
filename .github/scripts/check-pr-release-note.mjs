@@ -6,7 +6,7 @@ const locales = ['en', 'ko']
 const maxChanges = 3
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const repositoryRoot = path.resolve(__dirname, '..', '..')
-const releaseNotesPath = path.join(repositoryRoot, 'src', 'main', 'resources', 'public-content', 'release-notes.json')
+const releaseNotesPath = path.join(repositoryRoot, 'backend', 'src', 'main', 'resources', 'public-content', 'release-notes.json')
 
 function fail(message) {
   console.error(message)
@@ -30,6 +30,18 @@ function readReleaseNotes() {
 const prNumber = requirePrNumber()
 const releaseNotes = readReleaseNotes()
 const matches = releaseNotes.items?.filter(item => item.pr === prNumber) || []
+const labels = JSON.parse(process.env.PR_LABELS || '[]')
+if (!Array.isArray(labels)) fail('PR_LABELS must be an array of label names.')
+
+if (labels.includes('skip-release-note')) {
+  const id = `pr-${prNumber}`
+  const hasCopy = locales.some(locale => Object.hasOwn(releaseNotes.locales?.[locale]?.entries ?? {}, id))
+  if (matches.length || releaseNotes.items.some(item => item.id === id) || hasCopy) {
+    fail(`PR #${prNumber} has the skip-release-note label. Remove its metadata and both localized entries or remove the label.`)
+  }
+  console.log(`Confirmed no public release note for PR #${prNumber}.`)
+  process.exit(0)
+}
 
 if (matches.length !== 1) fail(`Expected exactly one release note for PR #${prNumber} in ${releaseNotesPath}.`)
 

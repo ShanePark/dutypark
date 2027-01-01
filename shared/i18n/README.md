@@ -1,7 +1,7 @@
 # Shared message catalog
 
 Every web and iOS UI string is defined once here, in Korean and English.
-`scripts/i18n/generate.mjs` (Node, no dependencies) writes the files the apps read:
+`shared/i18n/generate.mjs` (Node, no dependencies) writes the files the apps read:
 
 - web: `frontend/src/i18n/messages/ko.ts` and `en.ts`
 - iOS: every String Catalog listed in `catalogs.json` (`ios/**/<Table>.xcstrings`)
