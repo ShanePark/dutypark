@@ -40,22 +40,10 @@
         }
       },
       "entries": {
-        "pr-468": {
-          "title": "서비스 유지보수",
-          "changes": [
-            "이번 업데이트로 달라지는 화면이나 기능은 없습니다."
-          ]
-        },
         "pr-467": {
           "title": "웹 업데이트 후 새로고침",
           "changes": [
             "오래 열어 둔 탭에서 화면이 제대로 표시되지 않으면 새로고침해 주세요."
-          ]
-        },
-        "pr-466": {
-          "title": "서비스 유지보수",
-          "changes": [
-            "이번 업데이트로 달라지는 화면이나 기능은 없습니다."
           ]
         },
         "pr-465": {
@@ -202,12 +190,6 @@
             "iOS 앱에서 달력을 두 손가락으로 확대해 볼 수 있습니다."
           ]
         },
-        "pr-442": {
-          "title": "출시 과정 정비",
-          "changes": [
-            "앱에서 바뀌는 점은 없습니다."
-          ]
-        },
         "pr-441": {
           "title": "여러 날 일정의 태그 표시",
           "changes": [
@@ -224,13 +206,6 @@
             "이용 안내를 현재 기능에 맞게 새로 정리했고, 업데이트 내역은 이용 안내의 탭으로 옮겼습니다.",
             "시간표 공개 설정과 AI 동의는 내 정보로 옮겼고, 약관·버전 정보는 더보기 하단에 모았습니다.",
             "언어 추천 창이 좁은 화면 밖으로 나가던 문제, 친구 검색 안내 문구, 내 정보 이메일이 잘리던 문제를 고쳤습니다."
-          ]
-        },
-        "pr-439": {
-          "title": "운영 알림 개선",
-          "changes": [
-            "근무 유형 추가·수정·숨김·표시 알림에 근무 유형 이름과 팀 이름이 함께 표시됩니다.",
-            "회원 이름, 이메일 같은 개인정보는 계속 운영 알림에 담지 않습니다."
           ]
         },
         "pr-438": {
@@ -294,19 +269,6 @@
             "iPhone 캘린더 위젯의 글꼴을 앱과 맞추고 날짜 뒤에 보이던 흰 배경을 제거했습니다.",
             "알림 시간과 날짜 표시를 간결하게 정리하고, 스크롤 가능한 웹 모달에서 메뉴가 잘리지 않도록 개선했습니다.",
             "서버 진단과 작업 기록을 보강하고 불필요한 파일 작업과 데이터베이스 연결 경합을 줄였습니다."
-          ]
-        },
-        "pr-427": {
-          "title": "클라이언트 연결 종료 오류 알림 노이즈 감소",
-          "changes": [
-            "다른 예외에 감싸진 경우에도 연결 종료를 감지해 해당 오류 로그와 Slack 알림을 생략합니다.",
-            "그 밖의 응답 전송 오류는 기존처럼 로그와 Slack 알림을 유지합니다."
-          ]
-        },
-        "pr-426": {
-          "title": "문의 동시성 CI 테스트 안정화",
-          "changes": [
-            "각 Future에 적용되던 15초 대기 제한을 모든 요청이 공유하는 60초 완료 기한으로 바꿨습니다."
           ]
         },
         "pr-425": {
@@ -573,27 +535,11 @@
             "모바일 액션: 좁은 화면에서도 읽음/삭제 액션이 보이도록 짧은 다국어 문구를 추가했습니다."
           ]
         },
-        "pr-367": {
-          "title": "PR 릴리즈 노트 merge 전 검증 추가",
-          "changes": [
-            "PR #366 릴리즈 노트 메타데이터와 지원 언어별 문구를 추가했습니다.",
-            "main 대상 PR에 맞는 릴리즈 노트 메타데이터나 로케일 문구가 없으면 실패하는 PR 번호 기반 CI 체크를 추가했습니다.",
-            "앞으로 PR을 먼저 만들고 릴리즈 노트 커밋을 이어서 추가하는 흐름을 문서화했습니다."
-          ]
-        },
         "pr-366": {
           "title": "모달 저장 버튼 레이아웃 정리",
           "changes": [
             "Todo 상세: 수정 모드에서 compact 모달 액션 푸터를 사용해 취소와 저장 버튼이 가로 폭을 나누도록 맞췄습니다.",
             "일정 상세: 생성/수정 액션을 좁게 감싸던 래퍼를 제거해 모바일에서도 버튼이 가로형으로 유지되게 했습니다."
-          ]
-        },
-        "pr-364": {
-          "title": "앱 내 릴리즈 노트 기반 GitHub Release 자동화",
-          "changes": [
-            "병합된 PR에서 실행되는 GitHub Release 워크플로를 추가하고 수동 실행 복구도 지원합니다.",
-            "PR 본문 대신 릴리즈 노트 메타데이터와 영어 문구로 태그, 제목, 본문을 만듭니다.",
-            "앞으로의 PR 릴리즈 노트 작성 흐름을 문서화하고 앱 내 항목이 없으면 릴리즈 준비를 실패시킵니다."
           ]
         },
         "pr-362": {
@@ -626,20 +572,6 @@
             "경로 변경, 초기 렌더링 및 크기 조정 시 표시기 크기와 위치를 다시 계산합니다."
           ]
         },
-        "pr-357": {
-          "title": "종속성 업데이트: follow-redirects 1.15.11 -> 1.16.0",
-          "changes": [
-            "팔로우 리디렉션이 1.15.11에서 1.16.0으로 변경되었습니다.",
-            "유지 관리 및 보안 상태를 위해 종속성 세트를 최신 상태로 유지했습니다."
-          ]
-        },
-        "pr-356": {
-          "title": "종속성 업데이트: axios 1.13.5 -> 1.15.0",
-          "changes": [
-            "Axios가 1.13.5에서 1.15.0으로 변경되었습니다.",
-            "유지 관리 및 보안 상태를 위해 종속성 세트를 최신 상태로 유지했습니다."
-          ]
-        },
         "pr-355": {
           "title": "대화형 캘린더 TODO 및 D-Day 칩 개선",
           "changes": [
@@ -654,20 +586,6 @@
             "시간 분석을 예약합니다.",
             "요청 및 구문 분석 결과의 형식을 단일 로그 줄로 지정하는 응답 도우미를 추가합니다.",
             "최종 응답이 구축된 후 시간 없음 및 LLM 구문 분석 경로를 모두 기록합니다."
-          ]
-        },
-        "pr-353": {
-          "title": "종속성 업데이트: vite 7.3.1 -> 7.3.2",
-          "changes": [
-            "7.3.1에서 7.3.2로 변경되었습니다.",
-            "유지 관리 및 보안 상태를 위해 종속성 세트를 최신 상태로 유지했습니다."
-          ]
-        },
-        "pr-351": {
-          "title": "종속성 업데이트: lodash 4.17.21 -> 4.18.1",
-          "changes": [
-            "lodash가 4.17.21에서 4.18.1로 변경되었습니다.",
-            "유지 관리 및 보안 상태를 위해 종속성 세트를 최신 상태로 유지했습니다."
           ]
         },
         "pr-352": {
@@ -774,13 +692,6 @@
             "모달 데이터가 항상 최신 달 상태를 반영하도록 일 클릭 핸들러에서 일회성 의무 할당을 제거합니다."
           ]
         },
-        "pr-336": {
-          "title": "종속성 업데이트: picomatch 4.0.3 -> 4.0.4",
-          "changes": [
-            "picomatch가 4.0.3에서 4.0.4로 향상되었습니다.",
-            "유지 관리 및 보안 상태를 위해 종속성 세트를 최신 상태로 유지했습니다."
-          ]
-        },
         "pr-335": {
           "title": "프런트엔드 모달 패턴 통합",
           "changes": [
@@ -885,34 +796,12 @@
             "읽지 않은 목록을 가져올 때 앱 배지 동기화를 호출합니다."
           ]
         },
-        "pr-320": {
-          "title": "종속성 업데이트: 롤업 4.55.1 -> 4.59.0",
-          "changes": [
-            "4.55.1에서 4.59.0으로 롤업되었습니다.",
-            "유지 관리 및 보안 상태를 위해 종속성 세트를 최신 상태로 유지했습니다."
-          ]
-        },
-        "pr-321": {
-          "title": "CI 체크아웃에서 필수 PAT 토큰 제거",
-          "changes": [
-            "CI 워크플로(.github/workflows/gradle.yml).",
-            "결제 단계에서 토큰 ${{ secrets.PAT_TOKEN }}이(가) 제거되었습니다.",
-            "유지된 하위 모듈: 재귀 및 가져오기 깊이: 0 변경되지 않음."
-          ]
-        },
         "pr-319": {
           "title": "D-Day 가시성 검사를 강화하고 Slack 소음을 줄입니다.",
           "changes": [
             "공개 여부 확인 후에도 비공개 D-Day 필터링 동작을 그대로 유지하세요.",
             "Slack 오류 알림에서 MethodArgumentTypeMismatchException을 제외합니다.",
             "더 쉬운 유지 관리를 위해 무시된 예외 정책을 전용 컬렉션으로 리팩터링합니다."
-          ]
-        },
-        "pr-317": {
-          "title": "종속성 업데이트: axios 1.13.2 -> 1.13.5",
-          "changes": [
-            "Axios가 1.13.2에서 1.13.5로 변경되었습니다.",
-            "유지 관리 및 보안 상태를 위해 종속성 세트를 최신 상태로 유지했습니다."
           ]
         },
         "pr-318": {
@@ -1006,14 +895,6 @@
             "잭슨 모듈: com.fasterxml.jackson.module → tools.jackson.module."
           ]
         },
-        "pr-302": {
-          "title": "Java 21을 25로 업그레이드",
-          "changes": [
-            "Kotlin을 2.1.10에서 2.3.0으로 업그레이드하세요(Java 25 JVM 대상 지원).",
-            "Gradle을 8.11에서 9.2.1(Java 25 호환성)로 업그레이드하세요.",
-            "asciidoctor 플러그인을 3.3.2에서 4.0.5로 업그레이드하세요."
-          ]
-        },
         "pr-301": {
           "title": "프런트엔드 개선: 할일 달력 통합, 코드 정리 및 버그 수정",
           "changes": [
@@ -1073,13 +954,6 @@
             "전용 친구 관리 페이지를 추가하고 대시보드를 단순화하세요.",
             "친구 요청 수 배지를 추가하고 알림 탐색을 개선합니다.",
             "테마 토글 버튼을 사용하여 상단에 헤더를 고정시킵니다."
-          ]
-        },
-        "pr-289": {
-          "title": "종속성 업데이트: preact 10.27.2 -> 10.28.2",
-          "changes": [
-            "preact가 10.27.2에서 10.28.2로 변경되었습니다.",
-            "유지 관리 및 보안 상태를 위해 종속성 세트를 최신 상태로 유지했습니다."
           ]
         },
         "pr-290": {
@@ -1453,12 +1327,6 @@
             "이번 릴리스에 대한 관련 달력, 일정, 팀, 관리자, 첨부 파일, UI 코드 경로가 업데이트되었습니다."
           ]
         },
-        "pr-218": {
-          "title": "Dutypark DB 작성 파일",
-          "changes": [
-            "이번 릴리스에 대한 관련 첨부 파일, UI, Infra, Docs 코드 경로를 업데이트했습니다."
-          ]
-        },
         "pr-213": {
           "title": "일정 설명",
           "changes": [
@@ -1531,13 +1399,6 @@
             "이번 릴리스에 대한 관련 일정 코드 경로가 업데이트되었습니다."
           ]
         },
-        "pr-194": {
-          "title": "종속성 업데이트: actions/download-artifact 2 -> 4.1.7",
-          "changes": [
-            "범프 작업/다운로드 아티팩트가 2에서 4.1.7로 변경되었습니다.",
-            "유지 관리 및 보안 상태를 위해 종속성 세트를 최신 상태로 유지했습니다."
-          ]
-        },
         "pr-193": {
           "title": "기본 임무 이름을 변경할 수 있습니다",
           "changes": [
@@ -1564,12 +1425,6 @@
         },
         "pr-189": {
           "title": "회원 이름은 더 이상 고유하지 않습니다.",
-          "changes": [
-            "이번 릴리스에 대한 관련 인프라 코드 경로가 업데이트되었습니다."
-          ]
-        },
-        "pr-186": {
-          "title": "robots.txt 만들기",
           "changes": [
             "이번 릴리스에 대한 관련 인프라 코드 경로가 업데이트되었습니다."
           ]
@@ -1718,12 +1573,6 @@
             "이번 릴리스에 대한 관련 캘린더, 팀, 친구, 관리자, UI, 인프라 코드 경로가 업데이트되었습니다."
           ]
         },
-        "pr-149": {
-          "title": "애플리케이션이 준비 및 종료되면 Slack 알림",
-          "changes": [
-            "이번 릴리스에 대한 관련 알림 코드 경로가 업데이트되었습니다."
-          ]
-        },
         "pr-251": {
           "title": "기능을 표시하는 일정 태그 개선",
           "changes": [
@@ -1813,18 +1662,6 @@
           "title": "다음달 공휴일 미리보기 인덱스 버그 수정",
           "changes": [
             "2023년 12월 테스트 방법을 추가합니다."
-          ]
-        },
-        "pr-127": {
-          "title": "클래스 경로에 키 파일을 포함하지 않음",
-          "changes": [
-            "이번 릴리스에 대한 관련 첨부 파일, 인프라 코드 경로를 업데이트했습니다."
-          ]
-        },
-        "pr-147": {
-          "title": "이동 경로에 색인 추가",
-          "changes": [
-            "이번 릴리스에 대한 관련 인프라 코드 경로가 업데이트되었습니다."
           ]
         },
         "pr-124": {
@@ -1935,18 +1772,6 @@
             "이번 릴리스에 대한 관련 보안 코드 경로가 업데이트되었습니다."
           ]
         },
-        "pr-104": {
-          "title": "base64 데이터 대신 비밀 파일에 비밀 하위 모듈을 사용하십시오.",
-          "changes": [
-            "이번 릴리스에 대한 관련 첨부 파일, 인프라 코드 경로를 업데이트했습니다."
-          ]
-        },
-        "pr-103": {
-          "title": "Slack 알림 최소 간격은 속성에 의해 구성됩니다…",
-          "changes": [
-            "이번 릴리스에 대한 관련 알림 코드 경로가 업데이트되었습니다."
-          ]
-        },
         "pr-102": {
           "title": "JWT 인터셉터 -> 필터 리팩터링",
           "changes": [
@@ -1977,12 +1802,6 @@
           "title": "일부 사소한 버그 및 스타일을 핫픽스합니다.",
           "changes": [
             "이번 릴리스에 대한 관련 알림, 관리, UI 코드 경로가 업데이트되었습니다."
-          ]
-        },
-        "pr-95": {
-          "title": "Slack 메시지는 최대 10초에 한 번만 전송됩니다.",
-          "changes": [
-            "이번 릴리스에 대한 관련 일정, 알림 코드 경로가 업데이트되었습니다."
           ]
         },
         "pr-94": {
@@ -2064,12 +1883,6 @@
           "title": "만료된 새로 고침 토큰 취소",
           "changes": [
             "이번 릴리스에 대한 관련 인증, 보안, 관리, 인프라 코드 경로가 업데이트되었습니다."
-          ]
-        },
-        "pr-71": {
-          "title": "리팩터링된 테스트 코드",
-          "changes": [
-            "롤백 테스트에는 @Transactional을 긍정적으로 사용하십시오."
           ]
         },
         "pr-70": {
@@ -2206,12 +2019,6 @@
             "이번 릴리스에 대한 관련 유지 관리 코드 경로가 업데이트되었습니다."
           ]
         },
-        "pr-26": {
-          "title": "Slack 알림을 비동기로 보내기",
-          "changes": [
-            "이번 릴리스에 대한 관련 알림 코드 경로가 업데이트되었습니다."
-          ]
-        },
         "pr-24": {
           "title": "편집페이지 #10 이동시 비밀번호 입력",
           "changes": [
@@ -2235,12 +2042,6 @@
           "changes": [
             "짜증나는 숨겨진 스크롤바.",
             "편집 의무 페이지에 대한 화살표도 추가되었습니다."
-          ]
-        },
-        "pr-15": {
-          "title": "예외에 대한 Slack 웹훅",
-          "changes": [
-            "이번 릴리스에 대한 관련 일정, 알림, UI, 인프라 코드 경로가 업데이트되었습니다."
           ]
         },
         "pr-13": {
@@ -2321,22 +2122,10 @@
         }
       },
       "entries": {
-        "pr-468": {
-          "title": "Service maintenance",
-          "changes": [
-            "There are no changes to the screens or features you use."
-          ]
-        },
         "pr-467": {
           "title": "Refreshing tabs after a web update",
           "changes": [
             "If a page looks wrong in a tab you've had open for a long time, refresh the tab."
-          ]
-        },
-        "pr-466": {
-          "title": "Service maintenance",
-          "changes": [
-            "There are no changes to the screens or features you use."
           ]
         },
         "pr-465": {
@@ -2483,12 +2272,6 @@
             "On iOS, you can pinch to zoom into calendars."
           ]
         },
-        "pr-442": {
-          "title": "Release process update",
-          "changes": [
-            "Nothing changes in the app."
-          ]
-        },
         "pr-441": {
           "title": "Tags on multi-day schedules",
           "changes": [
@@ -2505,13 +2288,6 @@
             "The guide was rewritten to cover every current feature, and release notes moved into a tab inside it.",
             "Calendar visibility and AI consent moved to My Info, and terms and version info moved to the bottom of More.",
             "Fixed the language suggestion running off narrow screens, the friend search hint, and long emails being cut off in My Info."
-          ]
-        },
-        "pr-439": {
-          "title": "Clearer operator alerts",
-          "changes": [
-            "Duty type create, update, hide, and show alerts now include the duty type name and team name.",
-            "Operator alerts still never include personal data such as member names or emails."
           ]
         },
         "pr-438": {
@@ -2575,19 +2351,6 @@
             "Matched iPhone calendar widget fonts to the app and removed the white background behind dates.",
             "Simplified notification timestamps and date labels, and kept overflow menus visible in scrollable web modals.",
             "Expanded server diagnostics and operation logs while reducing unnecessary file operations and database connection contention."
-          ]
-        },
-        "pr-427": {
-          "title": "Reduce noise from client disconnect error alerts",
-          "changes": [
-            "Detect connection termination even when wrapped by another exception, and suppress the resulting log and Slack alert.",
-            "Keep logging and Slack alerts for other response-write failures."
-          ]
-        },
-        "pr-426": {
-          "title": "Stabilize inquiry concurrency CI test",
-          "changes": [
-            "Replace each Future's 15-second timeout with one 60-second deadline shared by all concurrent requests."
           ]
         },
         "pr-425": {
@@ -2854,27 +2617,11 @@
             "Mobile actions: add short localized labels so read and delete actions remain visible on narrow screens."
           ]
         },
-        "pr-367": {
-          "title": "Gate PR release notes before merge",
-          "changes": [
-            "Add PR #366 release note metadata and localized copy across supported languages.",
-            "Add a PR-number-specific CI check that fails when a main-targeting PR lacks matching release note metadata or locale copy.",
-            "Document the create-PR-then-add-release-note workflow for future PRs."
-          ]
-        },
         "pr-366": {
           "title": "Normalize modal action buttons",
           "changes": [
             "Todo detail: reuse the compact modal action footer in edit mode so cancel and save share the available width.",
             "Schedule detail: remove a shrink-wrapping wrapper around create/edit actions so mobile buttons stay horizontal."
-          ]
-        },
-        "pr-364": {
-          "title": "Automate GitHub Releases from in-app release notes",
-          "changes": [
-            "Add a GitHub Release workflow that runs on merged PRs and supports manual dispatch for recovery.",
-            "Generate release tags, titles, and notes from release note metadata and English copy instead of the PR body.",
-            "Document the future PR release note workflow and fail release preparation when the in-app note is missing."
           ]
         },
         "pr-362": {
@@ -2907,20 +2654,6 @@
             "Recalculate indicator size and position on route changes, initial render, and resize."
           ]
         },
-        "pr-357": {
-          "title": "Dependency update: follow-redirects 1.15.11 -> 1.16.0",
-          "changes": [
-            "Bumped follow-redirects from 1.15.11 to 1.16.0.",
-            "Kept the dependency set current for maintenance and security health."
-          ]
-        },
-        "pr-356": {
-          "title": "Dependency update: axios 1.13.5 -> 1.15.0",
-          "changes": [
-            "Bumped axios from 1.13.5 to 1.15.0.",
-            "Kept the dependency set current for maintenance and security health."
-          ]
-        },
         "pr-355": {
           "title": "Improve interactive calendar TODO and D-Day chips",
           "changes": [
@@ -2935,20 +2668,6 @@
             "Schedule time parsing.",
             "Add a response helper that formats request and parsing results into a single log line.",
             "Log both no-time and LLM parsing paths after the final response is built."
-          ]
-        },
-        "pr-353": {
-          "title": "Dependency update: vite 7.3.1 -> 7.3.2",
-          "changes": [
-            "Bumped vite from 7.3.1 to 7.3.2.",
-            "Kept the dependency set current for maintenance and security health."
-          ]
-        },
-        "pr-351": {
-          "title": "Dependency update: lodash 4.17.21 -> 4.18.1",
-          "changes": [
-            "Bumped lodash from 4.17.21 to 4.18.1.",
-            "Kept the dependency set current for maintenance and security health."
           ]
         },
         "pr-352": {
@@ -3055,13 +2774,6 @@
             "Remove the one-time duty assignment from the day click handler so modal data always reflects the latest month state."
           ]
         },
-        "pr-336": {
-          "title": "Dependency update: picomatch 4.0.3 -> 4.0.4",
-          "changes": [
-            "Bumped picomatch from 4.0.3 to 4.0.4.",
-            "Kept the dependency set current for maintenance and security health."
-          ]
-        },
         "pr-335": {
           "title": "Unify frontend modal patterns",
           "changes": [
@@ -3166,34 +2878,12 @@
             "Call app badge sync when unread list is fetched."
           ]
         },
-        "pr-320": {
-          "title": "Dependency update: rollup 4.55.1 -> 4.59.0",
-          "changes": [
-            "Bumped rollup from 4.55.1 to 4.59.0.",
-            "Kept the dependency set current for maintenance and security health."
-          ]
-        },
-        "pr-321": {
-          "title": "Remove required PAT token from CI checkout",
-          "changes": [
-            "CI workflow (.github/workflows/gradle.yml).",
-            "Removed token: ${{ secrets.PAT_TOKEN }} from the checkout step.",
-            "Kept submodules: recursive and fetch-depth: 0 unchanged."
-          ]
-        },
         "pr-319": {
           "title": "Harden D-Day visibility checks and reduce Slack noise",
           "changes": [
             "Keep private D-Day filtering behavior intact after visibility checks.",
             "Exclude MethodArgumentTypeMismatchException from Slack error notifications.",
             "Refactor ignored-exception policy into a dedicated collection for easier maintenance."
-          ]
-        },
-        "pr-317": {
-          "title": "Dependency update: axios 1.13.2 -> 1.13.5",
-          "changes": [
-            "Bumped axios from 1.13.2 to 1.13.5.",
-            "Kept the dependency set current for maintenance and security health."
           ]
         },
         "pr-318": {
@@ -3287,14 +2977,6 @@
             "Jackson module: com.fasterxml.jackson.module → tools.jackson.module."
           ]
         },
-        "pr-302": {
-          "title": "Upgrade Java 21 to 25",
-          "changes": [
-            "Upgrade Kotlin from 2.1.10 to 2.3.0 (Java 25 JVM target support).",
-            "Upgrade Gradle from 8.11 to 9.2.1 (Java 25 compatibility).",
-            "Upgrade asciidoctor plugin from 3.3.2 to 4.0.5."
-          ]
-        },
         "pr-301": {
           "title": "Frontend improvements: todo calendar integration, code cleanup, and bug fixes",
           "changes": [
@@ -3354,13 +3036,6 @@
             "Add dedicated friends management page and simplify dashboard.",
             "Add friend request count badge and improve notification navigation.",
             "Make header sticky at top with theme toggle button."
-          ]
-        },
-        "pr-289": {
-          "title": "Dependency update: preact 10.27.2 -> 10.28.2",
-          "changes": [
-            "Bumped preact from 10.27.2 to 10.28.2.",
-            "Kept the dependency set current for maintenance and security health."
           ]
         },
         "pr-290": {
@@ -3746,12 +3421,6 @@
             "Updated the related Calendar, Schedule, Team, Admin, Attachments, UI code paths for this release."
           ]
         },
-        "pr-218": {
-          "title": "Dutypark db compose file",
-          "changes": [
-            "Updated the related Attachments, UI, Infra, Docs code paths for this release."
-          ]
-        },
         "pr-213": {
           "title": "Schedule description",
           "changes": [
@@ -3830,13 +3499,6 @@
             "Updated the related Schedule code paths for this release."
           ]
         },
-        "pr-194": {
-          "title": "Dependency update: actions/download-artifact 2 -> 4.1.7",
-          "changes": [
-            "Bumped actions/download-artifact from 2 to 4.1.7.",
-            "Kept the dependency set current for maintenance and security health."
-          ]
-        },
         "pr-193": {
           "title": "Can change default duty name",
           "changes": [
@@ -3863,12 +3525,6 @@
         },
         "pr-189": {
           "title": "Member name is not unique anymore",
-          "changes": [
-            "Updated the related Infra code paths for this release."
-          ]
-        },
-        "pr-186": {
-          "title": "Create robots.txt",
           "changes": [
             "Updated the related Infra code paths for this release."
           ]
@@ -4011,22 +3667,10 @@
             "Updated the related Calendar, Team, Friends, Admin, UI, Infra code paths for this release."
           ]
         },
-        "pr-149": {
-          "title": "Slack notification when the application is ready & closed",
-          "changes": [
-            "Updated the related Notifications code paths for this release."
-          ]
-        },
         "pr-148": {
           "title": "Add `today` button on month-control",
           "changes": [
             "Updated the related Calendar, UI code paths for this release."
-          ]
-        },
-        "pr-147": {
-          "title": "Add index on flyway",
-          "changes": [
-            "Updated the related Infra code paths for this release."
           ]
         },
         "pr-146": {
@@ -4106,12 +3750,6 @@
           "title": "Fix index bug in previewing next month's holiday",
           "changes": [
             "Add test method for December 2023."
-          ]
-        },
-        "pr-127": {
-          "title": "Not include key file in class-path",
-          "changes": [
-            "Updated the related Attachments, Infra code paths for this release."
           ]
         },
         "pr-126": {
@@ -4228,18 +3866,6 @@
             "Updated the related Security code paths for this release."
           ]
         },
-        "pr-104": {
-          "title": "Use secret submodule for secret files instead of base64 data",
-          "changes": [
-            "Updated the related Attachments, Infra code paths for this release."
-          ]
-        },
-        "pr-103": {
-          "title": "Slack notification minimum interval is configured by properties…",
-          "changes": [
-            "Updated the related Notifications code paths for this release."
-          ]
-        },
         "pr-102": {
           "title": "JWT Interceptor -> filter refactored",
           "changes": [
@@ -4270,12 +3896,6 @@
           "title": "Hotfix some minor bugs and style",
           "changes": [
             "Updated the related Notifications, Admin, UI code paths for this release."
-          ]
-        },
-        "pr-95": {
-          "title": "Slack message only being sent maximum once a ten seconds",
-          "changes": [
-            "Updated the related Schedule, Notifications code paths for this release."
           ]
         },
         "pr-94": {
@@ -4357,12 +3977,6 @@
           "title": "Revoke expired refresh tokens",
           "changes": [
             "Updated the related Auth, Security, Admin, Infra code paths for this release."
-          ]
-        },
-        "pr-71": {
-          "title": "Refactored test codes",
-          "changes": [
-            "Use @Transactional positively for rollback tests."
           ]
         },
         "pr-70": {
@@ -4499,12 +4113,6 @@
             "Updated the related Maintenance code paths for this release."
           ]
         },
-        "pr-26": {
-          "title": "Send slack notification async",
-          "changes": [
-            "Updated the related Notifications code paths for this release."
-          ]
-        },
         "pr-24": {
           "title": "Input password when move to edit page #10",
           "changes": [
@@ -4528,12 +4136,6 @@
           "changes": [
             "Hided scrollbar which was irritating.",
             "Added arrow for edit duty page as well."
-          ]
-        },
-        "pr-15": {
-          "title": "Slack webhook for exceptions",
-          "changes": [
-            "Updated the related Calendar, Notifications, UI, Infra code paths for this release."
           ]
         },
         "pr-13": {
@@ -4566,33 +4168,11 @@
   },
   "items": [
     {
-      "id": "pr-468",
-      "version": "2027.01.01.03",
-      "date": "2027-01-01",
-      "pr": 468,
-      "url": "https://github.com/ShanePark/dutypark/pull/468",
-      "category": "maintenance",
-      "areas": [
-        "infra"
-      ]
-    },
-    {
       "id": "pr-467",
       "version": "2027.01.01.02",
       "date": "2027-01-01",
       "pr": 467,
       "url": "https://github.com/ShanePark/dutypark/pull/467",
-      "category": "maintenance",
-      "areas": [
-        "infra"
-      ]
-    },
-    {
-      "id": "pr-466",
-      "version": "2027.01.01",
-      "date": "2027-01-01",
-      "pr": 466,
-      "url": "https://github.com/ShanePark/dutypark/pull/466",
       "category": "maintenance",
       "areas": [
         "infra"
@@ -4852,17 +4432,6 @@
       ]
     },
     {
-      "id": "pr-442",
-      "version": "2026.11.22.02",
-      "date": "2026-11-22",
-      "pr": 442,
-      "url": "https://github.com/ShanePark/dutypark/pull/442",
-      "category": "maintenance",
-      "areas": [
-        "maintenance"
-      ]
-    },
-    {
       "id": "pr-441",
       "version": "2026.11.22",
       "date": "2026-11-22",
@@ -4888,17 +4457,6 @@
         "guide",
         "profile",
         "ui"
-      ]
-    },
-    {
-      "id": "pr-439",
-      "version": "2026.11.19",
-      "date": "2026-11-19",
-      "pr": 439,
-      "url": "https://github.com/ShanePark/dutypark/pull/439",
-      "category": "maintenance",
-      "areas": [
-        "admin"
       ]
     },
     {
@@ -4992,28 +4550,6 @@
         "todo",
         "notifications",
         "ui",
-        "infra"
-      ]
-    },
-    {
-      "id": "pr-427",
-      "version": "2026.09.27",
-      "date": "2026-09-27",
-      "pr": 427,
-      "url": "https://github.com/ShanePark/dutypark/pull/427",
-      "category": "fix",
-      "areas": [
-        "infra"
-      ]
-    },
-    {
-      "id": "pr-426",
-      "version": "2026.09.25.02",
-      "date": "2026-09-25",
-      "pr": 426,
-      "url": "https://github.com/ShanePark/dutypark/pull/426",
-      "category": "maintenance",
-      "areas": [
         "infra"
       ]
     },
@@ -5479,18 +5015,6 @@
       ]
     },
     {
-      "id": "pr-367",
-      "version": "2026.05.12.02",
-      "date": "2026-05-12",
-      "pr": 367,
-      "url": "https://github.com/ShanePark/dutypark/pull/367",
-      "category": "maintenance",
-      "areas": [
-        "docs",
-        "infra"
-      ]
-    },
-    {
       "id": "pr-366",
       "version": "2026.05.12",
       "date": "2026-05-12",
@@ -5501,20 +5025,6 @@
         "todo",
         "schedule",
         "ui"
-      ]
-    },
-    {
-      "id": "pr-364",
-      "version": "2026.05.11.02",
-      "date": "2026-05-11",
-      "pr": 364,
-      "url": "https://github.com/ShanePark/dutypark/pull/364",
-      "category": "feature",
-      "areas": [
-        "guide",
-        "localization",
-        "docs",
-        "infra"
       ]
     },
     {
@@ -5573,30 +5083,6 @@
       ]
     },
     {
-      "id": "pr-357",
-      "version": "2026.04.14.02",
-      "date": "2026-04-14",
-      "pr": 357,
-      "url": "https://github.com/ShanePark/dutypark/pull/357",
-      "category": "security",
-      "areas": [
-        "infra",
-        "security"
-      ]
-    },
-    {
-      "id": "pr-356",
-      "version": "2026.04.14",
-      "date": "2026-04-14",
-      "pr": 356,
-      "url": "https://github.com/ShanePark/dutypark/pull/356",
-      "category": "security",
-      "areas": [
-        "infra",
-        "security"
-      ]
-    },
-    {
       "id": "pr-355",
       "version": "2026.04.09",
       "date": "2026-04-09",
@@ -5625,30 +5111,6 @@
         "friends",
         "ui",
         "infra"
-      ]
-    },
-    {
-      "id": "pr-353",
-      "version": "2026.04.07",
-      "date": "2026-04-07",
-      "pr": 353,
-      "url": "https://github.com/ShanePark/dutypark/pull/353",
-      "category": "security",
-      "areas": [
-        "infra",
-        "security"
-      ]
-    },
-    {
-      "id": "pr-351",
-      "version": "2026.04.06.02",
-      "date": "2026-04-06",
-      "pr": 351,
-      "url": "https://github.com/ShanePark/dutypark/pull/351",
-      "category": "security",
-      "areas": [
-        "infra",
-        "security"
       ]
     },
     {
@@ -5845,18 +5307,6 @@
       "areas": [
         "calendar",
         "ui"
-      ]
-    },
-    {
-      "id": "pr-336",
-      "version": "2026.03.27",
-      "date": "2026-03-27",
-      "pr": 336,
-      "url": "https://github.com/ShanePark/dutypark/pull/336",
-      "category": "security",
-      "areas": [
-        "infra",
-        "security"
       ]
     },
     {
@@ -6061,33 +5511,6 @@
       ]
     },
     {
-      "id": "pr-320",
-      "version": "2026.03.02.02",
-      "date": "2026-03-02",
-      "pr": 320,
-      "url": "https://github.com/ShanePark/dutypark/pull/320",
-      "category": "security",
-      "areas": [
-        "infra",
-        "security"
-      ]
-    },
-    {
-      "id": "pr-321",
-      "version": "2026.03.02",
-      "date": "2026-03-02",
-      "pr": 321,
-      "url": "https://github.com/ShanePark/dutypark/pull/321",
-      "category": "security",
-      "areas": [
-        "auth",
-        "security",
-        "team",
-        "ui",
-        "infra"
-      ]
-    },
-    {
       "id": "pr-319",
       "version": "2026.02.26",
       "date": "2026-02-26",
@@ -6101,18 +5524,6 @@
         "policy",
         "ui",
         "infra"
-      ]
-    },
-    {
-      "id": "pr-317",
-      "version": "2026.02.12.02",
-      "date": "2026-02-12",
-      "pr": 317,
-      "url": "https://github.com/ShanePark/dutypark/pull/317",
-      "category": "security",
-      "areas": [
-        "infra",
-        "security"
       ]
     },
     {
@@ -6294,22 +5705,6 @@
       ]
     },
     {
-      "id": "pr-302",
-      "version": "2026.01.11.04",
-      "date": "2026-01-11",
-      "pr": 302,
-      "url": "https://github.com/ShanePark/dutypark/pull/302",
-      "category": "security",
-      "areas": [
-        "security",
-        "calendar",
-        "friends",
-        "attachments",
-        "ui",
-        "infra"
-      ]
-    },
-    {
       "id": "pr-301",
       "version": "2026.01.11.03",
       "date": "2026-01-11",
@@ -6435,18 +5830,6 @@
         "team",
         "friends",
         "notifications"
-      ]
-    },
-    {
-      "id": "pr-289",
-      "version": "2026.01.08.02",
-      "date": "2026-01-08",
-      "pr": 289,
-      "url": "https://github.com/ShanePark/dutypark/pull/289",
-      "category": "security",
-      "areas": [
-        "infra",
-        "security"
       ]
     },
     {
@@ -7273,20 +6656,6 @@
       ]
     },
     {
-      "id": "pr-218",
-      "version": "2025.02.11",
-      "date": "2025-02-11",
-      "pr": 218,
-      "url": "https://github.com/ShanePark/dutypark/pull/218",
-      "category": "maintenance",
-      "areas": [
-        "attachments",
-        "ui",
-        "infra",
-        "docs"
-      ]
-    },
-    {
       "id": "pr-213",
       "version": "2025.01.22",
       "date": "2025-01-22",
@@ -7454,18 +6823,6 @@
       ]
     },
     {
-      "id": "pr-194",
-      "version": "2024.09.04",
-      "date": "2024-09-04",
-      "pr": 194,
-      "url": "https://github.com/ShanePark/dutypark/pull/194",
-      "category": "security",
-      "areas": [
-        "infra",
-        "security"
-      ]
-    },
-    {
       "id": "pr-193",
       "version": "2024.05.13",
       "date": "2024-05-13",
@@ -7528,17 +6885,6 @@
       "pr": 189,
       "url": "https://github.com/ShanePark/dutypark/pull/189",
       "category": "fix",
-      "areas": [
-        "infra"
-      ]
-    },
-    {
-      "id": "pr-186",
-      "version": "2024.04.21",
-      "date": "2024-04-21",
-      "pr": 186,
-      "url": "https://github.com/ShanePark/dutypark/pull/186",
-      "category": "improvement",
       "areas": [
         "infra"
       ]
@@ -7834,17 +7180,6 @@
       ]
     },
     {
-      "id": "pr-149",
-      "version": "2024.02.06",
-      "date": "2024-02-06",
-      "pr": 149,
-      "url": "https://github.com/ShanePark/dutypark/pull/149",
-      "category": "feature",
-      "areas": [
-        "notifications"
-      ]
-    },
-    {
       "id": "pr-148",
       "version": "2024.02.05",
       "date": "2024-02-05",
@@ -7854,17 +7189,6 @@
       "areas": [
         "calendar",
         "ui"
-      ]
-    },
-    {
-      "id": "pr-147",
-      "version": "2024.02.01",
-      "date": "2024-02-01",
-      "pr": 147,
-      "url": "https://github.com/ShanePark/dutypark/pull/147",
-      "category": "feature",
-      "areas": [
-        "infra"
       ]
     },
     {
@@ -8034,18 +7358,6 @@
       "category": "fix",
       "areas": [
         "calendar"
-      ]
-    },
-    {
-      "id": "pr-127",
-      "version": "2023.07.29",
-      "date": "2023-07-29",
-      "pr": 127,
-      "url": "https://github.com/ShanePark/dutypark/pull/127",
-      "category": "feature",
-      "areas": [
-        "attachments",
-        "infra"
       ]
     },
     {
@@ -8290,29 +7602,6 @@
       ]
     },
     {
-      "id": "pr-104",
-      "version": "2023.05.20",
-      "date": "2023-05-20",
-      "pr": 104,
-      "url": "https://github.com/ShanePark/dutypark/pull/104",
-      "category": "maintenance",
-      "areas": [
-        "attachments",
-        "infra"
-      ]
-    },
-    {
-      "id": "pr-103",
-      "version": "2023.05.18",
-      "date": "2023-05-18",
-      "pr": 103,
-      "url": "https://github.com/ShanePark/dutypark/pull/103",
-      "category": "feature",
-      "areas": [
-        "notifications"
-      ]
-    },
-    {
       "id": "pr-102",
       "version": "2023.05.17",
       "date": "2023-05-17",
@@ -8379,18 +7668,6 @@
         "notifications",
         "admin",
         "ui"
-      ]
-    },
-    {
-      "id": "pr-95",
-      "version": "2023.05.07.02",
-      "date": "2023-05-07",
-      "pr": 95,
-      "url": "https://github.com/ShanePark/dutypark/pull/95",
-      "category": "fix",
-      "areas": [
-        "schedule",
-        "notifications"
       ]
     },
     {
@@ -8564,20 +7841,6 @@
         "auth",
         "security",
         "admin",
-        "infra"
-      ]
-    },
-    {
-      "id": "pr-71",
-      "version": "2023.02.25",
-      "date": "2023-02-25",
-      "pr": 71,
-      "url": "https://github.com/ShanePark/dutypark/pull/71",
-      "category": "security",
-      "areas": [
-        "auth",
-        "security",
-        "team",
         "infra"
       ]
     },
@@ -8873,17 +8136,6 @@
       ]
     },
     {
-      "id": "pr-26",
-      "version": "2022.11.06",
-      "date": "2022-11-06",
-      "pr": 26,
-      "url": "https://github.com/ShanePark/dutypark/pull/26",
-      "category": "improvement",
-      "areas": [
-        "notifications"
-      ]
-    },
-    {
       "id": "pr-24",
       "version": "2022.11.01",
       "date": "2022-11-01",
@@ -8927,20 +8179,6 @@
       "category": "feature",
       "areas": [
         "ui"
-      ]
-    },
-    {
-      "id": "pr-15",
-      "version": "2022.10.26",
-      "date": "2022-10-26",
-      "pr": 15,
-      "url": "https://github.com/ShanePark/dutypark/pull/15",
-      "category": "fix",
-      "areas": [
-        "calendar",
-        "notifications",
-        "ui",
-        "infra"
       ]
     },
     {
