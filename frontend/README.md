@@ -117,10 +117,6 @@ The service worker handles install/activate, push presentation, notification-cli
 
 ## Release Notes
 
-Main-targeting PRs require exactly one in-app release note entry after the PR number is known. Update the metadata item and both `locales.en.entries` and `locales.ko.entries` in `../backend/src/main/resources/public-content/release-notes.json`, then run:
+Open human-authored PRs to `main` as drafts. Before marking the PR ready, follow the [release note guide](src/releaseNotes/README.md). For user-visible changes, check the day's existing entries and published tags, then push exactly one entry in English and Korean to [`release-notes.json`](../backend/src/main/resources/public-content/release-notes.json). Never reuse a tag. Run `npm run release-notes:check` from `frontend/`.
 
-```bash
-npm run release-notes:check
-```
-
-The `release-note` CI job validates the PR number explicitly, and the GitHub Release workflow publishes from the matching English in-app release note after merge.
+For a PR with no user-visible changes, add `skip-release-note` to the draft and omit the entry. The label and entry cannot coexist. Dependabot-only dependency updates remain exempt. Skipped PRs still build and deploy, with no in-app note or GitHub Release, including manual retries.

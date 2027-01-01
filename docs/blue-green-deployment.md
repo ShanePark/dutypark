@@ -2,6 +2,8 @@
 
 [CI/CD](../.github/workflows/gradle.yml) deploys only pushes to `main`. It serializes deployments and skips superseded commits. PRs and `stage` pushes run checks only. Eligible merged PRs get a [GitHub Release](../.github/workflows/release.yml) after deployment succeeds. Publishing one manually does not deploy it.
 
+Follow the [release note guide](../frontend/src/releaseNotes/README.md) before marking a draft PR to `main` ready. A user-visible change requires exactly one entry. For a PR with no user-visible changes, apply `skip-release-note` to the draft and omit the entry. Dependabot-only dependency updates remain exempt. These exemptions skip the in-app note and GitHub Release, including manual retries. Builds and deployment still run.
+
 On the production host, Caddy terminates HTTPS and forwards requests to `dutypark-router:80`. Nginx switches the web root and API slot together. Both versions share one host, MySQL instance and attachment store. Outages of those services still affect both versions.
 
 The [infrastructure project](../deploy/docker-compose.infra.yml) (`dutypark`) runs MySQL and monitoring. The [rollout project](../deploy/docker-compose.deploy.yml) (`dutypark-rollout`) manages only `router`, `blue` and `green`. Install the infrastructure manifest manually after the legacy handoff. The [CI bundle](../deploy/scripts/package.sh) updates only rollout files. A migrated host needs neither a source checkout nor the [single-app configuration](../deploy/docker-compose.yml). Avoid blanket Compose `up`, `down` or `--remove-orphans` operations on production.
