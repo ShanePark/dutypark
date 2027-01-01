@@ -21,7 +21,7 @@ import java.nio.file.attribute.FileTime
 
 @Component
 class DeploymentSlot(
-    @param:Value("\${dutypark.deployment.slot:}") private val slot: String,
+    @param:Value("\${dutypark.deployment.slot:}") val slot: String,
     @param:Value("\${dutypark.deployment.directory:/dutypark/coordination}") val directory: Path,
 ) {
     private val log = logger()

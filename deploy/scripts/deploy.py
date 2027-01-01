@@ -3,6 +3,7 @@
 import argparse
 import fcntl
 import hashlib
+import http.client
 import json
 import os
 import re
@@ -10,7 +11,7 @@ import shutil
 import subprocess
 import tempfile
 import time
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 from pathlib import Path
 from zipfile import ZipFile
 
@@ -66,6 +67,14 @@ def check_policies(body):
         raise RuntimeError("Unexpected response from policies API")
 
 
+def valid_target(slot, sha):
+    return slot in ("blue", "green") and isinstance(sha, str) and re.fullmatch("[0-9a-f]{40}", sha) is not None
+
+
+def commit_link(sha):
+    return f"<https://github.com/ShanePark/dutypark/commit/{sha}|{sha[:7]}>"
+
+
 class Deployment:
     def __init__(self, root):
         self.root = root.resolve()
@@ -82,12 +91,57 @@ class Deployment:
         if not match:
             raise RuntimeError("Missing or invalid DOMAIN_NAME in .env")
         self.domain = match[1]
+        token = re.search(r"""^SLACK_TOKEN=[ \t]*(["']?)((?:[A-Za-z0-9_-]+/){2}[A-Za-z0-9_-]+)\1[ \t]*(?:#.*)?$""",
+                          env, re.M)
+        self.slack_token = token[2] if token else None
         self.port = os.environ.get("DUTYPARK_HTTPS_PORT", "443")
         self.routing.mkdir(exist_ok=True)
         self.slot_file.parent.mkdir(exist_ok=True)
 
     def state(self):
         return json.loads(self.state_path.read_text()) if self.state_path.exists() else {}
+
+    def notify(self, operation, slot, sha, started, *, previous=None, failed=False, stopped=False):
+        if not self.slack_token or not valid_target(slot, sha) or operation not in ("Deployment", "Rollback", "Recovery"):
+            return
+        if previous is not None and (not isinstance(previous, dict)
+                                     or not valid_target(previous.get("slot"), previous.get("sha"))):
+            return
+        try:
+            elapsed = f"⏱ {time.monotonic() - started:.0f}s"
+            detail = f"`{slot}`  {commit_link(sha)}"
+            color = "#e8a33d"
+            if failed:
+                detail = f"Target  {detail}"
+                if previous:
+                    title = f"🟠 {operation} failed · previous version active"
+                    detail += f"\nActive  `{previous['slot']}`  {commit_link(previous['sha'])}"
+                else:
+                    title = f"🔴 {operation} failed · check required"
+                    color = "#d64545"
+            else:
+                title = f"🟠 {operation} complete"
+                if operation == "Deployment":
+                    title, color = "🟢 Deployment complete", "#2eb886"
+                if previous:
+                    detail = f"`{previous['slot']}` → {detail}"
+                if stopped:
+                    title += " · candidate stopped"
+                elif operation != "Recovery":
+                    elapsed += " · Health check passed"
+            attachment = {"title": title, "fallback": title, "color": color, "mrkdwn_in": ["text"],
+                          "text": f"{detail}\n{elapsed}"}
+            body = json.dumps({"username": "DutyPark", "icon_emoji": ":calendar:", "attachments": [attachment],
+                               "unfurl_links": False, "unfurl_media": False})
+            with closing(http.client.HTTPSConnection("hooks.slack.com", timeout=3)) as connection:
+                connection.request("POST", f"/services/{self.slack_token}", body, {"Content-Type": "application/json"})
+                response = connection.getresponse()
+                if response.status == 200 and response.read(3) == b"ok":
+                    return
+        except Exception:
+            # Exceptions may include the webhook path. Never log them or affect the rollout.
+            pass
+        print("::warning::Could not send deployment notification to Slack.")
 
     def compose(self, *args):
         return subprocess.check_output(
@@ -216,11 +270,28 @@ class Deployment:
                 print(f"::warning::Check {retired} shutdown manually. Exit status unavailable.")
         self.pending.unlink()
 
-    def recover(self):
+    def recover(self, *, report=True):
         if not self.pending.exists():
             return
         change = json.loads(self.pending.read_text())
         state = self.state()
+        report = report and isinstance(change, dict) and valid_target(change.get("slot"), change.get("sha"))
+        started = time.monotonic() if report else None
+        try:
+            restored = self._recover(change, state)
+        except BaseException:
+            if report:
+                self.notify("Recovery", change["slot"], change["sha"], started, failed=True)
+            raise
+        if report:
+            active = change.get("state") if restored else state
+            if active == {}:
+                self.notify("Recovery", change["slot"], change["sha"], started, stopped=True)
+            elif isinstance(active, dict) and not active.get("legacy"):
+                self.notify("Recovery", active.get("slot"), active.get("sha"), started)
+        return restored
+
+    def _recover(self, change, state):
         self.sha = change["sha"]
         # A crash after committing state.json can leave either slot stopped.
         committed = state.get("slot") == change["slot"]
@@ -295,6 +366,20 @@ class Deployment:
         change = {"sha": self.sha, "slot": slot, "old_sha": old_sha,
                   "state": state, "previous": self.previous.read_text() if state.get("previous") else None,
                   "config": self.active.read_text() if old_sha else None}
+        operation = "Rollback" if rollback else "Deployment"
+        started = time.monotonic()
+        try:
+            self._switch(change, candidate, rollback)
+        except BaseException:
+            previous = state if state and not os.path.lexists(self.pending) else None
+            self.notify(operation, slot, change["sha"], started, previous=previous, failed=True)
+            raise
+        if state or not old_sha:  # The first legacy handoff still needs bootstrap.finalize().
+            self.notify(operation, slot, self.sha, started, previous=state or None)
+        print(f"Serving {self.sha} on {slot}")
+
+    def _switch(self, change, candidate, rollback):
+        slot, old_sha, state = change["slot"], change["old_sha"], change["state"]
         new = {"sha": self.sha, "slot": slot, "previous": state.get("sha"),
                "legacy": bool(old_sha and not state)}
         try:
@@ -309,10 +394,9 @@ class Deployment:
             self.verify(self.sha)
             atomic_write(self.state_path, json.dumps(new) + "\n")
         except BaseException:
-            self.recover()
+            self.recover(report=False)
             raise
         self.finish(new)
-        print(f"Serving {self.sha} on {slot}")
 
 
 def main():

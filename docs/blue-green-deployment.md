@@ -105,6 +105,13 @@ Check that the active slot agrees with the Prometheus target and that `up{job="s
 
 The active slot uses shared file locks for scheduled work and rereads pending AI jobs. Keep the coordination directory on the same local filesystem and leave its lock files in place.
 
+### Slack notifications
+
+- Restarting the active slot sends shutdown and ready messages. Candidate readiness and normal retirement of the old slot are silent. The previous app may send one last shutdown message on the first rollout with this change.
+- After verification, worker handoff and shutdown of the old slot, the host sends one success message showing the slot transition and a link to the deployed commit. Elapsed time covers slot preparation on the host through shutdown of the old slot, excluding CI and file transfer.
+- A failed switch sends one alert, including any automatic recovery. Orange means the previous slot is active. Red means recovery is uncertain and needs investigation. CI, upload and preflight failures are outside this scope. Manual `rollback` and `recover` report their outcomes when they perform work.
+- The deployment script uses the existing `SLACK_TOKEN` in the host’s `.env`. Rehearsals leave it blank and send nothing. Webhook failures produce a warning without changing the deployment result.
+
 ## Recover or roll back
 
 - **Preparation failed.** Confirm the old application still serves HTTPS. If automatic restoration failed, compare both backups with the mounted files before restoring them in place. Preserve each bind mount's inode. Validate and reload the affected service before retrying CI. Manual preparation with installed tools requires `python3 scripts/deploy/bootstrap.py --root "$PWD" prepare --expected-sha "$ACTIVE_SHA"` from the deployment root, using the full 40-character SHA of the rehearsed legacy app.
